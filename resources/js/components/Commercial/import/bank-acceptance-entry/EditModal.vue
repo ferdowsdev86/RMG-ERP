@@ -34,7 +34,7 @@
                                         <td class="text-center">{{ item.lc_number }}</td>
                                         <td class="text-center">{{ item.bank_name }}</td>
                                         <td class="text-center">{{ item.sup_name }}</td>
-                                        <td class="text-center">{{ item.imp_code }}</td>
+                                        <td class="text-center">{{ item.bl_no }}</td>
                                         <td class="text-center">{{ item.transp_doc_date }}</td>
                                         <td class="text-right">{{ item.value }}</td>
                                     </tbody>
@@ -96,6 +96,13 @@
                                         <small v-if="errors.due_date" class="text-danger">{{ errors.due_date[0] }}</small>
                                     </div>
                                 </div>
+                                <div class="col-md-2 col-sm-3">
+                                    <div class="form-group has-float-label ">
+                                        <label for="supplier_due_date" >Supplier Due Date</label>
+                                        <input type="date" id="supplier_due_date" class="form-control" v-model="fields.supplier_due_date" autocomplete="off" />
+                                        <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
+                                    </div>
+                                </div>
                             
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
@@ -111,13 +118,7 @@
                                         <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
                                     </div>
                                 </div>
-                                <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
-                                        <label for="supplier_due_date" >Supplier Due Date</label>
-                                        <input type="date" id="supplier_due_date" class="form-control" v-model="fields.supplier_due_date" autocomplete="off" />
-                                        <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
-                                    </div>
-                                </div>
+                                
                                 <div class="col-md-2 col-sm-3">
                                     <div class="form-group has-float-label ">
                                         <label for="acceptance_comm" >Acceptance Comm</label>

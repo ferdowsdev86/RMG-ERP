@@ -133,7 +133,7 @@
                                                             >View</span
                                                         >
                                                     </a>
-                                                    <a
+                                                    <!-- <a
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             deleteItem(
@@ -149,7 +149,7 @@
                                                         <span class="text-black"
                                                             >Delete</span
                                                         >
-                                                    </a>
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>
@@ -219,7 +219,7 @@
                                                 <v-select
                                                     v-model="fields.btb_id"
                                                     :filterable="false"
-                                                    @input="getBillEntryList"
+                                                    @input="setLCData"
                                                     :options="lcList"
                                                     label="lc_number"
                                                     :reduce="(lc) => lc.id"
@@ -289,20 +289,21 @@
                                                         Value
                                                     </th>
                                                     <th class="text-center">
-                                                        Check
+                                                        <i class="ace-icon fa fa-trash text-white">
+                                                                            </i>
                                                     </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <template
                                                     v-if="
-                                                        billEntryList.length > 0
+                                                        fields.invoice_list.length > 0
                                                     "
                                                 >
                                                     <tr
                                                         v-for="(
                                                             bill, i
-                                                        ) in billEntryList"
+                                                        ) in fields.invoice_list"
                                                         :key="i"
                                                     >
                                                         <td class="text-center">
@@ -312,24 +313,28 @@
                                                             {{ bill.sup_name }}
                                                         </td>
                                                         <td class="text-center">
-                                                            {{ bill.imp_code }}
+                                                            {{ bill.bl_no }}
                                                         </td>
                                                         <td class="text-center">
                                                             {{
-                                                                bill.transp_doc_date
+                                                                bill.bl_date
                                                             }}
                                                         </td>
                                                         <td class="text-right">
                                                             {{ bill.value }}
                                                         </td>
                                                         <td class="text-center">
-                                                            <input
-                                                                type="checkbox"
-                                                                v-model="
-                                                                    fields.cm_imp_data_entry_id
-                                                                "
-                                                                :value="bill.id"
-                                                            />
+                                                             <button type="button" data-toggle="tooltip"
+                                                                            data-placement="top" title="Remove"
+                                                                            data-original-title="Remove"
+                                                                            class="btn btn-xs btn-danger" @click="
+                                                                                removeInvoice(
+                                                                                    i
+                                                                                )
+                                                                            ">
+                                                                            <i class="ace-icon fa fa-trash">
+                                                                            </i>
+                                                                        </button>
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -343,6 +348,15 @@
                                                         </td>
                                                     </tr>
                                                 </template>
+                                                <tr v-show="invoice_list.length > 0">
+                                                    <td colspan="6">
+                                                        <button  type="button"
+                                                            class="btn btn-sm btn-success"
+                                                            title="Show PO List" @click="invoiceModal = true">
+                                                            <i class="fa fa-list"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
                                             </tbody>
                                         </table>
                                     </div>
@@ -445,6 +459,7 @@
                                                     v-model="
                                                         fields.acceptance_date
                                                     "
+                                                    @change="dueDate"
                                                     autocomplete="off"
                                                 />
                                                 <small
@@ -533,7 +548,34 @@
                                                 >
                                             </div>
                                         </div>
-
+                                        <div class="col-md-2 col-sm-3">
+                                            <div
+                                                class="form-group has-float-label"
+                                            >
+                                                <label for="supplier_due_date"
+                                                    >Supplier Due Date</label
+                                                >
+                                                <input
+                                                    type="date"
+                                                    id="supplier_due_date"
+                                                    class="form-control"
+                                                    v-model="
+                                                        fields.supplier_due_date
+                                                    "
+                                                    autocomplete="off"
+                                                />
+                                                <small
+                                                    v-if="
+                                                        errors.supplier_due_date
+                                                    "
+                                                    class="text-danger"
+                                                    >{{
+                                                        errors
+                                                            .supplier_due_date[0]
+                                                    }}</small
+                                                >
+                                            </div>
+                                        </div>
                                         <div class="col-md-2 col-sm-3">
                                             <div
                                                 class="form-group has-float-label"
@@ -584,34 +626,7 @@
                                                 >
                                             </div>
                                         </div>
-                                        <div class="col-md-2 col-sm-3">
-                                            <div
-                                                class="form-group has-float-label"
-                                            >
-                                                <label for="supplier_due_date"
-                                                    >Supplier Due Date</label
-                                                >
-                                                <input
-                                                    type="date"
-                                                    id="supplier_due_date"
-                                                    class="form-control"
-                                                    v-model="
-                                                        fields.supplier_due_date
-                                                    "
-                                                    autocomplete="off"
-                                                />
-                                                <small
-                                                    v-if="
-                                                        errors.supplier_due_date
-                                                    "
-                                                    class="text-danger"
-                                                    >{{
-                                                        errors
-                                                            .supplier_due_date[0]
-                                                    }}</small
-                                                >
-                                            </div>
-                                        </div>
+                                        
                                         <div class="col-md-2 col-sm-3">
                                             <div
                                                 class="form-group has-float-label"
@@ -829,6 +844,121 @@
         </div>
         <!-- edit-modal -->
 
+        <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0">
+                        <div class="col-md-12 px-0">
+                            <h4 class="modal-title text-primary">
+                                B/L List
+                            </h4>
+                        </div>
+                        
+                        <div class="col-md-4 col-sm-4 p-0" >
+                            <div class="form-group has-float-label">
+                                <v-select v-model="checkedInvoice" multiple  :options="invoiceList" label="bl_no" :reduce="
+                                        (bill) => bill.id"  id="cm_imp_data_entry_id" placeholder="Search B/L No. ...">
+                                </v-select>
+                                <label for="cm_imp_data_entry_id">B/L No.</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4"></div>
+                        <div class="icon-input col-md-4 p-0">
+                            <input class="form-control float-right" style="width: 250px" type="text"
+                                v-model="searchValue" placeholder="Search..." />
+                            <i class="fa fa-search"></i>
+                        </div>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="
+                                padding: 0px;
+                            height: 50vh;overflow: scroll;
+                            ">
+                            <div class="container p-o">
+                                <table class="table table-bordered table-sm">
+                                 
+                                    <tbody>
+                                        <tr class="bg-primary">
+                                            <td class="text-center">
+                                                File NO.
+                                            </td>
+                                            <td class="text-center">
+                                                Supplier
+                                            </td>
+                                            <td class="text-center">
+                                                B/L Number
+                                            </td>
+                                            <td class="text-center">
+                                                B/L Date
+                                            </td>
+                                            <td class="text-center">
+                                                Value
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>
+                                            </td>
+                                        </tr>
+                                        <template v-if="invoiceList.length > 0">
+                                            <tr v-for="(bill, i) in invoiceList" :key="i">
+                                                <td class="text-center">
+                                                    {{ bill.file_no }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ bill.sup_name }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ bill.bl_no }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{
+                                                                bill.bl_date
+                                                            }}
+                                                </td>
+                                                <td class="text-right">
+                                                    {{ bill.value }}
+                                                </td>
+                                                <td class="text-center">
+                                                    <input type="checkbox" v-model="checkedInvoice" :value="bill.id"
+                                             :id="`bill_${bill.id}`" @change="updateCheckAll()" />
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="6" class="text-center">
+                                                    No Records
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="
+                                border-top: 1px solid #d7dbda;
+                                padding: 10px;
+                                text-align: right;
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="invoiceModal = false">
+                                Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="confirmSelectedInvoice()">
+                                Confirm
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <!-- delete modal -->
         <v-dialog v-model="dialogDelete" max-width="500px">
             <v-card>
@@ -1013,6 +1143,7 @@
 </template>
 
 <script>
+import moment from "moment";
 import ViewModal from "./ViewModal";
 import EditModal from "./EditModal";
 export default {
@@ -1029,6 +1160,7 @@ export default {
             dialogDelete: false,
             dialog: false,
             bankAcceptanceModal: false,
+            invoiceModal: false,
             modalType: "Add",
             modalTitle: "",
             viewModal: false,
@@ -1038,7 +1170,7 @@ export default {
             yes_no: ["Yes", "No"],
             bank_calculate: ["Bank", "Calculate"],
             lcList: [],
-            billEntryList: [],
+            invoice_list: [],
             errors: {},
             search: "",
             selected_bill_payment_index: null,
@@ -1086,7 +1218,7 @@ export default {
                 },
                 {
                     text: "B/L No.",
-                    value: "imp_code",
+                    value: "bl_no",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -1108,14 +1240,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "B/L Ex Rec Date",
-                    value: "bill_ex_rec_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+
                 {
                     text: "Acceptance Date",
                     value: "acceptance_date",
@@ -1127,38 +1252,6 @@ export default {
                 {
                     text: "Negotitation Date",
                     value: "negotiation_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Bank Bill No.",
-                    value: "bank_bill_no",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Discre Date",
-                    value: "discre_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Discre Acp. Date",
-                    value: "discre_acp_date",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Days",
-                    value: "days",
                     align: "center",
                     // width: "25%",
                     filterable: true,
@@ -1200,6 +1293,9 @@ export default {
                 date: null,
                 currency_id: null,
             },
+            checkedInvoice:[],
+            isCheckAll:false,
+            searchValue:"",
         };
     },
     props: ["attributes"],
@@ -1227,6 +1323,28 @@ export default {
 
             return this.tableData;
         },
+        invoiceList() {
+            let resultArray = this.invoice_list;
+            if (this.searchValue != "" && this.searchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.file_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.sup_name
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.bl_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.bl_date
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
     },
 
     methods: {
@@ -1241,14 +1359,13 @@ export default {
                 (this.modalTitle = "Bank Acceptance Entry Form"),
                 (this.disabled = true);
             this.lcList = [];
-            this.billEntryList = [];
+            this.invoice_list = [];
             this.errors = {};
             this.viewData = [];
             this.editData = [];
             this.editIndex = "";
             this.fields = {
                 btb_id: "",
-                cm_imp_data_entry_id: [],
                 bill_ex_rec_date: "",
                 acceptance_date: "",
                 negotiation_date: "",
@@ -1266,12 +1383,13 @@ export default {
                 libor_rate: "",
                 mix_period: "",
                 bill_ex_drawn_by: "",
+                invoice_list:[]
             };
             this.bankAcceptanceModal = true;
         },
 
         save() {
-            if (this.fields.cm_imp_data_entry_id.length > 0) {
+            if (this.fields.invoice_list.length > 0) {
                 axios
                     .post(
                         "/commercial/import/bank-acceptance-entry",
@@ -1358,7 +1476,7 @@ export default {
             if (search.length) {
                 loading(true);
                 axios
-                    .get(`/commercial/import/search-lc-number?search=${search}`)
+                    .get(`/commercial/import/search-lc-list/${search}`)
                     .then((response) => {
                         this.lcList = response.data;
                     })
@@ -1371,50 +1489,109 @@ export default {
                     });
             }
         },
-        getBillEntryList() {
-            this.fields.cm_imp_data_entry_id = [];
+        setLCData() {
+            this.fields.invoice_list = [];
             this.fields.bank = "";
-            this.billEntryList = [];
+            this.invoice_list = [];
             this.fields.bank = "";
             this.fields.days = "";
             this.fields.mix_period = "";
             if (this.lcList.length) {
                 if (this.fields.btb_id) {
-                    if (
-                        !this.lcList.filter(
-                            (item) =>
-                                parseInt(item.id) ===
-                                parseInt(this.fields.btb_id)
-                        )[0].bill_entries.length
-                    ) {
-                        $.notify(
-                            "This ILC bank acceptance entry already given!",
-                            "error"
-                        );
-                    } else {
-                        this.billEntryList = this.lcList.filter(
-                            (item) =>
-                                parseInt(item.id) ===
-                                parseInt(this.fields.btb_id)
-                        )[0].bill_entries;
-                        this.fields.bank = this.lcList.filter(
-                            (item) =>
-                                parseInt(item.id) ===
-                                parseInt(this.fields.btb_id)
-                        )[0].bank_name;
-                        this.fields.days = this.lcList.filter(
-                            (item) =>
-                                parseInt(item.id) ===
-                                parseInt(this.fields.btb_id)
-                        )[0].lc_period;
-                        this.fields.mix_period = this.lcList.filter(
-                            (item) =>
-                                parseInt(item.id) ===
-                                parseInt(this.fields.btb_id)
-                        )[0].supplier_period;
-                    }
+
+                    this.fields.bank = this.lcList.filter(
+                        (item) =>
+                            parseInt(item.id) ===
+                            parseInt(this.fields.btb_id)
+                    )[0].bank_name;
+                    this.fields.days = this.lcList.filter(
+                        (item) =>
+                            parseInt(item.id) ===
+                            parseInt(this.fields.btb_id)
+                    )[0].lc_period;
+                    this.fields.mix_period = this.lcList.filter(
+                        (item) =>
+                            parseInt(item.id) ===
+                            parseInt(this.fields.btb_id)
+                    )[0].supplier_period;
+
+                    axios
+                    .get(`/commercial/import/search-lc-invoice-list/${this.fields.btb_id}`)
+                    .then((response) => {
+                        this.invoice_list = response.data;
+                        if(this.invoice_list.length > 0)
+                        {
+                            this.invoiceModal = true;
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+                    
                 }
             }
+
+        },
+        dueDate()
+        {
+            if(this.fields.acceptance_date && this.fields.days)
+            {
+                console.log(moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD'));
+                this.fields.due_date = moment(this.fields.acceptance_date).add(parseInt(this.fields.days), 'd').format('YYYY-MM-DD');
+                this.supplierDueDate();
+            }else{
+                this.fields.due_date ='';
+                this.fields.supplier_due_date ='';
+            }
+        },
+        supplierDueDate()
+        {
+            if(this.fields.due_date && this.fields.mix_period)
+            {
+                this.fields.supplier_due_date = moment(this.fields.due_date).add(parseInt(this.fields.mix_period ? this.fields.mix_period : 0), 'd').format('YYYY-MM-DD');
+            }
+        },
+        checkAll(){
+            this.isCheckAll = !this.isCheckAll;
+            this.checkedInvoice = [];
+            if(this.isCheckAll && this.invoice_list.length > 0){ // Check all
+                Object.values(this.invoice_list).forEach((item) => {
+                    this.checkedInvoice.push(item.id);
+                });
+            }
+        },
+        updateCheckAll(){
+            console.log(this.checkedInvoice.length,this.fields.invoice_list.length);
+            if(this.checkedInvoice.length == this.invoice_list.length){
+                
+                this.isCheckAll = true;
+            }else{
+                this.isCheckAll = false;
+            }
+        },
+        confirmSelectedInvoice()
+        {
+            if (this.checkedInvoice.length > 0) {
+                this.fields.invoice_list = [];
+                Object.values(this.checkedInvoice).forEach((item) => {
+                    console.log(item);
+                    let invoice = this.invoice_list.filter((bill) => {
+                        console.log(bill,item);
+                        return parseInt(bill.id) == parseInt(item);
+                    })[0];
+                    console.log(invoice);
+                    this.fields.invoice_list.push(invoice);
+                });
+                this.invoiceModal = false;
+            } else {
+                this.fields.invoice_list = [];
+                $.notify("Please checked at least one B/L!", "error");
+            }
+        },
+        removeInvoice(index) {
+                this.fields.invoice_list.splice(index, 1);
+            
         },
         get_bill_payment(imp_bank_acpt_id, index) {
             this.selected_bill_payment_index = index;

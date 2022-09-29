@@ -269,19 +269,86 @@
 
     // #######
 
+    // function check_all() {
+
+    //     console.log('check all')
+    //     if($('#checkAll:checked').length == 1){
+    //         $('.select_data').prop('checked',true); 
+    //     }else{
+    //         $('.select_data').prop('checked',false);
+    //     }
+    // }
+
     function check_all() {
-        if($('#select_all:checked').length == 1){
-            $('.select_data').prop('checked',true); 
-        }else{
-            $('.select_data').prop('checked',false);
+        var checked =$('#checkAll').prop('checked');
+        console.log('hi',checked);
+        if(!checked) {
+            selectemp = $('#orderListTable tr.add input:checkbox:checked').length;
+
+
+        } else {
+            selectemp = $('#orderListTable tr.add input:checkbox:not(:checked)').length;
         }
+        $('#orderListTable tr.add input:checkbox').prop('checked', checked);
     }
 
-    function on_check_all_item_checked_check_all(){
-        var total = $('.select_data').length; //count total checkbox
-        var total_checked =  $('.select_data:checked').length;//count total checked checkbox
-        (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
-    }
+    // $("body").on("click", "#AssociateSearch", function(e) {
+    //     if(e.keyCode == 13){
+    //         var value = $(this).val().toLowerCase();
+    //         // $('#AssociateTable tr input:checkbox').prop('checked', false);
+    //         $('#AssociateTable tr').removeAttr('class');
+    //         $("#AssociateTable #user_info tr").filter(function() {
+    //             $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+    //             if($(this).text().toLowerCase().indexOf(value) > -1) {
+    //                 $(this).attr('class','add');
+    //                 var numberOfChecked = $('#AssociateTable tr.add input:checkbox:checked').length;
+    //                 var numberOfCheckBox = $('#AssociateTable tr.add input:checkbox').length;
+    //                 if(numberOfChecked == numberOfCheckBox) {
+    //                     $('#checkAll').prop('checked', true);
+    //                 } else {
+    //                     $('#checkAll').prop('checked', false);
+    //                 }
+    //             }
+    //         });
+    //     }
+    // });
+
+    // function on_check_all_item_checked_check_all(){
+    //     var total = $('.select_data').length; //count total checkbox
+    //     var total_checked =  $('.select_data:checked').length;//count total checked checkbox
+    //     (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+    // }
+
+    // $('#checkAll').click(function(){
+    //     var checked =$(this).prop('checked');
+    //     console.log('hi');
+
+    //     if(!checked) {
+    //         selectemp = $('#orderListTable tr.add input:checkbox:checked').length;
+    //         selectemp = totalempcount - selectemp;
+    //         totalempcount = 0;
+    //     } else {
+    //         selectemp = $('#orderListTable tr.add input:checkbox:not(:checked)').length;
+    //     }
+    //     $('#orderListTable tr.add input:checkbox').prop('checked', checked);
+    //     totalempcount = totalempcount+selectemp;
+       
+    // });
+
+    // $('#checkAll').click(function(){
+    //     var checked =$(this).prop('checked');
+    //     var selectemp = 0;
+    //     if(!checked) {
+    //         selectemp = $('#AssociateTable tr.add input:checkbox:checked').length;
+    //         selectemp = totalempcount - selectemp;
+    //         totalempcount = 0;
+    //     } else {
+    //         selectemp = $('#AssociateTable tr.add input:checkbox:not(:checked)').length;
+    //     }
+    //     $('#AssociateTable tr.add input:checkbox').prop('checked', checked);
+    //     totalempcount = totalempcount+selectemp;
+    //     $('#selectEmp').text(totalempcount);
+    // });
 
     // #########
 
@@ -330,6 +397,18 @@
                 //         $('#checkAll').prop('checked', false);
                 //     }
                 // }
+                if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1) {
+                
+                    $(this).attr('class','add');
+                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                    if(numberOfChecked == numberOfCheckBox) {
+                        $('#checkAll').prop('checked', true);
+                    } else {
+                        $('#checkAll').prop('checked', false);
+                    }
+                }
+                
             });
         });
 

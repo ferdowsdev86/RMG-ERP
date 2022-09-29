@@ -211,7 +211,7 @@
                   <i class="las la-chevron-left"></i>
               </a>
               <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group">  </h5>
-                <div class="form-group has-float-label select-search-group fif-width">
+                {{-- <div class="form-group has-float-label select-search-group fif-width">
                     <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order">
                     <label for="orderSearch" >Search Order: </label>
                 </div>
@@ -231,17 +231,17 @@
                 <div class="form-group has-float-label select-search-group fif-width">
                     <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Delivery Date">
                     <label for="deliverySearch" >Search Delivery Date: </label>
-                </div>
-                {{-- <div class="form-group has-float-label select-search-group fif-width">
+                </div> --}}
+                <div class="form-group has-float-label select-search-group fif-width">
                     <input id="toDeliverySearch" type="date" class="text form-control" placeholder="Search Delivery Date">
                     <label for="toDeliverySearch" >To Delivery Date: </label>
                 </div>
                 <div class="form-group has-float-label select-search-group fif-width">
                     <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
                     <label for="fromDeliverySearch" >From Delivery Date: </label>
-                </div> --}}
+                </div>
                 <div class="form-group has-float-label select-search-group">
-                    <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
+                    <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
                 </div>
             
               <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -299,7 +299,7 @@
             var brand = $.trim($('#brandSearch').val().toLowerCase());
             var season = $.trim($('#seasonSearch').val().toLowerCase());
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
-            
+            $('.app-loader').show();
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
                 $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1);
@@ -318,6 +318,7 @@
                 }
                 
             });
+            $('.app-loader').hide();
         });
 
         var order_num=0;
@@ -373,6 +374,48 @@
                 $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
                 $("#order_list_des").html("");
             }
+
+            
+        });
+
+        $("#generateFilter").on("click", function(e){
+            var b_id = $('#buyer').val();
+            var to_date = $('#toDeliverySearch').val();
+            var from_date = $('#fromDeliverySearch').val();
+            var unit  = $("#unit").val();
+
+            if(to_date !== null && to_date !== '' &&  from_date !== null && from_date !==''){
+                console.log('hi');
+                $("#body_result_section").html(loaderContent)
+                if(b_id != '' && unit!=''){
+                    // Action Element list
+                    $.ajax({
+                        url : "{{ url('merch/sales_contract/filterOrderListDateWise') }}",
+                        type: 'get',
+                        data: {buyer_id:b_id,unit_id:unit,fromDate:from_date,toDate:to_date},
+                        success: function(data)
+                        {
+                            if(data!=""){
+                                $("#body_result_section").html(data);
+                            }
+
+                        },
+                        error: function()
+                        {
+                            $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
+                        }
+                    });
+                }
+                else{
+                    $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
+                    $("#order_list_des").html("");
+                }
+
+            }else{
+                console.log('hello')
+                $.notify('To date or From date empty', 'error');
+            }
+            
 
             
         });

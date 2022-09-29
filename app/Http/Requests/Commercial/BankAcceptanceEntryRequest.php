@@ -24,7 +24,6 @@ class BankAcceptanceEntryRequest extends CustomFormRequest
     public function rules()
     {
         return [
-            'cm_imp_data_entry_id' => 'required|array', 
             'bill_ex_rec_date' => 'nullable', 
             'acceptance_date' => 'nullable', 
             'negotiation_date' => 'nullable', 

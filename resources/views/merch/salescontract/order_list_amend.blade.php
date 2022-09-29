@@ -4,8 +4,9 @@
         
       <th width="30%" class="">
         <div class="custom-control custom-checkbox custom-checkbox-color-check">
-            <input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()">
-            <label class="custom-control-label" for="select_all">Check All</label>
+            {{-- <input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()"> --}}
+            <input type="checkbox" class="custom-control-input bg-success" id="checkAll" onchange="check_all()">
+            <label class="custom-control-label" for="checkAll">Check All</label>
         </div>
          Order No 
       </th>
@@ -23,7 +24,7 @@
 
       @foreach ($orderList as $value) 
 
-      <tr>
+      <tr class="add">
               <td>
                 <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input select_data" @if(in_array($value->order_id,$amendOderList)) checked @endif>
                 <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>

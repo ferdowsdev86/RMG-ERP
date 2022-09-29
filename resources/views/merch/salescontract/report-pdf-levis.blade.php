@@ -96,7 +96,7 @@
             <div class="col">
               <div class="img-right">
               
-              @if($sales->mr_unit->hr_unit_logo)<img style="text-align:right !important; max-height: 65px;" src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" >@endif
+              @if($sales->mr_unit->hr_unit_logo)<img style="text-align:right !important; max-height: 75px;" src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" >@endif
               </div>
             </div>
           </div>
@@ -161,10 +161,10 @@
                         
                     </td>
                     <td width="30%" style="border-top:0 !important;text-align:left;padding-top:0 !important;">
-                        <p><b>BANK OF AMERICA</b></p>
-                        <p><b>9 RAFFLES PLAZA #17-00</b></p>
-                        <p><b>REPUBLIC PLAZA</b></p>
-                        <p><b>SINGAPORE</b></p>
+                        <p>BANK OF AMERICA</p>
+                        <p>9 RAFFLES PLAZA #17-00</p>
+                        <p>REPUBLIC PLAZA</p>
+                        <p>SINGAPORE</p>
                     </td>
                 </tr>
                 <tr>

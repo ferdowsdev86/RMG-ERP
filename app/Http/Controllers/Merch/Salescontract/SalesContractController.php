@@ -170,6 +170,7 @@ class SalesContractController extends Controller
 
             $orderList = $query->orderBy('m.order_delivery_date', 'asc')->get();
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+            
         }
 
 

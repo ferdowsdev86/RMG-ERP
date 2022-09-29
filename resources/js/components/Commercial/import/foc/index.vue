@@ -1026,6 +1026,7 @@ export default {
         },
         addItem()
         {
+            this.loader = false;
             this.sc_list = [];
             this.order_list = [];
             this.errors={};

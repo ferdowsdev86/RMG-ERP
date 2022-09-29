@@ -63,10 +63,10 @@ $segment5 = request()->segment(5);
                         <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bank-acceptance-entry') active @endif"><a
                                 href="{{ url('commercial/import/bank-acceptance-entry') }}"><i
                                     class="las la-folder-plus"></i>Bank Acpt. & Bill Payment </a></li>
-                        <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'import-bill-entry') active @endif"><a
+                        {{-- <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'import-bill-entry') active @endif"><a
                                 href="{{ url('commercial/import/import-bill-entry') }}"><i
                                     class="las la-folder-plus"></i>Import C&F Bill</a></li>
-                        <li>
+                        <li> --}}
                         <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'passbook_and_volume') active @endif"><a
                                 href="{{ url('commercial/import/passbook_and_volume') }}"><i
                                     class="las la-folder-plus"></i>Passbook & Volume</a></li>

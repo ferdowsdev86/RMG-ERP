@@ -47,7 +47,7 @@
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewBTB(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                 </a>
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewODCFromBank(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">ODC</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -58,7 +58,7 @@
                                                 </a>
                                                 <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="deleteBTB(item, tableData.indexOf(item))"><i class="fa fa-trash text-danger"></i> <span class="text-black">Delete</span>
-                                                </a>
+                                                </a> -->
                                             </div>
                                         </div>
                                     </template>

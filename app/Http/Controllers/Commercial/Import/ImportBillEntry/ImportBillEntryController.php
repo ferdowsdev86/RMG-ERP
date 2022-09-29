@@ -115,7 +115,7 @@ class ImportBillEntryController extends Controller
             ->join('bank','btb.bank_id','=','bank.id')
             ->select('btb.file_id','btb.bbk_reference_no','f.file_no','bank.bank_name','btb.lc_number',
             'imp.id as import_master_id','bill.id as bill_id','bill.entry_no','bill.paid_amount',
-            'bill.due_amount'
+            'bill.due_amount', DB::raw('(IFNULL(imp.fab_value,0) + IFNULL(imp.acc_value,0)) AS value' )
             //,'ba.id as bank_acceptance_id','ba.acceptance_date','ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')
             )
             ->where('f.file_no',"LIKE","%{$request->search}%")

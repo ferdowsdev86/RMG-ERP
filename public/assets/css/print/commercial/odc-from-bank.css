@@ -5,7 +5,7 @@
             size: auto;   /* auto is the initial value */
 
             /* this affects the margin in the printer settings */
-            margin: 5mm 5mm 5mm 5mm;
+            margin: 5mm;
         }
         
 @media print {
@@ -63,7 +63,7 @@
 
       
     
-
+      table.subject td{padding-left:0px !important;vertical-align: top;}
 
 
 }

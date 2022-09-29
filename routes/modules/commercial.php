@@ -55,7 +55,8 @@ Route::group(['prefix' => 'commercial'], function () {
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
     // Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
-    Route::get('search-lc-number', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_number_list');
+    Route::get('search-lc-list/{search_text}', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_list');
+    Route::get('search-lc-invoice-list/{btb_master_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_invoice_list');
 
     Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
     Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
@@ -77,11 +78,18 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('getPiInformation', 'ChalanController@getPiInformation');
     Route::get('list', 'ChalanController@showList');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
+    Route::get('cf-forwarding/{id}', 'ChalanController@cf_forwarding');
 
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
         Route::resource('/', 'FocController');
+        Route::get('show/{id}', 'FocController@show');
+        Route::get('file-list/{search_text}', 'FocController@file_list');
+        Route::get('file/{file_id}/sales-contract-list', 'FocController@file_wise_sales_contract_list');
+        Route::get('sales-contract/{sales_contract_id}/order-list', 'FocController@sales_contract_orders');
+        Route::get('certificate/{id}', 'FocController@foc_certificate');
+        Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
     });
 });
 

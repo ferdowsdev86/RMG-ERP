@@ -916,6 +916,7 @@ class SalesContractController extends Controller
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
+        $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 

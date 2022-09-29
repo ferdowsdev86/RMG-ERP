@@ -60,6 +60,12 @@ $segment5 = request()->segment(5);
                         <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bill-of-entry') active @endif"><a
                                 href="{{ url('commercial/import/bill-of-entry') }}"><i
                                     class="las la-folder-plus"></i>Bill Of Entry</a></li>
+                        <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bill-of-entry-submission') active @endif">
+                            <a href="{{ url('commercial/import/bill-of-entry-submission') }}">
+                                <i class="las la-folder-plus"></i>
+                                Bill Of Entry Submission
+                            </a>
+                        </li>
                         <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bank-acceptance-entry') active @endif"><a
                                 href="{{ url('commercial/import/bank-acceptance-entry') }}"><i
                                     class="las la-folder-plus"></i>Bank Acpt. & Bill Payment </a></li>

@@ -83,9 +83,9 @@ class SalesContractController extends Controller
             ->where('m.sales_contract_status','!=',1)
             ->where('m.order_qty', '>', 0);
         if($request->buyer_id != 68){
-            $query->where('hr_unit_id', $request->unit_id);
+            $query->where('m.unit_id', $request->unit_id);
         }
-        $orderList = $query->get();
+        $orderList = $query->orderBy('m.order_delivery_date', 'asc')->get();
 
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
@@ -131,7 +131,7 @@ class SalesContractController extends Controller
                 $query->where('m.unit_id', $request->unit_id);
             }
 
-            $orderInfo = $query->get()->keyBy('order_id');
+            $orderInfo = $query->orderBy('m.order_delivery_date', 'asc')->get()->keyBy('order_id');
 
             $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
                 $q->destination = $amendOderInfo[$q->order_id]->destination??'';
@@ -168,7 +168,7 @@ class SalesContractController extends Controller
                 $query->where('m.unit_id', $request->unit_id);
             }
 
-            $orderList = $query->get();
+            $orderList = $query->orderBy('m.order_delivery_date', 'asc')->get();
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         }
 

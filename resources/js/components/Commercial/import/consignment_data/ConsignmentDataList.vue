@@ -236,6 +236,25 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
                                                     data-placement="top"
+                                                    title="Inspection Certificate"
+                                                    @click="
+                                                        viewInspectionCertificate(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Inspection Certificate</span
+                                                    >
+                                                </a>
+
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
                                                     title="Assessment
                                                         Purpose Latter"
                                                     @click="
@@ -271,6 +290,11 @@
             :item="viewIndemnityBondsData"
             @hideModal="IndemnityBondsModal = false"
         />
+        <InspectionCertificateModal
+            v-if="InspectionCertificateModal"
+            :item="viewInspectionCertificateData"
+            @hideModal="InspectionCertificateModal = false"
+        />
         <FreightCertificate
             v-if="freightCertificateModal"
             :item="freightCertificateData"
@@ -301,6 +325,7 @@ import AssessmentPurposeModal from "./AssessmentPurposeModal";
 import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
 import IndemnityBondsModal from "./IndemnityBondsModal";
+import InspectionCertificateModal from "./InspectionCertificateModal";
 
 export default {
     name: "Consignment_Data_List",
@@ -310,7 +335,8 @@ export default {
         AssessmentPurposeModal,
         FreightCertificate,
         CFForwardingDocument,
-        IndemnityBondsModal
+        IndemnityBondsModal,
+        InspectionCertificateModal
     },
     data() {
         return {
@@ -321,12 +347,14 @@ export default {
             originalDocumentModal: false,
             assessmentPurposeModal: false,
             freightCertificateModal: false,
+            InspectionCertificateModal:false,
             cfForwardingModal: false,
             viewShippingGuaranteeData: [],
             viewOriginalDocumentData: [],
             freightCertificateData: [],
             cfForwardingData: [],
             viewIndemnityBondsData:[],
+            viewInspectionCertificateData:[],
             viewAssessmentPurposeData: [],
             headers: [
                 {
@@ -502,6 +530,21 @@ export default {
                 console.log(e);
             }
         },
+        viewInspectionCertificate(data) {
+            this.viewInspectionCertificateData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/ic-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewInspectionCertificateData = response.data;
+                            this.InspectionCertificateModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         viewOriginalDocument(data) {
             this.viewOriginalDocumentData = [];
             try {
@@ -565,13 +608,3 @@ export default {
     },
 };
 </script>
-<style scoped v-if="tableData.length < 2">
-.dropdown-menu.show {
-    display: flex;
-}
-</style>
-<!-- <style scoped v-else>
-.dropdown-menu.show {
-    /* display: block; */
-}
-</style> -->

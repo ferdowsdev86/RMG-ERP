@@ -220,7 +220,7 @@
 
      <!-- bill Recieve modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width"  role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" style="width: 60% !important;" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="billRecieveDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -232,16 +232,9 @@
                         </button>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                    <div class="container">
-						
-						
-                        <div class="row mt-2">
-                        <div class="col-3"></div>
-                        <div class="col-6">
-
-
-                   <div class="row p-2 border border-dark rounded" v-if="modalType == 'Add'"  >
-							<div class="col-6" style="padding: 7px !important;">
+                        <div class="container">
+                            <div class="row" v-if="modalType == 'Add'"  >
+							<div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     
@@ -251,8 +244,8 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="padding: 7px !important;">
-                            <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_recieve_type == 'Truck Invoice'" style="margin-bottom: 0px !important;">
+                            <div class="col-6" >
+                            <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_recieve_type == 'Truck Invoice'">
                                     <vue-tags-input
                                     v-model="fields.truck"
                                       :tags="tags"
@@ -261,10 +254,16 @@
                                     />
                                     <label for="Truck No">Truck No</label>
                                 </div>
+                                <div class="form-group has-float-label v-tag-custom-style" v-else>
+                                    <input type="text" class="form-control"
+                                    :id="'commercial_invoice'" v-model="fields.commercial_invoice"
+                                        placeholder="Commercial Invoice" autocomplete="off" required/>
+                                    <label for="commercial_invoice">Commercial Invoice</label>
+                                </div>
                             </div>
 
 
-                            <div class="col-6" style="padding: 7px !important;">
+                            <div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -274,7 +273,7 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+                            <div class="col-6" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -284,7 +283,7 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+                            <div class="col-6" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label " 
                                    >
                                     <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
@@ -292,12 +291,13 @@
                                     <label :for="'file_path'">File</label>
                                </div>
                             </div>
+                          
 
-                            <div class="col-6" style="margin-top: 0px; padding: 7px !important;">
+                            <div class="col-6" style="margin-top: 0px;">
                                 <div class="form-group has-float-label"
-                                    style="margin-bottom: 0px;" >
+                                    style="margin-bottom: 0px">
                                     <div class="form-group has-float-label"
-                                            style="margin-bottom: 0px;">
+                                            style="margin-bottom: 0px">
                                             <textarea class="form-control" rows="1"
                                             :id="'remarks'"
                                                 v-model="fields.remarks"></textarea>
@@ -309,8 +309,8 @@
                            
                             </div>
 
-                           <div class="row border p-2 border-dark rounded" v-if="modalType != 'Add'">
-						          <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+                           <div class="row" v-if="modalType != 'Add'">
+						          <div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
 
@@ -320,7 +320,8 @@
                                </div>
                             </div>
 
-                            <div class="col-6"  style="margin-bottom: 0px; padding: 7px !important;">
+
+                            <div class="col-6" >
                             <div class="form-group has-float-label v-tag-custom-style" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
                                     <vue-tags-input
                                     v-model="fields.truck"
@@ -330,9 +331,15 @@
                                     />
                                     <label for="Truck No">Truck No</label>
                                 </div>
-                             </div>
+                                <div class="form-group has-float-label v-tag-custom-style" v-else>
+                                    <input type="text" class="form-control"
+                                    :id="'commercial_invoice'" v-model="fieldsEdit.commercial_invoice"
+                                        placeholder="Commercial Invoice" autocomplete="off" required/>
+                                    <label for="commercial_invoice">Commercial Invoice</label>
+                                </div>
+                            </div>
                           
-                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+                            <div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -342,7 +349,7 @@
                                </div>
                             </div>
                   
-                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+                            <div class="col-6" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -352,7 +359,7 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+                            <div class="col-6" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label" 
                                    >
                                     <input type="file" class="form-control"  
@@ -362,8 +369,8 @@
                                     <label :for="'file_path'">File</label>
                                </div>
                             </div>
-                           
-                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
+
+                            <div class="col-6" style="margin-top: 0px;">
                                 <div class="form-group has-float-label"
                                     style="margin-bottom: 0px">
                                     <div class="form-group has-float-label"
@@ -373,19 +380,14 @@
                                                 v-model="fieldsEdit.remarks"></textarea>
                                             <label :for="'remarks'">Remarks</label>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                         </div>
-                                    <div class="col-3">
-                                    </div>
-                                    <div class="col-3"></div>
-                                    <div class="col-6 text-right">
-                                        <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
-                                    </div>
-                                    <div class="col-3"></div>
-                                </div>
-                                   
+                                         </div>
+                                           </div>
+                                           </div>
+
+                                           <div class="col-12 text-right">
+                                           <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                            
+                                        </div>
                                     </div>
                                     </div>
                                 </div>
@@ -483,11 +485,19 @@
                            <div class="d-inline-block w-100 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.comment}}</div>
                            <div class="d-inline-block w-100 text-success" v-else>{{history.comment}}</div>
  
-                                            <b></b>
-                                            </li>
-                                    </ul>
-                                </div>
-                                </div>
+                         <b></b>
+                        </li>
+                      
+                     
+                 
+                  </ul>
+               </div>
+            </div>
+            
+                                 
+
+
+                                  
                                 </div>
                             </div>
                         </div>
@@ -523,12 +533,14 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
+                commercial_invoice:'',
                 truck_no:[],
                 truck:''
             },
              fieldsEdit:{
                 invoice:'',
                 bill_recieve_type:'',
+                commercial_invoice:'',
                 amount:'',
                 remarks:'',
                 truck_no:[],
@@ -627,7 +639,6 @@ export default {
     created() {
         this.tableData = this.attributes.billReceive;
         this.getUser = this.attributes.getUser;
-       
     },
     computed: {
         filteredData() {
@@ -685,8 +696,10 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
-                truck_no:''
+                truck_no:'',
+                truck:''
             };
+            this.tags = [];
             this.billRecieveDialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Bill Recieve`;
@@ -747,7 +760,7 @@ export default {
             this.fieldsEdit.amount = data.amount;
             this.tags = edit_truck_no;
             this.fieldsEdit.remarks = data.remarks;
-        
+            this.fieldsEdit.commercial_invoice = data.commercial_invoice;
             this.fieldsEdit.index = k;
             this.billRecieveDialog = true;
 
@@ -782,6 +795,8 @@ export default {
                             this.filteredData[k].remarks  = response.data.value.remarks;
                             this.filteredData[k].file_path = response.data.value.file_path;
                             this.filteredData[k].truck_no = response.data.value.truck_no;
+                            this.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+                            
                             this.fieldsEdit={
                                 invoice:'',
                                 bill_recieve_type:'',

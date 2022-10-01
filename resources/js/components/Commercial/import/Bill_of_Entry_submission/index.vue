@@ -27,18 +27,18 @@
                                 <v-card-title class="custom-header">
                                     Submission List
                                     <v-spacer></v-spacer>
-                                    <!-- <v-text-field
+                                    <v-text-field
                                         class="search-modify"
                                         v-model="search"
                                         append-icon="mdi-magnify"
                                         label="Search"
                                         single-line
                                         hide-details
-                                    ></v-text-field> -->
+                                    ></v-text-field>
                                 </v-card-title>
                             </div>
 
-                            <!-- <div class="panel-body">
+                            <div class="panel-body">
                                 <v-data-table
                                     :headers="headers"
                                     :items="filteredData"
@@ -130,7 +130,7 @@
                                                         >Edit</span
                                                     >
                                                 </a>
-                                                <a
+                                                <!-- <a
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         deletePlanning(
@@ -146,7 +146,7 @@
                                                     <span class="text-black"
                                                         >Delete</span
                                                     >
-                                                </a>
+                                                </a> -->
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -167,7 +167,7 @@
                                         </div>
                                     </template>
                                 </v-data-table>
-                            </div> -->
+                            </div>
                         </v-col>
                     </v-row>
                 </v-main>
@@ -184,11 +184,11 @@
                     @hideModal="editModal = false"
                 /> -->
                 <!-- end edit -->
-                <!-- <LetterPrintModal
+                <LetterPrintModal
                     v-if="letterPrintModal"
                     :item="viewLetterPrintData"
                     @hideModal="letterPrintModal = false"
-                /> -->
+                />
             </v-app>
         </div>
     </div>
@@ -197,95 +197,80 @@
 <script>
 import CreateModal from "./create";
 // import EditModal from "./Edit";
-// import LetterPrintModal from "./LetterPrint";
+import LetterPrintModal from "./letterPrint";
 
 export default {
     name: "Bill_of_Entry_Submission_List",
     components: {
         CreateModal,
         // EditModal,
-        // LetterPrintModal,
+        LetterPrintModal,
     },
     data() {
         return {
-            // filterIlcNbrInput: "",
-            // search: "",
-            // headers: [
-            //     {
-            //         text: "SL",
-            //         align: "center",
-            //         sortable: false,
-            //         value: "index",
-            //         // width: "7px",
-            //         divider: true,
-            //         class: "custom-header",
-            //     },
-            //     {
-            //         text: "Letter Code",
-            //         value: "payment_code",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
+            filterIlcNbrInput: "",
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7px",
+                    divider: true,
+                    class: "custom-header",
+                },
 
-            //     {
-            //         text: "File No",
-            //         value: "file_no",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Unit",
-            //         value: "hr_unit_short_name",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Buyer",
-            //         value: "b_shortname",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Ref No",
-            //         value: "ref_no",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Total Value",
-            //         value: "total_value",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Actions",
-            //         value: "actions",
-            //         // width: "100px",
-            //         align: "center",
-            //         sortable: false,
-            //         divider: true,
-            //     },
-            // ],
+
+                {
+                    text: "File No",
+                    value: "file_no",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Unit",
+                    value: "unit",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "submission Date",
+                    value: "submission_date",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Submission Code",
+                    value: "bill_submission_code",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
+            ],
             // currencyList: [],
-            // tableData: [],
+            tableData: [],
             createModal: false,
             createData: {},
             // editModal: false,
             // editData: {},
-            // viewLetterPrintData: [],
-            // letterPrintModal: false,
+            viewLetterPrintData: [],
+            letterPrintModal: false,
         };
     },
 
@@ -293,11 +278,11 @@ export default {
 
     mounted() {},
     created() {
-        // this.tableData = this.data;
+        this.tableData = this.data;
     },
     computed: {
-        // filteredData() {
-            // let conditions = [];
+        filteredData() {
+            let conditions = [];
             // if (this.filterIlcNbrInput) {
             //     conditions.push(this.filterIlcNbr);
             // }
@@ -310,15 +295,15 @@ export default {
             // if (this.filterDescriptionInput) {
             //     conditions.push(this.filterDescription);
             // }
-            // if (conditions.length > 0) {
-            //     return this.tableData.filter((data) => {
-            //         return conditions.every((condition) => {
-            //             return condition(data);
-            //         });
-            //     });
-            // }
-            // return this.tableData;
-        // },
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
+                });
+            }
+            return this.tableData;
+        },
     },
     methods: {
         // filterIlcNbr(item) {
@@ -378,21 +363,21 @@ export default {
         //             });
         // },
 
-        // viewLetterPrint(data) {
-        //     this.viewLetterPrintData = [];
-        //     try {
-        //         axios
-        //             .get("/commercial/bank/payment_planning/letter/" + data.id)
-        //             .then((response) => {
-        //                 if (response.data.type === "success") {
-        //                     this.viewLetterPrintData = response.data;
-        //                     this.letterPrintModal = true;
-        //                 }
-        //             });
-        //     } catch (e) {
-        //         console.log(e);
-        //     }
-        // },
+        viewLetterPrint(data) {
+            this.viewLetterPrintData = [];
+            try {
+                axios
+                    .get("/commercial/import/bill-of-entry-submission/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewLetterPrintData = response.data;
+                            this.letterPrintModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
     },
 };
 </script>

@@ -261,8 +261,14 @@
                                     <label for="commercial_invoice">Commercial Invoice</label>
                                 </div>
                             </div>
-
-
+                            <div class="col-6">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <v-select v-model="fields.supplier_id"  :options="supplierList" label="sup_name"
+                                     :reduce="(supplier) => supplier.sup_id"  placeholder="Choose Supplier..."></v-select>
+                                    <label :for="'supplier'">Supplier</label>
+                               </div>
+                            </div>
                             <div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
@@ -337,6 +343,15 @@
                                         placeholder="Commercial Invoice" autocomplete="off" required/>
                                     <label for="commercial_invoice">Commercial Invoice</label>
                                 </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <v-select v-model="fieldsEdit.supplier_id"  :options="supplierList" label="sup_name"
+                                     :reduce="(supplier) => supplier.sup_id"  placeholder="Choose Supplier..."></v-select>
+                                    <label :for="'supplier'">Supplier</label>
+                               </div>
                             </div>
                           
                             <div class="col-6">
@@ -487,17 +502,9 @@
  
                          <b></b>
                         </li>
-                      
-                     
-                 
                   </ul>
                </div>
-            </div>
-            
-                                 
-
-
-                                  
+            </div>  
                                 </div>
                             </div>
                         </div>
@@ -523,6 +530,7 @@ export default {
             confirmDialog: false,
             dialog: false,
             tags:[],
+            supplierList:[],
             dialogBranch:false,
             permission:false,
             modalType:'Add',
@@ -535,6 +543,7 @@ export default {
                 remarks:'',
                 commercial_invoice:'',
                 truck_no:[],
+                supplier_id:'',
                 truck:''
             },
              fieldsEdit:{
@@ -544,13 +553,13 @@ export default {
                 amount:'',
                 remarks:'',
                 truck_no:[],
+                supplier_id:'',
                 truck:''
             },
             fieldsConfirm:{
                 id:'',
                 receive_status:'',
                 status:'',
-              
             },
            
             search_params:{
@@ -569,6 +578,14 @@ export default {
                 //   width: "7%",
                     divider: true,
                     class: "custom-header",
+                },
+                {
+                    text: "Supplier",
+                    value: "supplier.sup_name",
+                    align: "center",
+                //   width: "20%",
+                    filterable: true,
+                    divider: true,
                 },
                 {
                     text: "Bill Date",
@@ -639,6 +656,7 @@ export default {
     created() {
         this.tableData = this.attributes.billReceive;
         this.getUser = this.attributes.getUser;
+        this.supplierList = this.attributes.supplier;
     },
     computed: {
         filteredData() {
@@ -697,6 +715,8 @@ export default {
                 amount:'',
                 remarks:'',
                 truck_no:'',
+                commercial_invoice:'',
+                supplier_id:'',
                 truck:''
             };
             this.tags = [];
@@ -761,6 +781,7 @@ export default {
             this.tags = edit_truck_no;
             this.fieldsEdit.remarks = data.remarks;
             this.fieldsEdit.commercial_invoice = data.commercial_invoice;
+            this.fieldsEdit.supplier_id =parseInt(data.supplier_id);
             this.fieldsEdit.index = k;
             this.billRecieveDialog = true;
 
@@ -796,13 +817,18 @@ export default {
                             this.filteredData[k].file_path = response.data.value.file_path;
                             this.filteredData[k].truck_no = response.data.value.truck_no;
                             this.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+                            this.filteredData[k].supplier_id = response.data.value.supplier_id;
+                            this.filteredData[k].supplier = response.data.value.supplier;
                             
                             this.fieldsEdit={
                                 invoice:'',
                                 bill_recieve_type:'',
                                 amount:'',
                                 remarks:'',
-                                truck_no:[]
+                                truck_no:'',
+                                commercial_invoice:'',
+                                supplier_id:'',
+                                truck:[]
                                         };
                           }
                        this.billRecieveDialog= false;
@@ -833,10 +859,13 @@ export default {
                         }
                         this.fields= {
                             invoice:'',
-                            bill_recieve_type:'',
-                            amount:'',
-                            remarks:'',
-                            truck_no:[]
+                                bill_recieve_type:'',
+                                amount:'',
+                                remarks:'',
+                                truck_no:'',
+                                commercial_invoice:'',
+                                supplier_id:'',
+                                truck:[]
                         };   
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })

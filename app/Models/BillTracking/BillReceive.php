@@ -3,6 +3,7 @@
 namespace App\Models\BillTracking;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\Supplier;
 
 class BillReceive extends Model
 {
@@ -22,6 +23,11 @@ class BillReceive extends Model
     public function bill_receive_history()
     {
         return $this->hasMany(BillReceiveHistory::class,'bill_recieve_id','id');
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
     }
 
    

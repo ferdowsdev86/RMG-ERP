@@ -3,7 +3,8 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addUd"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addUd"><i class="las la-plus-circle"></i> Add New Ud</button>
+                    <button class="btn btn-success btn-sm" @click="addFoc"><i class="las la-plus-circle"></i> Add New Foc</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -182,119 +183,119 @@
               id="body_result_section"
             >
               <div class="panel">
-      <div class="panel-body">
-        <div class="row">
-          <div class="col-3">
-            <div class="form-group has-required has-float-label">
-              <input
-                type="text"
-                id="ud_no"
-                placeholder="Enter UD No"
-                class="form-control"
-                v-model="fields.ud_no"
-                autocomplete="off"
-                required
-              />
-              <label for="ud_no"> UD NO </label>
-            </div>
+                <div class="panel-body">
+                  <div class="row">
+                    <div class="col-3">
+                      <div class="form-group has-required has-float-label">
+                        <input
+                          type="text"
+                          id="ud_no"
+                          placeholder="Enter UD No"
+                          class="form-control"
+                          v-model="fields.ud_no"
+                          autocomplete="off"
+                          required
+                        />
+                        <label for="ud_no"> UD NO </label>
+                      </div>
 
-            <div class="form-group has-required has-float-label">
-              <input
-                type="date"
-                id="ud_date"
-                placeholder="Enter UD Date"
-                class="form-control"
-                v-model="fields.ud_date"
-                autocomplete="off"
-                required
-              />
-              <label for="ud_date"> UD Date </label>
+                      <div class="form-group has-required has-float-label">
+                        <input
+                          type="date"
+                          id="ud_date"
+                          placeholder="Enter UD Date"
+                          class="form-control"
+                          v-model="fields.ud_date"
+                          autocomplete="off"
+                          required
+                        />
+                        <label for="ud_date"> UD Date </label>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="form-group has-float-label">
+                        <input
+                          type="text"
+                          id="ud_remarks"
+                          placeholder="Enter Remarks"
+                          class="form-control"
+                          v-model="fields.remarks"
+                          autocomplete="off"
+                          required
+                        />
+                        <label for="ud_remarks"> Remarks </label>
+                      </div>
+                      <div class="form-group has-float-label">
+                        <input
+                          type="text"
+                          id="ud_gmt_qty"
+                          
+                          class="form-control"
+                          v-model="fields.garment_qty"
+                          autocomplete="off"
+                          readonly
+                        />
+                        <label for="ud_gmt_qty"> Garment Qty </label>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="form-group has-float-label">
+                        <v-select
+                          v-model="file_id"
+                          :options="files"
+                          label="file_no"
+                          :reduce="(file_no) => file_no.id"
+                          placeholder="Select File No"
+                          @input="slectFileNo"
+                        
+                        >
+                          
+                        </v-select>
+                        <label for="file_no"> File</label>
+                      </div>
+                      <div class="form-group has-float-label">
+                        <v-select
+                          v-model="fields.lc"
+                          :options="btbMaster"
+                          label="lc_number"
+                          :reduce="(lc_number) => lc_number.id"
+                          placeholder="Select Lc No"
+                          @input="slectLcNo"
+                          multiple
+                        >
+                          
+                        </v-select>
+                        <label for="lc"> Lc No </label>
+                      </div>
+                      
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group">
+                        <button
+                          type="button"
+                          class="btn btn-outline-success btn-md"
+                          @click="searchItem()"
+                          style="width: 100%; border-radius: 5px"
+                        >
+                          <i class="fa fa-refresh"></i> Search
+                        </button>
+                      </div>
+                      <div class="form-group">
+                        <!-- <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:100%;border-radius: 5px;">Add Order</button> -->
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          @click="saveUd()"
+                          style="width: 100%; border-radius: 5px"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- /.end panel body -->
             </div>
-          </div>
-          <div class="col-3">
-            <div class="form-group has-float-label">
-              <input
-                type="text"
-                id="ud_remarks"
-                placeholder="Enter Remarks"
-                class="form-control"
-                v-model="fields.remarks"
-                autocomplete="off"
-                required
-              />
-              <label for="ud_remarks"> Remarks </label>
-            </div>
-            <div class="form-group has-float-label">
-              <input
-                type="text"
-                id="ud_gmt_qty"
-                
-                class="form-control"
-                v-model="fields.garment_qty"
-                autocomplete="off"
-                readonly
-              />
-              <label for="ud_gmt_qty"> Garment Qty </label>
-            </div>
-          </div>
-          <div class="col-3">
-            <div class="form-group has-float-label">
-              <v-select
-                v-model="file_id"
-                :options="files"
-                label="file_no"
-                :reduce="(file_no) => file_no.id"
-                placeholder="Select File No"
-                @input="slectFileNo"
-               
-              >
-                
-              </v-select>
-              <label for="file_no"> File</label>
-            </div>
-            <div class="form-group has-float-label">
-              <v-select
-                v-model="fields.lc"
-                :options="btbMaster"
-                label="lc_number"
-                :reduce="(lc_number) => lc_number.id"
-                placeholder="Select Lc No"
-                @input="slectLcNo"
-                multiple
-              >
-                
-              </v-select>
-              <label for="lc"> Lc No </label>
-            </div>
-            
-          </div>
-          <div class="col-md-3">
-            <div class="form-group">
-              <button
-                type="button"
-                class="btn btn-outline-success btn-md"
-                @click="searchItem()"
-                style="width: 100%; border-radius: 5px"
-              >
-                <i class="fa fa-refresh"></i> Search
-              </button>
-            </div>
-            <div class="form-group">
-              <!-- <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:100%;border-radius: 5px;">Add Order</button> -->
-              <button
-                type="button"
-                class="btn btn-primary btn-sm"
-                @click="saveUd()"
-                style="width: 100%; border-radius: 5px"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- /.end panel body -->
-    </div>
 
     <div class="panel">
       <div class="panel-heading">
@@ -908,12 +909,17 @@
       </div>
     </div>
     <!-- Pi Info Modal End-->
+    <FocModal v-if="FocModal" :item="focData" @hideModal="FocModal = false"  />
     </div>
 </template>
 
 <script>
+  import FocModal from './FocModal';
 export default {
     name: "SalesContract",
+    components: {
+      FocModal
+    },
     data() {
         return {
             filterFileNo: "",
@@ -922,6 +928,8 @@ export default {
             lc_id: [],
             file_id: "",
             prev_order_info: [],
+            FocModal:false,
+            focData:[],
             fields: {
                 file: {},
                 file_no: "",
@@ -1051,6 +1059,25 @@ export default {
         addUd(){
             
             $("#addUdInfoModal").modal("show");
+        },
+        addFoc(){
+          this.FocModal= true;
+          axios({
+              url: '/commercial/import/ud/get_foc_info',
+              method: 'post',
+             
+            })
+          .then((response) => {
+            
+            this.focData = response.data.foc_info;
+            
+          })
+          .catch((error) => {
+            console.log(error);
+            this.errors = true;
+          });
+
+
         },
         searchItem() {          
         // axios.get(`/commercial/import/ud/get_pi_info/${this.file_id}`)

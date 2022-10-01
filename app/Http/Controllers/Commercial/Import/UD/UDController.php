@@ -429,4 +429,59 @@ class UDController extends Controller
         }
 
     }
+
+    public function focInfo(){
+
+        $data['type'] = 'error';
+        try {
+            $data['foc_info'] = DB::table('mbmcomm.import_foc')
+            
+            ->get();
+            
+            
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+
+    }
+
+    public function focChildInfo($foc_id){
+
+        $data['type'] = 'error';
+        try {
+            $data['foc_child_info'] = DB::table('mbmcomm.import_foc_child as a')
+            ->leftJoin('mbmcomm.import_foc as b','a.foc_import_id','b.id')
+            ->leftJoin('mr_purchase_order as c','a.po_id','c.po_id')
+            ->leftJoin('cm_sales_contract as d','b.sales_contract_id','d.id')
+            ->leftJoin('mr_order_entry as e','c.mr_order_entry_order_id','e.order_id')
+            ->leftJoin('mr_style as f','e.mr_style_stl_id','f.stl_id')
+            ->leftJoin('mr_supplier as g','b.supplier_sup_id','g.sup_id')
+            ->leftJoin('uom as h','b.uom_id','h.id')
+            ->select(
+                'a.*',
+                'b.*',
+                'c.po_no',
+                'd.lc_contract_no',
+                'e.order_code',
+                'e.order_delivery_date',
+                'f.stl_no',
+                'g.sup_name',
+                'h.measurement_name',
+
+            )
+            ->where('foc_import_id',$foc_id)
+            ->get();
+            
+            
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+
+    }
 }

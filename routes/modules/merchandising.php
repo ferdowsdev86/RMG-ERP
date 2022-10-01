@@ -899,6 +899,8 @@ Route::get('merch/sales_contract/getcontractlist', 'Merch\Salescontract\SalesCon
 Route::post('merch/sales_contract/sales_contract_store', 'Merch\Salescontract\SalesContractController@salesStore');
 Route::get('merch/sales_contract/getorderlist', 'Merch\Salescontract\SalesContractController@getOrderList');
 Route::get('merch/sales_contract/getorderlist_for_amend', 'Merch\Salescontract\SalesContractController@getOrderListForAmendment');
+Route::get('merch/sales_contract/filterOrderListDateWise', 'Merch\Salescontract\SalesContractController@filterOrderListDateWise');
+Route::get('merch/sales_contract/filter_order_list_date_wise_for_amend', 'Merch\Salescontract\SalesContractController@filterOrderListDateWiseForAmend');
 Route::get('merch/sales_contract/sales_contract_list', 'Merch\Salescontract\SalesContractController@salesContractList');
 Route::get('merch/sales_contract/sales_contract_get_data', 'Merch\Salescontract\SalesContractController@getData');
 Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract\SalesContractController@edit');

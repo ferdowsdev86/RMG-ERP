@@ -254,6 +254,12 @@
                                     />
                                     <label for="Truck No">Truck No</label>
                                 </div>
+                                <div class="form-group has-float-label v-tag-custom-style" v-else>
+                                    <input type="text" class="form-control"
+                                    :id="'commercial_invoice'" v-model="fields.commercial_invoice"
+                                        placeholder="Commercial Invoice" autocomplete="off" required/>
+                                    <label for="commercial_invoice">Commercial Invoice</label>
+                                </div>
                             </div>
 
 
@@ -285,8 +291,6 @@
                                     <label :for="'file_path'">File</label>
                                </div>
                             </div>
-
-                          
                           
 
                             <div class="col-6" style="margin-top: 0px;">
@@ -327,8 +331,13 @@
                                     />
                                     <label for="Truck No">Truck No</label>
                                 </div>
+                                <div class="form-group has-float-label v-tag-custom-style" v-else>
+                                    <input type="text" class="form-control"
+                                    :id="'commercial_invoice'" v-model="fieldsEdit.commercial_invoice"
+                                        placeholder="Commercial Invoice" autocomplete="off" required/>
+                                    <label for="commercial_invoice">Commercial Invoice</label>
+                                </div>
                             </div>
-                           
                           
                             <div class="col-6">
                                 <div class="form-group has-float-label has-required"
@@ -339,10 +348,6 @@
                                     <label :for="'invoice'">Invoice</label>
                                </div>
                             </div>
-
-                          
-
-                       
                   
                             <div class="col-6" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label has-required"
@@ -364,9 +369,6 @@
                                     <label :for="'file_path'">File</label>
                                </div>
                             </div>
-
-                           
-                           
 
                             <div class="col-6" style="margin-top: 0px;">
                                 <div class="form-group has-float-label"
@@ -531,12 +533,14 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
+                commercial_invoice:'',
                 truck_no:[],
                 truck:''
             },
              fieldsEdit:{
                 invoice:'',
                 bill_recieve_type:'',
+                commercial_invoice:'',
                 amount:'',
                 remarks:'',
                 truck_no:[],
@@ -635,7 +639,6 @@ export default {
     created() {
         this.tableData = this.attributes.billReceive;
         this.getUser = this.attributes.getUser;
-       
     },
     computed: {
         filteredData() {
@@ -693,8 +696,10 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
-                truck_no:''
+                truck_no:'',
+                truck:''
             };
+            this.tags = [];
             this.billRecieveDialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Bill Recieve`;
@@ -755,7 +760,7 @@ export default {
             this.fieldsEdit.amount = data.amount;
             this.tags = edit_truck_no;
             this.fieldsEdit.remarks = data.remarks;
-        
+            this.fieldsEdit.commercial_invoice = data.commercial_invoice;
             this.fieldsEdit.index = k;
             this.billRecieveDialog = true;
 
@@ -790,6 +795,8 @@ export default {
                             this.filteredData[k].remarks  = response.data.value.remarks;
                             this.filteredData[k].file_path = response.data.value.file_path;
                             this.filteredData[k].truck_no = response.data.value.truck_no;
+                            this.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+                            
                             this.fieldsEdit={
                                 invoice:'',
                                 bill_recieve_type:'',

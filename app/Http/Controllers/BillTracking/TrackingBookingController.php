@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\BillTracking\TrackingBooking;
-use App\Models\BillTracking\Setup\TransportName;
+use App\Models\BillTracking\Setup\BillType;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\Unit;
 use Validator;
@@ -20,7 +20,7 @@ class TrackingBookingController extends Controller
      */
     public function index()
     {
-        $data['transportName'] = TransportName::get();
+     
         $data['supplier'] = Supplier::get();
         $data['trackingBooking'] = TrackingBooking::with('unit')->orderBy('id', 'desc')->get();
         $data['unitList'] = Unit::get();
@@ -58,7 +58,7 @@ class TrackingBookingController extends Controller
             {
                     $validator = Validator::make($val,[
                         "unit_id" => 'required',
-                        "transport_name" => 'required',
+                        "bill_type" => 'required',
                         "booking_date" => 'required',
                         "amount" => 'required',
                         "vehicle_sl" => 'required',
@@ -73,7 +73,7 @@ class TrackingBookingController extends Controller
               
                 $trackingBooking = new TrackingBooking();
                 $trackingBooking->unit_id = $val['unit_id'];;
-                $trackingBooking->transport_name = $val['transport_name'];
+                $trackingBooking->bill_type = $val['bill_type'];
                 $trackingBooking->booking_date = $val['booking_date'];;
                 $trackingBooking->destination = $val['destination'];
                 $trackingBooking->vehicle_sl = $val['vehicle_sl'];
@@ -134,7 +134,7 @@ class TrackingBookingController extends Controller
 
       $validator = Validator::make($request->all(), [
         "unit_id" => 'required',
-        "transport_name" => 'required',
+        "bill_type" => 'required',
         "booking_date" => 'required',
         "amount" => 'required',
          
@@ -146,7 +146,7 @@ class TrackingBookingController extends Controller
           return $data;
       }
       else{
-          if(DB::table('tracking_booking')->where([['unit_id',$request->unit_id],['transport_name',$request->transport_name],['id','<>',$id]])->exists())
+          if(DB::table('tracking_booking')->where([['unit_id',$request->unit_id],['bill_type',$request->bill_type],['id','<>',$id]])->exists())
           {
               $data["message"] = "This record already used!";
               return $data;

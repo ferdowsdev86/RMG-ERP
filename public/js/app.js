@@ -7211,7 +7211,8 @@ __webpack_require__.r(__webpack_exports__);
         sortable: false,
         divider: true
       }],
-      tableData: []
+      tableData: [],
+      billType: []
     };
   },
   props: ["attributes"],
@@ -7219,6 +7220,7 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.billReceive;
     this.getUser = this.attributes.getUser;
     this.supplierList = this.attributes.supplier;
+    this.billTypeList = this.attributes.billType;
   },
   computed: {
     filteredData: function filteredData() {
@@ -7467,10 +7469,10 @@ __webpack_require__.r(__webpack_exports__);
       modalType: 'Add',
       modalTitle: '',
       fields: {
-        transport_name: ''
+        bill_type: ''
       },
       fieldsEdit: {
-        transport_name: ''
+        bill_type: ''
       },
       search: "",
       headers: [{
@@ -7482,8 +7484,8 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }, {
-        text: "Transport Name",
-        value: "transport_name",
+        text: "Bill Type",
+        value: "bill_type",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -7501,7 +7503,7 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["attributes"],
   created: function created() {
-    this.tableData = this.attributes.transportName;
+    this.tableData = this.attributes.billType;
   },
   computed: {
     filteredData: function filteredData() {
@@ -7556,15 +7558,15 @@ __webpack_require__.r(__webpack_exports__);
     },
     addtransportName: function addtransportName() {
       this.fields = {
-        transport_name: ''
+        bill_type: ''
       }, this.modalType = 'Add';
-      this.modalTitle = "Add Transport Name";
+      this.modalTitle = "Add Bill Type";
       this.dialog = true;
     },
     deletetransportName: function deletetransportName(data, k) {
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.transport_name = data.transport_name;
+      this.fieldsEdit.bill_type = data.bill_type;
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
@@ -7598,10 +7600,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     edittransportName: function edittransportName(data, k) {
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.transport_name = data.transport_name;
+      this.fieldsEdit.bill_type = data.bill_type;
       this.fieldsEdit.index = k;
       this.modalType = 'Update';
-      this.modalTitle = "Edit Transport Name";
+      this.modalTitle = "Edit Bill Type";
       this.dialog = true;
     },
     update: function update() {
@@ -7613,10 +7615,10 @@ __webpack_require__.r(__webpack_exports__);
         axios.patch('/bill_tracking/setup/transport_name/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
-            console.log(response.data.transport_name);
-            _this2.filteredData[k].transport_name = response.data.value.transport_name;
+            console.log(response.data.bill_type);
+            _this2.filteredData[k].bill_type = response.data.value.bill_type;
             _this2.fieldsEdit = {
-              transport_name: ''
+              bill_type: ''
             };
           }
 
@@ -7635,7 +7637,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.filteredData.unshift(response.data.value);
 
           _this3.fields = {
-            transport_name: ''
+            bill_type: ''
           };
           _this3.dialog = false;
         }
@@ -20027,6 +20029,12 @@ __webpack_require__.r(__webpack_exports__);
     return {
       filterIlcNbrInput: "",
       search: "",
+      dialog_title: "",
+      inputField: {
+        files: null,
+        selected_packing_no: null
+      },
+      dialog: false,
       headers: [{
         text: "SL",
         align: "center",
@@ -20118,6 +20126,9 @@ __webpack_require__.r(__webpack_exports__);
     //         ?.toLowerCase()
     //         .includes(this.filterIlcNbrInput.toLowerCase());
     // },
+    onFileChange: function onFileChange(event) {
+      this.inputField.files = event.target.files;
+    },
     create: function create() {
       var _this = this;
 
@@ -20181,6 +20192,33 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    deleteFile: function deleteFile(po_file_id, row, col) {
+      var self = this;
+
+      if (confirm("Want to delete?")) {
+        axios["delete"]("/production/packing/deleteFile/" + po_file_id).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === "success") {
+            self.files[row].splice(col, 1);
+          }
+        })["catch"](function () {
+          console.log("FAILURE!!");
+        });
+      }
+    },
+    uploadPackingFile: function uploadPackingFile(id) {
+      var _this3 = this;
+
+      axios.get("/commercial/import/file_upload_data/" + id).then(function (response) {
+        if (response.data.type === "success") {
+          _this3.files = response.data.value;
+        }
+      });
+      $("#files").val(null);
+      this.dialog_title = 'Submission File';
+      this.dialog = true;
     }
   }
 });
@@ -54951,10 +54989,10 @@ var render = function render() {
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.bill_recieve,
-      label: "value",
+      options: _vm.billTypeList,
+      label: "bill_type",
       reduce: function reduce(bill_type) {
-        return bill_type.value;
+        return bill_type.bill_type;
       },
       placeholder: "Choose Bill Recieve..."
     },
@@ -55206,10 +55244,10 @@ var render = function render() {
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.bill_recieve,
-      label: "value",
+      options: _vm.billTypeList,
+      label: "bill_type",
       reduce: function reduce(bill_type) {
-        return bill_type.value;
+        return bill_type.bill_type;
       },
       placeholder: "Choose Bill Recieve..."
     },
@@ -55713,7 +55751,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Transport Name List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Bill Type List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -56018,7 +56056,7 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete " + _vm._s(_vm.fieldsEdit.transport_name) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Are you sure you want to delete " + _vm._s(_vm.fieldsEdit.bill_type) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -56101,31 +56139,31 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.transport_name,
-      expression: "fields.transport_name"
+      value: _vm.fields.bill_type,
+      expression: "fields.bill_type"
     }],
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "transport_name",
-      placeholder: "Transport Name",
+      id: "bill_type",
+      placeholder: "Bill Type",
       autocomplete: "off"
     },
     domProps: {
-      value: _vm.fields.transport_name
+      value: _vm.fields.bill_type
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fields, "transport_name", $event.target.value);
+        _vm.$set(_vm.fields, "bill_type", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "transport_name"
+      "for": "bill_type"
     }
-  }, [_vm._v("Transport Name")])])])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
+  }, [_vm._v("Bill Type")])])])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
@@ -56138,31 +56176,31 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fieldsEdit.transport_name,
-      expression: "fieldsEdit.transport_name"
+      value: _vm.fieldsEdit.bill_type,
+      expression: "fieldsEdit.bill_type"
     }],
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "transport_name",
-      placeholder: "Transport Name",
+      id: "bill_type",
+      placeholder: "Bill Type",
       autocomplete: "off"
     },
     domProps: {
-      value: _vm.fieldsEdit.transport_name
+      value: _vm.fieldsEdit.bill_type
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fieldsEdit, "transport_name", $event.target.value);
+        _vm.$set(_vm.fieldsEdit, "bill_type", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "transport_name"
+      "for": "bill_type"
     }
-  }, [_vm._v("Transport Name")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bill Type")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -92727,10 +92765,120 @@ var render = function render() {
           staticClass: "text-warning fa fa-file bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Letter Print")])])])])];
+        }, [_vm._v("Letter Print")])]), _vm._v(" "), _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.uploadPackingFile(item.id);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "ace-icon fa fa-upload bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("Upload")])])])])];
       }
     }])
-  })], 1)])], 1)], 1), _vm._v(" "), _vm.createModal ? _c("CreateModal", {
+  })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.dialog,
+      callback: function callback($$v) {
+        _vm.dialog = $$v;
+      },
+      expression: "dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", [_vm._v(_vm._s(_vm.dialog_title) + " - Submission Files")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.inputField.files = null;
+        _vm.dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "form-group file-zone"
+  }, [_c("label", [_vm._v("Packing Upload")]), _vm._v(" "), _c("input", {
+    ref: "files",
+    attrs: {
+      type: "file",
+      id: "files",
+      multiple: "multiple"
+    },
+    on: {
+      change: function change($event) {
+        return _vm.onFileChange($event);
+      }
+    }
+  })]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("tbody", _vm._l(_vm.files, function (items, index) {
+    return _c("tr", {
+      key: index
+    }, _vm._l(items, function (filedata, filedataindex) {
+      return _c("td", {
+        key: filedataindex
+      }, [_c("a", {
+        attrs: {
+          href: "/production/packing/downloadFile/" + filedata.id,
+          target: "blank",
+          "data-placement": "bottom",
+          "data-toggle": "tooltip",
+          title: filedata.filename
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-file fa-2x",
+        staticStyle: {
+          color: "cadetblue"
+        }
+      })]), _vm._v(" "), _c("a", {
+        staticClass: "fa fa-times",
+        staticStyle: {
+          "vertical-align": "5px !important",
+          border: "1px solid red",
+          "border-radius": "25px !important",
+          background: "red !important",
+          color: "#fff !important"
+        },
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.deleteFile(filedata.id, index, filedataindex);
+          }
+        }
+      })]);
+    }), 0);
+  }), 0)])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "cyan darken-1"
+    },
+    on: {
+      click: _vm.saveFile
+    }
+  }, [_vm._v("\n                            Save\n                        ")])], 1)], 1)], 1), _vm._v(" "), _vm.createModal ? _c("CreateModal", {
     attrs: {
       data: _vm.createData
     },
@@ -370165,7 +370313,7 @@ Vue.component('bill-recieve', __webpack_require__(/*! ../components/Bill-Booking
 Vue.component('bill-audit', __webpack_require__(/*! ../components/Bill-Booking/BillAudit.vue */ "./resources/js/components/Bill-Booking/BillAudit.vue")["default"]);
 Vue.component('bill-finace', __webpack_require__(/*! ../components/Bill-Booking/BillFinace.vue */ "./resources/js/components/Bill-Booking/BillFinace.vue")["default"]); //setup
 
-Vue.component('transport-setup', __webpack_require__(/*! ../components/Bill-Booking/Setup/TransportSetup.vue */ "./resources/js/components/Bill-Booking/Setup/TransportSetup.vue")["default"]);
+Vue.component('bill-type-setup', __webpack_require__(/*! ../components/Bill-Booking/Setup/TransportSetup.vue */ "./resources/js/components/Bill-Booking/Setup/TransportSetup.vue")["default"]);
 
 /***/ }),
 

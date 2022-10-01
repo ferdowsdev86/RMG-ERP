@@ -238,8 +238,8 @@
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     
-                        <v-select v-model="fields.bill_recieve_type"  :options="bill_recieve" label="value"
-                        :reduce="(bill_type) => bill_type.value"  placeholder="Choose Bill Recieve..."></v-select>
+                        <v-select v-model="fields.bill_recieve_type"  :options="billTypeList" label="bill_type"
+                        :reduce="(bill_type) => bill_type.bill_type"  placeholder="Choose Bill Recieve..."></v-select>
                                     <label :for="'bill_recieve_type'">Bill Type</label>
                                </div>
                             </div>
@@ -320,8 +320,8 @@
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
 
-                        <v-select v-model="fieldsEdit.bill_recieve_type"  :options="bill_recieve" label="value"
-                        :reduce="(bill_type) => bill_type.value"  placeholder="Choose Bill Recieve..."></v-select>
+                        <v-select v-model="fieldsEdit.bill_recieve_type"  :options="billTypeList" label="bill_type"
+                        :reduce="(bill_type) => bill_type.bill_type"  placeholder="Choose Bill Recieve..."></v-select>
                                     <label :for="'bill_recieve_type'">Bill Type</label>
                                </div>
                             </div>
@@ -649,6 +649,7 @@ export default {
                 },
             ],
             tableData: [],
+            billType: [],
            
         };
     },
@@ -657,6 +658,8 @@ export default {
         this.tableData = this.attributes.billReceive;
         this.getUser = this.attributes.getUser;
         this.supplierList = this.attributes.supplier;
+        this.billTypeList = this.attributes.billType;
+       
     },
     computed: {
         filteredData() {

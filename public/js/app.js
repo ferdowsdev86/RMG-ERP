@@ -7084,6 +7084,7 @@ __webpack_require__.r(__webpack_exports__);
       confirmDialog: false,
       dialog: false,
       tags: [],
+      supplierList: [],
       dialogBranch: false,
       permission: false,
       modalType: 'Add',
@@ -7096,6 +7097,7 @@ __webpack_require__.r(__webpack_exports__);
         remarks: '',
         commercial_invoice: '',
         truck_no: [],
+        supplier_id: '',
         truck: ''
       },
       fieldsEdit: {
@@ -7105,6 +7107,7 @@ __webpack_require__.r(__webpack_exports__);
         amount: '',
         remarks: '',
         truck_no: [],
+        supplier_id: '',
         truck: ''
       },
       fieldsConfirm: {
@@ -7151,6 +7154,13 @@ __webpack_require__.r(__webpack_exports__);
         //   width: "7%",
         divider: true,
         "class": "custom-header"
+      }, {
+        text: "Supplier",
+        value: "supplier.sup_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
       }, {
         text: "Bill Date",
         value: "bill_of_date",
@@ -7208,6 +7218,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.billReceive;
     this.getUser = this.attributes.getUser;
+    this.supplierList = this.attributes.supplier;
   },
   computed: {
     filteredData: function filteredData() {
@@ -7275,6 +7286,8 @@ __webpack_require__.r(__webpack_exports__);
         amount: '',
         remarks: '',
         truck_no: '',
+        commercial_invoice: '',
+        supplier_id: '',
         truck: ''
       };
       this.tags = [];
@@ -7339,6 +7352,7 @@ __webpack_require__.r(__webpack_exports__);
       this.tags = edit_truck_no;
       this.fieldsEdit.remarks = data.remarks;
       this.fieldsEdit.commercial_invoice = data.commercial_invoice;
+      this.fieldsEdit.supplier_id = parseInt(data.supplier_id);
       this.fieldsEdit.index = k;
       this.billRecieveDialog = true;
       this.modalType = 'Update';
@@ -7370,12 +7384,17 @@ __webpack_require__.r(__webpack_exports__);
             _this3.filteredData[k].file_path = response.data.value.file_path;
             _this3.filteredData[k].truck_no = response.data.value.truck_no;
             _this3.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+            _this3.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this3.filteredData[k].supplier = response.data.value.supplier;
             _this3.fieldsEdit = {
               invoice: '',
               bill_recieve_type: '',
               amount: '',
               remarks: '',
-              truck_no: []
+              truck_no: '',
+              commercial_invoice: '',
+              supplier_id: '',
+              truck: []
             };
           }
 
@@ -7412,7 +7431,10 @@ __webpack_require__.r(__webpack_exports__);
           bill_recieve_type: '',
           amount: '',
           remarks: '',
-          truck_no: []
+          truck_no: '',
+          commercial_invoice: '',
+          supplier_id: '',
+          truck: []
         };
         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
       });
@@ -54825,6 +54847,33 @@ var render = function render() {
     staticStyle: {
       "margin-bottom": "0px"
     }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.supplierList,
+      label: "sup_name",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      placeholder: "Choose Supplier..."
+    },
+    model: {
+      value: _vm.fields.supplier_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "supplier_id", $$v);
+      },
+      expression: "fields.supplier_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -55047,6 +55096,33 @@ var render = function render() {
       "for": "commercial_invoice"
     }
   }, [_vm._v("Commercial Invoice")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.supplierList,
+      label: "sup_name",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      placeholder: "Choose Supplier..."
+    },
+    model: {
+      value: _vm.fieldsEdit.supplier_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "supplier_id", $$v);
+      },
+      expression: "fieldsEdit.supplier_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",

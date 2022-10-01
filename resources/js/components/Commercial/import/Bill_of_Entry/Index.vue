@@ -148,6 +148,16 @@
                                                 class="ace-icon fa fa-eye bigger-120"
                                             ></i
                                         ></button>
+                                    
+                                        <button
+                                            type="button"
+                                            class="btn btn-xs btn-info"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="Consignment Edit"
+                                            @click="billOfEntryReport()"
+                                            ><i class="fa fa-print" aria-hidden="true"></i>
+                                        </button>
                                         <!-- <a
                                             type="button"
                                             class="btn btn-xs btn-info text-white"
@@ -237,14 +247,6 @@
                                         <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
                                     </div>
                                     </div>
-                                    
-                                    
-                                    
-                                    
-                                    
-                                    
-                                   
-                                   
                                     
                                 </div>
                             </div>
@@ -382,6 +384,165 @@
                 </div>
             </div>
         </div>
+        <div id="splTrack-modal" v-if="BillOfEntryReport" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Bill Of Entry Report</h4>
+                         <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printBillOfEntryReport()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container" id="printArea" style="width:100%;">
+                                    <div class="row" id="printAreaOdc">
+                                    <div class="col">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div
+                                                    style="
+                                                        text-align: right !important;
+                                                    "
+                                                >
+                                                    <img
+                                                        class=""
+                                                        :src="image_src"
+                                                        alt="Image Not Found"
+                                                        style="max-height: 70px"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row fixed-a4-height">
+                                            <div class="col">
+                                                <p>MBM-89//CTB</p>
+                                                <p>April 28, 2022</p>
+                                                <br>
+                                                <p>The Manager,</p>
+                                                <p>CITIBANK, N.A</p>
+                                                <p>Laila Tower, 1st Floor</p>
+                                                <p>8 Gulshan Avenue, Gulshan-1</p>
+                                                <p>Dhaka-1212</p>
+                                               <br>
+                                              
+                                                <p>Dear Sir,</p>
+                                                <br>
+                                                <p> <b>Subject: </b>Submission of Photocopy Bills of Entry.
+                                                </p>
+                                                <br>
+                                                <p>
+                                                We are submitting herewith the foolowing photocopy of Bill of Entry for your onward submission to the exchange control dept. of Bangladesh Bank.
+                                                </p>
+                                                <table
+                                                    class="table table-borderless "
+                                                >
+                                                    <tr>
+                                                        <th>Sl. No</th>
+                                                        <th>Import L/C No.</th>
+                                                        <th>Invoice Value</th>
+                                                        <th>Bills Of Entry No</th>
+                                                        <th>Date</th>
+                                                        <th>File No</th>
+                                                    </tr>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td  style="font-weight: bold;">
+                                                        </td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </table>
+                                                <p>Kindly acknowledge receipt.</p>
+                                                <br />
+                                                <p>Thanking you,</p>
+                                                <br />
+                                                <p>Yours faithfully,</p>
+                                                <p>
+                                                    For MBM Garments Ltd.
+                                                </p>
+                                                <br />
+                                                <br />
+                                                <br />
+                                                <p class="bt-1">
+                                                    (Authorized Signature)
+                                                </p>
+                                                <p >
+                                                   Encls 1(One) Bills of Entry
+                                                </p>
+                                                <p >
+                                                 Alam
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="content-footer-part">
+                                            <div
+                                                class="row bb-2"
+                                                style="font-style: italic"
+                                            >
+                                                <p>
+                                                  
+                                                </p>
+                                            </div>
+                                            <div
+                                                class="row footer-address-section"
+                                            >
+                                                <div class="col br-2">
+                                                    <p>
+                                                    Factory : MBM Garments Ltd.
+                                                    </p>
+                                                    <p>
+                                                     M 19 & M 14, Section-14, Mirpur, Dhaka-1206, Bangladesh. Phone :900 1357,805 5714 ,
+                                                    </p>
+                                                    <p>
+                                                       805 5715 .Fax :(8802) 805 5038. Email:mbmcomm@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                                <div class="col">
+                                                    <p>
+                                                        Corporate Office: Plot:
+                                                        # 1358, Road # 50
+                                                        (old),9 (new)
+                                                    </p>
+                                                     <p>
+                                                        Avenue # 11, Mirpur
+                                                        DOHS,Dhaka, PABX:
+                                                        +8809611 411 411
+                                                     </p>
+                                                      <p>
+                                                        Email:info@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                    
+                                    </div>
+                                
+                              
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="billEntryModalView = false">Close</button> 
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -395,6 +556,7 @@ export default {
             filterSupplierNameInput: "",
             billEntryModal:false,
             billEntryModalView:false,
+            BillOfEntryReport:false,
             search: "",
             headers: [
                 {
@@ -654,6 +816,9 @@ export default {
                 console.log(e);
             }
         },
+        billOfEntryReport(){
+            this.BillOfEntryReport=true;
+        },
          printReport(){
              var base_url = window.location.origin;
             // console.log(base_url + "/assets/css/your.css");
@@ -661,6 +826,17 @@ export default {
                 styles: [
                     // base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/commercial/export-invoice.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
+        printBillOfEntryReport(){
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                base_url + "/assets/css/bootstrap-5-2-0.css",
+                base_url + "/assets/css/print/commercial/bill-entry-report.css",
                 ],
             });
             print.render(document.getElementById("printArea"));

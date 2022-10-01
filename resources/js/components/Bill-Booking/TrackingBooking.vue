@@ -189,8 +189,8 @@
 
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
-                                        <v-select v-model="tracking_booking.transport_name" :options="transportNameList"
-                                            label="transport_name" :reduce="transport=>transport.transport_name"
+                                        <v-select v-model="tracking_booking.transport_name" :options="supplierList"
+                                            label="sup_name" :reduce="transport=>transport.transport_name"
                                             :id="'transport_name-'+i">
                                         </v-select>
                                         <label :for="'transport_name-'+i">Transport Name</label>
@@ -459,6 +459,7 @@ export default {
             ],
             tableData: [],
             unitList: [],
+            supplierList: [],
             transportNameList: [],
             errors: {}
         };
@@ -468,7 +469,7 @@ export default {
         this.tableData = this.attributes.trackingBooking;
         this.unitList = this.attributes.unitList;
         this.transportNameList = this.attributes.transportName;
-      
+        this.supplierList = this.attributes.supplier;
     },
     computed: {
         filteredData() {

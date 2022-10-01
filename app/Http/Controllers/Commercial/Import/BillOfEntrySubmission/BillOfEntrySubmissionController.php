@@ -304,4 +304,9 @@ class BillOfEntrySubmissionController extends Controller
 
     }
 
+    public function file_upload_data($id)
+    {
+        return "hi";
+    }
+
 }

@@ -8,6 +8,7 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\Merch\Supplier;
+use App\Models\BillTracking\Setup\BillType;
 use DB,Validator;
 
 use App\User;
@@ -22,6 +23,7 @@ class BillReceiveController extends Controller
     public function index()
     {
         //
+       $data['billType'] = BillType::get();
        $data['supplier'] = Supplier::get();
        $data['getUser'] = User::pluck('name', 'id');
        $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();

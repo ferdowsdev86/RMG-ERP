@@ -18,12 +18,12 @@
                     <a href="#">Bill Booking</a>
                 </li> 
                 <li>
-                    <a href="#">Bill Audit</a>
+                    <a href="#">Bill Type Setup</a>
                 </li>
                
             </ul>
         </div>
-        <transport-setup  :attributes="{{ json_encode($data) }}" />
+        <bill-type-setup  :attributes="{{ json_encode($data) }}" />
        
     </div>
 </div>

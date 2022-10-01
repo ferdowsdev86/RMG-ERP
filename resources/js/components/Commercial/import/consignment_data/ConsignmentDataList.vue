@@ -161,7 +161,7 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
                                                     data-placement="top"
-                                                    title="Original Document Latter"
+                                                    title="C&F Forwarding Latter"
                                                     @click="
                                                         viewCFForwardingDocument(
                                                             item
@@ -212,7 +212,25 @@
                                                         Guarantee</span
                                                     >
                                                 </a>
-                                               
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Indemnity Bonds Latter"
+                                                    @click="
+                                                        viewIndemnityBonds(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Indemnity Bonds</span
+                                                    >
+                                                </a>
+
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -248,6 +266,11 @@
             :item="viewShippingGuaranteeData"
             @hideModal="ShippingGuaranteeModal = false"
         />
+        <IndemnityBondsModal
+            v-if="IndemnityBondsModal"
+            :item="viewIndemnityBondsData"
+            @hideModal="IndemnityBondsModal = false"
+        />
         <FreightCertificate
             v-if="freightCertificateModal"
             :item="freightCertificateData"
@@ -277,6 +300,7 @@ import OriginalDocumentModal from "./OriginalDocumentModal";
 import AssessmentPurposeModal from "./AssessmentPurposeModal";
 import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
+import IndemnityBondsModal from "./IndemnityBondsModal";
 
 export default {
     name: "Consignment_Data_List",
@@ -285,13 +309,15 @@ export default {
         OriginalDocumentModal,
         AssessmentPurposeModal,
         FreightCertificate,
-        CFForwardingDocument
+        CFForwardingDocument,
+        IndemnityBondsModal
     },
     data() {
         return {
             filterIlcNbrInput: "",
             search: "",
             ShippingGuaranteeModal: false,
+            IndemnityBondsModal: false,
             originalDocumentModal: false,
             assessmentPurposeModal: false,
             freightCertificateModal: false,
@@ -300,6 +326,7 @@ export default {
             viewOriginalDocumentData: [],
             freightCertificateData: [],
             cfForwardingData: [],
+            viewIndemnityBondsData:[],
             viewAssessmentPurposeData: [],
             headers: [
                 {
@@ -446,14 +473,29 @@ export default {
                 .includes(this.filterIlcNbrInput.toLowerCase());
         },
         viewShippingGuarantee(data) {
-            this.cfForwardingData = [];
+            this.viewShippingGuaranteeData = [];
             try {
                 axios
                     .get("/commercial/import/local_chalan/sg-letter/" + data.id)
                     .then((response) => {
                         if (response.data.type === "success") {
-                            this.cfForwardingData = response.data;
+                            this.viewShippingGuaranteeData = response.data;
                             this.ShippingGuaranteeModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewIndemnityBonds(data) {
+            this.viewIndemnityBondsData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/ib-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewIndemnityBondsData = response.data;
+                            this.IndemnityBondsModal = true;
                         }
                     });
             } catch (e) {
@@ -523,12 +565,12 @@ export default {
     },
 };
 </script>
-<!-- <style scoped v-if="tableData.length < 2">
+<style scoped v-if="tableData.length < 2">
 .dropdown-menu.show {
     display: flex;
 }
 </style>
-<style scoped v-else>
+<!-- <style scoped v-else>
 .dropdown-menu.show {
     /* display: block; */
 }

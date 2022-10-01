@@ -130,23 +130,7 @@
                                                         >Edit</span
                                                     >
                                                 </a>
-                                                <!-- <a
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="
-                                                        deletePlanning(
-                                                            item.id,
-                                                            tableData.indexOf(
-                                                                item
-                                                            )
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="fa fa-trash text-danger"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Delete</span
-                                                    >
-                                                </a> -->
+
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"

@@ -997,7 +997,53 @@ class ChalanController extends Controller
             $data['currency'] = Currency::get()->keyBy('id')->toArray();
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
             $data['type'] = 'success';
- 
+
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
+
+    public function ibLetter($id)
+    {
+        try {
+            $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
+            ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+            ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
+            ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
+            ->leftJoin('bank AS e','d.bank_id','e.id')
+            ->leftJoin('cm_file AS f','b.file_id','f.id')
+            ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.branch_name','d.address as bank_address',
+            'e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
+            ->where('a.id',$id)
+            ->first();
+            if(strtolower($data['import_master']->shipping_mode_name)=='epz'){
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id',$data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name??null;
+                $data['import_master']->epz_address = $cm_epz->address??null;
+
+                $data['import_master']->mother_vessel_name=DB::table('mbmcomm.setup_vessel_name')->where('id',$data['import_master']->vessel_id)->first()->vessel_name??null;
+            }
+
+            $mr_cat_ids=explode(',',$data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach($mr_cat_ids as $key => $cat_id){
+                if($cat_id=='1'){
+                    $data['import_master']->fabrics_item = true;
+                }else{
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['uom'] = uom_by_id();
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
+            $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];
@@ -1034,10 +1080,10 @@ class ChalanController extends Controller
             $import_master->lca_no = $lca_no;
             $import_master->marine_cover_no = count($marine_cover_no) > 0 ? rtrim(implode(', ',$marine_cover_no),',') : '';
             $import_master->last_ship_date = $last_ship_date ? date('d-M-y',strtotime($last_ship_date)) : '';
-            
+
             $import_child = DB::table('mbmcomm.import_child')->where('import_id',$id)->get();
 
-            $import_invoice_id = !$import_child->isEmpty() ? collect($import_child)->pluck('id')->all() : []; 
+            $import_invoice_id = !$import_child->isEmpty() ? collect($import_child)->pluck('id')->all() : [];
             if(count($import_invoice_id) > 0)
             {
                 $import_child_pi = DB::table('mbmcomm.import_child_pi as im_pi')
@@ -1074,7 +1120,7 @@ class ChalanController extends Controller
                 }else{
                     $import_master->ud_list = [];
                 }
-                
+
                 $sales_contract = collect($import_child_pi)->pluck('lc_contract_no','contract_issue_date')->unique()->all();
 
                 $subject_sales_contract = count($sales_contract) > 0 ? (count($sales_contract) > 2 ? rtrim(implode(', ',$sales_contract),', ') :  rtrim(implode(' & ',$sales_contract),' & ')) : '';
@@ -1096,7 +1142,7 @@ class ChalanController extends Controller
                 $import_master->sales_contract_list =[];
                 $import_master->ud_list = [];
             }
-        
+
             $data['import_master'] = $import_master;
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
             $data['type'] = 'success';

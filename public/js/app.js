@@ -7094,12 +7094,14 @@ __webpack_require__.r(__webpack_exports__);
         bill_recieve_type: '',
         amount: '',
         remarks: '',
+        commercial_invoice: '',
         truck_no: [],
         truck: ''
       },
       fieldsEdit: {
         invoice: '',
         bill_recieve_type: '',
+        commercial_invoice: '',
         amount: '',
         remarks: '',
         truck_no: [],
@@ -7272,8 +7274,10 @@ __webpack_require__.r(__webpack_exports__);
         bill_recieve_type: '',
         amount: '',
         remarks: '',
-        truck_no: ''
+        truck_no: '',
+        truck: ''
       };
+      this.tags = [];
       this.billRecieveDialog = true;
       this.modalType = 'Add';
       this.modalTitle = "Bill Recieve";
@@ -7334,6 +7338,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.amount = data.amount;
       this.tags = edit_truck_no;
       this.fieldsEdit.remarks = data.remarks;
+      this.fieldsEdit.commercial_invoice = data.commercial_invoice;
       this.fieldsEdit.index = k;
       this.billRecieveDialog = true;
       this.modalType = 'Update';
@@ -7364,6 +7369,7 @@ __webpack_require__.r(__webpack_exports__);
             _this3.filteredData[k].remarks = response.data.value.remarks;
             _this3.filteredData[k].file_path = response.data.value.file_path;
             _this3.filteredData[k].truck_no = response.data.value.truck_no;
+            _this3.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
             _this3.fieldsEdit = {
               invoice: '',
               bill_recieve_type: '',
@@ -54673,6 +54679,9 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-dialog modal-lg right-modal-width",
+    staticStyle: {
+      width: "60% !important"
+    },
     attrs: {
       role: "document"
     }
@@ -54724,19 +54733,10 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "container"
-  }, [_c("div", {
-    staticClass: "row mt-2"
-  }, [_c("div", {
-    staticClass: "col-3"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
   }, [_vm.modalType == "Add" ? _c("div", {
-    staticClass: "row p-2 border border-dark rounded"
+    staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      padding: "7px !important"
-    }
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -54763,15 +54763,9 @@ var render = function render() {
       "for": "bill_recieve_type"
     }
   }, [_vm._v("Bill Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      padding: "7px !important"
-    }
+    staticClass: "col-6"
   }, [_vm.fields.bill_recieve_type == "Truck Invoice" ? _c("div", {
-    staticClass: "form-group has-float-label v-tag-custom-style",
-    staticStyle: {
-      "margin-bottom": "0px !important"
-    }
+    staticClass: "form-group has-float-label v-tag-custom-style"
   }, [_c("vue-tags-input", {
     attrs: {
       tags: _vm.tags,
@@ -54793,11 +54787,39 @@ var render = function render() {
     attrs: {
       "for": "Truck No"
     }
-  }, [_vm._v("Truck No")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      padding: "7px !important"
+  }, [_vm._v("Truck No")])], 1) : _c("div", {
+    staticClass: "form-group has-float-label v-tag-custom-style"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.commercial_invoice,
+      expression: "fields.commercial_invoice"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "commercial_invoice",
+      placeholder: "Commercial Invoice",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.commercial_invoice
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "commercial_invoice", $event.target.value);
+      }
     }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "commercial_invoice"
+    }
+  }, [_vm._v("Commercial Invoice")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -54835,8 +54857,7 @@ var render = function render() {
   }, [_vm._v("Invoice")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
+      "margin-bottom": "0px"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -54875,8 +54896,7 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
+      "margin-bottom": "0px"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -54903,8 +54923,7 @@ var render = function render() {
   }, [_vm._v("File")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-top": "0px",
-      padding: "7px !important"
+      "margin-top": "0px"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -54943,13 +54962,9 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])])])]) : _vm._e(), _vm._v(" "), _vm.modalType != "Add" ? _c("div", {
-    staticClass: "row border p-2 border-dark rounded"
+    staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
-    }
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -54976,11 +54991,7 @@ var render = function render() {
       "for": "bill_recieve_type"
     }
   }, [_vm._v("Bill Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
-    }
+    staticClass: "col-6"
   }, [_vm.fieldsEdit.bill_recieve_type == "Truck Invoice" ? _c("div", {
     staticClass: "form-group has-float-label v-tag-custom-style"
   }, [_c("vue-tags-input", {
@@ -55004,12 +55015,39 @@ var render = function render() {
     attrs: {
       "for": "Truck No"
     }
-  }, [_vm._v("Truck No")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
+  }, [_vm._v("Truck No")])], 1) : _c("div", {
+    staticClass: "form-group has-float-label v-tag-custom-style"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.commercial_invoice,
+      expression: "fieldsEdit.commercial_invoice"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "commercial_invoice",
+      placeholder: "Commercial Invoice",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsEdit.commercial_invoice
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsEdit, "commercial_invoice", $event.target.value);
+      }
     }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "commercial_invoice"
+    }
+  }, [_vm._v("Commercial Invoice")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -55047,8 +55085,7 @@ var render = function render() {
   }, [_vm._v("Invoice")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
+      "margin-bottom": "0px"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -55087,8 +55124,7 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
+      "margin-bottom": "0px"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -55114,8 +55150,7 @@ var render = function render() {
   }, [_vm._v("File")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px",
-      padding: "7px !important"
+      "margin-top": "0px"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -55153,12 +55188,8 @@ var render = function render() {
     attrs: {
       "for": "remarks"
     }
-  }, [_vm._v("Remarks")])])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "col-6 text-right"
+  }, [_vm._v("Remarks")])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "col-12 text-right"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
     attrs: {
@@ -55172,9 +55203,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-floppy-o"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])]), _vm._v(" "), _c("div", {
-    staticClass: "col-3"
-  })])])])])])]) : _vm._e(), _vm._v(" "), _vm.confirmDialog ? _c("div", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])])]) : _vm._e(), _vm._v(" "), _vm.confirmDialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -90702,25 +90731,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
-        })]) : _vm._e(), _vm._v(" "), _c("button", {
-          staticClass: "btn btn-xs btn-info",
-          attrs: {
-            type: "button",
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "Consignment Edit"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.billOfEntryReport();
-            }
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-print",
-          attrs: {
-            "aria-hidden": "true"
-          }
-        })])];
+        })]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1), _vm._v(" "), _vm.billEntryModal ? _c("div", {
@@ -91300,104 +91311,6 @@ var render = function render() {
         _vm.billEntryModalView = false;
       }
     }
-  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.BillOfEntryReport ? _c("div", {
-    staticClass: "modal fade show",
-    staticStyle: {
-      display: "block",
-      "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
-      overflow: "scroll"
-    },
-    attrs: {
-      id: "splTrack-modal",
-      tabindex: "-1",
-      role: "dialog",
-      "aria-labelledby": "sizeLabel",
-      "aria-modal": "true"
-    }
-  }, [_c("div", {
-    staticClass: "modal-dialog modal-lg",
-    attrs: {
-      role: "document"
-    }
-  }, [_c("div", {
-    staticClass: "modal-content"
-  }, [_c("div", {
-    staticClass: "modal-header"
-  }, [_c("h4", {
-    staticClass: "modal-title text-primary"
-  }, [_vm._v("Bill Of Entry Report")]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Print Report"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.printBillOfEntryReport();
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-print"
-  })])]), _vm._v(" "), _c("form", {
-    attrs: {
-      id: "sampleModal"
-    }
-  }, [_c("div", {
-    staticClass: "modal-body",
-    staticStyle: {
-      padding: "0px 15px"
-    }
-  }, [_c("div", {
-    staticClass: "container",
-    staticStyle: {
-      width: "100%"
-    },
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("div", {
-    staticClass: "row",
-    attrs: {
-      id: "printAreaOdc"
-    }
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticStyle: {
-      "text-align": "right !important"
-    }
-  }, [_c("img", {
-    staticStyle: {
-      "max-height": "70px"
-    },
-    attrs: {
-      src: _vm.image_src,
-      alt: "Image Not Found"
-    }
-  })])])]), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14)]), _vm._v(" "), _c("div")])])]), _vm._v(" "), _c("div", {
-    staticClass: "modal-footer"
-  }, [_c("button", {
-    staticClass: "btn btn-danger btn-sm text-white mr-2",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal"
-    },
-    on: {
-      click: function click($event) {
-        _vm.billEntryModalView = false;
-      }
-    }
   }, [_vm._v("Close")])])])])])]) : _vm._e()]);
 };
 
@@ -91504,41 +91417,6 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("td", [_c("b", [_vm._v("Assesment Value")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "row fixed-a4-height"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("p", [_vm._v("MBM-89//CTB")]), _vm._v(" "), _c("p", [_vm._v("April 28, 2022")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("The Manager,")]), _vm._v(" "), _c("p", [_vm._v("CITIBANK, N.A")]), _vm._v(" "), _c("p", [_vm._v("Laila Tower, 1st Floor")]), _vm._v(" "), _c("p", [_vm._v("8 Gulshan Avenue, Gulshan-1")]), _vm._v(" "), _c("p", [_vm._v("Dhaka-1212")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_c("b", [_vm._v("Subject: ")]), _vm._v("Submission of Photocopy Bills of Entry.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                            We are submitting herewith the foolowing photocopy of Bill of Entry for your onward submission to the exchange control dept. of Bangladesh Bank.\n                                            ")]), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless"
-  }, [_c("tr", [_c("th", [_vm._v("Sl. No")]), _vm._v(" "), _c("th", [_vm._v("Import L/C No.")]), _vm._v(" "), _c("th", [_vm._v("Invoice Value")]), _vm._v(" "), _c("th", [_vm._v("Bills Of Entry No")]), _vm._v(" "), _c("th", [_vm._v("Date")]), _vm._v(" "), _c("th", [_vm._v("File No")])]), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-weight": "bold"
-    }
-  }), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])]), _vm._v(" "), _c("p", [_vm._v("Kindly acknowledge receipt.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For MBM Garments Ltd.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
-    staticClass: "bt-1"
-  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                               Encls 1(One) Bills of Entry\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                             Alam\n                                            ")])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "content-footer-part"
-  }, [_c("div", {
-    staticClass: "row bb-2",
-    staticStyle: {
-      "font-style": "italic"
-    }
-  }, [_c("p")]), _vm._v(" "), _c("div", {
-    staticClass: "row footer-address-section"
-  }, [_c("div", {
-    staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                Factory : MBM Garments Ltd.\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                 M 19 & M 14, Section-14, Mirpur, Dhaka-1206, Bangladesh. Phone :900 1357,805 5714 ,\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                   805 5715 .Fax :(8802) 805 5038. Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                 ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])])])]);
 }];
 render._withStripped = true;
 

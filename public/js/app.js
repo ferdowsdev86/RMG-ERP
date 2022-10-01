@@ -74462,7 +74462,7 @@ var render = function render() {
         _vm.BillOfDraftModal = false;
       }
     }
-  }) : _vm._e(), _vm._v(">\n    ")], 1);
+  }) : _vm._e()], 1);
 };
 
 var staticRenderFns = [];

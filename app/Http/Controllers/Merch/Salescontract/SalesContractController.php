@@ -83,7 +83,7 @@ class SalesContractController extends Controller
             ->where('m.sales_contract_status','!=',1)
             ->where('m.order_qty', '>', 0);
         if($request->buyer_id != 68){
-            $query->where('hr_unit_id', $request->unit_id);
+            $query->where('m.unit_id', $request->unit_id);
         }
         $orderList = $query->get();
 
@@ -170,6 +170,133 @@ class SalesContractController extends Controller
 
             $orderList = $query->get();
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+            
+        }
+
+
+        return $list;
+    }
+
+    
+    public function filterOrderListDateWise(Request $request)
+    {
+
+        // dd($request->all());
+
+        $list = "";
+
+        $query = DB::table('mr_order_entry AS m')
+            ->select(
+                'm.order_code',
+                "m.order_id",
+                "m.order_qty",
+                "m.mr_style_stl_id",
+                "m.order_delivery_date",
+                "st.stl_no as style_no",
+                "ms.se_name",
+                "st.stl_year",
+                "mb.br_name",
+                "b.agent_fob"
+            )
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+            ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+            ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
+            ->where('m.mr_buyer_b_id', $request->buyer_id)
+            // ->where('m.unit_id', $request->unit_id)
+            ->where('m.sales_contract_status','!=',1)
+            ->where('m.order_qty', '>', 0)
+            ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate]);
+        if($request->buyer_id != 68){
+            $query->where('m.unit_id', $request->unit_id);
+        }
+        $orderList = $query->get();
+
+        $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+        return $list;
+    }
+
+    public function filterOrderListDateWiseForAmend(Request $request)
+    {
+        // dd($request->all());
+        $list = "";
+        $amendmentId = $request->amendment_id;
+        $amendOderInfo = DB::table('cm_sales_contract_order')
+        ->where('cm_sales_contract_amend_id',$amendmentId)->get()->keyBy('mr_order_entry_order_id');
+        // dd($amendOderInfo);
+
+        $amendOderList = collect($amendOderInfo)->pluck('mr_order_entry_order_id')->toArray();
+
+
+        if($request->is_amend != 1){
+            $query = DB::table('mr_order_entry AS m')
+                ->select(
+                    'm.order_code',
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.mr_style_stl_id",
+                    "m.order_delivery_date",
+                    "st.stl_no as style_no",
+                    "ms.se_name",
+                    "st.stl_year",
+                    "mb.br_name",
+                    "b.agent_fob"
+                )
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+                ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
+                ->where('m.mr_buyer_b_id', $request->buyer_id)
+                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
+                ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
+                // ->where('m.sales_contract_status','!=',1)
+                ->where('m.order_qty', '>', 0)
+                ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate]);
+            if($request->buyer_id != 68){
+                $query->where('m.unit_id', $request->unit_id);
+            }
+
+            $orderInfo = $query->get()->keyBy('order_id');
+
+            $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
+                $q->destination = $amendOderInfo[$q->order_id]->destination??'';
+                $q->additional_cost = $amendOderInfo[$q->order_id]->additional_cost??0;
+                $q->sales_order_id = isset($amendOderInfo[$q->order_id]->id)?$amendOderInfo[$q->order_id]->id:null;
+                return $q;
+
+            });
+
+            $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList'))->render();
+        }else{
+            $query = DB::table('mr_order_entry AS m')
+                ->select(
+                    'm.order_code',
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.mr_style_stl_id",
+                    "m.order_delivery_date",
+                    "st.stl_no as style_no",
+                    "ms.se_name",
+                    "st.stl_year",
+                    "mb.br_name",
+                    "b.agent_fob"
+                )
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+                ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+                ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
+                ->where('m.mr_buyer_b_id', $request->buyer_id)
+                // ->where('m.unit_id', $request->unit_id)
+                ->where('m.sales_contract_status','!=',1)
+                ->where('m.order_qty', '>', 0)
+                ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate]);
+            if($request->buyer_id != 68){
+                $query->where('m.unit_id', $request->unit_id);
+            }
+
+            $orderList = $query->get();
+            $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+            
         }
 
 
@@ -789,6 +916,7 @@ class SalesContractController extends Controller
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
+        $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 
@@ -924,10 +1052,12 @@ class SalesContractController extends Controller
         $bank = Bank::pluck('bank_name', 'id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
         $sales = SalesContract::where('id', $id)->first();
+        
         //  dd($sales);
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
+        $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 
@@ -1339,10 +1469,8 @@ class SalesContractController extends Controller
                 $p->order_qty = $q->sum('po_qty');
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
-            });
-
-
-
+            })->sortBy('id');
+          
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
             
@@ -1471,7 +1599,17 @@ class SalesContractController extends Controller
       }
       elseif($sales->mr_buyer->b_id==68){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
+
+        $pdf->output();
+        $dom_pdf = $pdf->getDomPDF();
+
+        $canvas = $dom_pdf ->get_canvas();
+        $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
+
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+
+        
+
       }
       elseif($sales->mr_buyer->b_id==49){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales','sales_order'));
@@ -1531,7 +1669,9 @@ class SalesContractController extends Controller
             
             $description_with_po = collect($sales_order)->groupBy('stl_description')->map(function($q){
                 return implode(', ',collect($q)->map(function($p){
-                    return explode('-',$p->order_code)[0];
+                    $exploded_array = explode('-',$p->order_code);
+                    // return explode('-',$p->order_code)[0];
+                    return reset($exploded_array);
                 })->unique()->all());
                 
             })
@@ -1548,8 +1688,8 @@ class SalesContractController extends Controller
                 $p->order_qty = $q->sum('po_qty');
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
-            });
-            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+            })->sortBy('id');
+            // dd($description_with_po,$sales_order);
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

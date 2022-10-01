@@ -18,7 +18,7 @@ class BankAcceptanceEntryController extends Controller
     public function index(){
         try {
             $data['bank_acceptance'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','im.imp_code','im.transp_doc_date','f.file_no','b.bank_name',
+            ->select('acc.*','im.transp_doc_no1 as bl_no','im.transp_doc_date','f.file_no','b.bank_name',
             's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
             ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
             ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
@@ -41,17 +41,19 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-            // dd($request->validated());
+            // dd($request->validated(),$request->all());
             $bank_acceptance_entry = [];
-            if(!empty($request->cm_imp_data_entry_id) && count($request->cm_imp_data_entry_id) > 0)
+            if(!empty($request->invoice_list) && count($request->invoice_list) > 0)
             {
-                foreach ($request->cm_imp_data_entry_id as $import_id) {
+                foreach ($request->invoice_list as $import) {
 
-                    $bank_acceptance_entry[] = CmBankAcceptanceImp::create(collect($request->all())->except(['btb_id','bank','cm_imp_data_entry_id'])->merge([
-                        'cm_imp_data_entry_id'=>$import_id,
+                    $bank_acceptance_entry[] = CmBankAcceptanceImp::create(collect($request->validated())->merge([
+                        'cm_imp_data_entry_id'=>$import['id'],
                         'created_by' => auth()->user()->id,
                         'created_at' => date('Y-m-d H:i:s')
                     ])->all())->id;
+
+                    DB::table('mbmcomm.import_master')->where('id',$import['id'])->update(['bank_acceptance_status'=>1]);
                 }
             }
 
@@ -59,7 +61,7 @@ class BankAcceptanceEntryController extends Controller
             {
 
                 $data['value'] = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-                ->select('acc.*','im.imp_code','im.transp_doc_date','f.file_no','b.bank_name',
+                ->select('acc.*','transp_doc_no1 as bl_no','im.transp_doc_date','f.file_no','b.bank_name',
                 's.sup_name','btb.lc_number',DB::raw('(IFNULL(im.fab_value,0) + IFNULL(im.acc_value,0)) AS value'))
                 ->join('mbmcomm.import_master as im','acc.cm_imp_data_entry_id','=','im.id')
                 ->join('mbmcomm.btb_master as btb','im.btb_master_id','=','btb.id')
@@ -126,61 +128,37 @@ class BankAcceptanceEntryController extends Controller
         return response()->json($data);
     }
 
-    public function lc_number_list(Request $request)
+    public function lc_list($search_text)
     {
-        $data = [];
-        if($request->search)
-        {
-            $btb_masters = DB::table('mbmcomm.btb_master as btb')
-            ->join('bank as b','btb.bank_id','=','b.id')
-            ->where('btb.lc_number',"LIKE","%{$request->search}%")
-            ->whereNull('btb.close_date')
-            ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period')
-            ->orderBy('btb.id')
-            ->get();
+        $btb_masters = DB::table('mbmcomm.btb_master as btb')
+        ->join('bank as b','btb.bank_id','=','b.id')
+        ->where('btb.lc_number',"LIKE","%{$search_text}%")
+        ->whereNull('btb.close_date')
+        ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period')
+        ->orderBy('btb.id')
+        ->get();
 
-            if($btb_masters)
-            {
-                $data = $btb_masters->map(function($q){
-                    $import_masters = DB::table('mbmcomm.import_master AS a')
-                    ->select('a.id','a.imp_code','a.transp_doc_date',DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),'g.file_no',
-                     's.sup_name')
-                    ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
-                    ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
-                    ->join('cm_file as g', 'b.file_id', 'g.id')
-                    // ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','a.id','=','acc.cm_imp_data_entry_id')
-                    ->orderByDesc('a.id')
-                    ->where('a.btb_master_id',$q->id)
-                    // ->where(function($q){
-                    //     $q->where('acc.id')->where('acc.deleted_at','<>','');
-                    // })
-                    // ->whereNull('acc.id')
-                    // ->whereNull('acc.deleted_at')
-                    ->get();
+        return response()->json($btb_masters);
+    }
 
-                    if(!$import_masters->isEmpty())
-                    {
-                        $import_masters = collect($import_masters)->map(function($m){
-                            if(DB::table('mbmcomm.cm_bank_acceptance_imp')->where('cm_imp_data_entry_id',$m->id)->whereNull('deleted_at')->exists())
-                            {
-                                return null;
-                            }else{
-                                return $m;
-                            }
-                        })->filter();
-                        $q->bill_entries  = $import_masters;
-                        return $q;
-                    }else{
-                        $q->bill_entries  = [];
-                        return $q;
-                    }
-                    return null;
-                })->filter()->values();
-            }
-        }
-        // dd($data);
+    public function lc_invoice_list($btb_master_id)
+    {
+        $data = DB::table('mbmcomm.import_master AS a')
+        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date',DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),'g.file_no',
+            's.sup_name')
+        ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+        ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
+        ->join('cm_file as g', 'b.file_id', 'g.id')
+        ->orderByDesc('a.id')
+        ->where([['a.btb_master_id',$btb_master_id],['a.bank_acceptance_status',0]])
+        ->get();
+
         return response()->json($data);
     }
+
+
+
+
     public function get_bill_payment($bnk_acpt_id)
     {
         try{

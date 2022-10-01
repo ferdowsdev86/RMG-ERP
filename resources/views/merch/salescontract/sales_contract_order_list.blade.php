@@ -1,12 +1,53 @@
 
+<table class="table table-borderless "  style= "width:100%;">
+  <tr>
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order">
+        <label for="orderSearch" >Search Order: </label>
+      </div>
+    </td>
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="styleSearch" type="text" class="text form-control " placeholder="Search Style">
+        <label for="styleSearch" >Search Style: </label>
+      </div>
+    </td>
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="brandSearch" type="text" class="text form-control " placeholder="Search Brand">
+        <label for="brandSearch" >Search Brand: </label>
+      </div>
+    </td>
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season">
+        <label for="seasonSearch" >Search Season: </label>
+      </div>
+    </td>
+    <td>
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
+        <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Delivery Date">
+        <label for="deliverySearch" >Search Delivery Date: </label>
+      </div>
+    </td>
+    <td>
+      <div class="form-group has-float-label select-search-group" style="margin-bottom:0 !important;">
+        <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
+      </div>
+    </td>
+  </tr>
+</table>
 
 <table class="table table-bordered table-striped" id="orderListTable" style= "width:100%;">
+
     <thead>
         
       <th width="10%" class="">
         <div class="custom-control custom-checkbox custom-checkbox-color-check">
-            <input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()">
-            <label class="custom-control-label" for="select_all">Check All</label>
+            {{-- <input type="checkbox" class="custom-control-input bg-success" id="select_all" onchange="check_all()"> --}}
+            <input type="checkbox" class="custom-control-input bg-success" id="checkAll" onchange="check_all()">
+            <label class="custom-control-label" for="checkAll">Check All</label>
         </div>
          Order No 
       </th>
@@ -30,7 +71,7 @@
 
 @foreach ($orderList as $value) 
 
-<tr>
+<tr class="add">
         <td>
           <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input  select_data">
           <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>

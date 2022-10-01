@@ -10,6 +10,11 @@
         body{
             font-family: Poppins, sans-serif;
         }
+
+        @page { margin: 120px 40px; }
+        #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
+        #footer { position: fixed; left: 0px; bottom: -100px; right: 0px; height: 120px;  }
+        #footer .page:after { content: counter(page, upper-roman); }
         td,tr{
          height: 20px !important;
          font-size: 11px;
@@ -58,14 +63,49 @@
         border: 1px solid #dee2e6;
         }
 
+        .img-right{
+            text-align: right !important;
+        }
+
+        .bb-2 {
+                border-bottom: 2px solid #000;
+                margin-bottom: 3px !important;
+            }
+
+    .bb-2 p{
+        margin-left: 5px !important;
+        font-family: "Z003" !important;
+        font-size: 13px !important;
+        }
+
+   
+      .br-2 {
+        border-right: 2px solid #000;
+        margin-top: 15px !important;
+        
+      }
+
 
       
     </style>
 </head>
 <body>
-    <div style="width:100%;">
+    <div id="header">
 
-        <h5 style="text-align: center;">SALES CONTRACT</h5>
+        <div class="row">
+            <div class="col">
+              <div class="img-right">
+              
+              @if($sales->mr_unit->hr_unit_logo)<img style="text-align:right !important; max-height: 75px;" src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" >@endif
+              </div>
+            </div>
+          </div>
+
+    </div>
+    
+    <div id="content" style="width:100%; margin-top: -50px !important;">
+
+        <h4 style="text-align: center;">SALES CONTRACT</h4>
         <br>
         <table class="table table-borderless table-heading" style="width:100%;">
             <tbody>
@@ -74,7 +114,7 @@
                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
                     <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b># {{ $sales->lc_contract_no }}</</b></td>
                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
-                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
+                        
                     </td>
                 </tr>
                 <tr>
@@ -96,8 +136,13 @@
                     <td width="50%" style="border-bottom:0 !important;padding-bottom:0 !important;">
                         <p><b>BUYER</b></p>
                     </td>
-                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                    <td width="20%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                        
+                    </td>
+                    <td width="30%" style="border-bottom:0 !important;text-align:left;padding-bottom:0 !important;">
                         <p><b>BUYER'S BANK</b></p>
+                        
+                    </td>
                 </tr>
                 <tr>
                     <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
@@ -112,10 +157,14 @@
                             @endif
                         </p>
                     </td>
-                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
-                        <p>
-                            
-                        </p>
+                    <td width="20%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                        
+                    </td>
+                    <td width="30%" style="border-top:0 !important;text-align:left;padding-top:0 !important;">
+                        <p>BANK OF AMERICA</p>
+                        <p>9 RAFFLES PLAZA #17-00</p>
+                        <p>REPUBLIC PLAZA</p>
+                        <p>SINGAPORE</p>
                     </td>
                 </tr>
                 <tr>
@@ -123,7 +172,10 @@
                         <br>
                         <p style="margin-top:11px;"><b>SELLER</b></p>
                     </td>
-                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-top:30px !important;padding-bottom:0 !important;">
+                    <td width="20%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                        
+                    </td>
+                    <td width="30%" style="border-bottom:0 !important;text-align:left;padding-top:30px !important;padding-bottom:0 !important;">
                         <br><p style="margin-top:11px;"><b>SELLER'S BANK</b></p>
                     </td>
                 </tr>
@@ -170,15 +222,15 @@
                 @if (!$sales_order->isEmpty())
                     @foreach ($sales_order as $item)
                     <tr>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_no }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_description }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fab_miller}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fab_art}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ number_format($item->order_qty,2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->destination}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_no??'' }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_description??'' }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fab_miller??''}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fab_art??''}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->order_qty??'' }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->destination??''}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item->order_delivery_date??'')) }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->agent_fob,2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->additional_cost}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->additional_cost??''}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->contract_fob,2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->contract_value,2,'.',',') }}</td>
                     </tr>
@@ -189,7 +241,7 @@
                 
                 <tr>
                     <td colspan="4" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Quantity in PCS</b></td>
-                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $sales->total_qty }}</b></td>
                     <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
                 </tr>
@@ -200,12 +252,12 @@
         </div>
 
    
-        <h6 style="text-align: center;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h6>
+        <h6 style="text-align: center;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HEREUNDER</h6>
         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
 
-        <table class="table table-borderless table-authorize" style="margin-top:60px;width:100%;">
+        <table class="table table-borderless table-authorize" style="margin-top:30px;width:100%;">
                <tbody>
                   <tr>
                      <td  style="width:80%">
@@ -227,26 +279,28 @@
                <tbody>
                   <tr>
                      <td style="width:80%">
-                     <div  style="width: 100px;  height: 50px; " >
-            <img 
-               src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
-         </div>
-              </div>
-               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
-                  </td>
+                        <div  style="width: 100px;  height: 50px; " >
+                            <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                        </div>
+              
+                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                    </td>
 
-               <td style="width:20%   text-align: center; ";>
-               <div  style="width: 100px;  height: 50px; " >
-           
-              </div>
-              </div>
-               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
-               </td>
+                    <td style="width:20%   text-align: center; ">
+                        <div  style="width: 100px;  height: 50px; " >
+                    
+                        </div>
+
+                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                    </td>
                   </tr>
                  
                </tbody>
             </table>
     </div>
+
+    
+
 </body>
 </html>
 

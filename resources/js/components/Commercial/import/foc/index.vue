@@ -1,327 +1,864 @@
 <template>
-    <div class="panel panel-info">
-        <div class="panel-body">
-            <div class="col-md-12 text-right">
-                <a class="btn btn-primary btn-sm" @click="create">
-                    <i class="las la-plus-circle"></i> Add New
-                </a>
-            </div>
-            <v-app>
-                <v-main>
-                    <v-row>
-                        <v-col>
-                            <div class="panel-heading">
-                                <v-card-title class="custom-header">
-                                    Foc List
-                                    <v-spacer></v-spacer>
-                                    <!-- <v-text-field
-                                        class="search-modify"
-                                        v-model="search"
-                                        append-icon="mdi-magnify"
-                                        label="Search"
-                                        single-line
-                                        hide-details
-                                    ></v-text-field> -->
-                                </v-card-title>
-                            </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="col-md-12 text-right">
+                    <a class="btn btn-primary btn-sm" @click="addItem">
+                        <i class="las la-plus-circle"></i> Add New
+                    </a>
+                </div>
+                <v-app>
+                    <v-main>
+                        <v-row>
+                            <v-col>
+                                <div class="panel-heading">
+                                    <v-card-title class="custom-header">
+                                        Foc List
+                                        <v-spacer></v-spacer>
+                                        <v-text-field
+                                            class="search-modify"
+                                            v-model="search"
+                                            append-icon="mdi-magnify"
+                                            label="Search"
+                                            single-line
+                                            hide-details
+                                        ></v-text-field>
+                                    </v-card-title>
+                                </div>
 
-                            <!-- <div class="panel-body">
-                                <v-data-table
-                                    :headers="headers"
-                                    :items="filteredData"
-                                    :items-per-page="5"
-                                    :search="search"
-                                    class="elevation-2"
-                                >
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) + 1 }}
-                                    </template>
-                                    <template
-                                        v-slot:header.lc_number="{ header }"
+                                <div class="panel-body">
+                                    <v-data-table
+                                        :headers="headers"
+                                        :items="filteredData"
+                                        :items-per-page="5"
+                                        :search="search"
+                                        class="elevation-2"
                                     >
-                                        {{ header.text }}
-                                        <v-menu
-                                            offset-y
-                                            :close-on-content-click="false"
+                                        <template #item.index="{ item }">
+                                            {{ tableData.indexOf(item) + 1 }}
+                                        </template>
+                                        <template
+                                            v-slot:header.lc_number="{ header }"
                                         >
-                                            <template
-                                                v-slot:activator="{ on, attrs }"
+                                            {{ header.text }}
+                                            <v-menu
+                                                offset-y
+                                                :close-on-content-click="false"
                                             >
-                                                <v-btn
-                                                    icon
-                                                    v-bind="attrs"
-                                                    v-on="on"
+                                                <template
+                                                    v-slot:activator="{ on, attrs }"
                                                 >
-                                                    <v-icon
-                                                        small
-                                                        :color="
-                                                            filterIlcNbrInput
-                                                                ? '#089bab'
-                                                                : ''
+                                                    <v-btn
+                                                        icon
+                                                        v-bind="attrs"
+                                                        v-on="on"
+                                                    >
+                                                        <v-icon
+                                                            small
+                                                            :color="
+                                                                filterIlcNbrInput
+                                                                    ? '#089bab'
+                                                                    : ''
+                                                            "
+                                                        >
+                                                            mdi-filter
+                                                        </v-icon>
+                                                    </v-btn>
+                                                </template>
+                                                <div
+                                                    style="
+                                                        background-color: white;
+                                                        width: 280px;
+                                                    "
+                                                >
+                                                    <v-text-field
+                                                        v-model="filterIlcNbrInput"
+                                                        autofocus
+                                                        class="pa-4"
+                                                        type="text"
+                                                        label="Enter the search term"
+                                                    ></v-text-field>
+                                                    <v-btn
+                                                        @click="
+                                                            filterIlcNbrInput = ''
                                                         "
+                                                        small
+                                                        text
+                                                        color="primary"
+                                                        class="ml-2 mb-2"
+                                                        >Clean</v-btn
                                                     >
-                                                        mdi-filter
-                                                    </v-icon>
-                                                </v-btn>
-                                            </template>
-                                            <div
-                                                style="
-                                                    background-color: white;
-                                                    width: 280px;
-                                                "
-                                            >
-                                                <v-text-field
-                                                    v-model="filterIlcNbrInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filterIlcNbrInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
+                                                </div>
+                                            </v-menu>
+                                        </template>
+
+                                        <template v-slot:item.actions="{ item }">
+                                            <div class="btn-group">
+                                                <a
+                                                    type="button"
+                                                    class="action-btn dropdown-toggle"
+                                                    data-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false"
+                                                    title="Action"
                                                 >
+                                                    <i
+                                                        class="las la-cog action-icon-group"
+                                                    ></i>
+                                                </a>
+                                                <div class="dropdown-menu">
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="Consignment View"
+                                                        @click="
+                                                            viewFoc(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="ace-icon fa fa-eye bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >View</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="Consignment Edit"
+                                                        @click="
+                                                            edit(
+                                                                item,tableData.indexOf(
+                                                                    item
+                                                                )
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="ace-icon fa fa-pencil bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Edit</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="FOC Certificate"
+                                                        @click="
+                                                            viewFocCertificate(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >FOC Certificate</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="FOC Certificate"
+                                                        @click="
+                                                            viewUDCertificate(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >UD Certificate</span
+                                                        >
+                                                    </a>
+                                                </div>
                                             </div>
-                                        </v-menu>
-                                    </template>
+                                        </template>
+                                    </v-data-table>
+                                </div>
+                            </v-col>
+                        </v-row>
+                    </v-main>
+                </v-app>
+            </div>
+        </div>
 
-                                    <template v-slot:item.actions="{ item }">
-                                        <div class="btn-group">
-                                            <a
-                                                type="button"
-                                                class="action-btn dropdown-toggle"
-                                                data-toggle="dropdown"
-                                                aria-haspopup="true"
-                                                aria-expanded="false"
-                                                title="Action"
-                                            >
-                                                <i
-                                                    class="las la-cog action-icon-group"
-                                                ></i>
-                                            </a>
-                                            <div class="dropdown-menu">
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Consignment View"
-                                                    :href="`view/${item.id}`"
-                                                    ><i
-                                                        class="ace-icon fa fa-eye bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >View</span
-                                                    >
-                                                </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Consignment Edit"
-                                                    :href="`edit/${item.id}`"
-                                                    ><i
-                                                        class="ace-icon fa fa-pencil bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Edit</span
-                                                    >
-                                                </a>
-
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Shipping Guarantee Latter"
-                                                    @click="
-                                                        viewShippingGuarantee(
-                                                            item
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Shipping
-                                                        Guarantee</span
-                                                    >
-                                                </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Original Document Latter"
-                                                    @click="
-                                                        viewOriginalDocument(
-                                                            item
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Original Document</span
-                                                    >
-                                                </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Assessment
-                                                        Purpose Latter"
-                                                    @click="
-                                                        viewAssessmentPurpose(
-                                                            item
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Assessment
-                                                        Purpose</span
-                                                    >
-                                                </a>
+        <!-- Start :: FOC Modal -->
+        <div v-if="focEntryModal"
+            id="right_modal_item"
+            role="dialog"
+            aria-labelledby="right_modal_item"
+            class="modal right fade show"
+            aria-modal="true"
+            style="display: block; background: rgba(0, 0, 0, 0.5)"
+            >
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a
+                            class="view prev_btn-job"
+                            @click="focEntryModal = false"
+                            data-toggle="tooltip"
+                            data-dismiss="modal"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Payment Planning"
+                        >
+                            <i class="las la-chevron-right"></i>
+                        </a>
+                        <h5
+                            class="modal-title right-modal-title text-center capitalize"
+                            id="modal-title-right"
+                        >
+                            {{ modalTitle }}
+                        </h5>
+                        <button
+                            type="button"
+                            class="close"
+                            @click="focEntryModal = false"
+                            data-dismiss="modal"
+                            aria-label="Close"
+                        >
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body py-2" style="padding-top: 20px">
+                        <div class="container-fluid">
+                            <div class="row" v-if="loader">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </template>
-                                </v-data-table>
-                            </div> -->
-                        </v-col>
-                    </v-row>
-                </v-main>
-                <CreateModal
-                    v-if="createModal"
-                    :data="createData"
-                    @hideModal="createModal = false"
-                />
-            </v-app>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="container p-0" v-else>
+                                <div class="row pt-4">
+                                    <div class="col-md-2 p-1" v-if="modalType == 'Add'">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
+                                                :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ...">
+                                            <template slot="no-options">
+                                            Type to search File No. ...
+                                            </template>
+                                            </v-select>
+                                            <label for="file_no" >File No.</label>
+                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1" v-else>
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" v-model="fields.file_no" class="form-control" id="file_no" readonly>
+                                            <label for="file_no" >File No.</label>
+                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="sales_contract_id"  class="select-data" v-model="fields.sales_contract_id"
+                                                :options="sc_list" @input="getOrderListData"
+                                                label="lc_contract_no" :reduce="(sc) => sc.id"
+                                                placeholder="Choose Salse Contact #..." :disabled="modalType == 'Edit' ? true : false"
+                                            ></v-select>
+
+                                            <label for="sales_contract_id">
+                                                Salse Contact
+                                            </label>
+                                            <small v-if="errors.sales_contract_id" class="text-danger">{{ errors.sales_contract_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="invoice_no" v-model="fields.invoice_no">
+                                            <label for="invoice_no">Invoice No.</label>
+                                            <small v-if="errors.invoice_no" class="text-danger">{{ errors.invoice_no[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <input type="date" class="form-control" id="invoice_date" v-model="fields.invoice_date">
+                                            <label for="invoice_date">Invoice Date</label>
+                                            <small v-if="errors.invoice_date" class="text-danger">{{ errors.invoice_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="ship_mode_id"  class="select-data" v-model="fields.ship_mode_id"
+                                                :options="shipping_modes"
+                                                label="shipping_mode_name" :reduce="(sm) => sm.id"
+                                                placeholder="Choose Ship Mode ..."
+                                            ></v-select>
+
+                                            <label for="ship_mode_id">
+                                                Shipping Mode
+                                            </label>
+                                            <small v-if="errors.ship_mode_id" class="text-danger">{{ errors.ship_mode_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="item_id"  class="select-data" v-model="fields.item_id"
+                                                :options="items"
+                                                label="item_name" :reduce="(item) => item.id"
+                                                placeholder="Choose Item ..."
+                                            ></v-select>
+
+                                            <label for="item_id">
+                                                Item
+                                            </label>
+                                            <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="unit_id"  class="select-data" v-model="fields.unit_id"
+                                                :options="units"
+                                                label="unit_name" :reduce="(unit) => unit.id"
+                                                placeholder="Choose unit ..."
+                                            ></v-select>
+
+                                            <label for="unit_id">
+                                                Delivered To
+                                            </label>
+                                            <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="challan_no" v-model="fields.challan_no">
+                                            <label for="challan_no">Challan No.</label>
+                                            <small v-if="errors.challan_no" class="text-danger">{{ errors.challan_no[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no">
+                                            <label for="bl_no">B/L No.</label>
+                                            <small v-if="errors.bl_no" class="text-danger">{{ errors.bl_no[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control" id="hbl_no" v-model="fields.hbl_no">
+                                            <label for="hbl_no">H B/L No.</label>
+                                            <small v-if="errors.hbl_no" class="text-danger">{{ errors.hbl_no[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="date" class="form-control" id="bl_date" v-model="fields.bl_date">
+                                            <label for="bl_date">B/L Date</label>
+                                            <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="supplier_sup_id"  class="select-data" v-model="fields.supplier_sup_id"
+                                                :options="suppliers"
+                                                label="sup_name" :reduce="(supplier) => supplier.sup_id"
+                                                placeholder="Choose Supplier ..."
+                                            ></v-select>
+
+                                            <label for="supplier_sup_id">
+                                                Supplier
+                                            </label>
+                                            <small v-if="errors.supplier_sup_id" class="text-danger">{{ errors.supplier_sup_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="value" v-model="fields.value">
+                                            <label for="value">Value</label>
+                                            <small v-if="errors.value" class="text-danger">{{ errors.value[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="currency_id"  class="select-data" v-model="fields.currency_id"
+                                                :options="currencies"
+                                                label="currency_name" :reduce="(currency) => currency.id"
+                                                placeholder="Choose Currency ..."
+                                            ></v-select>
+
+                                            <label for="currency_id">
+                                                Currency
+                                            </label>
+                                            <small v-if="errors.currency_id" class="text-danger">{{ errors.currency_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="quantity" v-model="fields.quantity">
+                                            <label for="quantity">Quantity</label>
+                                            <small v-if="errors.quantity" class="text-danger">{{ errors.quantity[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="uom_id"  class="select-data" v-model="fields.uom_id"
+                                                :options="uoms"
+                                                label="uom_name" :reduce="(uom) => uom.id"
+                                                placeholder="Choose UOM ..."
+                                            ></v-select>
+
+                                            <label for="uom_id">
+                                                UOM
+                                            </label>
+                                            <small v-if="errors.uom_id" class="text-danger">{{ errors.uom_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="weight" v-model="fields.weight">
+                                            <label for="weight">Weight</label>
+                                            <small v-if="errors.weight" class="text-danger">{{ errors.weight[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="package" v-model="fields.package">
+                                            <label for="package">Package</label>
+                                            <small v-if="errors.package" class="text-danger">{{ errors.package[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                            <div class="form-group has-required has-float-label">
+                                            <v-select id="uom_id"  class="select-data" v-model="fields.doc_type"
+                                                :options="doc_types"
+                                                placeholder="Choose Doc Type ..."
+                                            ></v-select>
+
+                                            <label for="uom_id">
+                                                Doc Type
+                                            </label>
+                                            <small v-if="errors.doc_type" class="text-danger">{{ errors.doc_type[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="doc_date" v-model="fields.doc_date">
+                                            <label for="doc_date">Doc Date</label>
+                                            <small v-if="errors.doc_date" class="text-danger">{{ errors.doc_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="doc_dispatch_date" v-model="fields.doc_dispatch_date">
+                                            <label for="doc_dispatch_date">Doc Dispatch Date</label>
+                                            <small v-if="errors.doc_dispatch_date" class="text-danger">{{ errors.doc_dispatch_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="berth_date" v-model="fields.berth_date">
+                                            <label for="berth_date">Berth Date</label>
+                                            <small v-if="errors.berth_date" class="text-danger">{{ errors.berth_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="examine_date" v-model="fields.examine_date">
+                                            <label for="examine_date">Examine Date</label>
+                                            <small v-if="errors.examine_date" class="text-danger">{{ errors.examine_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="delivery_date" v-model="fields.delivery_date">
+                                            <label for="delivery_date">Delivery Date</label>
+                                            <small v-if="errors.delivery_date" class="text-danger">{{ errors.delivery_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="noting_date" v-model="fields.noting_date">
+                                            <label for="noting_date">Noting Date</label>
+                                            <small v-if="errors.noting_date" class="text-danger">{{ errors.noting_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="assesment_date" v-model="fields.assesment_date">
+                                            <label for="assesment_date">Assesment Date</label>
+                                            <small v-if="errors.assesment_date" class="text-danger">{{ errors.assesment_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" class="form-control" id="fac_arrive_date" v-model="fields.fac_arrive_date">
+                                            <label for="fac_arrive_date">Arv. Date</label>
+                                            <small v-if="errors.fac_arrive_date" class="text-danger">{{ errors.fac_arrive_date[0] }}</small>
+                                            </div>
+                                    </div>
+                                </div>
+                                <div class="row pt-4">
+                                    <table class="table table-bordered">
+                                            <thead>
+                                            <tr class="bg-primary">
+                                                <td class="text-center">Sl</td>
+                                                <td class="text-center">PO No.</td>
+                                                <td class="text-center">Order No.</td>
+                                                <td class="text-center">Style No.</td>
+                                                <td class="text-center">Country</td>
+                                                <td class="text-center">PO Qty</td>
+                                                <td class="text-center">Date</td>
+                                                <th class="text-center">
+                                                    <i class="ace-icon fa fa-trash text-white"></i>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-show="fields.po_list.length" v-for="(po,i) in fields.po_list" :key="i">
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td class="text-center">{{ po.po_no }}</td>
+                                                <td class="text-center">{{ po.order_code }}</td>
+                                                <td class="text-center">{{ po.stl_no }}</td>
+                                                <td class="text-center">{{ po.cnt_name }}</td>
+                                                <td class="text-center">{{ po.po_qty }}</td>
+                                                <td class="text-center">{{ po.po_ex_fty }}</td>
+                                                <td class="text-center">
+                                                    <button type="button" data-toggle="tooltip"
+                                                        data-placement="top" title="Remove"
+                                                        data-original-title="Remove"
+                                                        class="btn btn-xs btn-danger" @click="
+                                                            removePO(
+                                                                i
+                                                            )
+                                                        ">
+                                                        <i class="ace-icon fa fa-trash">
+                                                        </i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr v-show="!fields.po_list.length">
+                                                <td
+                                                    colspan="8"
+                                                    class="text-center"
+                                                >
+                                                    No Records
+                                                </td>
+                                            </tr>
+                                            <tr v-show="po_list.length > 0">
+                                                <td colspan="8">
+                                                    <button  type="button"
+                                                        class="btn btn-sm btn-success"
+                                                        title="Show PO List" @click="poListDataModal = true">
+                                                        <i class="fa fa-list"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button
+                                type="button"
+                                data-dismiss="modal"
+                                class="btn btn-danger btn-sm text-white mr-2"
+                                @click="focEntryModal = false"
+                            >
+                                <i class="las la-times"></i> Close
+                            </button>
+                            <button
+                                type="button"
+                                id="splTrackDone"
+                                class="btn btn-primary btn-sm text-white"
+                                @click="modalType === 'Add' ? save() : update()"
+                            >
+                                <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+        <!-- End :: FOC Modal -->
+
+        <!-- PO List Modal -->
+        <div id="splTrack-modal" v-if="poListDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0">
+                        <div class="col-md-12 px-0">
+                            <h4 class="modal-title text-primary">
+                                PO List
+                            </h4>
+                        </div>
+                        
+                        <div class="col-md-4 col-sm-4 p-0" >
+                            <div class="form-group has-float-label">
+                                <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
+                                        (po) => po.po_id"  id="po_no" placeholder="Search PO No. ...">
+                                </v-select>
+                                <label for="po_no">PO No.</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4"></div>
+                        <div class="icon-input col-md-4 p-0">
+                            <input class="form-control float-right" style="width: 250px" type="text"
+                                v-model="searchValue" placeholder="Search..." />
+                            <i class="fa fa-search"></i>
+                        </div>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="
+                                padding: 0px;
+                            height: 50vh;overflow: scroll;
+                            ">
+                            <div class="container p-o">
+                                <table class="table table-bordered m-0">
+                                    <thead>
+                                        <tr class="bg-primary">
+                                            <td class="text-center">Sl</td>
+                                            <td class="text-center">PO No.</td>
+                                            <td class="text-center">Order No.</td>
+                                            <td class="text-center">Style No.</td>
+                                            <td class="text-center">Country</td>
+                                            <td class="text-center">PO Qty</td>
+                                            <td class="text-center">Date</td>
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>
+                                            </td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                            
+                                        <tr v-show="po_list.length" v-for="(po,i) in poList" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ po.po_no }}</td>
+                                            <td class="text-center">{{ po.order_code }}</td>
+                                            <td class="text-center">{{ po.stl_no }}</td>
+                                            <td class="text-center">{{ po.cnt_name }}</td>
+                                            <td class="text-center">{{ po.po_qty }}</td>
+                                            <td class="text-center">{{ po.po_ex_fty }}</td>
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="checkedPO" :value="po.po_id"
+                                            name="po_no" :id="`po_no_${po.po_id}`" @change="updateCheckAll()" />
+                                                
+                                            </td>
+                                        </tr>
+                                        <tr v-show="!po_list.length">No Data Found</tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="
+                                border-top: 1px solid #d7dbda;
+                                padding: 10px;
+                                text-align: right;
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="poListDataModal = false">
+                                Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="confirmSelectedPo()">
+                                Confirm
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <ViewModal
+            v-if="focViewModal"
+            :item="focViewData"
+            @hideModal="focViewModal = false"
+        />
+        <FocCertificate
+            v-if="focCertificateModal"
+            :item="focCertificateData"
+            @hideModal="focCertificateModal = false"
+        />
+        <UDCertificate
+            v-if="udCertificateModal"
+            :item="udCertificateData"
+            @hideModal="udCertificateModal = false"
+        />
     </div>
+
 </template>
 
 <script>
-import CreateModal from "./create";
-
+import FocCertificate from "./FocCertificate";
+import UDCertificate from "./UDCertificate";
+import ViewModal from "./ViewModal";
 export default {
     name: "Foc_List",
-    components: { CreateModal },
+    components: {
+        FocCertificate,UDCertificate,ViewModal
+    },
     data() {
         return {
-            createModal: false,
-            createData: {},
-            // filterIlcNbrInput: "",
-            // search: "",
-            // headers: [
-            //     {
-            //         text: "SL",
-            //         align: "center",
-            //         sortable: false,
-            //         value: "index",
-            //         // width: "7px",
-            //         divider: true,
-            //         class: "custom-header",
-            //     },
-            //     {
-            //         text: "ILC Nbr",
-            //         value: "lc_number",
-            //         align: "center",
-            //         // width: "20%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Import Code",
-            //         value: "imp_code",
-            //         align: "center",
-            //         // width: "20%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Country",
-            //         value: "cnt_name",
-            //         align: "center",
-            //         // width: "20%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Port",
-            //         value: "port_name",
-            //         align: "center",
-            //         // width: "25%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Ship Mode",
-            //         value: "shipping_mode_name",
-            //         align: "center",
-            //         // width: "25%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Ship. Co",
-            //         value: "shipping_company_name",
-            //         align: "center",
-            //         // width: "25%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Freight",
-            //         value: "freight",
-            //         align: "center",
-            //         // width: "25%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Master BL",
-            //         value: "transp_doc_no1",
-            //         align: "center",
-            //         // width: "25%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Doc Date",
-            //         value: "transp_doc_date",
-            //         align: "center",
-            //         width: "105px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "pkg",
-            //         value: "package",
-            //         align: "center",
-            //         // width: "60px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Actions",
-            //         value: "actions",
-            //         // width: "100px",
-            //         align: "center",
-            //         sortable: false,
-            //         divider: true,
-            //     },
-            // ],
-            // tableData: [],
+            loader: true,
+            focEntryModal: false,
+            poListDataModal: false,
+            focViewModal: false,
+            focCertificateModal: false,
+            udCertificateModal: false,
+            modalType:'Add',
+            modalTitle:'',
+            fields: {},
+            focViewData: {},
+            focCertificateData: {},
+            udCertificateData: {},
+            files:[],
+            shipping_modes:[],
+            sc_list:[],
+            po_list:[],
+            items:[],
+            units:[],
+            currencies:[],
+            uoms:[],
+            suppliers:[],
+            doc_types:['Email','Original','Others','Shipment Advice','Non negotiable','Partial'],
+            filterIlcNbrInput: "",
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7px",
+                    divider: true,
+                    class: "custom-header",
+                },
+                {
+                    text: "Invoice No.",
+                    value: "invoice_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "File No.",
+                    value: "file_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Unit",
+                    value: "hr_unit_short_name",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Ship Mode",
+                    value: "shipping_mode_name",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Item",
+                    value: "item_name",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "B/L No.",
+                    value: "bl_no",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "H B/L No",
+                    value: "hbl_no",
+                    align: "center",
+                    // width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "B/L Date",
+                    value: "bl_date",
+                    align: "center",
+                    width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Value",
+                    value: "value",
+                    align: "right",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Quantity",
+                    value: "quantity",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "PKG",
+                    value: "package",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
+            ],
+            tableData: [],
+            errors:{},
+            editIndex: '',
+            checkedPO:[],
+            isCheckAll:false,
+            searchValue:"",
+
         };
     },
 
@@ -329,49 +866,427 @@ export default {
 
     mounted() {},
     created() {
-        // this.tableData = this.data;
+        this.tableData = this.data.foc_list;
+        this.units = this.data.units;
+        this.items = this.data.items;
+        this.currencies = this.data.currencies;
+        this.suppliers = this.data.suppliers;
+        this.shipping_modes = this.data.shipping_modes;
+        this.uoms = this.data.uoms;
     },
     computed: {
-        // filteredData() {
-        //     let conditions = [];
-        //     if (this.filterIlcNbrInput) {
-        //         conditions.push(this.filterIlcNbr);
-        //     }
-        //     if (this.filterItemNameInput) {
-        //         conditions.push(this.filterItemName);
-        //     }
-        //     if (this.filterItemCodeInput) {
-        //         conditions.push(this.filterItemCode);
-        //     }
-        //     if (this.filterDescriptionInput) {
-        //         conditions.push(this.filterDescription);
-        //     }
-        //     if (conditions.length > 0) {
-        //         return this.tableData.filter((data) => {
-        //             return conditions.every((condition) => {
-        //                 return condition(data);
-        //             });
-        //         });
-        //     }
-        //     return this.tableData;
-        // },
+        filteredData() {
+            let conditions = [];
+            if (this.filterIlcNbrInput) {
+                conditions.push(this.filterIlcNbr);
+            }
+            if (this.filterItemNameInput) {
+                conditions.push(this.filterItemName);
+            }
+            if (this.filterItemCodeInput) {
+                conditions.push(this.filterItemCode);
+            }
+            if (this.filterDescriptionInput) {
+                conditions.push(this.filterDescription);
+            }
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
+                });
+            }
+            return this.tableData;
+        },
+        poList() {
+            let resultArray = this.po_list;
+            if (this.searchValue != "" && this.searchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.po_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.order_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.cnt_name
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.stl_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
     },
     methods: {
-        // filterIlcNbr(item) {
-        //     return item.lc_number
-        //         ?.toLowerCase()
-        //         .includes(this.filterIlcNbrInput.toLowerCase());
-        // },
-        create() {
-            axios.get("/commercial/import/foc/create").then((response) => {
-                if (response.data.type === "success") {
-                    this.createData = response.data;
-                } else {
-                    this.createData = [];
-                }
-                this.createModal = true;
-            });
+        filterIlcNbr(item) {
+            return item.lc_number
+                ?.toLowerCase()
+                .includes(this.filterIlcNbrInput.toLowerCase());
         },
+        onSearch(search, loading){
+            if(search.length) {
+                loading(true);
+                axios.get(`/commercial/import/foc/file-list/${search}`)
+                .then(response => {
+                    this.files = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        getFileData()
+        {
+            this.sc_list = [];
+            this.order_list = [];
+            this.fields.order_id = [];
+            this.fields.invoice_no = '';
+            this.fields.invoice_date = '';  
+            axios.get(`/commercial/import/foc/file/${this.fields.file_id}/sales-contract-list`)
+                .then(response => {
+                    if(response.data.sc_list.length > 0)
+                    {
+                        this.fields.invoice_no = response.data.invoice_no;
+                        this.fields.invoice_date = response.data.invoice_date;
+                        this.sc_list = response.data.sc_list;
+                    }else{
+                        $.notify('No Sales Contract Data Found','error');
+                    }
+                    
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                });
+        },
+        getOrderListData()
+        {
+            this.po_list = [];
+            this.fields.po_list = [];
+            axios.get(`/commercial/import/foc/sales-contract/${this.fields.sales_contract_id}/order-list`)
+                .then(response => {
+                    this.po_list = response.data;
+                    this.poListDataModal = true;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                });
+        },
+        checkAll(){
+            this.isCheckAll = !this.isCheckAll;
+            this.checkedPO = [];
+            if(this.isCheckAll && this.po_list.length > 0){ // Check all
+                Object.values(this.po_list).forEach((item) => {
+                    this.checkedPO.push(item);
+                });
+            }
+        },
+        updateCheckAll(){
+            if(this.checkedPO.length === this.po_list.length){
+                
+                this.isCheckAll = true;
+            }else{
+                this.isCheckAll = false;
+            }
+        },
+        confirmSelectedPo() {
+            if (this.checkedPO.length > 0) {
+                this.fields.po_list = [];
+                Object.values(this.checkedPO).forEach((item) => {
+                    let po_data = this.po_list.filter((po) => {
+                        return parseInt(po.po_id) == parseInt(item);
+                    })[0];
+                    this.fields.po_list.push(po_data);
+                });
+                this.poListDataModal = false;
+            } else {
+                this.fields.po_list = [];
+                $.notify("Please checked at least one PO!", "error");
+            }
+        },
+        removePO(index) {
+            const checked_po_array_index = this.checkedPO.indexOf(
+                this.fields.po_list[index].po_id
+            );
+            if (checked_po_array_index > -1) {
+                // only splice array when item is found
+                this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
+                this.fields.po_list.splice(index, 1);
+            }
+            
+        },
+        addItem()
+        {
+            this.loader = false;
+            this.sc_list = [];
+            this.order_list = [];
+            this.errors={};
+            this.editIndex= '';
+            this.checkedPO=[];
+            this.isCheckAll=false;
+            this.searchValue="";
+            this.fields = {
+                file_id:'',
+                invoice_no:'',
+                invoice_date:'',
+                sales_contract_id:'',
+                ship_mode_id:'',
+                item_id:'',
+                unit_id:'',
+                challan_no:'',
+                bl_no:'',
+                hbl_no:'',
+                bl_date:'',
+                supplier_sup_id:'',
+                value:'',
+                currency_id:'',
+                quantity:'',
+                uom_id:'',
+                weight:'',
+                package:'',
+                doc_type:'',
+                doc_date:'',
+                doc_dispatch_date:'',
+                berth_date:'',
+                noting_date:'',
+                examine_date:'',
+                assesment_date:'',
+                delivery_date:'',
+                fac_arrive_date:'',
+                po_list:[]
+            };
+            this.modalType = 'Add';
+            this.focEntryModal = true;
+            this.modalTitle = 'FOC Form';
+            this.errors={};
+            this.editIndex = '';
+        },
+        save() {
+            if (this.fields.po_list.length > 0) 
+            {
+                axios
+                .post("/commercial/import/foc", this.fields)
+                .then((res) => {
+                    if (res.data.type === 'success') {
+                        this.filteredData.unshift(res.data.value);
+                        $.notify(res.data.message,res.data.type);
+                        this.focEntryModal = false;
+                    } else {
+                        this.errors = res.data.errors;
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+            }else{
+                $.notify('Please add at least one PO into table!','error');
+            }
+        },
+        edit(item,index)
+        {
+            this.loader = true;
+            this.sc_list = [];
+            this.order_list = [];
+            this.errors={};
+            this.editIndex= index;
+            this.checkedPO=[];
+            this.isCheckAll=false;
+            this.searchValue="";
+            this.fields = {
+                id:item.id,
+                file_id:item.file_id,
+                file_no:item.file_no,
+                invoice_no:item.invoice_no,
+                invoice_date:item.invoice_date,
+                sales_contract_id:item.sales_contract_id,
+                ship_mode_id:item.ship_mode_id,
+                item_id:item.item_id,
+                unit_id:item.unit_id,
+                challan_no:item.challan_no,
+                bl_no:item.bl_no,
+                hbl_no:item.hbl_no,
+                bl_date:item.bl_date,
+                supplier_sup_id:item.supplier_sup_id,
+                value:item.value,
+                currency_id:item.currency_id,
+                quantity:item.quantity,
+                uom_id:item.uom_id,
+                weight:item.weight,
+                package:item.package,
+                doc_type:item.doc_type,
+                doc_date:item.doc_date,
+                doc_dispatch_date:item.doc_dispatch_date,
+                berth_date:item.berth_date,
+                noting_date:item.noting_date,
+                examine_date:item.examine_date,
+                assesment_date:item.assesment_date,
+                delivery_date:item.delivery_date,
+                fac_arrive_date:item.fac_arrive_date,
+                po_list:[]
+            };
+           
+
+            axios.get(`/commercial/import/foc/file/${this.fields.file_id}/sales-contract-list`)
+                .then(response => {
+                    if(response.data.sc_list.length > 0)
+                    {
+                        this.sc_list = response.data.sc_list;
+                    }else{
+                        $.notify('No Sales Contract Data Found','error');
+                    }
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                });
+
+            try {
+                axios
+                    .get("/commercial/import/foc/edit/" + item.id)
+                    .then((response) => {
+                        this.checkedPO = response.data.checked_po_list;
+                        this.po_list = response.data.po_list;
+                        this.confirmSelectedPo();
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+            
+            this.modalType = 'Edit';
+            this.focEntryModal = true;
+            this.modalTitle = 'FOC Edit';
+        },
+        update() {
+            axios
+                .post(
+                    "/commercial/import/foc/update",
+                    this.fields
+                )
+                .then((res) => {
+                    if (res.data.type == 'success') {
+                        var k = this.editIndex;
+
+
+                        this.filteredData[k].invoice_no = res.data.value.invoice_no;
+                        this.filteredData[k].file_no = res.data.value.file_no;
+                        this.filteredData[k].hr_unit_short_name = res.data.value.hr_unit_short_name;
+                        this.filteredData[k].shipping_mode_name = res.data.value.shipping_mode_name;
+                        this.filteredData[k].item_name = res.data.value.item_name;
+                        this.filteredData[k].bl_no = res.data.value.bl_no;
+                        this.filteredData[k].hbl_no = res.data.value.hbl_no;
+                        this.filteredData[k].bl_date = res.data.value.bl_date;
+                        this.filteredData[k].value = res.data.value.value;
+                        this.filteredData[k].value = res.data.value.quantity;
+                        this.filteredData[k].package = res.data.value.package;
+
+                       
+                        this.focEntryModal = false;
+                        this.editIndex = "";
+                    } else {
+                        this.errors = res.data.errors;
+                    }
+                     $.notify(
+                            res.data.message,
+                            res.data.type
+                        );
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        viewFoc(item) {
+            this.focViewData = {};
+            try {
+                axios
+                    .get("/commercial/import/foc/show/" + item.id)
+                    .then((response) => {
+                        this.focViewData = response.data;
+                        this.focViewModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFocCertificate(item) {
+            this.focCertificateData = {};
+            try {
+                axios
+                    .get("/commercial/import/foc/certificate/" + item.id)
+                    .then((response) => {
+                        this.focCertificateData = response.data;
+                        this.focCertificateModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewUDCertificate(item) {
+            this.udCertificateData = {};
+            try {
+                axios
+                    .get("/commercial/import/foc/ud-certificate/" + item.id)
+                    .then((response) => {
+                        this.udCertificateData = response.data;
+                        this.udCertificateModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+
     },
 };
 </script>
+
+<style scoped>
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width:100%;
+  background-color: inherit;
+  z-index: 1055;
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 99999;
+}
+</style>

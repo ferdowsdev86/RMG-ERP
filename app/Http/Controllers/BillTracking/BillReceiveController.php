@@ -77,6 +77,7 @@ class BillReceiveController extends Controller
             $billReceive->bill_recieve_type = $input->bill_recieve_type;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks; 
+            $billReceive->commercial_invoice = $input->commercial_invoice; 
 
             if ($request->hasFile("file1")) {
                 $filename = pathinfo(
@@ -215,6 +216,7 @@ class BillReceiveController extends Controller
             $billReceive = BillReceive::findOrFail($id);
             $billReceive->invoice = $input->invoice;
             $billReceive->bill_recieve_type = $input->bill_recieve_type;
+            $billReceive->commercial_invoice = $input->commercial_invoice;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks;
 
@@ -238,7 +240,7 @@ class BillReceiveController extends Controller
            
             $billReceive->save();
 
-            if(count($input->truck_no) != 0)
+            if(count($input->truck_no) != 0 && $input->bill_recieve_type == 'Truck Invoice' )
             {
                 foreach($input->truck_no as $x => $val) 
                  {

@@ -916,6 +916,7 @@ class SalesContractController extends Controller
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
+        $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 
@@ -1051,10 +1052,12 @@ class SalesContractController extends Controller
         $bank = Bank::pluck('bank_name', 'id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
         $sales = SalesContract::where('id', $id)->first();
+        
         //  dd($sales);
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
+        $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 
@@ -1466,10 +1469,8 @@ class SalesContractController extends Controller
                 $p->order_qty = $q->sum('po_qty');
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
-            });
-
-
-
+            })->sortBy('id');
+          
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
             
@@ -1668,7 +1669,9 @@ class SalesContractController extends Controller
             
             $description_with_po = collect($sales_order)->groupBy('stl_description')->map(function($q){
                 return implode(', ',collect($q)->map(function($p){
-                    return explode('-',$p->order_code)[0];
+                    $exploded_array = explode('-',$p->order_code);
+                    // return explode('-',$p->order_code)[0];
+                    return reset($exploded_array);
                 })->unique()->all());
                 
             })
@@ -1685,8 +1688,9 @@ class SalesContractController extends Controller
                 $p->order_qty = $q->sum('po_qty');
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
-            });
-            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+            })->sortBy('id');
+            // dd($sales_order);
+            
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

@@ -1690,6 +1690,7 @@ class SalesContractController extends Controller
                 return $p;
             })->sortBy('id');
             // dd($sales_order);
+            
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

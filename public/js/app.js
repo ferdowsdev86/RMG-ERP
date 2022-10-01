@@ -20206,7 +20206,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       date: new Date(),
       image_src: "",
-      signature: "",
+      // signature: "",
       shipping_guarantee_mode: "",
       total_invoice_amount: null,
       dad_amount: null,
@@ -20225,8 +20225,9 @@ __webpack_require__.r(__webpack_exports__);
     this.image_src = window.location.origin + this.item.unit.hr_unit_logo; // this.signature =
     //     window.location.origin +
     //     this.item.unit.hr_unit_authorized_signature;
-
-    this.signature = window.location.origin + "/assets/commercial/images/signature/ceil_zahead.png";
+    // this.signature =
+    //     window.location.origin +
+    //     "/assets/commercial/images/signature/ceil_zahead.png";
   },
   created: function created() {
     var _this = this;
@@ -92894,15 +92895,7 @@ var render = function render() {
         scope: "row"
       }
     }, [_vm._v("\n                                                            " + _vm._s(ch_key + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.currency_name) + _vm._s(child_data.currency_symbol) + " " + _vm._s(child_data.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.master_data.file_no))])]);
-  }), 0)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("img", {
-    staticStyle: {
-      "max-height": "70px"
-    },
-    attrs: {
-      src: _vm.signature,
-      alt: "Image Not Found"
-    }
-  }), _vm._v(" "), _c("p", {
+  }), 0)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
   }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("Encls " + _vm._s(_vm.item.total_bill) + " (" + _vm._s(_vm.item.total_bill_in_word) + ") Bills of Entry.")]), _vm._v(" "), _c("p", [_c("span", {
     staticClass: "bb-1"

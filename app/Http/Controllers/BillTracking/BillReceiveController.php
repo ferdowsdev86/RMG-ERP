@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\Merch\Supplier;
 use DB,Validator;
 
 use App\User;
@@ -21,8 +22,9 @@ class BillReceiveController extends Controller
     public function index()
     {
         //
+       $data['supplier'] = Supplier::get();
        $data['getUser'] = User::pluck('name', 'id');
-       $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history')->orderBy('id', 'desc')->get();
+       $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
        return view('bill-tracking.bill_recieve',compact('data'));
     }
 
@@ -77,7 +79,8 @@ class BillReceiveController extends Controller
             $billReceive->bill_recieve_type = $input->bill_recieve_type;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks; 
-            $billReceive->commercial_invoice = $input->commercial_invoice; 
+            $billReceive->commercial_invoice = $input->commercial_invoice;
+            $billReceive->supplier_id = $input->supplier_id;
 
             if ($request->hasFile("file1")) {
                 $filename = pathinfo(
@@ -127,7 +130,7 @@ class BillReceiveController extends Controller
             $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($billReceive->id);
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier')->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -164,7 +167,7 @@ class BillReceiveController extends Controller
                 $billReceive->status = 2;
                 $billReceive->save();
                 
-                 $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);
+                 $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier')->findOrFail($id);
                  return response()->json($data);
     }
 
@@ -217,6 +220,7 @@ class BillReceiveController extends Controller
             $billReceive->invoice = $input->invoice;
             $billReceive->bill_recieve_type = $input->bill_recieve_type;
             $billReceive->commercial_invoice = $input->commercial_invoice;
+            $billReceive->supplier_id = $input->supplier_id;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks;
 
@@ -265,7 +269,7 @@ class BillReceiveController extends Controller
             $data['message'] = 'Data Update Successfully';
 
        
-            $data["value"] = BillReceive::with('truck_no')->findOrFail($id);
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

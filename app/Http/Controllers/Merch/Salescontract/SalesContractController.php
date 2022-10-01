@@ -1689,7 +1689,8 @@ class SalesContractController extends Controller
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
             })->sortBy('id');
-            // dd($description_with_po,$sales_order);
+            // dd($sales_order);
+            
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

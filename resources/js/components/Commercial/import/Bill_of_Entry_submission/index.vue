@@ -7,19 +7,6 @@
                 </a>
             </div>
             <v-app>
-                <!-- <template v-if="tableData.length <= 2">
-                    <style>
-                        .dropdown-menu.show {
-                            position: absolute;
-                            will-change: transform;
-                            z-index: 11111;
-                            display: flex;
-                            top: 32px;
-                            left: -70px;
-                            transform: translate3d(-271px, -49px, 0px);
-                        }
-                    </style>
-                </template> -->
                 <v-main>
                     <v-row>
                         <v-col>
@@ -276,11 +263,11 @@
                     @hideModal="createModal = false"
                 />
                 <!-- edit -->
-                <!-- <EditModal
+                <EditModal
                     v-if="editModal"
                     :data="editData"
                     @hideModal="editModal = false"
-                /> -->
+                />
                 <!-- end edit -->
                 <LetterPrintModal
                     v-if="letterPrintModal"
@@ -294,14 +281,14 @@
 
 <script>
 import CreateModal from "./create";
-// import EditModal from "./Edit";
+import EditModal from "./edit";
 import LetterPrintModal from "./letterPrint";
 
 export default {
     name: "Bill_of_Entry_Submission_List",
     components: {
         CreateModal,
-        // EditModal,
+        EditModal,
         LetterPrintModal,
     },
     data() {
@@ -368,8 +355,8 @@ export default {
             tableData: [],
             createModal: false,
             createData: {},
-            // editModal: false,
-            // editData: {},
+            editModal: false,
+            editData: {},
             viewLetterPrintData: [],
             letterPrintModal: false,
         };
@@ -429,26 +416,26 @@ export default {
                     this.createModal = true;
                 });
         },
-        // edit(planning_master_id) {
-        //     let self = this;
-        //     this.editData = [];
-        //     try {
-        //         axios
-        //             .get(
-        //                 "/commercial/bank/payment_planning/" +
-        //                     planning_master_id +
-        //                     "/edit"
-        //             )
-        //             .then((response) => {
-        //                 if (response.data.type === "success") {
-        //                     this.editData = response.data;
-        //                     self.editModal = true;
-        //                 }
-        //             });
-        //     } catch (e) {
-        //         console.log(e);
-        //     }
-        // },
+        edit(id) {
+            let self = this;
+            this.editData = [];
+            try {
+                axios
+                    .get(
+                        "/commercial/import/bill-of-entry-submission/" +
+                            id +
+                            "/edit"
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.editData = response.data;
+                            self.editModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         // deletePlanning(planning_master_id, index) {
         //     if (confirm("are you sure?"))
         //         axios

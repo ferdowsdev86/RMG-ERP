@@ -99,6 +99,8 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::group(['prefix' => 'bill-of-entry-submission', 'namespace' => 'BillOfEntrySubmission'], function () {
         Route::resource('/', 'BillOfEntrySubmissionController');
         Route::get('/{id}', 'BillOfEntrySubmissionController@show');
+        Route::get('/{id}/edit', 'BillOfEntrySubmissionController@edit');
+        Route::put('/{id}', 'BillOfEntrySubmissionController@update');
         Route::get('get_import_data/{unit_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::get('get_file_data/{unit_id}', 'BillOfEntrySubmissionController@get_file_data');
         Route::get('file_upload_data/{unit_id}', 'BillOfEntrySubmissionController@file_upload_data');

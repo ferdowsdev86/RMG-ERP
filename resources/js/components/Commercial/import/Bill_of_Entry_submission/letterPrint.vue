@@ -150,12 +150,13 @@
                                                     For
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
-                                                <img
+                                                <!-- <img
                                                     class=""
                                                     :src="signature"
                                                     alt="Image Not Found"
                                                     style="max-height: 70px"
-                                                />
+                                                /> -->
+                                                <br/><br/><br/>
 
                                                 <p class="bt-1">
                                                     (Authorized Signature)
@@ -250,7 +251,7 @@
 
 <script>
 export default {
-    name: "Shipping_Guarantee",
+    name: "bill_of_entry",
     data() {
         return {
             realize_table: {
@@ -259,7 +260,7 @@ export default {
             },
             date: new Date(),
             image_src: "",
-            signature: "",
+            // signature: "",
             shipping_guarantee_mode: "",
             total_invoice_amount: null,
             dad_amount: null,
@@ -294,9 +295,9 @@ export default {
         // this.signature =
         //     window.location.origin +
         //     this.item.unit.hr_unit_authorized_signature;
-        this.signature =
-            window.location.origin +
-            "/assets/commercial/images/signature/ceil_zahead.png";
+        // this.signature =
+        //     window.location.origin +
+        //     "/assets/commercial/images/signature/ceil_zahead.png";
     },
 
     created() {

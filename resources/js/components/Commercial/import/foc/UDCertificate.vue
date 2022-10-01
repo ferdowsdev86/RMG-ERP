@@ -61,7 +61,7 @@
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height">
-                                            <div class="col" style="margin-top:10mm;">
+                                            <div class="col" style="margin-top:10mm;3">
                                                 <p>
                                                 {{ item.current_date }}
                                                 </p>

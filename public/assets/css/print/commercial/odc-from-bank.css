@@ -54,16 +54,14 @@
         margin-top: 5px;
       }
 
-      .fixed-a4-height{
-        height:885px !important;
-        max-height:885px !important;
-        min-height:885px !important;
-        margin:5mm 18mm 0mm 18mm !important;
-      }
+    .fixed-a4-height{
+      height:885px !important;
+      max-height:885px !important;
+      min-height:885px !important;
+      margin:5mm 18mm 0mm 18mm !important;
+    }
 
-      
-    
-      table.subject td{padding-left:0px !important;vertical-align: top;}
-
-
+    table.subject td{padding-left:0px !important;vertical-align: top;}
+    table.amend tr td{vertical-align: top;}
+    table.amend tr td:first-child{padding-left:0px !important;}
 }

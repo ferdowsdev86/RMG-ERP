@@ -168,7 +168,7 @@
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
-                                                        title="FOC Certificate"
+                                                        title="UD Certificate For BGMEA"
                                                         @click="
                                                             viewUDCertificate(
                                                                 item
@@ -178,9 +178,27 @@
                                                             class="text-warning fa fa-file bigger-120"
                                                         ></i>
                                                         <span class="text-black"
-                                                            >UD Certificate</span
+                                                            >UD Certificate For BGMEA</span
                                                         >
                                                     </a>
+                                                    <!-- <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="UD Certificate For Bank"
+                                                        @click="
+                                                            viewUDCertificateBank(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >UD Certificate For Bank</span
+                                                        >
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>
@@ -706,6 +724,11 @@
             :item="udCertificateData"
             @hideModal="udCertificateModal = false"
         />
+        <UDCertificateBank
+            v-if="udCertificateBankModal"
+            :item="udCertificateData"
+            @hideModal="udCertificateBankModal = false"
+        />
     </div>
 
 </template>
@@ -713,11 +736,12 @@
 <script>
 import FocCertificate from "./FocCertificate";
 import UDCertificate from "./UDCertificate";
+import UDCertificateBank from "./UDCertificateBank";
 import ViewModal from "./ViewModal";
 export default {
     name: "Foc_List",
     components: {
-        FocCertificate,UDCertificate,ViewModal
+        FocCertificate,UDCertificate,ViewModal,UDCertificateBank
     },
     data() {
         return {
@@ -727,6 +751,7 @@ export default {
             focViewModal: false,
             focCertificateModal: false,
             udCertificateModal: false,
+            udCertificateBankModal: false,
             modalType:'Add',
             modalTitle:'',
             fields: {},
@@ -1248,6 +1273,20 @@ export default {
                 console.log(e);
             }
         },
+        // viewUDCertificateBank(item) {
+        //     this.udCertificateData = {};
+        //     try {
+        //         axios
+        //             .get("/commercial/import/foc/ud-certificate-bank/" + item.id)
+        //             .then((response) => {
+        //                 this.udCertificateData = response.data;
+        //                 this.udCertificateBankModal = true;
+                        
+        //             });
+        //     } catch (e) {
+        //         console.log(e);
+        //     }
+        // },
 
     },
 };

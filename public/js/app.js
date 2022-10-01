@@ -20209,11 +20209,11 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     uploadPackingFile: function uploadPackingFile(id) {
-      var _this3 = this;
+      var _this4 = this;
 
       axios.get("/commercial/import/file_upload_data/" + id).then(function (response) {
         if (response.data.type === "success") {
-          _this3.files = response.data.value;
+          _this4.files = response.data.value;
         }
       });
       $("#files").val(null);

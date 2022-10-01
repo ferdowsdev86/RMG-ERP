@@ -238,14 +238,6 @@
                                     </div>
                                     </div>
                                     
-                                    
-                                    
-                                    
-                                    
-                                    
-                                   
-                                   
-                                    
                                 </div>
                             </div>
                             <div class="container">
@@ -382,6 +374,7 @@
                 </div>
             </div>
         </div>
+  
     </div>
 </template>
 
@@ -395,6 +388,7 @@ export default {
             filterSupplierNameInput: "",
             billEntryModal:false,
             billEntryModalView:false,
+            BillOfEntryReport:false,
             search: "",
             headers: [
                 {
@@ -654,6 +648,9 @@ export default {
                 console.log(e);
             }
         },
+        billOfEntryReport(){
+            this.BillOfEntryReport=true;
+        },
          printReport(){
              var base_url = window.location.origin;
             // console.log(base_url + "/assets/css/your.css");
@@ -661,6 +658,17 @@ export default {
                 styles: [
                     // base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/commercial/export-invoice.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
+        printBillOfEntryReport(){
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                base_url + "/assets/css/bootstrap-5-2-0.css",
+                base_url + "/assets/css/print/commercial/bill-entry-report.css",
                 ],
             });
             print.render(document.getElementById("printArea"));

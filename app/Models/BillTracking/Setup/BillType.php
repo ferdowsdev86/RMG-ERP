@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
 
-class TransportName extends Model
+class BillType extends Model
 {
     use SoftDeletes,LogsActivity;
-	protected $table = 'transport_name';
+	protected $table = 'bill_type';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
@@ -17,8 +17,8 @@ class TransportName extends Model
         'created_at', 'updated_at','deleted_at'
     ];
 
-    protected static $logAttributes = ['transport_name'];
-    protected static $logName = 'transport_name';
+    protected static $logAttributes = ['bill_type'];
+    protected static $logName = 'bill_type';
     protected static $logOnlyDirty = true;
 
     protected static function boot() {

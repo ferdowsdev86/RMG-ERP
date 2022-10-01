@@ -130,7 +130,6 @@
                                                         >Edit</span
                                                     >
                                                 </a>
-
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -147,6 +146,19 @@
                                                         >Letter Print</span
                                                     >
                                                 </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="
+                                                        uploadPackingFile(item.id)
+                                                    "
+                                                    ><i
+                                                        class="ace-icon fa fa-upload bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Upload</span
+                                                    >
+                                                </a>
                                             </div>
                                         </div>
                                     </template>
@@ -155,6 +167,108 @@
                         </v-col>
                     </v-row>
                 </v-main>
+
+                 <!-- file upload modal -->
+
+                 <v-dialog v-model="dialog" persistent max-width="500px">
+                    <v-card>
+                        <v-card-title class="modal-card-title">
+                            <h6>{{ dialog_title }} - Submission Files</h6>
+                            <v-spacer></v-spacer>
+                            <button
+                                type="button"
+                                class="close"
+                                @click="
+                                    inputField.files = null;
+                                    dialog = false;
+                                "
+                            >
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="form-group file-zone">
+                                    <label>Packing Upload</label>
+                                    <input
+                                        @change="onFileChange($event)"
+                                        type="file"
+                                        id="files"
+                                        ref="files"
+                                        multiple="multiple"
+                                    />
+                                </div>
+                                <table
+                                    class="table table-borderless"
+                                    style="margin-bottom: 0 !important"
+                                >
+                                    <tbody>
+                                        <tr
+                                            v-for="(items, index) in files"
+                                            :key="index"
+                                        >
+                                            <td
+                                                v-for="(
+                                                    filedata, filedataindex
+                                                ) in items"
+                                                :key="filedataindex"
+                                            >
+                                                <a
+                                                    :href="
+                                                        '/production/packing/downloadFile/' +
+                                                        filedata.id
+                                                    "
+                                                    target="blank"
+                                                    data-placement="bottom"
+                                                    data-toggle="tooltip"
+                                                    :title="filedata.filename"
+                                                >
+                                                    <i
+                                                        style="color: cadetblue"
+                                                        class="fa fa-file fa-2x"
+                                                    ></i>
+                                                </a>
+
+                                                <a
+                                                    style="
+                                                        vertical-align: 5px !important;
+                                                        border: 1px solid red;
+                                                        border-radius: 25px !important;
+                                                        background: red !important;
+                                                        color: #fff !important;
+                                                    "
+                                                    type="button"
+                                                    class="fa fa-times"
+                                                    @click="
+                                                        deleteFile(
+                                                            filedata.id,
+                                                            index,
+                                                            filedataindex
+                                                        )
+                                                    "
+                                                >
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+
+                            <v-btn
+                                color="cyan darken-1"
+                                style="color: white"
+                                @click="saveFile"
+                            >
+                                Save
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+                <!-- file upload modal -->
 
                 <CreateModal
                     v-if="createModal"
@@ -194,6 +308,9 @@ export default {
         return {
             filterIlcNbrInput: "",
             search: "",
+            dialog_title:"",
+            inputField: { files: null, selected_packing_no: null },
+            dialog: false,
             headers: [
                 {
                     text: "SL",
@@ -296,6 +413,10 @@ export default {
         //         .includes(this.filterIlcNbrInput.toLowerCase());
         // },
 
+        onFileChange(event) {
+            this.inputField.files = event.target.files;
+        },
+
         create() {
             axios
                 .get("/commercial/import/bill-of-entry-submission/create")
@@ -361,6 +482,36 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+        },
+        deleteFile(po_file_id, row, col) {
+            let self = this;
+            if (confirm("Want to delete?")) {
+                axios
+                    .delete("/production/packing/deleteFile/" + po_file_id)
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.files[row].splice(col, 1);
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
+            }
+        },
+        uploadPackingFile(id) {
+            axios
+                .get("/commercial/import/file_upload_data/" + id)
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.files = response.data.value;
+                    }
+                });
+
+            $("#files").val(null);
+
+            this.dialog_title = 'Submission File';
+            this.dialog = true;
         },
     },
 };

@@ -250,7 +250,7 @@
 
 <script>
 export default {
-    name: "Shipping_Guarantee",
+    name: "bill_of_entry",
     data() {
         return {
             realize_table: {

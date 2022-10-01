@@ -71,7 +71,7 @@ class UDController extends Controller
             $ud->ud_date = $request->ud_date;
             $ud->remarks = $request->remarks;
             $ud->cm_file_id = $request->file_no;
-            // $ud->btb_master_id = $request->file['id'];
+            $ud->ud_type = 'PI';
             $ud->garment_qty = $request->garment_qty;
             $ud->created_by = auth()->user()->id;
             $ud->save();
@@ -91,6 +91,8 @@ class UDController extends Controller
                         DB::table('mbmcomm.ud_child')->insert([
                             'ud_id' => $last_id,
                             'pi_id' => $request->items[$i]['pi_id'],
+                            'ud_consumption' => $request->items[$i]['consumption'],
+                            'ud_garment_qty' => $request->items[$i]['req_garment_qty'],
                             'pi_details_id' => $request->items[$i]['pi_details_id'],
                             'btb_master_id' => $request->items[$i]['btb_master_id'],
                             'order_id' => $request->items[$i]['order_id'],
@@ -292,7 +294,7 @@ class UDController extends Controller
 
             // $data['prev_order_info'] = collect($ud_child)
             // ->only(['order_id','order_qty']);
-            // dd($ud_child);
+            // dd($data['amendData'] );
             $data['prev_order_info'] = DB::table('mbmcomm.ud_child AS uc')->select(
                 'uc.order_id','moe.order_qty'
             )->join('mr_order_entry as moe', 'uc.order_id', '=', 'moe.order_id')->distinct()->get();
@@ -346,6 +348,8 @@ class UDController extends Controller
                             DB::table('mbmcomm.ud_child')->insert([
                                 'ud_id' => $request->ud['id'],
                                 'pi_id' => $request->items[$i]['pi_id'],
+                                'ud_consumption' => $request->items[$i]['consumption'],
+                                'ud_garment_qty' => $request->items[$i]['req_garment_qty'],
                                 'pi_details_id' => $request->items[$i]['pi_details_id'],
                                 'btb_master_id' => $request->items[$i]['btb_master_id'],
                                 'order_id' => $request->items[$i]['order_id'],
@@ -388,6 +392,8 @@ class UDController extends Controller
                             DB::table('mbmcomm.ud_child')->insert([
                                 'ud_id' => $request->ud['id'],
                                 'pi_id' => $request->items[$i]['pi_id'],
+                                'ud_consumption' => $request->items[$i]['consumption'],
+                                'ud_garment_qty' => $request->items[$i]['req_garment_qty'],
                                 'pi_details_id' => $request->items[$i]['pi_details_id'],
                                 'btb_master_id' => $request->items[$i]['btb_master_id'],
                                 'order_id' => $request->items[$i]['order_id'],

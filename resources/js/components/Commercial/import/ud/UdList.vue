@@ -323,7 +323,7 @@
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
                     <th style="vertical-align: middle" width="10%">Consumption</th>
                     <th style="vertical-align: middle" width="10%">Unit Price</th>
-                    <th style="vertical-align: middle" width="10%">Value</th>
+                    <th style="vertical-align: middle" width="10%">PI Value</th>
                 </tr>
               </thead>
               <tbody>
@@ -336,9 +336,28 @@
                   <td>{{ item.sup_name }}</td>
                   <td>{{item.order_delivery_date}}</td>
                   <td>{{item.measurement_name}}</td>
-                  <td>{{ item.req_garment_qty }}</td>
+                  
+                  <td> 
+                    <input
+                      type="text"
+                      v-model="item.req_garment_qty"
+                      class="form-control"
+                      autocomplete="off"
+                      required
+                     @input="uniqueItemsOnChange()"
+                    />
+                  </td> 
                   <td>{{ item.total_pi_qty }}</td>
-                  <td>{{item.consumption}}</td>                  
+                  <td> 
+                    <input
+                      type="text"
+                      v-model="item.consumption"
+                      class="form-control"
+                      
+                      autocomplete="off"
+                      required
+                    />
+                  </td>                  
                   <td>{{ item.pi_unit_price }}</td>
                   <td>{{ item.total_pi_value }}</td>
                 </tr>
@@ -607,9 +626,27 @@
                             <td>{{ item.sup_name }}</td>
                             <td>{{item.order_delivery_date}}</td>
                             <td>{{item.measurement_name}}</td>
-                            <td>{{ item.req_garment_qty }}</td>
+                            <td> 
+                              <input
+                                type="text"
+                                v-model="item.req_garment_qty"
+                                class="form-control"
+                                autocomplete="off"
+                                required
+                              @input="uniqueItemsOnChange()"
+                              />
+                            </td> 
                             <td>{{ item.total_pi_qty }}</td>
-                            <td>{{item.consumption}}</td>                  
+                            <td> 
+                              <input
+                                type="text"
+                                v-model="item.consumption"
+                                class="form-control"
+                                
+                                autocomplete="off"
+                                required
+                              />
+                            </td>                   
                             <td>{{ item.pi_unit_price }}</td>
                             <td>{{ item.total_pi_value }}</td>
                             </tr>
@@ -688,9 +725,9 @@
                                         <td width="10%">{{ detailsData.sup_name }}</td>
                                         <td width="10%">{{ detailsData.order_delivery_date }}</td>
                                         <td width="10%">{{ detailsData.measurement_name }}</td>
-                                        <td width="10%">{{ detailsData.req_garment_qty }}</td>
+                                        <td width="10%">{{ detailsData.ud_garment_qty }}</td>
                                         <td width="10%">{{ detailsData.total_pi_qty }}</td>
-                                        <td width="10%">{{ detailsData.consumption }}</td>
+                                        <td width="10%">{{ detailsData.ud_consumption }}</td>
                                         <td width="10%">{{ detailsData.pi_unit_price }}</td>
                                         <td width="10%">
                                         {{ detailsData.total_pi_value }}
@@ -893,7 +930,10 @@ export default {
                 remarks: "",
                 ud_date: "",
                 ud_amend_qty: 0,
-                items: [],
+                items: [
+                  
+
+                ],
                 lc:''
                 
             },
@@ -1082,10 +1122,9 @@ export default {
 
           var merged_items = unique_items_checked.concat(this.prev_order_info);
 
-          console.log(merged_items);
           var checkque_items = [...new Set(merged_items.map(x => x.order_id))];
           var unique_items = checkque_items.map(order_id => merged_items.find(x => x.order_id === order_id));
-          console.log(unique_items);
+
           
       }else{
         var unique_items = checkque_items.map(function (item) {
@@ -1099,6 +1138,41 @@ export default {
       
       
     },
+    uniqueItemsOnChange () {
+
+      
+    var checkque_items = [...new Set(this.fields.items.map(x => x.order_id))];
+    var checkque_items = checkque_items.map(order_id => this.fields.items.find(x => x.order_id === order_id));
+
+
+    if(this.prev_order_info.length > 0){
+      
+        var unique_items_checked = checkque_items.map(function (item) {
+            return {
+              order_id: item.order_id,
+              order_qty: item.req_garment_qty
+            }; 
+        })
+
+        var merged_items = unique_items_checked.concat(this.prev_order_info);
+
+
+        var checkque_items = [...new Set(merged_items.map(x => x.order_id))];
+        var unique_items = checkque_items.map(order_id => merged_items.find(x => x.order_id === order_id));
+
+        
+    }else{
+      var unique_items = checkque_items.map(function (item) {
+            return {
+              order_id: item.order_id,
+              order_qty: item.req_garment_qty
+            }; 
+        })
+    }
+    this.calculateGarmentQty(unique_items );
+
+
+},
     calculateGarmentQty(unique_items){
 
         var totalGermentQty = unique_items.reduce((acc, ele) => {

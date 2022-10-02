@@ -2176,7 +2176,7 @@
                                                         border: 1px solid black;
                                                     "
                                                 >
-                                                    <b>Withdrawl</b>
+                                                    <b>Withdraw</b>
                                                 </td>
                                                 <!-- <th style="width:15px;padding:2px;"></th> -->
                                                 <td
@@ -2408,6 +2408,9 @@
                     :data="getData.data"
                     :fields="fields"
                 ></BtbReport>
+            </div>
+            <div v-else-if="fields.report_type === 'lcaf'">
+                <LcafReport :data="getData.data" :fields="fields"></LcafReport>
             </div>
             <!-- End :: btb certificate Report -->
 
@@ -2771,6 +2774,7 @@ import ManufacturerReport from "./ManufacturerReport";
 import B255EReport from "./B255EReport";
 import LDCReport from "./LdcReport";
 import BtbReport from "./BtbReport";
+import LcafReport from "./LcafReport";
 
 export default {
     name: "filterReport",
@@ -2779,7 +2783,8 @@ export default {
         ManufacturerReport,
         B255EReport,
         LDCReport,
-        BtbReport
+        BtbReport,
+        LcafReport
     },
     data() {
         return {
@@ -2813,7 +2818,8 @@ export default {
                 "B255E",
                 "manufacturers_decleration",
                 "ldc",
-                "btb_certificate"
+                "btb_certificate",
+                'lcaf'
             ],
             previous_balance: 0,
             current_balance: 0,

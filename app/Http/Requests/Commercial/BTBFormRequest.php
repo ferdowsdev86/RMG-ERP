@@ -38,6 +38,8 @@ class BTBFormRequest extends CustomFormRequest
             "cancel_amount" => 'nullable|numeric',
             "cancel_date" => 'nullable',
             "close_date" => 'nullable',
+            "insurance_company" => 'nullable',
+            "insurance_company_address" => 'nullable',
             "total_amend_amount" => 'required',
             "lc_open_charge" => 'nullable|numeric',
             "stamp_charge" => 'nullable|numeric',

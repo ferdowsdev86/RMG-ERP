@@ -25,7 +25,7 @@ class BTBMaster extends Model
         'lc_period', 'from_date_id', 'interest_type', 'lc_type_id', 'supplier_period', 'bbk_reference_no',
         'remarks', 'cancel_amount', 'cancel_date', 'close_date', 'lc_open_charge', 'stamp_charge', 
         'credit_report_charge', 'vat_on_credit_report_charge', 'lc_clause_charge', 'dc_amendment_charge',
-        'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at','bl_date','airway_bl_date','lc_opening_amount'
+        'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at','bl_date','airway_bl_date','lc_opening_amount','bank_branch_id'
 
     ];
     protected $appends = ['interest_text'];

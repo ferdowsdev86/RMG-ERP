@@ -106,13 +106,26 @@
                                             v-slot:item.actions="{ item }"
                                         >
 
-                                            <a
+                                            <a v-if="item.ud_type == 'PI'"
                                                 :href="
                                                     '/commercial/import/ud/amendment/amendment_view/' +
                                                     item.id
                                                 "
                                                 type="button"
                                                 class="btn btn-xs btn-warning text-white article-update"
+                                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud View"
+                                                ><i
+                                                    class="ace-icon fa fa-eye bigger-120"
+                                                ></i
+                                            ></a>
+                                            <a v-if="item.ud_type == 'FOC'"
+                                                :href="
+                                                    '/commercial/import/ud/amendment/foc_view/' +
+                                                    item.id
+                                                "
+                                                type="button"
+                                                class="btn btn-xs btn-warning text-white article-update"
+                                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Foc View"
                                                 ><i
                                                     class="ace-icon fa fa-eye bigger-120"
                                                 ></i
@@ -993,6 +1006,14 @@ export default {
                 {
                     text: "Ud Date",
                     value: "ud_date",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Ud Type",
+                    value: "ud_type",
                     align: "center",
 
                     filterable: true,

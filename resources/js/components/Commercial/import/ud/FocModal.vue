@@ -79,6 +79,18 @@
                             </div>
                         </div>
                         <div class="col-4">
+                          <div class="form-group has-float-label">
+                            <v-select
+                                v-model="fields.foc_id"
+                                :options="item"
+                                label="invoice_no"
+                                :reduce="(invoice_no) => invoice_no.id"
+                                placeholder="Select Foc Invoice No"
+                            >
+                                
+                            </v-select>
+                            <label for="file_no">Foc Invoice</label>
+                            </div>
                             <div class="form-group has-float-label">
                             <input
                                 type="text"
@@ -91,24 +103,32 @@
                             />
                             <label for="ud_remarks"> Remarks </label>
                             </div>
-                            <div class="form-group has-float-label">
-                            <v-select
-                                v-model="foc_id"
-                                :options="item"
-                                label="invoice_no"
-                                :reduce="(invoice_no) => invoice_no.id"
-                                placeholder="Select Foc Invoice No"
-                                
                             
-                            >
-                                
-                            </v-select>
-                            <label for="file_no">Foc Invoice</label>
-                            </div>
                         </div>
-                        <div class="col-4">
-                            
-                            <div class="form-group">
+                        
+                        <div class="col-md-4">
+                        <div class="row">
+                        <div class="col-6" style="padding-bottom: 0px !important">
+                          <div class="form-group has-float-label">
+                        <input
+                          type="text"
+                          id="ud_gmt_qty"
+                          
+                          class="form-control"
+                          v-model="fields.ud_garment_qty"
+                          autocomplete="off"
+                          readonly
+                        />
+                        <label for="ud_gmt_qty"> Garment Qty </label>
+                      </div>
+                        </div>
+                        <div
+                            class="col-6"
+                            style="
+                            padding-bottom: 0px !important;
+                            "
+                        >
+                        <div class="form-group">
                             <button
                                 type="button"
                                 class="btn btn-outline-success btn-md"
@@ -117,9 +137,25 @@
                             >
                                 <i class="fa fa-refresh"></i> Search
                             </button>
-                            </div>
-                            
+                          </div>
                         </div>
+                        </div>
+                        <div class="row">
+                        <div class="col">
+                          <div class="form-group">
+                        
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          @click="saveFoc()"
+                          style="width: 100%; border-radius: 5px"
+                        >
+                          Save
+                        </button>
+                      </div>
+                        </div>
+                        </div>
+                    </div>
                         
                     </div>
                   </div>
@@ -170,7 +206,7 @@
                                     class="form-control"
                                     autocomplete="off"
                                     required
-                                    
+                                    @input="calculateTotal()"
                                     />
                                 </td> 
                                 <td> 
@@ -217,15 +253,16 @@
     data() {
       return {
         base_url: window.location.origin,
-        foc_id:'',
+        
         fields: {
                 
                 ud_no: "",
                 remarks: "",
                 ud_date: "",
-                ud_amend_qty: 0,
+                garment_qty: "",
                 items: [],
-                
+                foc_id:'',
+                file_id:'',
             },
         
       };
@@ -243,10 +280,16 @@
 
         slectFocChild() {
 
-            axios.get(`/commercial/import/ud/get_child_foc_info/${this.foc_id}`)
+            axios.get(`/commercial/import/ud/get_child_foc_info/${this.fields.foc_id}`)
             .then((response) => {
 
-                this.fields.items = response.data.foc_child_info;                                                                         
+                this.fields.items = response.data.foc_child_info;
+                
+                var checkque_items = [...new Set(this.fields.items.map(x => x.file_id))];
+                var checkque_items = checkque_items.map(file_id => this.fields.items.find(x => x.file_id === file_id));
+                var file_id = checkque_items[0].file_id;
+                this.fields.file_id = file_id;
+                this.calculateTotalQty(response.data.foc_child_info);
                
             })
             .catch((error) => {
@@ -256,6 +299,53 @@
 
 
         },
+        saveFoc() {
+        try {
+          axios
+            .post("/commercial/import/ud/foc_store", this.fields)
+
+            .then((response) => {
+                 console.log(response.data);
+              if (response.data.type === "success") {
+                this.fields = {
+                  ud_no: "",
+                  remarks: "",
+                  ud_date: "",
+                  ud_garment_qty: "",
+                  foc_id:'',
+                  ud_amend_qty:'',
+                };
+                this.fields.items = [];
+
+                $("#focModal").modal("hide");
+              
+              window.location.href = "/commercial/import/ud";
+              }
+              
+              $.notify(response.data.message, response.data.type);
+            });
+        } catch (e) {
+          $.notify(response.data.message, response.data.type);
+          console.log(e);
+        }
+    },
+
+    calculateTotal(){
+      this.calculateTotalQty(this.fields.items);
+    },
+    calculateTotalQty: function (values) {
+      var gmt_qty = 0;
+      if (typeof values !== "undefined") {
+        gmt_qty = values.reduce((acc, val) => {
+          return acc + parseInt(val.quantity);
+        }, 0);
+      } else {
+        gmt_qty = parseInt(0);
+      }
+
+      this.fields.ud_amend_qty = gmt_qty;
+      this.fields.ud_garment_qty = gmt_qty;
+    },
       
       
       

@@ -195,7 +195,45 @@ class UDController extends Controller
             ->where('ud.id', $id)
             ->get();
       
-        $data = $this->amendmentData($id);
+        $data['ud_data'] = $this->amendmentData($id);
+        $data['ud_type'] = 'PI';
+        
+        return view('commercial.import.ud.amendView', compact('data'));
+    }
+    public function focView($id)
+    {
+        
+
+        $foc_data = DB::table('mbmcomm.ud_child as a')
+        ->join('mbmcomm.ud_master AS ud', 'a.ud_id', 'ud.id')
+        ->leftJoin('mbmcomm.import_foc as b','ud.import_foc_id','b.id')
+        // ->leftJoin('mr_purchase_order as c','a.po_id','c.po_id')
+        ->leftJoin('cm_sales_contract as d','b.sales_contract_id','d.id')
+        ->leftJoin('mr_order_entry as e','a.order_id','e.order_id')
+        ->leftJoin('mr_style as f','e.mr_style_stl_id','f.stl_id')
+        ->leftJoin('mr_supplier as g','b.supplier_sup_id','g.sup_id')
+        ->leftJoin('uom as h','b.uom_id','h.id')
+        ->select(
+            'a.*',
+            'ud.import_foc_id',
+            'b.*',
+
+            'd.lc_contract_no',
+            'e.order_code',
+            'e.order_id',
+            'e.order_delivery_date',
+            'f.stl_no',
+            'g.sup_name',
+            'h.measurement_name',
+            )
+        ->where('ud_id',$id)
+        ->get();
+
+        
+      
+        $data['ud_data'] = $this->amendmentData($id);
+        $data['foc_data'] = $foc_data;
+        $data['ud_type'] = 'FOC';
         return view('commercial.import.ud.amendView', compact('data'));
     }
 
@@ -466,6 +504,7 @@ class UDController extends Controller
                 'c.po_no',
                 'd.lc_contract_no',
                 'e.order_code',
+                'e.order_id',
                 'e.order_delivery_date',
                 'f.stl_no',
                 'g.sup_name',
@@ -483,5 +522,79 @@ class UDController extends Controller
             return $data;
         }
 
+    }
+
+    public function focStore(Request $request)
+    {
+
+        // dd($request->all());
+        $validator = Validator::make($request->all(), [
+            'ud_no' => 'required',
+            'ud_date' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data['type'] = 'error';
+                $data['message'] = $message;
+            }
+            return response($data);
+        }
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $ud = new UdMaster();
+            $ud->ud_no = $request->ud_no;
+            $ud->ud_date = $request->ud_date;
+            $ud->remarks = $request->remarks;
+            $ud->import_foc_id = $request->foc_id;
+            $ud->cm_file_id = $request->file_id;
+            $ud->garment_qty = $request->ud_garment_qty;
+            $ud->ud_type = 'FOC';
+            $ud->created_by = auth()->user()->id;
+            $ud->save();
+            $last_id = $ud->id;
+
+            $amendId = UdAmend::insertGetId([
+                'amend_no' => 0,
+                'amend_date' => date('Y-m-d'),
+                'amend_qty' => $request->ud_amend_qty,
+                'ud_master_id' => $last_id,
+                'created_by' => auth()->user()->id,
+            ]);
+
+            if ($ud->save()) {
+                if (isset($request->items)) {
+                    for ($i = 0; $i < sizeof($request->items); $i++) {
+                        DB::table('mbmcomm.ud_child')->insert([
+                            'ud_id' => $last_id,
+                            
+                            'ud_consumption' => $request->items[$i]['consumption'],
+                            'ud_garment_qty' => $request->items[$i]['quantity'],
+                            'order_id' => $request->items[$i]['order_id'],
+                            'item_id' => $request->items[$i]['item_id'],
+                            'sup_id' => $request->items[$i]['supplier_sup_id'],
+                            'ud_amend_id' => $amendId,
+                            'created_by' => auth()->user()->id,
+
+                        ]);
+
+                        
+                    }
+                }
+
+            }
+            $this->logFileWrite("Foc Saved", $last_id);
+            $data['id'] = $last_id;
+            $data['ud_master'] = UdMaster::with(['file'])->orderBy('id', 'desc')->get();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Created';
+            DB::commit();
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 }

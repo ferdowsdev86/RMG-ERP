@@ -10,7 +10,17 @@
         
 @media print {
 
-    
+  .empty-header, .empty-footer {
+    height:100px
+    }
+    .header, .footer {
+    position: fixed;
+    height:100px;
+    top: 0;
+    }
+    .footer {
+                   bottom:0
+    }
     
     p{
         padding-left:2px !important;
@@ -65,3 +75,5 @@
     table.amend tr td{vertical-align: top;}
     table.amend tr td:first-child{padding-left:0px !important;}
 }
+
+

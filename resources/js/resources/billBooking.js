@@ -4,5 +4,5 @@ Vue.component('bill-recieve', require('../components/Bill-Booking/BillRecieve.vu
 Vue.component('bill-audit', require('../components/Bill-Booking/BillAudit.vue').default);
 Vue.component('bill-finace', require('../components/Bill-Booking/BillFinace.vue').default);
 //setup
-Vue.component('transport-setup', require('../components/Bill-Booking/Setup/TransportSetup.vue').default);
+Vue.component('bill-type-setup', require('../components/Bill-Booking/Setup/TransportSetup.vue').default);
 

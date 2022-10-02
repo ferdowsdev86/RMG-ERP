@@ -78,6 +78,9 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('getPiInformation', 'ChalanController@getPiInformation');
     Route::get('list', 'ChalanController@showList');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
+    Route::get('ib-letter/{id}', 'ChalanController@ibLetter');
+    Route::get('ic-letter/{id}', 'ChalanController@icLetter');
+    Route::get('fcc-letter/{id}', 'ChalanController@fccLetter');
     Route::get('cf-forwarding/{id}', 'ChalanController@cf_forwarding');
 
 });
@@ -92,16 +95,20 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('sales-contract/{sales_contract_id}/order-list', 'FocController@sales_contract_orders');
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
+        // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
     });
 });
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'bill-of-entry-submission', 'namespace' => 'BillOfEntrySubmission'], function () {
         Route::resource('/', 'BillOfEntrySubmissionController');
+        Route::get('/{id}', 'BillOfEntrySubmissionController@show');
+        Route::get('/{id}/edit', 'BillOfEntrySubmissionController@edit');
+        Route::put('/{id}', 'BillOfEntrySubmissionController@update');
         Route::get('get_import_data/{unit_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::get('get_file_data/{unit_id}', 'BillOfEntrySubmissionController@get_file_data');
 
-
+        Route::get('file_upload_data/{unit_id}', 'BillOfEntrySubmissionController@file_upload_data');
     });
 });
 
@@ -158,6 +165,9 @@ Route::get('commercial/export/sales_contract/sales_contract_delete/{id}', 'Comme
 Route::get('commercial/export/sales_contract/sales_contract_view/{id}', 'Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
 
 Route::get('commercial/export/sales_contract/branch/{id}', 'Commercial\Export\Salescontract\SalesContractController@branch');
+Route::get('commercial/export/sales_contract/lc_forwarding/{id}', 'Commercial\Export\Salescontract\SalesContractController@lc_forwarding');
+Route::get('commercial/export/sales_contract/amend_list/{id}', 'Commercial\Export\Salescontract\SalesContractController@amend_list');
+Route::post('commercial/export/sales_contract/lc_amendment_forwarding', 'Commercial\Export\Salescontract\SalesContractController@lc_amendment_forwarding');
 
 Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
 

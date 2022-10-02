@@ -75,6 +75,9 @@ class UnitSetupController extends Controller
                     $unitSetup->bin_no = $request->bin_no;
                     $unitSetup->rex_no = $request->rex_no;
                     $unitSetup->rex_date = $request->rex_date;
+                    $unitSetup->irc_no = $request->irc_no;
+                    $unitSetup->irc_date = $request->irc_date;
+                    $unitSetup->lrc_renewal = $request->lrc_renewal;
                     $unitSetup->created_by = auth()->user()->id;
                     $unitSetup->save();
     
@@ -143,7 +146,7 @@ class UnitSetupController extends Controller
               return $data;
           }
           else{
-              if(DB::table('mbmcomm.cm_unit_setup')->where([['unit_id',$request->unit_id],['epb_regn',$request->epb_regn],['bgmea_reg_no',$request->bgmea_reg_no],['bin_no',$request->bin_no],['rex_no',$request->rex_no],['rex_date',$request->rex_date]])->whereNull('deleted_at')->exists())
+              if(DB::table('mbmcomm.cm_unit_setup')->where([['unit_id',$request->unit_id],['epb_regn',$request->epb_regn],['bgmea_reg_no',$request->bgmea_reg_no],['bin_no',$request->bin_no],['rex_no',$request->rex_no],['rex_date',$request->rex_date],['id','<>',$request->id]])->whereNull('deleted_at')->exists())
               {
                   $data["message"] = "This record already used!";
                   return $data;

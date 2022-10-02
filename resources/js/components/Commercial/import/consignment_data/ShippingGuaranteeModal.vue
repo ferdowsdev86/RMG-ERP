@@ -45,10 +45,6 @@
                                 <div class="row" id="printAreaOdc">
                                     <div
                                         class="col"
-                                        v-if="
-                                            shipping_guarantee_mode == 'air' ||
-                                            shipping_guarantee_mode == 'epz'
-                                        "
                                     >
                                         <div class="row">
                                             <div class="col">
@@ -431,10 +427,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col" v-else>
-                                        Shipping Guarantee only available for
-                                        Air & EPZ
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -449,10 +441,6 @@
                         ><i class="las la-times"></i> Cancel
                     </a>
                     <button
-                        v-if="
-                            shipping_guarantee_mode == 'air' ||
-                            shipping_guarantee_mode == 'epz'
-                        "
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"
@@ -504,7 +492,6 @@ export default {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
     },
     created() {
-        console.log(this.item);
         this.shipping_guarantee_mode =
             this.item.import_master.shipping_mode_name.toLowerCase();
     },

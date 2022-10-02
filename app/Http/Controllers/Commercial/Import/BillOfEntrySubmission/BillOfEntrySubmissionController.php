@@ -8,6 +8,7 @@ use App\Models\GlobalSetting\Bank;
 use App\Models\GlobalSetting\Branch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class BillOfEntrySubmissionController extends Controller
 {
@@ -22,6 +23,7 @@ class BillOfEntrySubmissionController extends Controller
             $data = DB::table("mbmcomm.bill_of_entries_submission_master as a")
                 ->leftJoin('cm_file as b', 'a.file_id', 'b.id')
                 ->select('a.*', 'b.file_no')
+                ->orderBy('id', 'desc')
                 ->get();
             $unit = unit_by_id();
 
@@ -304,9 +306,57 @@ class BillOfEntrySubmissionController extends Controller
 
     }
 
-    public function file_upload_data($id)
+    public function file_upload_data(Request $request)
     {
-        return "hi";
+        $input = json_decode($request->fields);
+
+        $data['status'] = false;
+
+        DB::beginTransaction();
+        try {
+
+            if ($request->hasFile("file1")) {
+                $filename = pathinfo(
+                    $request->file1->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+
+                $extension = $request->file1->getClientOriginalExtension();
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
+          
+                $request->file1->storeAs(
+                    "Commercial/Submission",
+                    $fileNameToStore,
+                    "public"
+                );
+                $file_path = $fileNameToStore;
+
+                // if (File::exists(public_path($pr_po_file->path))) {
+                //     File::delete(public_path($pr_po_file->path));
+                // }
+            }
+        
+           $upload= DB::table('mbmcomm.bill_of_entries_submission_master')->where('bill_submission_code', $input)->update(['path' =>$file_path]);
+           $data['value']=DB::table('mbmcomm.bill_of_entries_submission_master')->where('bill_submission_code', $input)->first();
+
+             if($upload==1){
+                $data['status'] = true;
+                $data['message'] = 'File Saved Successfully';
+             }
+             else{
+                $data['status'] = false;
+                $data['message'] = 'File Upload Fail....!!!!!!!';
+             }
+            
+
+          
+           
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
 }

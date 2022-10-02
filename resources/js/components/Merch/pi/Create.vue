@@ -180,7 +180,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-body">
                                 <div class='row'>
-                                    <div class='col-xs-12 col-sm-3'>
+                                    <div class='col-xs-12 col-sm-2'>
                                         <div class="form-group has-float-label has-required mb-0">
                                             <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="inputs.pi_no" required autocomplete="off">
                                             <label for="pi-no">PI No.</label>
@@ -212,10 +212,16 @@
                                         </div>
                                     </div>
                                     
-                                    <div class='col-xs-12 col-sm-3 pl-0'>
+                                    <div class='col-xs-12 col-sm-2 pl-0'>
                                         <div class="form-group has-float-label mb-0">
                                             <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
                                             <label for="pi-file">PI Upload</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-xs-12 col-sm-2 pl-0'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="hs_code" v-model="inputs.hs_code">
+                                            <label for="hs_code">HS Code</label>
                                         </div>
                                     </div>
                                     
@@ -329,6 +335,7 @@
                     ship_mode: '2',
                     pi_date: '',
                     pi_category: 'Foreign',
+                    hs_code:'',
                     // remarks: '',
                     total_pi_qty: 0,
                     total_pi_value: 0,

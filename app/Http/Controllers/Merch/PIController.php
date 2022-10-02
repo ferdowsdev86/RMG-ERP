@@ -67,7 +67,8 @@ class PIController extends Controller
             'pi_no' => 'required',
             'ship_mode' => 'required',
             'pi_date' => 'required',
-            'pi_category' => 'required'
+            'pi_category' => 'required',
+            'hs_code' => 'nullable'
         ]);
 
         if($validator->fails()){

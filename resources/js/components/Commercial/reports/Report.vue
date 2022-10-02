@@ -2412,6 +2412,9 @@
             <div v-else-if="fields.report_type === 'lcaf'">
                 <LcafReport :data="getData.data" :fields="fields"></LcafReport>
             </div>
+            <div v-else-if="fields.report_type === 'lc'">
+                <LcReport :data="getData.data" :fields="fields"></LcReport>
+            </div>
             <!-- End :: btb certificate Report -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
@@ -2775,6 +2778,7 @@ import B255EReport from "./B255EReport";
 import LDCReport from "./LdcReport";
 import BtbReport from "./BtbReport";
 import LcafReport from "./LcafReport";
+import LcReport from "./LcReport";
 
 export default {
     name: "filterReport",
@@ -2784,7 +2788,8 @@ export default {
         B255EReport,
         LDCReport,
         BtbReport,
-        LcafReport
+        LcafReport,
+        LcReport
     },
     data() {
         return {
@@ -2819,7 +2824,8 @@ export default {
                 "manufacturers_decleration",
                 "ldc",
                 "btb_certificate",
-                'lcaf'
+                'lcaf',
+                'lc'
             ],
             previous_balance: 0,
             current_balance: 0,

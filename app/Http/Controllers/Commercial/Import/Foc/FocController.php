@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\ImportFoc;
 use App\Models\Commercial\ImportFocChild;
 use App\Http\Requests\Commercial\FocFormRequest;
+use App\Models\Commercial\Port;
 
 class FocController extends Controller
 {
@@ -37,6 +38,8 @@ class FocController extends Controller
         $data['shipping_modes'] = DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get();
         $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
         $data['current_date'] = date('Y-m-d');
+        $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+        $data['portList']= Port::select('port_name', 'id')->get();
         return view('commercial/import/foc/index', compact('data'));
 
     }
@@ -96,6 +99,7 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            dd($request->validated());
             $collection = collect($request->validated())->merge(['created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')])->all();
             $import_foc = ImportFoc::create($collection);
             if($import_foc)

@@ -251,7 +251,7 @@
                         </button>
                     </div>
                     <div class="modal-body py-2" style="padding-top: 20px">
-                        <div class="container-fluid">
+                        <div class="container-fluid" style="overflow:scroll;">
                             <div class="row" v-if="loader">
                                 <div class="col">
                                     <div class="panel">
@@ -272,7 +272,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="container p-0" v-else>
+                            <div class="col-md-12 p-0" v-else>
                                 <div class="row pt-4">
                                     <div class="col-md-2 p-1" v-if="modalType == 'Add'">
                                         <div class="form-group has-required has-float-label">
@@ -349,27 +349,7 @@
                                             <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0] }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-2  p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="unit_id"  class="select-data" v-model="fields.unit_id"
-                                                :options="units"
-                                                label="unit_name" :reduce="(unit) => unit.id"
-                                                placeholder="Choose unit ..."
-                                            ></v-select>
-
-                                            <label for="unit_id">
-                                                Delivered To
-                                            </label>
-                                            <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2  p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <input type="text" class="form-control" id="challan_no" v-model="fields.challan_no">
-                                            <label for="challan_no">Challan No.</label>
-                                            <small v-if="errors.challan_no" class="text-danger">{{ errors.challan_no[0] }}</small>
-                                            </div>
-                                    </div>
+                                    
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no">
@@ -455,6 +435,13 @@
                                             </div>
                                     </div>
                                     <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control" id="cbm" v-model="fields.cbm">
+                                            <label for="cbm">CBM</label>
+                                            <small v-if="errors.cbm" class="text-danger">{{ errors.cbm[0] }}</small>
+                                            </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="package" v-model="fields.package">
                                             <label for="package">Package</label>
@@ -530,8 +517,238 @@
                                             <small v-if="errors.fac_arrive_date" class="text-danger">{{ errors.fac_arrive_date[0] }}</small>
                                             </div>
                                     </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.shipment_date"
+                                                class="datepicker form-control"
+                                                id="doc_date"
+                                                autocomplete="off"
+                                            />
+                                            <label for="doc_date">Shipment Date</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="fields.feeder_vessel"
+                                                :options="data.vesselList"
+                                                label="vessel_name"
+                                                :reduce="(vessel_name) => vessel_name.id"
+                                                placeholder="Choose Feeder Vessel..."
+                                            ></v-select>
+
+                                            <label for="vessel_name"> Feeder Vessel </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="fields.mother_vessel"
+                                                :options="data.vesselList"
+                                                label="vessel_name"
+                                                :reduce="(vessel_name) => vessel_name.id"
+                                                placeholder="Choose Mother Vessel..."
+                                            ></v-select>
+
+                                            <label for="vessel_name"> Mother Vessel </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="fields.loading_port"
+                                                :options="data.portList"
+                                                label="port_name"
+                                                :reduce="(port_name) => port_name.id"
+                                                placeholder="Choose Port of Loading..."
+                                            ></v-select>
+
+                                            <label for="port_name">Port of Loading</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="text"
+                                                v-model="fields.shipped_by"
+                                                class="form-control"
+                                            />
+                                            <label for="value">Goods Shipped By</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.doc_recv_date"
+                                                class="datepicker form-control"
+                                                id="doc_recv_date"
+                                                autocomplete="off"
+                                            />
+                                            <label for="doc_recv_date">Docoument Received Date</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.outer_vsl"
+                                                class="datepicker form-control"
+                                                id="vsl_of_outer"
+                                                autocomplete="off"
+                                            />
+                                            <label for="vsl_of_outer">Vsl of Outer</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="fields.priority"
+                                                :options="[1, 2, 3]"
+                                                placeholder="Choose Priority..."
+                                            ></v-select>
+
+                                            <label for="priority">Priority</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.bank_sub_date"
+                                                class="datepicker form-control"
+                                                id="doc_date"
+                                                autocomplete="off"
+                                            />
+                                            <label for="doc_date">Bank Sub. Date</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.eta_ctg"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="eta_ctg">ETA. Ctg</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3 p-1">
+                                         <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="fields.orig_s_g"
+                                                :options="[
+                                                    { label: 'Original', value: 1 },
+                                                    { label: 'Shipping Guarantee', value: 0 },
+                                                ]"
+                                                label="label"
+                                                :reduce="(label) => label.value"
+                                                placeholder="Choose Orig/Shipping Guarantee..."
+                                            ></v-select>
+
+                                            <label for="orig_s_g">Orig/Shipping Guarantee</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="text"
+                                                v-model="fields.sg_no"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="s_g">Shipping Guarantee No</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-3 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.sg_date"
+                                                class="datepicker form-control"
+                                                id="s_g_date"
+                                                autocomplete="off"
+                                            />
+                                            <label for="s_g_date">Shipping Guarantee date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 p-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.vsl_berth"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="value">Vessel Berth</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.container_unstaff_date"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="container_unstaff_date"
+                                                >Container Unstaff Date</label
+                                            >
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="fields.goods_unstaff_date"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="goods_unstaff_date"
+                                                >Goods Unstaff Date</label
+                                            >
+                                        </div>
+                                    </div> -->
+                                    
+                                    <div class="col-md-2  p-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select id="unit_id"  class="select-data" v-model="fields.unit_id"
+                                                :options="units"
+                                                label="unit_name" :reduce="(unit) => unit.id"
+                                                placeholder="Choose unit ..."
+                                            ></v-select>
+
+                                            <label for="unit_id">
+                                                Delivered To
+                                            </label>
+                                            <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2  p-1">
+                                            <div class="form-group has-float-label">
+                                            <input type="text" class="form-control" id="challan_no" v-model="fields.challan_no">
+                                            <label for="challan_no">Challan No.</label>
+                                            <small v-if="errors.challan_no" class="text-danger">{{ errors.challan_no[0] }}</small>
+                                            </div>
+                                    </div>
                                 </div>
-                                <div class="row pt-4">
+                                <div class="row pt-4 mb-5">
                                     <table class="table table-bordered">
                                             <thead>
                                             <tr class="bg-primary">
@@ -1087,6 +1304,24 @@ export default {
                 assesment_date:'',
                 delivery_date:'',
                 fac_arrive_date:'',
+
+                cbm:'',
+                shipment_date:'',
+                feeder_vessel:'',
+                mother_vessel:'',
+                loading_port:'',
+                shipped_by:'',
+                doc_recv_date:'',
+                outer_vsl:'',
+                priority:'',
+                bank_sub_date:'',
+                eta_ctg:'',
+                orig_s_g:'',
+                sg_no:'',
+                sg_date:'',
+                vsl_berth:'',
+                // container_unstaff_date:'',
+                // goods_unstaff_date:'',
                 po_list:[]
             };
             this.modalType = 'Add';
@@ -1156,6 +1391,23 @@ export default {
                 assesment_date:item.assesment_date,
                 delivery_date:item.delivery_date,
                 fac_arrive_date:item.fac_arrive_date,
+                cbm:item.cbm,
+                shipment_date:item.shipment_date,
+                feeder_vessel:item.feeder_vessel,
+                mother_vessel:item.mother_vessel,
+                loading_port:item.loading_port,
+                shipped_by:item.shipped_by,
+                doc_recv_date:item.doc_recv_date,
+                outer_vsl:item.outer_vsl,
+                priority:item.priority,
+                bank_sub_date:item.bank_sub_date,
+                eta_ctg:item.eta_ctg,
+                orig_s_g:parseInt(item.orig_s_g),
+                sg_no:item.sg_no,
+                sg_date:item.sg_date,
+                vsl_berth:item.vsl_berth,
+                // container_unstaff_date:item.container_unstaff_date,
+                // goods_unstaff_date:item.goods_unstaff_date,
                 po_list:[]
             };
            

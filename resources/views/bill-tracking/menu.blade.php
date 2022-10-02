@@ -56,7 +56,7 @@ $segment4 = request()->segment(4);
                 <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
 
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'transport_name') active @endif"><a
-                    href="{{ url('bill_tracking/setup/transport_name') }}"><i class="fa fa-truck" aria-hidden="true"></i>Transport Name</a></li>
+                    href="{{ url('bill_tracking/setup/transport_name') }}"><i class="fa fa-truck" aria-hidden="true"></i>Bill Type</a></li>
 
                   
                 </ul>

@@ -178,6 +178,18 @@
                                                         <label for="close_date" >File Close Date</label>
                                                     </div>
                                                 </div>
+                                                <div class="col-md-3 px-1 py-0 pb-3">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" id="insurance_company" class="form-control" v-model="fields.insurance_company" autocomplete="off" />
+                                                        <label for="insurance_company" >Insurance Company</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3 px-1 py-0 pb-3">
+                                                    <div class="form-group has-float-label">
+                                                        <textarea id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address" autocomplete="off" style="height:80px !important;"></textarea>
+                                                        <label for="insurance_company_address" >Insurance Company Address</label>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -496,6 +508,8 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
+                insurance_company:"",
+                insurance_company_address:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
@@ -528,7 +542,7 @@ export default {
         this.fields.lc_status= this.item.lc_status;
         this.fields.bank= this.item.bank.bank_name;
         this.fields.bank_id= this.item.bank_id;
-        this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.bank_name : '';
+        this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.branch_name : '';
         this.fields.bank_branch_id= this.item.bank_branch_id;
         this.fields.lc_number= this.item.lc_number;
         this.fields.lc_date= this.item.lc_date;
@@ -558,7 +572,8 @@ export default {
         this.fields.lc_clause_charge= this.item.lc_clause_charge;
         this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
         this.fields.minimum_charge = this.item.minimum_charge;
-
+        this.fields.insurance_company=this.item.insurance_company;
+         this.fields.insurance_company_address=this.item.insurance_company_address;
     },
     methods:{
 

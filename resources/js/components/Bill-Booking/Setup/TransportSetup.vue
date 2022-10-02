@@ -13,7 +13,7 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Transport Name List
+                                        Bill Type List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify"
                                             v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -166,7 +166,7 @@
                      <!-- delete modal -->
                 <v-dialog v-model="dialogDelete" max-width="500px">
                     <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.transport_name}}?</v-card-title>
+                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.bill_type}}?</v-card-title>
                         <v-card-actions>
                         <v-spacer></v-spacer>
                         <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
@@ -205,9 +205,9 @@
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
-                                                    id="transport_name" v-model="fields.transport_name"
-                                                    placeholder="Transport Name" autocomplete="off" />
-                                                    <label for="transport_name">Transport Name</label>
+                                                    id="bill_type" v-model="fields.bill_type"
+                                                    placeholder="Bill Type" autocomplete="off" />
+                                                    <label for="bill_type">Bill Type</label>
                                          </div> 
                                     </div>
                                  
@@ -219,9 +219,9 @@
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
-                                                    id="transport_name" v-model="fieldsEdit.transport_name"
-                                                    placeholder="Transport Name" autocomplete="off" />
-                                                    <label for="transport_name">Transport Name</label>
+                                                    id="bill_type" v-model="fieldsEdit.bill_type"
+                                                    placeholder="Bill Type" autocomplete="off" />
+                                                    <label for="bill_type">Bill Type</label>
                                          </div> 
                                     </div>
 
@@ -256,10 +256,10 @@ export default {
             modalType:'Add',
             modalTitle:'',
             fields: {
-            transport_name:''
+            bill_type:''
             },
             fieldsEdit:{
-            transport_name:''
+            bill_type:''
             },
            
             search: "",
@@ -274,8 +274,8 @@ export default {
                     class: "custom-header",
                 },
                 {
-                    text: "Transport Name",
-                    value: "transport_name",
+                    text: "Bill Type",
+                    value: "bill_type",
                     align: "center",
                 //   width: "20%",
                     filterable: true,
@@ -296,7 +296,7 @@ export default {
     },
     props: ["attributes"],
     created() {
-        this.tableData = this.attributes.transportName;
+        this.tableData = this.attributes.billType;
     },
     computed: {
         filteredData() {
@@ -341,17 +341,17 @@ export default {
         addtransportName()
         {
             this. fields={
-                transport_name:''
+                bill_type:''
             },
           
             this.modalType = 'Add';
-            this.modalTitle = `Add Transport Name`;
+            this.modalTitle = `Add Bill Type`;
             this.dialog = true;
         },
         deletetransportName(data, k){
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
-            this.fieldsEdit.transport_name = data.transport_name;
+            this.fieldsEdit.bill_type = data.bill_type;
             this.fieldsEdit.index = k;
         },
         deleteConfirm(){
@@ -383,10 +383,10 @@ export default {
         },
           edittransportName(data, k){
             this.fieldsEdit.id = data.id;
-            this.fieldsEdit.transport_name = data.transport_name;
+            this.fieldsEdit.bill_type = data.bill_type;
             this.fieldsEdit.index = k;
             this.modalType = 'Update';
-            this.modalTitle = `Edit Transport Name`;
+            this.modalTitle = `Edit Bill Type`;
             this.dialog = true;
         },
 
@@ -399,10 +399,10 @@ export default {
                           if(response.data.status === true)
                           { 
                             var k = this.fieldsEdit.index;
-                            console.log(response.data.transport_name);
-                            this.filteredData[k].transport_name = response.data.value.transport_name;
+                            console.log(response.data.bill_type);
+                            this.filteredData[k].bill_type = response.data.value.bill_type;
                             this.fieldsEdit={
-                                transport_name:''
+                                bill_type:''
                             };
                           }
                        this.dialog= false;
@@ -425,7 +425,7 @@ export default {
                               this.filteredData.unshift(response.data.value);
                           
                             this.fields= {
-                                transport_name:''
+                                bill_type:''
                                         };
                          
                             this.dialog = false; 

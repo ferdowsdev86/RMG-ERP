@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\ImportFoc;
 use App\Models\Commercial\ImportFocChild;
 use App\Http\Requests\Commercial\FocFormRequest;
+use App\Models\Commercial\Port;
 
 class FocController extends Controller
 {
@@ -37,6 +38,8 @@ class FocController extends Controller
         $data['shipping_modes'] = DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get();
         $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
         $data['current_date'] = date('Y-m-d');
+        $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+        $data['portList']= Port::select('port_name', 'id')->get();
         return view('commercial/import/foc/index', compact('data'));
 
     }
@@ -96,6 +99,7 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            dd($request->validated());
             $collection = collect($request->validated())->merge(['created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')])->all();
             $import_foc = ImportFoc::create($collection);
             if($import_foc)
@@ -296,7 +300,7 @@ class FocController extends Controller
         ->first();
 
         $import_foc->current_date = date('F d,Y');
-        $import_foc->code = $import_foc->file_no.'/'.$import_foc->short_code.'/'.$import_foc->b_shortname.'/'.date('y');
+        $import_foc->code = $import_foc->file_no.'/'.date('y');
 
         return response()->json($import_foc);
     }
@@ -309,7 +313,7 @@ class FocController extends Controller
         ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
         ->leftJoin('currencies AS c','fc.currency_id','c.id')
         ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
-        'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol')
+        'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
         ->where('fc.id',$id)
         ->first();
         $import_foc->value = number_format($import_foc->value,2,'.',',');
@@ -330,4 +334,34 @@ class FocController extends Controller
 
         return response()->json($import_foc);
     }
+    // public function foc_ud_certificate_bank(int $id)
+    // {
+    //     $import_foc = DB::table('mbmcomm.import_foc as fc')
+    //     ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
+    //     ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
+    //     ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
+    //     ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
+    //     ->leftJoin('currencies AS c','fc.currency_id','c.id')
+    //     ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
+    //     'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
+    //     ->where('fc.id',$id)
+    //     ->first();
+    //     $import_foc->value = number_format($import_foc->value,2,'.',',');
+    //     $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
+    //     $import_foc->current_date = date('F d,Y');
+    //     $sc_no_date = [];
+    //     $sc_no_date_value = [];
+    //     if(!$file_sales_contract->isEmpty())
+    //     {
+    //         foreach ($file_sales_contract as $sc) {
+    //             $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
+    //             $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+    //             $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
+    //         }
+    //     }
+    //     $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ',$sc_no_date),', ') : rtrim(implode(' & ',$sc_no_date),' & ')) : "";
+    //     $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
+
+    //     return response()->json($import_foc);
+    // }
 }

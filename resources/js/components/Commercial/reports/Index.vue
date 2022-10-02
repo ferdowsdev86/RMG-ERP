@@ -14,6 +14,8 @@
                                 fields.report_type !== 'dad_transaction' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'lc' &&
+                                fields.report_type !== 'lcaf' &&
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
@@ -60,7 +62,8 @@
                                     <v-select
                                         v-else-if="
                                             fields.report_type ===
-                                            'btb_certificate'
+                                            'btb_certificate'||
+                                            fields.report_type === 'Shipping_Guarantee_Submission'
                                         "
                                         v-model="fields.file_no"
                                         :options="files"
@@ -97,7 +100,7 @@
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: BTB List -->
-                        <div class="row" v-if="fields.report_type === 'btb_certificate'">
+                        <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'">
                             <div
                                 class="w-100 px-3 table-responsive"
                                 style="height: 200px; z-index: 0;"
@@ -162,12 +165,15 @@
                                     'certificate_of_origin' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'lc' &&
+                                fields.report_type !== 'lcaf' &&
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
                                     'manufacturers_decleration' &&
                                 fields.report_type !== 'ldc' &&
-                                fields.report_type !== 'btb_certificate'
+                                fields.report_type !== 'btb_certificate' &&
+                                fields.report_type !== 'Shipping_Guarantee_Submission'
                             "
                         >
                             <div class="col-sm-3">
@@ -346,6 +352,27 @@
 
                                 <label for="invoice_no">Invoice </label>
                             </div>
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc'">
+                                <v-select
+                                    v-model="fields.lc_no"
+                                    :options="attributes.lc_no"
+                                    label="lc_number"
+                                    :reduce="
+                                        (lc_number) => lc_number.id
+                                    "
+                                    placeholder="Choose LC No..."
+                                ></v-select>
+
+                                <label for="lc_no">L/C No </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
+                                <input type="text" v-model="fields.from_address" class="form-control" id="from_address" autocomplete="off" />
+                                <label for="from_address">From Address </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
+                                <input type="text" v-model="fields.to_address" class="form-control" id="to_address" autocomplete="off" />
+                                <label for="to_address">To Address </label>
+                            </div>
                             <div
                                 class="row mt-2"
                                 id="range-form"
@@ -397,12 +424,15 @@
                                         'certificate_of_origin' &&
                                     fields.report_type !==
                                         'chiles_certificate_of_origin' &&
+                                    fields.report_type !== 'lc' &&
+                                    fields.report_type !== 'lcaf' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !==
                                         'manufacturers_decleration' &&
                                     fields.report_type !== 'ldc' &&
-                                    fields.report_type !== 'btb_certificate'
+                                    fields.report_type !== 'btb_certificate' &&
+                                fields.report_type !== 'Shipping_Guarantee_Submission'
                                 "
                             >
                                 <div class="col">
@@ -808,6 +838,14 @@ export default {
                     key: "Import Bill Due Summary",
                     value: "import_bill_due_summary",
                 },
+                {
+                    key: "LCAF",
+                    value: "lcaf",
+                },
+                {
+                    key: "Application for L/C",
+                    value: "lc",
+                },
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 {
                     key: "Export Bill Receive Summary",
@@ -843,6 +881,10 @@ export default {
                 {
                     key: "BTB Certificate",
                     value: "btb_certificate",
+                },
+                {
+                    key: "Shipping Guarantee Submission",
+                    value: "Shipping_Guarantee_Submission",
                 },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
@@ -936,8 +978,17 @@ export default {
                     flag = true;
                 }
             }
+            if (this.fields.report_type === "lcaf" || this.fields.report_type === 'lc') {
+                if (!this.fields.lc_no) {
+                    flag = false;
+                    $.notify("L/C No. Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
             if (
-                this.fields.report_type === "btb_certificate"
+                this.fields.report_type === "btb_certificate"||
+                this.fields.report_type === "Shipping_Guarantee_Submission"
             ) {
                 if (this.fields.btb.length==0) {
                     flag = false;
@@ -981,6 +1032,7 @@ export default {
             this.fields.buyer = [];
 
             this.fields.file_no = [];
+            this.fields.btb = [];
             this.fields.supplier = [];
             this.fields.bank = [];
             this.fields.unit = [];
@@ -1140,6 +1192,8 @@ export default {
                 this.fields.report_type === "chiles_certificate_of_origin"
             ) {
                 this.columnSection = false;
+            } else if (this.fields.report_type === "lcaf" || this.fields.report_type === 'lc') {
+                this.columnSection = false;
             } else if (this.fields.report_type === "GSP") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "B255E") {
@@ -1154,6 +1208,8 @@ export default {
             } else if (this.fields.report_type === "ldc") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "btb_certificate") {
+                this.columnSection = false;
+            }else if (this.fields.report_type === "Shipping_Guarantee_Submission") {
                 this.columnSection = false;
             }
             if (this.fields.report_type !== "export_bill_receive") {
@@ -1251,7 +1307,8 @@ export default {
                 type = "ioracle";
             } else if (
                 this.fields.report_type === "dad_transaction" ||
-                this.fields.report_type === "btb_certificate"
+                this.fields.report_type === "btb_certificate" ||
+                this.fields.report_type === "Shipping_Guarantee_Submission"
             ) {
                 type = "erp";
             }

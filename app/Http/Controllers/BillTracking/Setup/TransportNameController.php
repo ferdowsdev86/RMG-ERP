@@ -4,7 +4,7 @@ namespace App\Http\Controllers\BillTracking\Setup;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\BillTracking\Setup\TransportName;
+use App\Models\BillTracking\Setup\BillType;
 use Validator,DB;
 
 class TransportNameController extends Controller
@@ -17,7 +17,7 @@ class TransportNameController extends Controller
     public function index()
     {
         //
-        $data['transportName'] = TransportName::orderByDesc('id')->get();
+        $data['billType'] = BillType::orderByDesc('id')->get();
         return view('bill-tracking.setup.transport_setup',compact('data'));
     }
 
@@ -43,7 +43,7 @@ class TransportNameController extends Controller
         $data['status'] = false;
     
         $validator = Validator::make($request->all(), [
-            "transport_name" => "required",
+            "bill_type" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -53,7 +53,7 @@ class TransportNameController extends Controller
             return $data;
         }
 
-        if(DB::table('transport_name')->where([['transport_name',$request->transport_name]])->whereNull('deleted_at')->exists())
+        if(DB::table('bill_type')->where([['bill_type',$request->bill_type]])->whereNull('deleted_at')->exists())
         {
             $data["message"] = "This record already used!";
             return $data;
@@ -61,8 +61,8 @@ class TransportNameController extends Controller
 
         DB::beginTransaction();
         try {
-                $transportName = new TransportName();
-                $transportName->transport_name = $request->transport_name;
+                $transportName = new BillType();
+                $transportName->bill_type = $request->bill_type;
                 $transportName->created_by = auth()->user()->id;
                 $transportName->save();
 
@@ -117,7 +117,7 @@ class TransportNameController extends Controller
            $data['status'] = false;
    
            $validator = Validator::make($request->all(), [
-            "transport_name" => "required",
+            "bill_type" => "required",
            ]);
    
            if ($validator->fails()) {
@@ -127,7 +127,7 @@ class TransportNameController extends Controller
                return $data;
            }
            else{
-               if(DB::table('transport_name')->where([['transport_name',$request->transport_name]])->whereNull('deleted_at')->exists())
+               if(DB::table('bill_type')->where([['bill_type',$request->bill_type]])->whereNull('deleted_at')->exists())
                {
                    $data["message"] = "This record already used!";
                    return $data;
@@ -137,7 +137,7 @@ class TransportNameController extends Controller
            DB::beginTransaction();
            try {
    
-               $transportName = TransportName::find($id);
+               $transportName = BillType::find($id);
                $transportName->update(collect($request->all())->except(['id','index'])->merge([
                    'updated_by'=>auth()->user()->id
                ])->all());
@@ -165,7 +165,7 @@ class TransportNameController extends Controller
         //
         $data["type"] = "error";
         try {
-            $transportName = TransportName::findOrFail($id);
+            $transportName = BillType::findOrFail($id);
             $transportName->delete();
             $data["type"] = "success";
             $data["message"] = "Successfully Deleted";

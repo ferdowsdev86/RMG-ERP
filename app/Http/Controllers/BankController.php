@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\GlobalSetting\Bank;
 use App\Http\Controllers\Controller;
 use App\Models\GlobalSetting\Branch;
+use App\Models\Commercial\BankTermsConditions;
 
 
 class BankController extends Controller
@@ -194,6 +195,53 @@ foreach($request->branch_informtion as $val){
             $data["message"] = $e->getMessage();
             return response($data);
         }
+    }
+
+    public function bank_terms_conditions($id)
+    {
+        $bank_terms_conditions = DB::table('mbmcomm.bank_terms_conditions as tc')
+        ->leftJoin('bank as b','tc.bank_id','b.id')
+        ->where('bank_id',$id)
+        ->select('tc.id','b.bank_name','tc.bank_id','tc.title','tc.description')
+        ->get();
+        return response()->json($bank_terms_conditions);
+    }
+    public function bank_terms_conditions_store(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
+            $bank_id = $input[0]['bank_id'];
+            $bank_terms_conditions =  DB::table('mbmcomm.bank_terms_conditions')->where('bank_id',$bank_id)->select('id')->get();
+            $bank_old_tc    = !$bank_terms_conditions->isEmpty() ?  collect($bank_terms_conditions)->pluck('id')->all() : [];
+            $bank_new_tc    = collect($request)->pluck('id')->all();
+            $bank_remove_tc = array_diff($bank_old_tc,$bank_new_tc);
+            foreach ($input as $key => $value) {
+                if($value['id'])
+                {
+                    BankTermsConditions::findOrFail($value['id'])->update([
+                        'bank_id' => $bank_id,
+                        'title'   => $value['title'],
+                        'description'   => $value['description'],
+                    ]);
+                }else{
+                    BankTermsConditions::create([
+                        'bank_id' => $bank_id,
+                        'title'   => $value['title'],
+                        'description'   => $value['description'],
+                    ]);
+                }
+                
+            }
+            $data['type'] = 'success';
+            $data['message'] = 'Data has been saved successfully';
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
     
 }

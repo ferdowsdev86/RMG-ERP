@@ -10,9 +10,7 @@
                 <div class="col-sm-5">
                     <div class="row">
                         <div class="col-6 pr-1">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-required has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.ilc_nbr"
@@ -23,11 +21,13 @@
                                     placeholder="Choose ILC Nbr..."
                                 ></v-select>
 
-                                <label for="ilc_nbr"> ILC Nbr </label>
+                                <label for="ilc_nbr"> ILC NBR </label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div class="form-group has-float-label">
+                                <input type="text" v-model="inputField.lc_status" class="form-control" id="lc_status" placeholder="L/C Type" readonly />
+                                <label for="lc_status">L/C Type :</label>
+                            </div>
+                            <div class="form-group has-required has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.ship_mode"
@@ -43,10 +43,8 @@
 
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
-                            <div
-                                v-if="epz_ship_mode"
-                                class="form-group has-float-label"
-                            >
+                            <div v-if="epz_ship_mode"
+                                class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.epz_id"
@@ -58,10 +56,8 @@
 
                                 <label for="epz_id"> EPZ </label>
                             </div>
-                            <div
-                                v-if="!epz_ship_mode"
-                                class="form-group has-float-label"
-                            >
+                            <div v-if="!epz_ship_mode"
+                                class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.country"
@@ -74,10 +70,8 @@
 
                                 <label for="country"> Country </label>
                             </div>
-                            <div
-                                v-if="!epz_ship_mode"
-                                class="form-group has-float-label"
-                            >
+                            <div v-if="!epz_ship_mode && inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.port"
@@ -89,10 +83,8 @@
 
                                 <label for="port"> Port </label>
                             </div>
-                            <div
-                                v-if="!epz_ship_mode"
-                                class="form-group has-float-label"
-                            >
+                            <div v-if="!epz_ship_mode && inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.ship_co"
@@ -103,9 +95,7 @@
                                 ></v-select>
                                 <label for="ship_co">Ship. Co.</label>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-required has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.freight"
@@ -115,7 +105,15 @@
 
                                 <label for="freight"> Freight </label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div v-if="inputField.freight === 'Collected'" class="form-group has-required has-float-label">
+                                <input type="number"
+                                    v-model="inputField.freight_charge"
+                                    class="form-control"
+                                    autocomplete="off" />
+
+                                <label for="freight-charge"> Freight Charge </label>
+                            </div>
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.doc_type"
@@ -125,7 +123,7 @@
 
                                 <label for="doc_type">Doc Type </label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.mother_vessel"
@@ -137,10 +135,8 @@
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
-                            <div
-                                v-if="!epz_ship_mode && !road_ship_mode"
-                                class="form-group has-float-label"
-                            >
+                            <div v-if="!epz_ship_mode && !road_ship_mode && inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.mother_voyage_no"
@@ -149,7 +145,7 @@
                                 />
                                 <label for="res_no">Mother voyage No.</label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.mother_vessel1"
@@ -163,10 +159,8 @@
                                     >Feeder Vessel</label
                                 >
                             </div>
-                            <div
-                                v-if="!epz_ship_mode && !road_ship_mode"
-                                class="form-group has-float-label"
-                            >
+                            <div v-if="!epz_ship_mode && !road_ship_mode && inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label">
                                 <input
                                     type="text"
                                     v-model="inputField.feeder_voyage_no"
@@ -184,6 +178,7 @@
                             ></a>
                         </div>
                         <div class="col-6 pl-1">
+                            
                             <div class="form-group has-float-label">
                                 <input
                                     type="date"
@@ -192,7 +187,7 @@
                                     id="rcv_date"
                                     autocomplete="off"
                                 />
-                                <label for="rcv_date">Doc Rcv. Date :</label>
+                                <label for="rcv_date">Doc Receive Date :</label>
                             </div>
                             <div
                                 class="form-group has-required has-float-label"
@@ -203,11 +198,11 @@
                                     v-model="inputField.transport_doc_no"
                                     class="form-control"
                                     autocomplete="off"
-                                    placeholder="Enter Transport Doc No."
+                                    :placeholder="inputField.lc_status === 'Local'?'Enter Delivery Challan No.':'Enter Transport Doc No.Master BL'"
                                 />
-                                <label for="doc_no">Master BL#</label>
+                                <label for="doc_no">{{ inputField.lc_status === 'Local'?'Delivery Challan No.':'Master BL'}}#</label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
                                 <input
                                     type="text"
                                     id="doc_ref"
@@ -1176,6 +1171,7 @@ export default {
                 ship_mode: "",
                 ship_co: "",
                 freight: "",
+                freight_charge: 0,
                 doc_type: "",
                 mother_vessel1: "",
                 mother_vessel: "",
@@ -1185,7 +1181,7 @@ export default {
                 transport_doc_date: "",
                 weight: "",
                 cbm: "",
-                package: "",
+                package: "0",
                 mother_voyage_no: "",
                 feeder_voyage_no: "",
                 fab_qty: "",
@@ -1502,6 +1498,7 @@ export default {
             this.Fabric_field = false;
             this.inputField.bbk_reference_no = "";
             this.inputField.insurance_cover_no = "";
+            this.inputField.lc_status = "";
             this.inputField.supplier = "";
             this.inputField.unit = "";
             this.inputField.file = "";
@@ -1524,6 +1521,16 @@ export default {
             if (this.inputField.ilc_nbr) {
                 this.resultData.btb_list.forEach((val) => {
                     if (val.id == this.inputField.ilc_nbr) {
+                        this.inputField.lc_status = val.lc_status;
+                        if(val.lc_status === 'Local'){
+                            this.inputField.ship_mode = this.data.local_ship;
+                            this.inputField.country = this.data.local_country;
+                            this.doc_date = 'Delivery Challan Date';
+                        }else{
+                            this.doc_date = 'B.L. Date';
+                            this.inputField.ship_mode = '';
+                            this.inputField.country = '';
+                        }
                         this.inputField.supplier = val.sup_name;
                         this.inputField.unit = val.hr_unit_short_name;
                         this.inputField.file = val.file_no;
@@ -1583,6 +1590,8 @@ export default {
 
             if (shipping_mode_name == "air") {
                 this.doc_date = "Air Way B.L. Dt";
+            } else if (shipping_mode_name === "truck" && this.inputField.lc_status === 'Local') {
+                this.doc_date = "Delivery Challan Date";
             } else if (shipping_mode_name == "truck") {
                 this.doc_date = "Tr. Dt";
             } else if (shipping_mode_name == "road") {

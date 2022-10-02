@@ -74,6 +74,11 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'lc') {
+                $data = $this->lcReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
             } elseif ($input['report_type'] == 'export_bill_receive') {
                 $data = $this->export_bill_receive($input);
                 $urldata = http_build_query($input) . "\n";
@@ -925,15 +930,49 @@ class ReportBuilderController extends Controller
     //     }
     // }
 
+    public function lcReport($input)
+    {
+        $data = DB::table('mbmcomm.btb_master as b')
+            ->select('b.id', 'b.bank_branch_id','b.total_amend_amount', 'b.mr_supplier_id', 'b.supplier_period', 'f.hr_unit', 'b.insurance_company', 'b.insurance_company_address')
+            ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
+            ->where('b.id', $input['lc_no'])
+            ->first();
+        $data->btb_info = DB::table('mbmcomm.btb_child')
+            ->select('marine_cover_date', 'last_ship_date', 'expiry_date')
+            ->where('btb_master_id', $data->id)
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $data->pi_info = DB::table('mbmcomm.btb_child_pi as bp')
+            ->select('cmp.pi_no', 'cmp.pi_date')
+            ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
+            ->where('bp.btb_master_id', $data->id)
+            ->get();
+
+        $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
+        $data->supplier = collect(supplier_by_id())->where('sup_id', $data->mr_supplier_id)->first();
+        $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();
+        $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
+        
+        return $data;
+    }
+
     public function lcafReport($input)
     {
         $data = DB::table('mbmcomm.btb_master as b')
-                ->select('b.total_amend_amount', 'f.hr_unit')
+                ->select('b.id', 'b.total_amend_amount', 'f.hr_unit')
                 ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
                 ->where('b.id', $input['lc_no'])
                 ->first();
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
         $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
+        $data->basic = DB::table('mbmcomm.cm_unit_setup')->select('irc_no', 'irc_date', 'lrc_renewal')->where('unit_id', $data->hr_unit)->first();
+        $piInfo = DB::table('mbmcomm.btb_child_pi as bp')
+            ->select('cmp.hs_code')
+            ->leftJoin('cm_pi_master as cmp', 'bp.cm_pi_master_id', 'cmp.id')
+            ->where('bp.btb_master_id', $data->id)
+            ->pluck('hs_code')->toArray();
+        $data->hs_code = implode(',', $piInfo);
         return $data;
     }
 

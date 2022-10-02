@@ -14,6 +14,7 @@
                                 fields.report_type !== 'dad_transaction' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'lc' &&
                                 fields.report_type !== 'lcaf' &&
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
@@ -164,6 +165,7 @@
                                     'certificate_of_origin' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'lc' &&
                                 fields.report_type !== 'lcaf' &&
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
@@ -350,7 +352,7 @@
 
                                 <label for="invoice_no">Invoice </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf'">
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf' || fields.report_type === 'lc'">
                                 <v-select
                                     v-model="fields.lc_no"
                                     :options="attributes.lc_no"
@@ -362,6 +364,14 @@
                                 ></v-select>
 
                                 <label for="lc_no">L/C No </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
+                                <input type="text" v-model="fields.from_address" class="form-control" id="from_address" autocomplete="off" />
+                                <label for="from_address">From Address </label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'lc'">
+                                <input type="text" v-model="fields.to_address" class="form-control" id="to_address" autocomplete="off" />
+                                <label for="to_address">To Address </label>
                             </div>
                             <div
                                 class="row mt-2"
@@ -414,6 +424,7 @@
                                         'certificate_of_origin' &&
                                     fields.report_type !==
                                         'chiles_certificate_of_origin' &&
+                                    fields.report_type !== 'lc' &&
                                     fields.report_type !== 'lcaf' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
@@ -831,6 +842,10 @@ export default {
                     key: "LCAF",
                     value: "lcaf",
                 },
+                {
+                    key: "Application for L/C",
+                    value: "lc",
+                },
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 {
                     key: "Export Bill Receive Summary",
@@ -963,7 +978,7 @@ export default {
                     flag = true;
                 }
             }
-            if (this.fields.report_type === "lcaf") {
+            if (this.fields.report_type === "lcaf" || this.fields.report_type === 'lc') {
                 if (!this.fields.lc_no) {
                     flag = false;
                     $.notify("L/C No. Is Required!", "error");
@@ -1177,7 +1192,7 @@ export default {
                 this.fields.report_type === "chiles_certificate_of_origin"
             ) {
                 this.columnSection = false;
-            } else if (this.fields.report_type === "lcaf") {
+            } else if (this.fields.report_type === "lcaf" || this.fields.report_type === 'lc') {
                 this.columnSection = false;
             } else if (this.fields.report_type === "GSP") {
                 this.columnSection = false;

@@ -18492,6 +18492,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
+        insurance_company: "",
+        insurance_company_address: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -18579,6 +18581,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.lc_clause_charge = this.item.lc_clause_charge;
     this.fields.dc_amendment_charge = this.item.dc_amendment_charge;
     this.fields.minimum_charge = this.item.minimum_charge;
+    this.fields.insurance_company = this.item.insurance_company;
+    this.fields.insurance_company_address = this.item.insurance_company_address;
   },
   methods: (_methods = {
     addMoreChild: function addMoreChild() {
@@ -19087,6 +19091,8 @@ __webpack_require__.r(__webpack_exports__);
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
+        insurance_company: "",
+        insurance_company_address: "",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -19270,6 +19276,8 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.cancel_amount = "";
       this.fields.cancel_date = "";
       this.fields.close_date = "";
+      this.fields.insurance_company = "";
+      this.fields.insurance_company_address = "";
       this.fields.btb_child = [{
         id: '',
         btb_master_id: '',
@@ -88527,7 +88535,71 @@ var render = function render() {
     attrs: {
       "for": "close_date"
     }
-  }, [_vm._v("File Close Date")])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("File Close Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.insurance_company,
+      expression: "fields.insurance_company"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "insurance_company",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.insurance_company
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "insurance_company", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "insurance_company"
+    }
+  }, [_vm._v("Insurance Company")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.insurance_company_address,
+      expression: "fields.insurance_company_address"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      height: "80px !important"
+    },
+    attrs: {
+      id: "insurance_company_address",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.insurance_company_address
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "insurance_company_address", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "insurance_company_address"
+    }
+  }, [_vm._v("Insurance Company Address")])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "card"
@@ -90344,7 +90416,70 @@ var render = function render() {
     attrs: {
       "for": "close_date"
     }
-  }, [_vm._v("File Close Date")])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("File Close Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.insurance_company,
+      expression: "fields.insurance_company"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "insurance_company",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.insurance_company
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "insurance_company", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "insurance_company"
+    }
+  }, [_vm._v("Insurance Company")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.insurance_company_address,
+      expression: "fields.insurance_company_address"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      height: "80px !important"
+    },
+    attrs: {
+      id: "insurance_company_address"
+    },
+    domProps: {
+      value: _vm.fields.insurance_company_address
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "insurance_company_address", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "insurance_company_address"
+    }
+  }, [_vm._v("Insurance Company Address")])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "card",
@@ -92061,7 +92196,7 @@ var render = function render() {
     staticClass: "panel-body py-0"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_c("tr", [_vm._m(0), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.file.file_no) + " ")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_status) + " L/C")])]), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.bank.bank_name) + " ")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.item))])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_number) + " ")]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_date))])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.supplier.sup_name) + " ")]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_currency))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_period) + " ")]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.from_date.from_date))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.bl_date) + " ")]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.airway_bl_date))])]), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.interest_text) + " ")]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_type.lc_type_name))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.supplier_period) + " ")]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.bbk_reference_no))])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(0), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.file.file_no) + " ")]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_status) + " L/C")])]), _vm._v(" "), _c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.bank.bank_name) + " ")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.item))])]), _vm._v(" "), _c("tr", [_vm._m(4), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_number) + " ")]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_date))])]), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.supplier.sup_name) + " ")]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_currency))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_period) + " ")]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.from_date.from_date))])]), _vm._v(" "), _c("tr", [_vm._m(10), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.bl_date) + " ")]), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.airway_bl_date))])]), _vm._v(" "), _c("tr", [_vm._m(12), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.interest_text) + " ")]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_type.lc_type_name))])]), _vm._v(" "), _c("tr", [_vm._m(14), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.supplier_period) + " ")]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.bbk_reference_no))])]), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.insurance_company) + " ")]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.insurance_company_address))])]), _vm._v(" "), _c("tr", [_vm._m(18), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "3"
     }
@@ -92071,7 +92206,7 @@ var render = function render() {
     staticClass: "panel-body py-0"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_c("tr", [_vm._m(17), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.cancel_amount) + " ")]), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.cancel_date))]), _vm._v(" "), _vm._m(19), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.close_date))])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_vm._m(19), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.cancel_amount) + " ")]), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.cancel_date))]), _vm._v(" "), _vm._m(21), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.close_date))])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 py-0"
   }, [_c("div", {
     staticClass: "panel-body py-0"
@@ -92133,13 +92268,13 @@ var render = function render() {
     }, [_vm._v(_vm._s(amend.last_ship_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(amend.expiry_date))])]);
-  }) : [_vm._m(20)]], 2)])])]), _vm._v(" "), _c("div", {
+  }) : [_vm._m(22)]], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 py-0"
   }, [_c("div", {
     staticClass: "panel-body py-0"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_c("tbody", [_c("tr", [_vm._m(21), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_open_charge) + " ")]), _vm._v(" "), _vm._m(22), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.stamp_charge))]), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.credit_report_charge))]), _vm._v(" "), _vm._m(24), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.vat_on_credit_report_charge) + " ")]), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_clause_charge))]), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.dc_amendment_charge))]), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("td", {
+  }, [_c("tbody", [_c("tr", [_vm._m(23), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_open_charge) + " ")]), _vm._v(" "), _vm._m(24), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.stamp_charge))]), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.credit_report_charge))]), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.vat_on_credit_report_charge) + " ")]), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.lc_clause_charge))]), _vm._v(" "), _vm._m(28), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.dc_amendment_charge))]), _vm._v(" "), _vm._m(29), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "5"
     }
@@ -92226,6 +92361,16 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("td", [_c("b", [_vm._v("BBK Reference")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", [_c("b", [_vm._v("Insurance Company")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", [_c("b", [_vm._v("Insurance Company Address")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

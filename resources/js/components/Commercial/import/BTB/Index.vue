@@ -261,6 +261,18 @@
                                                                 <label for="close_date" >File Close Date</label>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="insurance_company" class="form-control" v-model="fields.insurance_company" autocomplete="off" />
+                                                                <label for="insurance_company" >Insurance Company</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <textarea id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address"  style="height:80px !important;"></textarea>
+                                                                <label for="insurance_company_address" >Insurance Company Address</label>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1048,6 +1060,8 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
+                insurance_company:"",
+                insurance_company_address:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
@@ -1214,6 +1228,8 @@ export default {
             this.fields.cancel_amount="";
             this.fields.cancel_date="";
             this.fields.close_date="";
+            this.fields.insurance_company="";
+            this.fields.insurance_company_address="";
             this.fields.btb_child=[{
                 id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",

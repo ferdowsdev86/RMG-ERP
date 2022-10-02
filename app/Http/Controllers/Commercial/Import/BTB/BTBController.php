@@ -245,7 +245,7 @@ class BTBController extends Controller
                 $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","bl_date","airway_bl_date","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
-                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"
+                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company","insurance_company_address"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
                 $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
                 
@@ -551,5 +551,7 @@ class BTBController extends Controller
         return response()->json($btb);
 
     }
+
+
     
 }

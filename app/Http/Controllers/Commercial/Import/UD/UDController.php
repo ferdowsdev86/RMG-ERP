@@ -189,11 +189,11 @@ class UDController extends Controller
             ->join('mr_supplier', 'mbmcomm.btb_master.mr_supplier_id', 'mr_supplier.sup_id')
             ->select(
                 'mr_supplier.sup_name', 'mbmcomm.btb_master.id', 'mbmcomm.btb_master.lc_date', 'mbmcomm.btb_master.lc_number',
-            )
+                   )
             ->where('ud.id', $id)
             ->get();
       
-        $data = $this->amendmentData($id);
+       $data = $this->amendmentData($id);
         return view('commercial.import.ud.amendView', compact('data'));
     }
 

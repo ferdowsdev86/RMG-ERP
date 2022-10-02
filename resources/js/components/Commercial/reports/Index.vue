@@ -14,6 +14,7 @@
                                 fields.report_type !== 'dad_transaction' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'lcaf' &&
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
@@ -163,6 +164,7 @@
                                     'certificate_of_origin' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'lcaf' &&
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
@@ -348,6 +350,19 @@
 
                                 <label for="invoice_no">Invoice </label>
                             </div>
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lcaf'">
+                                <v-select
+                                    v-model="fields.lc_no"
+                                    :options="attributes.lc_no"
+                                    label="lc_number"
+                                    :reduce="
+                                        (lc_number) => lc_number.id
+                                    "
+                                    placeholder="Choose LC No..."
+                                ></v-select>
+
+                                <label for="lc_no">L/C No </label>
+                            </div>
                             <div
                                 class="row mt-2"
                                 id="range-form"
@@ -399,6 +414,7 @@
                                         'certificate_of_origin' &&
                                     fields.report_type !==
                                         'chiles_certificate_of_origin' &&
+                                    fields.report_type !== 'lcaf' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !==
@@ -811,6 +827,10 @@ export default {
                     key: "Import Bill Due Summary",
                     value: "import_bill_due_summary",
                 },
+                {
+                    key: "LCAF",
+                    value: "lcaf",
+                },
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 {
                     key: "Export Bill Receive Summary",
@@ -939,6 +959,14 @@ export default {
                 if (!this.fields.export_master_id) {
                     flag = false;
                     $.notify("Invoice No. Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
+            if (this.fields.report_type === "lcaf") {
+                if (!this.fields.lc_no) {
+                    flag = false;
+                    $.notify("L/C No. Is Required!", "error");
                 } else {
                     flag = true;
                 }
@@ -1148,6 +1176,8 @@ export default {
             } else if (
                 this.fields.report_type === "chiles_certificate_of_origin"
             ) {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "lcaf") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "GSP") {
                 this.columnSection = false;

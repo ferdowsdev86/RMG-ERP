@@ -19,7 +19,6 @@ Route::group(['prefix' => 'commercial'], function () {
         //  });
 
         Route::get('supplier-list/{type}', 'Commercial\Reports\ReportBuilderController@supplier_list');
-        Route::get('all-btb-data/{type}', 'Commercial\Reports\ReportBuilderController@all_btb_data');
         Route::get('file-list/{type}', 'Commercial\Reports\ReportBuilderController@file_list');
         Route::get('btb-list/{file_id}', 'Commercial\Reports\ReportBuilderController@btb_list');
     });
@@ -44,6 +43,7 @@ Route::group(['prefix' => 'commercial'], function () {
         Route::delete('delete/{id}', 'BTBController@destroy');
         Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
         Route::get('update-supplier-code', 'BTBController@update_supplier_code');
+        Route::get('bank_terms_conditions/{id}', 'BTBController@bank_term_conditions');
     });
 
     Route::get('import/bill-of-entry', 'Commercial\Import\BillOfEntry\BillOfEntryController@index');
@@ -108,8 +108,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::put('/{id}', 'BillOfEntrySubmissionController@update');
         Route::get('get_import_data/{unit_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::get('get_file_data/{unit_id}', 'BillOfEntrySubmissionController@get_file_data');
-
-        Route::get('file_upload_data/{unit_id}', 'BillOfEntrySubmissionController@file_upload_data');
+        Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
     });
 });
 

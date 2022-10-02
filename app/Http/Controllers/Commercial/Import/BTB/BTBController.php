@@ -531,5 +531,25 @@ class BTBController extends Controller
         return response()->json($data);
         
     }
+
+    public function bank_term_conditions($id)
+    {
+        $btb = DB::table('mbmcomm.btb_master as m')
+        ->leftJoin('cm_file as f','m.file_id','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->leftJoin('bank as b','m.bank_id','b.id')
+        ->select('m.*','f.file_no','u.hr_unit_name','u.hr_unit_telephone','u.hr_unit_address','u.hr_unit_logo','b.bank_name')
+        ->where('m.id',$id)
+        ->first();
+        $bank_terms_conditions = DB::table('mbmcomm.bank_terms_conditions as tc')
+        ->leftJoin('bank as b','tc.bank_id','b.id')
+        ->where('bank_id',$btb->bank_id)
+        ->select('tc.id','b.bank_name','tc.bank_id','tc.title','tc.description')
+        ->get();
+        $btb->terms_conditions = $bank_terms_conditions;
+
+        return response()->json($btb);
+
+    }
     
 }

@@ -205,7 +205,7 @@ class BookingPiService
             $input->pi_status = 'Active';
             $input->created_by = auth()->user()->id;
             unset($input->pi_details, $input->fields);
-            
+
             // process pi master
             $id = $this->bookingPiRepository->storePiMaster((array)$input);
             // file upload

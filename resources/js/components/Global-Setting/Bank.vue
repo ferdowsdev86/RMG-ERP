@@ -153,6 +153,8 @@
                                     <a  class='btn btn-xs btn-info text-white' @click="editBank(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                     <a v-if="permission" class='btn btn-xs btn-danger text-white' @click="deleteBank(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     <a  class='btn btn-xs btn-success text-white' @click="bankBranch(item, tableData.indexOf(item))" ><i class="fa fa-university"></i></a>
+                                    <a  class='btn btn-xs btn-primary text-white'  @click="editBankTermsConditions(item, tableData.indexOf(item))" ><i class="fa fa-info-circle"></i></a>
+                                   
                                     </template>
                                     <template v-slot:item.type="{ item }">
                                      <p v-if="item.type==1">Local</p>
@@ -634,6 +636,183 @@
             </div>
         </div>
         <!-- bank modal -->
+
+         <div id="right_modal_item" v-if="bankTermsConditionsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="bankTermsConditionsModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Bank Terms &amp; Conditions </h5>
+                        <button type="button" class="close"  @click="bankTermsConditionsModal=false" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="modal-body" style="padding: 20px 0 0 0;">
+                            <div class="container-fluid pt-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <form  enctype="multipart/form-data">
+
+                                             <div class="row setup-content" id="address" >
+                                                <div class="col-sm-12">
+                                                    <div class="col-md-12 p-0">
+                                                        <div class=" text-left pb-3">
+                                                            <div class="row">
+                                                                <div class="col-4 p-1">
+                                                                    <div class="form-group has-float-label">
+                                                                        <input type="text" class="form-control"
+                                                                            id="name" :value="bank_terms_conditions[0].bank_name"
+                                                                            placeholder="Bank Name" autocomplete="off"  readonly>
+                                                                        <label for="bank_name">Bank Name</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="row" v-for="(tc,i) in bank_terms_conditions" :key="tc">
+                                                                <div class="col-md-4 p-1">
+                                                                    <div class="form-group has-float-label">
+                                                                        <input type="text" class="form-control"
+                                                                            id="name" v-model="tc.title"
+                                                                            placeholder="Bank Name" autocomplete="off">
+                                                                        <label for="bank_name">Title</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 p-1">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <textarea type="text" class="form-control"
+                                                                            id="name" v-model="tc.description"
+                                                                            placeholder="Bank Name" autocomplete="off" ></textarea>
+                                                                        <label for="bank_name">Description</label>
+                                                                    </div>
+                                                                </div>
+                                                           
+
+                                                                <div class="col-md-2">
+                                                                    <button v-if="i !== 0"
+                                                                        class="btn btn-xs btn-danger text-white"
+                                                                        @click="removeTCRow(i)">
+                                                                        <i class="ace-icon fa fa-trash"></i>
+                                                                    </button>
+                                                                </div>
+                               
+                                                            </div>
+                                                            <div class="col-md-12">
+                                                                <button type="button" class="btn btn-xs btn-success text-white"
+                                                                        @click="addTCRow">
+                                                                        <i class="ace-icon fa fa-plus"></i>
+                                                                </button>
+                                                            </div>
+                                                             <div class="col-md-6">
+                                                            <button class="btn btn-success btn-sm text-center pull-left text-white"
+                                                                type="button"  @click="saveTC()">
+                                                                <i class="fa fa-save"></i> Save Now
+                                                            </button>
+                                                        </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+         <div id="right_modal_item" v-if="bankTermsConditionsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="bankTermsConditionsModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> Bank Terms &amp; Conditions </h5>
+                        <button type="button" class="close"  @click="bankTermsConditionsModal=false" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="modal-body" style="padding: 20px 0 0 0;">
+                            <div class="container-fluid pt-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <form  enctype="multipart/form-data">
+
+                                             <div class="row setup-content" id="address" >
+                                                <div class="col-sm-12">
+                                                    <div class="col-md-12 p-0">
+                                                        <div class=" text-left pb-3">
+                                                            <div class="row">
+                                                                <div class="col-4 p-1">
+                                                                    <div class="form-group has-float-label">
+                                                                        <input type="text" class="form-control"
+                                                                            id="name" :value="bank_terms_conditions[0].bank_name"
+                                                                            placeholder="Bank Name" autocomplete="off"  readonly>
+                                                                        <label for="bank_name">Bank Name</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="row" v-for="(tc,i) in bank_terms_conditions" :key="i">
+                                                                <div class="col-md-4 p-1">
+                                                                    <div class="form-group has-float-label">
+                                                                        <input type="text" class="form-control"
+                                                                            id="name" v-model="tc.title"
+                                                                            placeholder="Bank Name" autocomplete="off">
+                                                                        <label for="bank_name">Title</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 p-1">
+                                                                    <div class="form-group has-required has-float-label">
+                                                                        <textarea type="text" class="form-control"
+                                                                            id="name" v-model="tc.description"
+                                                                            placeholder="Bank Name" autocomplete="off" ></textarea>
+                                                                        <label for="bank_name">Description</label>
+                                                                    </div>
+                                                                </div>
+                                                           
+
+                                                                <div class="col-md-2">
+                                                                    <button v-if="i !== 0"
+                                                                        class="btn btn-xs btn-danger text-white"
+                                                                        @click="removeTCRow(i)">
+                                                                        <i class="ace-icon fa fa-trash"></i>
+                                                                    </button>
+                                                                </div>
+                               
+                                                            </div>
+                                                            <div class="col-md-12">
+                                                                <button type="button" class="btn btn-xs btn-success text-white"
+                                                                        @click="addTCRow">
+                                                                        <i class="ace-icon fa fa-plus"></i>
+                                                                </button>
+                                                            </div>
+                                                             <div class="col-md-6">
+                                                            <button class="btn btn-success btn-sm text-center pull-left text-white"
+                                                                type="button"  @click="saveTC()">
+                                                                <i class="fa fa-save"></i> Save Now
+                                                            </button>
+                                                        </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
     </div>
 </template>
 <script>
@@ -647,6 +826,8 @@ export default {
             filterEmailInput: "",
             filterTypeInput: "",
             bankModal: false,
+            bankTermsConditionsModal: false,
+            bankTermsConditionsViewModal: false,
             dialogDelete: false,
             dialog: false,
             dialogBranch:false,
@@ -716,7 +897,9 @@ export default {
                 },
             ],
             tableData: [],
-            errors:{}
+            errors:{},
+            bank_index:'',
+            bank_terms_conditions:[],
         };
     },
     props: ["attributes"],
@@ -914,6 +1097,69 @@ export default {
                 }
                   
         },
+        editBankTermsConditions(item,index)
+        {
+            this.bank_terms_conditions = [];
+            try{
+                axios.get('/bank_terms_conditions/'+item.id)
+                .then(response => {
+                    this.bank_index = index;
+                    if(response.data.length > 0)
+                    {
+                        this.bank_terms_conditions = response.data;
+                    }else{
+                        this.bank_terms_conditions.push({
+                            id:'',
+                            bank_id:item.id,
+                            bank_name:item.bank_name,
+                            title:'',
+                            description:''
+                        });
+                    }
+                    
+                    this.bankTermsConditionsModal = true;
+                })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        addTCRow()
+        {
+            this.bank_terms_conditions.push({
+                id:'',
+                bank_id:this.bank_terms_conditions[0].bank_id,
+                bank_name:this.bank_terms_conditions[0].bank_name,
+                title:'',
+                description:''
+            });
+        },
+        removeTCRow(i)
+        {
+            this.bank_terms_conditions.splice(i, 1);
+        },
+        saveTC()
+        {
+            if(!this.bank_terms_conditions[0].description)
+            {
+                $.notify('Add Description!','error');
+            }else{
+                try{
+                    axios.post('/bank_terms_conditions/store',this.bank_terms_conditions)
+                    .then(response => {
+                        if(response.data.type == 'success')
+                        {
+                            this.bankTermsConditionsModal = false;
+                        }
+                        $.notify(response.data.message,response.data.type);
+                    })
+                } catch (e){
+                    console.log(e);
+                }
+            }
+            
+        },
+       
+
        
     }
 

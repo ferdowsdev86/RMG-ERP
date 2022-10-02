@@ -62,7 +62,8 @@
                                     <v-select
                                         v-else-if="
                                             fields.report_type ===
-                                            'btb_certificate'
+                                            'btb_certificate'||
+                                            fields.report_type === 'Shipping_Guarantee_Submission'
                                         "
                                         v-model="fields.file_no"
                                         :options="files"
@@ -99,7 +100,7 @@
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: BTB List -->
-                        <div class="row" v-if="fields.report_type === 'btb_certificate'">
+                        <div class="row" v-if="fields.report_type === 'btb_certificate'||fields.report_type === 'Shipping_Guarantee_Submission'">
                             <div
                                 class="w-100 px-3 table-responsive"
                                 style="height: 200px; z-index: 0;"
@@ -171,7 +172,8 @@
                                 fields.report_type !==
                                     'manufacturers_decleration' &&
                                 fields.report_type !== 'ldc' &&
-                                fields.report_type !== 'btb_certificate'
+                                fields.report_type !== 'btb_certificate' &&
+                                fields.report_type !== 'Shipping_Guarantee_Submission'
                             "
                         >
                             <div class="col-sm-3">
@@ -429,7 +431,8 @@
                                     fields.report_type !==
                                         'manufacturers_decleration' &&
                                     fields.report_type !== 'ldc' &&
-                                    fields.report_type !== 'btb_certificate'
+                                    fields.report_type !== 'btb_certificate' &&
+                                fields.report_type !== 'Shipping_Guarantee_Submission'
                                 "
                             >
                                 <div class="col">
@@ -879,6 +882,10 @@ export default {
                     key: "BTB Certificate",
                     value: "btb_certificate",
                 },
+                {
+                    key: "Shipping Guarantee Submission",
+                    value: "Shipping_Guarantee_Submission",
+                },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
         };
@@ -980,7 +987,8 @@ export default {
                 }
             }
             if (
-                this.fields.report_type === "btb_certificate"
+                this.fields.report_type === "btb_certificate"||
+                this.fields.report_type === "Shipping_Guarantee_Submission"
             ) {
                 if (this.fields.btb.length==0) {
                     flag = false;
@@ -1024,6 +1032,7 @@ export default {
             this.fields.buyer = [];
 
             this.fields.file_no = [];
+            this.fields.btb = [];
             this.fields.supplier = [];
             this.fields.bank = [];
             this.fields.unit = [];
@@ -1200,6 +1209,8 @@ export default {
                 this.columnSection = false;
             } else if (this.fields.report_type === "btb_certificate") {
                 this.columnSection = false;
+            }else if (this.fields.report_type === "Shipping_Guarantee_Submission") {
+                this.columnSection = false;
             }
             if (this.fields.report_type !== "export_bill_receive") {
                 this.availableColumn = this.fields.columns;
@@ -1296,7 +1307,8 @@ export default {
                 type = "ioracle";
             } else if (
                 this.fields.report_type === "dad_transaction" ||
-                this.fields.report_type === "btb_certificate"
+                this.fields.report_type === "btb_certificate" ||
+                this.fields.report_type === "Shipping_Guarantee_Submission"
             ) {
                 type = "erp";
             }

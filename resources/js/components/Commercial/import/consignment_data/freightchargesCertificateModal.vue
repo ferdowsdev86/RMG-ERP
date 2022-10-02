@@ -126,10 +126,12 @@
                                                                         {{item
                                                                         .import_master.transp_doc_date}}
                                                                     </b> in respect of <b>{{item
-                                                                    .import_master.sup_name}}</b>imported by Messers <b>{{
+                                                                    .import_master.ship_company_name}}</b>imported by Messers <b>{{
                                                                         item.unit
                                                                             .hr_unit_name
-                                                                    }}</b>From <b>YIXING Lucky G AND L DYEING AND C FINISHING COMPANY LIMITED.</b> per s.s........................ has been duly endorsed on the exchange Monitoring Copy of the relative L.C Authorization From No. <b>424120 & 21</b> dated the <b> DC NO. HGDAHGJASJ & JHSDAJGHA </b> under our stamp and signature.
+                                                                    }}</b>From <b>{{item
+                                                                    .import_master.sup_name}}</b> per s.s........................ has been duly endorsed on the exchange Monitoring Copy of the relative L.C Authorization From No. <b>{{item.btb_child.lca_no}} & {{item.btb_child.last_ship_date}}</b> dated the <b> DC NO. {{item
+                                                                    .import_master.lc_number}} </b> under our stamp and signature.
                                                                 </p>
                                                                 <br/>
                                                                 <table

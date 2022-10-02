@@ -1140,6 +1140,7 @@ class ChalanController extends Controller
                     $data['import_master']->accessories_item = true;
                 }
             }
+            $data['btb_child'] = DB::table('mbmcomm.btb_child')->where('btb_master_id',$data['import_master']->btb_master_id)->where('amend_reason', 'New')->first();
             $data['uom'] = uom_by_id();
             $data['sales_contract']=DB::table('cm_sales_contract')->where('file_no_id', $data['import_master']->file_id)->get();
             $data['currency'] = Currency::get()->keyBy('id')->toArray();

@@ -2417,6 +2417,15 @@
             </div>
             <!-- End :: btb certificate Report -->
 
+            <!-- Start :: Shipping Guarantee Submission Report -->
+            <div v-else-if="fields.report_type === 'Shipping_Guarantee_Submission'">
+                <ShippingGuaranteeSubmissionReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></ShippingGuaranteeSubmissionReport>
+            </div>
+            <!-- End :: Shipping Guarantee Submission Report -->
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -2777,6 +2786,7 @@ import ManufacturerReport from "./ManufacturerReport";
 import B255EReport from "./B255EReport";
 import LDCReport from "./LdcReport";
 import BtbReport from "./BtbReport";
+import ShippingGuaranteeSubmissionReport from "./ShippingGuaranteeSubmissionReport";
 import LcafReport from "./LcafReport";
 import LcReport from "./LcReport";
 
@@ -2789,7 +2799,8 @@ export default {
         LDCReport,
         BtbReport,
         LcafReport,
-        LcReport
+        LcReport,
+        ShippingGuaranteeSubmissionReport
     },
     data() {
         return {
@@ -2825,7 +2836,8 @@ export default {
                 "ldc",
                 "btb_certificate",
                 'lcaf',
-                'lc'
+                'lc',
+                "Shipping_Guarantee_Submission"
             ],
             previous_balance: 0,
             current_balance: 0,

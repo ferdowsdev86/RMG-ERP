@@ -528,7 +528,7 @@ export default {
         this.fields.lc_status= this.item.lc_status;
         this.fields.bank= this.item.bank.bank_name;
         this.fields.bank_id= this.item.bank_id;
-        this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.bank_name : '';
+        this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.branch_name : '';
         this.fields.bank_branch_id= this.item.bank_branch_id;
         this.fields.lc_number= this.item.lc_number;
         this.fields.lc_date= this.item.lc_date;

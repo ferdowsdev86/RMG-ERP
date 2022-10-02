@@ -504,6 +504,7 @@ export default {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
     },
     created() {
+        console.log(this.item);
         this.shipping_guarantee_mode =
             this.item.import_master.shipping_mode_name.toLowerCase();
     },

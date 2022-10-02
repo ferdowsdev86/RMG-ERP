@@ -667,6 +667,3 @@ export default {
     },
 };
 </script>
-<style>.dropdown-menu.show {
-    display: flex;
-}</style>

@@ -37141,6 +37141,7 @@ __webpack_require__.r(__webpack_exports__);
         ship_mode: '2',
         pi_date: '',
         pi_category: 'Foreign',
+        hs_code: '',
         // remarks: '',
         total_pi_qty: 0,
         total_pi_value: 0
@@ -144402,7 +144403,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-3"
+    staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("input", {
@@ -144524,7 +144525,7 @@ var render = function render() {
       "for": "ship-mode"
     }
   }, [_vm._v("Ship Mode ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-3 pl-0"
+    staticClass: "col-xs-12 col-sm-2 pl-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("input", {
@@ -144541,7 +144542,37 @@ var render = function render() {
     attrs: {
       "for": "pi-file"
     }
-  }, [_vm._v("PI Upload")])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Upload")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2 pl-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputs.hs_code,
+      expression: "inputs.hs_code"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "hs_code"
+    },
+    domProps: {
+      value: _vm.inputs.hs_code
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputs, "hs_code", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "hs_code"
+    }
+  }, [_vm._v("HS Code")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "item_section fixed_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head table-quick",

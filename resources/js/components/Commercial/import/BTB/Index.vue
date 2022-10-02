@@ -632,7 +632,50 @@
                             <div class="panel">
                                 <div class="panel-body">
                                     <div class="row" id="printAreaConditions">
-                                        <div  class="col">
+
+                                        <table class="table table-borderless" style="width:100%;">
+                                            <thead><th><td><div class=“empty-header“></div></td></th></thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        <p v-for="(tc,i) in bank_terms_conditions.terms_conditions" :key="i">
+                                                            <b>{{ tc.title }}</b><br>
+                                                            <span>{{ tc.description }}</span>
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot><div class=”empty-footer”></div></tfoot>
+                                        </table>
+                                        <div class=”header” style="width:100%;">
+                                            <div style="text-align: right !important;">
+                                                <img
+                                                    class=""
+                                                    :src="bank_terms_conditions.unit_image"
+                                                    alt="Image Not Found"
+                                                    style="max-height: 70px"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div class=”footer” style="width:100%;">
+                                            <div class="row bb-2">
+                                                <p>{{bank_terms_conditions.hr_unit_name}}</p>
+                                            </div>
+                                            <div class="row footer-address-section">
+                                            <div class="col br-2">
+                                                <p>Factory:{{bank_terms_conditions.hr_unit_address}}</p>
+                                                <p>{{bank_terms_conditions.hr_unit_telephone}}</p>
+                                                <p>Email:mbmcomm@mbmdhaka.com</p>
+                                            </div>
+                                            <div class="col">
+                                                <p>Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)</p>
+                                                <p>Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411</p>
+                                                <p>Email:info@mbmdhaka.com</p>
+                                            </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- <div  class="col">
                                             <div class="row">
                                                 <div class="col">
                                                     <div
@@ -683,7 +726,7 @@
                                                 <p>Email:info@mbmdhaka.com</p>
                                             </div>
                                             </div>
-                                        </div>
+                                        </div> -->
                                     
                                     </div>
                                 </div>
@@ -1489,6 +1532,8 @@ export default {
                             terms_conditions:response.data.terms_conditions
                         };
                         this.bankTermsConditionsViewModal = true;
+                    }else{
+                        $.notify('No terms & conditions found!', 'error');
                     }
                     
                 })
@@ -1648,5 +1693,15 @@ export default {
   min-height:800px !important;
 }
 
-
+.empty-header, .empty-footer {
+    height:100px
+    }
+    .header, .footer {
+    position: fixed;
+    height:100px;
+    top: 0;
+    }
+    .footer {
+                   bottom:0
+    }
 </style>

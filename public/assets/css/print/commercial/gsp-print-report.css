@@ -237,4 +237,40 @@
     .th-ind-sev p{
         margin-left: -0.17in !important;
     }
+
+    .industrialAddress{
+        position: absolute;
+        top: 3in;
+        left: 4.4in;
+    }
+    .ircNo{
+        position: absolute;
+        top: 3.5in;
+        left: 2.1in;
+    }
+    .ircNoRight{
+        left: 3.5in;
+    }
+    .unitBasic{
+        position: absolute;
+        top: 7.02in;
+        left: 4.2in;
+    }
+    .lcaf-amount-word{
+        position: absolute;
+        top: 0.3in;
+    }
+    .itcClassification{
+        position: absolute;
+        top: 9.2in;
+        left: 1.5in;
+    }
+    .itcClassificationLeft{
+        position: absolute;
+        left: 3.0in;
+
+    }
+    .lcaf-th{
+        font-size: 14px !important;
+    }
 }

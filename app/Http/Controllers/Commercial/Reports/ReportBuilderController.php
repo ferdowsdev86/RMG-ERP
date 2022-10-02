@@ -29,6 +29,8 @@ class ReportBuilderController extends Controller
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         // $data['banks'] = [];
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
+        $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
+        
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -66,6 +68,11 @@ class ReportBuilderController extends Controller
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'lcaf') {
+                $data = $this->lcafReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
                 return response()->json($result);
             } elseif ($input['report_type'] == 'export_bill_receive') {
                 $data = $this->export_bill_receive($input);
@@ -912,6 +919,18 @@ class ReportBuilderController extends Controller
     //         return PDF::loadView('commercial.reports.fund-position-details-pdf', compact('report_data'))->download('invoice.pdf');
     //     }
     // }
+
+    public function lcafReport($input)
+    {
+        $data = DB::table('mbmcomm.btb_master as b')
+                ->select('b.total_amend_amount', 'f.hr_unit')
+                ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
+                ->where('b.id', $input['lc_no'])
+                ->first();
+        $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
+        $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
+        return $data;
+    }
 
     public function certificate_of_originCopy($input){
         $id = $input['export_master_id'];

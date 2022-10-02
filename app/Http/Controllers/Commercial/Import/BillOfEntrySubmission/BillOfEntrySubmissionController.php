@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Commercial\Import\BillOfEntrySubmission;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\CMFile;
+use App\Models\GlobalSetting\Bank;
+use App\Models\GlobalSetting\Branch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class BillOfEntrySubmissionController extends Controller
 {
@@ -17,7 +20,17 @@ class BillOfEntrySubmissionController extends Controller
     public function index()
     {
         try {
-            $data = [];
+            $data = DB::table("mbmcomm.bill_of_entries_submission_master as a")
+                ->leftJoin('cm_file as b', 'a.file_id', 'b.id')
+                ->select('a.*', 'b.file_no')
+                ->orderBy('id', 'desc')
+                ->get();
+            $unit = unit_by_id();
+
+            collect($data)->map(function ($q) use ($unit) {
+                $q->unit = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+                return $q;
+            });
             return view('commercial.import.bill_of_entry_submission.index', compact('data'));
         } catch (\Exception $e) {
             $data['value'] = [];
@@ -84,7 +97,7 @@ class BillOfEntrySubmissionController extends Controller
                 DB::table('mbmcomm.bill_of_entries_submission_child')->insert($bill_of_entries_submission_child);
             }
             $bill_of_entry_ids = collect($bill_of_entries_submission_child)->pluck('bill_of_entry_id');
-            DB::table('mbmcomm.bill_of_entries')->whereIn('id', $bill_of_entry_ids)->update(['bank_submission_status'=> 1]);
+            DB::table('mbmcomm.bill_of_entries')->whereIn('id', $bill_of_entry_ids)->update(['bank_submission_status' => 1]);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Submission data insert';
@@ -97,7 +110,6 @@ class BillOfEntrySubmissionController extends Controller
         }
     }
 
-
     /**
      * Display the specified resource.
      *
@@ -106,7 +118,38 @@ class BillOfEntrySubmissionController extends Controller
      */
     public function show($id)
     {
-        //
+        try {
+            $data['master_data'] = DB::table("mbmcomm.bill_of_entries_submission_master as a")
+                ->leftJoin('cm_file as b', 'a.file_id', 'b.id')
+                ->select('a.*', 'b.file_no')
+                ->where('a.id', $id)
+                ->first();
+            $data['master_data']->submission_date = date_format(date_create($data['master_data']->submission_date), "F d, Y") ?? null;
+
+            $data['child_data'] = DB::table('mbmcomm.bill_of_entries_submission_child as a')
+                ->join('mbmcomm.bill_of_entries as b', 'a.bill_of_entry_id', 'b.id')
+                ->join('mbmcomm.import_master as c', 'b.import_master_id', 'c.id')
+                ->join('mbmcomm.btb_master as d', 'c.btb_master_id', 'd.id')
+                ->leftJoin('currencies as e', 'c.pkg_currency_id', 'e.id')
+                ->where('a.bill_of_entries_submission_master_id', $id)
+                ->select('a.*', 'b.id as bill_of_entry_id', 'b.entry_no', 'b.entry_date', 'c.imp_code', 'c.pkg_value', 'c.pkg_currency_id', 'd.lc_number', 'd.bank_id', 'd.bank_branch_id', 'e.currency_name', 'e.currency_symbol')
+                ->get();
+
+            $child_first = $data['child_data']->first();
+            $data['bank'] = Bank::where('id', $child_first->bank_id ?? null)->first();
+            $data['branch'] = Branch::where('id', $child_first->bank_branch_id ?? null)->first();
+            $data['user'] = auth()->user();
+            $data['total_bill'] = $data['child_data']->count();
+            $data['total_bill_in_word'] = convert_number_to_words($data['total_bill'], "USD");
+
+            $data['unit'] = unit_by_id()[$data['master_data']->unit_id] ?? null;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**
@@ -117,7 +160,42 @@ class BillOfEntrySubmissionController extends Controller
      */
     public function edit($id)
     {
-        //
+        try {
+            $data['master_data'] = DB::table("mbmcomm.bill_of_entries_submission_master as a")
+                ->leftJoin('cm_file as b', 'a.file_id', 'b.id')
+                ->select('a.*', 'b.file_no')
+                ->where('a.id', $id)
+                ->first();
+            $child_data = DB::table('mbmcomm.bill_of_entries_submission_child')
+                ->where('bill_of_entries_submission_master_id', $id)
+                ->get();
+            $import_master = DB::table('mbmcomm.btb_master as a')
+                ->join('mbmcomm.import_master as b', 'a.id', 'b.btb_master_id')
+                ->join('mbmcomm.bill_of_entries as c', 'b.id', 'c.import_master_id')
+                ->leftJoin('currencies as d', 'b.pkg_currency_id', 'd.id')
+                ->where('a.file_id', $data['master_data']->file_id)
+                ->where('c.entry_no', '!=', null)
+                ->select('a.*', 'b.imp_code', 'b.pkg_value', 'b.pkg_currency_id', 'c.id as bill_of_entry_id', 'c.entry_no', 'c.entry_date', 'd.currency_name', 'd.currency_symbol')
+                ->get();
+            collect($import_master)->map(function ($q) use ($child_data) {
+                $q->check = false;
+                $q->child_data_id = $child_data->where('bill_of_entry_id', $q->bill_of_entry_id)->first()->id ?? null;
+                if ($child_data->contains('bill_of_entry_id', $q->bill_of_entry_id)) {
+                    $q->check = true;
+                }
+                return $q;
+            });
+
+            $data['master_data']->unit = unit_by_id()[$data['master_data']->unit_id]['hr_unit_short_name'] ?? null;
+            $data['child_data'] = $import_master;
+            $data['type'] = 'success';
+            return $data;
+
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**
@@ -129,7 +207,55 @@ class BillOfEntrySubmissionController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        DB::beginTransaction();
+        try {
+
+            $previous_child = DB::table('mbmcomm.bill_of_entries_submission_child')->where('bill_of_entries_submission_master_id', $id)->get();
+
+            $previous_child_ids = $previous_child->pluck('id')->toArray();
+            $existing_ids = [];
+            $bill_of_entry_ids = [];
+
+            foreach ($request->import_master as $import) {
+                if (!isset($import['check'])) {
+                    continue;
+                }
+                if ($import['check'] == false) {
+                    continue;
+                }
+                if (isset($import['child_data_id'])) {
+                    $existing_ids[] = $import['child_data_id'];
+                }
+                $bill_of_entry_ids[] = $import['bill_of_entry_id'];
+
+                DB::table('mbmcomm.bill_of_entries_submission_child')->updateOrInsert(
+                    ['id' => $import['child_data_id']],
+                    [
+                        'bill_of_entries_submission_master_id' => $id,
+                        'bill_of_entry_id' => $import['bill_of_entry_id'],
+                    ]
+                );
+            }
+
+            $removed_ids = array_diff($previous_child_ids, $existing_ids);
+            $remove_bill_of_entry_ids = [1, 2];
+            foreach ($removed_ids as $remove_id) {
+                $remove_bill_of_entry_ids[] = $previous_child->where('id', $remove_id)->first()->bill_of_entry_id;
+            }
+            DB::table('mbmcomm.bill_of_entries_submission_child')->whereIn('id', $removed_ids)->delete();
+            DB::table('mbmcomm.bill_of_entries')->whereIn('id', $bill_of_entry_ids)->update(['bank_submission_status' => 1]);
+            DB::table('mbmcomm.bill_of_entries')->whereIn('id', $remove_bill_of_entry_ids)->update(['bank_submission_status' => 0]);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully submission data update';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     /**
@@ -167,7 +293,7 @@ class BillOfEntrySubmissionController extends Controller
                 ->where('a.file_id', $request->file_ids)
                 ->where('c.entry_no', '!=', null)
                 ->where('c.bank_submission_status', 0)
-                ->select('a.*', 'b.imp_code', 'b.pkg_value', 'b.pkg_currency_id','c.id as bill_of_entry_id', 'c.entry_no', 'c.entry_date', 'd.currency_name', 'd.currency_symbol')
+                ->select('a.*', 'b.imp_code', 'b.pkg_value', 'b.pkg_currency_id', 'c.id as bill_of_entry_id', 'c.entry_no', 'c.entry_date', 'd.currency_name', 'd.currency_symbol')
                 ->get();
 
             $data['import_master'] = $import_master;
@@ -180,5 +306,57 @@ class BillOfEntrySubmissionController extends Controller
 
     }
 
+    public function file_upload_data(Request $request)
+    {
+        $input = json_decode($request->fields);
+
+        $data['status'] = false;
+
+        DB::beginTransaction();
+        try {
+
+            if ($request->hasFile("file1")) {
+                $filename = pathinfo(
+                    $request->file1->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+
+                $extension = $request->file1->getClientOriginalExtension();
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
+          
+                $request->file1->storeAs(
+                    "Commercial/Submission",
+                    $fileNameToStore,
+                    "public"
+                );
+                $file_path = $fileNameToStore;
+
+                // if (File::exists(public_path($pr_po_file->path))) {
+                //     File::delete(public_path($pr_po_file->path));
+                // }
+            }
+        
+           $upload= DB::table('mbmcomm.bill_of_entries_submission_master')->where('bill_submission_code', $input)->update(['path' =>$file_path]);
+           $data['value']=DB::table('mbmcomm.bill_of_entries_submission_master')->where('bill_submission_code', $input)->first();
+
+             if($upload==1){
+                $data['status'] = true;
+                $data['message'] = 'File Saved Successfully';
+             }
+             else{
+                $data['status'] = false;
+                $data['message'] = 'File Upload Fail....!!!!!!!';
+             }
+            
+
+          
+           
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 
 }

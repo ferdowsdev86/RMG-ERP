@@ -47,6 +47,10 @@
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewBTB(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                 </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="viewBankTermsConditions(item)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Bank Terms &amp; Conditions</span>
+                                                </a>
+                                                
                                                 <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewODCFromBank(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">ODC</span>
                                                 </a>
@@ -255,6 +259,18 @@
                                                             <div class="form-group has-float-label">
                                                                 <input type="date" id="close_date"  class="form-control" v-model="fields.close_date" autocomplete="off" />
                                                                 <label for="close_date" >File Close Date</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="insurance_company" class="form-control" v-model="fields.insurance_company" autocomplete="off" />
+                                                                <label for="insurance_company" >Insurance Company</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <textarea id="insurance_company_address" class="form-control" v-model="fields.insurance_company_address"  style="height:80px !important;"></textarea>
+                                                                <label for="insurance_company_address" >Insurance Company Address</label>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -598,6 +614,105 @@
         <ODCFromBankModal v-if="ODCFromBankModal" :item="viewODCFromBankData" @hideModal="ODCFromBankModal = false"  />
         <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />        
         <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
+        
+         <div id="right_modal_item" v-if="bankTermsConditionsViewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="bankTermsConditionsViewModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ bank_terms_conditions.bank_name }} Terms &amp; Conditions </h5>
+                        <button type="button" class="close"  @click="bankTermsConditionsViewModal=false" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="modal-body" style="padding: 20px 0 0 0;">
+                            <div class="panel">
+                                <div class="panel-body">
+                                    <div class="row" id="printAreaConditions">
+                                        <div  class="col">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div
+                                                        style="
+                                                            text-align: right !important;
+                                                        "
+                                                    >
+                                                        <img
+                                                            class=""
+                                                            :src="bank_terms_conditions.unit_image"
+                                                            alt="Image Not Found"
+                                                            style="max-height: 70px"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row fixed-a4-height">
+                                                <div class="col" style="margin-top:10mm;3">
+                                                    <table class="table table-borderless">
+                                                            <tbody>
+                                                                <template v-for="(tc,i) in bank_terms_conditions.terms_conditions">
+                                                                    <tr :key="i+''+1">
+                                                                        <td style="padding-bottom:0;"><b>{{ tc.title }}</b></td>
+                                                                    </tr>
+                                                                    <tr :key="i+''+2" style="text-align:justify;">
+                                                                        <td>{{ tc.description }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                               
+                                                            </tbody>
+                                                        </table>
+                                                </div>
+                                            </div>
+                                            <div class="row bb-2">
+                      
+                                                <p>{{bank_terms_conditions.hr_unit_name}}</p>
+                                            
+                                            </div>
+                                            <div class="row footer-address-section">
+                                            <div class="col br-2">
+                                                <p>Factory:{{bank_terms_conditions.hr_unit_address}}</p>
+                                                <p>{{bank_terms_conditions.hr_unit_telephone}}</p>
+                                                <p>Email:mbmcomm@mbmdhaka.com</p>
+                                            </div>
+                                            <div class="col">
+                                                <p>Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)</p>
+                                                <p>Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411</p>
+                                                <p>Email:info@mbmdhaka.com</p>
+                                            </div>
+                                            </div>
+                                        </div>
+                                    
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                    <a
+                        class="prev_btn btn btn-danger btn-sm"
+                        data-toggle="tooltip"
+                        data-dismiss="modal"
+                        @click="bankTermsConditionsViewModal=false"
+                        ><i class="las la-times"></i> Close
+                    </a>
+                    <button 
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        @click="printFunction()"
+                        tabindex="0"
+                    >
+                        <i class="fa fa-print"></i> Print
+                    </button>
+                </div>
+                </div>
+            </div>
+        </div>
     </div><!-- /.page-content -->
 </template>
 
@@ -627,6 +742,7 @@ export default {
             viewModal:false,
             ODCFromBankModal:false,
             ODCCopyFromBankModal:false,
+            bankTermsConditionsViewModal:false,
             editModal:false,
             editRowDataModal:false,
             fields:{
@@ -863,7 +979,15 @@ export default {
             viewODCCopyFromBankData:[],            
             editIndex:'',
             editRowData:{},
-            errorsRow:{}
+            errorsRow:{},
+            bank_terms_conditions:{
+                bank_name:'',
+                unit_image:'',
+                hr_unit_name:'',
+                hr_unit_telephone:'',
+                hr_unit_address:'',
+                terms_conditions:[]
+            }
         };
     },
     props: ['attributes'],
@@ -936,6 +1060,8 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
+                insurance_company:"",
+                insurance_company_address:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
@@ -1102,6 +1228,8 @@ export default {
             this.fields.cancel_amount="";
             this.fields.cancel_date="";
             this.fields.close_date="";
+            this.fields.insurance_company="";
+            this.fields.insurance_company_address="";
             this.fields.btb_child=[{
                 id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
@@ -1336,6 +1464,50 @@ export default {
                 console.log(e)
             }
         },
+         viewBankTermsConditions(item,index)
+        {
+            this.bank_terms_conditions={
+                bank_name:'',
+                unit_image:'',
+                hr_unit_name:'',
+                hr_unit_telephone:'',
+                hr_unit_address:'',
+                terms_conditions:[]
+            }
+            try{
+                axios.get('btb/bank_terms_conditions/'+item.id)
+                .then(response => {
+
+                    if(response.data.terms_conditions.length > 0)
+                    {
+                        this.bank_terms_conditions={
+                            bank_name:response.data.bank_name,
+                            unit_image: window.location.origin + response.data.hr_unit_logo,
+                            hr_unit_name:response.data.hr_unit_name,
+                            hr_unit_telephone:response.data.hr_unit_telephone,
+                            hr_unit_address:response.data.hr_unit_address,
+                            terms_conditions:response.data.terms_conditions
+                        };
+                        this.bankTermsConditionsViewModal = true;
+                    }
+                    
+                })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        printFunction()
+        {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/bank-terms-conditions.css",
+                ],
+            });
+
+            print.render(document.getElementById("printAreaConditions"));
+        }
     }
 };
 </script>
@@ -1447,4 +1619,34 @@ export default {
 .form-group{
     margin-bottom: 0px !important;
 }
+.bt-1 {
+  border-top: 1px solid #000;
+  width:137px !important;
+}
+
+.fixed-a4-height table.table-bordered > tbody > tr > td{
+    border:1px solid #000;
+}
+
+.bb-2 {
+  border-bottom: 2px solid #000;
+}
+
+.bb-2 p{
+  margin-left: 10px !important;
+  font-family: "Z003";
+  font-size: 20px !important;
+}
+
+.br-2 {
+  border-right: 3px solid #000;
+  margin-top: 5px;
+}
+
+.fixed-a4-height{
+  height:800px !important;
+  min-height:800px !important;
+}
+
+
 </style>

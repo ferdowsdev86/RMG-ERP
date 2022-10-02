@@ -11,6 +11,8 @@
                 <div v-if="ud_type == 'PI'" class="col-6 text-right">
                    <a  @click="printFunctionUd()"
                       type="button" class="btn btn-xs btn-warning text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Report" ><i class="fa fa-print" aria-hidden="true"></i> UD</a>
+                      <a  @click="printFunctionUdBgmea()"
+                      type="button" class="btn btn-xs btn-warning text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="UD BGMEA" ><i class="fa fa-print" aria-hidden="true"></i> UD BGMEA</a>
                
                 </div>
                   </div>
@@ -74,7 +76,10 @@
                        <a 
                       @click="printFunction()"
                       type="button" class="btn btn-xs btn-primary text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend" ><i class="fa fa-print" aria-hidden="true"></i>UD Amend</a>
-                  </div>
+                      <a 
+                      @click="printFunctionUdAmendBgmea()"
+                      type="button" class="btn btn-xs btn-primary text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend BGMEA" ><i class="fa fa-print" aria-hidden="true"></i>UD Amend BGMEA</a>
+                    </div>
 
                     </div>
                     <hr class="text-info"/>
@@ -186,6 +191,110 @@
                     </div>
    <!-- /.end panel body -->
  </div>
+    
+<!-- ud_amend bgema-->
+<div class="row" id="printAreaUdAmendBgmea" style="display:none">
+ <br>
+ <br>
+ <br>
+ <br>
+ <br>
+ <br>
+
+    <div class="container-fluid px-4">
+         <div class="row">
+              <div class="col-12 mt-4">
+                  <p style="font-size: 14px;line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;">CB-462/LVI/HBC/22<br>
+                  <br>March 6, 2022</p>
+                </div>
+
+    <div class="col-12 mt-5">
+       <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">To
+          <br>
+             The Chairman
+          <br>
+              Utilization Declartion Committee
+          <br>
+              BGMEA Complex,23/1 Panthapath
+          <br>
+              Link Road (3rd floor)
+          <br>
+             Karwan Bazar,
+          <br>
+             Dhaka
+        </p>
+     </div>
+
+    <div class="col-12 mt-5">
+       <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Dear Sir</p>
+    </div>
+
+   <div class="col-12 mt-5">
+       <p  style="font-size: 14px"><b style="font-size: 14px">Subject:</b><span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. <b style="font-size: 14px;">{{amendMentData.ud.ud_no}}</b> dated <b style="font-size: 14px;">{{amendMentData.ud.ud_date}}</b> against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
+   </div>
+
+  <div class="col-12 mt-3">
+    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">we need to arrange some fabrics are (free of cost) from supplier Master Textile Mills Ltd. Pakistan
+    </p>
+  </div>
+
+  <div class="col-12 mt-2">
+    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> These L/C are against form Contract No. LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.
+    </p>
+  </div>
+
+  <div class="col-12 mt-2">
+    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">We request you incorporate the aforesaid change in the subject UD.
+    </p>
+  </div>
+
+
+ <div class="col-12 mt-5">
+    <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Thanking You </p>
+    <br>
+    <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Truly Yours</p> 
+</div>
+    </div>
+      <div class="row">
+                    <div class="col">
+                          <div class="print-bottom-part">
+                            <div class="row mt-5 d-flex justify-content-between" >
+                                        
+                                        </div>
+                                        <div
+                                            style="border-top: 3px solid black"
+                                            class="mt-5 print_footer_address"
+                                        >
+                                            <div class="row mt-1">
+                                                <div
+                                                    class="col-6"
+                                                    style="
+                                                        border-right: 3px solid
+                                                            black;
+                                                    "
+                                                >
+                                                    <br/>
+                                                    Phone:
+                                                  
+                                                </div>
+                                                <div class="col-6" style="font-size: 12px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">
+                                                    Corporate Office: Plot:
+                                                    1358, Road: 50 (Old), 9
+                                                    (New)
+                                                    <br />
+                                                    Avenue: 11, DOHS, Mirpur-12,
+                                                    Dhaka-1216
+                                                    <br />
+                                                    Website: www.mbm.group
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+<!-- ud_amend bgema-->
 
 
 
@@ -229,6 +338,7 @@
    <div class="col-12 mt-5">
        <p  style="font-size: 14px"><b style="font-size: 14px">Subject:</b><span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. <b style="font-size: 14px;">{{amendMentData.ud.ud_no}}</b> dated <b style="font-size: 14px;">{{amendMentData.ud.ud_date}}</b> against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
    </div>
+
 
   <div class="col-12 mt-5">
     <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; " > Back to back
@@ -413,6 +523,111 @@
 
 
 <!-- end ud -->
+<!-- ud bgmea -->
+<div class="row mb-5" id="printAreauUdBgmea" style="display:none">
+ <br><br><br><br><br><br>
+ 
+        <div class="container-fluid px-4 mt-4">
+            <div class="row mt-4">
+              
+               <div class="col-12 mt-3">
+                  <span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; " ><b style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">CB-462/01/GST</b><br><br>March 6, 2022</span>
+                </div>
+
+    <div class="col-12 mt-4">
+       <span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">To
+          <br>
+             The Chairman 
+          <br>
+              Utilization Declartion Committee
+          <br>
+              BGMEA Complex,7/7A,Sector-17
+          <br>
+              Block-H-1, Uttara
+          <br>
+             Dhaka
+        </span>
+    </div>
+
+    <div class="col-12 mt-4">
+       <p style="font-size: 14px">Dear Sir</p>
+   </div>
+   <div class="col-12 mt-4">
+       <p><b style="font-size: 14px">Subject:</b> <span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Issuance of Utilization Declartion against Special Bonded Warehouse Licence No.806/CUS-SBW/2007 dated 14-11-2007</span></p>
+   </div>
+
+  <div class="col-12 mt-4 ">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;"> We would like to inform you that, we have got an Export Order of <b style="font-size: 14px;">{{amendMentData.ud.garment_qty}}</b> Pcs Men's & woven pant for export to USA against
+      Contract No. WSCE2358WSCE2358A/CUTTING EDGE DT: 29-05-2022 Value US$672,747.00 Utliizing Amount US$672,747.00 We have opened the following Back to Back L/C for procurement the Raw Materials:
+    </p>
+  </div>
+
+  <div class="col-12 mt-4 ">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;"> We need to arrange are some fabrics & accessories (free of cost) form the supplier Penfabric SDN.BERHAD Malaysia, Andersen & Stender Denmark & Great Synergy Ltd. HK
+      
+    </p>
+  </div>
+
+
+
+  <div class="col-12 mt-4">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> These is fabric aganist contract #MBM/BORCH-02/2021 dated 25-04-2020 of borch textile group a/s Danmark.
+    </p>
+</div>
+
+ <div class="col-12 mt-4">
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Thanking You 
+        <br>
+        <br>
+        Truly Yours
+    </p>
+</div>
+    </div>
+     
+      
+      <div class="row">
+                    <div class="col">
+                          <div class="print-bottom-part">
+                            <div class="row mt-5 d-flex justify-content-between" >
+                                        
+                                        </div>
+                                        <div
+                                            style="border-top: 3px solid black"
+                                            class="mt-5 print_footer_address"
+                                        >
+                                            <div class="row mt-1">
+                                                <div
+                                                    class="col-6"
+                                                    style="
+                                                        border-right: 3px solid
+                                                            black;
+                                                    "
+                                                >
+                                                   
+                                                    <br />
+                                                    Phone:
+                                                  
+                                                </div>
+                                                <div class="col-6" style="font-size: 12px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">
+                                                    Corporate Office: Plot:
+                                                    1358, Road: 50 (Old), 9
+                                                    (New)
+                                                    <br />
+                                                    Avenue: 11, DOHS, Mirpur-12,
+                                                    Dhaka-1216
+                                                    <br />
+                                                    Website: www.mbm.group
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+<!-- end ud bgmea -->
     <!--New Modal End -->
     <div
       class="modal"
@@ -606,6 +821,28 @@ export default {
                 ],
             });
             print.render(document.getElementById("printAreaud"));
+        },
+        printFunctionUdBgmea() {
+            var base_url = window.location.origin;
+            console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/requisitionview.css",
+                ],
+            });
+            print.render(document.getElementById("printAreauUdBgmea"));
+        },
+        printFunctionUdAmendBgmea() {
+            var base_url = window.location.origin;
+            console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store/requisitionview.css",
+                ],
+            });
+            print.render(document.getElementById("printAreaUdAmendBgmea"));
         },
    
     searchItem() {

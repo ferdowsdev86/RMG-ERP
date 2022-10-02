@@ -210,19 +210,16 @@
                                                         <label for="unit">Unit</label>
                                                     </div>
                                         </div>
-                                        <div class="col-12" >
+                                        <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
                                                     id="epb_regn" v-model="fields.epb_regn"
                                                     placeholder="EPB REGN" autocomplete="off" />
                                                     <label for="epb_regn">EPB REGN</label>
-
-                                                    
-                                               
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -232,7 +229,7 @@
                                                
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -242,7 +239,7 @@
                                                
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -252,7 +249,7 @@
                                                
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label "
                                                 style="margin-bottom: 0px">
                                                 <input type="date" class="form-control"
@@ -262,10 +259,40 @@
                                                
                                          </div> 
                                     </div>
+                                    <div class="col-6" >
+                                            <div class="form-group has-float-label "
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="irc_no" v-model="fields.irc_no"
+                                                    placeholder="IRC No" autocomplete="off" />
+                                                    <label for="irc_no">IRC No</label>
+                                               
+                                         </div> 
+                                    </div>
+                                    <div class="col-6" >
+                                            <div class="form-group has-float-label "
+                                                style="margin-bottom: 0px">
+                                                <input type="date" class="form-control"
+                                                    id="irc_date" v-model="fields.irc_date"
+                                                    placeholder="IRC Date" autocomplete="off" />
+                                                    <label for="irc_date">IRC Date</label>
+                                               
+                                         </div> 
+                                    </div>
+                                    <div class="col-6" >
+                                            <div class="form-group has-float-label "
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="IRC Renewal" v-model="fields.lrc_renewal"
+                                                    placeholder="IRC Renewal" autocomplete="off" />
+                                                    <label for="lrc_renewal">IRC Renewal</label>
+                                               
+                                         </div> 
+                                    </div>
                                 </div>
                                         <div class="row" v-if="modalType == 'Update'">
                                             
-                                                <div class="col-12" >
+                                                <div class="col-6" >
                                                     <div class="form-group has-float-label has-required"
                                                         style="margin-bottom: 0px">
                                                             <v-select v-model="fieldsEdit.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id" id="unit">
@@ -273,7 +300,7 @@
                                                         <label for="unit">Unit</label>
                                                     </div>
                                         </div>
-                                        <div class="col-12" >
+                                        <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -285,7 +312,7 @@
                                                
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -295,7 +322,7 @@
                                                
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -306,7 +333,7 @@
                                          </div> 
                                     </div>
 
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -316,13 +343,44 @@
                                                
                                          </div> 
                                     </div>
-                                    <div class="col-12" >
+                                    <div class="col-6" >
                                             <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="date" class="form-control"
                                                     id="rex_date" v-model="fieldsEdit.rex_date"
                                                     placeholder="Rex Date" autocomplete="off" />
                                                     <label for="rex_date">Rex Date</label>
+                                               
+                                         </div> 
+                                    </div>
+
+                                    <div class="col-6" >
+                                            <div class="form-group has-float-label "
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="irc_no" v-model="fieldsEdit.irc_no"
+                                                    placeholder="IRC No" autocomplete="off" />
+                                                    <label for="irc_no">IRC No</label>
+                                               
+                                         </div> 
+                                    </div>
+                                    <div class="col-6" >
+                                            <div class="form-group has-float-label "
+                                                style="margin-bottom: 0px">
+                                                <input type="date" class="form-control"
+                                                    id="irc_date" v-model="fieldsEdit.irc_date"
+                                                    placeholder="IRC Date" autocomplete="off" />
+                                                    <label for="irc_date">IRC Date</label>
+                                               
+                                         </div> 
+                                    </div>
+                                    <div class="col-6" >
+                                            <div class="form-group has-float-label "
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="IRC Renewal" v-model="fieldsEdit.lrc_renewal"
+                                                    placeholder="IRC Renewal" autocomplete="off" />
+                                                    <label for="lrc_renewal">IRC Renewal</label>
                                                
                                          </div> 
                                     </div>
@@ -365,7 +423,10 @@ export default {
                 bgmea_reg_no:'',
                 bin_no:'',
                 rex_no:'',
-                rex_date:''
+                rex_date:'',
+                irc_no :'',
+                irc_date:'',
+                lrc_renewal:''
             },
              fieldsEdit:{
                 unit_id:'',
@@ -373,7 +434,10 @@ export default {
                 bgmea_reg_no:'',
                 bin_no:'',
                 rex_no:'',
-                rex_date:''
+                rex_date:'',
+                irc_no :'',
+                irc_date:'',
+                lrc_renewal:''
             },
            
             search: "",
@@ -435,6 +499,31 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+                {
+                    text: "IRC NO",
+                    value: "irc_no",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "IRC Date",
+                    value: "irc_date",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "IRC renewal",
+                    value: "lrc_renewal",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+             
              
                 {
                     text: "Actions",
@@ -503,7 +592,10 @@ export default {
                 bgmea_reg_no:'',
                 bin_no:'',
                 rex_no:'',
-                rex_date:''
+                rex_date:'',
+                irc_no :'',
+                irc_date:'',
+                lrc_renewal:''
             },
           
             this.modalType = 'Add';
@@ -555,6 +647,9 @@ export default {
             this.fieldsEdit.bin_no = data.bin_no;
             this.fieldsEdit.rex_no = data.rex_no;
             this.fieldsEdit.rex_date = data.rex_date;
+            this.fieldsEdit.irc_no = data.irc_no;
+            this.fieldsEdit.irc_date = data.irc_date;
+            this.fieldsEdit.lrc_renewal = data.lrc_renewal;
             this.fieldsEdit.index = k;
             this.modalType = 'Update';
             this.modalTitle = `Edit Unit Wise Setup`;
@@ -577,14 +672,20 @@ export default {
                             this.filteredData[k].bin_no  = response.data.value.bin_no ;
                             this.filteredData[k].rex_no  = response.data.value.rex_no;
                             this.filteredData[k].rex_date  = response.data.value.rex_date ;
-
+                            this.filteredData[k].irc_no  = response.data.value.irc_no ;
+                            this.filteredData[k].irc_date  = response.data.value.irc_date;
+                            this.filteredData[k].lrc_renewal  = response.data.value.lrc_renewal;
+                          
                             this.fieldsEdit={
                                 unit_id: '',
                                 epb_regn:'',
                                 bgmea_reg_no:'',
                                 bin_no:'',
                                 rex_no:'',
-                                rex_date:''
+                                rex_date:'',
+                                irc_no :'',
+                                irc_date:'',
+                                lrc_renewal:''
                             };
                           }
                        this.dialog= false;
@@ -612,7 +713,10 @@ export default {
                                 bgmea_reg_no:'',
                                 bin_no:'',
                                 rex_no:'',
-                                rex_date:''
+                                rex_date:'',
+                                irc_no :'',
+                                irc_date:'',
+                                lrc_renewal:''
                                         };
                          
                             this.dialog = false; 

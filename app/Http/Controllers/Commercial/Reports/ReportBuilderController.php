@@ -29,6 +29,8 @@ class ReportBuilderController extends Controller
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         // $data['banks'] = [];
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
+        $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
+
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -66,6 +68,11 @@ class ReportBuilderController extends Controller
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'lcaf') {
+                $data = $this->lcafReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
                 return response()->json($result);
             } elseif ($input['report_type'] == 'export_bill_receive') {
                 $data = $this->export_bill_receive($input);
@@ -164,6 +171,11 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'btb_certificate') {
                 $data = $this->getBtbCertificateReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'Shipping_Guarantee_Submission') {
+                $data = $this->getShippingGuaranteeSubmissionReport($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -912,6 +924,18 @@ class ReportBuilderController extends Controller
     //         return PDF::loadView('commercial.reports.fund-position-details-pdf', compact('report_data'))->download('invoice.pdf');
     //     }
     // }
+
+    public function lcafReport($input)
+    {
+        $data = DB::table('mbmcomm.btb_master as b')
+                ->select('b.total_amend_amount', 'f.hr_unit')
+                ->leftJoin('cm_file as f', 'b.file_id', 'f.id')
+                ->where('b.id', $input['lc_no'])
+                ->first();
+        $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
+        $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
+        return $data;
+    }
 
     public function certificate_of_originCopy($input){
         $id = $input['export_master_id'];
@@ -1716,7 +1740,31 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function getShippingGuaranteeSubmissionReport($input)
+    {
+        $btb_ids=[];
+        foreach($input['btb'] as $btb){
+            $btb_ids[]=json_decode($btb)->id;
+        }
+        $data['import_master']=DB::table('mbmcomm.import_master as a')
+        ->leftJoin('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
+        ->leftJoin('currencies as c', 'a.pkg_currency_id', 'c.id')
+        ->leftJoin('mr_supplier as d','b.mr_supplier_id','d.sup_id')
+        ->whereIn('a.btb_master_id', $btb_ids)
+        ->select('a.*', 'b.lc_number', 'b.bank_branch_id', 'b.bank_id', 'c.currency_name','c.currency_symbol', 'd.sup_name')
+        ->get();
 
+        $data['file']= DB::table('cm_file')->where('id',$input['file_no'])->first();
+        $data['bank'] = DB::table('bank')->where('id',$data['import_master']->first()->bank_id)->first();
+        $data['bank_branch'] = DB::table('bank_branch')->where('id',$data['import_master']->first()->bank_branch_id)->first();
+        $data['total_import_data']=$data['import_master']->count();
+        $data['total_import_data_in_word']=convert_number_to_words($data['total_import_data'] , 'USD');
+
+
+        $data['unit']=unit_by_id()[$data['file']->hr_unit??null]??null;
+
+        return $data;
+    }
 
     public function supplier_list($type,Request $request)
     {

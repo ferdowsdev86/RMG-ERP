@@ -161,7 +161,7 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
                                                     data-placement="top"
-                                                    title="Original Document Latter"
+                                                    title="C&F Forwarding Latter"
                                                     @click="
                                                         viewCFForwardingDocument(
                                                             item
@@ -212,7 +212,61 @@
                                                         Guarantee</span
                                                     >
                                                 </a>
-                                               
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Indemnity Bonds Latter"
+                                                    @click="
+                                                        viewIndemnityBonds(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Indemnity Bonds</span
+                                                    >
+                                                </a>
+
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Inspection Certificate"
+                                                    @click="
+                                                        viewInspectionCertificate(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Inspection Certificate</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Freight Charges Certificate"
+                                                    @click="
+                                                        viewFreightchargesCertificate(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Freight Charges Certificate</span
+                                                    >
+                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -248,6 +302,21 @@
             :item="viewShippingGuaranteeData"
             @hideModal="ShippingGuaranteeModal = false"
         />
+        <IndemnityBondsModal
+            v-if="IndemnityBondsModal"
+            :item="viewIndemnityBondsData"
+            @hideModal="IndemnityBondsModal = false"
+        />
+        <InspectionCertificateModal
+            v-if="InspectionCertificateModal"
+            :item="viewInspectionCertificateData"
+            @hideModal="InspectionCertificateModal = false"
+        />
+        <freightchargesCertificateModal
+            v-if="freightchargesCertificateModal"
+            :item="viewFreightchargesCertificateData"
+            @hideModal="freightchargesCertificateModal = false"
+        />
         <FreightCertificate
             v-if="freightCertificateModal"
             :item="freightCertificateData"
@@ -277,6 +346,11 @@ import OriginalDocumentModal from "./OriginalDocumentModal";
 import AssessmentPurposeModal from "./AssessmentPurposeModal";
 import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
+import IndemnityBondsModal from "./IndemnityBondsModal";
+import InspectionCertificateModal from "./InspectionCertificateModal";
+import freightchargesCertificateModal from "./freightchargesCertificateModal";
+
+
 
 export default {
     name: "Consignment_Data_List",
@@ -285,21 +359,30 @@ export default {
         OriginalDocumentModal,
         AssessmentPurposeModal,
         FreightCertificate,
-        CFForwardingDocument
+        CFForwardingDocument,
+        IndemnityBondsModal,
+        InspectionCertificateModal,
+        freightchargesCertificateModal
     },
     data() {
         return {
             filterIlcNbrInput: "",
             search: "",
             ShippingGuaranteeModal: false,
+            IndemnityBondsModal: false,
             originalDocumentModal: false,
             assessmentPurposeModal: false,
             freightCertificateModal: false,
+            InspectionCertificateModal:false,
+            freightchargesCertificateModal:false,
             cfForwardingModal: false,
             viewShippingGuaranteeData: [],
             viewOriginalDocumentData: [],
             freightCertificateData: [],
             cfForwardingData: [],
+            viewIndemnityBondsData:[],
+            viewInspectionCertificateData:[],
+            viewFreightchargesCertificateData:[],
             viewAssessmentPurposeData: [],
             headers: [
                 {
@@ -312,7 +395,15 @@ export default {
                     class: "custom-header",
                 },
                 {
-                    text: "ILC Nbr",
+                    text: "File No",
+                    value: "file_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "ILC No",
                     value: "lc_number",
                     align: "center",
                     // width: "20%",
@@ -320,55 +411,55 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Import Code",
+                    text: "Invoice No",
                     value: "imp_code",
                     align: "center",
                     // width: "20%",
                     filterable: true,
                     divider: true,
                 },
+                // {
+                //     text: "Country",
+                //     value: "cnt_name",
+                //     align: "center",
+                //     // width: "20%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Port",
+                //     value: "port_name",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Ship Mode",
+                //     value: "shipping_mode_name",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Ship. Co",
+                //     value: "shipping_company_name",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Freight",
+                //     value: "freight",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
-                    text: "Country",
-                    value: "cnt_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Port",
-                    value: "port_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Ship Mode",
-                    value: "shipping_mode_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Ship. Co",
-                    value: "shipping_company_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Freight",
-                    value: "freight",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Master BL",
+                    text: "BL No",
                     value: "transp_doc_no1",
                     align: "center",
                     // width: "25%",
@@ -376,18 +467,26 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Doc Date",
+                    text: "BL Date",
                     value: "transp_doc_date",
                     align: "center",
                     width: "105px",
                     filterable: true,
                     divider: true,
                 },
+                // {
+                //     text: "pkg",
+                //     value: "package",
+                //     align: "center",
+                //     // width: "60px",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
-                    text: "pkg",
-                    value: "package",
+                    text: "Value",
+                    value: "pkg_value",
                     align: "center",
-                    // width: "60px",
+                    width: "105px",
                     filterable: true,
                     divider: true,
                 },
@@ -446,14 +545,59 @@ export default {
                 .includes(this.filterIlcNbrInput.toLowerCase());
         },
         viewShippingGuarantee(data) {
-            this.cfForwardingData = [];
+            this.viewShippingGuaranteeData = [];
             try {
                 axios
                     .get("/commercial/import/local_chalan/sg-letter/" + data.id)
                     .then((response) => {
                         if (response.data.type === "success") {
-                            this.cfForwardingData = response.data;
+                            this.viewShippingGuaranteeData = response.data;
                             this.ShippingGuaranteeModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewIndemnityBonds(data) {
+            this.viewIndemnityBondsData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/ib-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewIndemnityBondsData = response.data;
+                            this.IndemnityBondsModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewInspectionCertificate(data) {
+            this.viewInspectionCertificateData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/ic-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewInspectionCertificateData = response.data;
+                            this.InspectionCertificateModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFreightchargesCertificate(data) {
+            this.viewFreightchargesCertificateData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/fcc-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewFreightchargesCertificateData = response.data;
+                            this.freightchargesCertificateModal = true;
                         }
                     });
             } catch (e) {
@@ -523,13 +667,3 @@ export default {
     },
 };
 </script>
-<!-- <style scoped v-if="tableData.length < 2">
-.dropdown-menu.show {
-    display: flex;
-}
-</style>
-<style scoped v-else>
-.dropdown-menu.show {
-    /* display: block; */
-}
-</style> -->

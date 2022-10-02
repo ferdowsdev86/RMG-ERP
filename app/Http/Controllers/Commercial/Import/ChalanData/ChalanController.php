@@ -37,10 +37,13 @@ class ChalanController extends Controller
         $data=[];
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
         // $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+        $data['local_ship'] = collect($data['ship_mode'])->where('shipping_mode_name', 'Truck')->pluck('id')->first()??'';
+
         $data['shipping_company'] = ShippingCompany::get();
         $data['epz_list'] = Epz::get();
         $data['document_type']=document_type();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
+        $data['local_country']= collect($data['countryList'])->where('cnt_name', 'Bangladesh')->pluck('cnt_id')->first()??'';
         $data['importCode']= $this->autoCode();
         // $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
         $data['vesselList']= Vessel::get();
@@ -106,7 +109,7 @@ class ChalanController extends Controller
 
     }
 
-    //generate improt data auto code
+    //generate import data auto code
     public function autoCode(){
         $length=8;
         $randstr = "";
@@ -144,7 +147,7 @@ class ChalanController extends Controller
         $validator= Validator::make($request->all(), [
             // 'country' => 'required',
             // 'port' => 'required',
-            'freight' => 'required',
+            // 'freight' => 'required',
             'transport_doc_no' => 'required',
             'transport_doc_date' => 'required',
             'package' => 'required',
@@ -160,12 +163,12 @@ class ChalanController extends Controller
             $data['type'] = 'error';
             return $data;
         }else {
-            if(DB::table('mbmcomm.import_master')->where('btb_master_id',$request->ilc_nbr)->exists())
-            {
-                $data['message'] = "The ILC Number is already used!";
-                $data['type'] = 'error';
-                return $data;
-            }
+            // if(DB::table('mbmcomm.import_master')->where('btb_master_id',$request->ilc_nbr)->exists())
+            // {
+            //     $data['message'] = "The ILC Number is already used!";
+            //     $data['type'] = 'error';
+            //     return $data;
+            // }
         }
 
         DB::beginTransaction();
@@ -202,6 +205,7 @@ class ChalanController extends Controller
                 // 'acc_currency_id' => $request->acc_currency,
                 'mother_voyage_vessel_no' => $request->mother_voyage_no,
                 'feeder_voyage_vessel_no' => $request->feeder_voyage_no,
+                'freight_charge' => $request->freight_charge??0,
                 'epz_id' => $request->epz_id,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
@@ -240,7 +244,7 @@ class ChalanController extends Controller
             }
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully Consignment insert';
+            $data['message'] = 'Successfully Consignment insert';
             return $data;
         }catch(\Exception $e) {
             DB::rollback();
@@ -250,13 +254,14 @@ class ChalanController extends Controller
         }
     }
 
-    #----Imort Data List----------/
+    #----Import Data List----------/
     public function showList(){
 
         $data  = DB::table('mbmcomm.import_master AS a')
 
-        ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name')
+        ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name', 'cf.file_no')
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+        ->leftJoin('cm_file AS cf','b.file_id','cf.id')
         ->leftJoin('mr_country AS c','a.country_id','c.cnt_id')
         ->leftJoin('mr_port AS d','a.port_id','d.id')
         ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')
@@ -405,6 +410,7 @@ class ChalanController extends Controller
             ->where('btb.id', $data['import_master']->btb_master_id)
             ->orderByDesc('btb.id')
             ->get();
+            $data['lc_status'] = collect($data['btb_list'])->pluck('lc_status')->first()??'';
             // master ids
             $master_ids=$data['btb_list']->pluck('id') ?? [];
             $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
@@ -765,6 +771,7 @@ class ChalanController extends Controller
                 // 'acc_currency_id' => $request->acc_currency,
                 'mother_voyage_vessel_no' => $request->mother_voyage_no,
                 'feeder_voyage_vessel_no' => $request->feeder_voyage_no,
+                'freight_charge' => $request->freight_charge??0,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
                 'epz_id' => $request->epz_id,
@@ -997,7 +1004,149 @@ class ChalanController extends Controller
             $data['currency'] = Currency::get()->keyBy('id')->toArray();
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
             $data['type'] = 'success';
- 
+
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
+
+    public function ibLetter($id)
+    {
+        try {
+            $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
+            ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+            ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
+            ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
+            ->leftJoin('bank AS e','d.bank_id','e.id')
+            ->leftJoin('cm_file AS f','b.file_id','f.id')
+            ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.branch_name','d.address as bank_address',
+            'e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
+            ->where('a.id',$id)
+            ->first();
+            if(strtolower($data['import_master']->shipping_mode_name)=='epz'){
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id',$data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name??null;
+                $data['import_master']->epz_address = $cm_epz->address??null;
+
+                $data['import_master']->mother_vessel_name=DB::table('mbmcomm.setup_vessel_name')->where('id',$data['import_master']->vessel_id)->first()->vessel_name??null;
+            }
+
+            $mr_cat_ids=explode(',',$data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach($mr_cat_ids as $key => $cat_id){
+                if($cat_id=='1'){
+                    $data['import_master']->fabrics_item = true;
+                }else{
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['uom'] = uom_by_id();
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
+    public function icLetter($id)
+    {
+        try {
+            $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
+            ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+            ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
+            ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
+            ->leftJoin('bank AS e','d.bank_id','e.id')
+            ->leftJoin('cm_file AS f','b.file_id','f.id')
+            ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.branch_name','d.address as bank_address',
+            'e.bank_name','f.file_no','f.id as file_id','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
+            ->where('a.id',$id)
+            ->first();
+            if(strtolower($data['import_master']->shipping_mode_name)=='epz'){
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id',$data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name??null;
+                $data['import_master']->epz_address = $cm_epz->address??null;
+
+                $data['import_master']->mother_vessel_name=DB::table('mbmcomm.setup_vessel_name')->where('id',$data['import_master']->vessel_id)->first()->vessel_name??null;
+            }
+
+            $mr_cat_ids=explode(',',$data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach($mr_cat_ids as $key => $cat_id){
+                if($cat_id=='1'){
+                    $data['import_master']->fabrics_item = true;
+                }else{
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['uom'] = uom_by_id();
+            $data['sales_contract']=DB::table('cm_sales_contract')->where('file_no_id', $data['import_master']->file_id)->get();
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
+            $data['type'] = 'success';
+
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
+
+    public function fccLetter($id)
+    {
+        try {
+            $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
+            ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+            ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
+            ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
+            ->leftJoin('bank AS e','d.bank_id','e.id')
+            ->leftJoin('cm_file AS f','b.file_id','f.id')
+            ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.branch_name','d.address as bank_address',
+            'e.bank_name','f.file_no','f.id as file_id','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
+            ->where('a.id',$id)
+            ->first();
+            if(strtolower($data['import_master']->shipping_mode_name)=='epz'){
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id',$data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name??null;
+                $data['import_master']->epz_address = $cm_epz->address??null;
+
+                $data['import_master']->mother_vessel_name=DB::table('mbmcomm.setup_vessel_name')->where('id',$data['import_master']->vessel_id)->first()->vessel_name??null;
+            }
+
+            $mr_cat_ids=explode(',',$data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach($mr_cat_ids as $key => $cat_id){
+                if($cat_id=='1'){
+                    $data['import_master']->fabrics_item = true;
+                }else{
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['btb_child'] = DB::table('mbmcomm.btb_child')->where('btb_master_id',$data['import_master']->btb_master_id)->where('amend_reason', 'New')->first();
+            $data['uom'] = uom_by_id();
+            $data['sales_contract']=DB::table('cm_sales_contract')->where('file_no_id', $data['import_master']->file_id)->get();
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
+            $data['type'] = 'success';
+
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];
@@ -1034,10 +1183,10 @@ class ChalanController extends Controller
             $import_master->lca_no = $lca_no;
             $import_master->marine_cover_no = count($marine_cover_no) > 0 ? rtrim(implode(', ',$marine_cover_no),',') : '';
             $import_master->last_ship_date = $last_ship_date ? date('d-M-y',strtotime($last_ship_date)) : '';
-            
+
             $import_child = DB::table('mbmcomm.import_child')->where('import_id',$id)->get();
 
-            $import_invoice_id = !$import_child->isEmpty() ? collect($import_child)->pluck('id')->all() : []; 
+            $import_invoice_id = !$import_child->isEmpty() ? collect($import_child)->pluck('id')->all() : [];
             if(count($import_invoice_id) > 0)
             {
                 $import_child_pi = DB::table('mbmcomm.import_child_pi as im_pi')
@@ -1074,7 +1223,7 @@ class ChalanController extends Controller
                 }else{
                     $import_master->ud_list = [];
                 }
-                
+
                 $sales_contract = collect($import_child_pi)->pluck('lc_contract_no','contract_issue_date')->unique()->all();
 
                 $subject_sales_contract = count($sales_contract) > 0 ? (count($sales_contract) > 2 ? rtrim(implode(', ',$sales_contract),', ') :  rtrim(implode(' & ',$sales_contract),' & ')) : '';
@@ -1096,7 +1245,7 @@ class ChalanController extends Controller
                 $import_master->sales_contract_list =[];
                 $import_master->ud_list = [];
             }
-        
+
             $data['import_master'] = $import_master;
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
             $data['type'] = 'success';

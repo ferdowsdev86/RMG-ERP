@@ -261,6 +261,42 @@
                                                             >Return</span
                                                         >
                                                     </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="LC Forwarding"
+                                                        @click="
+                                                            viewLCForwarding(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >LC Forwarding</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="Sales Contract Forwarding"
+                                                        @click="
+                                                            viewLCAmendmentForwarding(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Sales Contract Forwarding</span
+                                                        >
+                                                    </a>
                                                 </div>
                                             </div>
                                         </template>
@@ -317,18 +353,37 @@
                 </v-app>
             </div>
         </div>
+        <LCForwarding
+            v-if="lcForwardingModal"
+            :item="lcForwardingData"
+            @hideModal="lcForwardingModal = false"
+        />
+        <LCAmendmentForwarding
+            v-if="lcAmendmentForwardingModal"
+            :item="lcAmendmentForwardingData"
+            @hideModal="lcAmendmentForwardingModal = false"
+        />
     </div>
 </template>
 
 <script>
+import LCForwarding from "./LCForwarding";
+import LCAmendmentForwarding from "./LCAmendmentForwarding";
 export default {
     name: "SalesContract",
+     components: {
+        LCForwarding,LCAmendmentForwarding
+    },
     data() {
         return {
             filterLcContractNo: "",
             filterBuyer: "",
             dialogDelete: false,
             dialog: false,
+            lcForwardingModal: false,
+            lcAmendmentForwardingModal: false,
+            lcForwardingData:{},
+            lcAmendmentForwardingData:{},
             selectedIndex: "",
             inputField: {
                 comment: "",
@@ -504,6 +559,26 @@ export default {
                     console.log(e);
                 }
             }
+        },
+
+        viewLCForwarding(item) {
+            this.lcForwardingData = {};
+            try {
+                axios
+                    .get("/commercial/export/sales_contract/lc_forwarding/" + item.id)
+                    .then((response) => {
+                        this.lcForwardingData = response.data;
+                        this.lcForwardingModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewLCAmendmentForwarding(item) {
+            this.lcAmendmentForwardingData = {};
+            this.lcAmendmentForwardingData = item;
+            this.lcAmendmentForwardingModal = true;
         },
     },
 };

@@ -249,7 +249,24 @@
                                                         >Inspection Certificate</span
                                                     >
                                                 </a>
-
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Freight Charges Certificate"
+                                                    @click="
+                                                        viewFreightchargesCertificate(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Freight Charges Certificate</span
+                                                    >
+                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -295,6 +312,11 @@
             :item="viewInspectionCertificateData"
             @hideModal="InspectionCertificateModal = false"
         />
+        <freightchargesCertificateModal
+            v-if="freightchargesCertificateModal"
+            :item="viewFreightchargesCertificateData"
+            @hideModal="freightchargesCertificateModal = false"
+        />
         <FreightCertificate
             v-if="freightCertificateModal"
             :item="freightCertificateData"
@@ -326,6 +348,9 @@ import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
 import IndemnityBondsModal from "./IndemnityBondsModal";
 import InspectionCertificateModal from "./InspectionCertificateModal";
+import freightchargesCertificateModal from "./freightchargesCertificateModal";
+
+
 
 export default {
     name: "Consignment_Data_List",
@@ -336,7 +361,8 @@ export default {
         FreightCertificate,
         CFForwardingDocument,
         IndemnityBondsModal,
-        InspectionCertificateModal
+        InspectionCertificateModal,
+        freightchargesCertificateModal
     },
     data() {
         return {
@@ -348,6 +374,7 @@ export default {
             assessmentPurposeModal: false,
             freightCertificateModal: false,
             InspectionCertificateModal:false,
+            freightchargesCertificateModal:false,
             cfForwardingModal: false,
             viewShippingGuaranteeData: [],
             viewOriginalDocumentData: [],
@@ -355,6 +382,7 @@ export default {
             cfForwardingData: [],
             viewIndemnityBondsData:[],
             viewInspectionCertificateData:[],
+            viewFreightchargesCertificateData:[],
             viewAssessmentPurposeData: [],
             headers: [
                 {
@@ -545,6 +573,21 @@ export default {
                 console.log(e);
             }
         },
+        viewFreightchargesCertificate(data) {
+            this.viewFreightchargesCertificateData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/fcc-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewFreightchargesCertificateData = response.data;
+                            this.freightchargesCertificateModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         viewOriginalDocument(data) {
             this.viewOriginalDocumentData = [];
             try {
@@ -608,3 +651,6 @@ export default {
     },
 };
 </script>
+<style>.dropdown-menu.show {
+    display: flex;
+}</style>

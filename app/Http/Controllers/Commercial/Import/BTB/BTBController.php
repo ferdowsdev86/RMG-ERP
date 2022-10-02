@@ -242,7 +242,7 @@ class BTBController extends Controller
                 $data['message'] = 'This LC Number is already used!';
             }else{
                 // dd($request->all());
-                $collection = collect($request->validated())->only(["lc_number","lc_date",
+                $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","bl_date","airway_bl_date","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge"

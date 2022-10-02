@@ -106,6 +106,9 @@
                                                 <p class="bt-1">
                                                     (Authorized Signature)<br>
                                                 </p>
+                                                <p>
+                                                    Enclose: <span style="text-decoration:underline;">As Stated</span>
+                                                </p>
                                             </div>
                                         </div>
                                         <div class="content-footer-part">

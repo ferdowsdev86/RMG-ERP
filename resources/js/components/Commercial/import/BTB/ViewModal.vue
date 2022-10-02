@@ -68,6 +68,12 @@
                                                 <td>{{ item.bbk_reference_no }}</td>
                                             </tr>
                                             <tr>
+                                                <td><b>Insurance Company</b></td>
+                                                <td>{{ item.insurance_company  }} </td>
+                                                <td><b>Insurance Company Address</b></td>
+                                                <td>{{ item.insurance_company_address }}</td>
+                                            </tr>
+                                            <tr>
                                                 <td><b>Remarks</b></td>
                                                 <td colspan="3">{{ item.remarks  }} </td>
                                             </tr>

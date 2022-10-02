@@ -8,7 +8,7 @@
                 <div class="panel-heading page-headline-bar">
                   <div class="row">
                 <div class="col-6"><h4> Amend Information</h4> </div>
-                <div class="col-6 text-right">
+                <div v-if="ud_type == 'PI'" class="col-6 text-right">
                    <a  @click="printFunctionUd()"
                       type="button" class="btn btn-xs btn-warning text-white article-update" data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Report" ><i class="fa fa-print" aria-hidden="true"></i> UD</a>
                       <a  @click="printFunctionUdBgmea()"
@@ -50,7 +50,7 @@
       <!-- /.end panel body -->
     </div>
 
-    <div class="panel" v-for="(pi, key) in amendMentData.amendData">
+    <div v-if="ud_type == 'PI'" class="panel" v-for="(pi, key) in amendMentData.amendData">
    
       <div class="panel-body">
 
@@ -144,6 +144,53 @@
       <!-- /.end panel body -->
     </div>
 
+    <div v-if="ud_type == 'FOC'" class="panel">
+   
+      <div class="panel-body">
+                        <div class="row">
+                        <div class="col">
+                            <table
+                            class="table custom-font-table detailTable table-bordered"
+                            width="50%"
+                            cellpadding="0"
+                            cellspacing="0"
+                            border="0"
+                            >
+                            <thead>
+                                <tr>
+                                <th style="vertical-align: middle" width="10%">Contract No</th>
+                                    <th style="vertical-align: middle" width="10%">Style</th>
+                                    <th style="vertical-align: middle" width="10%">Supplier</th>
+                                    <th style="vertical-align: middle" width="10%">Delivery Date</th>
+                                    <th style="vertical-align: middle" width="10%">UOM</th>
+                                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
+                                    <th style="vertical-align: middle" width="10%">Consumption</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item, k) in focData" v-bind:key="k">
+                                <td>{{item.lc_contract_no}}</td>
+
+                                <td>{{ item.stl_no }}</td>
+                                <td>{{ item.sup_name }}</td>
+                                <td>{{item.order_delivery_date}}</td>
+                                <td>{{item.measurement_name}}</td>
+                                
+                                <td> {{item.ud_garment_qty}}
+                                    
+                                </td> 
+                                <td> {{item.ud_consumption}}
+                                    
+                                </td>                  
+                                </tr>
+                            </tbody>
+                            
+                            </table>
+                        </div>
+                        </div>
+                    </div>
+   <!-- /.end panel body -->
+ </div>
     
 <!-- ud_amend bgema-->
 <div class="row" id="printAreaUdAmendBgmea" style="display:none">
@@ -707,6 +754,7 @@ export default {
     return {
       fields: {
             file_id: "",
+            
             file_no: "",
             ud_id: "",
             ud_no: "",
@@ -720,8 +768,10 @@ export default {
                },
       amend_no:"",
       checkedItems: [],
+      ud_type: "",
       piData: [],
       amendMentData: [],
+      focData: [],
       files: [],
       saveButton: false,
       sumValues:"",
@@ -735,14 +785,16 @@ export default {
     })[0].file_no;
   },
   created() {
-    this.fields.ud_no = this.data.ud.ud_no;
-    this.fields.file_id = this.data.ud.cm_file_id;
-    this.fields.remarks = this.data.ud.remarks;
-    this.fields.ud_date = this.data.ud.ud_date;
-    this.fields.ud_id = this.data.ud.id;
-    this.fields.ud_amend_id = this.data.amend_0_id.id;
-    this.files = this.data.file_no;
-    this.amendMentData = this.data;
+    this.fields.ud_no = this.data.ud_data.ud.ud_no;
+    this.fields.file_id = this.data.ud_data.ud.cm_file_id;
+    this.fields.remarks = this.data.ud_data.ud.remarks;
+    this.fields.ud_date = this.data.ud_data.ud.ud_date;
+    this.fields.ud_id = this.data.ud_data.ud.id;
+    this.ud_type = this.data.ud_type;
+    this.fields.ud_amend_id = this.data.ud_data.amend_0_id.id;
+    this.files = this.data.ud_data.file_no;
+    this.amendMentData = this.data.ud_data;
+    this.focData = this.data.foc_data;
     // console.log(this.data);
   },
   computed: {},

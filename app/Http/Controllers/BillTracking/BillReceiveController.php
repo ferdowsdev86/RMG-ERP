@@ -9,7 +9,8 @@ use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\Merch\Supplier;
 use App\Models\BillTracking\Setup\BillType;
-use DB,Validator;
+use DB,Validator,Excel;
+use App\Exports\BillReceive\BillReceiveReportExport;
 
 use App\User;
 
@@ -302,4 +303,33 @@ class BillReceiveController extends Controller
             return response($billReceive);
         }
     }
+
+
+ 
+    public function excelDownload(Request $request)
+    {
+        //
+
+        $data=[];
+        $filename = 'BillReceiveReport.xlsx';
+       return Excel::download(new BillReceiveReportExport($data), $filename);
+       
+        try {
+            $from_date = $request->from_date;
+            $to_date = $request->to_date;
+
+            $data['billReceive'] = BillReceive::whereBetween('bill_of_date', [$from_date, $to_date])->get();
+            $filename = 'BillReceiveReport.xlsx';
+            Excel::download(new BillReceiveReportExport($data), $filename);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    
+    }
+
+    
 }

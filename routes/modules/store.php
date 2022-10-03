@@ -12,6 +12,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 	// requisition
 	Route::resource('requisition', 'RequisitionController');
+	Route::get('requisition-list', 'RequisitionController@list');
 	Route::get('requisition-approval-list', 'RequisitionController@approvalList');
 	Route::get('requisition-approval/{id}', 'RequisitionController@approval');
 	Route::get('requisition-approved-list', 'RequisitionController@approvedList');

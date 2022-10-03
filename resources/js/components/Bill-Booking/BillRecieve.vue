@@ -3,11 +3,60 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="row p-2">
-                    <div class="col-md-6">
+                    <div class="col-2 ">
+                        <div
+                            class="form-group has-required has-float-label"
+                        >
+                            <input
+                                type="date"
+                                v-model="inputField.from_date"
+                                class="report_date datepicker form-control"
+                                id="from_date"
+                                placeholder="Y-m-d"
+                                autocomplete="off"
+                            />
+                            <label for="from_date">From Date</label>
+                        </div>
+                 
                     </div>
-                    <div class="col-md-4 text-right">
+                    <div class="col-2">
+                    <div
+                            class="form-group has-required has-float-label"
+                        >
+                            <input
+                                type="date"
+                                v-model="inputField.to_date"
+                                @change="setToDate"
+                                class="report_date datepicker form-control"
+                                id="to_date"
+                                placeholder="Y-m-d"
+                                autocomplete="off"
+                            />
+                            <label for="to_date">To Date</label>
+                        </div>
+
+                    </div>
+
+                    <div class="col-2">
+
+                        <a
+                        :href="urldata"
+                        target="_blank"
+                        class="btn btn-sm btn-info hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        
+                        ><i class="fa fa-file-excel-o"></i
+                      ></a>
                
-            </div>
+                   </div>
+                    
+                    <div class="col-4 text-right">
+               
+                      </div>
                 <div class="col-md-2 text-right">
                     <button class="btn btn-primary btn-sm" @click="addTrackingBooking"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
@@ -536,6 +585,10 @@ export default {
             modalType:'Add',
             modalTitle:'',
             billRecieveHistoryData:'',
+            inputField: {
+                from_date: "",
+                to_date: "",
+            },
             fields: {
                 invoice:'',
                 bill_recieve_type:'',
@@ -701,6 +754,28 @@ export default {
        this.billRecieveHistoryData = data.bill_receive_history;
 
       },
+    
+        setToDate() {
+            if (this.inputField.from_date === "") {
+                $.notify("From date is required", "error");
+                this.inputField.to_date=null;
+            } else if (this.inputField.from_date && this.inputField.to_date) {
+                if (
+                    Date.parse(this.inputField.to_date) <
+                    Date.parse(this.inputField.from_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+                else{
+              
+              
+                }
+            }
+           
+        },
         filterName(item) {
             return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },

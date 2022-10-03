@@ -58,7 +58,7 @@ class TrackingBookingController extends Controller
             {
                     $validator = Validator::make($val,[
                         "unit_id" => 'required',
-                        "bill_type" => 'required',
+                       
                         "booking_date" => 'required',
                         "amount" => 'required',
                         "vehicle_sl" => 'required',
@@ -72,9 +72,10 @@ class TrackingBookingController extends Controller
                     }
               
                 $trackingBooking = new TrackingBooking();
-                $trackingBooking->unit_id = $val['unit_id'];;
-                $trackingBooking->bill_type = $val['bill_type'];
-                $trackingBooking->booking_date = $val['booking_date'];;
+                $trackingBooking->unit_id = $val['unit_id'];
+                $trackingBooking->transport_name = $val['transport_name'];
+                
+                $trackingBooking->booking_date = $val['booking_date'];
                 $trackingBooking->destination = $val['destination'];
                 $trackingBooking->vehicle_sl = $val['vehicle_sl'];
                 $trackingBooking->amount = $val['amount'];;
@@ -134,7 +135,7 @@ class TrackingBookingController extends Controller
 
       $validator = Validator::make($request->all(), [
         "unit_id" => 'required',
-        "bill_type" => 'required',
+       
         "booking_date" => 'required',
         "amount" => 'required',
          

@@ -273,4 +273,55 @@
     .lcaf-th{
         font-size: 14px !important;
     }
+    .branchAddress{
+        position: absolute;
+        top: 1.6in;
+        left: 1in;
+    }
+    .beneficiaryAddress{
+        position: absolute;
+        top: 4.75in;
+        left: 1in;
+    }
+    .openersAddress{
+        position: absolute;
+        top: 5.8in;
+        left: 1in;
+    }
+    .draftUnit{
+        position: absolute;
+        top: 6.8in;
+        left: 1in;
+    }
+    .draftMid{
+        position: absolute;
+        width: 200px !important;
+        left: 2in;
+    }
+    .draftLas{
+        position: absolute;
+        left: 5in;
+        top: 0.21in;
+    }
+    .shipmentOfAddress{
+        position: absolute;
+        top: 7.7in;
+        left: 1in;
+    }
+    .portOfCountryDes{
+        position: absolute;
+        top: 13in;
+        left: 1.5in;
+    }
+    .coverPolicyAmount{
+        position: absolute;
+        top: 14.25in;
+        left: 2.6in;
+    }
+    .lastShipNnegDate{
+        position: absolute;
+        top: 15.3in;
+        left: 3in;
+    }
+
 }

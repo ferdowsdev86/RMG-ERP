@@ -195,10 +195,6 @@ class UDController extends Controller
             ->where('ud.id', $id)
             ->get();
       
-<<<<<<< HEAD
-       $data = $this->amendmentData($id);
-
-=======
         $data['ud_data'] = $this->amendmentData($id);
         $data['ud_type'] = 'PI';
         
@@ -238,7 +234,6 @@ class UDController extends Controller
         $data['ud_data'] = $this->amendmentData($id);
         $data['foc_data'] = $foc_data;
         $data['ud_type'] = 'FOC';
->>>>>>> 98bf4c08673f1f9a5741291418d916061d836137
         return view('commercial.import.ud.amendView', compact('data'));
     }
 

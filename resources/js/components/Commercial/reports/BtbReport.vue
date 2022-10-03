@@ -34,12 +34,7 @@
                                         <div
                                             style="text-align: right !important"
                                         >
-                                            <img
-                                                class=""
-                                                :src="image_src"
-                                                alt="Image Not Found"
-                                                style="max-height: 70px"
-                                            />
+                                           
                                         </div>
                                     </div>
                                 </div>

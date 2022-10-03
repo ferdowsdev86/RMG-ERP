@@ -36,10 +36,20 @@ class RequisitionController extends Controller
     {
         $itemsPerPage = 10;
         $query = Requisition::with(['unit', 'department']);
-        if(!auth()->user()->hasRole('Super Admin'))
-        {
-            $query->where('created_by',auth()->user()->id);
+        if($request->has('status')){
+            if($request->get('status') == 1){
+                if(!auth()->user()->hasRole('Super Admin')){
+                    $query->where('approve_by', auth()->user()->id);
+                }
+            }
+            $query->where('status', $request->get('status'));
+        }else{
+            if(!auth()->user()->hasRole('Super Admin'))
+            {
+                $query->where('created_by',auth()->user()->id);
+            }
         }
+        
         if($request->has('sortBy')){
             $sortEx = explode('.', $request->get('sortBy'));
             if(count($sortEx) > 1){
@@ -47,7 +57,7 @@ class RequisitionController extends Controller
             }else{
                 $sortBy = $sortEx[0];
             }
-            if($request->get('sortDesc') == 'true'){
+            if($request->get('sortDesc') === 'true'){
                 $query->orderBy($sortBy, 'desc');
             }else{
                 $query->orderBy($sortBy, 'asc');
@@ -283,21 +293,23 @@ class RequisitionController extends Controller
 
     public function approvalList()
     {
-        $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
+        // $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
+        $getRequisition = [];
         return view('store.requisition.approval-list',compact('getRequisition'));
     }
 
     public function approvedList()
     {
-        $data = [];
-        $query = Requisition::with(['unit', 'department'])->where('status', 1);
-        if(!auth()->user()->hasRole('Super Admin')){
-            $query->where('approve_by', auth()->user()->id);
-        }
-        $getRequisition  = $query->orderBy('id', 'desc')->get();
+        // $data = [];
+        // $query = Requisition::with(['unit', 'department'])->where('status', 1);
+        // if(!auth()->user()->hasRole('Super Admin')){
+        //     $query->where('approve_by', auth()->user()->id);
+        // }
+        // $getRequisition  = $query->orderBy('id', 'desc')->get();
 
-        $data['items']=$getRequisition??null;
+        // $data['items']=$getRequisition??null;
         $data['approvedList'] = true;
+        $data['items'] = null;
         return view('store.requisition.approved-list',compact('data'));
     }
 
@@ -309,7 +321,7 @@ class RequisitionController extends Controller
             $requisition->update(['status'=>1, 'approve_by' => auth()->user()->id]);
 
             if($requisition->status == 1){
-                //Store Man Notifiction
+                //Store Man Notification
                 $mail_notification_data['subject'] = 'Requisition For Deliver - '.$requisition->requisition_no;
                 $mail_notification_data['notifiable_type'] = 'requisition_approval';
                 $mail_notification_data['requisition_no'] = $requisition->requisition_no;
@@ -323,7 +335,7 @@ class RequisitionController extends Controller
                     }
                 }
 
-                //Requisition Sender Notifiction
+                //Requisition Sender Notification
                 $mail_notification_data['subject'] = 'Requisition Approved - '.$requisition->requisition_no;
                 $mail_notification_data['notifiable_type'] = 'requisition_approval';
                 $mail_notification_data['requisition_no'] = $requisition->requisition_no;

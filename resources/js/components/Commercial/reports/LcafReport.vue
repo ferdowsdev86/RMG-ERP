@@ -13,7 +13,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-sm btn-primary hidden-print"
-                                        @click="print()"
+                                        @click="printLcaf()"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
@@ -37,8 +37,8 @@
                             <table class="table table-borderless ircNo">
                                 <tr>
                                     <th>
-                                        <span class="lcaf-th">260326120037719 DT. 07-04-2001</span>
-                                        <span class="lcaf-th" style="margin-left: 400px !important;">2021-2022</span>
+                                        <span class="lcaf-th">{{ data.basic !== null?data.basic.irc_no:'' }} DT. {{ data.basic !== null?data.basic.irc_date:'' }}</span>
+                                        <span class="lcaf-th" style="margin-left: 400px !important;">{{ data.basic !== null?data.basic.lrc_renewal:'' }}</span>
                                     </th>
                                 </tr>
                             </table>
@@ -58,7 +58,7 @@
                                             readymade garments
                                         </span>
                                         <span class="lcaf-th" style="text-transform:uppercase;margin-left: 400px !important;">
-                                            h.s.code nos. 3919.90.10
+                                            h.s.code nos. {{ data.hs_code }}
                                         </span>
                                     </th>
                                 </tr>
@@ -120,7 +120,7 @@ export default {
             return false;
         },
 
-        print() {
+        printLcaf() {
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [

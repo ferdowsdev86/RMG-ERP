@@ -99,7 +99,7 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            dd($request->validated());
+            // dd($request->validated());
             $collection = collect($request->validated())->merge(['created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')])->all();
             $import_foc = ImportFoc::create($collection);
             if($import_foc)

@@ -146,23 +146,31 @@
 
     
 <!-- ud_amend bgema-->
-<div class="row" id="printAreaUdAmendBgmea" style="display:none">
- <br>
- <br>
- <br>
- <br>
- <br>
- <br>
+<div class="row report-gsp-fixed" id="printAreaUdAmendBgmea" style="display:none">
+  <div class="row">
+      <div class="col">
+          <div
+              style="text-align: right !important"
+          >
+              <img
+                  class=""
+                  :src="image_src"
+                  alt="Image Not Found"
+                  style="max-height: 70px"
+              />
+          </div>
+      </div>
+  </div>
 
     <div class="container-fluid px-4">
-         <div class="row">
-              <div class="col-12 mt-4">
-                  <p style="font-size: 14px;line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;">CB-462/LVI/HBC/22<br>
+         <div class="row fixed-a4-height">
+              <div class="col-12 ">
+
+                  <p >CB-462/LVI/HBC/22
                   <br>March 6, 2022</p>
                 </div>
 
-    <div class="col-12 mt-5">
-       <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">To
+       <p >To
           <br>
              The Chairman
           <br>
@@ -176,14 +184,14 @@
           <br>
              Dhaka
         </p>
-     </div>
+     
 
-    <div class="col-12 mt-5">
-       <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Dear Sir</p>
+    <div class="col-12 mt-3">
+       <p  >Dear Sir</p>
     </div>
 
-   <div class="col-12 mt-5">
-       <p  style="font-size: 14px"><b style="font-size: 14px">Subject:</b><span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. <b style="font-size: 14px;">{{amendMentData.ud.ud_no}}</b> dated <b style="font-size: 14px;">{{amendMentData.ud.ud_date}}</b> against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
+   <div class="col-12 mt-3">
+       <p  >Subject: <span style=" font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. <b style="font-size: 14px;">{{amendMentData.ud.ud_no}}</b> dated <b style="font-size: 14px;">{{amendMentData.ud.ud_date}}</b> against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
    </div>
 
   <div class="col-12 mt-3">
@@ -208,43 +216,38 @@
     <p style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">Truly Yours</p> 
 </div>
     </div>
-      <div class="row">
-                    <div class="col">
-                          <div class="print-bottom-part">
-                            <div class="row mt-5 d-flex justify-content-between" >
-                                        
+    <div class="content-footer-part">
+                                    <div
+                                        class="row bb-2"
+                                        style="font-style: italic"
+                                    >
+                                        <p>
+                                          MBM GARMENTS LTD.
+                                        </p>
+                                    </div>
+                                    <div class="row footer-address-section">
+                                        <div class="col br-2">
+                                            <p>
+                                                Factory: M19 & M14,Section 14, Mirpur, Dhaka-1216
+                                            </p>
+                                            <p>
+                                              900 1357,805 5714,805 5715,Fax:(8802) 805 5038
+                                            </p>
+                                            <p>Email: mbmcomm@mbmdhaka.com</p>
                                         </div>
-                                        <div
-                                            style="border-top: 3px solid black"
-                                            class="mt-5 print_footer_address"
-                                        >
-                                            <div class="row mt-1">
-                                                <div
-                                                    class="col-6"
-                                                    style="
-                                                        border-right: 3px solid
-                                                            black;
-                                                    "
-                                                >
-                                                    <br/>
-                                                    Phone:
-                                                  
-                                                </div>
-                                                <div class="col-6" style="font-size: 12px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">
-                                                    Corporate Office: Plot:
-                                                    1358, Road: 50 (Old), 9
-                                                    (New)
-                                                    <br />
-                                                    Avenue: 11, DOHS, Mirpur-12,
-                                                    Dhaka-1216
-                                                    <br />
-                                                    Website: www.mbm.group
-                                                </div>
-                                            </div>
+                                        <div class="col">
+                                            <p>
+                                                Corporate Office: Plot: # 1358,
+                                                Road # 50 (old),9 (new)
+                                            </p>
+                                            <p>
+                                                Avenue # 11, Mirpur DOHS,Dhaka,
+                                                PABX: +8809611 411 411
+                                            </p>
+                                            <p>Email:info@mbmdhaka.com</p>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
                         </div>
                     </div>
 <!-- ud_amend bgema-->
@@ -719,6 +722,7 @@ export default {
             isAmend: "",
                },
       amend_no:"",
+      image_src: "",
       checkedItems: [],
       piData: [],
       amendMentData: [],
@@ -729,7 +733,7 @@ export default {
   },
   props: ["data"],
   mounted() {  
-   
+    //this.image_src = window.location.origin + this.data.unit.hr_unit_logo;
     this.fields.file_no = this.files.filter((file) => {
       return file.id === parseInt(this.fields.file_id);
     })[0].file_no;
@@ -787,7 +791,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/store/requisitionview.css",
+                    base_url +  "/assets/css/print/commercial/btb-cirtificate-report.css",
                 ],
             });
             print.render(document.getElementById("printAreaUdAmendBgmea"));

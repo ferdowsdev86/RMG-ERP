@@ -194,6 +194,7 @@ class UDController extends Controller
             ->get();
       
        $data = $this->amendmentData($id);
+
         return view('commercial.import.ud.amendView', compact('data'));
     }
 
@@ -268,7 +269,7 @@ class UDController extends Controller
             $ud_child = DB::table('mbmcomm.ud_child AS uc')
                 ->select([
                     'uc.*', 'pim.id as pi_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
-                    'mobcb.garments_qty as req_garment_qty','pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
+                    'mobcb.garments_qty as req_garment_qty','pim.mr_supplier_sup_id','s.sup_name','s.sup_address', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
                     'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id', 'moe.order_delivery_date', 'moe.order_qty', 'pid.consumption',
                 ])
                 ->join('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')
@@ -279,13 +280,18 @@ class UDController extends Controller
                 ->join('mr_material_category as mc', 'uc.mcat_id', 'mc.mcat_id')
                 ->join('mr_cat_item as i', 'uc.item_id', '=', 'i.id')
                 ->join('mr_supplier as s', 'uc.sup_id', '=', 's.sup_id')
+                ->join('mr_buyer as b', 'uc.sup_id', '=', 'b.b_id')
                 ->where('uc.ud_id', $id)
                 ->orderBy('uc.ud_amend_id', 'ASC')
                 ->get()
                 ->groupBy('ud_amend_id');
+                
+
+                //return $ud_child;
+
+               // dd($ud_child);
 
             $data['amendData'] = collect($data['amend'])->map(function ($q, $k) use ($ud_child) {
-
                 $q->details = $ud_child[$q->id] ?? [];
                 return $q;
             });

@@ -23,14 +23,17 @@ class StoreIssueController extends Controller
         // $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
         $issue_data = [];
         $type = '';
-        return view('store.store_issue.list',compact('issue_data', 'type'));
+        $typeStatus = 0;
+        return view('store.store_issue.list',compact('issue_data', 'type', 'typeStatus'));
     }
 
     public function list(Request $request)
     {
         $itemsPerPage = 10;
-        $query = StoreIssue::with(['unit', 'department'])->where('type', 0);
-        
+        $query = StoreIssue::with(['unit', 'department']);
+        if($request->has('status')){
+            $query->where('type', $request->get('status'));
+        }
         if($request->has('sortBy')){
             $sortEx = explode('.', $request->get('sortBy'));
             if(count($sortEx) > 1){

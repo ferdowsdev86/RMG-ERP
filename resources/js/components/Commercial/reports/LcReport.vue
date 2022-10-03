@@ -87,7 +87,7 @@
                                         </span>
                                         <span class="lcaf-th" style="text-transform:uppercase;margin-left: 300px !important;">
                                             {{ data.insurance_company }}
-                                            <br>
+                                            
                                             {{ data.insurance_company_address }}
                                         </span>
                                     </th>

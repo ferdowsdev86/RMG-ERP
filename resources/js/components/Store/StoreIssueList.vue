@@ -215,7 +215,7 @@ export default {
             tableData:[]
         };
     },
-    props: ['unit','department','dbdata', 'type'],
+    props: ['dbdata', 'type', 'status'],
     mounted() {
         // console.log('hi');
     },
@@ -265,6 +265,7 @@ export default {
             const { sortBy, sortDesc, page, itemsPerPage } = this.options;
             axios.get(this.url+'/store/issue-list',{
                 params: {
+                    status: self.status,
                     sortBy: sortBy[0],
                     sortDesc: sortDesc[0],
                     page: page,

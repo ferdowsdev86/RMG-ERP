@@ -53206,7 +53206,7 @@ __webpack_require__.r(__webpack_exports__);
       tableData: []
     };
   },
-  props: ['unit', 'department', 'dbdata', 'type'],
+  props: ['dbdata', 'type', 'status'],
   mounted: function mounted() {// console.log('hi');
   },
   // created() {
@@ -53258,6 +53258,7 @@ __webpack_require__.r(__webpack_exports__);
           itemsPerPage = _this$options.itemsPerPage;
       axios.get(this.url + '/store/issue-list', {
         params: {
+          status: self.status,
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
           page: page,

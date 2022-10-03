@@ -147,7 +147,7 @@ class TrackingBookingController extends Controller
           return $data;
       }
       else{
-          if(DB::table('tracking_booking')->where([['unit_id',$request->unit_id],['bill_type',$request->bill_type],['id','<>',$id]])->exists())
+          if(DB::table('tracking_booking')->where([['unit_id',$request->unit_id],['transport_name',$request->transport_name],['id','<>',$id]])->exists())
           {
               $data["message"] = "This record already used!";
               return $data;

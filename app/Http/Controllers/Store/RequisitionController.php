@@ -67,6 +67,9 @@ class RequisitionController extends Controller
         }
         if($request->has('itemsPerPage')){
             $itemsPerPage = $request->get('itemsPerPage');
+            if($itemsPerPage == -1){
+                $itemsPerPage = $query->count();
+            }
         }
         return $query->paginate($itemsPerPage);
     }

@@ -163,6 +163,10 @@
                                                 <a  class='btn btn-xs btn-danger text-white' @click="deleteIssue(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                         </template>
                                         </v-data-table>
+                                        <!-- <v-pagination
+                                          v-model="currentPage"
+                                          :length="totalPages"
+                                        ></v-pagination> -->
                                     </div>
                                         
                                     <!-- </v-card> -->
@@ -213,6 +217,8 @@ data() {
         page:'',
         prev_page_url:'',
         next_page_url:'',
+        currentPage:'',
+        totalPages:'',
         options: {},
         filterUnitInput: '',
         filterDepartmentInput: '',
@@ -326,6 +332,8 @@ methods: {
             self.prev_page_url = response.data.prev_page_url;
             self.to = response.data.to;
             self.from = response.data.from;
+            self.currentPage = response.data.currentPage;
+            self.totalPages = response.data.totalPages;
             self.loading = false
         })
         .catch(error => {
@@ -366,6 +374,8 @@ methods: {
             self.prev_page_url = response.data.prev_page_url;
             self.to = response.data.to;
             self.from = response.data.from;
+            self.currentPage = response.data.currentPage;
+            self.totalPages = response.data.totalPages;
             $('.app-loader').hide();
         })
         .catch(error => {

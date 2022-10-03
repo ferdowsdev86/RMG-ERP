@@ -21,14 +21,44 @@ class RequisitionController extends Controller
      */
     public function index()
     {
-        $getRequisition = Requisition::with(['unit', 'department'])->orderBy('id', 'desc');
+        // $getRequisition = Requisition::with(['unit', 'department'])->orderBy('id', 'desc');
+        // if(!auth()->user()->hasRole('Super Admin'))
+        // {
+        //     $getRequisition->where('created_by',auth()->user()->id);
+        // }
+        
+        // $getRequisition = $getRequisition->get();
+        $getRequisition = [];
+        return view('store.requisition.list',compact('getRequisition'));
+    }
+
+    public function list(Request $request)
+    {
+        $itemsPerPage = 10;
+        $query = Requisition::with(['unit', 'department']);
         if(!auth()->user()->hasRole('Super Admin'))
         {
-            $getRequisition->where('created_by',auth()->user()->id);
+            $query->where('created_by',auth()->user()->id);
         }
-        
-        $getRequisition = $getRequisition->get();
-        return view('store.requisition.list',compact('getRequisition'));
+        if($request->has('sortBy')){
+            $sortEx = explode('.', $request->get('sortBy'));
+            if(count($sortEx) > 1){
+                $sortBy = $sortEx[1];
+            }else{
+                $sortBy = $sortEx[0];
+            }
+            if($request->get('sortDesc') == 'true'){
+                $query->orderBy($sortBy, 'desc');
+            }else{
+                $query->orderBy($sortBy, 'asc');
+            }
+        }else{
+            $query->orderBy('id', 'desc');
+        }
+        if($request->has('itemsPerPage')){
+            $itemsPerPage = $request->get('itemsPerPage');
+        }
+        return $query->paginate($itemsPerPage);
     }
 
     /**

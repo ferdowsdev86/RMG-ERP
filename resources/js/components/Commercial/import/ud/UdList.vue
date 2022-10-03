@@ -131,7 +131,7 @@
                                                 ></i
                                             ></a>
                                         
-                                            <a v-if="item.ud_type == 'PI'"
+                                            <a 
                                                 
                                                 @click="amendUd(item.id)"
                                                 type="button"

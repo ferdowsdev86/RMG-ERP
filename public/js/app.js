@@ -114640,7 +114640,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
-        })]) : _vm._e(), _vm._v(" "), item.ud_type == "PI" ? _c("a", {
+        })]) : _vm._e(), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs btn-primary text-white article-update",
           attrs: {
             type: "button",
@@ -114656,7 +114656,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]) : _vm._e()];
+        })])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _c("div", {

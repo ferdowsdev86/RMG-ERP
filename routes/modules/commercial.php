@@ -128,6 +128,13 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
     Route::get('search-bank-advice-no/{search_text}', 'BankAdviceController@search_bank_advice_no');
     Route::get('bank-advice-invoice-list/{bl_no}', 'BankAdviceController@bank_advice_invoice_list');
 });
+
+Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {
+    Route::get('entry', 'CashIncentiveController@create');
+    Route::post('store', 'CashIncentiveController@store');
+    Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
+    Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
+});
 /*-------shipment status--------*/
 
 /*----------- Asset Data Entry Routes -------------------*/
@@ -333,4 +340,5 @@ Route::resource('commercial/setup/shipping_document', 'Commercial\Setup\Shipping
 Route::resource('commercial/setup/unit_setup', 'Commercial\Setup\UnitSetupController');
 Route::resource('commercial/setup/declaration_setup', 'Commercial\Setup\DeclarationController');
 Route::resource('commercial/setup/export_delivery_address', 'Commercial\Setup\ExportDeliveryAddressController');
+Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 // });

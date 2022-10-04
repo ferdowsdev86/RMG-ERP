@@ -16,7 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-issue-list :dbdata="{{ json_encode($issue_data) }}" :type="{{ json_encode($type??'') }}" />
+        <store-issue-list :dbdata="{{ json_encode($issue_data) }}" :type="{{ json_encode($type??'') }}" :status="{{ json_encode($typeStatus??'0') }}" />
 
     </div>
 </div>

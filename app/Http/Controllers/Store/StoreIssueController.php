@@ -20,9 +20,42 @@ class StoreIssueController extends Controller
      */
     public function index()
     {
-        $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+        // $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+        $issue_data = [];
         $type = '';
-        return view('store.store_issue.list',compact('issue_data', 'type'));
+        $typeStatus = 0;
+        return view('store.store_issue.list',compact('issue_data', 'type', 'typeStatus'));
+    }
+
+    public function list(Request $request)
+    {
+        $itemsPerPage = 10;
+        $query = StoreIssue::with(['unit', 'department']);
+        if($request->has('status')){
+            $query->where('type', $request->get('status'));
+        }
+        if($request->has('sortBy')){
+            $sortEx = explode('.', $request->get('sortBy'));
+            if(count($sortEx) > 1){
+                $sortBy = $sortEx[1];
+            }else{
+                $sortBy = $sortEx[0];
+            }
+            if($request->get('sortDesc') === 'true'){
+                $query->orderBy($sortBy, 'desc');
+            }else{
+                $query->orderBy($sortBy, 'asc');
+            }
+        }else{
+            $query->orderBy('id', 'desc');
+        }
+        if($request->has('itemsPerPage')){
+            $itemsPerPage = $request->get('itemsPerPage');
+            if($itemsPerPage == -1){
+                $itemsPerPage = $query->count();
+            }
+        }
+        return $query->paginate($itemsPerPage);
     }
 
     /**

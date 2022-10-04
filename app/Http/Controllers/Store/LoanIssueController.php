@@ -22,9 +22,11 @@ class LoanIssueController extends Controller
      */
     public function index()
     {
-        $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 1)->orderBy('id', 'desc')->get();
+        // $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 1)->orderBy('id', 'desc')->get();
+        $issue_data = [];
         $type = 'Loan';
-        return view('store.store_issue.list',compact('issue_data', 'type'));
+        $typeStatus = 1;
+        return view('store.store_issue.list',compact('issue_data', 'type', 'typeStatus'));
     }
 
     /**

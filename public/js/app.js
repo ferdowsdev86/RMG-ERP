@@ -7090,6 +7090,10 @@ __webpack_require__.r(__webpack_exports__);
       modalType: 'Add',
       modalTitle: '',
       billRecieveHistoryData: '',
+      inputField: {
+        from_date: "",
+        to_date: ""
+      },
       fields: {
         invoice: '',
         bill_recieve_type: '',
@@ -7265,6 +7269,16 @@ __webpack_require__.r(__webpack_exports__);
     billRecieveHistory: function billRecieveHistory(data, k) {
       this.billRecieveHistoryDialog = true;
       this.billRecieveHistoryData = data.bill_receive_history;
+    },
+    setToDate: function setToDate() {
+      if (this.inputField.from_date === "") {
+        $.notify("From date is required", "error");
+        this.inputField.to_date = null;
+      } else if (this.inputField.from_date && this.inputField.to_date) {
+        if (Date.parse(this.inputField.to_date) < Date.parse(this.inputField.from_date)) {
+          $.notify("To date must be greater than or equal from date", "error");
+        } else {}
+      }
     },
     filterName: function filterName(item) {
       var _item$bank_name;
@@ -26038,6 +26052,7 @@ __webpack_require__.r(__webpack_exports__);
         isAmend: ""
       },
       amend_no: "",
+      image_src: "",
       checkedItems: [],
       ud_type: "",
       piData: [],
@@ -26052,6 +26067,7 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {
     var _this = this;
 
+    //this.image_src = window.location.origin + this.data.unit.hr_unit_logo;
     this.fields.file_no = this.files.filter(function (file) {
       return file.id === parseInt(_this.fields.file_id);
     })[0].file_no;
@@ -26098,7 +26114,7 @@ __webpack_require__.r(__webpack_exports__);
       var base_url = window.location.origin;
       console.log(base_url + "/assets/css/your.css");
       var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/requisitionview.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/btb-cirtificate-report.css"]
       });
       print.render(document.getElementById("printAreaUdAmendBgmea"));
     },
@@ -50505,6 +50521,16 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      to: '',
+      from: '',
+      page: '',
+      prev_page_url: '',
+      next_page_url: '',
+      currentPage: '',
+      totalPages: '',
+      options: {},
       filterUnitInput: "",
       filterDepartmentInput: "",
       filterInvoiceInput: "",
@@ -50538,26 +50564,30 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         width: "20%",
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: "Department",
         value: "department.hr_department_name",
         align: "center",
         width: "15%",
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: "Requisition Date",
         value: "requisition_date",
         align: "center",
         width: "10%",
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: "Approve By",
         value: "approve.name",
         align: "center",
         width: "15%",
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: "Actions",
         value: "actions",
@@ -50579,8 +50609,16 @@ __webpack_require__.r(__webpack_exports__);
     //         })
     //     })
   },
-  created: function created() {
-    this.tableData = this.dbdata;
+  // created() {
+  //     this.tableData = this.dbdata;
+  // },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    }
   },
   computed: {
     filteredData: function filteredData() {
@@ -50611,6 +50649,39 @@ __webpack_require__.r(__webpack_exports__);
     searchModify: function searchModify() {}
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + '/store/issue-pending-list', {
+        params: {
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        self.loading = false;
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
     filterUnit: function filterUnit(item) {
       return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },
@@ -51601,6 +51672,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "RequisitionApprovalList",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      to: '',
+      from: '',
+      page: '',
+      prev_page_url: '',
+      next_page_url: '',
+      currentPage: '',
+      totalPages: '',
+      options: {},
       filterUnitInput: '',
       filterDepartmentInput: '',
       filterInvoiceInput: '',
@@ -51632,7 +51714,8 @@ __webpack_require__.r(__webpack_exports__);
         align: 'center',
         width: '20%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Department',
         id: 'departmentRequisitionApproved',
@@ -51640,19 +51723,22 @@ __webpack_require__.r(__webpack_exports__);
         align: 'center',
         width: '15%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Requisition Date',
         value: 'requisition_date',
         align: 'center',
         width: '30%',
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Status',
         value: 'request_status',
         align: 'center',
         width: '10%',
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Actions',
         value: 'actions',
@@ -51664,12 +51750,21 @@ __webpack_require__.r(__webpack_exports__);
       tableData: []
     };
   },
-  props: ['dbdata', 'approvedlist'],
+  props: ['dbdata', 'status', 'approvedlist'],
   mounted: function mounted() {// console.log('hi');
     // console.log(this.approvedlist);
   },
-  created: function created() {
-    this.tableData = this.dbdata;
+  // created() {
+  //     // this.tableData = this.dbdata;
+  //     this.getDataLoad()
+  // },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    }
   },
   computed: {
     filteredData: function filteredData() {
@@ -51714,6 +51809,73 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + '/store/requisition-list', {
+        params: {
+          status: self.status,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        self.loading = false;
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
+    prevItem: function prevItem() {
+      if (this.prev_page_url !== null) {
+        this.prev_page_url = this.prev_page_url + '&status=' + this.status;
+        this.loadManualData(this.prev_page_url);
+      }
+    },
+    nextItem: function nextItem() {
+      if (this.next_page_url !== null) {
+        this.next_page_url = this.next_page_url + '&status=' + this.status;
+        this.loadManualData(this.next_page_url);
+      }
+    },
+    loadManualData: function loadManualData(url) {
+      $('.app-loader').show();
+      var self = this;
+      axios.get(url).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        $('.app-loader').hide();
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
     filterUnit: function filterUnit(item) {
       return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },
@@ -51887,9 +52049,20 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "StoreReceiveList",
+  name: "StoreRequisitionList",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      to: '',
+      from: '',
+      page: '',
+      prev_page_url: '',
+      next_page_url: '',
+      currentPage: '',
+      totalPages: '',
+      options: {},
       filterUnitInput: '',
       filterDepartmentInput: '',
       filterInvoiceInput: '',
@@ -51920,14 +52093,16 @@ __webpack_require__.r(__webpack_exports__);
         align: 'center',
         width: '20%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Department',
         value: 'department.hr_department_name',
         align: 'center',
         width: '15%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Requisition Date',
         value: 'requisition_date',
@@ -51939,13 +52114,15 @@ __webpack_require__.r(__webpack_exports__);
         value: 'request_status',
         align: 'center',
         width: '10%',
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Delivery Status',
         value: 'request_delivery_status',
         align: 'center',
         width: '10%',
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Actions',
         value: 'actions',
@@ -51960,9 +52137,18 @@ __webpack_require__.r(__webpack_exports__);
   props: ['dbdata'],
   mounted: function mounted() {// console.log('hi');
   },
-  created: function created() {
-    this.tableData = this.dbdata;
-    console.log(this.tableData);
+  // created() {
+  //     // this.tableData = this.dbdata;
+  //     // console.log(this.tableData);
+  //     this.loadData();
+  // },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    }
   },
   computed: {
     filteredData: function filteredData() {
@@ -52007,6 +52193,39 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + '/store/requisition-list', {
+        params: {
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        self.loading = false;
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
     filterUnit: function filterUnit(item) {
       return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },
@@ -52015,6 +52234,37 @@ __webpack_require__.r(__webpack_exports__);
     },
     filterInvoice: function filterInvoice(item) {
       return item.requisition_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
+    },
+    prevItem: function prevItem() {
+      if (this.prev_page_url !== null) {
+        this.loadManualData(this.prev_page_url);
+      }
+    },
+    nextItem: function nextItem() {
+      if (this.next_page_url !== null) {
+        this.loadManualData(this.next_page_url);
+      }
+    },
+    loadManualData: function loadManualData(url) {
+      $('.app-loader').show();
+      var self = this;
+      axios.get(url).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        $('.app-loader').hide();
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
     },
     deleteIssue: function deleteIssue(data, k) {
       this.dialogDelete = true;
@@ -53288,6 +53538,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "StoreIssueList",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      to: '',
+      from: '',
+      page: '',
+      prev_page_url: '',
+      next_page_url: '',
+      currentPage: '',
+      totalPages: '',
+      options: {},
       filterUnitInput: '',
       filterDepartmentInput: '',
       filterIssueInput: '',
@@ -53311,14 +53572,16 @@ __webpack_require__.r(__webpack_exports__);
         align: 'center',
         width: '20%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Department',
         value: 'department.hr_department_name',
         align: 'center',
         width: '15%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Issue No',
         value: 'issue_no',
@@ -53332,7 +53595,8 @@ __webpack_require__.r(__webpack_exports__);
         align: 'center',
         width: '10%',
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: 'Actions',
         value: 'actions',
@@ -53344,11 +53608,19 @@ __webpack_require__.r(__webpack_exports__);
       tableData: []
     };
   },
-  props: ['unit', 'department', 'dbdata', 'type'],
+  props: ['dbdata', 'type', 'status'],
   mounted: function mounted() {// console.log('hi');
   },
-  created: function created() {
-    this.tableData = this.dbdata; // console.log(this.tableData);
+  // created() {
+  //     this.tableData = this.dbdata;
+  // },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    }
   },
   computed: {
     filteredData: function filteredData() {
@@ -53378,6 +53650,40 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + '/store/issue-list', {
+        params: {
+          status: self.status,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        self.loading = false;
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
     filterUnit: function filterUnit(item) {
       return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },
@@ -55923,9 +56229,87 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row p-2"
   }, [_c("div", {
-    staticClass: "col-md-6"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4 text-right"
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.from_date,
+      expression: "inputField.from_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "from_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.from_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "from_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("From Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.to_date,
+      expression: "inputField.to_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "to_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.to_date
+    },
+    on: {
+      change: _vm.setToDate,
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "to_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_date"
+    }
+  }, [_vm._v("To Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4 text-right"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 text-right"
   }, [_c("button", {
@@ -58198,7 +58582,7 @@ var render = function render() {
         options: _vm.supplierList,
         label: "sup_name",
         reduce: function reduce(transport) {
-          return transport.transport_name;
+          return transport.sup_name;
         },
         id: "transport_name-" + i
       },
@@ -58456,9 +58840,9 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.transportNameList,
-      label: "transport_name",
+      label: "sup_name",
       reduce: function reduce(transport) {
-        return transport.transport_name;
+        return transport.sup_name;
       },
       id: "transport_name"
     },
@@ -114843,31 +115227,37 @@ var render = function render() {
       key: k
     }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_delivery_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.measurement_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.ud_garment_qty) + "\n                                    \n                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.ud_consumption) + "\n                                    \n                                ")])]);
   }), 0)])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "row",
+    staticClass: "row report-gsp-fixed",
     staticStyle: {
       display: "none"
     },
     attrs: {
       id: "printAreaUdAmendBgmea"
     }
-  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
-    staticClass: "container-fluid px-4"
   }, [_c("div", {
     staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticStyle: {
+      "text-align": "right !important"
+    }
+  }, [_c("img", {
+    staticStyle: {
+      "max-height": "70px"
+    },
+    attrs: {
+      src: _vm.image_src,
+      alt: "Image Not Found"
+    }
+  })])])]), _vm._v(" "), _c("div", {
+    staticClass: "container-fluid px-4"
+  }, [_c("div", {
+    staticClass: "row fixed-a4-height"
   }, [_vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("div", {
-    staticClass: "col-12 mt-5"
-  }, [_c("p", {
+    staticClass: "col-12 mt-3"
+  }, [_c("p", [_vm._v("Subject: "), _c("span", {
     staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_vm._v("Subject:")]), _c("span", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif",
       "text-decoration": "underline"
     }
@@ -115250,40 +115640,20 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "col-12 mt-4"
-  }, [_c("p", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    }
-  }, [_vm._v("CB-462/LVI/HBC/22"), _c("br"), _vm._v(" "), _c("br"), _vm._v("March 6, 2022")])]);
+    staticClass: "col-12"
+  }, [_c("p", [_vm._v("CB-462/LVI/HBC/22\n                  "), _c("br"), _vm._v("March 6, 2022")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("p", [_vm._v("To\n          "), _c("br"), _vm._v("\n             The Chairman\n          "), _c("br"), _vm._v("\n              Utilization Declartion Committee\n          "), _c("br"), _vm._v("\n              BGMEA Complex,23/1 Panthapath\n          "), _c("br"), _vm._v("\n              Link Road (3rd floor)\n          "), _c("br"), _vm._v("\n             Karwan Bazar,\n          "), _c("br"), _vm._v("\n             Dhaka\n        ")]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "col-12 mt-5"
-  }, [_c("p", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    }
-  }, [_vm._v("To\n          "), _c("br"), _vm._v("\n             The Chairman\n          "), _c("br"), _vm._v("\n              Utilization Declartion Committee\n          "), _c("br"), _vm._v("\n              BGMEA Complex,23/1 Panthapath\n          "), _c("br"), _vm._v("\n              Link Road (3rd floor)\n          "), _c("br"), _vm._v("\n             Karwan Bazar,\n          "), _c("br"), _vm._v("\n             Dhaka\n        ")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "col-12 mt-5"
-  }, [_c("p", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    }
-  }, [_vm._v("Dear Sir")])]);
+    staticClass: "col-12 mt-3"
+  }, [_c("p", [_vm._v("Dear Sir")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -115347,33 +115717,19 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "row"
+    staticClass: "content-footer-part"
   }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                          MBM GARMENTS LTD.\n                                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                                Factory: M19 & M14,Section 14, Mirpur, Dhaka-1216\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                              900 1357,805 5714,805 5715,Fax:(8802) 805 5038\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("Email: mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _c("div", {
     staticClass: "col"
-  }, [_c("div", {
-    staticClass: "print-bottom-part"
-  }, [_c("div", {
-    staticClass: "row mt-5 d-flex justify-content-between"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "mt-5 print_footer_address",
-    staticStyle: {
-      "border-top": "3px solid black"
-    }
-  }, [_c("div", {
-    staticClass: "row mt-1"
-  }, [_c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "border-right": "3px solid"
-    }
-  }, [_c("br"), _vm._v("\n                                                    Phone:\n                                                  \n                                                ")]), _vm._v(" "), _c("div", {
-    staticClass: "col-6",
-    staticStyle: {
-      "font-size": "12px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    }
-  }, [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    1358, Road: 50 (Old), 9\n                                                    (New)\n                                                    "), _c("br"), _vm._v("\n                                                    Avenue: 11, DOHS, Mirpur-12,\n                                                    Dhaka-1216\n                                                    "), _c("br"), _vm._v("\n                                                    Website: www.mbm.group\n                                                ")])])])])])]);
+  }, [_c("p", [_vm._v("\n                                                Corporate Office: Plot: # 1358,\n                                                Road # 50 (old),9 (new)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                Avenue # 11, Mirpur DOHS,Dhaka,\n                                                PABX: +8809611 411 411\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("Email:info@mbmdhaka.com")])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -116056,7 +116412,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
-        })]) : _vm._e(), _vm._v(" "), item.ud_type == "PI" ? _c("a", {
+        })]) : _vm._e(), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs btn-primary text-white article-update",
           attrs: {
             type: "button",
@@ -116072,7 +116428,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]) : _vm._e()];
+        })])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _c("div", {
@@ -118009,23 +118365,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticStyle: {
-      "text-align": "right !important"
-    }
-  }, [_c("img", {
-    staticStyle: {
-      "max-height": "70px"
-    },
-    attrs: {
-      src: _vm.image_src,
-      alt: "Image Not Found"
-    }
-  })])])]), _vm._v(" "), _c("div", {
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
@@ -118059,7 +118399,7 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_vm.fields.btb.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -118083,10 +118423,23 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                            Factory:" + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.data.unit.hr_unit_telephone) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(1)])])])])])])])])]);
+  }, [_c("p", [_vm._v("\n                                            Factory:" + _vm._s(_vm.data.unit.hr_unit_address) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("\n                                            " + _vm._s(_vm.data.unit.hr_unit_telephone) + "\n                                        ")]), _vm._v(" "), _c("p", [_vm._v("Email:mbmcomm@mbmdhaka.com")])]), _vm._v(" "), _vm._m(2)])])])])])])])])]);
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticStyle: {
+      "text-align": "right !important"
+    }
+  })])]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -119741,7 +120094,7 @@ var render = function render() {
       "text-transform": "uppercase",
       "margin-left": "300px !important"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.data.insurance_company) + "\n                                        "), _c("br"), _vm._v("\n                                        " + _vm._s(_vm.data.insurance_company_address) + "\n                                    ")])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.data.insurance_company) + "\n                                        \n                                        " + _vm._s(_vm.data.insurance_company_address) + "\n                                    ")])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless lastShipNnegDate"
   }, [_c("tr", [_c("th", [_c("span", {
     staticClass: "lcaf-th",
@@ -179734,9 +180087,17 @@ var render = function render() {
     staticClass: "elevation-2",
     attrs: {
       headers: _vm.headers,
+      options: _vm.options,
       items: _vm.filteredData,
-      "items-per-page": 5,
-      search: _vm.search
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.unit.hr_unit_name",
@@ -183459,15 +183820,57 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fa fa-check"
     })]) : _vm._e()])]);
-  }), 0)])]), _vm._v(" "), _c("div", {
+  }), 0)]), _vm._v(" "), _c("div", [_c("div", {
+    staticClass: "dataTables_info pl-1"
+  }, [_vm._v("\n                                                        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "\n                                                           \n                                                        "), _c("button", {
+    staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
+    attrs: {
+      type: "button",
+      "aria-label": "Previous page"
+    },
+    on: {
+      click: _vm.prevItem
+    }
+  }, [_c("span", {
+    staticClass: "v-btn__content"
+  }, [_c("i", {
+    staticClass: "v-icon notranslate mdi mdi-chevron-left theme--light",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])]), _vm._v("\n                                                           \n                                                        "), _c("button", {
+    staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
+    attrs: {
+      type: "button",
+      "aria-label": "Next page"
+    },
+    on: {
+      click: _vm.nextItem
+    }
+  }, [_c("span", {
+    staticClass: "v-btn__content"
+  }, [_c("i", {
+    staticClass: "v-icon notranslate mdi mdi-chevron-right theme--light",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("v-data-table", {
     staticClass: "elevation-2",
     attrs: {
       headers: _vm.headers,
+      options: _vm.options,
       items: _vm.filteredData,
-      "items-per-page": 5,
-      search: _vm.search
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.unit.hr_unit_name",
@@ -184130,7 +184533,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                                    Store Requisition List\n                                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Store Requisition List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -184193,21 +184596,63 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fa fa-trash"
     })])])]);
-  }), 0)])]), _vm._v(" "), _c("div", {
+  }), 0)]), _vm._v(" "), _c("div", [_c("div", {
+    staticClass: "dataTables_info pl-1"
+  }, [_vm._v("\n                                        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "\n                                           \n                                        "), _c("button", {
+    staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
+    attrs: {
+      type: "button",
+      "aria-label": "Previous page"
+    },
+    on: {
+      click: _vm.prevItem
+    }
+  }, [_c("span", {
+    staticClass: "v-btn__content"
+  }, [_c("i", {
+    staticClass: "v-icon notranslate mdi mdi-chevron-left theme--light",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])]), _vm._v("\n                                           \n                                        "), _c("button", {
+    staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
+    attrs: {
+      type: "button",
+      "aria-label": "Next page"
+    },
+    on: {
+      click: _vm.nextItem
+    }
+  }, [_c("span", {
+    staticClass: "v-btn__content"
+  }, [_c("i", {
+    staticClass: "v-icon notranslate mdi mdi-chevron-right theme--light",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel-body web-view"
   }, [_c("v-data-table", {
     staticClass: "elevation-2",
     attrs: {
       headers: _vm.headers,
+      options: _vm.options,
       items: _vm.filteredData,
-      "items-per-page": 5,
-      search: _vm.search
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.unit.hr_unit_name",
       fn: function fn(_ref) {
         var header = _ref.header;
-        return [_vm._v("\n                                                    " + _vm._s(header.text) + "\n                                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -184226,7 +184671,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterUnitInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -184266,7 +184711,7 @@ var render = function render() {
       key: "header.supplier.sup_name",
       fn: function fn(_ref3) {
         var header = _ref3.header;
-        return [_vm._v("\n                                                    " + _vm._s(header.text) + "\n                                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -184285,7 +184730,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterDepartmentInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -184325,7 +184770,7 @@ var render = function render() {
       key: "header.requisition_no",
       fn: function fn(_ref5) {
         var header = _ref5.header;
-        return [_vm._v("\n                                                    " + _vm._s(header.text) + "\n                                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -184344,7 +184789,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterInvoiceInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -184384,7 +184829,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref7) {
         var item = _ref7.item;
-        return [_vm._v("\n                                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                                ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
@@ -187798,9 +188243,17 @@ var render = function render() {
     staticClass: "elevation-2",
     attrs: {
       headers: _vm.headers,
+      options: _vm.options,
       items: _vm.filteredData,
-      "items-per-page": 5,
-      search: _vm.search
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.unit.hr_unit_name",

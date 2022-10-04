@@ -20,7 +20,7 @@
         </div>
 
         @include('inc/message')
-        <store-requisition-approval :dbdata="{{ json_encode($getRequisition) }}"/>
+        <store-requisition-approval :dbdata="{{ json_encode($getRequisition) }}" :status="0"/>
 
     </div>
 </div>

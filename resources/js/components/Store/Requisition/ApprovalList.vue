@@ -44,30 +44,38 @@
                                                         v-for="(data, k) in resultMobileViewData" :key="k"
                                                         
                                                         >
-                                                        <th >{{k + 1}}</th>
-                                                        <td>{{data.requisition_no}}</td>
-                                                        <td>{{data.requisition_date}}</td>
-                                                        <td>{{data.request_status}}</td>
-                                                        <td> 
-                                                        <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+data.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                         <a v-if="!approvedlist" class='btn btn-xs btn-success text-white' @click="approvalStatus(data, tableData.indexOf(data))" ><i class="fa fa-check"></i></a>
-                                                    </td>
+                                                            <th >{{k + 1}}</th>
+                                                            <td>{{data.requisition_no}}</td>
+                                                            <td>{{data.requisition_date}}</td>
+                                                            <td>{{data.request_status}}</td>
+                                                                <td> 
+                                                                <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+data.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                                 <a v-if="!approvedlist" class='btn btn-xs btn-success text-white' @click="approvalStatus(data, tableData.indexOf(data))" ><i class="fa fa-check"></i></a>
+                                                            </td>
                                                         </tr>
-                                                      
-                                                     
                                                     </tbody>
                                                     </table>
-
-                                              
+                                                    <div>
+                                                        <div class="dataTables_info pl-1">
+                                                            Showing {{ from }} to {{ to }} of {{ totalDesserts }}
+                                                            &nbsp; &nbsp;
+                                                            <button type="button" class="v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default" aria-label="Previous page" @click="prevItem"><span class="v-btn__content"><i aria-hidden="true" class="v-icon notranslate mdi mdi-chevron-left theme--light"></i></span></button>
+                                                            &nbsp; &nbsp;
+                                                            <button type="button" class="v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default" aria-label="Next page" @click="nextItem"><span class="v-btn__content"><i aria-hidden="true" class="v-icon notranslate mdi mdi-chevron-right theme--light"></i></span></button>
+                                                        </div>
+                                                    </div> 
                                                 </div>
 
                                                 <div class="panel-body approval-panel-body web-view">
 
                                                     <v-data-table
                                                     :headers="headers"
+                                                    :options.sync="options"
                                                     :items="filteredData"
-                                                    :items-per-page="5"
+                                                    :items-per-page="10"
                                                     :search="search"
+                                                    :server-items-length="totalDesserts"
+                                                    :loading="loading"
                                                     class="elevation-2"
                                                     >
 
@@ -207,6 +215,17 @@ export default {
 name: "RequisitionApprovalList",
 data() {
     return {
+        url: window.location.origin,
+        loading: true,
+        totalDesserts: 0,
+        to:'',
+        from:'',
+        page:'',
+        prev_page_url:'',
+        next_page_url:'',
+        currentPage:'',
+        totalPages:'',
+        options: {},
         filterUnitInput: '',
         filterDepartmentInput: '',
         filterInvoiceInput: '',
@@ -228,11 +247,11 @@ data() {
 
             },
             { text: 'Requisition No', value: 'requisition_no', align: 'center', width: '10%',filterable: true ,divider: true},
-            { text: 'Unit', id:'unitRequisitionApproved', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true},
-            { text: 'Department', id:'departmentRequisitionApproved', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true},
+            { text: 'Unit', id:'unitRequisitionApproved', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true, sortable: false},
+            { text: 'Department', id:'departmentRequisitionApproved', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true, sortable: false},
 
-            { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '30%',divider: true},
-            { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true},
+            { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '30%',divider: true, sortable: false},
+            { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true, sortable: false},
             { text: 'Actions', value: 'actions',width: '10%',align: 'center', sortable: false ,divider: true},
 
 
@@ -240,15 +259,24 @@ data() {
         tableData:[]
     };
 },
-props: ['dbdata','approvedlist'],
+props: ['dbdata', 'status','approvedlist'],
 mounted() {
     // console.log('hi');
         // console.log(this.approvedlist);
 
 },
-created() {
-        this.tableData = this.dbdata;
+// created() {
+//     // this.tableData = this.dbdata;
+//     this.getDataLoad()
+// },
+watch: {
+    options: {
+        handler () {
+          this.getDataLoad()
+        },
+        deep: true,
     },
+},
 computed: {
     filteredData() {
         let conditions = [];
@@ -289,6 +317,73 @@ computed: {
         },
 },
 methods: {
+    getDataLoad(){
+        this.loading = true;
+        let self = this;
+        const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+        axios.get(this.url+'/store/requisition-list',{
+            params: {
+                status: self.status,
+                sortBy: sortBy[0],
+                sortDesc: sortDesc[0],
+                page: page,
+                itemsPerPage: itemsPerPage,
+            }
+        })
+        .then(response => {
+            // console.log(response.data);
+            self.tableData = response.data.data;
+            self.totalDesserts = response.data.total;
+            self.page = response.data.page;
+            self.next_page_url = response.data.next_page_url;
+            self.prev_page_url = response.data.prev_page_url;
+            self.to = response.data.to;
+            self.from = response.data.from;
+            self.currentPage = response.data.currentPage;
+            self.totalPages = response.data.totalPages;
+            self.loading = false
+        })
+        .catch(error => {
+            $('.app-loader').hide();
+            $.notify("Something wrong, please try again!", 'error');
+            console.log(error)
+        })
+    },
+    prevItem(){
+        if(this.prev_page_url !== null){
+            this.prev_page_url = this.prev_page_url+'&status='+this.status;
+            this.loadManualData(this.prev_page_url);
+        }
+    },
+    nextItem(){
+        if(this.next_page_url !== null){
+            this.next_page_url = this.next_page_url+'&status='+this.status;
+            this.loadManualData(this.next_page_url);
+        }
+    },
+    loadManualData(url){
+        $('.app-loader').show();
+        let self = this;
+        axios.get(url)
+        .then(response => {
+            // console.log(response.data);
+            self.tableData = response.data.data;
+            self.totalDesserts = response.data.total;
+            self.page = response.data.page;
+            self.next_page_url = response.data.next_page_url;
+            self.prev_page_url = response.data.prev_page_url;
+            self.to = response.data.to;
+            self.from = response.data.from;
+            self.currentPage = response.data.currentPage;
+            self.totalPages = response.data.totalPages;
+            $('.app-loader').hide();
+        })
+        .catch(error => {
+            $('.app-loader').hide();
+            $.notify("Something wrong, please try again!", 'error');
+            console.log(error)
+        })
+    },
     filterUnit(item) {
         return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },

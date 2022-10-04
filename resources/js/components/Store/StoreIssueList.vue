@@ -24,9 +24,12 @@
 
                                                         <v-data-table
                                                         :headers="headers"
+                                                        :options.sync="options"
                                                         :items="filteredData"
-                                                        :items-per-page="5"
+                                                        :items-per-page="10"
                                                         :search="search"
+                                                        :server-items-length="totalDesserts"
+                                                        :loading="loading"
                                                         class="elevation-2"
                                                         >
 
@@ -133,132 +136,13 @@
 
                                         </v-row>
                                         <!-- edit-modal -->
-                                        <!-- <v-row justify="center">
-                                            <v-dialog
-                                            v-model="dialog"
-                                            persistent
-                                            max-width="500px"
-                                            >
-
-                                            <v-card>
-
-                                                <v-card-title class="modal-card-title">
-                                                <h6 class="font-weight-bold modal-h4 text-center">Edit Buyer Address</h6>
-                                                </v-card-title>
-
-                                                <v-card-text class="card-padding">
-                                                <v-container>
-                                                    <v-row>
-                                                        <v-col cols="12">
-                                                            <v-select v-model="fieldsEdit.buyer" :options="buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Select Buyer">
-                                                                <template slot="option.b_id" slot-scope="option">
-                                                                <div style="display: flex; align-items: baseline">
-                                                                    <p>{{ option.b_name }}</p>
-                                                                </div>
-                                                                </template>
-                                                            </v-select>
-                                                        </v-col>
-                                                        <v-col cols="12">
-                                                            <v-select v-model="fieldsEdit.country" :options="country" label="cnt_name" :reduce="cnt_name=>cnt_name.cnt_id" placeholder="Select Country">
-                                                                <template slot="option.cnt_id" slot-scope="option">
-                                                                <div style="display: flex; align-items: baseline">
-                                                                    <p>{{ option.cnt_name }}</p>
-                                                                </div>
-                                                                </template>
-                                                            </v-select>
-                                                        </v-col>
-                                                        <v-col
-                                                            cols="12"
-                                                            sm="12"
-                                                            md="12"
-                                                        >
-                                                            <v-text-field
-                                                            v-model="fieldsEdit.address"
-                                                            placeholder="Enter Page No"
-                                                            label="Page No"
-                                                            class="v-text-custom-font"
-
-                                                            ></v-text-field>
-                                                        </v-col>
-
-
-                                                    </v-row>
-                                                </v-container>
-                                                <small class="required-indicator-color">*indicates required field</small>
-                                                </v-card-text>
-                                                <v-card-actions>
-                                                <v-spacer></v-spacer>
-                                                <v-btn
-                                                    color="blue darken-1"
-                                                    text
-                                                    @click="dialog = false"
-                                                >
-                                                    Close
-                                                </v-btn>
-                                                <v-btn
-                                                    color="blue darken-1"
-                                                    text
-                                                    @click="update()"
-                                                >
-                                                    Update
-                                                </v-btn>
-                                                </v-card-actions>
-                                            </v-card>
-                                            </v-dialog>
-                                        </v-row> -->
-                                        <!-- edit-modal -->
+                                        
 
 
                                 <!-- </v-container> -->
                             </v-main>
                             <!-- export button -->
                                 <div class="table-footer-prepend d-flex pl-2 align-center">
-                                    <!-- <v-tooltip bottom>
-                                        <template v-slot:activator="{ on }">
-
-                                        <v-btn small
-                                                class="ma-1"
-                                                color="#089bab"
-                                                v-on="on"
-
-                                            >
-
-                                            <i class="las la-print"></i>
-                                        </v-btn>
-                                        </template>
-                                        <span>Print</span>
-                                    </v-tooltip>
-                                    <v-tooltip bottom>
-                                        <template v-slot:activator="{ on }">
-
-                                        <v-btn small
-                                                class="ma-1"
-                                                color="red"
-                                                v-on="on"
-
-                                            >
-
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </v-btn>
-                                        </template>
-                                        <span>Excell</span>
-                                    </v-tooltip>
-                                    <v-tooltip bottom>
-                                        <template v-slot:activator="{ on }">
-
-                                        <v-btn small
-                                                class="ma-1"
-                                                color="green"
-                                                v-on="on"
-
-                                            >
-
-
-                                            <i class="las la-file-csv"></i>
-                                        </v-btn>
-                                        </template>
-                                        <span>CSV</span>
-                                    </v-tooltip> -->
                                 </div>
                                 <!-- export button -->
                         </v-app>
@@ -288,6 +172,17 @@ export default {
     name: "StoreIssueList",
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            to:'',
+            from:'',
+            page:'',
+            prev_page_url:'',
+            next_page_url:'',
+            currentPage:'',
+            totalPages:'',
+            options: {},
             filterUnitInput: '',
             filterDepartmentInput: '',
             filterIssueInput: '',
@@ -308,10 +203,10 @@ export default {
                     class: 'custom-header'
 
                 },
-                { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true},
-                { text: 'Department', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true},
+                { text: 'Unit', value: 'unit.hr_unit_name', align: 'center', width: '20%',filterable: true ,divider: true, sortable: false},
+                { text: 'Department', value: 'department.hr_department_name', align: 'center', width: '15%',filterable: true ,divider: true, sortable: false},
                 { text: 'Issue No', value: 'issue_no', align: 'center', width: '10%',filterable: true ,divider: true},
-                { text: 'Issue Date', value: 'issue_date', align: 'center', width: '10%',filterable: true ,divider: true},
+                { text: 'Issue Date', value: 'issue_date', align: 'center', width: '10%',filterable: true ,divider: true, sortable: false},
                 { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
 
 
@@ -320,15 +215,21 @@ export default {
             tableData:[]
         };
     },
-    props: ['unit','department','dbdata', 'type'],
+    props: ['dbdata', 'type', 'status'],
     mounted() {
         // console.log('hi');
     },
-    created() {
-            this.tableData = this.dbdata;
-            // console.log(this.tableData);
-
+    // created() {
+    //     this.tableData = this.dbdata;
+    // },
+    watch: {
+        options: {
+            handler () {
+              this.getDataLoad()
+            },
+            deep: true,
         },
+    },
     computed: {
         filteredData() {
 
@@ -358,6 +259,38 @@ export default {
         }
     },
     methods: {
+        getDataLoad(){
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+            axios.get(this.url+'/store/issue-list',{
+                params: {
+                    status: self.status,
+                    sortBy: sortBy[0],
+                    sortDesc: sortDesc[0],
+                    page: page,
+                    itemsPerPage: itemsPerPage,
+                }
+            })
+            .then(response => {
+                // console.log(response.data);
+                self.tableData = response.data.data;
+                self.totalDesserts = response.data.total;
+                self.page = response.data.page;
+                self.next_page_url = response.data.next_page_url;
+                self.prev_page_url = response.data.prev_page_url;
+                self.to = response.data.to;
+                self.from = response.data.from;
+                self.currentPage = response.data.currentPage;
+                self.totalPages = response.data.totalPages;
+                self.loading = false
+            })
+            .catch(error => {
+                $('.app-loader').hide();
+                $.notify("Something wrong, please try again!", 'error');
+                console.log(error)
+            })
+        },
         filterUnit(item) {
             return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
         },

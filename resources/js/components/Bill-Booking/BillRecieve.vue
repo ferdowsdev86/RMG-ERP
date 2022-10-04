@@ -4,10 +4,33 @@
             <div class="panel panel-info">
                 <div class="row p-2">
                     <div class="col-2 ">
+                        <a 
+                        :href="urldata"
+                        target="_blank"
+                        class="btn btn-sm btn-info hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        ><i class="fa fa-file-excel-o"></i
+                      ></a>
+
+                      <a
+                        :href="urldata2"
+                        target="_blank"
+                        class="btn btn-sm btn-danger hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="PDF Download"
+                        ><i class="fa fa-file-pdf-o"></i
+                      ></a>
                         <div
-                            class="form-group has-required has-float-label"
+                            class="form-group has-required has-float-label" v-if="enableExcel"
                         >
-                            <input
+                            <input 
                                 type="date"
                                 v-model="inputField.from_date"
                                 class="report_date datepicker form-control"
@@ -20,10 +43,9 @@
                  
                     </div>
                     <div class="col-2">
-                    <div
-                            class="form-group has-required has-float-label"
+                    <div class="form-group has-required has-float-label" v-if="enableExcel"
                         >
-                            <input
+                            <input 
                                 type="date"
                                 v-model="inputField.to_date"
                                 @change="setToDate"
@@ -38,19 +60,20 @@
                     </div>
 
                     <div class="col-2">
-
-                        <a
-                        :href="urldata"
-                        target="_blank"
-                        class="btn btn-sm btn-info hidden-print"
-                        id="excel"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Excel Download"
-                        
-                        ><i class="fa fa-file-excel-o"></i
-                      ></a>
+                        <div
+                            class="form-group has-required has-float-label" v-if="enableExcel"
+                        >
+                            <input 
+                                type="date"
+                                v-model="inputField.from_date"
+                                class="report_date datepicker form-control"
+                                id="from_date"
+                                placeholder="Y-m-d"
+                                autocomplete="off"
+                            />
+                            <label for="from_date">From Date</label>
+                        </div>
+                      
                
                    </div>
                     
@@ -573,6 +596,7 @@ export default {
             filterShortCodeInput: "",
             filterEmailInput: "",
             filterTypeInput: "",
+            enableExcel: false,
             billRecieveDialog: false,
             billRecieveHistoryDialog: false,
             dialogDelete: false,
@@ -584,6 +608,8 @@ export default {
             permission:false,
             modalType:'Add',
             modalTitle:'',
+            urldata:'',
+            urldata2:'',
             billRecieveHistoryData:'',
             inputField: {
                 from_date: "",
@@ -712,7 +738,9 @@ export default {
         this.getUser = this.attributes.getUser;
         this.supplierList = this.attributes.supplier;
         this.billTypeList = this.attributes.billType;
-       
+        let self = this;
+        self.urldata ="billReceive/excel";
+        self.urldata2 ="billReceive/pdf";
     },
     computed: {
         filteredData() {
@@ -770,8 +798,11 @@ export default {
                     );
                 }
                 else{
-              
-              
+                let self = this;
+                var query = $.param(self.inputField);
+                self.enableExcel = true;
+                self.urldata ="/excelDownload?"+query;
+                self.urldata2 ="/pdfDownload?"+query;
                 }
             }
            

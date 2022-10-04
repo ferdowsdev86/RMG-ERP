@@ -1,5 +1,5 @@
 @extends('bill-tracking.layout')
-@section('title', 'Tracking Booking')
+@section('title', 'Bill Recieve')
 @push('css')
 <style type="text/css">
     .form-card-details {
@@ -18,7 +18,7 @@
                     <a href="#">Bill Booking</a>
                 </li> 
                 <li>
-                    <a href="#">Tracking Booking</a>
+                    <a href="#">Bill Recieve</a>
                 </li>
                
             </ul>

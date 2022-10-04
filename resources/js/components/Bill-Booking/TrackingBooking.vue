@@ -267,7 +267,7 @@
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
 
-                                        <v-select v-model="fieldsEdit.transport_name" :options="transportNameList"
+                                        <v-select v-model="fieldsEdit.transport_name" :options="supplierList"
                                             label="sup_name" :reduce="transport=>transport.sup_name"
                                             :id="'transport_name'">
                                         </v-select>
@@ -470,6 +470,7 @@ export default {
         this.unitList = this.attributes.unitList;
         this.transportNameList = this.attributes.transportName;
         this.supplierList = this.attributes.supplier;
+      
     },
     computed: {
         filteredData() {

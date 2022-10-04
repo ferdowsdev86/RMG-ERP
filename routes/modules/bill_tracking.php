@@ -10,7 +10,8 @@ Route::patch('bill-audit/statusChange/{id}', 'BillTracking\BillAuditController@b
 Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController@billRecieve');
 
 Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingController@vechileSl');
-Route::get('excelDownload', 'BillTracking\BillReceiveController@excelDownload');
+Route::get('billReceive/{type}', 'BillTracking\BillReceiveController@downloadFile');
+
 //setup
 Route::resource('bill_tracking/setup/transport_name', 'BillTracking\Setup\TransportNameController');
 

@@ -152,9 +152,12 @@
                                     <a class='btn btn-xs btn-info text-white' @click="editPort(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                    
                                     </template>
-                                     <template v-slot:item.status="{ item }">
-                                       <i v-if="item.status=='A'" class="fa fa-check-circle-o  text-success" style="font-size: 25px;"  aria-hidden="true"></i>
-                                       <i v-if="item.status=='D'" class="fa fa-times-circle text-danger" style="font-size: 25px;" aria-hidden="true"></i>
+                                     <template v-slot:item.incentive_status="{ item }">
+                                     
+                                       <a v-if="item.incentive_status == 0"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="No" ><i class="lar la-times-circle text-red f-25"></i></a>
+                                      <a v-else-if="item.incentive_status == 1"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Yes"  ><i class="las la-check-circle text-green f-25"></i></a>
                                     </template>
 
                                     </v-data-table>
@@ -187,7 +190,6 @@
                         <div class="container">
                             <div class="row">
                                 <div class="col-6">
-
                                      <div class="form-group has-float-label has-required"
                                              style="margin-bottom: 0px">
                                              <v-select v-model="fields.cnt_id" label="cnt_name"  :options="countryList" :reduce="country=>country.cnt_id"
@@ -195,10 +197,9 @@
                                              <label for="type">Country</label>
                                              <small v-if="errors.cnt_id" class="text-danger">{{ errors.cnt_id[0] }}</small>
                                             </div>
-                                                </div>  
+                                    </div>  
                                                 
-                                                 <div class="col-6">
-
+                                    <div class="col-6">
                                     <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -208,17 +209,26 @@
                                                   <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
                                                                     </div>
                                                 </div> 
-                                                <div class="col-12">
-
-                                    <div class="form-group has-float-label has-required"
+                                                <div class="col-6">
+                                                <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="address" v-model="fields.address"
-                                                    placeholder="Address" autocomplete="off" />
+                                                <textarea class="form-control" rows="1"
+                                                    :id="'address'"
+                                                    v-model="fields.address"></textarea>
                                                     <label for="address">Address</label>
                                                   <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>                  
-                                                                    </div>
+                                              </div>
                                                 </div> 
+
+                                        <div class="col-6">
+                                         <div class="form-group has-float-label"
+                                             style="margin-bottom: 0px">
+                                             <v-select v-model="fields.incentive_status" label="value"  :options="incentiveStatus" :reduce="status=>status.key"
+                                             placeholder="Choose Incentive Status..."></v-select>
+                                             <label for="type"> 4% Incentive Status</label>
+                                            
+                                            </div>
+                                      </div>  
                                              
                                                </div>
                                            </div>
@@ -275,17 +285,26 @@
                                                                     </div>
                                                 </div> 
 
-                                                       <div class="col-12">
-
+                                            <div class="col-6">
                                              <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="address" v-model="fieldsEdit.address"
-                                                    placeholder="Address" autocomplete="off" />
+                                                <textarea class="form-control" rows="1"
+                                                    :id="'address'"
+                                                    v-model="fieldsEdit.address"></textarea>
                                                     <label for="address">Address</label>
                                                   <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>                  
-                                                                    </div>
+                                                 </div>
                                                 </div> 
+
+                                                <div class="col-6">
+                                         <div class="form-group has-float-label"
+                                             style="margin-bottom: 0px">
+                                             <v-select v-model="fieldsEdit.incentive_status" label="value"  :options="incentiveStatus" :reduce="status=>status.key"
+                                             placeholder="Choose Incentive Status..."></v-select>
+                                             <label for="type"> 4% Incentive Status</label>
+                                            
+                                            </div>
+                                      </div> 
                                              
                                                </div>
                             </div>
@@ -325,12 +344,14 @@ export default {
             fields: {
                 cnt_id: "",
                 port_name:"",
-                address:""
+                address:"",
+                incentive_status:""
             },
              fieldsEdit:{
                cnt_id: "",
                 port_name:"",
-                address:""
+                address:"",
+                incentive_status:""
             },
             search: "",
           headers: [
@@ -368,6 +389,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+                {
+                    text: "4% Incentive Status",
+                    value: "incentive_status",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
 
                 {
                     text: "Actions",
@@ -380,6 +409,7 @@ export default {
             ],
             tableData: [],
             countryList: [],
+            incentiveStatus:[{'key':0,'value':'No'},{'key':1,'value':'Yes'}],
             errors:{}
         };
     },
@@ -434,7 +464,8 @@ export default {
             this.fields= {
                 cnt_id: "",
                 port_name:"",
-                address:""
+                address:"",
+                incentive_status:""
             };
             this.dialog = true;
             
@@ -448,7 +479,8 @@ export default {
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.cnt_id = data.cnt_id;
             this.fieldsEdit.port_name = data.port_name;
-            this.fieldsEdit.address = data.address;
+            this.fieldsEdit.address = data.address;                  
+            this.fieldsEdit.incentive_status = parseInt(data.incentive_status);
             this.fieldsEdit.index = k;
             this.dialogEdit = true;
         },
@@ -464,11 +496,13 @@ export default {
                             this.filteredData[k].port_name = response.data.value.port_name;
                             this.filteredData[k].country = response.data.value.country;
                             this.filteredData[k].address = response.data.value.address;
+                            this.filteredData[k].incentive_status = response.data.value.incentive_status;
                             this.fieldsEdit={
                                 id:"",
                                 cnt_id: "",
                                 port_name:"",
-                                address:""
+                                address:"",
+                                incentive_status:""
                                         };
                             this.dialogEdit= false;
                         }

@@ -10,6 +10,7 @@ use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\Merch\Supplier;
 use App\Models\BillTracking\Setup\BillType;
 use DB,Validator,Excel;
+use Barryvdh\DomPDF\Facade as PDF;
 use App\Exports\BillReceive\BillReceiveReportExport;
 
 use App\User;
@@ -306,30 +307,23 @@ class BillReceiveController extends Controller
 
 
  
-    public function excelDownload(Request $request)
+    public function downloadFile($type, Request $request)
     {
-        //
-
-        $data=[];
-        $filename = 'BillReceiveReport.xlsx';
-       return Excel::download(new BillReceiveReportExport($data), $filename);
        
-        try {
-            $from_date = $request->from_date;
-            $to_date = $request->to_date;
-
-            $data['billReceive'] = BillReceive::whereBetween('bill_of_date', [$from_date, $to_date])->get();
-            $filename = 'BillReceiveReport.xlsx';
-            Excel::download(new BillReceiveReportExport($data), $filename);
-            $data['type'] = 'success';
-            return $data;
-        } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-            return $data;
-        }
-    
+             if($type == 'excel')
+             {
+                $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+                $filename = 'BillReceiveReport.xlsx';
+                return Excel::download(new BillReceiveReportExport($data), $filename);
+             }
+            if($type == 'pdf')
+            {
+                $billReceive = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+                $pdf = PDF::loadView('bill-tracking.reports.bill-recieve-report_pdf', compact('billReceive'));
+                return $pdf->stream('BillReceiveReport.pdf');
+            }
     }
+
 
     
 }

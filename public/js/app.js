@@ -7078,6 +7078,7 @@ __webpack_require__.r(__webpack_exports__);
       filterShortCodeInput: "",
       filterEmailInput: "",
       filterTypeInput: "",
+      enableExcel: false,
       billRecieveDialog: false,
       billRecieveHistoryDialog: false,
       dialogDelete: false,
@@ -7089,6 +7090,8 @@ __webpack_require__.r(__webpack_exports__);
       permission: false,
       modalType: 'Add',
       modalTitle: '',
+      urldata: '',
+      urldata2: '',
       billRecieveHistoryData: '',
       inputField: {
         from_date: "",
@@ -7225,6 +7228,9 @@ __webpack_require__.r(__webpack_exports__);
     this.getUser = this.attributes.getUser;
     this.supplierList = this.attributes.supplier;
     this.billTypeList = this.attributes.billType;
+    var self = this;
+    self.urldata = "billReceive/excel";
+    self.urldata2 = "billReceive/pdf";
   },
   computed: {
     filteredData: function filteredData() {
@@ -7277,7 +7283,13 @@ __webpack_require__.r(__webpack_exports__);
       } else if (this.inputField.from_date && this.inputField.to_date) {
         if (Date.parse(this.inputField.to_date) < Date.parse(this.inputField.from_date)) {
           $.notify("To date must be greater than or equal from date", "error");
-        } else {}
+        } else {
+          var self = this;
+          var query = $.param(self.inputField);
+          self.enableExcel = true;
+          self.urldata = "/excelDownload?" + query;
+          self.urldata2 = "/pdfDownload?" + query;
+        }
       }
     },
     filterName: function filterName(item) {
@@ -30857,12 +30869,14 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         cnt_id: "",
         port_name: "",
-        address: ""
+        address: "",
+        incentive_status: ""
       },
       fieldsEdit: {
         cnt_id: "",
         port_name: "",
-        address: ""
+        address: "",
+        incentive_status: ""
       },
       search: "",
       headers: [{
@@ -30895,6 +30909,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "4% Incentive Status",
+        value: "incentive_status",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         //   width: "25%",
@@ -30904,6 +30925,13 @@ __webpack_require__.r(__webpack_exports__);
       }],
       tableData: [],
       countryList: [],
+      incentiveStatus: [{
+        'key': 0,
+        'value': 'No'
+      }, {
+        'key': 1,
+        'value': 'Yes'
+      }],
       errors: {}
     };
   },
@@ -30967,7 +30995,8 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         cnt_id: "",
         port_name: "",
-        address: ""
+        address: "",
+        incentive_status: ""
       };
       this.dialog = true;
     },
@@ -30981,6 +31010,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.cnt_id = data.cnt_id;
       this.fieldsEdit.port_name = data.port_name;
       this.fieldsEdit.address = data.address;
+      this.fieldsEdit.incentive_status = parseInt(data.incentive_status);
       this.fieldsEdit.index = k;
       this.dialogEdit = true;
     },
@@ -30998,11 +31028,13 @@ __webpack_require__.r(__webpack_exports__);
             _this.filteredData[k].port_name = response.data.value.port_name;
             _this.filteredData[k].country = response.data.value.country;
             _this.filteredData[k].address = response.data.value.address;
+            _this.filteredData[k].incentive_status = response.data.value.incentive_status;
             _this.fieldsEdit = {
               id: "",
               cnt_id: "",
               port_name: "",
-              address: ""
+              address: "",
+              incentive_status: ""
             };
             _this.dialogEdit = false;
           }
@@ -55620,7 +55652,33 @@ var render = function render() {
     staticClass: "row p-2"
   }, [_c("div", {
     staticClass: "col-2"
-  }, [_c("div", {
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-danger hidden-print",
+    attrs: {
+      href: _vm.urldata2,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "PDF Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
+  })]), _vm._v(" "), _vm.enableExcel ? _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -55650,9 +55708,9 @@ var render = function render() {
     attrs: {
       "for": "from_date"
     }
-  }, [_vm._v("From Date")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("From Date")])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-2"
-  }, [_c("div", {
+  }, [_vm.enableExcel ? _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -55683,22 +55741,39 @@ var render = function render() {
     attrs: {
       "for": "to_date"
     }
-  }, [_vm._v("To Date")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("To Date")])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-2"
-  }, [_c("a", {
-    staticClass: "btn btn-sm btn-info hidden-print",
+  }, [_vm.enableExcel ? _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.from_date,
+      expression: "inputField.from_date"
+    }],
+    staticClass: "report_date datepicker form-control",
     attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Download"
+      type: "date",
+      id: "from_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.from_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "from_date", $event.target.value);
+      }
     }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("From Date")])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-4 text-right"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 text-right"
@@ -58229,7 +58304,7 @@ var render = function render() {
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.transportNameList,
+      options: _vm.supplierList,
       label: "sup_name",
       reduce: function reduce(transport) {
         return transport.sup_name;
@@ -129510,26 +129585,28 @@ var render = function render() {
         })])];
       }
     }, {
-      key: "item.status",
+      key: "item.incentive_status",
       fn: function fn(_ref11) {
         var item = _ref11.item;
-        return [item.status == "A" ? _c("i", {
-          staticClass: "fa fa-check-circle-o text-success",
-          staticStyle: {
-            "font-size": "25px"
-          },
+        return [item.incentive_status == 0 ? _c("a", {
           attrs: {
-            "aria-hidden": "true"
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "No"
           }
-        }) : _vm._e(), _vm._v(" "), item.status == "D" ? _c("i", {
-          staticClass: "fa fa-times-circle text-danger",
-          staticStyle: {
-            "font-size": "25px"
-          },
+        }, [_c("i", {
+          staticClass: "lar la-times-circle text-red f-25"
+        })]) : item.incentive_status == 1 ? _c("a", {
           attrs: {
-            "aria-hidden": "true"
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Yes"
           }
-        }) : _vm._e()];
+        }, [_c("i", {
+          staticClass: "las la-check-circle text-green f-25"
+        })]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {
@@ -129653,13 +129730,13 @@ var render = function render() {
   }, [_vm._v("Port Name")]), _vm._v(" "), _vm.errors.port_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.port_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("input", {
+  }, [_c("textarea", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -129668,10 +129745,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
-      id: "address",
-      placeholder: "Address",
-      autocomplete: "off"
+      rows: "1",
+      id: "address"
     },
     domProps: {
       value: _vm.fields.address
@@ -129689,7 +129764,34 @@ var render = function render() {
     }
   }, [_vm._v("Address")]), _vm._v(" "), _vm.errors.address ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.address[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.address[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      label: "value",
+      options: _vm.incentiveStatus,
+      reduce: function reduce(status) {
+        return status.key;
+      },
+      placeholder: "Choose Incentive Status..."
+    },
+    model: {
+      value: _vm.fields.incentive_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "incentive_status", $$v);
+      },
+      expression: "fields.incentive_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "type"
+    }
+  }, [_vm._v(" 4% Incentive Status")])], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -129823,13 +129925,13 @@ var render = function render() {
   }, [_vm._v("Port Name")]), _vm._v(" "), _vm.errors.port_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.port_name[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("input", {
+  }, [_c("textarea", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -129838,10 +129940,8 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
-      id: "address",
-      placeholder: "Address",
-      autocomplete: "off"
+      rows: "1",
+      id: "address"
     },
     domProps: {
       value: _vm.fieldsEdit.address
@@ -129859,7 +129959,34 @@ var render = function render() {
     }
   }, [_vm._v("Address")]), _vm._v(" "), _vm.errors.address ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.address[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.address[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      label: "value",
+      options: _vm.incentiveStatus,
+      reduce: function reduce(status) {
+        return status.key;
+      },
+      placeholder: "Choose Incentive Status..."
+    },
+    model: {
+      value: _vm.fieldsEdit.incentive_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "incentive_status", $$v);
+      },
+      expression: "fieldsEdit.incentive_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "type"
+    }
+  }, [_vm._v(" 4% Incentive Status")])], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",

@@ -20436,7 +20436,7 @@ __webpack_require__.r(__webpack_exports__);
       import_select_all: false,
       inputField: {
         unit_id: null,
-        file_id: null,
+        bank_id: null,
         import_master: []
       }
     };
@@ -20465,41 +20465,23 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    getFileData: function getFileData() {
-      var _this2 = this;
-
-      this.inputField.file_id = null;
-      this.file = [];
-
-      if (this.inputField.unit_id) {
-        axios.get("/commercial/import/bill-of-entry-submission/get_file_data/" + this.inputField.unit_id).then(function (response) {
-          if (response.data.type === "success") {
-            _this2.file = response.data.file;
-          }
-        });
-      }
-    },
     generate: function generate() {
-      var _this3 = this;
+      var _this2 = this;
 
       if (this.inputField.unit_id == null) {
         $.notify("Unit is required", "error");
-      } else if (this.inputField.file_id == null) {
-        $.notify("File is required", "error");
+      } else if (this.inputField.bank_id == null) {
+        $.notify("Bank is required", "error");
       } else {
         this.loader = true;
-        axios.get("/commercial/import/bill-of-entry-submission/get_import_data/" + this.inputField.unit_id, {
-          params: {
-            file_ids: this.inputField.file_id
-          }
-        }).then(function (response) {
+        axios.get("/commercial/import/bill-of-entry-submission/get_import_data/".concat(this.inputField.unit_id, "/").concat(this.inputField.bank_id)).then(function (response) {
           if (response.data.type === "success") {
-            _this3.inputField.import_master = Object.values(response.data.import_master);
+            _this2.inputField.import_master = Object.values(response.data.import_master);
           } else {
-            _this3.inputField.import_master = [];
+            _this2.inputField.import_master = [];
           }
 
-          _this3.loader = false;
+          _this2.loader = false;
         });
       }
     },
@@ -20517,7 +20499,7 @@ __webpack_require__.r(__webpack_exports__);
     store: function store() {
       if (this.inputField.unit_id == null) {
         $.notify("Unit is required", "error");
-      } else if (this.inputField.file_id == null) {
+      } else if (this.inputField.bank_id == null) {
         $.notify("File is required", "error");
       } else {
         var check = false;
@@ -20567,7 +20549,7 @@ __webpack_require__.r(__webpack_exports__);
       import_select_all: false,
       inputField: {
         unit: null,
-        file: null,
+        bank: null,
         import_master: []
       }
     };
@@ -20575,8 +20557,8 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.resultData = this.data;
     console.log(this.resultData);
-    this.inputField.unit = this.resultData.master_data.unit;
-    this.inputField.file = this.resultData.master_data.file_no;
+    this.inputField.unit = this.resultData.master_data.unit_name;
+    this.inputField.bank = this.resultData.master_data.bank_name;
     this.inputField.submission_date = this.resultData.master_data.submission_date;
     console.log(this.resultData.master_data.id);
     this.inputField.import_master = Object.values(this.resultData.child_data);
@@ -20708,15 +20690,22 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }, {
-        text: "File No",
-        value: "file_no",
+        text: "Submission Code",
+        value: "bill_submission_code",
         align: "center",
         // width: "60px",
         filterable: true,
         divider: true
       }, {
         text: "Unit",
-        value: "unit",
+        value: "unit_name",
+        align: "center",
+        // width: "60px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Bank",
+        value: "bank_name",
         align: "center",
         // width: "60px",
         filterable: true,
@@ -20724,13 +20713,6 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "submission Date",
         value: "submission_date",
-        align: "center",
-        // width: "60px",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Submission Code",
-        value: "bill_submission_code",
         align: "center",
         // width: "60px",
         filterable: true,
@@ -96225,9 +96207,6 @@ var render = function render() {
       },
       placeholder: "Select Unit..."
     },
-    on: {
-      input: _vm.getFileData
-    },
     model: {
       value: _vm.inputField.unit_id,
       callback: function callback($$v) {
@@ -96246,26 +96225,26 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "file",
-      options: Object.values(_vm.file),
-      label: "file_no",
-      reduce: function reduce(file_no) {
-        return file_no.id;
+      id: "bank_id",
+      options: Object.values(_vm.resultData.banks),
+      label: "bank_name",
+      reduce: function reduce(bank) {
+        return bank.id;
       },
-      placeholder: "Select File No..."
+      placeholder: "Select Bank ..."
     },
     model: {
-      value: _vm.inputField.file_id,
+      value: _vm.inputField.bank_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "file_id", $$v);
+        _vm.$set(_vm.inputField, "bank_id", $$v);
       },
-      expression: "inputField.file_id"
+      expression: "inputField.bank_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "file"
+      "for": "bank_id"
     }
-  }, [_vm._v("File No")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bank")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group text-center pull-left"
@@ -96407,6 +96386,10 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("File No.")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("L/C No")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
@@ -96427,13 +96410,17 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                        Bill of Entry date\n                                    ")])])]), _vm._v(" "), _c("tbody", [_vm.inputField.import_master.length == 0 ? _c("tr", {
+  }, [_vm._v("Bill of Entry date")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bank Branch")])])]), _vm._v(" "), _c("tbody", [_vm.inputField.import_master.length == 0 ? _c("tr", {
     staticStyle: {
       "text-align": "center"
     }
   }, [_c("td", {
     attrs: {
-      colspan: "7"
+      colspan: "9"
     }
   }, [_vm._v("No data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredImportData, function (imp_bill, index) {
     return _c("tr", {
@@ -96478,7 +96465,7 @@ var render = function render() {
           }
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.imp_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.currency_name) + _vm._s(imp_bill.currency_symbol))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.imp_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.currency_name) + _vm._s(imp_bill.currency_symbol))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.branch_name))])]);
   })], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -96688,31 +96675,31 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.file,
-      expression: "\n                                            inputField.file\n                                        "
+      value: _vm.inputField.bank,
+      expression: "\n                                            inputField.bank\n                                        "
     }],
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "file",
+      id: "bank",
       autocomplete: "off",
       readonly: "readonly"
     },
     domProps: {
-      value: _vm.inputField.file
+      value: _vm.inputField.bank
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "file", $event.target.value);
+        _vm.$set(_vm.inputField, "bank", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "file"
+      "for": "bank"
     }
-  }, [_vm._v("File No")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bank")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticStyle: {
       display: "flex",
       "justify-content": "space-between"
@@ -96840,6 +96827,10 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("File No.")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("L/C No")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
@@ -96860,13 +96851,17 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                        Bill of Entry date\n                                    ")])])]), _vm._v(" "), _c("tbody", [_vm.inputField.import_master.length == 0 ? _c("tr", {
+  }, [_vm._v("\n                                        Bill of Entry date\n                                    ")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Bank Branch")])])]), _vm._v(" "), _c("tbody", [_vm.inputField.import_master.length == 0 ? _c("tr", {
     staticStyle: {
       "text-align": "center"
     }
   }, [_c("td", {
     attrs: {
-      colspan: "7"
+      colspan: "9"
     }
   }, [_vm._v("No data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredImportData, function (imp_bill, index) {
     return _c("tr", {
@@ -96911,7 +96906,7 @@ var render = function render() {
           }
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.imp_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.currency_name) + _vm._s(imp_bill.currency_symbol))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.file_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.imp_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.currency_name) + _vm._s(imp_bill.currency_symbol))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(imp_bill.branch_name))])]);
   })], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -97392,7 +97387,11 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col py-0"
-  }, [_c("div", [_c("img", {
+  }, [_c("div", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("img", {
     staticStyle: {
       "max-height": "70px"
     },
@@ -97401,7 +97400,7 @@ var render = function render() {
       alt: "Image Not Found"
     }
   })])])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height my-1"
+    staticClass: "row fixed-a4-height mt-4"
   }, [_c("div", {
     staticClass: "col py-0"
   }, [_c("p", {
@@ -97419,18 +97418,19 @@ var render = function render() {
       "font-weight": "600 !important"
     }
   }, [_vm._v("\n                                                Subject: Submission of\n                                                Photocopy Bills of Entry.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                We are submitting herewith\n                                                the foolowing photocopy of\n                                                Bill of Entry for your\n                                                onward submission to the\n                                                exchange control dept. of\n                                                Bangladesh Bank.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered table-sm"
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", _vm._l(_vm.item.child_data, function (child_data, ch_key) {
-    return _c("tr", [_c("th", {
-      attrs: {
-        scope: "row"
-      }
-    }, [_vm._v("\n                                                            " + _vm._s(ch_key + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.currency_name) + _vm._s(child_data.currency_symbol) + " " + _vm._s(child_data.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.item.master_data.file_no))])]);
-  }), 0)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _c("br"), _vm._v(" "), _c("p", {
-    staticClass: "bt-1"
-  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("Encls " + _vm._s(_vm.item.total_bill) + " (" + _vm._s(_vm.item.total_bill_in_word) + ") Bills of Entry.")]), _vm._v(" "), _c("p", [_c("span", {
-    staticClass: "bb-1"
-  }, [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "table table-borderless"
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.child_data, function (child_data, ch_key) {
+    return _c("tr", [_c("td", [_vm._v("\n                                                            " + _vm._s(ch_key + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.currency_name) + _vm._s(child_data.currency_symbol) + " " + _vm._s(child_data.pkg_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.entry_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(child_data.file_no))])]);
+  }), _vm._v(" "), _vm._m(1)], 2)]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours Faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "bt-1",
+    staticStyle: {
+      "margin-bottom": "10px"
+    }
+  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-bottom": "10px"
+    }
+  }, [_vm._v("Encls " + _vm._s(_vm.item.total_bill) + " (" + _vm._s(_vm.item.total_bill_in_word) + ") Bills of Entry.")]), _vm._v(" "), _c("p", [_c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -97441,7 +97441,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:\n                                                    " + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory:\n                                                    " + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -97483,27 +97483,60 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Sl. NO\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_c("p", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Sl. NO")])]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Import L/C No\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_c("p", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Import L/C No")])]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Invoice Value\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_c("p", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Invoice Value")])]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Bills of Entry\n                                                            No\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_c("p", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Bills of Entry\n                                                            No")])]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Date\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_c("p", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Date")])]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            File No.\n                                                        ")])])]);
+  }, [_c("p", {
+    staticStyle: {
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("File No.")])])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("Kindly acknowledge receipt")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

@@ -46,7 +46,7 @@
                                     <div class="col">
                                         <div class="row">
                                             <div class="col py-0">
-                                                <div>
+                                                <div style="text-align:right;">
                                                     <img
                                                         class=""
                                                         :src="image_src"
@@ -56,7 +56,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row fixed-a4-height my-1">
+                                        <div class="row fixed-a4-height mt-4">
                                             <div class="col py-0">
                                                 <p class="mb-0">
                                                     {{
@@ -101,51 +101,53 @@
                                                 </p>
                                                 <br />
                                                 <table
-                                                    class="table table-bordered table-sm"
+                                                    class="table table-borderless"
                                                 >
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">
-                                                                Sl. NO
+                                                                <p style="text-decoration:underline;">Sl. NO</p>
                                                             </th>
                                                             <th scope="col">
-                                                                Import L/C No
+                                                                <p style="text-decoration:underline;">Import L/C No</p>
                                                             </th>
                                                             <th scope="col">
-                                                                Invoice Value
+                                                                <p style="text-decoration:underline;">Invoice Value</p>
                                                             </th>
                                                             <th scope="col">
-                                                                Bills of Entry
-                                                                No
+                                                                <p style="text-decoration:underline;">Bills of Entry
+                                                                No</p>
                                                             </th>
 
                                                             <th scope="col">
-                                                                Date
+                                                                <p style="text-decoration:underline;">Date</p>
                                                             </th>
                                                             <th scope="col">
-                                                                File No.
+                                                                <p style="text-decoration:underline;">File No.</p>
                                                             </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         <tr v-for="(child_data, ch_key) in item.child_data">
-                                                            <th scope="row">
+                                                            <td>
                                                                 {{ch_key+1}}
-                                                            </th>
+                                                            </td>
                                                             <td>{{child_data.lc_number}}</td>
                                                             <td>{{child_data.currency_name}}{{child_data.currency_symbol}} {{child_data.pkg_value}}</td>
                                                             <td>{{child_data.entry_no}}</td>
                                                             <td>{{child_data.entry_date}}</td>
-                                                            <td>{{item.master_data.file_no}}</td>
+                                                            <td>{{child_data.file_no}}</td>
 
                                                         </tr>
-
+                                                        <tr>
+                                                            <td colspan="6">Kindly acknowledge receipt</td>
+                                                        </tr>
                                                     </tbody>
                                                 </table>
 
                                                 <br />
-                                                <p>Thanking you,</p>
-                                                <p>Yours truly,</p>
+                                                <p>Thanking you,</p><br>
+                                                <p>Yours Faithfully,</p>
                                                 <p>
                                                     For
                                                     {{ item.unit.hr_unit_name }}
@@ -156,14 +158,14 @@
                                                     alt="Image Not Found"
                                                     style="max-height: 70px"
                                                 /> -->
-                                                <br/><br/><br/>
+                                                <br><br><br>
 
-                                                <p class="bt-1">
+                                                <p class="bt-1" style="margin-bottom:10px;">
                                                     (Authorized Signature)
                                                 </p>
-                                                <p>Encls {{item.total_bill}} ({{item.total_bill_in_word}}) Bills of Entry.</p>
+                                                <p  style="margin-bottom:10px;">Encls {{item.total_bill}} ({{item.total_bill_in_word}}) Bills of Entry.</p>
                                                 <p>
-                                                    <span class="bb-1">
+                                                    <span>
                                                         {{
                                                             item.user.name
                                                         }}</span

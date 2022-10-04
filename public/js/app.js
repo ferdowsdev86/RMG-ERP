@@ -46096,6 +46096,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     var _ref;
 
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       filterNameInput: "",
       filterPhoneInput: "",
       filterMobileInput: "",
@@ -46244,12 +46248,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   },
   props: ["attributes"],
   created: function created() {
-    this.tableData = this.attributes.suppliers;
+    // this.tableData = this.attributes.suppliers;    
     this.itemList = this.attributes.items;
     this.currencyList = this.attributes.currencies;
     this.countryList = this.attributes.countries;
     this.bankList = this.attributes.banks;
     this.paymentTermList = this.attributes.payment_terms;
+  },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    }
   },
   computed: {
     filteredData: function filteredData() {
@@ -46287,6 +46299,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + '/merch/setup/supplier-list', {
+        params: {
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
     filterName: function filterName(item) {
       var _item$sup_name;
 
@@ -164258,9 +164296,17 @@ var render = function render() {
     staticClass: "elevation-2",
     attrs: {
       headers: _vm.headers,
+      options: _vm.options,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.sup_name",

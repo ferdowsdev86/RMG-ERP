@@ -2,20 +2,27 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\User;
-use Validator, DB;
-use App\Models\Store\Stocks;
-use Illuminate\Http\Request;
-use App\Models\Store\StoreIssue;
-use App\Models\Store\Requisition;
-use App\Models\Store\IssueDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Store\IssueDetails;
 use App\Models\Store\ReceiveDetails;
-use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Store\Requisition;
+use App\Models\Store\Stocks;
+use App\Models\Store\StoreIssue;
 use App\Notifications\Store\RequisitionAlertNotification;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
+use App\User;
+use Illuminate\Http\Request;
+use Validator, DB;
 
 class IssuePendingController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -29,31 +36,8 @@ class IssuePendingController extends Controller
     }
     public function list(Request $request)
     {
-        $itemsPerPage = 10;
         $query = Requisition::with(['unit', 'department', 'approve'])->where('status', 1)->where('delivery_status', '!=', 1);
-        
-        if($request->has('sortBy')){
-            $sortEx = explode('.', $request->get('sortBy'));
-            if(count($sortEx) > 1){
-                $sortBy = $sortEx[1];
-            }else{
-                $sortBy = $sortEx[0];
-            }
-            if($request->get('sortDesc') === 'true'){
-                $query->orderBy($sortBy, 'desc');
-            }else{
-                $query->orderBy($sortBy, 'asc');
-            }
-        }else{
-            $query->orderBy('id', 'desc');
-        }
-        if($request->has('itemsPerPage')){
-            $itemsPerPage = $request->get('itemsPerPage');
-            if($itemsPerPage == -1){
-                $itemsPerPage = $query->count();
-            }
-        }
-        return $query->paginate($itemsPerPage);
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

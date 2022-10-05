@@ -48,6 +48,7 @@ require('./resources/compliance');
 require('./resources/globalSetting');
 require('./resources/production');
 require('./resources/billBooking');
+require('./resources/machineInventory');
 
 const app = new Vue({
     el: '#app',

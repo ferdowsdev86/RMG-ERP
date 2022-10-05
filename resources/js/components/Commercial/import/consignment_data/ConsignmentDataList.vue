@@ -248,7 +248,24 @@
                                                         >Indemnity Bonds</span
                                                     >
                                                 </a>
-
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Indemnity for Shipping Guarantee"
+                                                    @click="
+                                                        viewIndemnityForShippingGuarantee(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Indemnity for Shipping Guarantee</span
+                                                    >
+                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -325,6 +342,11 @@
             :item="viewIndemnityBondsData"
             @hideModal="IndemnityBondsModal = false"
         />
+        <IndemnityForShippingGuaranteeModal
+            v-if="IndemnityForShippingGuaranteeModal"
+            :item="viewIndemnityForShippingGuaranteeData"
+            @hideModal="IndemnityForShippingGuaranteeModal = false"
+        />
         <InspectionCertificateModal
             v-if="InspectionCertificateModal"
             :item="viewInspectionCertificateData"
@@ -371,6 +393,7 @@ import AssessmentPurposeModal from "./AssessmentPurposeModal";
 import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
 import IndemnityBondsModal from "./IndemnityBondsModal";
+import IndemnityForShippingGuaranteeModal from "./IndemnityForShippingGuaranteeModal";
 import InspectionCertificateModal from "./InspectionCertificateModal";
 import freightchargesCertificateModal from "./freightchargesCertificateModal";
 
@@ -385,6 +408,7 @@ export default {
         FreightCertificate,
         CFForwardingDocument,
         IndemnityBondsModal,
+        IndemnityForShippingGuaranteeModal,
         InspectionCertificateModal,
         freightchargesCertificateModal,
         LtrDocumentModal
@@ -400,6 +424,7 @@ export default {
             assessmentPurposeModal: false,
             freightCertificateModal: false,
             InspectionCertificateModal:false,
+            IndemnityForShippingGuaranteeModal:false,
             freightchargesCertificateModal:false,
             cfForwardingModal: false,
             viewShippingGuaranteeData: [],
@@ -409,6 +434,7 @@ export default {
             cfForwardingData: [],
             viewIndemnityBondsData:[],
             viewInspectionCertificateData:[],
+            viewIndemnityForShippingGuaranteeData: [],
             viewFreightchargesCertificateData:[],
             viewAssessmentPurposeData: [],
             headers: [
@@ -603,6 +629,21 @@ export default {
                         if (response.data.type === "success") {
                             this.viewIndemnityBondsData = response.data;
                             this.IndemnityBondsModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewIndemnityForShippingGuarantee(data) {
+            this.viewIndemnityForShippingGuaranteeData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/ifsg-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewIndemnityForShippingGuaranteeData = response.data;
+                            this.IndemnityForShippingGuaranteeModal = true;
                         }
                     });
             } catch (e) {

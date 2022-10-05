@@ -9,7 +9,7 @@ if(!function_exists('item_category_by_id')){
     {
        return  Cache::remember('item_category_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_material_category')->get()->keyBy('mcat_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -19,7 +19,7 @@ if(!function_exists('uom_by_id')){
     {
        return  Cache::remember('uom_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('uom')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -29,7 +29,7 @@ if(!function_exists('country_by_id')){
     {
        return  Cache::remember('country_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_country')->get()->keyBy('cnt_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -39,7 +39,7 @@ if(!function_exists('port_by_id')){
     {
        return  Cache::remember('port_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('cm_port')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -49,7 +49,7 @@ if(!function_exists('wash_type_by_id')){
     {
        return  Cache::remember('wash_type_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_wash_type')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -59,7 +59,7 @@ if(!function_exists('product_type_by_id')){
     {
        return  Cache::remember('product_type_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_product_type')->get()->keyBy('prd_type_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -69,7 +69,7 @@ if(!function_exists('supplier_by_id')){
     {
        return  Cache::remember('supplier_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_supplier')->get()->keyBy('sup_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -79,7 +79,7 @@ if(!function_exists('article_by_id')){
     {
        return  Cache::remember('article_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_article')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -89,7 +89,7 @@ if(!function_exists('item_by_id')){
     {
        return  Cache::remember('item_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_cat_item')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -107,7 +107,7 @@ if(!function_exists('buyer_by_id')){
             return in_array($q->b_id, $buyer_permissions);
         })
         ->values()
-        ->keyBy('b_id');      
+        ->keyBy('b_id');
 
     }
 }
@@ -124,7 +124,7 @@ if(!function_exists('brand_by_id')){
             return in_array($q->b_id, $buyer_permissions);
         })
         ->values()
-        ->keyBy('br_id');     
+        ->keyBy('br_id');
 
     }
 }
@@ -136,13 +136,13 @@ if(!function_exists('season_by_id')){
         $data = Cache::remember('season_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_season')
             ->get()->keyBy('se_id')->toArray();
-        });  
+        });
         return collect($data)
         ->filter(function($q) use ($buyer_permissions){
             return in_array($q->b_id, $buyer_permissions);
         })
         ->values()
-        ->keyBy('se_id');      
+        ->keyBy('se_id');
 
     }
 }
@@ -160,7 +160,7 @@ if(!function_exists('sample_type_by_id')){
             return in_array($q->b_id, $buyer_permissions);
         })
         ->values()
-        ->keyBy('sample_id');     
+        ->keyBy('sample_id');
     }
 }
 
@@ -169,7 +169,7 @@ if(!function_exists('operation_by_id')){
     {
        return  Cache::remember('operation_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_operation')->get()->keyBy('opr_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -179,7 +179,7 @@ if(!function_exists('material_color_by_id')){
     {
        return  Cache::remember('material_color_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_material_color')->get()->keyBy('clr_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -189,7 +189,7 @@ if(!function_exists('tape_color_by_id')){
     {
        return  Cache::remember('tape_color_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_tape_color')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -199,7 +199,7 @@ if(!function_exists('thread_tex_by_id')){
     {
        return  Cache::remember('thread_tex_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_tex_count')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -209,7 +209,7 @@ if(!function_exists('thread_shade_by_id')){
     {
        return  Cache::remember('thread_shade_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_supplier_shades')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -219,7 +219,7 @@ if(!function_exists('special_machine_by_id')){
     {
        return  Cache::remember('special_machine_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_special_machine')->get()->keyBy('spmachine_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -229,7 +229,7 @@ if(!function_exists('garment_type_by_id')){
     {
        return  Cache::remember('garment_type_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_garment_type')->get()->keyBy('gmt_id')->toArray();
-        });      
+        });
 
     }
 }
@@ -239,7 +239,7 @@ if(!function_exists('size_by_id')){
     {
        return  Cache::remember('size_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_product_size')->get()->keyBy('id')->toArray();
-        });      
+        });
 
     }
 }
@@ -335,12 +335,12 @@ if(!function_exists('convert_number_to_words')){
         $separator   = ' ';
         $negative    = 'negative ';
         $decimal     = ' point ';
-        
+
         switch ($currency) {
             case "USD":
             $cents     = ' cent';
               break;
-            case "GBP":  
+            case "GBP":
                 $cents     = ' cent';
               break;
             case "EUR":
@@ -349,9 +349,14 @@ if(!function_exists('convert_number_to_words')){
             case "TK":
                 $cents     = ' poysha';
                 break;
-            }
-                
-            
+            case "BDT":
+                $cents     = ' poysha';
+                break;
+            default:
+                $cents     = ' cent';
+
+        }
+
         $dictionary  = array(
             0                   => 'zero',
             1                   => 'one',
@@ -389,11 +394,11 @@ if(!function_exists('convert_number_to_words')){
             1000000000000000    => 'quadrillion',
             1000000000000000000 => 'quintillion'
         );
-    
+
         if (!is_numeric($number)) {
             return false;
         }
-    
+
         if (($number >= 0 && (int) $number < 0) || (int) $number < 0 - PHP_INT_MAX) {
             // overflow
             trigger_error(
@@ -402,17 +407,17 @@ if(!function_exists('convert_number_to_words')){
             );
             return false;
         }
-    
+
         if ($number < 0) {
             return $negative . convert_number_to_words(abs($number));
         }
-    
+
         $string=  $fraction = null;
-    
+
         if (strpos($number, '.') !== false) {
             list($number, $fraction) = explode('.', $number);
         }
-    
+
         switch (true) {
             case $number < 21:
                 $string = $dictionary[$number];
@@ -442,7 +447,7 @@ if(!function_exists('convert_number_to_words')){
                     $string .= $separator;
                     $string .= convert_number_to_words($remainder,$currency);
                 }
-                
+
                 break;
         }
 
@@ -450,7 +455,7 @@ if(!function_exists('convert_number_to_words')){
             // $string .= $decimal;
             $string .= $conjunction;
             $is_zero = substr("$fraction",0,1);
-            
+
             if($is_zero == 0){
                 $words = array();
                 foreach (str_split((string) $fraction) as $number) {
@@ -470,10 +475,10 @@ if(!function_exists('convert_number_to_words')){
                             $string .= $hyphen . $dictionary[$units];
                         }
                         break;
-                    
+
                 }
             }
-            
+
 
             // $string .= implode(' ', $words);
 
@@ -486,12 +491,12 @@ if(!function_exists('convert_number_to_words')){
             }else{
                 $string .=$cents;
             }
-            
-             
+
+
         }
 
-        
-    
+
+
         return $string;
     }
 }

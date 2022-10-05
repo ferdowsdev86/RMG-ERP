@@ -1,0 +1,14 @@
+@page {
+    size: legal;
+    margin: 0;
+}
+
+@media print {
+    html,
+    body,
+    #printAreaIfsg {
+        width: 215.9mm;
+        height: 355.6mm;
+        font-size: 12px;
+    }
+}

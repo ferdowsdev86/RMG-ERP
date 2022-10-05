@@ -277,6 +277,28 @@
                                 />
                                 <label for="res_no">Feeder voyage No.</label>
                             </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    id="bank_guarantee_no"
+                                    v-model="inputField.bank_guarantee_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Enter Bank Guarantee No."
+                                />
+                                <label for="bank_guarantee_no">Bank Guarantee No</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="date"
+                                    id="bank_guarantee_date"
+                                    v-model="inputField.bank_guarantee_date"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Enter Bank Guarantee Date."
+                                />
+                                <label for="bank_guarantee_date">Bank Guarantee Date</label>
+                            </div>
 
                             <a
                                 type="button"
@@ -1411,6 +1433,8 @@ export default {
         this.inputField.weight = this.resultData.import_master.weight;
         this.inputField.cbm = this.resultData.import_master.cubic_measurement;
         this.inputField.package = this.resultData.import_master.package;
+        this.inputField.bank_guarantee_no = this.resultData.import_master.bank_guarantee_no;
+        this.inputField.bank_guarantee_date = this.resultData.import_master.bank_guarantee_date;
         this.inputField.mother_voyage_no =
             this.resultData.import_master.mother_voyage_vessel_no;
         this.inputField.feeder_voyage_no =

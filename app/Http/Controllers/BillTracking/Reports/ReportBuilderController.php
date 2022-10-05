@@ -72,7 +72,7 @@ class ReportBuilderController extends Controller
         ->select('b.id','b.invoice as invoice_no','b.bill_recieve_type as bill_type',DB::raw("DATE_FORMAT(b.bill_of_date,'%d-%m-%Y') as bill_date"),
         's.sup_name as supplier','amount', DB::raw("CASE WHEN b.status = '1' THEN 'Audit Complete'
         WHEN b.status = '2' THEN 'Finace Complete'
-        WHEN b.status = '3' THEN 'Both Complete'
+        WHEN b.status = '3' THEN 'Complete'
         ELSE 'Initial' END AS status"))
         ->leftJoin('mr_supplier as s','b.supplier_id','=','s.sup_id')
         ->when(isset($input['bill_types']) && !empty($input['bill_types']),function($q) use ($input){

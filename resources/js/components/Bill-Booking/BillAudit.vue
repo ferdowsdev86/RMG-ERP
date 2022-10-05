@@ -21,7 +21,7 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                    Aduit Bill List
+                                    Audit Bill List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify"
                                             v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -233,7 +233,7 @@
         </div>
  
 
-     <!-- bill Recieve modal -->
+     <!-- bill Receive modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
@@ -399,14 +399,14 @@
                 </div>
             </div>
         </div>
-        <!-- bill Recieve modal -->
+        <!-- bill Receive modal -->
 
             <!-- Start :: confirm Dialog Modal -->
     <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Bill Recieve Audit</h4>
+                    <h4 class="modal-title text-primary">Bill Receive Audit</h4>
                 </div>
                 <form id="sampleModal">
                     <div class="modal-body" style="padding: 0px 15px;">
@@ -493,7 +493,7 @@
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Bill Recieve Audit</h4>
+                    <h4 class="modal-title text-primary">Bill Receive Audit</h4>
                 </div>
                 <form id="sampleModal">
                     <div class="modal-body" style="padding: 0px 15px;">
@@ -603,7 +603,7 @@ export default {
             items:[]
             },
             bill_type:[{'key':1,'value':'Doc Collection'},{'key':2,'value':'Custom'},{'key':3,'value':'Transport'},{'key':4,'value':'Courier'}],
-            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Comercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
+            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Commercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
             search: "",
             headers: [
                 {
@@ -743,7 +743,7 @@ export default {
 
             this.billRecieveDialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Bill Recieve`;
+            this.modalTitle = `Bill Receive`;
         },
         closeButton(){
             this.commentBox=false;

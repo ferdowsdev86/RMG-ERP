@@ -29,9 +29,12 @@
                                 <div class="panel-body">
                                     <v-data-table
                                         :headers="headers"
+                                        :options.sync="options"
                                         :items="filteredData"
-                                        :items-per-page="5"
+                                        :items-per-page="10"
                                         :search="search"
+                                        :server-items-length="totalDesserts"
+                                        :loading="loading"
                                         class="elevation-2"
                                     >
                                         <template
@@ -303,69 +306,7 @@
             </v-dialog>
             <!-- delete modal -->
         </div>
-        <!-- <div class="isseueslip" id="printArea">
-            <div
-                class="card mb-3"
-                style="max-width: 30rem; border: 1px dashed black"
-            >
-                <div
-                    class="card-header bg-transparent border-success text-center"
-                >
-                    MBM ERP
-                </div>
-                <div class="card-body text-success">
-                    <h5 class="card-title">
-                        <table>
-                            <tr>
-                                <td>Requisition&nbsp;By</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>Department</td>
-                                <td></td>
-                            </tr>
-                        </table>
-                    </h5>
-                    <table class="table table-bordered">
-                        <thead class="table-head">
-                            <tr>
-                                <th class="text-110 w-50">Item</th>
-                                <th class="text-110 w-25">UOM</th>
-                                <th class="text-110 w-25">Qty</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-95 text-secondary-d3">
-                            <tr>
-                                <td>Albatex DBC</td>
-                                <td>LBS</td>
-                                <td class="text-right">2</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th></th>
-                                <th>Total</th>
-                                <th class="text-right">1000</th>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-                <div
-                    class="card-footer bg-transparent border-success text-center"
-                >
-                    <barcode
-                        style="height: 100px !important"
-                        :value="12345"
-                        tag="svg"
-                        :options="{
-                            height: 20,
-                            width: 3,
-                            displayValue: false,
-                        }"
-                    ></barcode>
-                </div>
-            </div>
-        </div> -->
+        
 
         <issueslip :dbdata="slipdata" v-if="slipstatus" class="slippart" style="display:none;"></issueslip>
     </div>
@@ -381,6 +322,16 @@ export default {
     data() {
         return {
             url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            to:'',
+            from:'',
+            page:'',
+            prev_page_url:'',
+            next_page_url:'',
+            currentPage:'',
+            totalPages:'',
+            options: {},
             filterUnitInput: "",
             filterDepartmentInput: "",
             filterInvoiceInput: "",
@@ -418,6 +369,7 @@ export default {
                     width: "20%",
                     filterable: true,
                     divider: true,
+                    sortable: false
                 },
                 {
                     text: "Department",
@@ -426,6 +378,7 @@ export default {
                     width: "15%",
                     filterable: true,
                     divider: true,
+                    sortable: false
                 },
 
                 {
@@ -434,6 +387,7 @@ export default {
                     align: "center",
                     width: "10%",
                     divider: true,
+                    sortable: false
                 },
                 {
                     text: "Approve By",
@@ -441,6 +395,7 @@ export default {
                     align: "center",
                     width: "15%",
                     divider: true,
+                    sortable: false
                 },
                 {
                     text: "Actions",
@@ -465,8 +420,16 @@ export default {
         //         })
         //     })
     },
-    created() {
-        this.tableData = this.dbdata;
+    // created() {
+    //     this.tableData = this.dbdata;
+    // },
+    watch: {
+        options: {
+            handler () {
+              this.getDataLoad()
+            },
+            deep: true,
+        },
     },
     computed: {
         filteredData() {
@@ -495,6 +458,37 @@ export default {
         searchModify() {},
     },
     methods: {
+        getDataLoad(){
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+            axios.get(this.url+'/store/issue-pending-list',{
+                params: {
+                    sortBy: sortBy[0],
+                    sortDesc: sortDesc[0],
+                    page: page,
+                    itemsPerPage: itemsPerPage,
+                }
+            })
+            .then(response => {
+                // console.log(response.data);
+                self.tableData = response.data.data;
+                self.totalDesserts = response.data.total;
+                self.page = response.data.page;
+                self.next_page_url = response.data.next_page_url;
+                self.prev_page_url = response.data.prev_page_url;
+                self.to = response.data.to;
+                self.from = response.data.from;
+                self.currentPage = response.data.currentPage;
+                self.totalPages = response.data.totalPages;
+                self.loading = false
+            })
+            .catch(error => {
+                $('.app-loader').hide();
+                $.notify("Something wrong, please try again!", 'error');
+                console.log(error)
+            })
+        },
         filterUnit(item) {
             return item.unit.hr_unit_name
                 .toLowerCase()

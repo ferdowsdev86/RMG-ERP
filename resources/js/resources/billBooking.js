@@ -6,3 +6,4 @@ Vue.component('bill-finace', require('../components/Bill-Booking/BillFinace.vue'
 //setup
 Vue.component('bill-type-setup', require('../components/Bill-Booking/Setup/TransportSetup.vue').default);
 
+Vue.component('bill-tracking-report', require('../components/Bill-Booking/reports/Index.vue').default);

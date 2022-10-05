@@ -2,19 +2,27 @@
 
 namespace App\Http\Controllers\BillTracking;
 
+use App\Exports\BillReceive\BillReceiveReportExport;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\BillTracking\BillReceive;
-use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveHistory;
-use App\Models\Merch\Supplier;
+use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\Setup\BillType;
-use DB,Validator;
-
+use App\Models\Merch\Supplier;
+use App\Services\Common\CommonService;
 use App\User;
+use Barryvdh\DomPDF\Facade as PDF;
+use DB,Validator,Excel;
+use Illuminate\Http\Request;
 
 class BillReceiveController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -26,8 +34,14 @@ class BillReceiveController extends Controller
        $data['billType'] = BillType::get();
        $data['supplier'] = Supplier::get();
        $data['getUser'] = User::pluck('name', 'id');
-       $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+       // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+       $data['billReceive'] = [];
        return view('bill-tracking.bill_recieve',compact('data'));
+    }
+    public function list(Request $request)
+    {
+        $query = BillReceive::with('truck_no','bill_receive_history','supplier');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**
@@ -154,23 +168,22 @@ class BillReceiveController extends Controller
 
     public function statusChange(Request $request, $id)
     {
+        $billReceiveHistory =  new  BillReceiveHistory();
+        $billReceiveHistory->bill_recieve_id = $id;
+        $billReceiveHistory->status = 2;
+        $billReceiveHistory->receive_status = 1;
+        $billReceiveHistory->comment = 'Send To Audit';
+        $billReceiveHistory->date = date('Y-m-d');
+        $billReceiveHistory->created_by = auth()->user()->id;
+        $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+        $billReceiveHistory->save();
 
-                $billReceiveHistory =  new  BillReceiveHistory();
-                $billReceiveHistory->bill_recieve_id = $id;
-                $billReceiveHistory->status = 2;
-                $billReceiveHistory->receive_status = 1;
-                $billReceiveHistory->comment = 'Send To Audit';
-                $billReceiveHistory->date = date('Y-m-d');
-                $billReceiveHistory->created_by = auth()->user()->id;
-                $billReceiveHistory->created_at = date('Y-m-d H:i:s');
-                $billReceiveHistory->save();
-
-                $billReceive = BillReceive::findOrFail($id);
-                $billReceive->status = 2;
-                $billReceive->save();
-                
-                 $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier')->findOrFail($id);
-                 return response()->json($data);
+        $billReceive = BillReceive::findOrFail($id);
+        $billReceive->status = 2;
+        $billReceive->save();
+        
+         $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier')->findOrFail($id);
+         return response()->json($data);
     }
 
     /**
@@ -302,4 +315,24 @@ class BillReceiveController extends Controller
             return response($billReceive);
         }
     }
+
+
+ 
+    public function downloadFile($type, Request $request)
+    {
+       
+        if($type == 'excel')
+         {
+            $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+            $filename = 'BillReceiveReport.xlsx';
+            return Excel::download(new BillReceiveReportExport($data), $filename);
+        }
+        if($type == 'pdf')
+        {
+            $billReceive = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
+            $pdf = PDF::loadView('bill-tracking.reports.bill-recieve-report_pdf', compact('billReceive'));
+            return $pdf->stream('BillReceiveReport.pdf');
+        }
+    }
+    
 }

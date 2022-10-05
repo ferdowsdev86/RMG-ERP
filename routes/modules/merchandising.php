@@ -390,6 +390,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// Route::post('supplier_update', 'SupplierController@ajaxUpdateSupplier');
 
 	Route::resource('supplier', 'SupplierController');
+	Route::get('supplier-list', 'SupplierController@list');
 	Route::post('supplier-update', 'SupplierController@update');
 
 

@@ -2,26 +2,34 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use Auth;
-use Validator, DB;
-use App\Traits\FileUpload;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\Merch\Country;
 use App\Models\Merch\McatItem;
-use App\Models\Merch\Supplier;
-use Yajra\DataTables\DataTables;
 use App\Models\Merch\PaymentTerm;
-use App\Http\Controllers\Controller;
+use App\Models\Merch\Supplier;
 use App\Models\Merch\SupplierAddress;
-use App\Models\Merch\SupplierContact;
-use Illuminate\Support\Facades\Cache;
-use App\Models\Merch\SupplierItemType;
 use App\Models\Merch\SupplierBankAccount;
+use App\Models\Merch\SupplierContact;
+use App\Models\Merch\SupplierItemType;
 use App\Models\Merch\SupplierPaymentTerm;
+use App\Services\Common\CommonService;
+use App\Traits\FileUpload;
+use Auth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Validator, DB;
+use Yajra\DataTables\DataTables;
 
 class SupplierController extends Controller
 {
     use FileUpload;
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
+
     public function showForm()
     {
 
@@ -699,20 +707,14 @@ class SupplierController extends Controller
 
     public function index()
     {
-        $data['suppliers'] = DB::table('mr_supplier AS s')
+        /*$data['suppliers'] = DB::table('mr_supplier AS s')
         ->select(
             's.*',
             'c.cnt_name')
         ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id')
         ->orderBy('sup_id', 'DESC')
-        ->get();
-
-        // $data['unit_id'] = DB::table('users')
-        //     ->select('hr_as_basic_info.as_unit_id')
-        //     ->join('hr_as_basic_info','users.associate_id','=','hr_as_basic_info.associate_id')
-        //     ->where('id',Auth::id())
-        //     ->pluck('as_unit_id')
-        //     ->first();
+        ->get();*/
+        $data['suppliers'] = [];
     	$data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
         $data['payment_terms'] = PaymentTerm::where('status',1)->get();
         $data['items'] = DB::table("mr_material_category")->get();
@@ -744,6 +746,18 @@ class SupplierController extends Controller
             $data['view'] = true;
         }
         return view('merch.setup.supplier', compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = DB::table('mr_supplier AS s')
+        ->select(
+            's.*',
+            'c.cnt_name')
+        ->leftJoin('mr_country AS c', 's.cnt_id', 'c.cnt_id');
+
+        return $this->commService->sortPaginate($query, $request, 'sup_id');
+        
     }
 
     public function store(Request $request)
@@ -956,7 +970,7 @@ class SupplierController extends Controller
             $data['supplier_payment_term'] = DB::table('mr_supplier_payments as s')
             ->join('payment_terms as p','s.payment_term_id','=','p.id')
             ->select('s.*','p.term')->where('s.mr_supplier_id',$supplier)->get();
-            dd($data);
+            
             $data['status'] = true;
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

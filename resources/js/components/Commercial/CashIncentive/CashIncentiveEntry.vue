@@ -331,7 +331,7 @@ export default {
     created() {
         this.files = this.attributes.files;
         this.fields.incentive_type = 1;
-        this.fields.code = this.attributes.tracking_code
+        this.fields.code = this.attributes.tracking_code;
     },
     computed: {
         file_list()
@@ -376,6 +376,7 @@ export default {
         setType(type)
         {
             this.fields = {
+                code: this.attributes.tracking_code,
                 incentive_type:type,
                 file_id:'',
                 file_no:'',

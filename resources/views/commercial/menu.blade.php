@@ -438,13 +438,19 @@ $segment5 = request()->segment(5);
 
             @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Cash Incentive']))
             <li class="menu-level @if ($segment2 == 'cash-incentive') active @endif">
-                <a href="#bank" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                <a href="#cash_incentive" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-wallet"></i><span>Cash Incentive</span><i class="las la-angle-right iq-arrow-right"></i></a>
-                <ul id="bank" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                    @if (auth()->user()->canany(['Cash Incentive']) || $user->hasRole('Super Admin'))
+                <ul id="cash_incentive" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if (auth()->user()->canany(['Cash Incentive Entry']) || $user->hasRole('Super Admin'))
                     <li class="{{ $segment3 == 'entry' ? 'active' : '' }}">
                         <a href="{{ url('commercial/cash-incentive/entry') }}"><i
                         class="las la-folder-plus"></i>Cash Incentive Entry</a>
+                    </li>
+                    @endif
+                    @if (auth()->user()->canany(['Cash Incentive List']) || $user->hasRole('Super Admin'))
+                    <li class="{{ $segment3 == 'percentage-list' ? 'active' : '' }}">
+                        <a href="{{ url('commercial/cash-incentive/percentage-list') }}"><i
+                        class="las la-folder-plus"></i>Cash Incentive List</a>
                     </li>
                     @endif
                 </ul>

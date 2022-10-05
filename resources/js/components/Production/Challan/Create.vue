@@ -543,7 +543,7 @@
                                 <div class="row mt-3">
                                     <div
                                         class="px-3 w-100 table-responsive"
-                                        style="max-height: calc(100vh - 345px); z-index: 0"
+                                        style="height: calc(100vh - 345px); z-index: 0"
                                     >
                                         <table
                                             class="table table-sm table-bordered table-hover"
@@ -556,7 +556,7 @@
                                                         background: aliceblue;
                                                     "
                                                 >
-                                                    <th scope="col">Item</th>
+                                                    <th scope="col"  style="width: 115px;">Item</th>
                                                     <th
                                                         scope="col"
                                                         style="width: 110px"
@@ -621,7 +621,7 @@
                                                     </th>
                                                     <th
                                                         style="
-                                                            text-align: center;
+                                                            text-align: center;width: 50px;
                                                         "
                                                     >
                                                         <a

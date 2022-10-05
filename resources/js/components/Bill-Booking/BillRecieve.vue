@@ -93,7 +93,7 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                      Bill Recieve List
+                                      Bill Receive List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify"
                                             v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -105,8 +105,11 @@
                                     <v-data-table
                                     :headers="headers"
                                     :items="filteredData"
-                                    :items-per-page="15"
+                                    :options.sync="options"
+                                    :items-per-page="10"
                                     :search="search"
+                                    :server-items-length="totalDesserts"
+                                    :loading="loading"
                                     class="elevation-2"
                                     >
 
@@ -290,7 +293,7 @@
             </div>
         </div>
 
-     <!-- bill Recieve modal -->
+     <!-- bill Receive modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" style="width: 60% !important;" role="document" >
                 <div class="modal-content">
@@ -480,7 +483,7 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- bill Recieve modal -->
+                        <!-- bill Receive modal -->
 
             <!-- Start :: Add Edit Modal -->
     <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
@@ -527,7 +530,7 @@
                     </div>
                  </div>
                 <!-- End :: Add Edit Modal -->
-             <!-- bill Recieve history modal -->
+             <!-- bill Receive history modal -->
 
             <div id="right_modal_item" v-if="billRecieveHistoryDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
                     <div class="modal-dialog modal-lg right-modal-width" role="document"  style="width: 24% !important;" >
@@ -544,7 +547,7 @@
 
                                     <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
-                     <h6 >Bill Recieve Tracking</h6>
+                     <h6 >Bill Receive Tracking</h6>
                </div>
                <div class="panel-body">
                   <ul class="iq-timeline">
@@ -582,7 +585,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- bill Recieve history modal -->
+                <!-- bill Receive history modal -->
              </div>
 </template>
 <script>
@@ -591,6 +594,10 @@ export default {
     name: "billRecieve",
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             filterNameInput: "",
             filterPhoneInput: "",
             filterShortCodeInput: "",
@@ -646,7 +653,7 @@ export default {
             items:[]
             },
             bill_type:[{'key':1,'value':'Doc Collection'},{'key':2,'value':'Custom'},{'key':3,'value':'Transport'},{'key':4,'value':'Courier'}],
-            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Comercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
+            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Commercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
             search: "",
             headers: [
                 {
@@ -734,13 +741,21 @@ export default {
     },
     props: ["attributes"],
     created() {
-        this.tableData = this.attributes.billReceive;
+        // this.tableData = this.attributes.billReceive;
         this.getUser = this.attributes.getUser;
         this.supplierList = this.attributes.supplier;
         this.billTypeList = this.attributes.billType;
         let self = this;
         self.urldata ="billReceive/excel";
         self.urldata2 ="billReceive/pdf";
+    },
+    watch: {
+        options: {
+            handler () {
+              this.getDataLoad()
+            },
+            deep: true,
+        },
     },
     computed: {
         filteredData() {
@@ -773,15 +788,39 @@ export default {
         }
     },
     methods: {
+        getDataLoad(){
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+            axios.get(this.url+'/bill-receive-list',{
+                params: {
+                    sortBy: sortBy[0],
+                    sortDesc: sortDesc[0],
+                    page: page,
+                    itemsPerPage: itemsPerPage,
+                }
+            })
+            .then(response => {
+                // console.log(response.data);
+                self.tableData = response.data.data;
+                self.totalDesserts = response.data.total;
+                self.loading = false
+            })
+            .catch(error => {
+                $('.app-loader').hide();
+                $.notify("Something wrong, please try again!", 'error');
+                console.log(error)
+            })
+        },
         uploadFile(e) {
             this.file1 = e.target.files[0];
             console.log(this.file1);
-      },
-      billRecieveHistory(data, k){
-       this.billRecieveHistoryDialog = true;
-       this.billRecieveHistoryData = data.bill_receive_history;
+        },
+        billRecieveHistory(data, k){
+           this.billRecieveHistoryDialog = true;
+           this.billRecieveHistoryData = data.bill_receive_history;
 
-      },
+        },
     
         setToDate() {
             if (this.inputField.from_date === "") {
@@ -831,7 +870,7 @@ export default {
             this.tags = [];
             this.billRecieveDialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Bill Recieve`;
+            this.modalTitle = `Bill Receive`;
         },
         deletebillRecieve(data, k){
             this.dialogDelete = true;

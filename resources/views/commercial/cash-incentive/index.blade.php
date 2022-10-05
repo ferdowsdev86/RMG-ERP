@@ -1,30 +1,23 @@
 @extends('commercial.layout')
-@section('title', 'Incentive Port (4%)')
+@section('title', 'Cash Incentive List')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
+
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
-                </li> 
-                <li>
-                    <a href="#"> Setup </a>
                 </li>
-                <li class="active">Incentive Port</li>
-            </ul><!-- /.breadcrumb --> 
+                <li class="active"> Cash Incentive List</li>
+            </ul><!-- /.breadcrumb -->
         </div>
-        @include('inc/message')
-       
-        <incentive-port  :attributes="{{ json_encode($data) }}" />
 
+
+        @include('inc/message')
+
+        <cash-incentive />
     </div>
 </div>
-
-@push('js')
-    <script type="text/javascript">
-    
-    </script>
-@endpush
 @endsection

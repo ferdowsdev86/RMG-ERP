@@ -272,10 +272,9 @@ export default {
                     class: "custom-header",
                 },
 
-
                 {
-                    text: "File No",
-                    value: "file_no",
+                    text: "Submission Code",
+                    value: "bill_submission_code",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -283,7 +282,15 @@ export default {
                 },
                 {
                     text: "Unit",
-                    value: "unit",
+                    value: "unit_name",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Bank",
+                    value: "bank_name",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -297,14 +304,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "Submission Code",
-                    value: "bill_submission_code",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
+                
                 {
                     text: "Actions",
                     value: "actions",

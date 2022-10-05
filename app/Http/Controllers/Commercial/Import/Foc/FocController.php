@@ -304,7 +304,6 @@ class FocController extends Controller
 
         return response()->json($import_foc);
     }
- 
     public function foc_ud_certificate(int $id)
     {
         $import_foc = DB::table('mbmcomm.import_foc as fc')
@@ -348,7 +347,6 @@ class FocController extends Controller
         'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
         ->where('fc.id',$id)
         ->first();
-
        
         $import_foc->value = number_format($import_foc->value,2,'.',',');
         $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();

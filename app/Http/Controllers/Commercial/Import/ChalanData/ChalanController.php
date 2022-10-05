@@ -840,6 +840,8 @@ class ChalanController extends Controller
                 'epz_id' => $inputField->epz_id ?? null,
                 'btma_path' => $btma_dir ?? null,
                 'mushok_path' => $mushok_dir ?? null,
+                'bank_guarantee_no' => $inputField->bank_guarantee_no ?? null,
+                'bank_guarantee_date' => $inputField->bank_guarantee_date ?? null,
             ]);
 
             $import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');

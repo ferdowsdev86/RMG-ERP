@@ -22202,6 +22202,8 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.weight = this.resultData.import_master.weight;
     this.inputField.cbm = this.resultData.import_master.cubic_measurement;
     this.inputField["package"] = this.resultData.import_master["package"];
+    this.inputField.bank_guarantee_no = this.resultData.import_master.bank_guarantee_no;
+    this.inputField.bank_guarantee_date = this.resultData.import_master.bank_guarantee_date;
     this.inputField.mother_voyage_no = this.resultData.import_master.mother_voyage_vessel_no;
     this.inputField.feeder_voyage_no = this.resultData.import_master.feeder_voyage_vessel_no;
     this.inputField.fab_qty = this.resultData.import_master.fab_qty;
@@ -102875,7 +102877,67 @@ var render = function render() {
     attrs: {
       "for": "res_no"
     }
-  }, [_vm._v("Feeder voyage No.")])]) : _vm._e(), _vm._v(" "), _c("a", {
+  }, [_vm._v("Feeder voyage No.")])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bank_guarantee_no,
+      expression: "inputField.bank_guarantee_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "bank_guarantee_no",
+      autocomplete: "off",
+      placeholder: "Enter Bank Guarantee No."
+    },
+    domProps: {
+      value: _vm.inputField.bank_guarantee_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bank_guarantee_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_guarantee_no"
+    }
+  }, [_vm._v("Bank Guarantee No")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bank_guarantee_date,
+      expression: "inputField.bank_guarantee_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bank_guarantee_date",
+      autocomplete: "off",
+      placeholder: "Enter Bank Guarantee Date."
+    },
+    domProps: {
+      value: _vm.inputField.bank_guarantee_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bank_guarantee_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_guarantee_date"
+    }
+  }, [_vm._v("Bank Guarantee Date")])]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-primary text-white col-12",
     attrs: {
       type: "button"

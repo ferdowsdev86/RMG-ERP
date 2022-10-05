@@ -309,6 +309,7 @@ class FocController extends Controller
         $import_foc = DB::table('mbmcomm.import_foc as fc')
         ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
         ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
+        ->leftJoin('cm_file AS f','fc.file_id','f.id')
         ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
         ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
         ->leftJoin('currencies AS c','fc.currency_id','c.id')

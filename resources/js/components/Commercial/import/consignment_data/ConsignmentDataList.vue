@@ -156,6 +156,24 @@
                                                         >Original Document</span
                                                     >
                                                 </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="LTR"
+                                                    @click="
+                                                        viewLtrDocument(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >LTR</span
+                                                    >
+                                                </a>
                                                  <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -332,6 +350,11 @@
             :item="viewOriginalDocumentData"
             @hideModal="originalDocumentModal = false"
         />
+        <LtrDocumentModal
+            v-if="ltrDocumentModal"
+            :item="viewLtrDocumentData"
+            @hideModal="ltrDocumentModal = false"
+        />
         <AssessmentPurposeModal
             v-if="assessmentPurposeModal"
             :item="viewAssessmentPurposeData"
@@ -343,6 +366,7 @@
 <script>
 import ShippingGuaranteeModal from "./ShippingGuaranteeModal";
 import OriginalDocumentModal from "./OriginalDocumentModal";
+import LtrDocumentModal from "./LtrDocumentModal";
 import AssessmentPurposeModal from "./AssessmentPurposeModal";
 import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
@@ -362,7 +386,8 @@ export default {
         CFForwardingDocument,
         IndemnityBondsModal,
         InspectionCertificateModal,
-        freightchargesCertificateModal
+        freightchargesCertificateModal,
+        LtrDocumentModal
     },
     data() {
         return {
@@ -371,6 +396,7 @@ export default {
             ShippingGuaranteeModal: false,
             IndemnityBondsModal: false,
             originalDocumentModal: false,
+            ltrDocumentModal: false,
             assessmentPurposeModal: false,
             freightCertificateModal: false,
             InspectionCertificateModal:false,
@@ -378,6 +404,7 @@ export default {
             cfForwardingModal: false,
             viewShippingGuaranteeData: [],
             viewOriginalDocumentData: [],
+            viewLtrDocumentData: [],
             freightCertificateData: [],
             cfForwardingData: [],
             viewIndemnityBondsData:[],
@@ -485,6 +512,14 @@ export default {
                 {
                     text: "Value",
                     value: "pkg_value",
+                    align: "center",
+                    width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Bill Of Entry Bank Sub Date",
+                    value: "control_bank_sub_date",
                     align: "center",
                     width: "105px",
                     filterable: true,
@@ -613,6 +648,21 @@ export default {
                         if (response.data.type === "success") {
                             this.viewOriginalDocumentData = response.data;
                             this.originalDocumentModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewLtrDocument(data) {
+            this.viewLtrDocumentData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewLtrDocumentData = response.data;
+                            this.ltrDocumentModal = true;
                         }
                     });
             } catch (e) {

@@ -83,7 +83,7 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('ic-letter/{id}', 'ChalanController@icLetter');
     Route::get('fcc-letter/{id}', 'ChalanController@fccLetter');
     Route::get('cf-forwarding/{id}', 'ChalanController@cf_forwarding');
-
+    Route::get('downloadFile/{id}/{type}', 'ChalanController@downloadFile');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {

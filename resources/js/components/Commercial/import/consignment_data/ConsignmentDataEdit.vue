@@ -10,6 +10,52 @@
                 <div class="col-sm-5">
                     <div class="row">
                         <div class="col-6 pr-1">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.lc_status"
+                                    class="form-control"
+                                    id="lc_status"
+                                    placeholder="L/C Type"
+                                    readonly
+                                />
+                                <label for="lc_status">L/C Type :</label>
+                            </div>
+                            <div
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.country"
+                                    :options="resultData.countryList"
+                                    label="cnt_name"
+                                    :reduce="(cnt_name) => cnt_name.cnt_id"
+                                    @input="getCountryWisePortData"
+                                    placeholder="Choose Country..."
+                                ></v-select>
+
+                                <label for="country"> Country </label>
+                            </div>
+                            <div
+                                v-if="
+                                    !epz_ship_mode &&
+                                    inputField.lc_status !== 'Local'
+                                "
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.port"
+                                    @input="portWiseShipMode"
+                                    :options="port_list"
+                                    label="port_name"
+                                    :reduce="(port_name) => port_name.id"
+                                    placeholder="Choose Port..."
+                                ></v-select>
+
+                                <label for="port"> Port </label>
+                            </div>
                             <div
                                 class="form-group has-required has-float-label"
                             >
@@ -28,12 +74,68 @@
 
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
-                            <div class="form-group has-float-label">
-                                <input type="text" v-model="inputField.lc_status" class="form-control" id="lc_status" placeholder="L/C Type" readonly />
-                                <label for="lc_status">L/C Type :</label>
+                            <div
+                                v-if="inputField.lc_status === 'Local'"
+                                class="form-group has-float-label"
+                            >
+                                <input
+                                    @change="onBtmaFileChange($event)"
+                                    type="file"
+                                    id="btma"
+                                    ref="btmafile"
+                                />
+                                <label :for="'btma'">BTMA</label>
                             </div>
-                            <div v-if="epz_ship_mode"
-                                class="form-group has-float-label">
+                            <div
+                                v-if="inputField.lc_status === 'Local'"
+                                class="form-group has-float-label"
+                            >
+                                <input
+                                    type="text"
+                                    id="btma_fileName"
+                                    v-model="inputField.btma_filename"
+                                    @click="download('btma')"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                    style="cursor: pointer"
+                                />
+                                <label :for="'btma_fileName'">BTMA</label>
+                            </div>
+                            <div
+                                v-if="inputField.lc_status === 'Local'"
+                                class="form-group has-float-label"
+                            >
+                                <input
+                                    @change="onMushokFileChange($event)"
+                                    type="file"
+                                    id="mushok"
+                                    ref="mushokfile"
+                                />
+                                <label :for="'mushok'">Mushok 6.3</label>
+                            </div>
+                            <div
+                                v-if="inputField.lc_status === 'Local'"
+                                class="form-group has-float-label"
+                            >
+                                <input
+                                    type="text"
+                                    id="mushok_fileName"
+                                    v-model="inputField.mushok_fileName"
+                                    @click="download('mushok')"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                    style="cursor: pointer"
+                                />
+                                <label :for="'mushok_fileName'"
+                                    >Mushok 6.3</label
+                                >
+                            </div>
+                            <div
+                                v-if="epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.epz_id"
@@ -45,34 +147,13 @@
 
                                 <label for="epz_id"> EPZ </label>
                             </div>
-                            <div v-if="!epz_ship_mode"
-                                class="form-group has-float-label">
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.country"
-                                    :options="resultData.countryList"
-                                    label="cnt_name"
-                                    :reduce="(cnt_name) => cnt_name.cnt_id"
-                                    @input="getCountryWisePortData"
-                                    placeholder="Choose Country..."
-                                ></v-select>
-
-                                <label for="country"> Country </label>
-                            </div>
-                            <div v-if="!epz_ship_mode && inputField.lc_status !== 'Local'"
-                                class="form-group has-float-label">
-                                <v-select
-                                    class="select-data"
-                                    v-model="inputField.port"
-                                    :options="port_list"
-                                    label="port_name"
-                                    :reduce="(port_name) => port_name.id"
-                                    placeholder="Choose Port..."
-                                ></v-select>
-
-                                <label for="port"> Port </label>
-                            </div>
-                            <div v-if="!epz_ship_mode && inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                            <div
+                                v-if="
+                                    !epz_ship_mode &&
+                                    inputField.lc_status !== 'Local'
+                                "
+                                class="form-group has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.ship_co"
@@ -83,25 +164,38 @@
                                 ></v-select>
                                 <label for="ship_co">Ship. Co.</label>
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-required has-float-label">
+                            <div
+                                v-if="inputField.lc_status !== 'Local'"
+                                class="form-group has-required has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.freight"
-                                    :options="['Collected', 'Prepaid']"
+                                    :options="['Collect', 'Prepaid']"
                                     placeholder="Choose Freight..."
                                 ></v-select>
 
                                 <label for="freight"> Freight </label>
                             </div>
-                            <div v-if="inputField.freight === 'Collected'" class="form-group has-required has-float-label">
-                                <input type="number"
+                            <div
+                                v-if="inputField.freight === 'Collected'"
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
                                     v-model="inputField.freight_charge"
                                     class="form-control"
-                                    autocomplete="off" />
+                                    autocomplete="off"
+                                />
 
-                                <label for="freight-charge"> Freight Charge </label>
+                                <label for="freight-charge">
+                                    Freight Charge
+                                </label>
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                            <div
+                                v-if="inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.doc_type"
@@ -111,7 +205,13 @@
 
                                 <label for="doc_type">Doc Type </label>
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                            <div
+                                v-if="
+                                    inputField.lc_status !== 'Local' &&
+                                    !truck_ship_mode
+                                "
+                                class="form-group has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.mother_vessel"
@@ -124,7 +224,12 @@
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
                             <div
-                                v-if="!epz_ship_mode && !road_ship_mode && inputField.lc_status !== 'Local'"
+                                v-if="
+                                    !epz_ship_mode &&
+                                    !road_ship_mode &&
+                                    inputField.lc_status !== 'Local' &&
+                                    !truck_ship_mode
+                                "
                                 class="form-group has-float-label"
                             >
                                 <input
@@ -135,7 +240,13 @@
                                 />
                                 <label for="res_no">Mother voyage No.</label>
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                            <div
+                                v-if="
+                                    inputField.lc_status !== 'Local' &&
+                                    !truck_ship_mode
+                                "
+                                class="form-group has-float-label"
+                            >
                                 <v-select
                                     class="select-data"
                                     v-model="inputField.mother_vessel1"
@@ -150,7 +261,12 @@
                                 >
                             </div>
                             <div
-                                v-if="!epz_ship_mode && !road_ship_mode && inputField.lc_status !== 'Local'"
+                                v-if="
+                                    !epz_ship_mode &&
+                                    !road_ship_mode &&
+                                    inputField.lc_status !== 'Local' &&
+                                    !truck_ship_mode
+                                "
                                 class="form-group has-float-label"
                             >
                                 <input
@@ -190,11 +306,24 @@
                                     v-model="inputField.transport_doc_no"
                                     class="form-control"
                                     autocomplete="off"
-                                    :placeholder="inputField.lc_status === 'Local'?'Enter Delivery Challan No.':'Enter Transport Doc No.Master BL'"
+                                    :placeholder="
+                                        inputField.lc_status === 'Local'
+                                            ? 'Enter Delivery Challan No.'
+                                            : 'Enter Transport Doc No.Master BL'
+                                    "
                                 />
-                                <label for="doc_no">{{ inputField.lc_status === 'Local'?'Delivery Challan No.':'Master BL'}}#</label>
+                                <label for="doc_no"
+                                    >{{
+                                        inputField.lc_status === "Local"
+                                            ? "Delivery Challan No."
+                                            : "Master BL"
+                                    }}#</label
+                                >
                             </div>
-                            <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
+                            <div
+                                v-if="inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label"
+                            >
                                 <input
                                     type="text"
                                     id="doc_ref"
@@ -252,11 +381,12 @@
                                     >
                                         <input
                                             type="number"
+                                            id="package"
                                             v-model="inputField.package"
                                             class="form-control"
                                             autocomplete="off"
                                         />
-                                        <label for="package">Package</label>
+                                        <label for="package">Package Qty</label>
                                     </div>
                                 </div>
                                 <div class="col-6 py-0 pl-1">
@@ -281,12 +411,16 @@
                                 <div class="col-6 py-0 pr-1">
                                     <div class="form-group has-float-label">
                                         <input
+                                            id="pkg_value"
                                             type="number"
                                             v-model="inputField.pkg_value"
                                             class="form-control"
                                             autocomplete="off"
+                                            @input="checkTotalvalue"
                                         />
-                                        <label for="pkg_value">Value</label>
+                                        <label for="pkg_value"
+                                            >Consignment Value</label
+                                        >
                                     </div>
                                 </div>
                                 <div class="col-6 py-0 pl-1">
@@ -490,9 +624,14 @@
                                             class="form-control"
                                             autocomplete="off"
                                             readonly="readonly"
+                                            :style="
+                                                totalValueCheck
+                                                    ? 'background: red;'
+                                                    : ''
+                                            "
                                         />
                                         <label for="total_amend_value"
-                                            >Total value</label
+                                            >Total L/C value</label
                                         >
                                     </div>
                                 </div>
@@ -680,7 +819,15 @@
                                     >
                                         {{ totalPiQuantity }}
                                     </td>
-                                    <td>{{ totalPiValue }}</td>
+                                    <td
+                                        :style="
+                                            totalPiInputedValueCheck
+                                                ? 'background: red;'
+                                                : ''
+                                        "
+                                    >
+                                        {{ totalPiValue }}
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1134,6 +1281,7 @@ export default {
     data() {
         return {
             epz_ship_mode: false,
+            truck_ship_mode: false,
             road_ship_mode: false,
             doc_date: "B.L. Date",
             dialog: false,
@@ -1146,10 +1294,13 @@ export default {
             port_list: [],
             pi_information: [],
             totalQtyCheck: false,
+            totalValueCheck: false,
             totalPiInputedQtyCheck: false,
+            totalPiInputedValueCheck: false,
             totalPiValue: "",
             totalPiQuantity: 0,
             total_inputed_qty: 0,
+            total_inputed_value: 0,
             inputField: {
                 import_master_id: "",
                 pkg_currency_id: "",
@@ -1187,6 +1338,8 @@ export default {
                 fcl: "",
                 pi: [],
                 container: [],
+                btmafile: null,
+                mushokfile: null,
             },
             pi_input: [
                 {
@@ -1233,7 +1386,8 @@ export default {
                 ? parseInt(this.resultData.import_master.ship_company_id)
                 : null;
         this.inputField.freight = this.resultData.import_master.freight;
-        this.inputField.freight_charge = this.resultData.import_master.freight_charge;
+        this.inputField.freight_charge =
+            this.resultData.import_master.freight_charge;
         this.inputField.doc_type = this.resultData.import_master.doc_type;
         this.inputField.mother_vessel1 = parseInt(
             this.resultData.import_master.vessel_id_1
@@ -1250,8 +1404,10 @@ export default {
         this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
         this.inputField.transport_doc_no =
             this.resultData.import_master.transp_doc_no1;
-        this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
-        this.inputField.transport_doc_date = this.resultData.import_master.transp_doc_date;
+        this.inputField.transport_doc_ref =
+            this.resultData.import_master.transp_doc_no2;
+        this.inputField.transport_doc_date =
+            this.resultData.import_master.transp_doc_date;
         this.inputField.weight = this.resultData.import_master.weight;
         this.inputField.cbm = this.resultData.import_master.cubic_measurement;
         this.inputField.package = this.resultData.import_master.package;
@@ -1277,6 +1433,7 @@ export default {
             ? parseInt(this.resultData.import_master.acc_currency_id)
             : "";
         this.checkTotalQuantity();
+        this.checkTotalvalue();
         this.inputField.fcl = this.resultData.import_master.fcl
             ? parseInt(this.resultData.import_master.fcl)
             : "";
@@ -1289,9 +1446,13 @@ export default {
             this.resultData.import_master.epz_id != 0
                 ? parseInt(this.resultData.import_master.epz_id)
                 : null;
-        if (this.inputField.lc_status === 'Local') {
+        if (this.inputField.lc_status === "Local") {
             this.doc_date = "Delivery Challan Date";
         }
+        this.inputField.mushok_fileName =
+            this.resultData.import_master.mushok_filename;
+        this.inputField.btma_filename =
+            this.resultData.import_master.btma_filename;
     },
     computed: {
         filteredOptions() {
@@ -1410,14 +1571,23 @@ export default {
                 this.pi_input.f_qty != ""
             ) {
                 var totalQty = 0;
+                var totalValue = 0;
                 this.inputField.pi.forEach((val) => {
                     totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                    totalValue += val.value ? parseFloat(val.value) : 0;
                 });
                 totalQty += parseFloat(this.pi_input.f_qty);
+                totalValue += parseFloat(this.pi_input.value);
                 if (totalQty > this.total_inputed_qty) {
                     $.notify(
-                        "Quantity must be less than or equal total Quantity!total Qty=" +
+                        "Quantity must be less than or equal total inputed Quantity!total Qty=" +
                             this.total_inputed_qty,
+                        "error"
+                    );
+                } else if (totalValue > this.total_inputed_value) {
+                    $.notify(
+                        "Value must be less than or equal total Consignment Value!total Value=" +
+                            this.total_inputed_value,
                         "error"
                     );
                 } else {
@@ -1455,17 +1625,26 @@ export default {
                 this.pi_input.f_qty != ""
             ) {
                 var totalQty = 0;
+                var totalValue = 0;
                 var piFieldIndex = this.pi_field_edit_index;
                 this.inputField.pi.forEach(function callback(val, index) {
                     if (index != piFieldIndex) {
                         totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                        totalValue += val.value ? parseFloat(val.value) : 0;
                     }
                 });
                 totalQty += parseFloat(this.pi_input.f_qty);
+                totalValue += parseFloat(this.pi_input.value);
                 if (totalQty > this.total_inputed_qty) {
                     $.notify(
-                        "Quantity must be less than or equal total Quantity!total Qty=" +
+                        "Quantity must be less than or equal total inputed Quantity!total Qty=" +
                             this.total_inputed_qty,
+                        "error"
+                    );
+                } else if (totalValue > this.total_inputed_value) {
+                    $.notify(
+                        "Value must be less than or equal total Consignment Value!total Value=" +
+                            this.total_inputed_value,
                         "error"
                     );
                 } else {
@@ -1516,6 +1695,17 @@ export default {
             this.totalPiQuantity = totalQty;
             this.totalPiValue = totalValue;
             this.checkPiQtyAndInputedQty();
+            this.checkPiValueAndInputedValue();
+        },
+        checkPiValueAndInputedValue() {
+            if (
+                parseFloat(this.totalPiValue) >
+                parseFloat(this.total_inputed_value)
+            ) {
+                this.totalPiInputedValueCheck = true;
+            } else {
+                this.totalPiInputedValueCheck = false;
+            }
         },
         checkPiQtyAndInputedQty() {
             if (
@@ -1593,12 +1783,24 @@ export default {
             this.inputField.acc_value = "";
             this.inputField.acc_currency = "";
             this.totalQtyCheck = false;
+            this.totalValueCheck = false;
             this.total_inputed_qty = 0;
+            this.total_inputed_value = 0;
             this.totalPiInputedQtyCheck = false;
+            this.totalPiInputedValueCheck = false;
             this.inputField.pi = [];
             if (this.inputField.ilc_nbr) {
                 this.resultData.btb_list.forEach((val) => {
                     if (val.id == this.inputField.ilc_nbr) {
+                        if (val.lc_status === "Local") {
+                            this.inputField.ship_mode = this.data.local_ship;
+                            this.inputField.country = this.data.local_country;
+                            this.doc_date = "Delivery Challan Date";
+                        } else {
+                            this.doc_date = "B.L. Date";
+                            this.inputField.ship_mode = "";
+                            this.inputField.country = "";
+                        }
                         this.inputField.supplier = val.sup_name;
                         this.inputField.unit = val.hr_unit_short_name;
                         this.inputField.file = val.file_no;
@@ -1623,6 +1825,21 @@ export default {
                 });
             }
         },
+        checkTotalvalue() {
+            var total_amend_value = this.inputField.total_amend_value
+                ? parseFloat(this.inputField.total_amend_value)
+                : 0;
+            this.total_inputed_value = this.inputField.pkg_value
+                ? parseFloat(this.inputField.pkg_value)
+                : 0;
+
+            if (this.total_inputed_value > total_amend_value) {
+                this.totalValueCheck = true;
+            } else {
+                this.totalValueCheck = false;
+            }
+            this.checkPiValueAndInputedValue();
+        },
         checkTotalQuantity() {
             var fab_qty = this.inputField.fab_qty
                 ? parseFloat(this.inputField.fab_qty)
@@ -1641,6 +1858,58 @@ export default {
             }
             this.checkPiQtyAndInputedQty();
         },
+
+        portWiseShipMode() {
+            this.inputField.ship_mode = null;
+            Object.values(this.port_list).find((value, index) => {
+                if (value.id === this.inputField.port) {
+                    if (value.port_name.toLowerCase().trim() === "chittagong") {
+                        Object.values(this.resultData.ship_mode).find(
+                            (value1, index1) => {
+                                if (
+                                    value1.shipping_mode_name
+                                        .toLowerCase()
+                                        .trim() === "sea"
+                                ) {
+                                    this.inputField.ship_mode = value1.id;
+                                    this.shipModeWiseBlDateNameAndField();
+                                }
+                            }
+                        );
+                    } else if (
+                        value.port_name.toLowerCase().trim() === "dhaka"
+                    ) {
+                        Object.values(this.resultData.ship_mode).find(
+                            (value2, index2) => {
+                                if (
+                                    value2.shipping_mode_name
+                                        .toLowerCase()
+                                        .trim() === "air"
+                                ) {
+                                    this.inputField.ship_mode = value2.id;
+                                    this.shipModeWiseBlDateNameAndField();
+                                }
+                            }
+                        );
+                    } else if (
+                        value.port_name.toLowerCase().trim() === "benapole"
+                    ) {
+                        Object.values(this.resultData.ship_mode).find(
+                            (value3, index3) => {
+                                if (
+                                    value3.shipping_mode_name
+                                        .toLowerCase()
+                                        .trim() === "truck"
+                                ) {
+                                    this.inputField.ship_mode = value3.id;
+                                    this.shipModeWiseBlDateNameAndField();
+                                }
+                            }
+                        );
+                    }
+                }
+            });
+        },
         shipModeWiseBlDateNameAndField() {
             var shipping_mode_name = "";
             this.resultData.ship_mode.forEach((val) => {
@@ -1652,13 +1921,18 @@ export default {
             });
             this.doc_date = "B.L. Dt";
             this.epz_ship_mode = false;
+            this.truck_ship_mode = false;
             this.road_ship_mode = false;
             this.inputField.epz_id = "";
             if (shipping_mode_name == "air") {
                 this.doc_date = "Air Way B.L. Dt";
-            } else if (shipping_mode_name == "truck" && this.inputField.lc_status === 'Local') {
+            } else if (
+                shipping_mode_name == "truck" &&
+                this.inputField.lc_status === "Local"
+            ) {
                 this.doc_date = "Delivery Challan Date";
             } else if (shipping_mode_name == "truck") {
+                this.truck_ship_mode = true;
                 this.doc_date = "Tr. Dt";
             } else if (shipping_mode_name == "road") {
                 this.road_ship_mode = true;
@@ -1670,19 +1944,41 @@ export default {
                 this.inputField.ship_co = "";
             }
         },
-        update() {
+        update(e) {
             try {
                 if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
                     $.notify(
-                        "Quantity must be less than or equal total Quantity!",
+                        "Quantity must be less than or equal total Inputed Quantity!",
+                        "error"
+                    );
+                } else if (
+                    this.totalValueCheck ||
+                    this.totalPiInputedValueCheck
+                ) {
+                    $.notify(
+                        "Value must be less than or equal total Consignment Value!",
                         "error"
                     );
                 } else {
+                    e.preventDefault();
+                    let formData = new FormData();
+                    formData.append("btmafile", this.inputField.btmafile);
+                    formData.append("mushokfile", this.inputField.mushokfile);
+                    formData.append(
+                        "inputField",
+                        JSON.stringify(this.inputField)
+                    );
+
                     axios
                         .post(
                             "/commercial/import/local_chalan/edit/" +
                                 this.inputField.import_master_id,
-                            this.inputField
+                            formData,
+                            {
+                                headers: {
+                                    "Content-Type": "multipart/form-data",
+                                },
+                            }
                         )
                         .then(function (response) {
                             if (response.data.type === "success") {
@@ -1727,6 +2023,20 @@ export default {
 
             this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value;
             this.pi_input.total_inv_value = value == 0 ? "" : value;
+        },
+        onBtmaFileChange(event) {
+            this.inputField.btmafile = event.target.files[0];
+        },
+        onMushokFileChange(event) {
+            this.inputField.mushokfile = event.target.files[0];
+        },
+        download(type) {
+            window.location.href =
+                window.location.origin +
+                "/commercial/import/local_chalan/downloadFile/" +
+                this.inputField.import_master_id +
+                "/" +
+                type;
         },
     },
 };

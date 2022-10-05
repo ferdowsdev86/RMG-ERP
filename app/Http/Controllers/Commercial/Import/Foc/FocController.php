@@ -24,7 +24,7 @@ class FocController extends Controller
             ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
             ->leftJoin('cm_file as f','a.file_id','=','f.id')
             ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
-            ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+            ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
             ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
             ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
@@ -124,7 +124,7 @@ class FocController extends Controller
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
                     ->leftJoin('cm_file as f','a.file_id','=','f.id')
                     ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
-                    ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+                    ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
                     ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
                     ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
                     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
@@ -216,7 +216,7 @@ class FocController extends Controller
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
                     ->leftJoin('cm_file as f','a.file_id','=','f.id')
                     ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
-                    ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+                    ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
                     ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
                     ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
                     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
@@ -293,9 +293,9 @@ class FocController extends Controller
         ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
         ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
         ->leftJoin('cm_file AS f','fc.file_id','f.id')
-        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
+        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
         ->leftJoin('mr_buyer AS br','sc.mr_buyer_b_id','br.b_id')
-        ->select('f.file_no','b.bank_name','b.short_code','bb.branch_name','bb.address','br.b_shortname','u.hr_unit_name','u.hr_unit_logo','u.hr_unit_address','u.hr_unit_telephone')
+        ->select('f.file_no','b.bank_name','b.short_code','bb.branch_name','bb.address','br.b_shortname','h.hr_unit_name','h.hr_unit_logo','h.hr_unit_address','h.hr_unit_telephone')
         ->where('fc.id',$id)
         ->first();
 
@@ -309,11 +309,11 @@ class FocController extends Controller
         $import_foc = DB::table('mbmcomm.import_foc as fc')
         ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
         ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
+        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
         ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
         ->leftJoin('currencies AS c','fc.currency_id','c.id')
-        ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
-        'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
+        ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','h.hr_unit_name','h.hr_unit_logo',
+        'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
         ->where('fc.id',$id)
         ->first();
         $import_foc->value = number_format($import_foc->value,2,'.',',');
@@ -339,12 +339,12 @@ class FocController extends Controller
         $import_foc = DB::table('mbmcomm.import_foc as fc')
         ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
         ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
         ->leftJoin('cm_file AS f','fc.file_id','f.id')
+        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
         ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
         ->leftJoin('currencies AS c','fc.currency_id','c.id')
-        ->select('fc.file_id','f.file_no','fc.invoice_no','fc.bl_no','fc.hbl_no','fc.bl_date','fc.invoice_date','fc.weight',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
-        'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
+        ->select('fc.file_id','f.file_no','fc.invoice_no','fc.bl_no','fc.hbl_no','fc.bl_date','fc.invoice_date','fc.weight',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','h.hr_unit_name','h.hr_unit_logo',
+        'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
         ->where('fc.id',$id)
         ->first();
        

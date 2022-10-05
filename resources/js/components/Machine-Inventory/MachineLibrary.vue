@@ -154,7 +154,6 @@
                                     <a  class='btn btn-xs btn-danger text-white' @click="deleteMachineLibrary(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                  
                                     </template>
-                                  
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->

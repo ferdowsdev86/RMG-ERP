@@ -334,6 +334,45 @@ class FocController extends Controller
 
         return response()->json($import_foc);
     }
+    public function foc_bgmea_certificate(int $id)
+    {
+        $import_foc = DB::table('mbmcomm.import_foc as fc')
+        ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
+        ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
+        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
+        ->leftJoin('cm_file AS f','fc.file_id','f.id')
+        ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
+        ->leftJoin('currencies AS c','fc.currency_id','c.id')
+        ->select('fc.file_id','f.file_no','fc.invoice_no','fc.bl_no','fc.hbl_no','fc.bl_date','fc.invoice_date','fc.weight',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
+        'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
+        ->where('fc.id',$id)
+        ->first();
+       
+        $import_foc->value = number_format($import_foc->value,2,'.',',');
+        $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
+        $import_foc->current_date = date('d-m-Y');
+        $sc_no_date = [];
+        $sc_no_date_value = [];
+        $total_value = [];
+        if(!$file_sales_contract->isEmpty())
+        {
+            foreach ($file_sales_contract as $sc) {
+                $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+                $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
+                $total_value[]=$sc_value;
+            }
+        }
+        $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ',$sc_no_date),', ') : rtrim(implode(' & ',$sc_no_date),' & ')) : "";
+        $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
+        $import_foc->code = $import_foc->file_no.'/'.date('Y');
+        $import_foc->total_value = number_format(array_sum($total_value),2,'.',',');
+
+        
+       
+        
+        return response()->json($import_foc);
+    }
     // public function foc_ud_certificate_bank(int $id)
     // {
     //     $import_foc = DB::table('mbmcomm.import_foc as fc')
@@ -364,4 +403,6 @@ class FocController extends Controller
 
     //     return response()->json($import_foc);
     // }
+
+
 }

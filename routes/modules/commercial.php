@@ -96,6 +96,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('sales-contract/{sales_contract_id}/order-list', 'FocController@sales_contract_orders');
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
+        Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');
         // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
     });
 });

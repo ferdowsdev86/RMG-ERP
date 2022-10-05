@@ -168,6 +168,26 @@
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
+                                                        title="Foc Docs Certificate"
+                                                        @click="
+                                                            viewFocDocsCertificate(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Foc Docs Certificate</span
+                                                        >
+                                                    </a>
+
+                                                    
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
                                                         title="UD Certificate For BGMEA"
                                                         @click="
                                                             viewUDCertificate(
@@ -181,6 +201,44 @@
                                                             >UD Certificate For BGMEA</span
                                                         >
                                                     </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="Foc Bank Certificate"
+                                                        @click="
+                                                            viewFocBankCertificate(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >FOC Bank Certificate</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="FOC BGMEA Certificate"
+                                                        @click="
+                                                            viewFocBGMEACertificate(
+                                                                item
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >FOC BGMEA Certificate</span
+                                                        >
+                                                    </a>
+
+                                                    
                                                     <!-- <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -936,6 +994,12 @@
             :item="focCertificateData"
             @hideModal="focCertificateModal = false"
         />
+        <FocBankCertificate
+            v-if="focBankCertificateModal"
+            :item="focBankCertificateData"
+            @hideModal="focBankCertificateModal = false"
+        />
+
         <UDCertificate
             v-if="udCertificateModal"
             :item="udCertificateData"
@@ -946,6 +1010,16 @@
             :item="udCertificateData"
             @hideModal="udCertificateBankModal = false"
         />
+        <FocDocsCertificate
+            v-if="focDocsCertificateModal"
+            :item="focDocsCertificateData"
+            @hideModal="focDocsCertificateModal = false"
+        />
+        <FocBGMEACertificate
+            v-if="focBGMEACertificateModal"
+            :item="focBGMEACertificateData"
+            @hideModal="focBGMEACertificateModal = false"
+        />
     </div>
 
 </template>
@@ -955,10 +1029,15 @@ import FocCertificate from "./FocCertificate";
 import UDCertificate from "./UDCertificate";
 import UDCertificateBank from "./UDCertificateBank";
 import ViewModal from "./ViewModal";
+import FocBankCertificate from "./FocBankCertificate";
+import FocDocsCertificate from "./FocDocsCertificate";
+import FocBGMEACertificate from "./FocBGMEACertificate";
+
+
 export default {
     name: "Foc_List",
     components: {
-        FocCertificate,UDCertificate,ViewModal,UDCertificateBank
+        FocCertificate,UDCertificate,ViewModal,UDCertificateBank,FocBankCertificate,FocDocsCertificate,FocBGMEACertificate
     },
     data() {
         return {
@@ -966,7 +1045,12 @@ export default {
             focEntryModal: false,
             poListDataModal: false,
             focViewModal: false,
+            focBankCertificateModal: false,
             focCertificateModal: false,
+            focDocsCertificateModal: false,
+            focBGMEACertificateModal: false,
+            
+          
             udCertificateModal: false,
             udCertificateBankModal: false,
             modalType:'Add',
@@ -974,6 +1058,9 @@ export default {
             fields: {},
             focViewData: {},
             focCertificateData: {},
+            focBankCertificateData: {},
+            focDocsCertificateData: {},
+            focBGMEACertificateData: {},
             udCertificateData: {},
             files:[],
             shipping_modes:[],
@@ -1511,6 +1598,55 @@ export default {
                 console.log(e);
             }
         },
+        viewFocBankCertificate(item) {
+          
+            this.focBankCertificateData = {};
+            try {
+                axios
+                    .get("/commercial/import/foc/bgmea_certificate/" + item.id)
+                    .then((response) => {
+                        this.focBankCertificateData = response.data;
+                        this.focBankCertificateModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+
+          
+        },
+        viewFocDocsCertificate(item) {
+            this.focDocsCertificateData = {};
+            try {
+                axios
+                    .get("/commercial/import/foc/certificate/" + item.id)
+                    .then((response) => {
+                        this.focDocsCertificateData = response.data;
+                        this.focDocsCertificateModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFocBGMEACertificate(item) {
+
+            this.focBGMEACertificateData = {};
+            try {
+                axios
+                    .get("/commercial/import/foc/bgmea_certificate/" + item.id)
+                    .then((response) => {
+                        this.focBGMEACertificateData = response.data;
+                        this.focBGMEACertificateModal = true;
+                        
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+
+
+        },
+
         viewUDCertificate(item) {
             this.udCertificateData = {};
             try {

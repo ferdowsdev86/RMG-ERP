@@ -107,8 +107,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('/{id}', 'BillOfEntrySubmissionController@show');
         Route::get('/{id}/edit', 'BillOfEntrySubmissionController@edit');
         Route::put('/{id}', 'BillOfEntrySubmissionController@update');
-        Route::get('get_import_data/{unit_id}', 'BillOfEntrySubmissionController@get_import_data');
-        Route::get('get_file_data/{unit_id}', 'BillOfEntrySubmissionController@get_file_data');
+        Route::get('get_import_data/{unit_id}/{bank_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
     });
 });
@@ -133,8 +132,10 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
 Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {
     Route::get('entry', 'CashIncentiveController@create');
     Route::post('store', 'CashIncentiveController@store');
+    Route::get('show/{id}', 'CashIncentiveController@show');
     Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
     Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
+    Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
 });
 /*-------shipment status--------*/
 

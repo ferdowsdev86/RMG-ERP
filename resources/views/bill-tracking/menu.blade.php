@@ -15,9 +15,16 @@ $segment4 = request()->segment(4);
         </li>
 
         @if(auth()->user()->canany(['Bill Tracking Dashboard']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment1 == 'bill-tracking'?'active':'' }}">
+        <li class="{{ $segment2 == 'bill-tracking'?'active':'' }}">
             <a href="{{ url('/bill-tracking') }}" class="iq-waves-effect"><i class="fa fa-money"></i><span>Bill Tracking Dashboard
                 </span></a>
+        </li>
+        @endif
+
+        @if (auth()->user()->canany(['Bill Tracking Reports']) || $user->hasRole('Super Admin'))
+        <li class="@if ($segment2 == 'reports' && $segment3 == 'builder') active @endif">
+            <a href="{{ url('bill_tracking/reports/builder') }}" class="iq-waves-effect"><i
+                    class="las la-search"></i><span>Search</span></a>
         </li>
         @endif
 

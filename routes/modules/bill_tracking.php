@@ -2,6 +2,7 @@
 Route::resource('bill-tracking', 'BillTracking\BillTrackingController');
 Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
+Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
 Route::resource('bill-finace', 'BillTracking\BillFinaceController');
 
@@ -14,5 +15,13 @@ Route::get('billReceive/{type}', 'BillTracking\BillReceiveController@downloadFil
 
 //setup
 Route::resource('bill_tracking/setup/transport_name', 'BillTracking\Setup\TransportNameController');
+
+Route::group(['prefix' => 'bill_tracking/reports'], function () {
+    Route::get('builder', 'BillTracking\Reports\ReportBuilderController@index');
+    Route::group(['prefix' => 'builder'], function () {
+        Route::get('data', 'BillTracking\Reports\ReportBuilderController@report_data');
+    });
+    Route::get('invoices', 'BillTracking\Reports\ReportBuilderController@invoice_list');
+});
 
 

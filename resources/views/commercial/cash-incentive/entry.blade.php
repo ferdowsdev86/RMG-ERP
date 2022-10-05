@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Cash Incentive')
+@section('title', 'Cash Incentive Entry')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -10,7 +10,7 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
                 </li>
-                <li class="active"> Cash Incentivee</li>
+                <li class="active"> Cash Incentive</li>
             </ul><!-- /.breadcrumb -->
         </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Models\BillTracking\Setup;
 
+use App\Models\Hr\Department;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -30,5 +31,10 @@ class BillType extends Model
         static::updating(function ($model) {
             $model->updated_by = auth()->user()->id;
         });
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id', 'hr_department_id');
     }
 }

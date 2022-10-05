@@ -155,7 +155,7 @@
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" readonly />
+                                                                <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
                                                                 <label for="lc_number" >L/C number</label>
                                                                 <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                             </div>

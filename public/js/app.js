@@ -94350,8 +94350,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "lc_number",
-      autocomplete: "off",
-      readonly: ""
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.lc_number

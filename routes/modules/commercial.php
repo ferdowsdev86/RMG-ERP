@@ -80,6 +80,7 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('list', 'ChalanController@showList');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
     Route::get('ib-letter/{id}', 'ChalanController@ibLetter');
+    Route::get('sobg-letter/{id}', 'ChalanController@sobgLetter');
     Route::get('ifsg-letter/{id}', 'ChalanController@ifsgLetter');
     Route::get('ic-letter/{id}', 'ChalanController@icLetter');
     Route::get('fcc-letter/{id}', 'ChalanController@fccLetter');

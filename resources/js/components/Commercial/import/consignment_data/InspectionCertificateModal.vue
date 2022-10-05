@@ -57,21 +57,21 @@
                                                         alt="Image Not Found"
                                                         style="max-height: 70px"
                                                     />
-                                                    <p>
-                                                        Date:
-                                                        {{
-                                                            month[
-                                                                date.getMonth()
-                                                            ]
-                                                        }}
-                                                        {{ date.getDate() }} ,
-                                                        {{ date.getFullYear() }}
-                                                    </p>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
+                                                <p>
+                                                    Date:
+                                                    {{
+                                                        month[
+                                                            date.getMonth()
+                                                        ]
+                                                    }}
+                                                    {{ date.getDate() }} ,
+                                                    {{ date.getFullYear() }}
+                                                </p>
                                                 <p style="text-align: center">
                                                     <b
                                                         ><u

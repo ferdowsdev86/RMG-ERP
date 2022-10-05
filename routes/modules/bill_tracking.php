@@ -2,6 +2,7 @@
 Route::resource('bill-tracking', 'BillTracking\BillTrackingController');
 Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
+Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
 Route::resource('bill-finace', 'BillTracking\BillFinaceController');
 

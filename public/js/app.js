@@ -35160,14 +35160,14 @@ __webpack_require__.r(__webpack_exports__);
       tags: [],
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
         machine_full_name: "",
         machine_short_name: "",
         brand_name: "",
         machine_model: [{
-          machine_model: ''
+          model_name: ""
         }]
       },
       fieldsEdit: {
@@ -35175,7 +35175,7 @@ __webpack_require__.r(__webpack_exports__);
         machine_short_name: "",
         brand_name: "",
         machine_model: [{
-          machine_model: ''
+          model_name: ""
         }]
       },
       search: "",
@@ -35283,9 +35283,9 @@ __webpack_require__.r(__webpack_exports__);
         machine_short_name: "",
         brand_name: "",
         machine_model: [{
-          machine_model: ''
+          model_name: ""
         }]
-      }, this.modalType = 'Add';
+      }, this.modalType = "Add";
       this.modalTitle = "Add Machine Library";
       this.dialog = true;
     },
@@ -35300,8 +35300,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/machine-library/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/machine-library/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -35317,7 +35317,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     addMachineLibraryRow: function addMachineLibraryRow() {
       this.fields.machine_model.push({
-        machine_model: ''
+        machine_model: ""
       });
     },
     removeMachineLibraryRow: function removeMachineLibraryRow(index) {
@@ -35325,13 +35325,26 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.machine_model.splice(index, 1);
       }
     },
+    addEditMachineLibraryRow: function addEditMachineLibraryRow() {
+      this.fieldsEdit.machine_model.push({
+        machine_model: ""
+      });
+    },
+    removeEditMachineLibraryRow: function removeEditMachineLibraryRow(index) {
+      if (this.fieldsEdit.machine_model.length !== 1) {
+        this.fieldsEdit.machine_model.splice(index, 1);
+      }
+    },
     editMachineLibrary: function editMachineLibrary(data, k) {
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.documents_address = data.documents_address;
-      this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
+      this.fieldsEdit.machine_full_name = data.machine_full_name;
+      this.fieldsEdit.machine_short_name = data.machine_short_name;
+      this.fieldsEdit.brand_name = data.brand_name;
+      this.fieldsEdit.machine_model = data.machine_model;
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Machine Library";
+      console.log(this.fieldsEdit.machine_model);
       this.dialog = true;
     },
     update: function update() {
@@ -35340,21 +35353,26 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/machine-library/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/machine-library/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
-            _this2.filteredData[k].country_id = response.data.value.country_id;
-            _this2.filteredData[k].documents_address = response.data.value.documents_address;
-            _this2.filteredData[k].country = response.data.value.country;
+            _this2.filteredData[k].machine_full_name = response.data.value.machine_full_name;
+            _this2.filteredData[k].machine_short_name = response.data.value.machine_short_name;
+            _this2.filteredData[k].brand_name = response.data.value.brand_name;
+            _this2.filteredData[k].machine_model = response.data.value.machine_model;
             _this2.fieldsEdit = {
-              country_id: "",
-              documents_address: ""
+              machine_full_name: "",
+              machine_short_name: "",
+              brand_name: "",
+              machine_model: [{
+                model_name: ""
+              }]
             };
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -35372,13 +35390,13 @@ __webpack_require__.r(__webpack_exports__);
             machine_short_name: "",
             brand_name: "",
             machine_model: [{
-              machine_model: ''
+              machine_model: ""
             }]
           };
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -35480,7 +35498,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         to_date: '',
         from_date: '',
         date_type: 'month',
-        // columns:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}],
         columns: [{
           'sl': 3,
           'name': 'id'
@@ -35491,11 +35508,23 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
           'sl': 8,
           'name': 'designation'
         }, {
-          'sl': 16,
-          'name': 'salary'
+          'sl': 12,
+          'name': 'doj'
+        }, {
+          'sl': 17,
+          'name': 'line'
         }, {
           'sl': 18,
-          'name': 'line'
+          'name': 'salary'
+        }, {
+          'sl': 19,
+          'name': 'basic'
+        }, {
+          'sl': 34,
+          'name': 'last_increment'
+        }, {
+          'sl': 35,
+          'name': 'last_update'
         }],
         department: [],
         designation: [],
@@ -35556,55 +35585,37 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         'name': 'grade_name'
       }, {
         'sl': 16,
-        'name': 'salary'
-      }, {
-        'sl': 17,
         'name': 'floor'
       }, {
-        'sl': 18,
+        'sl': 17,
         'name': 'line'
       }, {
+        'sl': 18,
+        'name': 'salary'
+      }, {
         'sl': 19,
-        'name': 'nid'
+        'name': 'basic'
       }, {
         'sl': 20,
-        'name': 'blood_group'
-      }, {
-        'sl': 21,
-        'name': 'shift'
+        'name': 'nid'
       }, {
         'sl': 22,
-        'name': 'last_education'
+        'name': 'shift'
       }, {
         'sl': 23,
-        'name': 'father_name'
-      }, {
-        'sl': 24,
-        'name': 'mother_name'
-      }, {
-        'sl': 25,
-        'name': 'present_address'
-      }, {
-        'sl': 26,
-        'name': 'permanent_address'
-      }, {
-        'sl': 27,
-        'name': 'permanent_district'
-      }, {
-        'sl': 28,
-        'name': 'permanent_upazila'
-      }, {
-        'sl': 29,
-        'name': 'spouse_name'
-      }, {
-        'sl': 30,
-        'name': 'religion'
-      }, {
-        'sl': 31,
-        'name': 'rfid'
+        'name': 'last_education'
       }, {
         'sl': 32,
+        'name': 'rfid'
+      }, {
+        'sl': 33,
         'name': 'as_status_date'
+      }, {
+        'sl': 34,
+        'name': 'last_increment'
+      }, {
+        'sl': 35,
+        'name': 'last_update'
       }],
       desigCondition: [{
         'label': '=',
@@ -35893,6 +35904,9 @@ __webpack_require__.r(__webpack_exports__);
     },
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, ' ');
+    },
+    columnSumName: function columnSumName(text) {
+      return text.replace(/(?:_)/g, ' ');
     },
     sortBy: function sortBy(field) {
       if (this.fields.report_type === 'employee') {
@@ -142943,7 +142957,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Machine Library List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Machine Library List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -142991,7 +143005,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterNameInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -143050,7 +143064,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterShortCodeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -143109,7 +143123,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterEmailInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -143168,7 +143182,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterTypeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -143271,7 +143285,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -143445,30 +143459,30 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: document.machine_model,
-        expression: "document.machine_model"
+        value: document.model_name,
+        expression: "document.model_name"
       }],
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "brand_name",
-        placeholder: "Brand Name",
+        id: "machine_model-" + i,
+        placeholder: "Machine Model",
         autocomplete: "off",
         required: ""
       },
       domProps: {
-        value: document.machine_model
+        value: document.model_name
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
 
-          _vm.$set(document, "machine_model", $event.target.value);
+          _vm.$set(document, "model_name", $event.target.value);
         }
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "machine_model"
+        "for": "machine_model-" + i
       }
     }, [_vm._v("Machine Model")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-1"
@@ -143504,60 +143518,175 @@ var render = function render() {
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("v-select", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.machine_full_name,
+      expression: "fieldsEdit.machine_full_name"
+    }],
+    staticClass: "form-control",
     attrs: {
-      options: _vm.countryList,
-      label: "cnt_name",
-      reduce: function reduce(country) {
-        return country.cnt_id;
-      },
-      id: "country"
+      type: "text",
+      id: "machine_full_name",
+      placeholder: "Machine Full Name",
+      autocomplete: "off",
+      required: ""
     },
-    model: {
-      value: _vm.fieldsEdit.country_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fieldsEdit, "country_id", $$v);
-      },
-      expression: "fieldsEdit.country_id"
+    domProps: {
+      value: _vm.fieldsEdit.machine_full_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsEdit, "machine_full_name", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "country"
+      "for": "machine_full_name"
     }
-  }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Machine Full Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("textarea", {
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fieldsEdit.documents_address,
-      expression: "fieldsEdit.documents_address"
+      value: _vm.fieldsEdit.machine_short_name,
+      expression: "fieldsEdit.machine_short_name"
     }],
     staticClass: "form-control",
     attrs: {
-      rows: "2",
-      id: "documents_address"
+      type: "text",
+      id: "machine_short_name",
+      placeholder: "Machine Short Name",
+      autocomplete: "off",
+      required: ""
     },
     domProps: {
-      value: _vm.fieldsEdit.documents_address
+      value: _vm.fieldsEdit.machine_short_name
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fieldsEdit, "documents_address", $event.target.value);
+        _vm.$set(_vm.fieldsEdit, "machine_short_name", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "documents_address"
+      "for": "machine_short_name"
     }
-  }, [_vm._v("Document")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Machine Short Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.brand_name,
+      expression: "fieldsEdit.brand_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "brand_name",
+      placeholder: "Brand Name",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsEdit.brand_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsEdit, "brand_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "brand_name"
+    }
+  }, [_vm._v("Brand Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, _vm._l(_vm.fieldsEdit.machine_model, function (document, i) {
+    return _c("div", {
+      key: i,
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col-11"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: document.model_name,
+        expression: "document.model_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "machine_model-" + i,
+        placeholder: "Machine Model",
+        autocomplete: "off",
+        required: ""
+      },
+      domProps: {
+        value: document.model_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(document, "model_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "machine_model-" + i
+      }
+    }, [_vm._v("Machine Model")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col-1"
+    }, [i !== 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-danger text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeEditMachineLibraryRow(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })]) : _vm._e(), _vm._v(" "), i == 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-success text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: _vm.addEditMachineLibraryRow
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-plus"
+    })]) : _vm._e()])]);
+  }), 0)]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -143570,7 +143699,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -144300,7 +144429,7 @@ var render = function render() {
       "for": "to_designation"
     }
   }, [_vm._v("To Designation ")])], 1) : _vm._e()])])]) : _vm._e()])]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "row p-0"
+    staticClass: "row p-0 mt-0"
   }, [_c("div", {
     staticClass: "col-sm-3"
   }, [_c("button", {
@@ -144399,7 +144528,7 @@ var render = function render() {
       "for": "max_len"
     }
   }, [_vm._v("Max")])])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "row p-0"
+    staticClass: "row p-0 mt-0"
   }, [_c("div", {
     staticClass: "col-sm-3"
   }, [_c("button", {
@@ -144524,7 +144653,7 @@ var render = function render() {
   }, [_vm._m(2), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _c("div", {
-    staticClass: "scolumn_section_content",
+    staticClass: "column_section_content",
     attrs: {
       id: "column-section"
     }
@@ -144742,9 +144871,24 @@ var render = function render() {
       border: "1",
       cellpadding: "5"
     }
-  }, [_c("thead", [_c("tr", [_vm._l(_vm.columnSequence, function (col) {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "text-center text-white bg-primary",
+    attrs: {
+      colspan: _vm.columnSequence.length
+    }
+  }, [_vm._v("Operator Detail")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center text-white bg-success",
+    attrs: {
+      colspan: _vm.getData.columnOprCount
+    }
+  }, [_vm._v("Operation Skill Detail")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center text-white bg-info",
+    attrs: {
+      colspan: _vm.getData.columnSumCount
+    }
+  }, [_vm._v("Operator Summery")])]), _vm._v(" "), _c("tr", [_vm._l(_vm.columnSequence, function (col) {
     return _c("th", {
-      staticClass: "capitalize cursor-pointer text-center",
+      staticClass: "capitalize cursor-pointer text-center bg-primary text-white",
       on: {
         click: function click($event) {
           return _vm.sortBy(col.name);
@@ -144761,17 +144905,19 @@ var render = function render() {
     })])]);
   }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol, k) {
     return _vm.fields.report_type === "skill-matrix" ? _c("th", {
-      staticClass: "capitalize cursor-pointer text-center"
+      staticClass: "capitalize cursor-pointer text-center bg-success text-white"
     }, [_c("span", [_vm._v(_vm._s(addcol))])]) : _vm._e();
   }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (addcolsum) {
     return _vm.fields.report_type === "skill-matrix" ? _c("th", {
-      staticClass: "capitalize cursor-pointer text-center"
-    }, [_c("span", [_vm._v(_vm._s(addcolsum))])]) : _vm._e();
+      staticClass: "capitalize cursor-pointer text-center bg-info text-white"
+    }, [_c("span", {
+      domProps: {
+        innerHTML: _vm._s(_vm.columnSumName(addcolsum))
+      }
+    })]) : _vm._e();
   })], 2)]), _vm._v(" "), _c("tbody", [_vm._l(_vm.sortedData, function (d) {
     return _c("tr", [_vm._l(_vm.columnSequence, function (col) {
-      return _c("td", [col.name === "name" || col.name === "designation" || col.name === "department" || col.name === "service_length" ? _c("p", {
-        staticClass: "text-block-extra"
-      }, [col.name === "name" ? _c("a", {
+      return _c("td", [col.name === "name" || col.name === "designation" || col.name === "department" || col.name === "service_length" ? _c("p", {}, [col.name === "name" ? _c("a", {
         staticClass: "text-black",
         attrs: {
           href: _vm.base_url + "/hr/recruitment/employee/show/" + d.id,
@@ -144782,12 +144928,12 @@ var render = function render() {
           "data-original-title": "Employee Details"
         }
       }, [_vm._v("\n                                                " + _vm._s(d[col.name]) + "\n                                            ")]) : _c("a", [_vm._v("\n                                                " + _vm._s(d[col.name]) + "\n                                            ")])]) : _c("p", [_vm._v("\n                                            " + _vm._s(d[col.name]) + "\n                                        ")])]);
-    }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol) {
+    }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol, dk) {
       return _vm.fields.report_type === "skill-matrix" ? _c("td", {
         staticClass: "capitalize"
-      }, [_c("span")]) : _vm._e();
+      }, [_c("span", [_vm._v("\n                                            " + _vm._s(d.skill_details[dk] ? d.skill_details[dk].efficiency_level : "") + "\n                                            \n                                        ")])]) : _vm._e();
     }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (adcolsum) {
-      return _vm.fields.report_type === "skill-matrix" ? _c("td") : _vm._e();
+      return _vm.fields.report_type === "skill-matrix" ? _c("td", [_vm._v("\n                                        " + _vm._s(d[adcolsum] ? d[adcolsum] : "") + "\n                                    ")]) : _vm._e();
     })], 2);
   }), _vm._v(" "), _vm.resultData.length === 0 ? _c("tr", [_c("td", {
     attrs: {
@@ -220196,7 +220342,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n -webkit-appearance:none;\n -moz-appearance:none;\n appearance:none;\n background:none;\n border:1px solid transparent;\n border-left:none;\n box-shadow:none;\n color:var(--vs-search-input-color);\n flex-grow:1;\n font-size:var(--vs-font-size);\n line-height:var(--vs-line-height);\n margin:4px 0 0;\n max-width:100%;\n outline:none;\n padding:0 7px;\n width:0;\n z-index:1;\n height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

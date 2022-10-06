@@ -105,11 +105,20 @@
                                                     class="las la-cog action-icon-group"
                                                 ></i>
                                             </a>
-                                            <div class="dropdown-menu" style="position: absolute;
+                                            <div
+                                                class="dropdown-menu"
+                                                style="
+                                                    position: absolute;
                                                     will-change: transform;
                                                     top: -15px;
                                                     left: 0px;
-                                                    transform: translate3d(-150px, -52px, 0px);">
+                                                    transform: translate3d(
+                                                        -150px,
+                                                        -52px,
+                                                        0px
+                                                    );
+                                                "
+                                            >
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -138,7 +147,7 @@
                                                         >Edit</span
                                                     >
                                                 </a>
-                                                 <a
+                                                <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
@@ -163,9 +172,7 @@
                                                     data-placement="top"
                                                     title="LTR"
                                                     @click="
-                                                        viewLtrDocument(
-                                                            item
-                                                        )
+                                                        viewLtrDocument(item)
                                                     "
                                                     ><i
                                                         class="text-warning fa fa-file bigger-120"
@@ -174,7 +181,7 @@
                                                         >LTR</span
                                                     >
                                                 </a>
-                                                 <a
+                                                <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
@@ -189,10 +196,11 @@
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"
-                                                        >C&amp;F Forwarding Document</span
+                                                        >C&amp;F Forwarding
+                                                        Document</span
                                                     >
                                                 </a>
-                                                 <a
+                                                <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
@@ -207,7 +215,8 @@
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"
-                                                        >Freight Certificate</span
+                                                        >Freight
+                                                        Certificate</span
                                                     >
                                                 </a>
 
@@ -237,9 +246,7 @@
                                                     data-placement="top"
                                                     title="Indemnity Bonds Latter"
                                                     @click="
-                                                        viewIndemnityBonds(
-                                                            item
-                                                        )
+                                                        viewIndemnityBonds(item)
                                                     "
                                                     ><i
                                                         class="text-warning fa fa-file bigger-120"
@@ -248,7 +255,44 @@
                                                         >Indemnity Bonds</span
                                                     >
                                                 </a>
-
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Submission of Bank Guarantee"
+                                                    @click="
+                                                        dialog = true;
+                                                        selectedItemForSubmission =
+                                                            item;
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Submission of Bank
+                                                        Guarantee</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Indemnity for Shipping Guarantee"
+                                                    @click="
+                                                        viewIndemnityForShippingGuarantee(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Indemnity for Shipping
+                                                        Guarantee</span
+                                                    >
+                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -264,7 +308,8 @@
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"
-                                                        >Inspection Certificate</span
+                                                        >Inspection
+                                                        Certificate</span
                                                     >
                                                 </a>
                                                 <a
@@ -282,7 +327,8 @@
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"
-                                                        >Freight Charges Certificate</span
+                                                        >Freight Charges
+                                                        Certificate</span
                                                     >
                                                 </a>
                                                 <a
@@ -313,6 +359,74 @@
                         </v-col>
                     </v-row>
                 </v-main>
+                <!-- Submission of bank Guarantee modal -->
+                <v-dialog v-model="dialog" persistent max-width="500px">
+                    <v-card>
+                        <v-card-title class="modal-card-title">
+                            <h6 class="font-weight-bold modal-h4 text-center">
+                                Submission of bank Guarantee
+                            </h6>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="text"
+                                                id="attn"
+                                                v-model="
+                                                    submissionOfBankGuaranteeInput.attn
+                                                "
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="attn">ATTN</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div
+                                            class="form-group has-required has-float-label"
+                                        >
+                                            <v-select
+                                                class="select-data"
+                                                v-model="
+                                                    submissionOfBankGuaranteeInput.type
+                                                "
+                                                :options="[
+                                                    'RELEASED',
+                                                    'CANCELED',
+                                                ]"
+                                                placeholder="Choose Type..."
+                                            ></v-select>
+
+                                            <label for="type"> Type </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn
+                                color="blue darken-1"
+                                text
+                                @click="dialog = false"
+                            >
+                                Close
+                            </v-btn>
+                            <v-btn
+                                color="blue darken-1"
+                                style="color: white"
+                                @click="viewSubmissionOfBankGuarantee()"
+                            >
+                                Done
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+                <!-- Submission of bank Guarantee modal -->
             </v-app>
         </div>
         <ShippingGuaranteeModal
@@ -324,6 +438,17 @@
             v-if="IndemnityBondsModal"
             :item="viewIndemnityBondsData"
             @hideModal="IndemnityBondsModal = false"
+        />
+        <SubmissionOfBankGuaranteeModal
+            v-if="SubmissionOfBankGuaranteeModal"
+            :item="viewSubmissionOfBankGuaranteeData"
+            :inputData="submissionOfBankGuaranteeInput"
+            @hideModal="SubmissionOfBankGuaranteeModal = false"
+        />
+        <IndemnityForShippingGuaranteeModal
+            v-if="IndemnityForShippingGuaranteeModal"
+            :item="viewIndemnityForShippingGuaranteeData"
+            @hideModal="IndemnityForShippingGuaranteeModal = false"
         />
         <InspectionCertificateModal
             v-if="InspectionCertificateModal"
@@ -371,10 +496,10 @@ import AssessmentPurposeModal from "./AssessmentPurposeModal";
 import FreightCertificate from "./FreightCertificate";
 import CFForwardingDocument from "./CFForwardingDocument";
 import IndemnityBondsModal from "./IndemnityBondsModal";
+import SubmissionOfBankGuaranteeModal from "./SubmissionOfBankGuaranteeModal";
+import IndemnityForShippingGuaranteeModal from "./IndemnityForShippingGuaranteeModal";
 import InspectionCertificateModal from "./InspectionCertificateModal";
 import freightchargesCertificateModal from "./freightchargesCertificateModal";
-
-
 
 export default {
     name: "Consignment_Data_List",
@@ -385,32 +510,44 @@ export default {
         FreightCertificate,
         CFForwardingDocument,
         IndemnityBondsModal,
+        SubmissionOfBankGuaranteeModal,
+        IndemnityForShippingGuaranteeModal,
         InspectionCertificateModal,
         freightchargesCertificateModal,
-        LtrDocumentModal
+        LtrDocumentModal,
     },
     data() {
         return {
+            dialog: false,
             filterIlcNbrInput: "",
             search: "",
             ShippingGuaranteeModal: false,
             IndemnityBondsModal: false,
+            SubmissionOfBankGuaranteeModal: false,
             originalDocumentModal: false,
             ltrDocumentModal: false,
             assessmentPurposeModal: false,
             freightCertificateModal: false,
-            InspectionCertificateModal:false,
-            freightchargesCertificateModal:false,
+            InspectionCertificateModal: false,
+            IndemnityForShippingGuaranteeModal: false,
+            freightchargesCertificateModal: false,
             cfForwardingModal: false,
             viewShippingGuaranteeData: [],
             viewOriginalDocumentData: [],
             viewLtrDocumentData: [],
             freightCertificateData: [],
             cfForwardingData: [],
-            viewIndemnityBondsData:[],
-            viewInspectionCertificateData:[],
-            viewFreightchargesCertificateData:[],
+            viewIndemnityBondsData: [],
+            viewSubmissionOfBankGuaranteeData: [],
+            selectedItemForSubmission: null,
+            viewInspectionCertificateData: [],
+            viewIndemnityForShippingGuaranteeData: [],
+            viewFreightchargesCertificateData: [],
             viewAssessmentPurposeData: [],
+            submissionOfBankGuaranteeInput: {
+                attn: "",
+                type: "",
+            },
             headers: [
                 {
                     text: "SL",
@@ -609,6 +746,44 @@ export default {
                 console.log(e);
             }
         },
+        viewSubmissionOfBankGuarantee() {
+            let data = this.selectedItemForSubmission;
+            this.viewSubmissionOfBankGuaranteeData = [];
+            try {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/sobg-letter/" + data.id
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewSubmissionOfBankGuaranteeData =
+                                response.data;
+                            this.dialog = false;
+                            this.SubmissionOfBankGuaranteeModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewIndemnityForShippingGuarantee(data) {
+            this.viewIndemnityForShippingGuaranteeData = [];
+            try {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/ifsg-letter/" + data.id
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewIndemnityForShippingGuaranteeData =
+                                response.data;
+                            this.IndemnityForShippingGuaranteeModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         viewInspectionCertificate(data) {
             this.viewInspectionCertificateData = [];
             try {
@@ -628,10 +803,13 @@ export default {
             this.viewFreightchargesCertificateData = [];
             try {
                 axios
-                    .get("/commercial/import/local_chalan/fcc-letter/" + data.id)
+                    .get(
+                        "/commercial/import/local_chalan/fcc-letter/" + data.id
+                    )
                     .then((response) => {
                         if (response.data.type === "success") {
-                            this.viewFreightchargesCertificateData = response.data;
+                            this.viewFreightchargesCertificateData =
+                                response.data;
                             this.freightchargesCertificateModal = true;
                         }
                     });
@@ -673,7 +851,10 @@ export default {
             this.cfForwardingData = [];
             try {
                 axios
-                    .get("/commercial/import/local_chalan/cf-forwarding/" + data.id)
+                    .get(
+                        "/commercial/import/local_chalan/cf-forwarding/" +
+                            data.id
+                    )
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.cfForwardingData = response.data;

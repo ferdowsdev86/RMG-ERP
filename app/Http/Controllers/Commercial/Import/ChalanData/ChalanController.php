@@ -840,6 +840,8 @@ class ChalanController extends Controller
                 'epz_id' => $inputField->epz_id ?? null,
                 'btma_path' => $btma_dir ?? null,
                 'mushok_path' => $mushok_dir ?? null,
+                'bank_guarantee_no' => $inputField->bank_guarantee_no ?? null,
+                'bank_guarantee_date' => $inputField->bank_guarantee_date ?? null,
             ]);
 
             $import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');
@@ -1052,6 +1054,109 @@ class ChalanController extends Controller
         }
 
     }
+    public function sobgLetter($id)
+    {
+        try {
+            $data['import_master'] = DB::table('mbmcomm.import_master AS a')
+                ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+                ->join('mbmcomm.setup_shipping_mode AS c', 'a.ship_mode_id', 'c.id')
+                ->leftJoin('bank_branch AS d', 'b.bank_branch_id', 'd.id')
+                ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
+                ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
+                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+                ->select('a.*', 'b.lc_number', 'b.lc_date', 'b.mr_cat_id', 'c.shipping_mode_name', 'd.branch_name', 'd.address as bank_address',
+                    'e.bank_name', 'f.file_no', 'f.hr_unit', 'g.sup_name', 'g.sup_code', 'g.sup_address', 'h.ship_company_name', 'boe.entry_no', 'boe.entry_date')
+                ->where('a.id', $id)
+                ->first();
+            if (strtolower($data['import_master']->shipping_mode_name) == 'epz') {
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id', $data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name ?? null;
+                $data['import_master']->epz_address = $cm_epz->address ?? null;
+
+                $data['import_master']->mother_vessel_name = DB::table('mbmcomm.setup_vessel_name')->where('id', $data['import_master']->vessel_id)->first()->vessel_name ?? null;
+            }
+
+            $mr_cat_ids = explode(',', $data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach ($mr_cat_ids as $key => $cat_id) {
+                if ($cat_id == '1') {
+                    $data['import_master']->fabrics_item = true;
+                } else {
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['uom'] = uom_by_id();
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;
+            $data['container'] =  DB::table('mbmcomm.import_child_container')->where('import_id',$id)->get();
+            $data['user'] = auth()->user();
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
+
+    public function ifsgLetter($id)
+    {
+        try {
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+
+            $data['import_master'] = DB::table('mbmcomm.import_master AS a')
+                ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+                ->join('mbmcomm.setup_shipping_mode AS c', 'a.ship_mode_id', 'c.id')
+                ->leftJoin('bank_branch AS d', 'b.bank_branch_id', 'd.id')
+                ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
+                ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
+                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('cm_port AS po', 'a.port_id', 'po.id')
+                ->select('a.*', 'b.lc_number', 'b.lc_date', 'b.mr_cat_id', 'c.shipping_mode_name', 'd.branch_name', 'd.address as bank_address',
+                    'e.bank_name', 'f.file_no', 'f.id as file_id', 'f.hr_unit', 'g.sup_name', 'g.sup_code', 'g.sup_address', 'h.ship_company_name', 'po.port_name', 'po.address as port_address')
+                ->where('a.id', $id)
+                ->first();
+
+            $pkg_currency = $data['currency'][$data['import_master']->pkg_currency_id ?? null];
+            $data['import_master']->pkg_value_in_word = convert_number_to_words($data['import_master']->pkg_value??0, isset($pkg_currency) ? $pkg_currency['currency_name'] : 'USD');
+
+            if (strtolower($data['import_master']->shipping_mode_name) == 'epz') {
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id', $data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name ?? null;
+                $data['import_master']->epz_address = $cm_epz->address ?? null;
+
+                $data['import_master']->mother_vessel_name = DB::table('mbmcomm.setup_vessel_name')->where('id', $data['import_master']->vessel_id)->first()->vessel_name ?? null;
+            }
+
+            $mr_cat_ids = explode(',', $data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach ($mr_cat_ids as $key => $cat_id) {
+                if ($cat_id == '1') {
+                    $data['import_master']->fabrics_item = true;
+                } else {
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['uom'] = uom_by_id();
+            $data['sales_contract'] = DB::table('cm_sales_contract')->where('file_no_id', $data['import_master']->file_id)->get();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;
+
+            $data['type'] = 'success';
+
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
     public function icLetter($id)
     {
         try {
@@ -1252,7 +1357,7 @@ class ChalanController extends Controller
 
         $fileName = $import_master->mushok_path;
 
-        if ($type=="btma") {
+        if ($type == "btma") {
             $fileName = $import_master->btma_path;
         }
         if (File::exists(public_path($fileName))) {

@@ -148,6 +148,15 @@
                                                     <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="uploadFiles(item)"
+                                                        ><i
+                                                            class="ace-icon fa fa-upload bigger-120"
+                                                        ></i>
+                                                        <span class="text-black">Upload</span>
+                                                    </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title="FOC Certificate"
@@ -182,7 +191,7 @@
                                                         >
                                                     </a>
 
-                                                    
+
                                                     <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -238,7 +247,7 @@
                                                         >
                                                     </a>
 
-                                                    
+
                                                     <!-- <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -265,6 +274,107 @@
                             </v-col>
                         </v-row>
                     </v-main>
+
+                    <!-- file upload modal -->
+                    <v-dialog v-model="dialog" persistent max-width="500px">
+                        <v-card>
+                            <v-card-title class="modal-card-title">
+                                <h6>{{ dialog_title }} - Foc Files</h6>
+                                <v-spacer></v-spacer>
+                                <button
+                                    type="button"
+                                    class="close"
+                                    @click="
+                                        inputField.files = null;
+                                        dialog = false;
+                                    "
+                                >
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </v-card-title>
+
+                            <v-card-text class="card-padding">
+                                <v-container>
+                                    <div class="form-group file-zone">
+                                        <label>Packing Upload</label>
+                                        <input
+                                            @change="onFileChange($event)"
+                                            type="file"
+                                            id="files"
+                                            ref="files"
+                                            multiple="multiple"
+                                        />
+                                    </div>
+                                    <table
+                                        class="table table-borderless"
+                                        style="margin-bottom: 0 !important"
+                                    >
+                                        <tbody>
+                                            <tr
+                                                v-for="(items, index) in all_files"
+                                                :key="index"
+                                            >
+                                                <td
+                                                    v-for="(
+                                                        filedata, filedataindex
+                                                    ) in items"
+                                                    :key="filedataindex"
+                                                >
+                                                    <a
+                                                        :href="
+                                                            '/commercial/import/foc/downloadFile/' +
+                                                            filedata.id
+                                                        "
+                                                        target="blank"
+                                                        data-placement="bottom"
+                                                        data-toggle="tooltip"
+                                                        :title="filedata.filename"
+                                                    >
+                                                        <i
+                                                            style="color: cadetblue"
+                                                            class="fa fa-file fa-2x"
+                                                        ></i>
+                                                    </a>
+
+                                                    <a
+                                                        style="
+                                                            vertical-align: 5px !important;
+                                                            border: 1px solid red;
+                                                            border-radius: 25px !important;
+                                                            background: red !important;
+                                                            color: #fff !important;
+                                                        "
+                                                        type="button"
+                                                        class="fa fa-times"
+                                                        @click="
+                                                            deleteFile(
+                                                                filedata.id,
+                                                                index,
+                                                                filedataindex
+                                                            )
+                                                        "
+                                                    >
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </v-container>
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+
+                                <v-btn
+                                    color="cyan darken-1"
+                                    style="color: white"
+                                    @click="saveFile"
+                                >
+                                    Save
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- file upload modal -->
                 </v-app>
             </div>
         </div>
@@ -407,7 +517,7 @@
                                             <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0] }}</small>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no">
@@ -651,7 +761,7 @@
                                             <label for="doc_recv_date">Docoument Received Date</label>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input
@@ -688,7 +798,7 @@
                                             <label for="doc_date">Bank Sub. Date</label>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input
@@ -730,7 +840,7 @@
                                             <label for="s_g">Shipping Guarantee No</label>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input
@@ -769,7 +879,7 @@
                                             >
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <input
@@ -783,7 +893,7 @@
                                             >
                                         </div>
                                     </div> -->
-                                    
+
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-float-label">
                                             <v-select id="unit_id"  class="select-data" v-model="fields.unit_id"
@@ -907,7 +1017,7 @@
                                 PO List
                             </h4>
                         </div>
-                        
+
                         <div class="col-md-4 col-sm-4 p-0" >
                             <div class="form-group has-float-label">
                                 <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
@@ -945,7 +1055,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                            
+
                                         <tr v-show="po_list.length" v-for="(po,i) in poList" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
                                             <td class="text-center">{{ po.po_no }}</td>
@@ -957,7 +1067,7 @@
                                             <td class="text-center">
                                                 <input type="checkbox" v-model="checkedPO" :value="po.po_id"
                                             name="po_no" :id="`po_no_${po.po_id}`" @change="updateCheckAll()" />
-                                                
+
                                             </td>
                                         </tr>
                                         <tr v-show="!po_list.length">No Data Found</tr>
@@ -1049,8 +1159,8 @@ export default {
             focCertificateModal: false,
             focDocsCertificateModal: false,
             focBGMEACertificateModal: false,
-            
-          
+            dialog: false,
+            dialog_title: "",
             udCertificateModal: false,
             udCertificateBankModal: false,
             modalType:'Add',
@@ -1187,6 +1297,8 @@ export default {
             checkedPO:[],
             isCheckAll:false,
             searchValue:"",
+            inputField: { files: null, selected_foc_id: null },
+            all_files: [],
 
         };
     },
@@ -1278,7 +1390,7 @@ export default {
             this.order_list = [];
             this.fields.order_id = [];
             this.fields.invoice_no = '';
-            this.fields.invoice_date = '';  
+            this.fields.invoice_date = '';
             axios.get(`/commercial/import/foc/file/${this.fields.file_id}/sales-contract-list`)
                 .then(response => {
                     if(response.data.sc_list.length > 0)
@@ -1289,7 +1401,7 @@ export default {
                     }else{
                         $.notify('No Sales Contract Data Found','error');
                     }
-                    
+
                 })
                 .catch(error => {
                     console.log(error)
@@ -1321,7 +1433,7 @@ export default {
         },
         updateCheckAll(){
             if(this.checkedPO.length === this.po_list.length){
-                
+
                 this.isCheckAll = true;
             }else{
                 this.isCheckAll = false;
@@ -1351,7 +1463,7 @@ export default {
                 this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
                 this.fields.po_list.splice(index, 1);
             }
-            
+
         },
         addItem()
         {
@@ -1418,7 +1530,7 @@ export default {
             this.editIndex = '';
         },
         save() {
-            if (this.fields.po_list.length > 0) 
+            if (this.fields.po_list.length > 0)
             {
                 axios
                 .post("/commercial/import/foc", this.fields)
@@ -1497,7 +1609,7 @@ export default {
                 // goods_unstaff_date:item.goods_unstaff_date,
                 po_list:[]
             };
-           
+
 
             axios.get(`/commercial/import/foc/file/${this.fields.file_id}/sales-contract-list`)
                 .then(response => {
@@ -1527,7 +1639,7 @@ export default {
             } catch (e) {
                 console.log(e);
             }
-            
+
             this.modalType = 'Edit';
             this.focEntryModal = true;
             this.modalTitle = 'FOC Edit';
@@ -1555,7 +1667,7 @@ export default {
                         this.filteredData[k].value = res.data.value.quantity;
                         this.filteredData[k].package = res.data.value.package;
 
-                       
+
                         this.focEntryModal = false;
                         this.editIndex = "";
                     } else {
@@ -1578,7 +1690,7 @@ export default {
                     .then((response) => {
                         this.focViewData = response.data;
                         this.focViewModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
@@ -1592,14 +1704,14 @@ export default {
                     .then((response) => {
                         this.focCertificateData = response.data;
                         this.focCertificateModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
             }
         },
         viewFocBankCertificate(item) {
-          
+
             this.focBankCertificateData = {};
             try {
                 axios
@@ -1607,13 +1719,13 @@ export default {
                     .then((response) => {
                         this.focBankCertificateData = response.data;
                         this.focBankCertificateModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
             }
 
-          
+
         },
         viewFocDocsCertificate(item) {
             this.focDocsCertificateData = {};
@@ -1623,7 +1735,7 @@ export default {
                     .then((response) => {
                         this.focDocsCertificateData = response.data;
                         this.focDocsCertificateModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
@@ -1638,7 +1750,7 @@ export default {
                     .then((response) => {
                         this.focBGMEACertificateData = response.data;
                         this.focBGMEACertificateModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
@@ -1655,10 +1767,78 @@ export default {
                     .then((response) => {
                         this.udCertificateData = response.data;
                         this.udCertificateModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
+            }
+        },
+        uploadFiles(item) {
+            axios
+                .get("/commercial/import/foc/getFiles/" + item.id)
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.all_files = response.data.value;
+                    }
+                });
+
+            $("#files").val(null);
+            this.inputField.selected_foc_id = item.id;
+            this.dialog_title = item.invoice_no;
+            this.dialog = true;
+        },
+        onFileChange(event) {
+            this.inputField.files = event.target.files;
+        },
+        saveFile(e) {
+            if (this.inputField.files == null) {
+                $.notify("insert file first!", "error");
+            } else {
+                let self = this;
+                e.preventDefault();
+                let formData = new FormData();
+
+                for (var i = 0; i < this.inputField.files.length; i++) {
+                    let file = this.inputField.files[i];
+
+                    formData.append("files[" + i + "]", file);
+                }
+                formData.append(
+                    "foc_id",
+                    this.inputField.selected_foc_id
+                );
+
+                axios
+                    .post("/commercial/import/foc/uploadFiles", formData, {
+                        headers: {
+                            "Content-Type": "multipart/form-data",
+                        },
+                    })
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.dialog = false;
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
+            }
+        },
+        deleteFile(foc_file_id, row, col) {
+            let self = this;
+            if (confirm("Want to delete?")) {
+                axios
+                    .delete("/commercial/import/foc/deleteFile/" + foc_file_id)
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.all_files[row].splice(col, 1);
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
             }
         },
         // viewUDCertificateBank(item) {
@@ -1669,12 +1849,13 @@ export default {
         //             .then((response) => {
         //                 this.udCertificateData = response.data;
         //                 this.udCertificateBankModal = true;
-                        
+
         //             });
         //     } catch (e) {
         //         console.log(e);
         //     }
         // },
+
 
     },
 };

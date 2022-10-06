@@ -137,6 +137,36 @@
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                 </a>
+                                                                <template v-if="parseInt(item.incentive_type) == 4">
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKha(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Kha</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKha1(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Kha1</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormGha(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Gha</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormGha1(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Gha1</span>
+                                                                    </a>
+                                                                </template>
+                                                                <template v-if="parseInt(item.incentive_type) == 1">
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewAdditional1(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewAdditional1SecondPart(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1% Second Part</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewAdditional1Kha(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1% Kha</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewAdditional1Kha2p(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1% Kha 2p</span>
+                                                                    </a>
+
+                                                                </template>
+                                                                
 
                                                             </div>
                                                         </div>
@@ -262,17 +292,22 @@
                 </div>
             </div>
         </div>
+
+         <FormGhaModal v-if="viewFormGhaModal" :item="viewData" @hideModal="viewFormGhaModal = false" />
     </div><!-- /.page-content -->
 </template>
 
 <script>
+import FormGhaModal from './FormGhaModal.vue';
 export default {
 name: "CashIncentive",
+components:{FormGhaModal},
 data() {
     return {
         url: window.location.origin,
         loading: true,
         viewModal: false,
+        viewFormGhaModal:false,
         totalDesserts: 0,
         options: {},
         filterFileInput: '',
@@ -284,10 +319,14 @@ data() {
             { text: 'Code', value: 'code', align: 'center', filterable: false ,divider: true},
             { text: 'File No', value: 'file_no', align: 'center', filterable: true ,divider: true},
             { text: 'Unit',  value: 'unit_name', align: 'center',filterable: true ,divider: true, },
-            { text: 'Bank', value: 'bank_name', align: 'center', filterable: true ,divider: true, },
+            { text: 'Bank Sub Dt', value: 'bs_dt', align: 'center', filterable: true ,divider: true, },
+            { text: 'Bank Cert Rcv Dt', value: 'bcr_dt', align: 'center', filterable: true ,divider: true, },
+            { text: 'Bgmea Cert Rcv Dt', value: 'bgcr_dt', align: 'center', filterable: true ,divider: true, },
+            { text: 'Rcv Amt BDT', value: 'rcv_amount_bdt', align: 'center', filterable: true ,divider: true, },
+            { text: 'Bank Sub Dt', value: 'bs_dt', align: 'center', filterable: true ,divider: true, },
             { text: 'Rim Value', value: 'total_rim_value', align: 'right', divider: true, sortable: false},
             { text: 'Incentive Value', value: 'total_incentive_value', align: 'right', divider: true, sortable: false},
-            { text: 'Incentive Percentage', value: 'incentive_type', align: 'center', divider: true},
+            { text: 'Incentive Per', value: 'incentive_type', align: 'center', divider: true},
             { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
         ],
         tableData:[],
@@ -379,6 +418,7 @@ methods: {
     view(item)
     {
         this.loader = true;
+        this.viewData = {};
         try {
             axios
                 .get(`/commercial/cash-incentive/show/${item.id}`)
@@ -392,7 +432,53 @@ methods: {
         } catch (e) {
             console.log(e);
         }
-    }
+    },
+    viewFormKha(item)
+    {
+        
+    },
+    viewFormKha1(item)
+    {
+
+    },
+    viewFormGha(item)
+    {
+        this.loader = true;
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/cash-incentive/form_gha/${item.id}`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.viewFormGhaModal = true;
+                    setTimeout(() => {
+                        this.loader = false;
+                    }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
+    },
+    viewFormGha1(item)
+    {
+
+    },
+    viewAdditional1(item)
+    {
+
+    },
+    viewAdditional1SecondPart(item)
+    {
+
+    },
+    viewAdditional1Kha(item)
+    {
+
+    },
+    viewAdditional1Kha2p(item)
+    {
+
+    },
 
 }
 };

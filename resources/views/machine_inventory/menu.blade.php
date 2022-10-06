@@ -21,7 +21,7 @@ $segment4 = request()->segment(4);
         </li>
         @endif
         @if(auth()->user()->canany(['Machine Report']))
-        <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i>Search</a></li>
+        <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i> &nbsp; Search</a></li>
         @endif
         @if(auth()->user()->canany(['Machine Library']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'machine-library'?'active':'' }}">
@@ -29,6 +29,16 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Skill Matrix']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'skill-matrix'?'active':'' }}">
+            <a href="{{ url('/skill-matrix') }}" class="iq-waves-effect"><i class="fa fa-braille"></i><span>Skill Matrix
+                </span></a>
+        </li>
+        @endif
+
+
+    </ul>
+</nav>    
    </ul>
 </nav>       
 

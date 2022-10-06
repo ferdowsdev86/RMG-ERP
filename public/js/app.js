@@ -147747,11 +147747,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.columnName(col))
       }
-    }), _vm._v(" "), _c("span", {
-      staticClass: "dataTables_filter"
-    }, [_c("i", {
-      "class": _vm.sort.field === col.name && _vm.sort.desc ? "las la-sort-amount-down" : "las la-sort-amount-up"
-    })])]);
+    })]);
   }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol, k) {
     return _vm.fields.report_type === "skill-matrix" ? _c("th", {
       staticClass: "capitalize cursor-pointer text-center bg-success text-white"
@@ -147780,13 +147776,13 @@ var render = function render() {
     }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol, dk) {
       return _vm.fields.report_type === "skill-matrix" ? _c("td", {
         staticClass: "capitalize"
-      }, [_c("span", [_vm._v("\n                                            " + _vm._s(d.skill_details[dk] ? d.skill_details[dk].efficiency_level : "") + "\n                                            \n                                        ")])]) : _vm._e();
+      }, [_c("span", [_vm._v("\n                                            " + _vm._s(d.skill_details[dk] ? d.skill_details[dk].efficiency_level + " %" : "") + "\n                                            \n                                        ")])]) : _vm._e();
     }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (adcolsum) {
       return _vm.fields.report_type === "skill-matrix" ? _c("td", [_vm._v("\n                                        " + _vm._s(d[adcolsum] ? d[adcolsum] : "") + "\n                                    ")]) : _vm._e();
     })], 2);
   }), _vm._v(" "), _vm.resultData.length === 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: _vm.fields.columns.length
+      colspan: parseInt(_vm.fields.columns.length) + parseInt(_vm.getData.columnOprCount) + parseInt(_vm.getData.columnSumCount)
     }
   }, [_c("p", {
     staticClass: "text-center"

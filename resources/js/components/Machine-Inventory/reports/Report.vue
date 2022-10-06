@@ -47,9 +47,9 @@
                                     <tr>
                                       <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center bg-primary text-white" @click="sortBy(col.name)"> 
                                             <span v-html="columnName(col)"></span> 
-                                            <span class="dataTables_filter">
+                                            <!-- <span class="dataTables_filter">
                                                 <i :class="sort.field === col.name && sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
-                                            </span>
+                                            </span> -->
 
                                         </th>
                                         <th v-if="fields.report_type === 'skill-matrix'" v-for="(addcol,k) in getData.addColumnInfo" class="capitalize cursor-pointer text-center bg-success text-white"> 
@@ -77,7 +77,7 @@
                                         </td>
                                         <td v-if="fields.report_type === 'skill-matrix'" v-for="(addcol,dk) in getData.addColumnInfo" class="capitalize">
                                             <span>
-                                                {{ d.skill_details[dk]?d.skill_details[dk].efficiency_level:'' }}
+                                                {{ d.skill_details[dk]?d.skill_details[dk].efficiency_level+' %':'' }}
                                                 
                                             </span>
                                         </td>
@@ -86,7 +86,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="resultData.length === 0">
-                                        <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
+                                        <td :colspan="parseInt(fields.columns.length) + parseInt(getData.columnOprCount) + parseInt(getData.columnSumCount)"> <p class="text-center">No Data Found!</p> </td>
                                     </tr>
                                 </tbody>
                             </table>

@@ -20,27 +20,9 @@
    {{-- Custom CSS --}}
    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
    {{-- merchandising css --}}
-   <link rel="stylesheet" href="{{ asset('assets/css/commercial-custom.css') }}" media='screen,print'>
    <!-- Responsive CSS -->
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
-   <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
-
-
-   <style>
-      /* .content-page{
-            background: #e0ebeb !important;
-        } */
-      @media only screen and (max-width: 990px) {
-
-         div#breadcrumbs {
-            margin-top: -102px;
-         }
-
-      }
-      #po_no .vs__selected{
-    font-size: 10px !important;
-}
-   </style>
+   
 </head>
 
 <body

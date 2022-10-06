@@ -210,7 +210,7 @@
                                  
                         </div>
                        
-                        <div class="row p-0">
+                        <div class="row p-0 mt-0">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p" :class="fields.max_len !== null?'btn-outline-success':'btn-outline-primary'" @click="openNav('sol', 'click')" @mouseover="openNav('sol', 'mouseover')" @mouseleave="openNav('sol', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Service Length">Service Len.</button> 
                             </div>
@@ -237,7 +237,7 @@
                             </div>
                                  
                         </div>
-                        <div class="row p-0">
+                        <div class="row p-0 mt-0">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('doj', 'click')" @mouseover="openNav('doj', 'mouseover')" @mouseleave="openNav('doj', 'mouseleave')">Date Of Join</button> 
                             </div>
@@ -280,7 +280,7 @@
                                 <div class="form-group mb-2">
                                     <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
                                     <hr class="mt-2"> 
-                                    <div class="scolumn_section_content" id="column-section">
+                                    <div class="column_section_content" id="column-section">
                                         <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in availableColumn">
                                             <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
                                             <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
@@ -368,8 +368,7 @@
                     to_date: '',
                     from_date: '',
                     date_type: 'month',
-                    // columns:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}],
-                    columns:[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':16,'name':'salary'},{'sl':18,'name':'line'}],
+                    columns:[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':12,'name':'doj'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
                     department:[],
                     designation:[],
                     to_designation:'',
@@ -383,7 +382,7 @@
                 getSection:[],
                 getDesignation:[],
 
-                availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'salary'},{'sl':17,'name':'floor'},{'sl':18,'name':'line'},{'sl':19,'name':'nid'},{'sl':20,'name':'blood_group'},{'sl':21,'name':'shift'},{'sl':22,'name':'last_education'},{'sl':23,'name':'father_name'},{'sl':24,'name':'mother_name'},{'sl':25,'name':'present_address'},{'sl':26,'name':'permanent_address'},{'sl':27,'name':'permanent_district'},{'sl':28,'name':'permanent_upazila'},{'sl':29,'name':'spouse_name'},{'sl':30,'name':'religion'},{'sl':31,'name':'rfid'},{'sl':32,'name':'as_status_date'}],
+                availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'floor'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':20,'name':'nid'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':32,'name':'rfid'},{'sl':33,'name':'as_status_date'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
                 
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
                 getType:['skill-matrix'],

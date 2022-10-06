@@ -204,7 +204,7 @@ class ReportBuilderController extends Controller
                     $q->proposed_increment_percent = '';
                 }
                 $q->proposed_designation = $q->proposed_grade_id != ''?$getDesignation[$q->proposed_grade_id]['hr_designation_name']:'';
-                
+                $q->average_efficiency = $q->average_efficiency.' %';
                 $edu = $educations[$q->id]??'';
                 if($edu != ''){
                     $educationDeg = $educationDegree[$edu]??'';

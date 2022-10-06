@@ -99,6 +99,10 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
         Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');
+        Route::get('getFiles/{id}', 'FocController@getFiles');
+        Route::post('uploadFiles', 'FocController@uploadFiles');
+	    Route::get('downloadFile/{id}', 'FocController@downloadFiles');
+	    Route::delete('deleteFile/{id}', 'FocController@deleteFile');
         // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
     });
 });
@@ -138,6 +142,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
     Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
     Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
+    Route::get('form_gha/{id}', 'CashIncentiveController@form_gha');
 });
 /*-------shipment status--------*/
 

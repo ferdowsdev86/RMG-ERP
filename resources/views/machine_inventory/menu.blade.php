@@ -29,6 +29,16 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Skill Matrix']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'skill-matrix'?'active':'' }}">
+            <a href="{{ url('/skill-matrix') }}" class="iq-waves-effect"><i class="fa fa-braille"></i><span>Skill Matrix
+                </span></a>
+        </li>
+        @endif
+
+
+    </ul>
+</nav>    
    </ul>
 </nav>       
 

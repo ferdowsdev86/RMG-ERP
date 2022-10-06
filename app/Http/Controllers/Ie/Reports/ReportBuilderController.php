@@ -94,7 +94,7 @@ class ReportBuilderController extends Controller
                 $query->whereIn('b.as_section_id', $request->section);
             }
 
-            $getEmployees = $query->get();
+            $getEmployees = $query->orderBy('sm_id', 'desc')->get()->groupBy('id', true);
             // dd($getEmployees);
             $skillDetails = DB::table('mbm_ie.skill_matrix_details')
                 ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
@@ -143,7 +143,8 @@ class ReportBuilderController extends Controller
                 ->select('upa_name', 'upa_id')
                 ->pluck('upa_name', 'upa_id');
 
-            $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $educationDegree, $educations, $getDist, $getUpa, $skillDetails, $increments) {
+            $employees = collect($getEmployees)->map(function($e) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $educationDegree, $educations, $getDist, $getUpa, $skillDetails, $increments) {
+                $q = $e->first();
                 $benefit = $getBenefit[$q->id]??'';
                 $q->skill_details = $skillDetails[$q->sm_id]??[];
                 $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';

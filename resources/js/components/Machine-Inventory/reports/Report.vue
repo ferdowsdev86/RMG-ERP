@@ -25,7 +25,7 @@
                                     data-original-title="Print Report" style="font-size: 14px;"><i
                                     class="las la-print"></i></button>
 
-                                    <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
+                                    <!-- <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a> -->
                                 </div>
                                 <div class="col-sm-6" style="width: 50%; float:left">
                                     <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Report </h4>
@@ -40,25 +40,30 @@
                             <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                 <thead>
                                     <tr>
-                                      <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center" @click="sortBy(col.name)"> 
+                                        <th :colspan="columnSequence.length" class="text-center text-white bg-primary">Operator Detail</th>
+                                        <th :colspan="getData.columnOprCount" class="text-center text-white bg-success">Operation Skill Detail</th>
+                                        <th :colspan="getData.columnSumCount" class="text-center text-white bg-info">Operator Summery</th>
+                                    </tr>
+                                    <tr>
+                                      <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center bg-primary text-white" @click="sortBy(col.name)"> 
                                             <span v-html="columnName(col)"></span> 
-                                            <span class="dataTables_filter">
+                                            <!-- <span class="dataTables_filter">
                                                 <i :class="sort.field === col.name && sort.desc?'las la-sort-amount-down':'las la-sort-amount-up'"></i>
-                                            </span>
+                                            </span> -->
 
                                         </th>
-                                        <th v-if="fields.report_type === 'skill-matrix'" v-for="(addcol,k) in getData.addColumnInfo" class="capitalize cursor-pointer text-center"> 
+                                        <th v-if="fields.report_type === 'skill-matrix'" v-for="(addcol,k) in getData.addColumnInfo" class="capitalize cursor-pointer text-center bg-success text-white"> 
                                             <span>{{ addcol }}</span>
                                         </th>
-                                        <th v-if="fields.report_type === 'skill-matrix'" v-for="addcolsum in getData.addColumnSummary" class="capitalize cursor-pointer text-center"> 
-                                            <span>{{ addcolsum }}</span>
+                                        <th v-if="fields.report_type === 'skill-matrix'" v-for="addcolsum in getData.addColumnSummary" class="capitalize cursor-pointer text-center bg-info text-white"> 
+                                            <span v-html="columnSumName(addcolsum)"></span>
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody>  
                                     <tr v-for="(d) in sortedData">
                                         <td v-for="col in columnSequence">
-                                            <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="text-block-extra">
+                                            <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="">
                                                 <a class="text-black" v-if="col.name === 'name'" :href="base_url+'/hr/recruitment/employee/show/'+d.id" target="_blank" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Details">
                                                     {{ d[col.name] }}
                                                 </a>
@@ -70,21 +75,18 @@
                                                 {{ d[col.name] }}
                                             </p>
                                         </td>
-                                        <td v-if="fields.report_type === 'skill-matrix'" v-for="addcol in getData.addColumnInfo" class="capitalize">
-                                            
-                                            
+                                        <td v-if="fields.report_type === 'skill-matrix'" v-for="(addcol,dk) in getData.addColumnInfo" class="capitalize">
                                             <span>
+                                                {{ d.skill_details[dk]?d.skill_details[dk].efficiency_level+' %':'' }}
                                                 
                                             </span>
-                                            
-                                            
                                         </td>
                                         <td v-if="fields.report_type === 'skill-matrix'" v-for="adcolsum in getData.addColumnSummary">
-                                            
+                                            {{ d[adcolsum]?d[adcolsum]:'' }}
                                         </td>
                                     </tr>
                                     <tr v-if="resultData.length === 0">
-                                        <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
+                                        <td :colspan="parseInt(fields.columns.length) + parseInt(getData.columnOprCount) + parseInt(getData.columnSumCount)"> <p class="text-center">No Data Found!</p> </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -209,6 +211,9 @@
             },
             columnName(text){
                 return text.name.replace(/(?:_)/g, ' ');
+            },
+            columnSumName(text){
+                return text.replace(/(?:_)/g, ' ');
             },
             sortBy: function (field){
                 if(this.fields.report_type === 'employee'){

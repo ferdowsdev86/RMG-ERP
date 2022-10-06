@@ -81,11 +81,11 @@ class ReportBuilderController extends Controller
             }
             
             $query = DB::table('hr_as_basic_info as b')
-                ->select('b.as_id', 'b.associate_id as id', 'b.as_name as name', 'b.as_status AS emp_status', 'b.as_status_date', 'b.as_ot AS ot_status', 'b.as_gender as gender', 'b.as_pic', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_doj', 'b.as_line_id', 'b.as_floor_id', 'b.temp_id', 'b.as_oracle_sl', 'b.as_area_id', 'b.as_unit_id', 'b.as_location', 'b.as_rfid_code as rfid', 'b.as_shift_id as shift', 'b.as_contact as phone', 'b.shift_roaster_status as roster_status', 'sm.id as sm_id', 'sm.noom', 'sm.noop', 'sm.line_no as line', 'sm.last_update_date')
+                ->select('b.as_id', 'b.associate_id as id', 'b.as_name as name', 'b.as_status AS emp_status', 'b.as_status_date', 'b.as_ot AS ot_status', 'b.as_gender as gender', 'b.as_pic', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_doj', 'b.as_line_id', 'b.as_floor_id', 'b.temp_id', 'b.as_oracle_sl', 'b.as_area_id', 'b.as_unit_id', 'b.as_location', 'b.as_rfid_code as rfid', 'b.as_shift_id as shift', 'b.as_contact as phone', 'b.shift_roaster_status as roster_status', 'sm.id as sm_id', 'sm.noom as t_machine_operate', 'sm.noop as total_process', 'sm.line_no as line', 'sm.last_update_date as last_update', 'sm.average_efficiency', 'sm.proposed_increment', 'sm.proposed_gross_salary', 'sm.proposed_grade_id')
                 ->whereIn('b.as_unit_id', $input['unit'])
                 ->whereIn('b.as_location', $input['location'])
                 ->whereIn('b.as_status', $input['emp_status'])
-                ->leftjoin('mbm_ie.skill_matrix_master as sm', 'b.associate_id', 'sm.employee_id');
+                ->join('mbm_ie.skill_matrix_master as sm', 'b.associate_id', 'sm.employee_id');
             if(isset($request->department) && count($request->department) > 0){
                 $query->whereIn('b.as_department_id', $request->department);
             }
@@ -94,35 +94,46 @@ class ReportBuilderController extends Controller
                 $query->whereIn('b.as_section_id', $request->section);
             }
 
-            $getEmployees = $query->get();
+            $getEmployees = $query->orderBy('sm_id', 'desc')->get()->groupBy('id', true);
             // dd($getEmployees);
             $skillDetails = DB::table('mbm_ie.skill_matrix_details')
                 ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
-                ->get()
-                ->keyBy('master_id');
-
+                ->get();
+            $skillDetails = collect($skillDetails)->groupBy('master_id', true)
+                ->map(function($s){
+                    return collect($s)->keyBy('operation_id');
+                });
+            
             $getBenefit = DB::table('hr_benefits')
-                ->select('ben_as_id', 'ben_current_salary', 'bank_no', 'bank_name', 'ben_cash_amount', 'ben_bank_amount', 'ben_tds_amount')
+                ->select('ben_as_id', 'ben_current_salary', 'ben_basic')
                 ->get()
                 ->keyBy('ben_as_id');
 
-            $advData = DB::table('hr_as_adv_info')
-                ->select('emp_adv_info_as_id', 'emp_adv_info_per_vill', 'emp_adv_info_per_po', 'emp_adv_info_pres_house_no', 'emp_adv_info_pres_road', 'emp_adv_info_pres_po', 'emp_adv_info_per_dist', 'emp_adv_info_per_upz', 'emp_adv_info_spouse', 'emp_adv_info_nid', 'emp_adv_info_fathers_name', 'emp_adv_info_mothers_name', 'emp_adv_info_religion')
-                ->get()
-                ->keyBy('emp_adv_info_as_id');
-
-            $medicalData = DB::table('hr_med_info')
-            ->select('med_blood_group', 'med_as_id')
-            ->pluck('med_blood_group', 'med_as_id');
             // education
             $educationDegree = DB::table('hr_education_degree_title')
             ->select('education_degree_title', 'id')
             ->pluck('education_degree_title', 'id');
+            
             $educations = DB::table('hr_education AS e')
-                ->select(DB::raw('t.*'))
-                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
-                // ->groupBy('t.education_as_id')
-                ->pluck('education_degree_id_1', 'education_as_id');
+                ->select('education_degree_id_1', 'education_as_id')
+                ->orderBy('education_passing_year', 'desc')
+                ->get()
+                ->groupBy('education_as_id', true);
+            $educations = collect($educations)
+                ->map(function($q){
+                    $dataFirst = $q->first();
+                    return $dataFirst->education_degree_id_1;
+                });
+            $increments = DB::table('hr_increment AS e')
+                ->select('increment_amount', 'associate_id')
+                ->orderBy('id', 'desc')
+                ->get()
+                ->groupBy('associate_id', true);
+            $increments = collect($increments)
+                ->map(function($q){
+                    $dataFirst = $q->first();
+                    return $dataFirst->increment_amount;
+                });
             // dis
             $getDist = DB::table('hr_dist')
                 ->select('dis_name', 'dis_id')
@@ -132,7 +143,8 @@ class ReportBuilderController extends Controller
                 ->select('upa_name', 'upa_id')
                 ->pluck('upa_name', 'upa_id');
 
-            $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa, $skillDetails) {
+            $employees = collect($getEmployees)->map(function($e) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $educationDegree, $educations, $getDist, $getUpa, $skillDetails, $increments) {
+                $q = $e->first();
                 $benefit = $getBenefit[$q->id]??'';
                 $q->skill_details = $skillDetails[$q->sm_id]??[];
                 $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
@@ -184,8 +196,15 @@ class ReportBuilderController extends Controller
                 $q->cash_payable = $benefit->ben_cash_amount??0;
                 $q->bank_payable = $benefit->ben_bank_amount??0;
                 $q->salary = $benefit->ben_current_salary??0;
-
-                $q->nid = $advData[$q->id]->emp_adv_info_nid??'';
+                $q->basic = $benefit->ben_basic??0;
+                if($q->proposed_increment > 0 && $q->proposed_gross_salary > 0){
+                    $gross = $q->proposed_gross_salary - $q->proposed_increment;
+                    $q->proposed_increment_percent = round(($q->proposed_increment / ($gross - 1850))*100,2);
+                }else{
+                    $q->proposed_increment_percent = '';
+                }
+                $q->proposed_designation = $q->proposed_grade_id != ''?$getDesignation[$q->proposed_grade_id]['hr_designation_name']:'';
+                $q->average_efficiency = $q->average_efficiency.' %';
                 $edu = $educations[$q->id]??'';
                 if($edu != ''){
                     $educationDeg = $educationDegree[$edu]??'';
@@ -193,32 +212,13 @@ class ReportBuilderController extends Controller
                     $educationDeg = '';
                 }
                 $q->last_education = $educationDeg;
-                $q->blood_group = $medicalData[$q->id]??'';
+                $q->last_increment = isset($increments[$q->id])?$increments[$q->id]:0;
 
-                $per_vill = $advData[$q->id]->emp_adv_info_per_vill??'';
-                $per_po = $advData[$q->id]->emp_adv_info_per_po??'';
-                $q->permanent_address = $per_vill.', '.$per_po;
-                $per_dist = $advData[$q->id]->emp_adv_info_per_dist??'';
-                $q->permanent_district = $getDist[$per_dist]??'';
-                $permanent_upazila = $advData[$q->id]->emp_adv_info_per_upz??'';
-                $q->permanent_upazila = $getUpa[$permanent_upazila]??'';
-
-                $pres_house_no = $advData[$q->id]->emp_adv_info_pres_house_no??'';
-                $pres_road = $advData[$q->id]->emp_adv_info_pres_road??'';
-                $pres_po = $advData[$q->id]->emp_adv_info_pres_po??'';
-
-                $q->present_address = $pres_house_no.', '.$pres_road.', '.$pres_po;
-
-                $q->spouse_name = $advData[$q->id]->emp_adv_info_spouse??'';
-
-                $q->father_name = $advData[$q->id]->emp_adv_info_fathers_name??'';
-                $q->mother_name = $advData[$q->id]->emp_adv_info_mothers_name??'';
-                $q->religion = $advData[$q->id]->emp_adv_info_religion??'';
                 return $q;
                 
                 
             })->all();
-            
+            // dd($employees);
             $getData = collect(array_filter($employees))->sortByDesc(function ($d) {
                 return ($d->grade_sequence.$d->salary);
             })->values();
@@ -245,8 +245,11 @@ class ReportBuilderController extends Controller
             
             if(in_array($input['report_type'], ['skill-matrix'])){
                 $result['addColumnInfo'] = DB::table('mbm_ie.operation_list')->pluck('operation_name', 'id');
-                $result['addColumnSummary'] = ['avg efficiency', 'present work', 'total process', 'T. No. of m/c can operate', 'proposed designation', 'present salary', 'present basic salary', 'proposed increment amount', ' proposed increment percent', 'proposed gross salary', 'remark'];
+                $result['addColumnSummary'] = ['average_efficiency', 'present_work', 'total_process', 't_machine_operate', 'proposed_designation', 'proposed_increment', 'proposed_increment_percent', 'proposed_gross_salary', 'remark'];
             }
+            $result['columnCount'] = count($input['columns']);
+            $result['columnOprCount'] = count($result['addColumnInfo']);
+            $result['columnSumCount'] = count($result['addColumnSummary']);
             if(isset($input['export']) && $input['export'] == 'excel'){
 
                 $filename = $input['report_type'].' Report - ';

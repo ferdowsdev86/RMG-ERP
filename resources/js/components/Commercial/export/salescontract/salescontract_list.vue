@@ -8,7 +8,7 @@
                             <v-col>
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Sales Contract List
+                                        Sales Contract List...
                                         <v-spacer></v-spacer>
                                         <v-text-field
                                             class="search-modify"
@@ -297,6 +297,24 @@
                                                             >Sales Contract Forwarding</span
                                                         >
                                                     </a>
+                                                    <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Sales Contract Bank Guarantee"
+                                                    @click="
+                                                        scbgDialog = true;
+                                                        selectedItemForSCBG =
+                                                            item;
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Sales Contract Bank Guarantee</span
+                                                    >
+                                                </a>
                                                 </div>
                                             </div>
                                         </template>
@@ -305,6 +323,60 @@
                             </v-col>
                         </v-row>
                     </v-main>
+                    <!-- Submission of bank Guarantee modal -->
+                    <v-dialog v-model="scbgDialog" persistent max-width="400px">
+                        <v-card>
+                            <v-card-title class="modal-card-title">
+                                <h6 class="font-weight-bold modal-h4 text-center">
+                                    Sales Contract Bank Guarantee
+                                </h6>
+                            </v-card-title>
+
+                            <v-card-text class="card-padding">
+                                <v-container>
+                                    <div class="row">
+
+                                        <div class="col-12">
+                                            <div
+                                                class="form-group has-required has-float-label"
+                                            >
+                                                <v-select
+                                                    class="select-data"
+                                                    v-model="
+                                                        scbgInput.bank
+                                                    "
+                                                    :options="[
+                                                        'Citibank'
+                                                    ]"
+                                                    placeholder="Choose bank..."
+                                                ></v-select>
+
+                                                <label for="bank"> Bank </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </v-container>
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <v-btn
+                                    color="blue darken-1"
+                                    text
+                                    @click="scbgDialog = false"
+                                >
+                                    Close
+                                </v-btn>
+                                <v-btn
+                                    color="blue darken-1"
+                                    style="color: white"
+                                    @click="viewScbg()"
+                                >
+                                    Done
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- Submission of bank Guarantee modal -->
 
                     <!-- Return modal -->
                     <v-dialog v-model="dialog" persistent max-width="500px">
@@ -363,16 +435,24 @@
             :item="lcAmendmentForwardingData"
             @hideModal="lcAmendmentForwardingModal = false"
         />
+        <SalesContractBankGuaranteeModal
+            v-if="ScbgModal"
+            :item="ScbgData"
+            :scbgInput="scbgInput"
+            @hideModal="ScbgModal = false"
+        />
     </div>
 </template>
 
 <script>
 import LCForwarding from "./LCForwarding";
 import LCAmendmentForwarding from "./LCAmendmentForwarding";
+import SalesContractBankGuaranteeModal from "./SalesContractBankGuaranteeModal";
+
 export default {
     name: "SalesContract",
      components: {
-        LCForwarding,LCAmendmentForwarding
+        LCForwarding,LCAmendmentForwarding,SalesContractBankGuaranteeModal
     },
     data() {
         return {
@@ -385,6 +465,13 @@ export default {
             lcForwardingData:{},
             lcAmendmentForwardingData:{},
             selectedIndex: "",
+            scbgDialog : false,
+            selectedItemForSCBG :null,
+            scbgInput: {
+                bank: "",
+            },
+            ScbgData:{},
+            ScbgModal:false,
             inputField: {
                 comment: "",
                 selected_sales_contact_id: null,
@@ -569,7 +656,7 @@ export default {
                     .then((response) => {
                         this.lcForwardingData = response.data;
                         this.lcForwardingModal = true;
-                        
+
                     });
             } catch (e) {
                 console.log(e);
@@ -579,6 +666,26 @@ export default {
             this.lcAmendmentForwardingData = {};
             this.lcAmendmentForwardingData = item;
             this.lcAmendmentForwardingModal = true;
+        },
+        viewScbg() {
+            let data = this.selectedItemForSCBG;
+            this.ScbgData = [];
+            try {
+                axios
+                    .get(
+                        "/commercial/export/sales_contract/scbg-letter/" + data.id
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.ScbgData =
+                                response.data;
+                            this.scbgDialog = false;
+                            this.ScbgModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
         },
     },
 };

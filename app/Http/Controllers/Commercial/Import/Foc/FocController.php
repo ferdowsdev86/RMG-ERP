@@ -47,13 +47,22 @@ class FocController extends Controller
 
     public function file_list(string $search_text)
     {
-        $files = DB::table('cm_file')
-        ->where('file_no',"LIKE","%{$search_text}%")
+        $files = DB::table('cm_file as f')
+        ->select('f.id','f.file_no','f.hr_unit as unit_id','u.hr_unit_short_name as unit_name')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->where('f.file_no',"LIKE","%{$search_text}%")
         ->where('status',1)
-        ->select('id','file_no')
-        ->orderBy('file_no','asc')
+        ->whereNull('f.close_date')
+        ->orderBy('f.file_no','asc')
         ->get();
-
+        
+        // DB::table('cm_file')
+        // ->where('file_no',"LIKE","%{$search_text}%")
+        // ->where('status',1)
+        // ->select('id','file_no')
+        // ->orderBy('file_no','asc')
+        // ->get();
+      
         return response()->json($files);
     }
 

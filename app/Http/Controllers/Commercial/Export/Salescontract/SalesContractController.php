@@ -971,9 +971,9 @@ class SalesContractController extends Controller
         DB::beginTransaction();
         try {
             DB::table('cm_sales_contract')->where('id', $request->id)
-                ->update(['lc_bank_branch_id' => $request->lc_bank_branch_id, 
-                'buyer_bank_branch_id' => $request->buyer_bank_branch_id, 
-                'file_no_id' => $request->file, 
+                ->update(['lc_bank_branch_id' => $request->lc_bank_branch_id,
+                'buyer_bank_branch_id' => $request->buyer_bank_branch_id,
+                'file_no_id' => $request->file,
                 'btb_bank_id' => $request->buyer_bank,
                  'lc_open_bank_id' => $request->supplier_bank,
                   'initial_value' => $request->value,
@@ -1151,5 +1151,23 @@ class SalesContractController extends Controller
 
         // dd($sales_contract,$sales_contract_amend,$amend_list);
         return response()->json($sales_contract);
+    }
+    public function scbg_letter($id)
+    {
+        try {
+            // $data['uom'] = uom_by_id();
+            // $data['sales_contract'] = DB::table('cm_sales_contract')->where('file_no_id',12)->get();
+            // $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            // $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;
+            $data=[];
+            $data['type'] = 'success';
+
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
     }
 }

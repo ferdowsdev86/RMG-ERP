@@ -641,6 +641,7 @@ methods: {
         let smv = skill.assemble ? parseFloat(skill.assemble) : 0;
         let average_cycle = skill.average_cycle ? parseInt(skill.average_cycle) : 0;
         skill.efficiency_level = average_cycle > 0 ? parseInt(((smv*60)/average_cycle)*100) : 0;
+        this.calculateTotalAvgCycle();
     },
     calculateTotalAvgCycle()
     {

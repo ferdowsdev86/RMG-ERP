@@ -42,6 +42,13 @@ $segment4 = request()->segment(4);
         </li>
         @endif
         
+        @if(auth()->user()->canany(['Bill Approval']))
+        <li class="{{ $segment1 == 'bill-tracking-approval'?'active':'' }}">
+            <a href="{{ url('/bill-tracking-approval') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Approval
+                </span></a>
+        </li>
+        @endif
+
         @if(auth()->user()->canany(['Bill Audit']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'bill-audit'?'active':'' }}">
             <a href="{{ url('/bill-audit') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Audit

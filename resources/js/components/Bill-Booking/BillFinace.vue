@@ -33,8 +33,11 @@
                                     <v-data-table
                                     :headers="headers"
                                     :items="filteredData"
-                                    :items-per-page="15"
-                                    :search="search"
+                                    :options.sync="options" 
+                                    :items-per-page="10" 
+                                    :search="search" 
+                                    :server-items-length="totalDesserts" 
+                                    :loading="loading"
                                     class="elevation-2"
                                     >
 
@@ -322,15 +325,15 @@
                                     <th scope="col">Bill Type</th>
                                     <th scope="col">Invoice</th>
                                     <th scope="col">Amount</th>
-                                    <th scope="col" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'" >Truck No</th>
+                                    <th scope="col" v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'" >Truck No</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr >
-                                <td>{{ fieldsEdit.bill_recieve_type }}</td>
+                                <td>{{ fieldsEdit.bill_receive_type }}</td>
                                 <td>{{ fieldsEdit.invoice }}</td>
                                 <td>{{ fieldsEdit.amount }}</td>
-                                <td v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'" >{{ fieldsEdit.truck_no }}</td>
+                                <td v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'" >{{ fieldsEdit.truck_no }}</td>
                                 </tr>
                             </tbody>
                         </table>  
@@ -375,6 +378,10 @@ export default {
     name: "billFinance",
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             filterNameInput: "",
             filterPhoneInput: "",
             filterShortCodeInput: "",
@@ -393,7 +400,7 @@ export default {
             modalTitle:'',
             fields: {
                 invoice:'',
-                bill_recieve_type:'',
+                bill_receive_type:'',
                 amount:'',
                 remarks:'',
                 truck_no:[],
@@ -401,7 +408,7 @@ export default {
             },
              fieldsEdit:{
                 invoice:'',
-                bill_recieve_type:'',
+                bill_receive_type:'',
                 amount:'',
                 remarks:'',
                 truck_no:'',
@@ -426,7 +433,6 @@ export default {
                     align: "center",
                     sortable: false,
                     value: "index",
-                //   width: "7%",
                     divider: true,
                     class: "custom-header",
                 },
@@ -434,7 +440,6 @@ export default {
                     text: "Bill Date",
                     value: "bill_of_date",
                     align: "center",
-                //   width: "20%",
                     filterable: true,
                     divider: true,
                 },
@@ -442,24 +447,22 @@ export default {
                     text: "Invoice",
                     value: "invoice",
                     align: "center",
-                //   width: "20%",
                     filterable: true,
                     divider: true,
                 },
                 
                 {
                     text: "Details",
-                    value: "bill_recieve_type",
+                    value: "bill.bill_type",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
+                    sortable: false
                 },
                 {
                     text: "Amount",
                     value: "amount",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -468,7 +471,6 @@ export default {
                     text: "Remarks",
                     value: "remarks",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -477,7 +479,6 @@ export default {
                     text: "Status",
                     value: "status",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -485,7 +486,6 @@ export default {
                 {
                     text: "Actions",
                     value: "actions",
-                //   width: "25%",
                     align: "center",
                     sortable: false,
                     divider: true,
@@ -498,8 +498,18 @@ export default {
     },
     props: ["attributes"],
     created() {
-        this.tableData = this.attributes.billReceive;
-       
+        // this.tableData = this.attributes.billReceive;
+    },
+    watch: {
+        options: {
+            handler() {
+                this.getDataLoad();
+            },
+            deep: true,
+        },
+        search() {
+            this.getDataLoad();
+        },
     },
     computed: {
         filteredData() {
@@ -532,10 +542,38 @@ export default {
         }
     },
     methods: {
+        getDataLoad() {
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+            axios
+                .get(this.url + "/bill-receive-list", {
+                    params: {
+                        search: self.search,
+                        columns: self.headers,
+                        status: [1,3],
+                        sortBy: sortBy[0],
+                        sortDesc: sortDesc[0],
+                        page: page,
+                        itemsPerPage: itemsPerPage,
+                    },
+                })
+                .then((response) => {
+                    // console.log(response.data);
+                    self.tableData = response.data.data;
+                    self.totalDesserts = response.data.total;
+                    self.loading = false;
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
         uploadFile(e) {
             this.file1 = e.target.files[0];
             console.log(this.file1);
-      },
+        },
         filterName(item) {
             return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },
@@ -573,7 +611,7 @@ export default {
                 this.commentBox=false;
                 this.confirmButton=false;
              }
-                                      },
+        },
    
 
         viewBillRecieve(data, k){
@@ -586,16 +624,16 @@ export default {
                 }
            
             this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
+            this.fieldsEdit.bill_receive_type = data.bill_receive_type;
             this.fieldsEdit.amount = data.amount;
             this.fieldsEdit.truck_no = edit_truck_no.toString();
             this.fieldsEdit.remarks = data.remarks;
             this.viewDialog= true;
         },
-          editbillRecieve(data, k){
+        editbillRecieve(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
+            this.fieldsEdit.bill_receive_type = data.bill_receive_type;
             this.fieldsEdit.amount = data.amount;
             this.fieldsEdit.truck_no = data.truck_no;
             this.fieldsEdit.remarks = data.remarks;

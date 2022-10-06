@@ -80,7 +80,7 @@
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Machine Inventory"
-            data-original-title="Machine Inventory"><i class="fa fa-cubes"></i><span>Machine Inventory</span></a>
+            data-original-title="Machine Inventory"><i class="fa fa-cubes"></i><span>Skill Matrix</span></a>
          
          </li>
          @endif

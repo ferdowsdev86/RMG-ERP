@@ -80,10 +80,12 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('list', 'ChalanController@showList');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
     Route::get('ib-letter/{id}', 'ChalanController@ibLetter');
+    Route::get('sobg-letter/{id}', 'ChalanController@sobgLetter');
+    Route::get('ifsg-letter/{id}', 'ChalanController@ifsgLetter');
     Route::get('ic-letter/{id}', 'ChalanController@icLetter');
     Route::get('fcc-letter/{id}', 'ChalanController@fccLetter');
     Route::get('cf-forwarding/{id}', 'ChalanController@cf_forwarding');
-
+    Route::get('downloadFile/{id}/{type}', 'ChalanController@downloadFile');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
@@ -96,6 +98,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('sales-contract/{sales_contract_id}/order-list', 'FocController@sales_contract_orders');
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
+        Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');
         // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
     });
 });

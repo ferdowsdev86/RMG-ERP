@@ -20,7 +20,8 @@ class ReportBuilderController extends Controller
         $data['lastSegment']    = request()->segment(count(request()->segments()));
         $data['input']          = $request->all();
         $data['bill_types'] = BillType::get();
-        $data['suppliers'] = Supplier::get();
+        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['department'] = collect(department_by_id())->values();
         return view('bill-tracking.reports.index', compact('data'));
     }
 
@@ -69,14 +70,18 @@ class ReportBuilderController extends Controller
             $to_date = $input['to_bill_date'];
         }
         $bills = DB::table('bill_receive as b')
-        ->select('b.id','b.invoice as invoice_no','b.bill_recieve_type as bill_type',DB::raw("DATE_FORMAT(b.bill_of_date,'%d-%m-%Y') as bill_date"),
-        's.sup_name as supplier','amount', DB::raw("CASE WHEN b.status = '1' THEN 'Audit Complete'
-        WHEN b.status = '2' THEN 'Finace Complete'
-        WHEN b.status = '3' THEN 'Complete'
+        ->select('b.id','b.invoice as invoice_no', 'de.hr_department_name as department','bt.bill_type as bill_type',DB::raw("DATE_FORMAT(b.bill_of_date,'%d-%m-%Y') as bill_date"),
+        's.sup_name as supplier','amount', DB::raw("CASE WHEN b.status = '1' THEN 'Payment Complete' WHEN b.status = '2' THEN 'Audit Pending'
+        WHEN b.status = '3' THEN 'Finance Pending' WHEN b.status = '4' THEN 'Audit Rejected' WHEN b.status = '5' THEN 'Finance Rejected' WHEN b.status = '6' THEN 'Approval Pending' WHEN b.status = '7' THEN 'Approval Rejected'
         ELSE 'Initial' END AS status"))
+        ->leftJoin('hr_department as de','b.department_id','=','de.hr_department_id')
         ->leftJoin('mr_supplier as s','b.supplier_id','=','s.sup_id')
+        ->leftJoin('bill_type as bt','b.bill_receive_type','=','bt.id')
         ->when(isset($input['bill_types']) && !empty($input['bill_types']),function($q) use ($input){
-            $q->whereIn('b.bill_recieve_type',$input['bill_types']);
+            $q->whereIn('b.bill_receive_type',$input['bill_types']);
+        })
+        ->when(isset($input['department']) && !empty($input['department']),function($q) use ($input){
+            $q->whereIn('b.department_id',$input['department']);
         })
         ->when(isset($input['suppliers']) && !empty($input['suppliers']),function($q) use ($input){
             $q->whereIn('b.supplier_id',$input['suppliers']);

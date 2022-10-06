@@ -29,7 +29,7 @@
                                         v-model="fields.bill_types" multiple
                                         :options="bill_types"
                                         label="bill_type"
-                                        :reduce="(bill) => bill.bill_type"
+                                        :reduce="(bill) => bill.id"
                                         placeholder="Choose Bill Type..."
                                     ></v-select>
                                 </div>
@@ -38,8 +38,7 @@
                         <!-- End :: Bill Type Select Box -->
 
                         <!-- End :: Supplier Select Box -->
-                        <div
-                            class="row" >
+                        <div class="row" >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -67,6 +66,34 @@
                             </div>
                         </div>
                         <!-- End :: Supplier Select Box -->
+                        <!-- End :: Department Select Box -->
+                        <div class="row" >
+                            <div class="col-sm-3">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('department', 'click')"
+                                    @mouseover="openNav('department', 'mouseover')"
+                                    @mouseleave="openNav('department', 'mouseleave')"
+                                >
+                                    Department
+                                </button>
+                            </div>
+                            <div class="col-sm-9 input-col z-index-2">
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="showAttributes.department.show">
+                                    <v-select
+                                        
+                                        v-model="fields.department" multiple
+                                        :options="attributes.department"
+                                        label="hr_department_name"
+                                        :reduce="(hr_department_name) => hr_department_name.hr_department_id"
+                                        placeholder="Choose Department..."
+                                    ></v-select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End :: Supplier Select Box -->
         
                          <!-- Start :: Invoice Select Box -->
                         <div  class="row">
@@ -79,7 +106,7 @@
                                         openNav('invoice', 'mouseleave')
                                     "
                                 >
-                                    Bill Type
+                                    Invoice
                                 </button>
                             </div>
                             <div class="col-sm-9 input-col z-index-1">
@@ -108,7 +135,7 @@
                         <!-- End :: Invoice Select Box -->
                     </div>
 
-                    <!-- Left Side End:: Search Input Fileds -->
+                    <!-- Left Side End:: Search Input Fields -->
 
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-4">
@@ -266,6 +293,7 @@ export default {
                 bill_type: { show: false },
                 supplier: { show: false },
                 invoice: { show: false },
+                department: { show: false },
             },
             bill_types: [],
             suppliers: [],
@@ -279,23 +307,23 @@ export default {
                 from_bill_date: "",
                 to_bill_date: "",
                 columns: [
-                   
                     { sl: 1, name: "invoice_no" },
-                     { sl: 2, name: "bill_type" },
+                    { sl: 2, name: "bill_type" },
                     { sl: 3, name: "supplier" },
-                    { sl: 4, name: "bill_date" },
-                    { sl: 5, name: "status" },
-                    { sl: 6, name: "amount" },
+                    { sl: 4, name: "department" },
+                    { sl: 5, name: "bill_date" },
+                    { sl: 6, name: "status" },
+                    { sl: 7, name: "amount" },
                 ],
             },
             availableColumn: [
-                
                 { sl: 1, name: "invoice_no" },
                 { sl: 2, name: "bill_type" },
                 { sl: 3, name: "supplier" },
-                { sl: 4, name: "bill_date" },
-                { sl: 5, name: "status" },
-                { sl: 6, name: "amount" },
+                { sl: 4, name: "department" },
+                { sl: 5, name: "bill_date" },
+                { sl: 6, name: "status" },
+                { sl: 7, name: "amount" },
             ],
             reportWiseColumn: [],
             getType: [
@@ -391,19 +419,7 @@ export default {
             this.fields.suppliers = [];
             this.fields.invoices = [];
             this.fields.from_bill_date = "";
-            this.fields.to_bill_date = "";
-
-            if (this.fields.report_type === "bill_receive_report") {
-                this.fields.columns = [
-                    { sl: 1, name: "invoice_no" },
-                    { sl: 2, name: "bill_type" },
-                    { sl: 3, name: "supplier" },
-                    { sl: 4, name: "bill_date" },
-                    { sl: 5, name: "status" },
-                    { sl: 6, name: "amount" },
-                ];
-            } 
-
+            this.fields.to_bill_date = ""; 
             this.availableColumn = this.fields.columns;
             
         },

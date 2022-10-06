@@ -31,7 +31,7 @@
                             @foreach($billReceive as $key => $item)
                                 <tr>
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $key+1 }} </td>
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->bill_recieve_type}} </td>
+                                    <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->bill->bill_type??''}} </td>
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->commercial_invoice}} </td>
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->bill_of_date }} </td>
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->invoice}} </td>

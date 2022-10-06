@@ -35883,6 +35883,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var smv = skill.assemble ? parseFloat(skill.assemble) : 0;
       var average_cycle = skill.average_cycle ? parseInt(skill.average_cycle) : 0;
       skill.efficiency_level = average_cycle > 0 ? parseInt(smv * 60 / average_cycle * 100) : 0;
+      this.calculateTotalAvgCycle();
     },
     calculateTotalAvgCycle: function calculateTotalAvgCycle() {
       var average_efficiency = 0;
@@ -68653,7 +68654,76 @@ var render = function render() {
         "text-transform": "uppercase"
       }
     }, [_vm._v(_vm._s(invoice.invoice_date))])]);
-  }), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("খ) ইনভয়েসে ঊলেখিত পন্যের পরিমানঃ ")]), _vm._v(_vm._s(_vm.item.invoice_qty) + " Pcs "), _c("b", [_vm._v("মূল্যঃ ")]), _vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])], 2)]), _vm._v(" "), _vm._m(3)])])])])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("b", [_vm._v("খ) ইনভয়েসে ঊলেখিত পন্যের পরিমান ঃ ")]), _vm._v(_vm._s(_vm.item.invoice_qty) + " Pcs "), _c("b", [_vm._v("মূল্য ঃ ")]), _vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item.invoices, function (invoice, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase"
+      }
+    }, [_vm._v(_vm._s(invoice.vessel_sail))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase"
+      }
+    }, [_vm._v(_vm._s(invoice.cnt_name))])]);
+  })], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "font-weight": "bold"
+    },
+    attrs: {
+      width: "30%",
+      colspan: "2"
+    }
+  }, [_vm._v("৯। ইএক্সপি নম্বরঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold"
+    },
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v("তারিখঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold"
+    },
+    attrs: {
+      width: "70%",
+      colspan: "2"
+    }
+  }, [_vm._v("মূল্যঃ " + _vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])]), _vm._v(" "), _vm._l(_vm.item.invoices, function (invoice, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i + 1) + ".")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase"
+      }
+    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase"
+      }
+    }, [_vm._v(_vm._s(invoice.exp_date))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right"
+      },
+      attrs: {
+        width: "15%"
+      }
+    }, [_vm._v(_vm._s(_vm.item.currency_symbol) + _vm._s(invoice.total_invoice_value))]), _vm._v(" "), _c("td")]);
+  })], 2)])])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -68716,21 +68786,17 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("table", {
-    staticClass: "table table-bordered",
+  return _c("tr", [_c("td", {
     attrs: {
-      width: "100%"
+      width: "30%",
+      colspan: "2"
     }
-  }, [_c("tbody", [_c("tr", [_c("td", {
-    attrs: {
-      width: "30%"
-    }
-  }, [_vm._v("৮।  ঃ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("৮। জাহাজীকরনের তারিখ ঃ")]), _vm._v(" "), _c("td", {
     attrs: {
       width: "70%",
       colspan: "3"
     }
-  })])])]);
+  }, [_vm._v("গন্তব্য বন্দর ঃ")])]);
 }];
 render._withStripped = true;
 

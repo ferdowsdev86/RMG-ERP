@@ -48,6 +48,7 @@ class SkillMatrixController extends Controller
             $q->where('h.as_name','LIKE',"%{$search_text}%")
             ->orWhere('h.associate_id','LIKE',"%{$search_text}%");
         })
+        ->where('h.as_status',1)
         ->get();
         return response()->json($employees);
     }

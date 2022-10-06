@@ -10,6 +10,7 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
+
                     <a
                         class="view prev_btn-job"
                         @click="$emit('hideModal')"
@@ -41,14 +42,11 @@
                     <div class="container-fluid">
                         <div class="row">
                             <div class="col-3">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
+                                <div  class="form-group has-required has-float-label">
                                     <v-select
                                         id="unit"
                                         class="select-data"
                                         v-model="inputField.unit_id"
-                                        @input="getFileData"
                                         :options="
                                             Object.values(resultData.unit)
                                         "
@@ -67,17 +65,17 @@
                                     class="form-group has-required has-float-label"
                                 >
                                     <v-select
-                                        id="file"
+                                        id="bank_id"
                                         class="select-data"
-                                        v-model="inputField.file_id"
+                                        v-model="inputField.bank_id"
                                         :options="
-                                           Object.values(file)
+                                           Object.values(resultData.banks)
                                         "
-                                        label="file_no"
-                                        :reduce="(file_no) => file_no.id"
-                                        placeholder="Select File No..."
+                                        label="bank_name"
+                                        :reduce="(bank) => bank.id"
+                                        placeholder="Select Bank ..."
                                     ></v-select>
-                                    <label for="file">File No</label>
+                                    <label for="bank_id">Bank</label>
                                 </div>
                             </div>
                             <div class="col-3">
@@ -173,14 +171,14 @@
                                                 style="vertical-align: middle"
                                             />
                                         </th>
+                                        <th scope="col">File No.</th>
                                         <th scope="col">L/C No</th>
                                         <th scope="col">Invoice No</th>
                                         <th scope="col">Value</th>
                                         <th scope="col">Currency</th>
                                         <th scope="col">Bill of Entry</th>
-                                        <th scope="col" >
-                                            Bill of Entry date
-                                        </th>
+                                        <th scope="col" >Bill of Entry date</th>
+                                        <th scope="col" >Bank Branch</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -190,7 +188,7 @@
                                         "
                                         style="text-align: center"
                                     >
-                                        <td colspan="7">No data Found!</td>
+                                        <td colspan="9">No data Found!</td>
                                     </tr>
                                     <tr
                                         v-for="(
@@ -206,6 +204,7 @@
                                                 style="vertical-align: middle"
                                             />
                                         </td>
+                                        <td>{{ imp_bill.file_no }}</td>
                                         <td>{{ imp_bill.lc_number }}</td>
                                         <td>{{ imp_bill.imp_code }}</td>
 
@@ -213,6 +212,7 @@
                                         <td>{{ imp_bill.currency_name }}{{ imp_bill.currency_symbol }}</td>
                                         <td>{{imp_bill.entry_no}}</td>
                                         <td>{{imp_bill.entry_date}}</td>
+                                        <td>{{imp_bill.branch_name}}</td>
 
                                     </tr>
 
@@ -257,7 +257,7 @@ export default {
             import_select_all: false,
             inputField: {
                 unit_id: null,
-                file_id: null,
+                bank_id: null,
                 import_master: [],
             },
         };
@@ -292,42 +292,17 @@ export default {
     },
 
     methods: {
-        getFileData() {
-            this.inputField.file_id=null;
-            this.file = [];
-            if (this.inputField.unit_id) {
-                axios
-                    .get(
-                        "/commercial/import/bill-of-entry-submission/get_file_data/" +
-                            this.inputField.unit_id
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.file=
-                                response.data.file
-                                ;
-                        }
-                    });
-            }
-        },
+
 
         generate() {
             if (this.inputField.unit_id == null) {
                 $.notify("Unit is required", "error");
-            } else if (this.inputField.file_id == null) {
-                $.notify("File is required", "error");
+            } else if (this.inputField.bank_id == null) {
+                $.notify("Bank is required", "error");
             } else {
                 this.loader = true;
                 axios
-                    .get(
-                        "/commercial/import/bill-of-entry-submission/get_import_data/" +
-                            this.inputField.unit_id,
-                        {
-                            params: {
-                                file_ids: this.inputField.file_id,
-                            },
-                        }
-                    )
+                    .get(`/commercial/import/bill-of-entry-submission/get_import_data/${ this.inputField.unit_id}/${this.inputField.bank_id}`)
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.inputField.import_master = Object.values(
@@ -355,7 +330,7 @@ export default {
         store() {
             if (this.inputField.unit_id == null) {
                 $.notify("Unit is required", "error");
-            } else if (this.inputField.file_id == null) {
+            } else if (this.inputField.bank_id == null) {
                 $.notify("File is required", "error");
             } else {
                 let check = false;

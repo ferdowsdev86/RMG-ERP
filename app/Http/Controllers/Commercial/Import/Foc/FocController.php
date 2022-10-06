@@ -9,6 +9,7 @@ use App\Models\Commercial\ImportFoc;
 use App\Models\Commercial\ImportFocChild;
 use App\Http\Requests\Commercial\FocFormRequest;
 use App\Models\Commercial\Port;
+use Illuminate\Support\Facades\File;
 
 class FocController extends Controller
 {
@@ -24,13 +25,13 @@ class FocController extends Controller
             ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
             ->leftJoin('cm_file as f','a.file_id','=','f.id')
             ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
-            ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+            ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
             ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
             ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->orderByDesc('a.id')
             ->get();
-        
+
         $data['items'] = DB::table('mr_material_category')->select('mcat_id as id','mcat_name as item_name')->get();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id','hr_unit_short_name as unit_name')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_id','sup_name')->get();
@@ -46,12 +47,21 @@ class FocController extends Controller
 
     public function file_list(string $search_text)
     {
-        $files = DB::table('cm_file')
-        ->where('file_no',"LIKE","%{$search_text}%")
+        $files = DB::table('cm_file as f')
+        ->select('f.id','f.file_no','f.hr_unit as unit_id','u.hr_unit_short_name as unit_name')
+        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->where('f.file_no',"LIKE","%{$search_text}%")
         ->where('status',1)
-        ->select('id','file_no')
-        ->orderBy('file_no','asc')
+        ->whereNull('f.close_date')
+        ->orderBy('f.file_no','asc')
         ->get();
+        
+        // DB::table('cm_file')
+        // ->where('file_no',"LIKE","%{$search_text}%")
+        // ->where('status',1)
+        // ->select('id','file_no')
+        // ->orderBy('file_no','asc')
+        // ->get();
       
         return response()->json($files);
     }
@@ -93,7 +103,7 @@ class FocController extends Controller
         return response()->json($purchase_order);
     }
 
- 
+
     public function store(FocFormRequest $request)
     {
         $data['type'] = 'error';
@@ -105,7 +115,7 @@ class FocController extends Controller
             if($import_foc)
             {
                 if($request->has('po_list') && count($request->po_list) > 0)
-                {   
+                {
                     $foc_import_child = [];
                     foreach($request->po_list as $po)
                     {
@@ -124,7 +134,7 @@ class FocController extends Controller
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
                     ->leftJoin('cm_file as f','a.file_id','=','f.id')
                     ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
-                    ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+                    ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
                     ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
                     ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
                     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
@@ -183,7 +193,7 @@ class FocController extends Controller
         $data['checked_po_list'] = $foc_po;
         $data['po_list'] = collect($import_foc_po)->values()->all();
         return response()->json($data);
-        
+
     }
 
     public function update(FocFormRequest $request)
@@ -196,7 +206,7 @@ class FocController extends Controller
             if($import_foc)
             {
                 if($request->has('po_list') && count($request->po_list) > 0)
-                {   
+                {
                     ImportFocChild::where('foc_import_id',$request->id)->delete();
                     $foc_import_child = [];
                     foreach($request->po_list as $po)
@@ -216,7 +226,7 @@ class FocController extends Controller
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
                     ->leftJoin('cm_file as f','a.file_id','=','f.id')
                     ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
-                    ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+                    ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
                     ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
                     ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
                     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
@@ -280,7 +290,7 @@ class FocController extends Controller
              'ord.order_code', 'st.stl_no', 'c.cnt_name'
         )
         ->get();
-        
+
         $import_foc->po_list = $import_foc_po;
         return response()->json($import_foc);
     }
@@ -293,9 +303,9 @@ class FocController extends Controller
         ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
         ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
         ->leftJoin('cm_file AS f','fc.file_id','f.id')
-        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
+        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
         ->leftJoin('mr_buyer AS br','sc.mr_buyer_b_id','br.b_id')
-        ->select('f.file_no','b.bank_name','b.short_code','bb.branch_name','bb.address','br.b_shortname','u.hr_unit_name','u.hr_unit_logo','u.hr_unit_address','u.hr_unit_telephone')
+        ->select('f.file_no','b.bank_name','b.short_code','bb.branch_name','bb.address','br.b_shortname','h.hr_unit_name','h.hr_unit_logo','h.hr_unit_address','h.hr_unit_telephone')
         ->where('fc.id',$id)
         ->first();
 
@@ -309,11 +319,12 @@ class FocController extends Controller
         $import_foc = DB::table('mbmcomm.import_foc as fc')
         ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
         ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
+        ->leftJoin('cm_file AS f','fc.file_id','f.id')
+        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
         ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
         ->leftJoin('currencies AS c','fc.currency_id','c.id')
-        ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
-        'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
+        ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','h.hr_unit_name','h.hr_unit_logo',
+        'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
         ->where('fc.id',$id)
         ->first();
         $import_foc->value = number_format($import_foc->value,2,'.',',');
@@ -333,6 +344,139 @@ class FocController extends Controller
         $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
 
         return response()->json($import_foc);
+    }
+    public function foc_bgmea_certificate(int $id)
+    {
+        $import_foc = DB::table('mbmcomm.import_foc as fc')
+        ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
+        ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
+        ->leftJoin('cm_file AS f','fc.file_id','f.id')
+        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
+        ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
+        ->leftJoin('currencies AS c','fc.currency_id','c.id')
+        ->select('fc.file_id','f.file_no','fc.invoice_no','fc.bl_no','fc.hbl_no','fc.bl_date','fc.invoice_date','fc.weight',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','h.hr_unit_name','h.hr_unit_logo',
+        'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
+        ->where('fc.id',$id)
+        ->first();
+
+        $import_foc->value = number_format($import_foc->value,2,'.',',');
+        $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
+        $import_foc->current_date = date('d-m-Y');
+        $sc_no_date = [];
+        $sc_no_date_value = [];
+        $total_value = [];
+        if(!$file_sales_contract->isEmpty())
+        {
+            foreach ($file_sales_contract as $sc) {
+                $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+                $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
+                $total_value[]=$sc_value;
+            }
+        }
+        $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ',$sc_no_date),', ') : rtrim(implode(' & ',$sc_no_date),' & ')) : "";
+        $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
+        $import_foc->code = $import_foc->file_no.'/'.date('Y');
+        $import_foc->total_value = number_format(array_sum($total_value),2,'.',',');
+
+
+
+
+        return response()->json($import_foc);
+    }
+
+    public function getFiles($id)
+    {
+
+        try {
+            $foc_file = DB::table('mbmcomm.foc_file')->where('foc_id', $id)->get();
+
+            collect($foc_file)->map(function ($q, $k) {
+                $filename = explode('-', $q->path);
+                $q->filename = $filename[array_key_last($filename)];
+                return $q;
+            });
+
+            $data['value'] = $foc_file->chunk(3);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+    public function uploadFiles(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $foc_id = $request->foc_id;
+            foreach ($request->files as $files) {
+                $foc_file = [];
+                foreach ($files as $file) {
+                    $filename = time() . "-" . $file->getClientOriginalName();
+
+                    $directory = 'assets/files/commercial/import/foc/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $directory = '/' . $directory;
+                    $file->move(public_path($directory), $filename);
+
+                    $dir = $directory . $filename;
+
+                    $foc_file[] = [
+                        'foc_id' => $foc_id,
+                        'path' => $dir,
+                    ];
+
+                }
+                DB::table('mbmcomm.foc_file')->insert($foc_file);
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File Uploaded';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function downloadFiles($id)
+    {
+
+        $fileName = DB::table('mbmcomm.foc_file')->where('id', $id)->first()->path ?? '';
+
+        if (File::exists(public_path($fileName))) {
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
+    }
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try {
+            $foc_file = DB::table('mbmcomm.foc_file')->where('id', $id)->first();
+            if (File::exists(public_path($foc_file->path))) {
+                File::delete(public_path($foc_file->path));
+            }
+
+            DB::table('mbmcomm.foc_file')->where('id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
     // public function foc_ud_certificate_bank(int $id)
     // {
@@ -364,4 +508,6 @@ class FocController extends Controller
 
     //     return response()->json($import_foc);
     // }
+
+
 }

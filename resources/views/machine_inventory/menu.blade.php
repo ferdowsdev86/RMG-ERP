@@ -1,0 +1,49 @@
+@php
+$user = auth()->user();
+$segment1 = request()->segment(1);
+$segment2 = request()->segment(2);
+$segment3 = request()->segment(3);
+$segment4 = request()->segment(4);
+@endphp
+
+
+<nav class="iq-sidebar-menu">
+    <ul id="iq-sidebar-toggle" class="iq-menu">
+
+        <li>
+            <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+        </li>
+
+        @if(auth()->user()->canany(['Machine Inventory Dashboard']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'machine-inventory'?'active':'' }}">
+            <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect"><i class="fa fa-cubes"></i><span>Machine Inventory Dashboard
+                </span></a>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Machine Report']))
+        <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i> &nbsp; Search</a></li>
+        @endif
+        @if(auth()->user()->canany(['Machine Library']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'machine-library'?'active':'' }}">
+            <a href="{{ url('/machine-library') }}" class="iq-waves-effect"><i class="fa fa-anchor"></i><span>Machine Library
+                </span></a>
+        </li>
+        @endif
+        @if(auth()->user()->canany(['Skill Matrix']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'skill-matrix'?'active':'' }}">
+            <a href="{{ url('/skill-matrix') }}" class="iq-waves-effect"><i class="fa fa-braille"></i><span>Skill Matrix
+                </span></a>
+        </li>
+        @endif
+
+
+    </ul>
+</nav>    
+   </ul>
+</nav>       
+
+       
+
+
+
+     

@@ -66,10 +66,10 @@
                                 >
                                 <input
                                             type="text"
-                                        id="file"
+                                        id="bank"
 
                                             v-model="
-                                                inputField.file
+                                                inputField.bank
                                             "
                                             class="form-control"
                                             autocomplete="off"
@@ -77,7 +77,7 @@
 
                                         />
 
-                                    <label for="file">File No</label>
+                                    <label for="bank">Bank</label>
                                 </div>
                             </div>
 
@@ -162,6 +162,7 @@
                                                 style="vertical-align: middle"
                                             />
                                         </th>
+                                        <th scope="col">File No.</th>
                                         <th scope="col">L/C No</th>
                                         <th scope="col">Invoice No</th>
                                         <th scope="col">Value</th>
@@ -170,6 +171,7 @@
                                         <th scope="col" >
                                             Bill of Entry date
                                         </th>
+                                        <th scope="col" >Bank Branch</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -179,7 +181,7 @@
                                         "
                                         style="text-align: center"
                                     >
-                                        <td colspan="7">No data Found!</td>
+                                        <td colspan="9">No data Found!</td>
                                     </tr>
                                     <tr
                                         v-for="(
@@ -195,6 +197,7 @@
                                                 style="vertical-align: middle"
                                             />
                                         </td>
+                                        <td>{{ imp_bill.file_no }}</td>
                                         <td>{{ imp_bill.lc_number }}</td>
                                         <td>{{ imp_bill.imp_code }}</td>
 
@@ -202,6 +205,7 @@
                                         <td>{{ imp_bill.currency_name }}{{ imp_bill.currency_symbol }}</td>
                                         <td>{{imp_bill.entry_no}}</td>
                                         <td>{{imp_bill.entry_date}}</td>
+                                        <td>{{imp_bill.branch_name}}</td>
 
                                     </tr>
 
@@ -245,7 +249,7 @@ export default {
             import_select_all: false,
             inputField: {
                 unit: null,
-                file: null,
+                bank: null,
                 import_master: [],
             },
         };
@@ -253,8 +257,8 @@ export default {
     created() {
         this.resultData = this.data;
         console.log(this.resultData);
-        this.inputField.unit = this.resultData.master_data.unit;
-        this.inputField.file = this.resultData.master_data.file_no;
+        this.inputField.unit = this.resultData.master_data.unit_name;
+        this.inputField.bank = this.resultData.master_data.bank_name;
 
         this.inputField.submission_date = this.resultData.master_data.submission_date;
         console.log(this.resultData.master_data.id);

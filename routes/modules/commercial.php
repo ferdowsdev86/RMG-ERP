@@ -80,10 +80,12 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('list', 'ChalanController@showList');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
     Route::get('ib-letter/{id}', 'ChalanController@ibLetter');
+    Route::get('sobg-letter/{id}', 'ChalanController@sobgLetter');
+    Route::get('ifsg-letter/{id}', 'ChalanController@ifsgLetter');
     Route::get('ic-letter/{id}', 'ChalanController@icLetter');
     Route::get('fcc-letter/{id}', 'ChalanController@fccLetter');
     Route::get('cf-forwarding/{id}', 'ChalanController@cf_forwarding');
-
+    Route::get('downloadFile/{id}/{type}', 'ChalanController@downloadFile');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
@@ -96,6 +98,11 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('sales-contract/{sales_contract_id}/order-list', 'FocController@sales_contract_orders');
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
+        Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');
+        Route::get('getFiles/{id}', 'FocController@getFiles');
+        Route::post('uploadFiles', 'FocController@uploadFiles');
+	    Route::get('downloadFile/{id}', 'FocController@downloadFiles');
+	    Route::delete('deleteFile/{id}', 'FocController@deleteFile');
         // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
     });
 });
@@ -106,8 +113,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('/{id}', 'BillOfEntrySubmissionController@show');
         Route::get('/{id}/edit', 'BillOfEntrySubmissionController@edit');
         Route::put('/{id}', 'BillOfEntrySubmissionController@update');
-        Route::get('get_import_data/{unit_id}', 'BillOfEntrySubmissionController@get_import_data');
-        Route::get('get_file_data/{unit_id}', 'BillOfEntrySubmissionController@get_file_data');
+        Route::get('get_import_data/{unit_id}/{bank_id}', 'BillOfEntrySubmissionController@get_import_data');
         Route::post('file_upload_data', 'BillOfEntrySubmissionController@file_upload_data');
     });
 });
@@ -127,6 +133,16 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
     Route::resource('bank-advice', 'BankAdviceController');
     Route::get('search-bank-advice-no/{search_text}', 'BankAdviceController@search_bank_advice_no');
     Route::get('bank-advice-invoice-list/{bl_no}', 'BankAdviceController@bank_advice_invoice_list');
+});
+
+Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {
+    Route::get('entry', 'CashIncentiveController@create');
+    Route::post('store', 'CashIncentiveController@store');
+    Route::get('show/{id}', 'CashIncentiveController@show');
+    Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
+    Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
+    Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
+    Route::get('form_gha/{id}', 'CashIncentiveController@form_gha');
 });
 /*-------shipment status--------*/
 
@@ -333,4 +349,5 @@ Route::resource('commercial/setup/shipping_document', 'Commercial\Setup\Shipping
 Route::resource('commercial/setup/unit_setup', 'Commercial\Setup\UnitSetupController');
 Route::resource('commercial/setup/declaration_setup', 'Commercial\Setup\DeclarationController');
 Route::resource('commercial/setup/export_delivery_address', 'Commercial\Setup\ExportDeliveryAddressController');
+Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 // });

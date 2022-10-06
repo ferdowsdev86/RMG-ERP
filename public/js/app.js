@@ -147660,26 +147660,7 @@ var render = function render() {
     staticClass: "headline"
   }, [_c("div", {
     staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-sm-3",
-    staticStyle: {
-      width: "25%",
-      "float": "left"
-    }
-  }, [_vm._m(1), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-info hidden-print",
-    attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Download"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })])]), _vm._v(" "), _c("div", {
+  }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6",
     staticStyle: {
       width: "50%",
@@ -147836,7 +147817,13 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("button", {
+  return _c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("button", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     staticStyle: {
       "font-size": "14px"
@@ -147851,7 +147838,7 @@ var staticRenderFns = [function () {
     }
   }, [_c("i", {
     staticClass: "las la-print"
-  })]);
+  })])]);
 }];
 render._withStripped = true;
 

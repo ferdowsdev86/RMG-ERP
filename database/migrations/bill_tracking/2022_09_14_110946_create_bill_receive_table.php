@@ -16,7 +16,7 @@ class CreateBillReceiveTable extends Migration
         Schema::create('bill_receive', function (Blueprint $table) {
             $table->id();
             $table->string('invoice')->nullable();
-            $table->string('bill_recieve_type')->nullable();
+            $table->string('bill_receive_type')->nullable();
             $table->float('amount')->nullable();
             $table->string('file_path')->nullable();
             $table->tinyInteger('status')->comment('1=approve,2=reject');

@@ -20,6 +20,9 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Machine Report']))
+        <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i>Search</a></li>
+        @endif
         @if(auth()->user()->canany(['Machine Library']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'machine-library'?'active':'' }}">
             <a href="{{ url('/machine-library') }}" class="iq-waves-effect"><i class="fa fa-anchor"></i><span>Machine Library
@@ -36,6 +39,8 @@ $segment4 = request()->segment(4);
 
     </ul>
 </nav>    
+   </ul>
+</nav>       
 
        
 

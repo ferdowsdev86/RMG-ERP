@@ -300,7 +300,6 @@ class ReportBuilderController extends Controller
             return response()->json($result);
 
         } catch (\Exception $e) {
-            dd($e->getMessage());
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
             return response()->json($result);

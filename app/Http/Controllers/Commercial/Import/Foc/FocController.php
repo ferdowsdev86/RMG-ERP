@@ -9,6 +9,7 @@ use App\Models\Commercial\ImportFoc;
 use App\Models\Commercial\ImportFocChild;
 use App\Http\Requests\Commercial\FocFormRequest;
 use App\Models\Commercial\Port;
+use Illuminate\Support\Facades\File;
 
 class FocController extends Controller
 {
@@ -30,7 +31,7 @@ class FocController extends Controller
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->orderByDesc('a.id')
             ->get();
-        
+
         $data['items'] = DB::table('mr_material_category')->select('mcat_id as id','mcat_name as item_name')->get();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id','hr_unit_short_name as unit_name')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_id','sup_name')->get();
@@ -52,7 +53,7 @@ class FocController extends Controller
         ->select('id','file_no')
         ->orderBy('file_no','asc')
         ->get();
-      
+
         return response()->json($files);
     }
 
@@ -93,7 +94,7 @@ class FocController extends Controller
         return response()->json($purchase_order);
     }
 
- 
+
     public function store(FocFormRequest $request)
     {
         $data['type'] = 'error';
@@ -105,7 +106,7 @@ class FocController extends Controller
             if($import_foc)
             {
                 if($request->has('po_list') && count($request->po_list) > 0)
-                {   
+                {
                     $foc_import_child = [];
                     foreach($request->po_list as $po)
                     {
@@ -183,7 +184,7 @@ class FocController extends Controller
         $data['checked_po_list'] = $foc_po;
         $data['po_list'] = collect($import_foc_po)->values()->all();
         return response()->json($data);
-        
+
     }
 
     public function update(FocFormRequest $request)
@@ -196,7 +197,7 @@ class FocController extends Controller
             if($import_foc)
             {
                 if($request->has('po_list') && count($request->po_list) > 0)
-                {   
+                {
                     ImportFocChild::where('foc_import_id',$request->id)->delete();
                     $foc_import_child = [];
                     foreach($request->po_list as $po)
@@ -280,7 +281,7 @@ class FocController extends Controller
              'ord.order_code', 'st.stl_no', 'c.cnt_name'
         )
         ->get();
-        
+
         $import_foc->po_list = $import_foc_po;
         return response()->json($import_foc);
     }
@@ -348,7 +349,7 @@ class FocController extends Controller
         'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
         ->where('fc.id',$id)
         ->first();
-       
+
         $import_foc->value = number_format($import_foc->value,2,'.',',');
         $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
         $import_foc->current_date = date('d-m-Y');
@@ -369,10 +370,104 @@ class FocController extends Controller
         $import_foc->code = $import_foc->file_no.'/'.date('Y');
         $import_foc->total_value = number_format(array_sum($total_value),2,'.',',');
 
-        
-       
-        
+
+
+
         return response()->json($import_foc);
+    }
+
+    public function getFiles($id)
+    {
+
+        try {
+            $foc_file = DB::table('mbmcomm.foc_file')->where('foc_id', $id)->get();
+
+            collect($foc_file)->map(function ($q, $k) {
+                $filename = explode('-', $q->path);
+                $q->filename = $filename[array_key_last($filename)];
+                return $q;
+            });
+
+            $data['value'] = $foc_file->chunk(3);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+    public function uploadFiles(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $foc_id = $request->foc_id;
+            foreach ($request->files as $files) {
+                $foc_file = [];
+                foreach ($files as $file) {
+                    $filename = time() . "-" . $file->getClientOriginalName();
+
+                    $directory = 'assets/files/commercial/import/foc/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $directory = '/' . $directory;
+                    $file->move(public_path($directory), $filename);
+
+                    $dir = $directory . $filename;
+
+                    $foc_file[] = [
+                        'foc_id' => $foc_id,
+                        'path' => $dir,
+                    ];
+
+                }
+                DB::table('mbmcomm.foc_file')->insert($foc_file);
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File Uploaded';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function downloadFiles($id)
+    {
+
+        $fileName = DB::table('mbmcomm.foc_file')->where('id', $id)->first()->path ?? '';
+
+        if (File::exists(public_path($fileName))) {
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
+    }
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try {
+            $foc_file = DB::table('mbmcomm.foc_file')->where('id', $id)->first();
+            if (File::exists(public_path($foc_file->path))) {
+                File::delete(public_path($foc_file->path));
+            }
+
+            DB::table('mbmcomm.foc_file')->where('id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
     // public function foc_ud_certificate_bank(int $id)
     // {

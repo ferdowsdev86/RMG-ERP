@@ -18,6 +18,25 @@ class CommonService
             $priId = 'id'; // primary key
         }
         $itemsPerPage = 10;
+        if($request->has('search') && trim($request->get('search')) != ''){
+            $searchKey = trim($request->get('search'));
+            foreach ($request->columns as $key => $value) {
+                $col = json_decode($value);
+                if(isset($col->filterable) && $col->filterable == true){
+                    $sortEx = explode('.', $col->value);
+                    if(count($sortEx) > 1){
+                        $column = $sortEx[1];
+                        $query->orWhereHas($sortEx[0], function($q) use ($column, $searchKey) {
+                            $q->where($column, 'like', '%'.$searchKey.'%');
+                        });
+                    }else{
+                        $column = $sortEx[0];
+                        $query->orWhere($column, 'LIKE', '%'.$searchKey.'%');
+                    }
+
+                }
+            }
+        }
         if($request->has('sortBy')){
             $sortEx = explode('.', $request->get('sortBy'));
             if(count($sortEx) > 1){

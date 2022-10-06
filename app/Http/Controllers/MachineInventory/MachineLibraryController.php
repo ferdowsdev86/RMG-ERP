@@ -75,7 +75,7 @@ class MachineLibraryController extends Controller
              {
             $machineModel = new MachineModel();
             $machineModel->machine_id = $machineLibrary->id;
-            $machineModel->model_name = $val['machine_model'];
+            $machineModel->model_name = $val['model_name'];
             $machineModel->created_by = auth()->user()->id;
             $machineModel->save();
              }
@@ -125,7 +125,74 @@ class MachineLibraryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+     
+     //
+     $input = $request->all();
+     $data['status'] = false;
+     $validator = Validator::make(collect($input)->all(), [
+        "machine_full_name" => 'required',
+        "machine_short_name" => 'required',
+        "brand_name" => 'required',
+     ]);
+
+     if ($validator->fails()) {
+         foreach ($validator->errors()->all() as $message) {
+             $data["message"][] = $message;
+         }
+         return $data;
+     }
+ 
+
+     DB::beginTransaction();
+     try {
+      
+         $machineLibrary = MachineLibrary::findOrFail($id);
+         $machineLibrary->machine_full_name = $input['machine_full_name'];
+         $machineLibrary->machine_short_name = $input['machine_short_name'];
+         $machineLibrary->brand_name = $input['brand_name'];
+         $machineLibrary->updated_by = auth()->user()->id;
+         $machineLibrary->save();
+
+         if(count($input['machine_model']) != 0 )
+         {
+
+            $inputArray = array_column($input['machine_model'],'model_name');
+            $databaseArray = array_column(collect(DB::table('mbm_ie.machine_model')->where('machine_id',$id)->get())->all(),'model_name');
+            $diffArray =array_diff($databaseArray,$inputArray);
+            foreach($input['machine_model'] as $x => $val) 
+              {
+
+                 if(DB::table('mbm_ie.machine_model')->where([['model_name',$val['model_name']],['machine_id',$id]])->exists())
+                 {
+                  continue;
+                 }
+                 else
+                 {
+                    $machineModel = new MachineModel();
+                    $machineModel->machine_id = $id;
+                    $machineModel->model_name = $val['model_name'];
+                    $machineModel->created_by = auth()->user()->id;
+                    $machineModel->save();
+                 }
+             }
+         }
+            foreach($diffArray as $x => $val) 
+             {
+                DB::table('mbm_ie.machine_model')->where('machine_id', $id)->where('model_name', $val)->delete();
+             }
+
+         $data['status'] = true;
+         $data['message'] = 'Data Update Successfully';
+         $data["value"] = MachineLibrary::with('machine_model')->findOrFail($id);
+         DB::commit();
+     } catch (\Throwable $th) {
+         DB::rollback();
+         $data['message'] = $th->getMessage();
+     }
+     return response()->json($data);
+
+
+
     }
 
     /**

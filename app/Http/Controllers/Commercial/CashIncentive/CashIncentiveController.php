@@ -19,6 +19,7 @@ class CashIncentiveController extends Controller
     {
         $this->commService = $commService;
     }
+
     public function create()
     {
         $data['tracking_code'] = date('Y').'-'.date('mds').rand(11,99);
@@ -204,6 +205,7 @@ class CashIncentiveController extends Controller
             $sc->text = $sc->contract_no.' DATED '.$sc->contract_date.' FOR '.($sc->currency_symbol ? $sc->currency_symbol : '$').number_format($sc->value,2,'.',',');
             return $sc;
         })->filter()->values()->all();
+        $ci_master->currency_symbol = collect($sales_contracts)->first()->currency_symbol;
         $ci_master->sales_contracts = count($sales_contracts) > 2 ? rtrim(implode(', ',collect($sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($sales_contracts)->pluck('text')->all()),'&');
         $ci_master->code = $ci_master->file_no.'/'.$ci_master->buyer_code.'/'.$ci_master->bank_short_code;
         $ci_master->invoice_qty = collect($invoices)->sum('total_invoice_qty');

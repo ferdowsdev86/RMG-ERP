@@ -68581,8 +68581,12 @@ var render = function render() {
         "text-align": "right",
         "padding-right": "50px"
       }
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", [_vm._v("তারিখঃ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_date))])]);
-  })], 2)])])])])])]);
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", [_vm._v("তারিখঃ")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase"
+      }
+    }, [_vm._v(_vm._s(invoice.invoice_date))])]);
+  }), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("খ) ইনভয়েসে ঊলেখিত পন্যের পরিমানঃ ")]), _vm._v(_vm._s(_vm.item.invoice_qty) + " Pcs "), _c("b", [_vm._v("মূল্যঃ ")]), _vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])], 2)]), _vm._v(" "), _vm._m(3)])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -68617,7 +68621,7 @@ var staticRenderFns = [function () {
       "text-decoration": "underline",
       "font-size": "14px"
     }
-  }, [_vm._v('বিজিএমইএ কর্ত"ক প্রদেয় সনদপত্র '), _c("br"), _vm._v(" বাজার স¤প্রসারণ সহায়তা প্রাপ্তির সনদ পত্র।")])])])])]);
+  }, [_vm._v('বিজিএমইএ কর্ত"ক প্রদেয় সনদপত্র '), _c("br"), _vm._v(" বাজার সম্প্রসারণ সহায়তা প্রাপ্তির সনদ পত্র।")])])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -68641,6 +68645,25 @@ var staticRenderFns = [function () {
       colspan: "3"
     }
   })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-bordered",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v("৮।  ঃ")]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "70%",
+      colspan: "3"
+    }
+  })])])]);
 }];
 render._withStripped = true;
 

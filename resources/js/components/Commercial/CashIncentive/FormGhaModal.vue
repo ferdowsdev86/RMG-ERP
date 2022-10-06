@@ -38,7 +38,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="2" style="text-align:center;">
-                                            <b style="text-decoration:underline;font-size:14px;">বিজিএমইএ কর্ত"ক প্রদেয় সনদপত্র <br> বাজার স¤প্রসারণ সহায়তা প্রাপ্তির সনদ পত্র।</b>
+                                            <b style="text-decoration:underline;font-size:14px;">বিজিএমইএ কর্ত"ক প্রদেয় সনদপত্র <br> বাজার সম্প্রসারণ সহায়তা প্রাপ্তির সনদ পত্র।</b>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -79,7 +79,18 @@
                                         <td style="text-align:right;padding-right:50px;">{{ i+1 }}</td>
                                         <td>{{ invoice.invoice_no }}</td>
                                         <td>তারিখঃ</td>
-                                        <td>{{ invoice.invoice_date }}</td>
+                                        <td style="text-transform:uppercase;">{{ invoice.invoice_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>খ) ইনভয়েসে ঊলেখিত পন্যের পরিমানঃ </b>{{ item.invoice_qty }} Pcs <b>মূল্যঃ </b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td width="30%">৮।  ঃ</td>
+                                        <td width="70%" colspan="3"></td>
                                     </tr>
                                     
                                 </tbody>

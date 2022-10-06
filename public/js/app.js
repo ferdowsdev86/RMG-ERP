@@ -34585,14 +34585,14 @@ __webpack_require__.r(__webpack_exports__);
       tags: [],
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
         machine_full_name: "",
         machine_short_name: "",
         brand_name: "",
         machine_model: [{
-          machine_model: ''
+          model_name: ""
         }]
       },
       fieldsEdit: {
@@ -34600,7 +34600,7 @@ __webpack_require__.r(__webpack_exports__);
         machine_short_name: "",
         brand_name: "",
         machine_model: [{
-          machine_model: ''
+          model_name: ""
         }]
       },
       search: "",
@@ -34708,9 +34708,9 @@ __webpack_require__.r(__webpack_exports__);
         machine_short_name: "",
         brand_name: "",
         machine_model: [{
-          machine_model: ''
+          model_name: ""
         }]
-      }, this.modalType = 'Add';
+      }, this.modalType = "Add";
       this.modalTitle = "Add Machine Library";
       this.dialog = true;
     },
@@ -34725,8 +34725,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/machine-library/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/machine-library/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -34742,7 +34742,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     addMachineLibraryRow: function addMachineLibraryRow() {
       this.fields.machine_model.push({
-        machine_model: ''
+        machine_model: ""
       });
     },
     removeMachineLibraryRow: function removeMachineLibraryRow(index) {
@@ -34750,13 +34750,26 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.machine_model.splice(index, 1);
       }
     },
+    addEditMachineLibraryRow: function addEditMachineLibraryRow() {
+      this.fieldsEdit.machine_model.push({
+        machine_model: ""
+      });
+    },
+    removeEditMachineLibraryRow: function removeEditMachineLibraryRow(index) {
+      if (this.fieldsEdit.machine_model.length !== 1) {
+        this.fieldsEdit.machine_model.splice(index, 1);
+      }
+    },
     editMachineLibrary: function editMachineLibrary(data, k) {
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.documents_address = data.documents_address;
-      this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
+      this.fieldsEdit.machine_full_name = data.machine_full_name;
+      this.fieldsEdit.machine_short_name = data.machine_short_name;
+      this.fieldsEdit.brand_name = data.brand_name;
+      this.fieldsEdit.machine_model = data.machine_model;
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Machine Library";
+      console.log(this.fieldsEdit.machine_model);
       this.dialog = true;
     },
     update: function update() {
@@ -34765,21 +34778,26 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/machine-library/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/machine-library/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
-            _this2.filteredData[k].country_id = response.data.value.country_id;
-            _this2.filteredData[k].documents_address = response.data.value.documents_address;
-            _this2.filteredData[k].country = response.data.value.country;
+            _this2.filteredData[k].machine_full_name = response.data.value.machine_full_name;
+            _this2.filteredData[k].machine_short_name = response.data.value.machine_short_name;
+            _this2.filteredData[k].brand_name = response.data.value.brand_name;
+            _this2.filteredData[k].machine_model = response.data.value.machine_model;
             _this2.fieldsEdit = {
-              country_id: "",
-              documents_address: ""
+              machine_full_name: "",
+              machine_short_name: "",
+              brand_name: "",
+              machine_model: [{
+                model_name: ""
+              }]
             };
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -34797,13 +34815,13 @@ __webpack_require__.r(__webpack_exports__);
             machine_short_name: "",
             brand_name: "",
             machine_model: [{
-              machine_model: ''
+              machine_model: ""
             }]
           };
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -140602,7 +140620,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Machine Library List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Machine Library List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -140650,7 +140668,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterNameInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -140709,7 +140727,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterShortCodeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -140768,7 +140786,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterEmailInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -140827,7 +140845,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterTypeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -140930,7 +140948,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -141104,30 +141122,30 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: document.machine_model,
-        expression: "document.machine_model"
+        value: document.model_name,
+        expression: "document.model_name"
       }],
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "brand_name",
-        placeholder: "Brand Name",
+        id: "machine_model-" + i,
+        placeholder: "Machine Model",
         autocomplete: "off",
         required: ""
       },
       domProps: {
-        value: document.machine_model
+        value: document.model_name
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
 
-          _vm.$set(document, "machine_model", $event.target.value);
+          _vm.$set(document, "model_name", $event.target.value);
         }
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "machine_model"
+        "for": "machine_model-" + i
       }
     }, [_vm._v("Machine Model")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-1"
@@ -141163,60 +141181,175 @@ var render = function render() {
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("v-select", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.machine_full_name,
+      expression: "fieldsEdit.machine_full_name"
+    }],
+    staticClass: "form-control",
     attrs: {
-      options: _vm.countryList,
-      label: "cnt_name",
-      reduce: function reduce(country) {
-        return country.cnt_id;
-      },
-      id: "country"
+      type: "text",
+      id: "machine_full_name",
+      placeholder: "Machine Full Name",
+      autocomplete: "off",
+      required: ""
     },
-    model: {
-      value: _vm.fieldsEdit.country_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fieldsEdit, "country_id", $$v);
-      },
-      expression: "fieldsEdit.country_id"
+    domProps: {
+      value: _vm.fieldsEdit.machine_full_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsEdit, "machine_full_name", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "country"
+      "for": "machine_full_name"
     }
-  }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Machine Full Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("textarea", {
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fieldsEdit.documents_address,
-      expression: "fieldsEdit.documents_address"
+      value: _vm.fieldsEdit.machine_short_name,
+      expression: "fieldsEdit.machine_short_name"
     }],
     staticClass: "form-control",
     attrs: {
-      rows: "2",
-      id: "documents_address"
+      type: "text",
+      id: "machine_short_name",
+      placeholder: "Machine Short Name",
+      autocomplete: "off",
+      required: ""
     },
     domProps: {
-      value: _vm.fieldsEdit.documents_address
+      value: _vm.fieldsEdit.machine_short_name
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fieldsEdit, "documents_address", $event.target.value);
+        _vm.$set(_vm.fieldsEdit, "machine_short_name", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "documents_address"
+      "for": "machine_short_name"
     }
-  }, [_vm._v("Document")])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Machine Short Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.brand_name,
+      expression: "fieldsEdit.brand_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "brand_name",
+      placeholder: "Brand Name",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsEdit.brand_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsEdit, "brand_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "brand_name"
+    }
+  }, [_vm._v("Brand Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, _vm._l(_vm.fieldsEdit.machine_model, function (document, i) {
+    return _c("div", {
+      key: i,
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col-11"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: document.model_name,
+        expression: "document.model_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "machine_model-" + i,
+        placeholder: "Machine Model",
+        autocomplete: "off",
+        required: ""
+      },
+      domProps: {
+        value: document.model_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(document, "model_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "machine_model-" + i
+      }
+    }, [_vm._v("Machine Model")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col-1"
+    }, [i !== 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-danger text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeEditMachineLibraryRow(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })]) : _vm._e(), _vm._v(" "), i == 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-success text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: _vm.addEditMachineLibraryRow
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-plus"
+    })]) : _vm._e()])]);
+  }), 0)]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -141229,7 +141362,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -216529,7 +216662,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

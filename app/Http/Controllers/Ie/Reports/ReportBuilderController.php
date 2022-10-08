@@ -53,7 +53,7 @@ class ReportBuilderController extends Controller
         if(!isset($request->emp_status)){
             $input['emp_status'] = [1,6,2,5];
         }
-        // dd($input);
+        
         try {
             $getGrade = designation_grade_by_id();
             $getDesignation = designation_by_id();
@@ -95,140 +95,163 @@ class ReportBuilderController extends Controller
             }
 
             $getEmployees = $query->orderBy('sm_id', 'desc')->get()->groupBy('id', true);
-            // dd($getEmployees);
-            $skillDetails = DB::table('mbm_ie.skill_matrix_details')
-                ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
-                ->get();
-            $skillDetails = collect($skillDetails)->groupBy('master_id', true)
-                ->map(function($s){
-                    return collect($s)->keyBy('operation_id');
+            $totalEmp = 0;
+            if(in_array($input['report_type'], ['line-wise-summary'])){
+                $employees = collect($getEmployees)->map(function($e) {
+                    return $e->first();
+                })->values();
+                $getData = collect($employees)->groupBy('line', true)->map(function($q){
+                    $lineWiseEmp = $q->count();
+                    return [
+                        'total' => $lineWiseEmp,
+                        'data' => collect($q)->groupBy('as_designation_id', true)->map(function($p)use($lineWiseEmp) {
+                            $totalPer = $p->count();
+                            return [
+                                'person' => $totalPer,
+                                'percent' => ($lineWiseEmp > 0 && $totalPer > 0)?number_format((float)($totalPer/$lineWiseEmp)*100, 2, '.', ''):0
+                            ];
+                        })
+                    ];
                 });
+                $result['line_list'] = array_keys($getData->toArray());
+                $result['totalEmployees'] = collect($employees)->count();
+            }else{
+                $skillDetails = DB::table('mbm_ie.skill_matrix_details')
+                    ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
+                    ->get();
+                $skillDetails = collect($skillDetails)->groupBy('master_id', true)
+                    ->map(function($s){
+                        return collect($s)->keyBy('operation_id');
+                    });
+                
+                $getBenefit = DB::table('hr_benefits')
+                    ->select('ben_as_id', 'ben_current_salary', 'ben_basic')
+                    ->get()
+                    ->keyBy('ben_as_id');
+
+                // education
+                $educationDegree = DB::table('hr_education_degree_title')
+                ->select('education_degree_title', 'id')
+                ->pluck('education_degree_title', 'id');
+                
+                $educations = DB::table('hr_education AS e')
+                    ->select('education_degree_id_1', 'education_as_id')
+                    ->orderBy('education_passing_year', 'desc')
+                    ->get()
+                    ->groupBy('education_as_id', true);
+                $educations = collect($educations)
+                    ->map(function($q){
+                        $dataFirst = $q->first();
+                        return $dataFirst->education_degree_id_1;
+                    });
+                $increments = DB::table('hr_increment AS e')
+                    ->select('increment_amount', 'associate_id')
+                    ->orderBy('id', 'desc')
+                    ->get()
+                    ->groupBy('associate_id', true);
+                $increments = collect($increments)
+                    ->map(function($q){
+                        $dataFirst = $q->first();
+                        return $dataFirst->increment_amount;
+                    });
+                // dis
+                $getDist = DB::table('hr_dist')
+                    ->select('dis_name', 'dis_id')
+                    ->pluck('dis_name', 'dis_id');
+                // upa
+                $getUpa = DB::table('hr_upazilla')
+                    ->select('upa_name', 'upa_id')
+                    ->pluck('upa_name', 'upa_id');
+
+                $employees = collect($getEmployees)->map(function($e) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $educationDegree, $educations, $getDist, $getUpa, $skillDetails, $increments) {
+                    $q = $e->first();
+                    $benefit = $getBenefit[$q->id]??'';
+                    $q->skill_details = $skillDetails[$q->sm_id]??[];
+                    $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
+                    $gradeSequence = $getDesignation[$q->as_designation_id]['grade_sequence']??0;
+                    if($designationGrade == ''){
+                        $gradeName = '';
+                    }else{
+                        $gradeName = $getGrade[$designationGrade]->grade_name??'';
+                    }
+
+                    $unitSequence = 1;
+                    if($q->as_unit_id == 1){
+                        $unitSequence = 7;
+                    }elseif($q->as_unit_id == 4){
+                        $unitSequence = 6;
+                    }elseif($q->as_unit_id == 5){
+                        $unitSequence = 5;
+                    }elseif($q->as_unit_id == 2){
+                        $unitSequence = 4;
+                    }elseif($q->as_unit_id == 3){
+                        $unitSequence = 3;
+                    }elseif($q->as_unit_id == 8){
+                        $unitSequence = 2;
+                    }
+                    
+                    $q->unit_sequence = $unitSequence;
+                    $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
+                    $q->doj = date('Y-m-d', strtotime($q->as_doj));
+
+                    $q->unit  = $getUnit[$q->as_unit_id]['hr_unit_short_name']??'';
+                    $q->location  = $getLocation[$q->as_location]['hr_location_short_name']??'';
+                    $q->designation = $getDesignation[$q->as_designation_id]['hr_designation_name']??'';
+                    $q->department = $getDepartment[$q->as_department_id]['hr_department_name']??'';
+                    $q->section = $getSection[$q->as_section_id]['hr_section_name']??'';
+                    $q->sub_section = $getSubSection[$q->as_subsection_id]['hr_subsec_name']??'';
+                    // $q->line = $getLine[$q->as_line_id]['hr_line_name']??'';
+                    $q->floor = $getFloor[$q->as_floor_id]['hr_floor_name']??'';
+                    $q->employee_type = $getEmpType[$q->as_emp_type_id]['hr_emp_type_name']??'';
+                    
+                    $q->serial = $q->as_oracle_sl.$q->temp_id;
+                    $doj = date('Y-m-d', strtotime($q->as_doj));
+                    $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
+                    $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
+                    $q->grade_sequence = $gradeSequence;
+                    $q->grade_name = $gradeName;
+                    
+                    $q->bank_no = $benefit->bank_no??'';
+                    $q->bank_name = $benefit->bank_name??'';
+                    $q->cash_payable = $benefit->ben_cash_amount??0;
+                    $q->bank_payable = $benefit->ben_bank_amount??0;
+                    $q->salary = $benefit->ben_current_salary??0;
+                    $q->basic = $benefit->ben_basic??0;
+                    if($q->proposed_increment > 0 && $q->proposed_gross_salary > 0){
+                        $gross = $q->proposed_gross_salary - $q->proposed_increment;
+                        $q->proposed_increment_percent = round(($q->proposed_increment / ($gross - 1850))*100,2);
+                    }else{
+                        $q->proposed_increment_percent = '';
+                    }
+                    $q->proposed_designation = $q->proposed_grade_id != ''?$getDesignation[$q->proposed_grade_id]['hr_designation_name']:'';
+                    $q->average_efficiency = $q->average_efficiency.' %';
+                    $edu = $educations[$q->id]??'';
+                    if($edu != ''){
+                        $educationDeg = $educationDegree[$edu]??'';
+                    }else{
+                        $educationDeg = '';
+                    }
+                    $q->last_education = $educationDeg;
+                    $q->last_increment = isset($increments[$q->id])?$increments[$q->id]:0;
+
+                    return $q;
+                    
+                    
+                })->all();
+                // dd($employees);
+                $getData = collect(array_filter($employees))->sortByDesc(function ($d) {
+                    return ($d->grade_sequence.$d->salary);
+                })->values();
+                
+                $getData = $this->getEmployeeByFilterAll($input, $getData);
+                $result['totalEmployees'] = collect($getData)->count();
+            }
             
-            $getBenefit = DB::table('hr_benefits')
-                ->select('ben_as_id', 'ben_current_salary', 'ben_basic')
-                ->get()
-                ->keyBy('ben_as_id');
-
-            // education
-            $educationDegree = DB::table('hr_education_degree_title')
-            ->select('education_degree_title', 'id')
-            ->pluck('education_degree_title', 'id');
-            
-            $educations = DB::table('hr_education AS e')
-                ->select('education_degree_id_1', 'education_as_id')
-                ->orderBy('education_passing_year', 'desc')
-                ->get()
-                ->groupBy('education_as_id', true);
-            $educations = collect($educations)
-                ->map(function($q){
-                    $dataFirst = $q->first();
-                    return $dataFirst->education_degree_id_1;
-                });
-            $increments = DB::table('hr_increment AS e')
-                ->select('increment_amount', 'associate_id')
-                ->orderBy('id', 'desc')
-                ->get()
-                ->groupBy('associate_id', true);
-            $increments = collect($increments)
-                ->map(function($q){
-                    $dataFirst = $q->first();
-                    return $dataFirst->increment_amount;
-                });
-            // dis
-            $getDist = DB::table('hr_dist')
-                ->select('dis_name', 'dis_id')
-                ->pluck('dis_name', 'dis_id');
-            // upa
-            $getUpa = DB::table('hr_upazilla')
-                ->select('upa_name', 'upa_id')
-                ->pluck('upa_name', 'upa_id');
-
-            $employees = collect($getEmployees)->map(function($e) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $educationDegree, $educations, $getDist, $getUpa, $skillDetails, $increments) {
-                $q = $e->first();
-                $benefit = $getBenefit[$q->id]??'';
-                $q->skill_details = $skillDetails[$q->sm_id]??[];
-                $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
-                $gradeSequence = $getDesignation[$q->as_designation_id]['grade_sequence']??0;
-                if($designationGrade == ''){
-                    $gradeName = '';
-                }else{
-                    $gradeName = $getGrade[$designationGrade]->grade_name??'';
-                }
-
-                $unitSequence = 1;
-                if($q->as_unit_id == 1){
-                    $unitSequence = 7;
-                }elseif($q->as_unit_id == 4){
-                    $unitSequence = 6;
-                }elseif($q->as_unit_id == 5){
-                    $unitSequence = 5;
-                }elseif($q->as_unit_id == 2){
-                    $unitSequence = 4;
-                }elseif($q->as_unit_id == 3){
-                    $unitSequence = 3;
-                }elseif($q->as_unit_id == 8){
-                    $unitSequence = 2;
-                }
-                
-                $q->unit_sequence = $unitSequence;
-                $q->ot_nonot = ($q->ot_status == 1?'OT':'Non-OT');
-                $q->doj = date('Y-m-d', strtotime($q->as_doj));
-
-                $q->unit  = $getUnit[$q->as_unit_id]['hr_unit_short_name']??'';
-                $q->location  = $getLocation[$q->as_location]['hr_location_short_name']??'';
-                $q->designation = $getDesignation[$q->as_designation_id]['hr_designation_name']??'';
-                $q->department = $getDepartment[$q->as_department_id]['hr_department_name']??'';
-                $q->section = $getSection[$q->as_section_id]['hr_section_name']??'';
-                $q->sub_section = $getSubSection[$q->as_subsection_id]['hr_subsec_name']??'';
-                // $q->line = $getLine[$q->as_line_id]['hr_line_name']??'';
-                $q->floor = $getFloor[$q->as_floor_id]['hr_floor_name']??'';
-                $q->employee_type = $getEmpType[$q->as_emp_type_id]['hr_emp_type_name']??'';
-                
-                $q->serial = $q->as_oracle_sl.$q->temp_id;
-                $doj = date('Y-m-d', strtotime($q->as_doj));
-                $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
-                $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
-                $q->grade_sequence = $gradeSequence;
-                $q->grade_name = $gradeName;
-                
-                $q->bank_no = $benefit->bank_no??'';
-                $q->bank_name = $benefit->bank_name??'';
-                $q->cash_payable = $benefit->ben_cash_amount??0;
-                $q->bank_payable = $benefit->ben_bank_amount??0;
-                $q->salary = $benefit->ben_current_salary??0;
-                $q->basic = $benefit->ben_basic??0;
-                if($q->proposed_increment > 0 && $q->proposed_gross_salary > 0){
-                    $gross = $q->proposed_gross_salary - $q->proposed_increment;
-                    $q->proposed_increment_percent = round(($q->proposed_increment / ($gross - 1850))*100,2);
-                }else{
-                    $q->proposed_increment_percent = '';
-                }
-                $q->proposed_designation = $q->proposed_grade_id != ''?$getDesignation[$q->proposed_grade_id]['hr_designation_name']:'';
-                $q->average_efficiency = $q->average_efficiency.' %';
-                $edu = $educations[$q->id]??'';
-                if($edu != ''){
-                    $educationDeg = $educationDegree[$edu]??'';
-                }else{
-                    $educationDeg = '';
-                }
-                $q->last_education = $educationDeg;
-                $q->last_increment = isset($increments[$q->id])?$increments[$q->id]:0;
-
-                return $q;
-                
-                
-            })->all();
-            // dd($employees);
-            $getData = collect(array_filter($employees))->sortByDesc(function ($d) {
-                return ($d->grade_sequence.$d->salary);
-            })->values();
-            
-            $getData = $this->getEmployeeByFilterAll($input, $getData);
 
             $urldata = http_build_query($input) . "\n";
             $input['columns'] = collect($input['columns'])->sortBy('sl');
             $result['data'] = $getData;
-            $result['totalEmployees'] = collect($getData)->count();
+            
             $result['totalSalary'] = collect($getData)->sum('salary');
             $result['input'] = $input;
             $result['url_data'] = url("/ie/reports/builder-data?$urldata&export=excel");
@@ -246,10 +269,11 @@ class ReportBuilderController extends Controller
             if(in_array($input['report_type'], ['skill-matrix'])){
                 $result['addColumnInfo'] = DB::table('mbm_ie.operation_list')->pluck('operation_name', 'id');
                 $result['addColumnSummary'] = ['average_efficiency', 'present_work', 'total_process', 't_machine_operate', 'proposed_designation', 'proposed_increment', 'proposed_increment_percent', 'proposed_gross_salary', 'remark'];
+                $result['columnCount'] = count($input['columns']);
+                $result['columnOprCount'] = count($result['addColumnInfo']);
+                $result['columnSumCount'] = count($result['addColumnSummary']);
             }
-            $result['columnCount'] = count($input['columns']);
-            $result['columnOprCount'] = count($result['addColumnInfo']);
-            $result['columnSumCount'] = count($result['addColumnSummary']);
+            
             if(isset($input['export']) && $input['export'] == 'excel'){
 
                 $filename = $input['report_type'].' Report - ';

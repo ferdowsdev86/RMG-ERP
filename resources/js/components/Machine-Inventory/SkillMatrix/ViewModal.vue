@@ -32,7 +32,8 @@
                         <div style="width:100%" id="printArea">
                             <table class="table table-borderless" width="100%">
                                 <tbody>
-                                    <tr><td style="text-align:center;"><h3 class="title" style="font-weight:bold;">Operator Skill Assesment</h3></td></tr>
+                                    <tr><td style="text-align:center;"><h3 class="title" style="font-weight:bold;">Operator Skill Assessment</h3></td></tr>
+                                    <tr><td style="text-align:center;"><h4 class="title" style="font-weight:bold;">{{ item.unit_name }}</h4></td></tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered" width="100%">

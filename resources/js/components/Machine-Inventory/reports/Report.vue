@@ -20,7 +20,7 @@
                             <div class="row">
                                 <div class="col-sm-3" style="width: 25%; float:left">
                                     <button type="button" class="btn btn-sm btn-primary hidden-print"
-                                    onclick="printDiv('report-section')" data-toggle="tooltip"
+                                    @click="printReport()" data-toggle="tooltip"
                                     data-placement="top" title=""
                                     data-original-title="Print Report" style="font-size: 14px;"><i
                                     class="las la-print"></i></button>
@@ -93,7 +93,7 @@
                             </table>
                             <template v-else>
                                 <div class="row m-0">
-                                    <div class="col-6" v-for="(lineWise, k) in resultData">
+                                    <div class="col-6 " style="margin-bottom:20px;" v-for="(lineWise, k) in resultData">
                                         <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5"> 
                                             <thead>
                                                 <tr>
@@ -287,6 +287,18 @@
                 }else{
                     console.log('No data found!')
                 } 
+            },
+
+            printReport(){
+                var base_url = window.location.origin;
+                // console.log(base_url + "/assets/css/your.css");
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/bootstrap-5-2-0.css",
+                        base_url + "/assets/css/print/machine/print.css",
+                    ],
+                });
+                print.render(document.getElementById("report-section"));
             },
              
         },

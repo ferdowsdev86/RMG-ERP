@@ -37099,6 +37099,14 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         console.log('No data found!');
       }
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/machine/print.css"]
+      });
+      print.render(document.getElementById("report-section"));
     }
   },
   mounted: function mounted() {
@@ -149825,7 +149833,32 @@ var render = function render() {
     staticClass: "headline"
   }, [_c("div", {
     staticClass: "row"
-  }, [_vm._m(1), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6",
     staticStyle: {
       width: "50%",
@@ -149942,7 +149975,10 @@ var render = function render() {
     staticClass: "row m-0"
   }, _vm._l(_vm.resultData, function (lineWise, k) {
     return _c("div", {
-      staticClass: "col-6"
+      staticClass: "col-6",
+      staticStyle: {
+        "margin-bottom": "20px"
+      }
     }, [_c("table", {
       staticClass: "table table-bordered table-hover table-head",
       staticStyle: {
@@ -149961,9 +149997,9 @@ var render = function render() {
       attrs: {
         colspan: "4"
       }
-    }, [_vm._v(_vm._s(k))])]), _vm._v(" "), _vm._m(2, true)]), _vm._v(" "), _c("tbody", [_vm._l(lineWise.data, function (d, dk) {
+    }, [_vm._v(_vm._s(k))])]), _vm._v(" "), _vm._m(1, true)]), _vm._v(" "), _c("tbody", [_vm._l(lineWise.data, function (d, dk) {
       return _c("tr", [_c("td", [_vm._v(_vm._s(_vm.getData.designation[dk] ? _vm.getData.designation[dk].hr_designation_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.person))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.percent) + " %")]), _vm._v(" "), _c("td")]);
-    }), _vm._v(" "), _c("tr", [_vm._m(3, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(lineWise.total))])]), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _c("td")])], 2)])]);
+    }), _vm._v(" "), _c("tr", [_vm._m(2, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(lineWise.total))])]), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td")])], 2)])]);
   }), 0)]], 2)])])])])]);
 };
 
@@ -150010,32 +150046,6 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "col-sm-3",
-    staticStyle: {
-      width: "25%",
-      "float": "left"
-    }
-  }, [_c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      onclick: "printDiv('report-section')",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Print Report"
-    }
-  }, [_c("i", {
-    staticClass: "las la-print"
-  })])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

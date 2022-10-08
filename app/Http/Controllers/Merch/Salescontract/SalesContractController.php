@@ -1252,8 +1252,19 @@ class SalesContractController extends Controller
                         $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id',$request->con_id)
                         ->where('cm_sales_contract_amend_id',$request->amendment_id)->get()->pluck('id');
                         $deleted_id = array_diff($cm_sales_contract_oreder_id->toArray(),$request->sales_order_id);
-
                         SalesContractOrder::destroy($deleted_id);
+                        // dd($deleted_id);
+                        // for ($i = 0; $i < sizeof($deleted_id); $i++) {
+                        //     dd($deleted_id[$i]);
+                        //     // MrOrderEntry::where([
+                        //     //     'order_id'=>$deleted_id[$i]
+                        //     // ])->update([
+                        //     //     'sales_contract_status' => 0
+                        //     // ]);
+
+                        // }
+                        
+                        
 
                         if (!empty($request->order_id)) {
                             //delete previous data
@@ -1657,7 +1668,9 @@ class SalesContractController extends Controller
             $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
             $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
           }
+        // $last_amend_date = 
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
+        // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
         $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
 
         $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';

@@ -266,6 +266,10 @@ class SalesContractController extends Controller
                 $query->where('m.unit_id', $request->unit_id);
             }
 
+            if(isset($request->brand) && count($request->brand) > 0){
+                $query->whereIn('mb.br_id', $request->brand);
+            }
+
             $orderInfo = $query->get()->keyBy('order_id');
 
             $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
@@ -1062,8 +1066,7 @@ class SalesContractController extends Controller
         $bank = Bank::pluck('bank_name', 'id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
         $sales = SalesContract::where('id', $id)->first();
-
-        //  dd($sales);
+        $brand = collect(brand_by_id())->where('b_id', $sales->mr_buyer_b_id)->pluck('br_name', 'br_id');
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
@@ -1095,7 +1098,7 @@ class SalesContractController extends Controller
             });
 
 
-        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName'));
+        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName', 'brand'));
     }
 
     //amendment store

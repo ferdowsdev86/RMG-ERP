@@ -1483,10 +1483,47 @@ class SalesContractController extends Controller
 
         $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
 
+        if($sales->mr_buyer->b_id == 49 && count($amend) > 1){
 
+            foreach ($amend as $key => $element) {
+                if ($element['amend_no'] == 0) {
+                    unset($amend[$key]);
+                }else{
+                    $sales->amend_info =  $amend;
+                    $sales->amend_row_span = count($amend);
+                }
+            }
+      }else{
+        
+      }
 
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+        $amendment_condition_levis = '';
+        
+      if($sales->mr_buyer_b_id == 68){
+        $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
+        $total_qty = $sales->total_qty;
+        $total_value = $sales->total_value;
+        // dd($amend->toArray());
+        $lastPopAmend = $amend->toArray();
+        array_pop($lastPopAmend);
+        
+        $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty')??0;
+        $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value')??0;
+        $qty_difference = $total_qty - $lastAmend_contract_qty;
+        $value_difference = $total_value - $lastAmend_contract_value ;
+        if($sales->last_amend_no != 0){
+            if($qty_difference >=0 && $value_difference>=0){
+                $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
+            }else if($qty_difference < 0 && $value_difference < 0){
+                $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
+            }
+        }
+        
+        // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
+      }
+
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name,$amendment_condition_levis];
 
         $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
@@ -1501,7 +1538,7 @@ class SalesContractController extends Controller
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
-        // dd($amend);
+
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
 
@@ -1607,7 +1644,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
             ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->orderBy('order_delivery_date', 'ASC')
             ->where('cm_sales_contract_id',$id)
             ->get();
 
@@ -1675,10 +1712,35 @@ class SalesContractController extends Controller
             $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
             $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
           }
-        // $last_amend_date = 
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-        // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+
+          $amendment_condition_levis = '';
+          if($sales->mr_buyer_b_id == 68){
+
+            $total_qty = $sales->total_qty;
+            $total_value = $sales->total_value;
+            // dd($amend->toArray());
+            $lastPopAmend = $amend->toArray();
+            array_pop($lastPopAmend);
+            
+            $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty')??0;
+            $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value')??0;
+            $qty_difference = $total_qty - $lastAmend_contract_qty;
+            $value_difference = $total_value - $lastAmend_contract_value ;
+            if($sales->last_amend_no != 0){
+                if($qty_difference >=0 && $value_difference>=0){
+                    $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
+                }else if($qty_difference < 0 && $value_difference < 0){
+                    $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
+                }
+            }
+            
+            // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
+          }
+        // dd($total_qty,$total_value,$sales->last_amend_no,$sales->elc_amend_date);
+
+        // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name,$amendment_condition_levis];
 
         $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';

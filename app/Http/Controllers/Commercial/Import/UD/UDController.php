@@ -249,14 +249,14 @@ class UDController extends Controller
                 ->whereIn('btb_master_id', $btb_master_id)->pluck('cm_pi_master_id');
             // dd($cm_pi_master_id);
             $data['pi_data'] = DB::table('cm_pi_details as pid')
-                ->join('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
-                ->join('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
-                ->join('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
-                ->join('mbmcomm.btb_child_pi as btbcpi', 'pim.id', '=', 'btbcpi.cm_pi_master_id')
+                ->leftJoin('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
+                ->leftJoin('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
+                ->leftJoin('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
+                ->leftJoin('mbmcomm.btb_child_pi as btbcpi', 'pim.id', '=', 'btbcpi.cm_pi_master_id')
                 ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
-                ->join('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
-                ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
-                ->join('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
+                ->leftJoin('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
+                ->leftJoin('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+                ->leftJoin('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
                 ->whereIn('pid.pi_id', $cm_pi_master_id)
                 ->where('pid.cm_ud_status', '!=', 1)
                 ->where('moe.order_qty', '>', 0)
@@ -506,6 +506,7 @@ class UDController extends Controller
             ->select(
                 'a.*',
                 'b.*',
+                'a.id as import_foc_child_id',
                 'c.po_no',
                 'd.lc_contract_no',
                 'e.order_code',
@@ -554,7 +555,7 @@ class UDController extends Controller
             $ud->remarks = $request->remarks;
             $ud->import_foc_id = $request->foc_id;
             $ud->cm_file_id = $request->file_id;
-            $ud->garment_qty = $request->ud_garment_qty;
+            $ud->garment_qty = $request->ud_foc_qty;
             $ud->ud_type = 'FOC';
             $ud->created_by = auth()->user()->id;
             $ud->save();

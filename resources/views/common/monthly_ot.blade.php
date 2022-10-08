@@ -91,7 +91,7 @@
             </div>
             <div class="row">
                 <div class="col-sm-11">
-                    <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-table')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button> <strong> Summery OT Report </strong> <hr>
+                    <button class="btn btn-sm btn-primary hidden-print" onclick="printDiv('print-table')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"><i class="las la-print"></i> </button> <strong> Summary OT Report </strong> <hr>
                     <br>
                     <div id="print-table">
                         

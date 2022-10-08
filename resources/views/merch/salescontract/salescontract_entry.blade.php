@@ -240,6 +240,10 @@
                     <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
                     <label for="fromDeliverySearch" >From Delivery Date: </label>
                 </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    {{ Form::select('brands', $brand, null, ['id'=> 'brands','class'=> 'form-control', 'multiple']) }}
+                    <label for="modal-brand" >Brand (multiple): </label>
+                </div>
                 <div class="form-group has-float-label select-search-group">
                     <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
                 </div>
@@ -383,6 +387,7 @@
             var to_date = $('#toDeliverySearch').val();
             var from_date = $('#fromDeliverySearch').val();
             var unit  = $("#unit").val();
+            var brand  = $("#brands").val();
 
             if(to_date !== null && to_date !== '' &&  from_date !== null && from_date !==''){
                 console.log('hi');
@@ -392,7 +397,7 @@
                     $.ajax({
                         url : "{{ url('merch/sales_contract/filterOrderListDateWise') }}",
                         type: 'get',
-                        data: {buyer_id:b_id,unit_id:unit,fromDate:from_date,toDate:to_date},
+                        data: {buyer_id:b_id,unit_id:unit,fromDate:from_date,toDate:to_date, brand:brand},
                         success: function(data)
                         {
                             if(data!=""){
@@ -477,7 +482,7 @@
                     var contract       = contractText.trim().replace(/ /g,'');
                     var contractChar   = (contract.substr(0, 3)).toUpperCase();
 
-                    var year=new Date().getFullYear().toString().substr(-2);
+                    var year=new Date().getFullYear().toString();
                     var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
 
                     if(contractText=='In House'){

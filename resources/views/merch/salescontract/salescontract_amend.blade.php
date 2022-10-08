@@ -423,6 +423,10 @@
           <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
           <label for="fromDeliverySearch" >From Delivery Date: </label>
       </div>
+      <div class="form-group has-float-label select-search-group fif-width">
+          {{ Form::select('brands', $brand, null, ['id'=> 'brands','class'=> 'form-control', 'multiple']) }}
+          <label for="modal-brand" >Brand (multiple): </label>
+      </div>
       <div class="form-group has-float-label select-search-group">
           <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
       </div>
@@ -708,7 +712,8 @@ function check_all() {
         var to_date = $('#toDeliverySearch').val();
         var from_date = $('#fromDeliverySearch').val();
         var unit  = $("#unit").val();
-        
+        var brand  = $("#brands").val();
+
         var selected_option= $("#c_number_by option:selected").text();
         $("#order_list_des").html("");
 
@@ -725,7 +730,8 @@ function check_all() {
                       is_amend:is_amend,
                       amendment_id:amendment_id,
                       fromDate:from_date,
-                      toDate:to_date
+                      toDate:to_date,
+                      brand:brand
                     },
                     success: function(data)
                     {

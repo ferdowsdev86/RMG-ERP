@@ -1155,13 +1155,25 @@ class SalesContractController extends Controller
     public function scbg_letter($id)
     {
         try {
-            // $data['uom'] = uom_by_id();
-            // $data['sales_contract'] = DB::table('cm_sales_contract')->where('file_no_id',12)->get();
-            // $data['currency'] = Currency::get()->keyBy('id')->toArray();
-            // $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;
-            $data=[];
-            $data['type'] = 'success';
+            $data['sales_contract'] = DB::table('cm_sales_contract as a')
+            ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
+            ->leftJoin('cm_sales_contract_amend as c', 'a.id', 'c.cm_sales_contract_id')
+            ->leftJoin('currencies as d', 'a.currency_id', 'd.id')
+            ->leftJoin('mbmcomm.export_master as e', 'a.id', 'e.cm_sales_contract_id')
+            ->where('a.id',$id)
+            ->select('a.*', 'b.b_name', 'b.b_country', DB::raw('SUM(c.contract_value) as contract_value'), 'd.currency_name as contract_currency_name','e.bank_sub_date')
+            ->first();
 
+            $data['sales_contract']->bank_sub_date_m_d = '';
+            $data['sales_contract']->bank_sub_date_y = '';
+            $bank_sub_date=$data['sales_contract']->bank_sub_date;
+            if(!empty($bank_sub_date)){
+                $data['sales_contract']->bank_sub_date_m_d = date ('F d', strtotime($data['sales_contract']->bank_sub_date));
+                $data['sales_contract']->bank_sub_date_y = date ('Y', strtotime($data['sales_contract']->bank_sub_date));
+            }
+
+            $data['unit'] = unit_by_id()[$data['sales_contract']->hr_unit_id] ?? null;
+            $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];

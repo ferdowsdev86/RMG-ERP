@@ -18653,7 +18653,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "Shipping_Guarantee",
+  name: "Sales_Contract_Bank_Guarantee",
   data: function data() {
     return {
       date: new Date(),
@@ -18678,9 +18678,9 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/IndemnityForShippingGuarantee.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/Sales_Contract_Bank_Guarantee.css"]
       });
-      print.render(document.getElementById("printAreaIfsg"));
+      print.render(document.getElementById("printAreaScbg"));
     }
   }
 });
@@ -90324,13 +90324,162 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
-    staticClass: "row p-0 m-0",
+    staticClass: "row p-0 m-0"
+  }, [_vm.scbgInput.bank == "Citibank" ? _c("div", {
+    staticClass: "col p-0 m-0",
     attrs: {
-      id: "printAreaIfsg"
+      id: "printAreaScbg"
     }
-  }, [_c("div", {
-    staticClass: "col p-0 m-0"
-  }, [_vm._v("\n                                    " + _vm._s(_vm.item) + " "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.scbgInput) + "\n                                ")])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "72mm",
+      "margin-left": "97mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "4mm",
+      "margin-left": "62mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "15mm",
+      "margin-left": "49mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.sales_contract.b_name) + ", " + _vm._s(_vm.item.sales_contract.b_country) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "1mm",
+      "margin-left": "42mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px",
+      width: "60mm"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.sales_contract.lc_contract_no) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px",
+      width: "22mm"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.sales_contract.contract_currency_name) + _vm._s(_vm.item.sales_contract.contract_value) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "1mm",
+      "margin-left": "45mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.sales_contract.contract_issue_date) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "97mm",
+      "margin-left": "42mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")])])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "break-after": "page"
+    }
+  }), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "144mm",
+      "margin-left": "82mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "1mm",
+      "margin-left": "95mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px",
+      width: "35mm",
+      height: "6mm"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.sales_contract.bank_sub_date_m_d) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px",
+      width: "10mm",
+      height: "6mm"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px",
+      width: "10mm",
+      height: "6mm"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.sales_contract.bank_sub_date_y) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "border",
+    staticStyle: {
+      "margin-top": "2mm",
+      "margin-left": "85mm"
+    }
+  }, [_c("tr", {
+    staticClass: "border"
+  }, [_c("td", {
+    staticClass: "border",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")])])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",

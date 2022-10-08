@@ -37,8 +37,8 @@ class SalesContractController extends Controller
         //$bank=null;
         $country = Country::pluck('cnt_name', 'cnt_id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
-
-        return view('merch.salescontract.salescontract_entry', compact('buyer', 'bank', 'unit'));
+        $brand = collect(brand_by_id())->pluck('br_name', 'br_id');
+        return view('merch.salescontract.salescontract_entry', compact('buyer', 'bank', 'unit', 'brand'));
     }
 
     # Contract list
@@ -52,6 +52,9 @@ class SalesContractController extends Controller
 
         $order = $orderList->count();
         $list = $order + $list;
+        if(strlen($list) == 1){
+            $list = '0'.$list;
+        }
         return $list;
     }
 
@@ -184,8 +187,6 @@ class SalesContractController extends Controller
     public function filterOrderListDateWise(Request $request)
     {
 
-        // dd($request->all());
-
         $list = "";
 
         $query = DB::table('mr_order_entry AS m')
@@ -211,6 +212,10 @@ class SalesContractController extends Controller
             ->where('m.order_qty', '>', 0)
             ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate])
             ->orderBy('m.order_delivery_date', "ASC");
+        if(isset($request->brand) && count($request->brand) > 0){
+            $query->whereIn('mb.br_id', $request->brand);
+        }
+
         if($request->buyer_id != 68){
             $query->where('m.unit_id', $request->unit_id);
         }
@@ -788,7 +793,6 @@ class SalesContractController extends Controller
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();
-
         }
 
         return DataTables::of($data)

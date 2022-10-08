@@ -1680,10 +1680,6 @@ class SalesContractController extends Controller
         $canvas = $dom_pdf ->get_canvas();
         $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
 
-<<<<<<< HEAD
-=======
-
->>>>>>> d4e269b4c1a82cd7f0f006bcbbf299c281d10064
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
 
 

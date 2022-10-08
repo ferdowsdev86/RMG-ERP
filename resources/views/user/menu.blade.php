@@ -76,6 +76,15 @@
          </li>
          @endif
 
+         @if(auth()->user()->module_permission('Machine-Inventory'))
+         <li>
+            <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
+            data-placement="top" title="Machine Inventory"
+            data-original-title="Machine Inventory"><i class="fa fa-cubes"></i><span>Skill Matrix</span></a>
+         
+         </li>
+         @endif
+
       {{--start administrator --}}
         @if(auth()->user()->canany(['Manage Role','Manage User','Add User','View User','Role Hierarchy','Assign Permission', 'Approval Process']))
       <li class="@if($segment2 == 'adminstrator') active @endif">

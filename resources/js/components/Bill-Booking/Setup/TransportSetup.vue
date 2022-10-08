@@ -164,79 +164,70 @@
                     </v-main>
 
                      <!-- delete modal -->
-                <v-dialog v-model="dialogDelete" max-width="500px">
-                    <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.bill_type}}?</v-card-title>
-                        <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
-                        <v-spacer></v-spacer>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
+                    <v-dialog v-model="dialogDelete" max-width="500px">
+                        <v-card>
+                            <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.bill_type}}?</v-card-title>
+                            <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
+                            <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                            <v-spacer></v-spacer>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
                 <!-- delete modal -->
                 </v-app>
             </div>
 
             <!-- Start :: Add Edit Modal -->
-    <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-        <div role="document" class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title text-primary">{{modalTitle}}</h4>
-                    <a
-                    data-toggle="tooltip"
-                    data-dismiss="modal"
-                    data-placement="top"
-                    title=""
-                    data-original-title="Back"
-                    class="btn btn-danger btn-sm"
-                    @click="dialog = false"
-                    ><i class="fa fa-window-close text-white"></i
-                    ></a>
-                </div>
-                <form id="sampleModal">
-                    <div class="modal-body" style="padding: 0px 15px;">
-                        <div class="container">
-								      <div class="row" v-if="modalType == 'Add'" >
-                                        
-                                        <div class="col-12" >
-                                            <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="bill_type" v-model="fields.bill_type"
-                                                    placeholder="Bill Type" autocomplete="off" />
-                                                    <label for="bill_type">Bill Type</label>
-                                         </div> 
-                                    </div>
-                                 
-                                </div>
-                                        <div class="row" v-if="modalType == 'Update'">
-                                            
-                                        
-                                        <div class="col-12" >
-                                            <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="bill_type" v-model="fieldsEdit.bill_type"
-                                                    placeholder="Bill Type" autocomplete="off" />
-                                                    <label for="bill_type">Bill Type</label>
-                                         </div> 
-                                    </div>
-
-                                            </div>
-                                        
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
-                                </div>
-                                       </form>
-                                   </div>
-                             </div>
+            <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-primary">{{modalTitle}}</h4>
+                            <a
+                            data-toggle="tooltip"
+                            data-dismiss="modal"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Back"
+                            class="btn btn-danger btn-sm"
+                            @click="dialog = false"
+                            ><i class="fa fa-window-close text-white"></i
+                            ></a>
                         </div>
-    <!-- End :: Add Edit Modal -->
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 0px 15px;">
+                                <div class="container">
+                                    <div class="row">
+
+                                        <div class="col-12" >
+                                            <div class="form-group has-float-label has-required"
+                                            style="">
+                                                <input type="text" class="form-control"
+                                                id="bill_type" v-model="fields.bill_type"
+                                                placeholder="Bill Type" autocomplete="off" />
+                                                <label for="bill_type">Bill Type</label>
+                                            </div>
+                                            <div class="form-group has-float-label has-required"
+                                            style="margin-bottom: 0px">
+                                                <v-select v-model="fields.department_id"  :options="attributes.department" label="hr_department_name"
+                                                :reduce="(hr_department_name) => hr_department_name.hr_department_id"  placeholder="Choose Department..."></v-select>
+                                                <label for="department">Department</label>
+                                            </div>  
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Add Edit Modal -->
         </div>
    
     </div>
@@ -256,10 +247,12 @@ export default {
             modalType:'Add',
             modalTitle:'',
             fields: {
-            bill_type:''
+                bill_type:'',
+                department_id:''
             },
             fieldsEdit:{
-            bill_type:''
+                bill_type:'',
+                department_id:''
             },
            
             search: "",
@@ -276,6 +269,14 @@ export default {
                 {
                     text: "Bill Type",
                     value: "bill_type",
+                    align: "center",
+                //   width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Department",
+                    value: "department.hr_department_name",
                     align: "center",
                 //   width: "20%",
                     filterable: true,
@@ -340,10 +341,11 @@ export default {
         },
         addtransportName()
         {
-            this. fields={
-                bill_type:''
-            },
-          
+            this.fields={
+                id:'',
+                bill_type:'',
+                department_id:'',
+            };
             this.modalType = 'Add';
             this.modalTitle = `Add Bill Type`;
             this.dialog = true;
@@ -381,31 +383,34 @@ export default {
                 this.fields.document.splice(index, 1);
             }
         },
-          edittransportName(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.bill_type = data.bill_type;
-            this.fieldsEdit.index = k;
+        edittransportName(data, k){
+            this.fields.id = this.filteredData[k].id;
+            this.fields.bill_type = this.filteredData[k].bill_type;
+            this.fields.department_id = this.filteredData[k].department_id !== null && parseInt(this.filteredData[k].department_id) !== 0?parseInt(this.filteredData[k].department_id):'';
+            this.fields.index = k;
             this.modalType = 'Update';
             this.modalTitle = `Edit Bill Type`;
             this.dialog = true;
         },
 
-
         update(){
-            console.log(this.fieldsEdit);
             try{
-                axios.patch('/bill_tracking/setup/transport_name/'+this.fieldsEdit.id, this.fieldsEdit)
+                axios.patch('/bill_tracking/setup/transport_name/'+this.fields.id, this.fields)
                      .then(response => {
-                          if(response.data.status === true)
-                          { 
-                            var k = this.fieldsEdit.index;
-                            console.log(response.data.bill_type);
+                        if(response.data.status === true)
+                        { 
+                            var k = this.fields.index;
                             this.filteredData[k].bill_type = response.data.value.bill_type;
-                            this.fieldsEdit={
-                                bill_type:''
+                            this.filteredData[k].department = response.data.value.department;
+                            this.filteredData[k].department_id = response.data.value.department_id;
+                            this.fields={
+                                id:'',
+                                bill_type:'',
+                                department_id:'',
                             };
-                          }
-                       this.dialog= false;
+                            this.dialog= false;
+                        }
+                       
                        $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                     })
            } catch (e){
@@ -413,27 +418,22 @@ export default {
            }
         },
 
-     
-        
-        save()
-        {
+        save() {
             axios.post("/bill_tracking/setup/transport_name",this.fields)
-                   .then((response) => {
-                        if(response.data.status === true)
-                        {
-                          
-                              this.filteredData.unshift(response.data.value);
-                          
-                            this.fields= {
-                                bill_type:''
-                                        };
-                         
-                            this.dialog = false; 
-                        }
-                        
-                        $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
-
-                   })
+           .then((response) => {
+                if(response.data.status === true)
+                {
+                    this.filteredData.unshift(response.data.value);
+                    this.fields={
+                        id:'',
+                        bill_type:'',
+                        department_id:'',
+                    };
+                 
+                    this.dialog = false; 
+                }
+                $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+           })
         },
        
     }

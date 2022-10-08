@@ -4,15 +4,22 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store\IssueDetails;
+use App\Models\Store\Requisition;
 use App\Models\Store\Stocks;
 use App\Models\Store\StoreIssue;
-use App\Models\Store\Requisition;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
 use Illuminate\Http\Request;
 use Validator, DB;
 
 class StoreIssueController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -20,9 +27,20 @@ class StoreIssueController extends Controller
      */
     public function index()
     {
-        $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+        // $issue_data = StoreIssue::with(['unit', 'department'])->where('type', 0)->orderBy('id', 'desc')->get();
+        $issue_data = [];
         $type = '';
-        return view('store.store_issue.list',compact('issue_data', 'type'));
+        $typeStatus = 0;
+        return view('store.store_issue.list',compact('issue_data', 'type', 'typeStatus'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = StoreIssue::with(['unit', 'department']);
+        if($request->has('status')){
+            $query->where('type', $request->get('status'));
+        }
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

@@ -436,6 +436,27 @@ $segment5 = request()->segment(5);
                 </ul>
             </li>
 
+            @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Cash Incentive']))
+            <li class="menu-level @if ($segment2 == 'cash-incentive') active @endif">
+                <a href="#cash_incentive" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                        class="las la-wallet"></i><span>Cash Incentive</span><i class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="cash_incentive" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if (auth()->user()->canany(['Cash Incentive Entry']) || $user->hasRole('Super Admin'))
+                    <li class="{{ $segment3 == 'entry' ? 'active' : '' }}">
+                        <a href="{{ url('commercial/cash-incentive/entry') }}"><i
+                        class="las la-folder-plus"></i>Cash Incentive Entry</a>
+                    </li>
+                    @endif
+                    @if (auth()->user()->canany(['Cash Incentive List']) || $user->hasRole('Super Admin'))
+                    <li class="{{ $segment3 == 'percentage-list' ? 'active' : '' }}">
+                        <a href="{{ url('commercial/cash-incentive/percentage-list') }}"><i
+                        class="las la-folder-plus"></i>Cash Incentive List</a>
+                    </li>
+                    @endif
+                </ul>
+            </li>
+            @endif
+
             {{-- <li class="menu-level @if ($segment2 == 'report') active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Report</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -522,20 +543,24 @@ $segment5 = request()->segment(5);
                     <li class="@if ($segment1 == 'port') active @endif"><a
                         href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
 
-                        <li class="@if ($segment2 == 'setup' && $segment3 == 'shipping_document') active @endif"><a
-                            href="{{ url('commercial/setup/shipping_document') }}"><i class="las la-folder-plus"></i>Shipping Document</a></li>
+                    {{-- @if (auth()->user()->canany(['Incentive Port']) || $user->hasRole('Super Admin'))
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'incentive-port') active @endif"><a
+                        href="{{ url('commercial/setup/incentive-port') }}"><i class="las la-folder-plus"></i>Incentive Port (4%)</a></li>
+                    @endif --}}
 
-                            <li class="@if ($segment2 == 'setup' && $segment3 == 'unit_setup') active @endif"><a
-                            href="{{ url('commercial/setup/unit_setup') }}"><i class="las la-folder-plus"></i>Unit Setup</a></li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'shipping_document') active @endif"><a
+                        href="{{ url('commercial/setup/shipping_document') }}"><i class="las la-folder-plus"></i>Shipping Document</a></li>
 
-                            <li class="@if ($segment2 == 'setup' && $segment3 == 'declaration_setup') active @endif"><a
-                            href="{{ url('commercial/setup/declaration_setup') }}"><i class="las la-folder-plus"></i>Declaration Setup</a></li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'unit_setup') active @endif"><a
+                    href="{{ url('commercial/setup/unit_setup') }}"><i class="las la-folder-plus"></i>Unit Setup</a></li>
 
-                            <li class="@if ($segment2 == 'setup' && $segment3 == 'export_delivery_address') active @endif"><a
-                            href="{{ url('commercial/setup/export_delivery_address') }}"><i class="las la-folder-plus"></i>Export Delivery Address</a></li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'declaration_setup') active @endif"><a
+                    href="{{ url('commercial/setup/declaration_setup') }}"><i class="las la-folder-plus"></i>Declaration Setup</a></li>
 
-                            <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a>
-                    </li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'export_delivery_address') active @endif"><a
+                    href="{{ url('commercial/setup/export_delivery_address') }}"><i class="las la-folder-plus"></i>Export Delivery Address</a></li>
+
+                    <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a></li>
                 </ul>
             </li>
         @endif

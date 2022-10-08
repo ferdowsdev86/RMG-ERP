@@ -20,6 +20,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 	// issue pending
 	Route::resource('issue-pending', 'IssuePendingController');
+	Route::get('issue-pending-list', 'IssuePendingController@list');
 	Route::get('update-delivery-status','IssuePendingController@deliveryStatusUpdate');
 	// receive
 	Route::resource('receive', 'StoreRecieveController');
@@ -47,6 +48,7 @@ Route::group(['prefix' => 'store/reports','namespace' => 'Store'], function(){
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('issue', 'StoreIssueController');
+	Route::get('issue-list', 'StoreIssueController@list');
 });
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){

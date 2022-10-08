@@ -21,7 +21,7 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                    Aduit Bill List
+                                    Audit Bill List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify"
                                             v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -33,40 +33,13 @@
                                     <v-data-table
                                     :headers="headers"
                                     :items="filteredData"
-                                    :items-per-page="15"
-                                    :search="search"
+                                    :options.sync="options" 
+                                    :items-per-page="10" 
+                                    :search="search" 
+                                    :server-items-length="totalDesserts" 
+                                    :loading="loading"
                                     class="elevation-2"
                                     >
-
-                                    <template v-slot:header.bank_name="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterNameInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterNameInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the bill Recieve name"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterNameInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-
              
                                     <template v-slot:header.mobile="{ header }">
                                         {{ header.text }}
@@ -233,7 +206,7 @@
         </div>
  
 
-     <!-- bill Recieve modal -->
+     <!-- bill Receive modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
@@ -253,9 +226,9 @@
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     
-                        <v-select v-model="fields.bill_recieve_type"  :options="bill_recieve" label="value"
+                        <v-select v-model="fields.bill_receive_type"  :options="bill_recieve" label="value"
                         :reduce="(bill_type) => bill_type.value"  placeholder="Choose Bill Recieve..."></v-select>
-                                    <label :for="'bill_recieve_type'">Bill Type</label>
+                                    <label :for="'bill_receive_type'">Bill Type</label>
                                </div>
                             </div>
 
@@ -289,7 +262,7 @@
                                </div>
                             </div>
 
-                            <div class="col-3" v-if="fields.bill_recieve_type == 'Truck Invoice'">
+                            <div class="col-3" v-if="fields.bill_receive_type == 'Truck Invoice'">
                             <div class="form-group has-float-label v-tag-custom-style">
                                     <vue-tags-input
                                     v-model="fields.truck"
@@ -324,9 +297,9 @@
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
 
-                        <v-select v-model="fieldsEdit.bill_recieve_type"  :options="bill_recieve" label="value"
+                        <v-select v-model="fieldsEdit.bill_receive_type"  :options="bill_recieve" label="value"
                         :reduce="(bill_type) => bill_type.value"  placeholder="Choose Bill Recieve..."></v-select>
-                                    <label :for="'bill_recieve_type'">Bill Type</label>
+                                    <label :for="'bill_receive_type'">Bill Type</label>
                                </div>
                             </div>
                            
@@ -364,7 +337,7 @@
                                </div>
                             </div>
 
-                            <div class="col-3" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
+                            <div class="col-3" v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'">
                             <div class="form-group has-float-label v-tag-custom-style">
                                 <input type="text" class="form-control"
                                     :id="'truck_no'" v-model="fieldsEdit.truck_no"
@@ -399,14 +372,14 @@
                 </div>
             </div>
         </div>
-        <!-- bill Recieve modal -->
+        <!-- bill Receive modal -->
 
             <!-- Start :: confirm Dialog Modal -->
     <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Bill Recieve Audit</h4>
+                    <h4 class="modal-title text-primary">Bill Receive Audit</h4>
                 </div>
                 <form id="sampleModal">
                     <div class="modal-body" style="padding: 0px 15px;">
@@ -493,7 +466,7 @@
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Bill Recieve Audit</h4>
+                    <h4 class="modal-title text-primary">Bill Receive Audit</h4>
                 </div>
                 <form id="sampleModal">
                     <div class="modal-body" style="padding: 0px 15px;">
@@ -505,15 +478,15 @@
                                     <th scope="col">Bill Type</th>
                                     <th scope="col">Invoice</th>
                                     <th scope="col">Amount</th>
-                                    <th scope="col" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'" >Truck No</th>
+                                    <th scope="col" v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'" >Truck No</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr >
-                                <td>{{ fieldsEdit.bill_recieve_type }}</td>
+                                <td>{{ fieldsEdit.bill_receive_type }}</td>
                                 <td>{{ fieldsEdit.invoice }}</td>
                                 <td>{{ fieldsEdit.amount }}</td>
-                                <td v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'" >{{ fieldsEdit.truck_no }}</td>
+                                <td v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'" >{{ fieldsEdit.truck_no }}</td>
                                 </tr>
                             </tbody>
                         </table>  
@@ -558,6 +531,10 @@ export default {
     name: "billRecieve",
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             filterNameInput: "",
             filterPhoneInput: "",
             filterShortCodeInput: "",
@@ -576,7 +553,7 @@ export default {
             modalTitle:'',
             fields: {
                 invoice:'',
-                bill_recieve_type:'',
+                bill_receive_type:'',
                 amount:'',
                 remarks:'',
                 truck_no:[],
@@ -584,7 +561,7 @@ export default {
             },
              fieldsEdit:{
                 invoice:'',
-                bill_recieve_type:'',
+                bill_receive_type:'',
                 amount:'',
                 remarks:'',
                 truck_no:'',
@@ -603,7 +580,7 @@ export default {
             items:[]
             },
             bill_type:[{'key':1,'value':'Doc Collection'},{'key':2,'value':'Custom'},{'key':3,'value':'Transport'},{'key':4,'value':'Courier'}],
-            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Comercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
+            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Commercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
             search: "",
             headers: [
                 {
@@ -611,7 +588,6 @@ export default {
                     align: "center",
                     sortable: false,
                     value: "index",
-                //   width: "7%",
                     divider: true,
                     class: "custom-header",
                 },
@@ -619,7 +595,6 @@ export default {
                     text: "Bill Date",
                     value: "bill_of_date",
                     align: "center",
-                //   width: "20%",
                     filterable: true,
                     divider: true,
                 },
@@ -627,24 +602,22 @@ export default {
                     text: "Invoice",
                     value: "invoice",
                     align: "center",
-                //   width: "20%",
                     filterable: true,
                     divider: true,
                 },
                 
                 {
                     text: "Details",
-                    value: "bill_recieve_type",
+                    value: "bill.bill_type",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
+                    sortable: false
                 },
                 {
                     text: "Amount",
                     value: "amount",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -653,7 +626,6 @@ export default {
                     text: "Remarks",
                     value: "remarks",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -662,7 +634,6 @@ export default {
                     text: "Status",
                     value: "status",
                     align: "center",
-                //   width: "25%",
                     filterable: true,
                     divider: true,
                 },
@@ -670,7 +641,6 @@ export default {
                 {
                     text: "Actions",
                     value: "actions",
-                //   width: "25%",
                     align: "center",
                     sortable: false,
                     divider: true,
@@ -683,8 +653,19 @@ export default {
     },
     props: ["attributes"],
     created() {
-        this.tableData = this.attributes.billReceive;
+        // this.tableData = this.attributes.billReceive;
        
+    },
+    watch: {
+        options: {
+            handler() {
+                this.getDataLoad();
+            },
+            deep: true,
+        },
+        search() {
+            this.getDataLoad();
+        },
     },
     computed: {
         filteredData() {
@@ -717,6 +698,34 @@ export default {
         }
     },
     methods: {
+        getDataLoad() {
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+            axios
+                .get(this.url + "/bill-receive-list", {
+                    params: {
+                        search: self.search,
+                        columns: self.headers,
+                        status: [1,2,3],
+                        sortBy: sortBy[0],
+                        sortDesc: sortDesc[0],
+                        page: page,
+                        itemsPerPage: itemsPerPage,
+                    },
+                })
+                .then((response) => {
+                    // console.log(response.data);
+                    self.tableData = response.data.data;
+                    self.totalDesserts = response.data.total;
+                    self.loading = false;
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
         uploadFile(e) {
             this.file1 = e.target.files[0];
             console.log(this.file1);
@@ -735,7 +744,7 @@ export default {
             this.fields= 
                  {
                 invoice:'',
-                bill_recieve_type:'',
+                bill_receive_type:'',
                 amount:'',
                 remarks:'',
                 truck_no:''
@@ -743,7 +752,7 @@ export default {
 
             this.billRecieveDialog = true;
             this.modalType = 'Add';
-            this.modalTitle = `Bill Recieve`;
+            this.modalTitle = `Bill Receive`;
         },
         closeButton(){
             this.commentBox=false;
@@ -806,7 +815,7 @@ export default {
                 }
            
             this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
+            this.fieldsEdit.bill_receive_type = data.bill_receive_type;
             this.fieldsEdit.amount = data.amount;
             this.fieldsEdit.truck_no = edit_truck_no.toString();
             this.fieldsEdit.remarks = data.remarks;
@@ -815,7 +824,7 @@ export default {
           editbillRecieve(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
+            this.fieldsEdit.bill_receive_type = data.bill_receive_type;
             this.fieldsEdit.amount = data.amount;
             this.fieldsEdit.truck_no = data.truck_no;
             this.fieldsEdit.remarks = data.remarks;
@@ -885,13 +894,13 @@ export default {
                             console.log(this.filteredData[k]);
                 
                             this.filteredData[k].invoice = response.data.value.invoice;
-                            this.filteredData[k].bill_recieve_type = response.data.value.bill_recieve_type;
+                            this.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
                             this.filteredData[k].amount  = response.data.value.amount;
                             this.filteredData[k].remarks  = response.data.value.remarks;
                             this.filteredData[k].file_path = response.data.value.file_path;
                             this.fieldsEdit={
                                 invoice:'',
-                                bill_recieve_type:'',
+                                bill_receive_type:'',
                                 amount:'',
                                 remarks:'',
                                 truck_no:[]
@@ -925,7 +934,7 @@ export default {
                         }
                         this.fields= {
                             invoice:'',
-                            bill_recieve_type:'',
+                            bill_receive_type:'',
                             amount:'',
                             remarks:'',
                             truck_no:[]

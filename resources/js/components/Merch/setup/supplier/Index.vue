@@ -24,9 +24,12 @@
 
                                     <v-data-table
                                     :headers="headers"
+                                    :options.sync="options"
                                     :items="filteredData"
-                                    :items-per-page="15"
+                                    :items-per-page="10"
                                     :search="search"
+                                    :server-items-length="totalDesserts"
+                                    :loading="loading"
                                     class="elevation-2"
                                     >
 
@@ -944,6 +947,10 @@ export default {
     },
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             filterNameInput: "",
             filterPhoneInput: "",
             filterMobileInput: "",
@@ -1077,12 +1084,20 @@ export default {
     },
     props: ["attributes"],
     created() {
-        this.tableData = this.attributes.suppliers;    
+        // this.tableData = this.attributes.suppliers;    
         this.itemList = this.attributes.items;    
         this.currencyList = this.attributes.currencies;    
         this.countryList = this.attributes.countries;    
         this.bankList = this.attributes.banks;  
         this.paymentTermList = this.attributes.payment_terms;    
+    },
+    watch: {
+        options: {
+            handler () {
+              this.getDataLoad()
+            },
+            deep: true,
+        },
     },
     computed: {
         filteredData() {
@@ -1115,6 +1130,30 @@ export default {
         }
     },
     methods: {
+        getDataLoad(){
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options
+            axios.get(this.url+'/merch/setup/supplier-list',{
+                params: {
+                    sortBy: sortBy[0],
+                    sortDesc: sortDesc[0],
+                    page: page,
+                    itemsPerPage: itemsPerPage,
+                }
+            })
+            .then(response => {
+                // console.log(response.data);
+                self.tableData = response.data.data;
+                self.totalDesserts = response.data.total;
+                self.loading = false
+            })
+            .catch(error => {
+                $('.app-loader').hide();
+                $.notify("Something wrong, please try again!", 'error');
+                console.log(error)
+            })
+        },
         filterName(item) {
             return item.sup_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
         },

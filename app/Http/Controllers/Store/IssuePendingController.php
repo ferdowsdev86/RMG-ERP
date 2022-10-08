@@ -2,20 +2,27 @@
 
 namespace App\Http\Controllers\Store;
 
-use App\User;
-use Validator, DB;
-use App\Models\Store\Stocks;
-use Illuminate\Http\Request;
-use App\Models\Store\StoreIssue;
-use App\Models\Store\Requisition;
-use App\Models\Store\IssueDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Store\IssueDetails;
 use App\Models\Store\ReceiveDetails;
-use App\Packages\QueryExtra\QueryExtra;
+use App\Models\Store\Requisition;
+use App\Models\Store\Stocks;
+use App\Models\Store\StoreIssue;
 use App\Notifications\Store\RequisitionAlertNotification;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
+use App\User;
+use Illuminate\Http\Request;
+use Validator, DB;
 
 class IssuePendingController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -23,8 +30,14 @@ class IssuePendingController extends Controller
      */
     public function index()
     {
-        $getRequisition = Requisition::with(['unit', 'department', 'approve'])->where('status', 1)->where('delivery_status', '!=', 1)->orderBy('id', 'desc')->get();
+        // $getRequisition = Requisition::with(['unit', 'department', 'approve'])->where('status', 1)->where('delivery_status', '!=', 1)->orderBy('id', 'desc')->get();
+        $getRequisition = [];
         return view('store.store_issue.pending-list',compact('getRequisition'));
+    }
+    public function list(Request $request)
+    {
+        $query = Requisition::with(['unit', 'department', 'approve'])->where('status', 1)->where('delivery_status', '!=', 1);
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

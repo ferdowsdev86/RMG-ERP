@@ -178,12 +178,13 @@ class SkillMatrixController extends Controller
         $master = DB::table('mbm_ie.skill_matrix_master as sm')
         ->leftJoin('hr_as_basic_info as h','sm.employee_id','h.associate_id')
         ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+        ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
         ->leftJoin('hr_designation as pd','sm.proposed_grade_id','d.hr_designation_id')
         ->leftJoin('hr_as_adv_info as a','sm.employee_id','a.emp_adv_info_as_id')
         ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
         ->select('sm.employee_id', 'sm.temp_id', 'sm.average_efficiency', 'sm.noom', 'sm.noop', 'sm.line_no', DB::raw('DATE_FORMAT(sm.last_update_date,"%d-%b-%Y") as last_update_date'),
         'sm.proposed_increment', 'sm.proposed_gross_salary',
-        'h.associate_id','h.as_name','d.hr_designation_name','pd.hr_designation_name as proposed_designation','a.emp_adv_info_work_exp',DB::raw('DATE_FORMAT(h.as_doj,"%d-%b-%Y") as doj'),'b.ben_current_salary',)
+        'h.associate_id','h.as_name','d.hr_designation_name','pd.hr_designation_name as proposed_designation','a.emp_adv_info_work_exp',DB::raw('DATE_FORMAT(h.as_doj,"%d-%b-%Y") as doj'),'b.ben_current_salary','u.hr_unit_name as unit_name')
         ->where('sm.id',$id)
         ->first();
 

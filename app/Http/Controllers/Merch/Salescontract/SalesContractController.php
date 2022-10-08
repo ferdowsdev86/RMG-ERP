@@ -793,7 +793,6 @@ class SalesContractController extends Controller
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();
-            dd($data);
         }
 
         return DataTables::of($data)

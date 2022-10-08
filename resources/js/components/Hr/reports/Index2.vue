@@ -553,7 +553,7 @@
         }
     }
 </script>
-<style>
+<style scoped>
     .custom-control-label{
         min-width: 45px;
     }

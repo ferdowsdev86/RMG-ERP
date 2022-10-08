@@ -286,7 +286,7 @@
                         <div class="item_section">
 		                    <div class="row">
 		                    	<div class="col-2 br-1">
-		                    		<div class="form-group mb-2 report-section-fixed">
+		                    		<div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
@@ -295,7 +295,7 @@
 			                            </div>
 			                        </div>
 			                        <hr>
-			                        <!-- <div class="form-group mb-2 report-section-fixed">
+			                        <!-- <div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
@@ -458,7 +458,7 @@
                         <div class="item_section">
 		                    <div class="row">
 		                    	<div class="col-2 br-1">
-		                    		<div class="form-group mb-2 report-section-fixed">
+		                    		<div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
@@ -467,7 +467,7 @@
 			                            </div>
 			                        </div>
 			                        <hr>
-			                        <!-- <div class="form-group mb-2 report-section-fixed">
+			                        <!-- <div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">

@@ -116,6 +116,7 @@
                                             <tr class="text-center active">
                                                 
                                                 <th class="vertical-align">Order No </th>
+                                                <th class="vertical-align">Order Delivery</th>
                                                 <th class="vertical-align">Style</th>
                                                 <th class="vertical-align">Season </th>
                                                 <th class="vertical-align">Item </th>
@@ -138,6 +139,7 @@
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
                                                 
                                                 <td> {{ item.order_code }} </td>
+                                                <td> {{ item.order_delivery_date }} </td>
                                                 <td> {{ item.stl_no }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
@@ -185,7 +187,7 @@
                                                 </td>
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
-                                                <td colspan="11"> <h4 class="text-center"> No item found! </h4></td>
+                                                <td colspan="12"> <h4 class="text-center"> No item found! </h4></td>
                                             </tr>
                                         </tbody>
                                     </table>

@@ -570,16 +570,17 @@
                 var common_additional_cost= $("#common_additional_cost").val();
 
                 table_head='<tr>\
-                      <th class="text-center" width="15%">Order Number</th>\
+                      <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="10%">Style No</th>\
                       <th class="text-center" width="15%">Destination</th>\
-                      <th class="text-center" width="15%">FOB</th>\
-                      <th class="text-center" width="15%">RFID</th>\
+                      <th class="text-center" width="10%">FOB</th>\
+                      <th class="text-center" width="10%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
                       <th class="text-center" width="15%">Qty</th>\
                       <th class="text-center" width="15%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="5"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="6"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
@@ -628,8 +629,8 @@
                     var rfid= common_additional_cost;
                     var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var style= $(this).next().next().next().next().next('.ord_style').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
-
                     // var cvalue=(qty*fob).toFixed(4);
                     var cvalue=parseFloat(qty*final_fob).toFixed(4);
                     // var cvalue=qty*fob;
@@ -637,6 +638,7 @@
                         data+='<tr>\
                             <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                             <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                            <td class="text-center" width="10%">'+style+'</td>\
                             <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                             <td class="text-center" width="10%">'+fob+'</td>\
                             <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\

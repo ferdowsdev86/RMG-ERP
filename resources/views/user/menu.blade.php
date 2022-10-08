@@ -141,7 +141,7 @@
             <a href="#" class="iq-waves-effect"><i class="las la-store"></i><span>Inventory</span></a>
          </li> --}}
          {{-- <li>
-            <a href="#" class="iq-waves-effect"><i class="las la-user-tie"></i><span>Attendance Summery </span></a>
+            <a href="#" class="iq-waves-effect"><i class="las la-user-tie"></i><span>Attendance Summary </span></a>
          </li>
          <li>
             <a href="#" class="iq-waves-effect"><i class="las la-file-invoice-dollar"></i><span>Budget Estimation </span></a>

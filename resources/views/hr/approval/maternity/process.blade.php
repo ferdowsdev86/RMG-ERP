@@ -8,7 +8,7 @@
                     <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
                         <div class="row w-100" style="">
                             <div style="width:30%; padding-left:15px; padding-right:15px; float:left;">
-                                <p class="subhead-left-text hide"> <b>   Unit Summery : </b>
+                                <p class="subhead-left-text hide"> <b>   Unit Summary : </b>
                                     
                                     @foreach($unitGroupCount as $key => $v)
                                         <b style="cursor: pointer;" class="text-primary" onclick="getApprovalData({{$key}})">{{$unit[$key]['hr_unit_short_name']}}({{$v}})</b>, 

@@ -1639,7 +1639,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
             ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->orderBy('order_delivery_date', 'ASC')
             ->where('cm_sales_contract_id',$id)
             ->get();
 

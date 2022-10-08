@@ -788,11 +788,12 @@ function check_all() {
                       <th class="text-center" width="10%">FOB</th>\
                       <th class="text-center" width="15%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
+                      <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="15%">Qty</th>\
                       <th class="text-center" width="15%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="6"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="7"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
@@ -875,11 +876,11 @@ function check_all() {
                     var fob= $(this).next().next().next().next().next('.fob').val();
                     var rfid= common_additional_cost;
                     var qty= $(this).next().next('.qty').val();
-                    var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var order_del_date= $(this).next().next().next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
                     var style= $(this).next().next().next().next().next().next().next().next('.ord_style').val();
-                    console.log(style);
+                    console.log(order_del_date);
                   }
 
                 }else{
@@ -927,7 +928,7 @@ function check_all() {
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                              <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'</td>\
                               <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                               <td width="10%">\
                               <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
@@ -942,7 +943,7 @@ function check_all() {
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                              <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'</td>\
                               <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
                               <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                               <td width="10%">\

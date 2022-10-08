@@ -280,22 +280,22 @@
 
         slectFocChild() {
 
-            axios.get(`/commercial/import/ud/get_child_foc_info/${this.fields.foc_id}`)
-            .then((response) => {
+          axios.get(`/commercial/import/ud/get_child_foc_info/${this.fields.foc_id}`)
+          .then((response) => {
 
-                this.fields.items = response.data.foc_child_info;
-                
-                var checkque_items = [...new Set(this.fields.items.map(x => x.file_id))];
-                var checkque_items = checkque_items.map(file_id => this.fields.items.find(x => x.file_id === file_id));
-                var file_id = checkque_items[0].file_id;
-                this.fields.file_id = file_id;
-                this.calculateTotalQty(response.data.foc_child_info);
-               
-            })
-            .catch((error) => {
-            console.log(error);
-            this.errors = true;
-            });
+              this.fields.items = response.data.foc_child_info;
+              
+              var checkque_items = [...new Set(this.fields.items.map(x => x.file_id))];
+              var checkque_items = checkque_items.map(file_id => this.fields.items.find(x => x.file_id === file_id));
+              var file_id = checkque_items[0].file_id;
+              this.fields.file_id = file_id;
+              this.calculateTotalQty(response.data.foc_child_info);
+              
+          })
+          .catch((error) => {
+          console.log(error);
+          this.errors = true;
+          });
 
 
         },

@@ -1124,7 +1124,7 @@ class SalesContractController extends Controller
                         $amend = new SalesContractAmend();
 
                         $amend->amend_no = $previous_amend_no + 1;
-                        $amend->elc_amend_date = date('Y-m-d');
+                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date: date('Y-m-d');
                         $amend->contract_qty = $contract_qty;
                         $amend->contract_value = $contract_value;
                         $amend->cm_sales_contract_id = $request->con_id;
@@ -1180,6 +1180,7 @@ class SalesContractController extends Controller
                         $amend = SalesContractAmend::findOrFail($request->amendment_id);
                         $amend->contract_qty = $amend_qty;
                         $amend->contract_value = $amend_value;
+                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date: date('Y-m-d');
                         $amend->updated_by = auth()->user()->id;
 
                         $amend->save();
@@ -1249,10 +1250,23 @@ class SalesContractController extends Controller
                         //     }
                         // }
                         $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id',$request->con_id)
-                        ->where('cm_sales_contract_amend_id',$request->amendment_id)->get()->pluck('id');
+                        ->where('cm_sales_contract_amend_id',$request->amendment_id)->get()->pluck('id','mr_order_entry_order_id');
                         $deleted_id = array_diff($cm_sales_contract_oreder_id->toArray(),$request->sales_order_id);
-
                         SalesContractOrder::destroy($deleted_id);
+
+                        $deleted_id_keys = collect($deleted_id)->keys();
+
+                        for ($i = 0; $i < sizeof($deleted_id_keys); $i++) {
+
+                            MrOrderEntry::where([
+                                'order_id'=>$deleted_id_keys[$i]
+                            ])->update([
+                                'sales_contract_status' => 0
+                            ]);
+
+                        }
+                        
+                        
 
                         if (!empty($request->order_id)) {
                             //delete previous data
@@ -1301,16 +1315,71 @@ class SalesContractController extends Controller
 
 
                         $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
-                        toastr()->success('Amendment Updated');
+                        
+    
+                    }
+    
 
+                }else if(isset($request->upload_sales_contract)){
+    
+                    if ($request->hasfile('upload_sales_contract')) {
+                        foreach ($request->file('upload_sales_contract') as $file) {
+                            $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
+                            $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                if(!is_dir($directory)){
+                                        //Create our directory.
+                                        mkdir($directory, 755, true);
+                                    }
+                                $file->move(public_path($directory), $fileFullName);
+                            $dataName[] = $directory.$fileFullName;
+                        }
                     }
 
-                    DB::commit();
+                    for($i=0; $i < count($dataName); $i++){
+                        DB::table('mr_file')->insert([
+                            'subject_id'=>$request->con_id,
+                            'subject_type' => 'sales_contract',
+                            'file'=>$dataName[$i],
+                            ]);
+                    }
 
                 }else{
-                    toastr()->error('Select An order first');
-                }
+                        $amend = SalesContractAmend::findOrFail($request->amendment_id);
+                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date: date('Y-m-d');
+                        $amend->updated_by = auth()->user()->id;
 
+                        $amend->save();
+                        
+
+                        if($amend->save()){
+                            if(isset($request->upload_sales_contract)){
+
+                                if ($request->hasfile('upload_sales_contract')) {
+                                    foreach ($request->file('upload_sales_contract') as $file) {
+                                        $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
+                                        $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
+                                            if(!is_dir($directory)){
+                                                    //Create our directory.
+                                                    mkdir($directory, 755, true);
+                                                }
+                                            $file->move(public_path($directory), $fileFullName);
+                                        $dataName[] = $directory.$fileFullName;
+                                    }
+                                }
+
+                                for($i=0; $i < count($dataName); $i++){
+                                    DB::table('mr_file')->insert([
+                                        'subject_id'=>$request->con_id,
+                                        'subject_type' => 'sales_contract',
+                                        'file'=>$dataName[$i],
+                                        ]);
+                                }
+
+                            }
+                        }
+                }
+                toastr()->success('Amendment Updated');
+                DB::commit();
                 return redirect()->back();
 
             } catch (\Exception $e) {
@@ -1601,7 +1670,9 @@ class SalesContractController extends Controller
             $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
             $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
           }
+        // $last_amend_date = 
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
+        // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
         $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
 
         $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
@@ -1623,7 +1694,6 @@ class SalesContractController extends Controller
 
         $canvas = $dom_pdf ->get_canvas();
         $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
-
 
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
 

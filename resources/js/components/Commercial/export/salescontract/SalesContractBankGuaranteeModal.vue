@@ -42,10 +42,137 @@
                     >
                         <div class="panel">
                             <div class="panel-body">
-                                <div class="row p-0 m-0" id="printAreaIfsg">
-                                    <div class="col p-0 m-0">
-                                        {{item}} <br/>
-                                        {{scbgInput}}
+                                <div class="row p-0 m-0">
+                                    <div class="col p-0 m-0" id="printAreaScbg" v-if="scbgInput.bank == 'Citibank'">
+
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 72mm;
+                                                margin-left: 97mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px">
+                                                    {{ item.unit.hr_unit_name }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 4mm;
+                                                margin-left: 62mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px">
+                                                    {{ item.unit.hr_unit_address }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 15mm;
+                                                margin-left: 49mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px">
+                                                    {{ item.sales_contract.b_name }}, {{ item.sales_contract.b_country }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 1mm;
+                                                margin-left: 42mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px; width:60mm;">
+                                                    {{ item.sales_contract.lc_contract_no }}
+                                                </td>
+                                                <td class="border" style="font-size: 12px;width:22mm;">
+                                                </td>
+                                                <td class="border" style="font-size: 12px;">
+                                                    {{ item.sales_contract.contract_currency_name }}{{ item.sales_contract.contract_value }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 1mm;
+                                                margin-left: 45mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px;">
+                                                    {{ item.sales_contract.contract_issue_date }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 97mm;
+                                                margin-left: 42mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px">
+                                                    {{ item.unit.hr_unit_name }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <div style="break-after:page"></div>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 144mm;
+                                                margin-left: 82mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px">
+                                                    {{ item.unit.hr_unit_name }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 1mm;
+                                                margin-left: 95mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px;width: 35mm;height: 6mm;">
+                                                    {{ item.sales_contract.bank_sub_date_m_d }}
+                                                </td>
+                                                <td class="border" style="font-size: 12px;width: 10mm;height: 6mm;">
+                                                </td>
+                                                <td class="border" style="font-size: 12px;width: 10mm;height: 6mm;">
+                                                    {{ item.sales_contract.bank_sub_date_y }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <table
+                                            class="border"
+                                            style="
+                                                margin-top: 2mm;
+                                                margin-left: 85mm;
+                                            "
+                                        >
+                                            <tr class="border">
+                                                <td class="border" style="font-size: 12px;">
+                                                    {{ item.unit.hr_unit_name }}
+                                                </td>
+                                            </tr>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
@@ -76,7 +203,7 @@
 
 <script>
 export default {
-    name: "Shipping_Guarantee",
+    name: "Sales_Contract_Bank_Guarantee",
     data() {
         return {
             date: new Date(),
@@ -105,7 +232,7 @@ export default {
             }).format(value);
         },
     },
-    props: ["item","scbgInput"],
+    props: ["item", "scbgInput"],
 
     mounted() {
         // this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
@@ -119,11 +246,11 @@ export default {
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url +
-                        "/assets/css/print/commercial/IndemnityForShippingGuarantee.css",
+                        "/assets/css/print/commercial/Sales_Contract_Bank_Guarantee.css",
                 ],
             });
 
-            print.render(document.getElementById("printAreaIfsg"));
+            print.render(document.getElementById("printAreaScbg"));
         },
     },
 };

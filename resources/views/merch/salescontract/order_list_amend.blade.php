@@ -72,6 +72,7 @@
                 <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
                 <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
                 <input type="hidden" class="sales_order_id" value=" {{$value->sales_order_id}} ">
+                <input type="hidden" class="ord_style" value=" {{$value->style_no}} ">
                 
               </td>
               <td>

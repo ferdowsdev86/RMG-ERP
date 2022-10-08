@@ -783,7 +783,7 @@ function check_all() {
           
                 table_head='<tr>\
                       <th class="text-center" width="10%">Order Number</th>\
-                      <th class="text-center" width="15%">Style No</th>\
+                      <th class="text-center" width="20%">Style No</th>\
                       <th class="text-center" width="10%">Destination</th>\
                       <th class="text-center" width="10%">FOB</th>\
                       <th class="text-center" width="15%">RFID</th>\
@@ -878,7 +878,7 @@ function check_all() {
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
-                    var style= $(this).next().next().next().next().next().next().next().next().next().next('.ord_style').val();
+                    var style= $(this).next().next().next().next().next().next().next().next('.ord_style').val();
                     console.log(style);
                   }
 

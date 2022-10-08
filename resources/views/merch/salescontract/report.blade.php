@@ -198,7 +198,8 @@
                                             {{ $item->destination }}
                                         </td>
                                         @endif
-                                        <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
+                                        <td class="text-center">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
+                                        
                                         <td class="text-right">${{ $item->agent_fob }}</td>
                                         
                                         @if ($sales->mr_buyer_b_id ==68)

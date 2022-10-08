@@ -293,21 +293,30 @@
             </div>
         </div>
 
+         <FormKhaModal v-if="viewFormKhaModal" :item="viewData" @hideModal="viewFormKhaModal = false" />
+         <FormKha1Modal v-if="viewFormKha1Modal" :item="viewData" @hideModal="viewFormKha1Modal = false" />
          <FormGhaModal v-if="viewFormGhaModal" :item="viewData" @hideModal="viewFormGhaModal = false" />
+         <FormGha1Modal v-if="viewFormGha1Modal" :item="viewData" @hideModal="viewFormGha1Modal = false" />
     </div><!-- /.page-content -->
 </template>
 
 <script>
+import FormKhaModal from './FormKhaModal.vue';
+import FormKha1Modal from './FormKha1Modal.vue';
 import FormGhaModal from './FormGhaModal.vue';
+import FormGha1Modal from './FormGha1Modal.vue';
 export default {
 name: "CashIncentive",
-components:{FormGhaModal},
+components:{FormKhaModal,FormKha1Modal,FormGhaModal,FormGha1Modal},
 data() {
     return {
         url: window.location.origin,
         loading: true,
         viewModal: false,
+        viewFormKhaModal:false,
+        viewFormKha1Modal:false,
         viewFormGhaModal:false,
+        viewFormGha1Modal:false,
         totalDesserts: 0,
         options: {},
         filterFileInput: '',
@@ -435,11 +444,25 @@ methods: {
     },
     viewFormKha(item)
     {
-        
+        this.loader = true;
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/cash-incentive/form_kha/${item.id}`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.viewFormKhaModal = true;
+                    setTimeout(() => {
+                        this.loader = false;
+                    }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
     },
     viewFormKha1(item)
     {
-
+         this.viewFormKha1Modal = true;
     },
     viewFormGha(item)
     {
@@ -461,7 +484,21 @@ methods: {
     },
     viewFormGha1(item)
     {
-
+        this.loader = true;
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/cash-incentive/form_gha1/${item.id}`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.viewFormGha1Modal = true;
+                    setTimeout(() => {
+                        this.loader = false;
+                    }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
     },
     viewAdditional1(item)
     {

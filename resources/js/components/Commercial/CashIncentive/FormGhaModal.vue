@@ -82,15 +82,39 @@
                                         <td style="text-transform:uppercase;">{{ invoice.invoice_date }}</td>
                                     </tr>
                                     <tr>
-                                        <td><b>খ) ইনভয়েসে ঊলেখিত পন্যের পরিমানঃ </b>{{ item.invoice_qty }} Pcs <b>মূল্যঃ </b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</td>
+                                        <td colspan="4"><b>খ) ইনভয়েসে ঊলেখিত পন্যের পরিমান ঃ </b>{{ item.invoice_qty }} Pcs <b>মূল্য ঃ </b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td width="30%">৮।  ঃ</td>
-                                        <td width="70%" colspan="3"></td>
+                                        <td width="30%" colspan="2">৮। জাহাজীকরনের তারিখ ঃ</td> 
+                                        <td width="70%" colspan="3">গন্তব্য বন্দর ঃ</td>
+                                    </tr>
+
+                                    <tr v-for="(invoice,i) in item.invoices" :key="i">
+                                        <td>{{ i+1 }}</td>
+                                        <td style="text-transform:uppercase;">{{ invoice.vessel_sail }}</td>
+                                        <td style="text-transform:uppercase;">{{ invoice.cnt_name }}</td>
+                                    </tr>
+                                    
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td width="30%" colspan="2" style="font-weight:bold;">৯। ইএক্সপি নম্বরঃ</td> 
+                                        <td width="30%" style="text-align:center;font-weight:bold;">তারিখঃ</td> 
+                                        <td width="70%" colspan="2" style="font-weight:bold;">মূল্যঃ {{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</td>
+                                    </tr>
+
+                                    <tr v-for="(invoice,i) in item.invoices" :key="i">
+                                        <td>{{ i+1 }}.</td>
+                                        <td style="text-transform:uppercase;">{{ invoice.exp_no }}</td>
+                                        <td style="text-transform:uppercase;">{{ invoice.exp_date }}</td>
+                                        <td style="text-align:right;" width="15%">{{ item.currency_symbol }}{{ invoice.total_invoice_value }}</td>
+                                        <td></td>
                                     </tr>
                                     
                                 </tbody>

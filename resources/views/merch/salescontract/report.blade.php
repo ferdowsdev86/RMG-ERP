@@ -38,6 +38,9 @@
                         <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
                         @endif
                         <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
+
+                        <a class="btn btn-sm btn-info mr-3" data-toggle="tooltip" data-placement="top" id="sales-excel" title="Click To Download Contract Excel Report" target="_blank"><i class="las la-file-excel" onclick="excelDownload()"></i></a>
+
                         <button type="button" class="btn btn-primary btn-sm mr-3" data-toggle="tooltip" data-placement="top" title="Click To Print Report" onclick="printReport()"> <i class="fa fa-print"></i></button>
                         <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
                         
@@ -308,6 +311,33 @@ function send_email(id,type)
             $.notify(data.message,data.type);
         }
     });
+}
+
+function excelDownload() {
+    // step-1
+    var result =
+        "data:application/vnd.ms-excel," +
+        encodeURIComponent($("#sales_contract_report").html());
+    var link = document.createElement("a");
+    document.body.appendChild(link);
+    link.download = "download.xls"; //You need to change file_name here.
+    link.href = result;
+    link.click();
+    // step-2
+    // var myWindow = window.open(
+    //     "data:application/vnd.ms-excel," + $("#sales_contract_report").html()
+    // );
+    // myWindow.document.title = "mywindow";
+    // e.preventDefault();
+    // step-3
+    // var url =
+    //     "data:application/vnd.ms-excel," +
+    //     encodeURIComponent($("#sales_contract_report").html());
+    // location.href = url;
+    // return false;
+
+    // step-4
+    
 }
 </script>
 @endpush

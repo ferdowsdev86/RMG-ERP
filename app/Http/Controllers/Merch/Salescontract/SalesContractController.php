@@ -1252,13 +1252,19 @@ class SalesContractController extends Controller
                         $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id',$request->con_id)
                         ->where('cm_sales_contract_amend_id',$request->amendment_id)->get()->pluck('id');
                         $deleted_id = array_diff($cm_sales_contract_oreder_id->toArray(),$request->sales_order_id);
+                        SalesContractOrder::destroy($deleted_id);
+                        // dd($deleted_id);
+                        // for ($i = 0; $i < sizeof($deleted_id); $i++) {
+                        //     dd($deleted_id[$i]);
+                        //     // MrOrderEntry::where([
+                        //     //     'order_id'=>$deleted_id[$i]
+                        //     // ])->update([
+                        //     //     'sales_contract_status' => 0
+                        //     // ]);
 
-                        // SalesContractOrder::destroy($deleted_id);
-                        // MrOrderEntry::where([
-                        //     'order_id'=>$request->order_id[$i]
-                        // ])->update([
-                        //     'sales_contract_status' => 0
-                        // ]);
+                        // }
+                        
+                        
 
                         if (!empty($request->order_id)) {
                             //delete previous data

@@ -385,7 +385,7 @@
                 availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'floor'},{'sl':17,'name':'line'},{'sl':18,'name':'salary'},{'sl':19,'name':'basic'},{'sl':20,'name':'nid'},{'sl':22,'name':'shift'},{'sl':23,'name':'last_education'},{'sl':32,'name':'rfid'},{'sl':33,'name':'as_status_date'},{'sl':34,'name':'last_increment'},{'sl':35,'name':'last_update'}],
                 
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
-                getType:['skill-matrix'],
+                getType:['skill-matrix', 'line-wise-summary'],
             }
         },
         props:['attributes'],
@@ -488,11 +488,11 @@
                 this.$router.push({ name: 'report', params: { report_type: data } });
             },
             reportChange(){
-                // let type = this.fields.report_type;
-                // // this.columnSection = false;
-                // this.monthSection = false;
-                // this.fields.columns =[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'}];
-                
+                let type = this.fields.report_type;
+                this.columnSection = true;
+                if(type === 'line-wise-summary'){
+                    this.columnSection = false;
+                }
             },
             employeeType(){
                 if(this.fields.emp_status.includes('2') || this.fields.emp_status.includes('5')){

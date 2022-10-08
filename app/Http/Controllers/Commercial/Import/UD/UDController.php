@@ -506,6 +506,7 @@ class UDController extends Controller
             ->select(
                 'a.*',
                 'b.*',
+                'a.id as import_foc_child_id',
                 'c.po_no',
                 'd.lc_contract_no',
                 'e.order_code',
@@ -554,7 +555,7 @@ class UDController extends Controller
             $ud->remarks = $request->remarks;
             $ud->import_foc_id = $request->foc_id;
             $ud->cm_file_id = $request->file_id;
-            $ud->garment_qty = $request->ud_garment_qty;
+            $ud->garment_qty = $request->ud_foc_qty;
             $ud->ud_type = 'FOC';
             $ud->created_by = auth()->user()->id;
             $ud->save();

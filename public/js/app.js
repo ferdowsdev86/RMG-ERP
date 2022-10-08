@@ -25396,60 +25396,61 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         ud_no: "",
         remarks: "",
         ud_date: "",
-        garment_qty: "",
+        ud_foc_qty: "",
         items: [],
-        foc_id: '',
-        file_id: ''
+        foc_id: "",
+        file_id: "",
+        ud_amend_qty: ""
       }
     };
   },
-  props: ["invoiceNo"],
+  props: ["invoiceNo", "focInfo", "focQty"],
   mounted: function mounted() {},
+  watch: {
+    focQty: function focQty(newVal) {
+      this.fields.ud_foc_qty = newVal;
+    },
+    focInfo: function focInfo(focData) {
+      this.fields.items = focData;
+
+      var checkque_items = _toConsumableArray(new Set(focData.map(function (x) {
+        return x.file_id;
+      })));
+
+      var checkque_items = checkque_items.map(function (file_id) {
+        return focData.find(function (x) {
+          return x.file_id === file_id;
+        });
+      });
+      var file_id = checkque_items[0].file_id;
+      this.fields.file_id = file_id;
+    }
+  },
   created: function created() {},
   computed: {},
   methods: {
-    slectFocChild: function slectFocChild() {
-      var _this = this;
-
-      axios.get("/commercial/import/ud/get_child_foc_info/".concat(this.fields.foc_id)).then(function (response) {
-        _this.fields.items = response.data.foc_child_info;
-
-        var checkque_items = _toConsumableArray(new Set(_this.fields.items.map(function (x) {
-          return x.file_id;
-        })));
-
-        var checkque_items = checkque_items.map(function (file_id) {
-          return _this.fields.items.find(function (x) {
-            return x.file_id === file_id;
-          });
-        });
-        var file_id = checkque_items[0].file_id;
-        _this.fields.file_id = file_id;
-
-        _this.calculateTotalQty(response.data.foc_child_info);
-      })["catch"](function (error) {
-        console.log(error);
-        _this.errors = true;
-      });
+    sendFocId: function sendFocId() {
+      this.$emit("sendFocId", this.fields.foc_id);
     },
     saveFoc: function saveFoc() {
-      var _this2 = this;
+      var _this = this;
 
       try {
         axios.post("/commercial/import/ud/foc_store", this.fields).then(function (response) {
-          console.log(response.data);
-
           if (response.data.type === "success") {
-            _this2.fields = {
+            _this.fields = {
               ud_no: "",
               remarks: "",
               ud_date: "",
-              ud_garment_qty: "",
-              foc_id: '',
-              ud_amend_qty: ''
+              ud_foc_qty: "",
+              foc_id: "",
+              file_id: "",
+              ud_amend_qty: ""
             };
-            _this2.fields.items = [];
-            $("#focModal").modal("hide");
+            _this.fields.items = [];
+
+            _this.$emit('hideCreateUdModal');
+
             window.location.href = "/commercial/import/ud";
           }
 
@@ -25460,22 +25461,32 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         console.log(e);
       }
     },
-    calculateTotal: function calculateTotal() {
-      this.calculateTotalQty(this.fields.items);
+    uniqueItemsOnChange: function uniqueItemsOnChange() {
+      var _this2 = this;
+
+      var checkque_items = _toConsumableArray(new Set(this.fields.items.map(function (x) {
+        return x.foc_import_id;
+      })));
+
+      var checkque_items = checkque_items.map(function (foc_import_id) {
+        return _this2.fields.items.find(function (x) {
+          return x.foc_import_id === foc_import_id;
+        });
+      });
+      var unique_items = checkque_items.map(function (item) {
+        return {
+          foc_id: item.foc_import_id,
+          foc_qty: item.quantity
+        };
+      });
+      this.calculateGarmentQty(unique_items);
     },
-    calculateTotalQty: function calculateTotalQty(values) {
-      var gmt_qty = 0;
-
-      if (typeof values !== "undefined") {
-        gmt_qty = values.reduce(function (acc, val) {
-          return acc + parseInt(val.quantity);
-        }, 0);
-      } else {
-        gmt_qty = parseInt(0);
-      }
-
-      this.fields.ud_amend_qty = gmt_qty;
-      this.fields.ud_garment_qty = gmt_qty;
+    calculateGarmentQty: function calculateGarmentQty(unique_items) {
+      var totalFocQty = unique_items.reduce(function (acc, ele) {
+        return acc + parseInt(ele.foc_qty);
+      }, 0);
+      this.fields.ud_foc_qty = totalFocQty;
+      this.fields.ud_amend_qty = totalFocQty;
     }
   }
 });
@@ -25628,13 +25639,16 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _CreateFocContent__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CreateFocContent */ "./resources/js/components/Commercial/import/ud/CreateFocContent.vue");
 /* harmony import */ var _CreateUdContent__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CreateUdContent */ "./resources/js/components/Commercial/import/ud/CreateUdContent.vue");
+/* harmony import */ var _FocItemInfoModal__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FocItemInfoModal */ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue");
+
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "CreateUdModal",
   components: {
     UdContent: _CreateUdContent__WEBPACK_IMPORTED_MODULE_1__["default"],
-    FocContent: _CreateFocContent__WEBPACK_IMPORTED_MODULE_0__["default"]
+    FocContent: _CreateFocContent__WEBPACK_IMPORTED_MODULE_0__["default"],
+    FocItemInfoModal: _FocItemInfoModal__WEBPACK_IMPORTED_MODULE_2__["default"]
   },
   data: function data() {
     return {
@@ -25642,6 +25656,7 @@ __webpack_require__.r(__webpack_exports__);
       change_ud_to_foc: true,
       UdContent: true,
       FocContent: false,
+      FocItemInfoModal: false,
       fields: {
         ud_no: '',
         ud_date: '',
@@ -25650,9 +25665,13 @@ __webpack_require__.r(__webpack_exports__);
         lc: '',
         change_ud_to_foc_label: 'Ud'
       },
+      foc_id: "",
+      focQty: "",
       file_id: "",
       UdData: [],
-      focData: []
+      focData: [],
+      focInfo: [],
+      checkedFocInfo: []
     };
   },
   props: ["item", "detailsInfo", 'gmt_qty'],
@@ -25688,6 +25707,102 @@ __webpack_require__.r(__webpack_exports__);
     },
     sendBtbIdToUdlist: function sendBtbIdToUdlist(btbMasterId) {
       this.$emit('getBtbId', btbMasterId);
+    },
+    sendFocIdToFocInfo: function sendFocIdToFocInfo(focId) {
+      var _this2 = this;
+
+      axios.get("/commercial/import/ud/get_child_foc_info/".concat(focId)).then(function (response) {
+        _this2.focInfo = response.data.foc_child_info;
+        console.log(_this2.focInfo);
+        _this2.FocItemInfoModal = true;
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.errors = true;
+      });
+    },
+    setFocItem: function setFocItem(foc_info) {
+      this.checkedFocInfo = foc_info;
+    },
+    setFocQty: function setFocQty(foc_qty) {
+      this.focQty = foc_qty;
+    },
+    hideUdInfoModal: function hideUdInfoModal() {
+      this.$emit('hideCreateUdModal');
+      $("#addUdInfoModal").modal("hide");
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
+
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+
+function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
+
+function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
+
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "FocInfoModal",
+  data: function data() {
+    return {
+      base_url: window.location.origin,
+      checkedItemsFoc: []
+    };
+  },
+  props: ["focInfo"],
+  mounted: function mounted() {
+    $("#FocInfoModal").modal("show");
+  },
+  created: function created() {},
+  computed: {},
+  methods: {
+    selectFocItem: function selectFocItem() {
+      if (this.checkedItemsFoc.length > 0) {
+        this.$emit('sendFocItems', this.checkedItemsFoc);
+        this.$emit('hideFocInfoModal');
+        this.uniqueItemsOnChange();
+      }
+    },
+    uniqueItemsOnChange: function uniqueItemsOnChange() {
+      var _this = this;
+
+      var checkque_items = _toConsumableArray(new Set(this.checkedItemsFoc.map(function (x) {
+        return x.foc_import_id;
+      })));
+
+      var checkque_items = checkque_items.map(function (foc_import_id) {
+        return _this.checkedItemsFoc.find(function (x) {
+          return x.foc_import_id === foc_import_id;
+        });
+      });
+      var unique_items = checkque_items.map(function (item) {
+        return {
+          foc_id: item.foc_import_id,
+          foc_qty: item.quantity
+        };
+      });
+      this.calculateGarmentQty(unique_items);
+    },
+    calculateGarmentQty: function calculateGarmentQty(unique_items) {
+      var totalFocQty = unique_items.reduce(function (acc, ele) {
+        return acc + parseInt(ele.foc_qty);
+      }, 0);
+      this.$emit('totalFocQty', totalFocQty);
     }
   }
 });
@@ -25850,7 +25965,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
   methods: {
     selectItem: function selectItem() {
       if (this.checkedItems.length > 0) {
-        this.$emit('sendPiItems', this.checkedItems);
+        this.$emit('sendItems', this.checkedItems);
         this.$emit('hidePiInfoModal');
         this.uniqueItemsOnChange();
       }
@@ -112274,8 +112389,8 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.ud_garment_qty,
-      expression: "fields.ud_garment_qty"
+      value: _vm.fields.ud_foc_qty,
+      expression: "fields.ud_foc_qty"
     }],
     staticClass: "form-control",
     attrs: {
@@ -112285,13 +112400,13 @@ var render = function render() {
       readonly: ""
     },
     domProps: {
-      value: _vm.fields.ud_garment_qty
+      value: _vm.fields.ud_foc_qty
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fields, "ud_garment_qty", $event.target.value);
+        _vm.$set(_vm.fields, "ud_foc_qty", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -112315,11 +112430,11 @@ var render = function render() {
       type: "button"
     },
     on: {
-      click: _vm.slectFocChild
+      click: _vm.sendFocId
     }
   }, [_c("i", {
     staticClass: "fa fa-refresh"
-  }), _vm._v(" Search\n                        ")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Search")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -112339,7 +112454,7 @@ var render = function render() {
         return _vm.saveFoc();
       }
     }
-  }, [_vm._v("\n                      Save\n                    ")])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                        Save\n                                    ")])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel"
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
@@ -112355,10 +112470,10 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.items, function (item, k) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.focInfo, function (item, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                " + _vm._s(item.po_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_delivery_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.measurement_name))]), _vm._v(" "), _c("td", [_c("input", {
+    }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(item.po_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_delivery_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.measurement_name))]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -112380,7 +112495,7 @@ var render = function render() {
 
           _vm.$set(item, "quantity", $event.target.value);
         }, function ($event) {
-          return _vm.calculateTotal();
+          return _vm.uniqueItemsOnChange();
         }]
       }
     })]), _vm._v(" "), _c("td", [_c("input", {
@@ -112938,9 +113053,7 @@ var render = function render() {
       "data-original-title": "Back to Report"
     },
     on: {
-      click: function click($event) {
-        return _vm.$emit("hideCreateUdModal");
-      }
+      click: _vm.hideUdInfoModal
     }
   }, [_c("i", {
     staticClass: "las la-chevron-left"
@@ -113003,9 +113116,25 @@ var render = function render() {
     }
   }) : _vm._e(), _vm._v(" "), _vm.FocContent ? _c("FocContent", {
     attrs: {
-      invoiceNo: _vm.focData
+      invoiceNo: _vm.focData,
+      focInfo: _vm.checkedFocInfo,
+      focQty: _vm.focQty
+    },
+    on: {
+      sendFocId: _vm.sendFocIdToFocInfo
     }
-  }) : _vm._e(), _vm._v(" "), _vm._m(1)], 1)])])]);
+  }) : _vm._e(), _vm._v(" "), _vm._m(1)], 1)])]), _vm._v(" "), _vm.FocItemInfoModal ? _c("FocItemInfoModal", {
+    attrs: {
+      focInfo: _vm.focInfo
+    },
+    on: {
+      hideFocInfoModal: function hideFocInfoModal($event) {
+        _vm.FocItemInfoModal = false;
+      },
+      sendFocItems: _vm.setFocItem,
+      totalFocQty: _vm.setFocQty
+    }
+  }) : _vm._e()], 1);
 };
 
 var staticRenderFns = [function () {
@@ -113039,6 +113168,238 @@ var staticRenderFns = [function () {
   }, [_c("i", {
     staticClass: "las la-times"
   }), _vm._v(" Cancel\n          ")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "modal right fade",
+    attrs: {
+      id: "FocInfoModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "right_modal_lg-group"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideFocInfoModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center",
+    attrs: {
+      id: "modal-title-right-group"
+    }
+  }, [_vm._v("Foc Info")]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }), _vm._v(" "), _vm._m(0)]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "modal-content-result content-result",
+    attrs: {
+      id: "body_result_section"
+    }
+  }, [_c("table", {
+    staticClass: "table table-responsive table-bordered table-striped",
+    attrs: {
+      width: "50%",
+      cellpadding: "0",
+      cellspacing: "0",
+      border: "0"
+    }
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.focInfo, function (item, k) {
+    return _c("tr", {
+      key: k
+    }, [_c("td", [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v("\n                    " + _vm._s(item.po_no) + "\n                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_delivery_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.measurement_name))]), _vm._v(" "), _c("td", [_vm._v(" \n                    " + _vm._s(item.quantity) + "\n                ")]), _vm._v(" "), _c("td", {}, [_c("div", {
+      staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.checkedItemsFoc,
+        expression: "checkedItemsFoc"
+      }],
+      staticClass: "custom-control-input",
+      attrs: {
+        type: "checkbox",
+        id: "item-check-" + item.import_foc_child_id + k
+      },
+      domProps: {
+        value: item,
+        checked: Array.isArray(_vm.checkedItemsFoc) ? _vm._i(_vm.checkedItemsFoc, item) > -1 : _vm.checkedItemsFoc
+      },
+      on: {
+        change: function change($event) {
+          var $$a = _vm.checkedItemsFoc,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = item,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && (_vm.checkedItemsFoc = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.checkedItemsFoc = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.checkedItemsFoc = $$c;
+          }
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label",
+      attrs: {
+        "for": "item-check-" + item.import_foc_child_id + k
+      }
+    })])])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-outline-success confirm-disbursed",
+    attrs: {
+      tabindex: "0"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.selectFocItem();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" Done\n          ")]), _vm._v(" "), _vm._m(2)])])])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Po NO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Delivery Date")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "2%"
+    }
+  }, [_vm._v("\n                     \n                ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("a", {
+    staticClass: "prev_btn btn btn-outline-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal"
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Cancel\n          ")]);
 }];
 render._withStripped = true;
 
@@ -209791,6 +210152,25 @@ exports.push([module.i, "\n.modal-footer[data-v-561c6ab2]{\n        position: -w
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-footer[data-v-13b29f1c]{\n        position: -webkit-sticky;\n        position: sticky;\n        bottom: 0;\n        background-color: inherit; /* [1] */\n        z-index: 1055; /* [2] */\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocModal.vue?vue&type=style&index=0&id=01bdf3d3&scoped=true&lang=css&":
 /*!***********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/ud/FocModal.vue?vue&type=style&index=0&id=01bdf3d3&scoped=true&lang=css& ***!
@@ -286535,6 +286915,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./CreateUdModal.vue?vue&type=style&index=0&id=561c6ab2&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/CreateUdModal.vue?vue&type=style&index=0&id=561c6ab2&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -367506,6 +367916,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CreateUdModal_vue_vue_type_template_id_561c6ab2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CreateUdModal_vue_vue_type_template_id_561c6ab2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue":
+/*!***************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue ***!
+  \***************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FocItemInfoModal_vue_vue_type_template_id_13b29f1c_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true& */ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true&");
+/* harmony import */ var _FocItemInfoModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FocItemInfoModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FocItemInfoModal_vue_vue_type_style_index_0_id_13b29f1c_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css& */ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FocItemInfoModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FocItemInfoModal_vue_vue_type_template_id_13b29f1c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FocItemInfoModal_vue_vue_type_template_id_13b29f1c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "13b29f1c",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/import/ud/FocItemInfoModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./FocItemInfoModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css&":
+/*!************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_style_index_0_id_13b29f1c_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/style-loader!../../../../../../node_modules/css-loader??ref--6-1!../../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=style&index=0&id=13b29f1c&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_style_index_0_id_13b29f1c_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_style_index_0_id_13b29f1c_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_style_index_0_id_13b29f1c_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_style_index_0_id_13b29f1c_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true& ***!
+  \**********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_template_id_13b29f1c_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../../node_modules/vue-loader/lib??vue-loader-options!./FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/import/ud/FocItemInfoModal.vue?vue&type=template&id=13b29f1c&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_template_id_13b29f1c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FocItemInfoModal_vue_vue_type_template_id_13b29f1c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

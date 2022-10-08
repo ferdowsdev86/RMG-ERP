@@ -782,16 +782,17 @@ function check_all() {
         if(b_id == 68){
           
                 table_head='<tr>\
-                      <th class="text-center" width="15%">Order Number</th>\
-                      <th class="text-center" width="15%">Destination</th>\
-                      <th class="text-center" width="15%">FOB</th>\
+                      <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="15%">Style No</th>\
+                      <th class="text-center" width="10%">Destination</th>\
+                      <th class="text-center" width="10%">FOB</th>\
                       <th class="text-center" width="15%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
                       <th class="text-center" width="15%">Qty</th>\
                       <th class="text-center" width="15%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="5"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="6"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
@@ -863,6 +864,7 @@ function check_all() {
                     var rfid= $("#common_additional_cost").val()
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    var style= $(this).next().next().next().next().next('.ord_style').val();
                   }else{
                     var common_destination = $(this).next().next().next('.destination').val(); 
                     var common_additional_cost = $(this).next().next().next().next('.additional_cost').val(); 
@@ -876,6 +878,8 @@ function check_all() {
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    var style= $(this).next().next().next().next().next().next().next().next().next().next('.ord_style').val();
+                    console.log(style);
                   }
 
                 }else{
@@ -918,6 +922,7 @@ function check_all() {
                         data+='<tr>\
                               <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                               <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                              <td class="text-center" width="10%">'+style+'</td>\
                               <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
@@ -932,6 +937,7 @@ function check_all() {
                         data+='<tr>\
                               <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                               <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                              <td class="text-center" width="10%">'+style+'</td>\
                               <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\

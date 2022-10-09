@@ -216,11 +216,6 @@
                 </v-app>
             </div>
         </div>
- 
-
-         
-
-            
 
             <!-- Start :: confirm Dialog Modal -->
     <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
@@ -574,15 +569,7 @@ export default {
             this.file1 = e.target.files[0];
             console.log(this.file1);
         },
-        filterName(item) {
-            return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-        },
-        filterShortCode(item) {
-            return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-        },
-        filterType(item) {
-            return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-        },
+      
      
         closeButton(){
             this.commentBox=false;
@@ -630,22 +617,6 @@ export default {
             this.fieldsEdit.remarks = data.remarks;
             this.viewDialog= true;
         },
-        editbillRecieve(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.bill_receive_type = data.bill_receive_type;
-            this.fieldsEdit.amount = data.amount;
-            this.fieldsEdit.truck_no = data.truck_no;
-            this.fieldsEdit.remarks = data.remarks;
-        
-            this.fieldsEdit.index = k;
-            this.billRecieveDialog = true;
-
-            this.modalType = 'Update';
-            this.modalTitle = `Edit Tracking Booking`;
-           
-        },
-
         confirmBillRecieve(data, k)
         {
             this.confirmDialog=true;

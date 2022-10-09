@@ -78,10 +78,11 @@
           <input type="hidden" class="qty" value="{{$value->order_qty}}">
           <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
           <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
+          <input type="hidden" class="ord_style" value=" {{$value->style_no}} ">
 
         </td>
         <td>
-          <span class="lbl"> {{$value->style_no}} </span>
+          <span class="lbl "> {{$value->style_no}} </span>
         </td>
         <td>
           <span class="lbl"> {{$value->br_name}} </span>

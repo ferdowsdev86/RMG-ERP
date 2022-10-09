@@ -30,12 +30,20 @@
                 <td>{{ $bookingMaster[0]->b_name??'' }}</td>
                 
             </tr>
+            @if ($buyer_id == 47)
+            <tr>
+                <td><b>Product No:</b></td>
+                <td >{{ $product_no }}</td> 
+                <td><b>Wash:</b></td>
+                <td>{{ $styleWash }}</td>
+            </tr>
+            @else
             <tr>
                 <td><b>Wash:</b></td>
                 <td colspan="3">{{ $styleWash }}</td>
-                
-                
             </tr>
+            @endif
+            
         </table>
     </div>
 </div>

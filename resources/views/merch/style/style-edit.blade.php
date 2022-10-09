@@ -414,13 +414,13 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-3">
-                                        <button class="btn btn-success" type="submit">
+                                    <div class="col-6">
+                                        {{-- <button class="btn btn-success" type="submit">
                                             Update &nbsp;
-                                        </button>
+                                        </button> --}}
                                     </div>
 
-                                    <div class="col-9">
+                                    <div class="col-6">
                                         <div class="form-group file-zone notification-info ">
                                             <label> Techpack Upload </label>
                                             <div class="row">
@@ -449,6 +449,11 @@
                                                             MB).</span>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div>
+                                            <button class="btn btn-success" type="submit">
+                                                Update &nbsp;
+                                            </button>
                                         </div>
                                     </div>
                                 </div>

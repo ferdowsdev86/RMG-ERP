@@ -6977,26 +6977,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -7090,31 +7070,6 @@ __webpack_require__.r(__webpack_exports__);
         this.confirmButton = false;
       }
     },
-    deletebillRecieve: function deletebillRecieve(data, k) {
-      this.dialogDelete = true;
-      this.fieldsEdit.id = data.id;
-      this.fieldsEdit.invoice = data.invoice;
-      this.fieldsEdit.index = k;
-    },
-    deleteConfirm: function deleteConfirm() {
-      var _this = this;
-
-      try {
-        axios["delete"]('/bill-receive/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
-            var k = _this.fieldsEdit.index;
-
-            _this.filteredData.splice(k, 1);
-
-            _this.dialogDelete = false;
-          }
-
-          $.notify(response.data.message, response.data.type);
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    },
     viewBillRecieve: function viewBillRecieve(data, k) {
       var edit_truck_no = [];
 
@@ -7129,43 +7084,26 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.remarks = data.remarks;
       this.viewDialog = true;
     },
-    editbillRecieve: function editbillRecieve(data, k) {
-      this.fieldsEdit.id = data.id;
-      this.fieldsEdit.invoice = data.invoice;
-      this.fieldsEdit.bill_receive_type = data.bill_receive_type;
-      this.fieldsEdit.amount = data.amount;
-      this.fieldsEdit.truck_no = data.truck_no;
-      this.fieldsEdit.remarks = data.remarks;
-      this.fieldsEdit.index = k;
-      this.billRecieveDialog = true;
-      this.modalType = 'Update';
-      this.modalTitle = "Edit Tracking Booking";
-    },
-    confirmBillRecieve: function confirmBillRecieve(data, k) {
-      this.confirmDialog = true;
-      this.fieldsConfirm.id = data.id;
-      this.fieldsConfirm.index = k;
-    },
     statusChange: function statusChange() {
-      var _this2 = this;
+      var _this = this;
 
       this.confirmDialog = false;
       axios.patch('/bill-audit/statusChange/' + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
+        console.log(_this.filteredData[_this.fieldsConfirm.id]);
 
         if (response.data.value.status == 4) {
-          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
+          _this.filteredData.splice(_this.fieldsConfirm.index, 1);
 
           $.notify("Bill Audit Fail !", 'error');
         } else {
-          _this2.filteredData[_this2.fieldsConfirm.index].status = response.data.value.status;
+          _this.filteredData[_this.fieldsConfirm.index].status = response.data.value.status;
           $.notify("Bill Audit Successfully Complete!", 'success');
         }
 
-        _this2.commentBox = false;
-        _this2.confirmButton = false;
-        _this2.confirmDialog = false;
-        _this2.fieldsConfirm = {
+        _this.commentBox = false;
+        _this.confirmButton = false;
+        _this.confirmDialog = false;
+        _this.fieldsConfirm = {
           id: '',
           status: '',
           comment: '',
@@ -7173,48 +7111,8 @@ __webpack_require__.r(__webpack_exports__);
         };
       });
     },
-    update: function update() {
-      var _this3 = this;
-
-      console.log(this.fieldsEdit);
-
-      try {
-        var config = {
-          headers: {
-            "content-type": "multipart/form-data"
-          }
-        };
-        var formData = new FormData();
-        formData.append('_method', 'PATCH');
-        formData.append("file1", this.file1);
-        formData.append("fields", JSON.stringify(this.fieldsEdit));
-        axios.post("/bill-receive/" + this.fieldsEdit.id, formData, config).then(function (response) {
-          if (response.data.status === true) {
-            var k = _this3.fieldsEdit.index;
-            console.log(_this3.filteredData[k]);
-            _this3.filteredData[k].invoice = response.data.value.invoice;
-            _this3.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-            _this3.filteredData[k].amount = response.data.value.amount;
-            _this3.filteredData[k].remarks = response.data.value.remarks;
-            _this3.filteredData[k].file_path = response.data.value.file_path;
-            _this3.fieldsEdit = {
-              invoice: '',
-              bill_receive_type: '',
-              amount: '',
-              remarks: '',
-              truck_no: []
-            };
-          }
-
-          _this3.billRecieveDialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    },
     save: function save() {
-      var _this4 = this;
+      var _this2 = this;
 
       this.fields.truck_no = this.tags;
       var config = {
@@ -7226,15 +7124,15 @@ __webpack_require__.r(__webpack_exports__);
       formData.append("file1", this.file1);
       formData.append("fields", JSON.stringify(this.fields));
       axios.post("bill-receive", formData, config).then(function (response) {
-        console.log(_this4.filteredData);
+        console.log(_this2.filteredData);
 
         if (response.data.status === true) {
-          _this4.filteredData.unshift(response.data.value);
+          _this2.filteredData.unshift(response.data.value);
 
-          _this4.billRecieveDialog = false;
+          _this2.billRecieveDialog = false;
         }
 
-        _this4.fields = {
+        _this2.fields = {
           invoice: '',
           bill_receive_type: '',
           amount: '',
@@ -7471,21 +7369,6 @@ __webpack_require__.r(__webpack_exports__);
       this.file1 = e.target.files[0];
       console.log(this.file1);
     },
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-    },
     closeButton: function closeButton() {
       this.commentBox = false;
       this.confirmButton = false;
@@ -7520,18 +7403,6 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.truck_no = edit_truck_no.toString();
       this.fieldsEdit.remarks = data.remarks;
       this.viewDialog = true;
-    },
-    editbillRecieve: function editbillRecieve(data, k) {
-      this.fieldsEdit.id = data.id;
-      this.fieldsEdit.invoice = data.invoice;
-      this.fieldsEdit.bill_receive_type = data.bill_receive_type;
-      this.fieldsEdit.amount = data.amount;
-      this.fieldsEdit.truck_no = data.truck_no;
-      this.fieldsEdit.remarks = data.remarks;
-      this.fieldsEdit.index = k;
-      this.billRecieveDialog = true;
-      this.modalType = 'Update';
-      this.modalTitle = "Edit Tracking Booking";
     },
     confirmBillRecieve: function confirmBillRecieve(data, k) {
       this.confirmDialog = true;
@@ -10089,19 +9960,40 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _FormGhaModal_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FormGhaModal.vue */ "./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue");
+/* harmony import */ var _FormKhaModal_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FormKhaModal.vue */ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue");
+/* harmony import */ var _FormKha1Modal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FormKha1Modal.vue */ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue");
+/* harmony import */ var _FormGhaModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FormGhaModal.vue */ "./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue");
+/* harmony import */ var _FormGha1Modal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./FormGha1Modal.vue */ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue");
+/* harmony import */ var _FormOnePercentKhaModal_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./FormOnePercentKhaModal.vue */ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue");
+
+
+
+
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "CashIncentive",
   components: {
-    FormGhaModal: _FormGhaModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"]
+    FormKhaModal: _FormKhaModal_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
+    FormKha1Modal: _FormKha1Modal_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
+    FormGhaModal: _FormGhaModal_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    FormGha1Modal: _FormGha1Modal_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    FormOnePercentKhaModal: _FormOnePercentKhaModal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
   },
   data: function data() {
     return {
       url: window.location.origin,
       loading: true,
       viewModal: false,
+      viewFormKhaModal: false,
+      //4%
+      viewFormKha1Modal: false,
+      //4%
       viewFormGhaModal: false,
+      //4%
+      viewFormGha1Modal: false,
+      //4%
+      viewFormOnePercentKhaModal: false,
+      //1%
       totalDesserts: 0,
       options: {},
       filterFileInput: '',
@@ -10289,18 +10181,16 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    viewFormKha: function viewFormKha(item) {},
-    viewFormKha1: function viewFormKha1(item) {},
-    viewFormGha: function viewFormGha(item) {
+    viewFormKha: function viewFormKha(item) {
       var _this2 = this;
 
       this.loader = true;
       this.viewData = {};
 
       try {
-        axios.get("/commercial/cash-incentive/form_gha/".concat(item.id)).then(function (response) {
+        axios.get("/commercial/cash-incentive/form_kha/".concat(item.id)).then(function (response) {
           _this2.viewData = response.data;
-          _this2.viewFormGhaModal = true;
+          _this2.viewFormKhaModal = true;
           setTimeout(function () {
             _this2.loader = false;
           }, 500);
@@ -10309,11 +10199,315 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    viewFormGha1: function viewFormGha1(item) {},
+    viewFormKha1: function viewFormKha1(item) {
+      this.viewFormKha1Modal = true;
+    },
+    viewFormGha: function viewFormGha(item) {
+      var _this3 = this;
+
+      this.loader = true;
+      this.viewData = {};
+
+      try {
+        axios.get("/commercial/cash-incentive/form_gha/".concat(item.id)).then(function (response) {
+          _this3.viewData = response.data;
+          _this3.viewFormGhaModal = true;
+          setTimeout(function () {
+            _this3.loader = false;
+          }, 500);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    viewFormGha1: function viewFormGha1(item) {
+      var _this4 = this;
+
+      this.loader = true;
+      this.viewData = {};
+
+      try {
+        axios.get("/commercial/cash-incentive/form_gha1/".concat(item.id)).then(function (response) {
+          _this4.viewData = response.data;
+          _this4.viewFormGha1Modal = true;
+          setTimeout(function () {
+            _this4.loader = false;
+          }, 500);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
     viewAdditional1: function viewAdditional1(item) {},
     viewAdditional1SecondPart: function viewAdditional1SecondPart(item) {},
-    viewAdditional1Kha: function viewAdditional1Kha(item) {},
+    viewAdditional1Kha: function viewAdditional1Kha(item) {
+      var _this5 = this;
+
+      this.loader = true;
+      this.viewData = {};
+
+      try {
+        axios.get("/commercial/cash-incentive/form_one_percent_kha/".concat(item.id)).then(function (response) {
+          _this5.viewData = response.data;
+          _this5.viewFormOnePercentKhaModal = true;
+          setTimeout(function () {
+            _this5.loader = false;
+          }, 500);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
     viewAdditional1Kha2p: function viewAdditional1Kha2p(item) {}
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "CashIncentiveEdit",
+  data: function data() {
+    return {
+      invoiceListDataModal: false,
+      incentive_types: [1, 4],
+      fields: {
+        id: '',
+        code: '',
+        incentive_type: '',
+        file_id: '',
+        file_no: '',
+        unit_id: '',
+        unit_name: '',
+        rcv_amount_bdt: '',
+        bs_dt: '',
+        //Bank Submit Date
+        bcr_dt: '',
+        //Bank Certificate Receive Date
+        bgcr_dt: '',
+        //Bgmea Certificate Receive Date
+        apc_dt: '',
+        //Audit Party Certificate Date
+        ac_dt: '',
+        //Audit Credit Date
+        res_person: '',
+        //Responsible Person
+        total_rim_value: 0,
+        total_incentive_value: 0,
+        invoices: []
+      },
+      invoiceList: [],
+      checkedInvoice: [],
+      isCheckAll: false,
+      files: [],
+      fileSearchValue: "",
+      invoiceSearchValue: "",
+      loader: false,
+      errors: {}
+    };
+  },
+  props: ["attributes"],
+  created: function created() {
+    this.fields.id = this.attributes.incentive_master.id;
+    this.fields.incentive_type = this.attributes.incentive_master.incentive_type;
+    this.fields.code = this.attributes.incentive_master.code;
+    this.fields.file_id = this.attributes.incentive_master.file_id;
+    this.fields.file_no = this.attributes.incentive_master.file_no;
+    this.fields.unit_id = this.attributes.incentive_master.unit_id;
+    this.fields.unit_name = this.attributes.incentive_master.unit_name;
+    this.fields.rcv_amount_bdt = this.attributes.incentive_master.rcv_amount_bdt;
+    this.fields.bs_dt = this.attributes.incentive_master.bs_dt; //Bank Submit Date
+
+    this.fields.bcr_dt = this.attributes.incentive_master.bcr_dt; //Bank Certificate Receive Date
+
+    this.fields.bgcr_dt = this.attributes.incentive_master.bgcr_dt; //Bgmea Certificate Receive Date
+
+    this.fields.apc_dt = this.attributes.incentive_master.apc_dt; //Audit Party Certificate Date
+
+    this.fields.ac_dt = this.attributes.incentive_master.ac_dt; //Audit Credit Date
+
+    this.fields.res_person = this.attributes.incentive_master.res_person; //Responsible Person
+
+    this.fields.total_rim_value = parseFloat(this.attributes.incentive_master.total_rim_value).toFixed(2);
+    this.fields.total_incentive_value = parseFloat(this.attributes.incentive_master.total_incentive_value).toFixed(2);
+    this.invoiceList = this.attributes.invoices;
+    this.checkedInvoice = this.attributes.invoice_id;
+    this.confirmSelectedInvoice();
+    this.updateCheckAll();
+  },
+  computed: {
+    invoice_list: function invoice_list() {
+      var _this = this;
+
+      var resultArray = this.invoiceList;
+
+      if (this.invoiceSearchValue != "" && this.invoiceSearchValue) {
+        resultArray = resultArray.filter(function (item) {
+          var _item$invoice_no, _item$bank_name, _item$buyer_name;
+
+          return ((_item$invoice_no = item.invoice_no) === null || _item$invoice_no === void 0 ? void 0 : _item$invoice_no.toLowerCase().includes(_this.invoiceSearchValue.toLowerCase().trim())) || ((_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(_this.invoiceSearchValue.toLowerCase().trim())) || ((_item$buyer_name = item.buyer_name) === null || _item$buyer_name === void 0 ? void 0 : _item$buyer_name.toLowerCase().includes(_this.invoiceSearchValue.toLowerCase().trim()));
+        });
+      }
+
+      return resultArray;
+    }
+  },
+  methods: {
+    // setType(type)
+    // {
+    //     this.fields.incentive_type=type;
+    // },
+    // onSearch(search, loading){
+    //     if(search.length) {
+    //         loading(true);
+    //         axios.get(`/commercial/import/foc/file-list/${search}`)
+    //         .then(response => {
+    //             this.files = response.data;
+    //         })
+    //         .catch(error => {
+    //             console.log(error)
+    //             this.errors = true
+    //         })
+    //         .finally(() => {
+    //             loading(false);
+    //         })
+    //     }
+    // },
+    // getFileInvoiceList()
+    // {
+    //     if(!this.fields.file_id)
+    //     {
+    //         $.notify('Please select file!','error');
+    //     }else{
+    //         this.loader = true;
+    //         this.invoiceList = [];
+    //         this.fields.invoices = [];
+    //         this.checkedInvoice = [];
+    //         this.isCheckAll = false;
+    //         this.fields.file_no = '';
+    //         this.fields.unit_id = '';
+    //         this.fields.unit_name = '';
+    //         this.fields.rcv_amount_bdt = '';
+    //         this.fields.bs_dt = '';//Bank Submit Date
+    //         this.fields.bcr_dt = '';//Bank Certificate Receive Date
+    //         this.fields.bgcr_dt = '';//Bgmea Certificate Receive Date
+    //         this.fields.apc_dt = '';//Audit Party Certificate Date
+    //         this.fields.ac_dt = '';//Audit Credit Date
+    //         this.fields.res_person = '';//Responsible Person
+    //         this.invoiceListDataModal = true;
+    //         this.fields.total_rim_value = 0;
+    //         this.fields.total_incentive_value = 0;
+    //         try {
+    //             axios
+    //                 .get(`/commercial/cash-incentive/invoice-list/${this.fields.file_id}/${this.fields.incentive_type}`)
+    //                 .then((response) => {
+    //                     if(response.data.invoices.length && response.data.type == 'success')
+    //                     {
+    //                         this.invoiceList = response.data.invoices;
+    //                         setTimeout(() => {
+    //                             this.loader = false;
+    //                         }, 500);
+    //                     }else{
+    //                         $.notify(response.data.message,response.data.type);
+    //                         this.invoiceListDataModal = false;
+    //                         this.loader = false;
+    //                     }
+    //                 });
+    //         } catch (e) {
+    //             console.log(e);
+    //         }
+    //     }
+    // },
+    checkAll: function checkAll() {
+      var _this2 = this;
+
+      this.isCheckAll = !this.isCheckAll;
+      this.checkedInvoice = [];
+
+      if (this.isCheckAll && this.invoiceList.length > 0) {
+        // Check all
+        Object.values(this.invoiceList).forEach(function (item) {
+          if (parseInt(_this2.fields.incentive_type) !== 4) {
+            _this2.checkedInvoice.push(item.invoice_id);
+          } else {
+            if (parseInt(item.incentive_status) !== 0) {
+              _this2.checkedInvoice.push(item.invoice_id);
+            }
+          }
+        });
+      }
+    },
+    updateCheckAll: function updateCheckAll() {
+      if (this.checkedInvoice.length == this.invoiceList.length) {
+        this.isCheckAll = true;
+      } else {
+        this.isCheckAll = false;
+      }
+    },
+    confirmSelectedInvoice: function confirmSelectedInvoice() {
+      var _this3 = this;
+
+      if (this.checkedInvoice.length > 0) {
+        this.fields.invoices = [];
+        Object.values(this.checkedInvoice).forEach(function (item) {
+          var invoice_data = _this3.invoiceList.filter(function (invoice) {
+            return parseInt(invoice.invoice_id) == parseInt(item);
+          })[0];
+
+          _this3.fields.invoices.push(invoice_data);
+        });
+        this.invoiceListDataModal = false;
+        this.calculate_incentive_value();
+      } else {
+        this.fields.invoices = [];
+        $.notify("Please checked at least one invoice!", "error");
+      }
+    },
+    removeInvoice: function removeInvoice(index) {
+      var checked_invoice_array_index = this.checkedInvoice.indexOf(this.fields.invoices[index].invoice_id);
+
+      if (checked_invoice_array_index > -1) {
+        // only splice array when item is found
+        this.checkedInvoice.splice(checked_invoice_array_index, 1); // 2nd parameter means remove one item only
+
+        this.fields.invoices.splice(index, 1);
+        this.updateCheckAll();
+        this.calculate_incentive_value();
+      }
+    },
+    calculate_incentive_value: function calculate_incentive_value() {
+      var total_rim_value = 0;
+      Object.values(this.fields.invoices).forEach(function (item) {
+        total_rim_value += parseFloat(item.rim_value);
+      });
+      this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
+      this.fields.total_incentive_value = parseFloat(total_rim_value * (parseInt(this.fields.incentive_type) / 100)).toFixed(2);
+    },
+    update: function update() {
+      if (!this.fields.invoices.length) {
+        $.notify('Please select invoice', 'error');
+      } else {
+        try {
+          axios.post("/commercial/cash-incentive/update", this.fields).then(function (response) {
+            $.notify(response.data.message, response.data.type);
+
+            if (response.data.type == 'success') {
+              window.location.replace(window.location.origin + '/commercial/cash-incentive/percentage-list');
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
+    }
   }
 });
 
@@ -10523,6 +10717,7 @@ __webpack_require__.r(__webpack_exports__);
 
         this.fields.invoices.splice(index, 1);
         this.updateCheckAll();
+        this.calculate_incentive_value();
       }
     },
     calculate_incentive_value: function calculate_incentive_value() {
@@ -10555,6 +10750,38 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=script&lang=js&":
+/*!*************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "FormGha1Modal",
+  props: ['item'],
+  data: function data() {
+    return {};
+  },
+  created: function created() {// console.log(this.item);
+  },
+  methods: {
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/commercial/cash-incentive.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=script&lang=js&":
 /*!************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=script&lang=js& ***!
@@ -10578,7 +10805,103 @@ __webpack_require__.r(__webpack_exports__);
 
       var print = new SimplePrint({
         styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/commercial/export-invoice.css"]
+        base_url + "/assets/css/print/commercial/cash-incentive.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=script&lang=js&":
+/*!*************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "FormKha1Modal",
+  props: ['item'],
+  data: function data() {
+    return {};
+  },
+  created: function created() {// console.log(this.item);
+  },
+  methods: {
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/commercial/cash-incentive.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "FormKhaModal",
+  props: ['item'],
+  data: function data() {
+    return {};
+  },
+  created: function created() {// console.log(this.item);
+  },
+  methods: {
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/commercial/cash-incentive.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "FormOnePercentKhaModal",
+  props: ['item'],
+  data: function data() {
+    return {};
+  },
+  created: function created() {// console.log(this.item);
+  },
+  methods: {
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/commercial/cash-incentive.css"]
       });
       print.render(document.getElementById("printArea"));
     }
@@ -12426,29 +12749,26 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "shippingDocument",
+  name: "declaration",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
-      bankModal: false,
-      tags: [],
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
-        country_id: '',
-        buyer_id: '',
-        Status: ''
+        country_id: "",
+        buyer_id: "",
+        Status: ""
       },
       fieldsEdit: {
-        country_id: '',
-        buyer_id: '',
-        Status: ''
+        country_id: "",
+        buyer_id: "",
+        Status: ""
       },
       search: "",
       headers: [{
@@ -12485,11 +12805,11 @@ __webpack_require__.r(__webpack_exports__);
       countryList: [],
       buyerList: [],
       types: [{
-        'key': 1,
-        'value': 'Active'
+        key: 1,
+        value: "Active"
       }, {
-        'key': 0,
-        'value': 'Deactive'
+        key: 0,
+        value: "Deactive"
       }],
       errors: {}
     };
@@ -12504,26 +12824,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -12535,28 +12835,52 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/declaration_setup_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addDeclaration: function addDeclaration() {
       this.fields = {
-        country_id: '',
-        buyer_id: '',
-        Status: ''
-      }, this.modalType = 'Add';
+        country_id: "",
+        buyer_id: "",
+        Status: ""
+      }, this.modalType = "Add";
       this.modalTitle = "Add Declaration Setup";
       this.dialog = true;
     },
@@ -12569,8 +12893,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/commercial/setup/declaration_setup/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/commercial/setup/declaration_setup/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -12589,7 +12913,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.country_id = parseInt(data.country_id);
       this.fieldsEdit.buyer_id = parseInt(data.buyer_id);
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Declaration Setup";
       this.dialog = true;
     },
@@ -12599,7 +12923,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/declaration_setup/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/declaration_setup/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -12608,14 +12932,14 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].country = response.data.value.country;
             _this2.filteredData[k].buyer = response.data.value.buyer;
             _this2.fieldsEdit = {
-              country_id: '',
-              buyer_id: '',
-              Status: ''
+              country_id: "",
+              buyer_id: "",
+              Status: ""
             };
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -12631,14 +12955,14 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this3.fields = {
-            country_id: '',
-            buyer_id: '',
-            Status: ''
+            country_id: "",
+            buyer_id: "",
+            Status: ""
           };
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -12884,29 +13208,26 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "shippingDocument",
+  name: "exportDeliveryAddress",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
-      bankModal: false,
-      tags: [],
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
-        country_id: '',
-        port_id: '',
-        delivery_address: ''
+        country_id: "",
+        port_id: "",
+        delivery_address: ""
       },
       fieldsEdit: {
-        country_id: '',
-        port_id: '',
-        delivery_address: ''
+        country_id: "",
+        port_id: "",
+        delivery_address: ""
       },
       search: "",
       headers: [{
@@ -12951,11 +13272,11 @@ __webpack_require__.r(__webpack_exports__);
       buyerList: [],
       portList: [],
       types: [{
-        'key': 1,
-        'value': 'Active'
+        key: 1,
+        value: "Active"
       }, {
-        'key': 0,
-        'value': 'Deactive'
+        key: 0,
+        value: "Deactive"
       }],
       errors: {}
     };
@@ -12970,26 +13291,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -13001,42 +13302,67 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/export_delivery_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addDeliveryAddress: function addDeliveryAddress() {
       this.fields = {
-        country_id: '',
-        port_id: '',
-        delivery_address: ''
-      }, this.modalType = 'Add';
+        country_id: "",
+        port_id: "",
+        delivery_address: ""
+      }, this.modalType = "Add";
       this.modalTitle = "Add Delivery Address Setup";
       this.dialog = true;
     },
     deleteDeliveryAddress: function deleteDeliveryAddress(data, k) {
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
+      this.fieldsEdit.delivery_address = data.delivery_address;
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
       var _this = this;
 
       try {
-        axios["delete"]('/commercial/setup/export_delivery_address/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/commercial/setup/export_delivery_address/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -13056,7 +13382,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.port_id = parseInt(data.port_id);
       this.fieldsEdit.delivery_address = data.delivery_address;
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Delivery Address Setup";
       this.dialog = true;
     },
@@ -13066,7 +13392,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/export_delivery_address/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/export_delivery_address/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -13076,14 +13402,14 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].country = response.data.value.country;
             _this2.filteredData[k].port = response.data.value.port;
             _this2.fieldsEdit = {
-              country_id: '',
-              port_id: '',
-              delivery_address: ''
+              country_id: "",
+              port_id: "",
+              delivery_address: ""
             };
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -13097,14 +13423,14 @@ __webpack_require__.r(__webpack_exports__);
           _this3.filteredData.unshift(response.data.value);
 
           _this3.fields = {
-            country_id: '',
-            port_id: '',
-            delivery_address: ''
+            country_id: "",
+            port_id: "",
+            delivery_address: ""
           };
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -14750,21 +15076,18 @@ __webpack_require__.r(__webpack_exports__);
   name: "shippingDocument",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
-      bankModal: false,
-      tags: [],
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
         country_id: "",
         document: [{
-          documents_address: ''
+          documents_address: ""
         }]
       },
       fieldsEdit: {
@@ -14812,29 +15135,20 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.shippingDocument;
     this.countryList = this.attributes.country;
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -14848,28 +15162,41 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/shipping_document_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addShippingDocument: function addShippingDocument() {
       this.fields = {
         country_id: "",
         document: [{
-          documents_address: ''
+          documents_address: ""
         }]
-      }, this.modalType = 'Add';
+      }, this.modalType = "Add";
       this.modalTitle = "Add Shipping Document";
       this.dialog = true;
     },
@@ -14883,8 +15210,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/commercial/setup/shipping_document/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/commercial/setup/shipping_document/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -14900,7 +15227,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     addShippingDocumentRow: function addShippingDocumentRow() {
       this.fields.document.push({
-        documents_address: ''
+        documents_address: ""
       });
     },
     removeShippingDocumentRow: function removeShippingDocumentRow(index) {
@@ -14913,7 +15240,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.documents_address = data.documents_address;
       this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Shipping Document";
       this.dialog = true;
     },
@@ -14923,7 +15250,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/shipping_document/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/shipping_document/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -14937,7 +15264,7 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -14955,13 +15282,13 @@ __webpack_require__.r(__webpack_exports__);
           _this3.fields = {
             country_id: "",
             document: [{
-              documents_address: ''
+              documents_address: ""
             }]
           };
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -14982,38 +15309,35 @@ __webpack_require__.r(__webpack_exports__);
   name: "shippingDocument",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
-      bankModal: false,
-      tags: [],
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
-        unit_id: '',
-        epb_regn: '',
-        bgmea_reg_no: '',
-        bin_no: '',
-        rex_no: '',
-        rex_date: '',
-        irc_no: '',
-        irc_date: '',
-        lrc_renewal: ''
+        unit_id: "",
+        epb_regn: "",
+        bgmea_reg_no: "",
+        bin_no: "",
+        rex_no: "",
+        rex_date: "",
+        irc_no: "",
+        irc_date: "",
+        lrc_renewal: ""
       },
       fieldsEdit: {
-        unit_id: '',
-        epb_regn: '',
-        bgmea_reg_no: '',
-        bin_no: '',
-        rex_no: '',
-        rex_date: '',
-        irc_no: '',
-        irc_date: '',
-        lrc_renewal: ''
+        unit_id: "",
+        epb_regn: "",
+        bgmea_reg_no: "",
+        bin_no: "",
+        rex_no: "",
+        rex_date: "",
+        irc_no: "",
+        irc_date: "",
+        lrc_renewal: ""
       },
       search: "",
       headers: [{
@@ -15109,26 +15433,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -15140,34 +15444,58 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/unit_setup_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addUnitSetup: function addUnitSetup() {
       this.fields = {
-        unit_id: '',
-        epb_regn: '',
-        bgmea_reg_no: '',
-        bin_no: '',
-        rex_no: '',
-        rex_date: '',
-        irc_no: '',
-        irc_date: '',
-        lrc_renewal: ''
-      }, this.modalType = 'Add';
+        unit_id: "",
+        epb_regn: "",
+        bgmea_reg_no: "",
+        bin_no: "",
+        rex_no: "",
+        rex_date: "",
+        irc_no: "",
+        irc_date: "",
+        lrc_renewal: ""
+      }, this.modalType = "Add";
       this.modalTitle = "Add Unit Wise Setup";
       this.dialog = true;
     },
@@ -15181,8 +15509,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/commercial/setup/unit_setup/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/commercial/setup/unit_setup/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -15198,7 +15526,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     addShippingDocumentRow: function addShippingDocumentRow() {
       this.fields.document.push({
-        documents_address: ''
+        documents_address: ""
       });
     },
     removeShippingDocumentRow: function removeShippingDocumentRow(index) {
@@ -15218,7 +15546,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.irc_date = data.irc_date;
       this.fieldsEdit.lrc_renewal = data.lrc_renewal;
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Unit Wise Setup";
       this.dialog = true;
     },
@@ -15228,7 +15556,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/unit_setup/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/unit_setup/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -15242,20 +15570,20 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].irc_date = response.data.value.irc_date;
             _this2.filteredData[k].lrc_renewal = response.data.value.lrc_renewal;
             _this2.fieldsEdit = {
-              unit_id: '',
-              epb_regn: '',
-              bgmea_reg_no: '',
-              bin_no: '',
-              rex_no: '',
-              rex_date: '',
-              irc_no: '',
-              irc_date: '',
-              lrc_renewal: ''
+              unit_id: "",
+              epb_regn: "",
+              bgmea_reg_no: "",
+              bin_no: "",
+              rex_no: "",
+              rex_date: "",
+              irc_no: "",
+              irc_date: "",
+              lrc_renewal: ""
             };
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -15269,20 +15597,20 @@ __webpack_require__.r(__webpack_exports__);
           _this3.filteredData.unshift(response.data.value);
 
           _this3.fields = {
-            unit_id: '',
-            epb_regn: '',
-            bgmea_reg_no: '',
-            bin_no: '',
-            rex_no: '',
-            rex_date: '',
-            irc_no: '',
-            irc_date: '',
-            lrc_renewal: ''
+            unit_id: "",
+            epb_regn: "",
+            bgmea_reg_no: "",
+            bin_no: "",
+            rex_no: "",
+            rex_date: "",
+            irc_no: "",
+            irc_date: "",
+            lrc_renewal: ""
           };
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -35668,6 +35996,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "machineLibrary",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      to: '',
+      from: '',
+      page: '',
+      prev_page_url: '',
+      next_page_url: '',
+      currentPage: '',
+      totalPages: '',
+      options: {},
       filterNameInput: "",
       filterPhoneInput: "",
       filterShortCodeInput: "",
@@ -35778,7 +36117,87 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
+    prevItem: function prevItem() {
+      if (this.prev_page_url !== null) {
+        this.prev_page_url = this.prev_page_url;
+        this.loadManualData(this.prev_page_url);
+      }
+    },
+    nextItem: function nextItem() {
+      if (this.next_page_url !== null) {
+        this.next_page_url = this.next_page_url;
+        this.loadManualData(this.next_page_url);
+      }
+    },
+    loadManualData: function loadManualData(url) {
+      $('.app-loader').show();
+      var self = this;
+      axios.get(url).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        console.log(response.data);
+        $('.app-loader').hide();
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    },
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/machine-library-list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.page = response.data.page;
+        self.next_page_url = response.data.next_page_url;
+        self.prev_page_url = response.data.prev_page_url;
+        self.to = response.data.to;
+        self.from = response.data.from;
+        self.currentPage = response.data.currentPage;
+        self.totalPages = response.data.totalPages;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
     filterName: function filterName(item) {
       var _item$bank_name;
 
@@ -36644,7 +37063,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         'label': '-',
         'name': 'To'
       }],
-      getType: ['skill-matrix']
+      getType: ['skill-matrix', 'line-wise-summary']
     };
   },
   props: ['attributes'],
@@ -36762,10 +37181,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
         }
       });
     },
-    reportChange: function reportChange() {// let type = this.fields.report_type;
-      // // this.columnSection = false;
-      // this.monthSection = false;
-      // this.fields.columns =[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'}];
+    reportChange: function reportChange() {
+      var type = this.fields.report_type;
+      this.columnSection = true;
+
+      if (type === 'line-wise-summary') {
+        this.columnSection = false;
+      }
     },
     employeeType: function employeeType() {
       if (this.fields.emp_status.includes('2') || this.fields.emp_status.includes('5')) {
@@ -36895,7 +37317,10 @@ __webpack_require__.r(__webpack_exports__);
             self.resultData = response.data.data;
             self.loader = false;
             self.dataCount = self.dataLimit;
-            self.availableColumnChagne();
+
+            if (self.fields.report_type !== 'line-wise-summary') {
+              self.availableColumnChagne();
+            }
           }, 1000);
         } else {
           $.notify(response.data.message, response.data.type);
@@ -36934,16 +37359,7 @@ __webpack_require__.r(__webpack_exports__);
         }
       }
     },
-    onScroll: function onScroll(event) {// let content = event.target;
-      // let st = content.scrollTop;
-      // let sh = content.scrollHeight;
-      // let ch = content.clientHeight;
-      // let scrollHeight = Math.ceil(st + ch);
-      // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-      //     this.clientHeight = scrollHeight;
-      //     this.infinityScroll();
-      // }
-    },
+    onScroll: function onScroll(event) {},
     infinityScroll: function infinityScroll() {
       var self = this;
 
@@ -36958,6 +37374,14 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         console.log('No data found!');
       }
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/machine/print.css"]
+      });
+      print.render(document.getElementById("report-section"));
     }
   },
   mounted: function mounted() {
@@ -37744,7 +38168,8 @@ __webpack_require__.r(__webpack_exports__);
         remarks: '',
         description: '',
         booking_category: 'Assort',
-        po_status: 'yes'
+        po_status: 'yes',
+        zipper_uom: ''
       },
       inputs: {
         total_booking_qty: 0,
@@ -37991,6 +38416,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.shipment_date = data.shipment_date;
       this.fields.remarks = data.remarks;
       this.fields.description = data.description;
+      this.fields.zipper_uom = data.zipper_uom;
       axios.post('/merch/order-booking', this.fields).then(function (response) {
         $('.app-loader').hide();
         console.log(response.data);
@@ -38125,8 +38551,8 @@ __webpack_require__.r(__webpack_exports__);
       this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
       this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
       this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-      this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4); // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+
       this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
     },
     changeBookingCategory: function changeBookingCategory() {
@@ -38187,7 +38613,8 @@ __webpack_require__.r(__webpack_exports__);
         remarks: '',
         description: '',
         booking_category: 'Assort',
-        po_status: 'yes'
+        po_status: 'yes',
+        zipper_uom: ''
       },
       inputs: {
         total_booking_qty: 0,
@@ -38216,7 +38643,8 @@ __webpack_require__.r(__webpack_exports__);
     this.getdata = this.attributes.value;
     this.singleBom = {};
     this.editIndex = '';
-    this.fields.description = this.fields.description = this.attributes.summary.item_description;
+    this.fields.description = this.attributes.summary.item_description;
+    this.fields.zipper_uom = this.attributes.booking_master.zipper_uom;
     this.fields.remarks = this.attributes.booking_master.remarks;
     this.fields.shipment_date = this.attributes.booking_master.delivery_date;
     console.log('Edit = ' + this.fields.shipment_date);
@@ -38320,6 +38748,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.shipment_date = data.shipment_date;
       this.fields.remarks = data.remarks;
       this.fields.description = data.description;
+      this.fields.zipper_uom = data.zipper_uom;
       this.fields.booking_master = this.attributes.booking_master;
       axios.post('/merch/order-booking-global-update', this.fields).then(function (response) {
         $('.app-loader').hide();
@@ -38441,8 +38870,8 @@ __webpack_require__.r(__webpack_exports__);
       this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
       this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
       this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-      this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4); // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+
       this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
     },
     changeBookingCategory: function changeBookingCategory() {
@@ -39415,7 +39844,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ZipperComponent",
-  props: ['singleBom', 'tapes', 'fields'],
+  props: ['singleBom', 'tapes', 'fields', 'uom'],
   data: function data() {
     return {
       brand: '',
@@ -39433,6 +39862,7 @@ __webpack_require__.r(__webpack_exports__);
     this.singleBom.shipment_date = this.fields.shipment_date;
     this.singleBom.description = this.fields.description;
     this.singleBom.remarks = this.fields.remarks;
+    this.singleBom.zipper_uom = this.fields.zipper_uom;
   },
   methods: {
     submitForm: function submitForm() {
@@ -39577,8 +40007,8 @@ __webpack_require__.r(__webpack_exports__);
         orderDeta.orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
         orderDeta.orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
         orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-        orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-        orderDeta.orderBom.total_booking_req_value = (parseFloat(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+        orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4); // orderDeta.orderBom.total_booking_req_value = (parseFloat(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+
         orderDeta.orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
         if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
@@ -39649,8 +40079,7 @@ __webpack_require__.r(__webpack_exports__);
         orderDeta.orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
         orderDeta.orderBom.booking_unit_price = parseFloat(total_u_price).toFixed(4);
         orderDeta.orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
-        orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-        orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+        orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4); // orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
 
         if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
           data.booking_price_status = true;
@@ -39661,9 +40090,9 @@ __webpack_require__.r(__webpack_exports__);
           this.priceFlag = true;
         }
 
-        if (parseFloat(orderDeta.orderBom.total_booking_require_qty).toFixed(4) < parseFloat(total_booking_qty).toFixed(4)) {
+        if (parseInt(Math.round(singleBom.precost_req_qty)) < parseFloat(total_booking_qty).toFixed(4)) {
           this.qtyFlag = false;
-          $.notify("Total Booking qty must be less than or equal to total required booking qty!", 'error');
+          $.notify("Total Booking qty must be less than or equal to total costing qty!", 'error');
         } else {
           data.booking_qty_status = false;
           this.qtyFlag = true;
@@ -39681,10 +40110,11 @@ __webpack_require__.r(__webpack_exports__);
         if (isNaN(data.booking_qty) || parseInt(data.booking_qty) < 0) {
           data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)));
           $.notify("Booking qty must be numeric value and greater than 0!", 'error');
-        } else if (parseInt(data.req_qty) < parseInt(data.booking_qty)) {
-          data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
-          $.notify("Booking qty must be less than or equal to required qty!", 'error');
-        }
+        } // else if(parseInt(data.req_qty) < parseInt(data.booking_qty)){
+        //     data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
+        //     $.notify("Booking qty must be less than or equal to required qty!", 'error');
+        // }
+
 
         var total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseInt(data.booking_qty) : 0);
         data.total_value = parseFloat(total_value).toFixed(4);
@@ -39724,21 +40154,17 @@ __webpack_require__.r(__webpack_exports__);
           color_booking_qty += parseInt(size_length.qty);
         });
         d.booking_qty = parseInt(color_booking_qty);
-        console.log('COlor Qty = ' + d.booking_qty);
         Object.values(orderDeta.orderPo).forEach(function (po) {
           if (po.booking_qty > 0) {
-            console.log('po qty = ' + po.booking_qty);
             total_booking_qty += parseInt(po.booking_qty);
           } else {
             total_booking_qty += 0;
           }
         });
-        console.log('Total booking Qty = ' + total_booking_qty);
         orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
         orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(4)).toFixed(4);
 
-        if (parseInt(orderDeta.orderBom.total_booking_require_qty) < parseInt(orderDeta.orderBom.total_booking_qty)) {
-          console.log('biiger');
+        if (parseInt(Math.round(singleBom.precost_req_qty)) < parseInt(orderDeta.orderBom.total_booking_qty)) {
           orderDeta.orderBom.total_booking_qty -= parseInt(Math.round(data.booking_qty));
           data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
           orderDeta.orderBom.total_booking_qty += parseInt(Math.round(data.booking_qty));
@@ -39838,8 +40264,8 @@ __webpack_require__.r(__webpack_exports__);
       this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
       this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
       this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-      this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4); // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+
       this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
     },
     setSizeWiseStandardPrice: function setSizeWiseStandardPrice() {
@@ -39916,7 +40342,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ZipperComponent",
-  props: ['singleBom', 'tapes', 'fields'],
+  props: ['singleBom', 'tapes', 'fields', 'uom'],
   data: function data() {
     return {
       brand: '',
@@ -39932,7 +40358,8 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.singleBom.shipment_date = this.fields.shipment_date;
-    this.singleBom.description = this.fields.description;
+    this.singleBom.description = this.fields.description; // this.singleBom.zipper_uom = this.fields.zipper_uom;
+
     this.singleBom.remarks = this.fields.remarks;
     this.zipperOnLoadComponentCalcultation();
   },
@@ -39956,6 +40383,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (flag === 0) {
+        this.singleBom.zipper_uom = this.fields.zipper_uom;
         this.$emit('submitForm', this.singleBom);
       }
     },
@@ -40079,8 +40507,8 @@ __webpack_require__.r(__webpack_exports__);
         orderDeta.orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
         orderDeta.orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
         orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-        orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-        orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+        orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4); // orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+
         orderDeta.orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
         if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
@@ -40151,8 +40579,7 @@ __webpack_require__.r(__webpack_exports__);
         orderDeta.orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
         orderDeta.orderBom.booking_unit_price = parseFloat(total_u_price).toFixed(4);
         orderDeta.orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
-        orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-        orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+        orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4); // orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
 
         if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
           data.booking_price_status = true;
@@ -40163,9 +40590,9 @@ __webpack_require__.r(__webpack_exports__);
           this.priceFlag = true;
         }
 
-        if (parseFloat(orderDeta.orderBom.total_booking_require_qty).toFixed(4) < parseFloat(total_booking_qty).toFixed(4)) {
+        if (parseInt(Math.round(singleBom.precost_req_qty)) < parseFloat(total_booking_qty).toFixed(4)) {
           this.qtyFlag = false;
-          $.notify("Total Booking qty must be less than or equal to total required booking qty!", 'error');
+          $.notify("Total Booking qty must be less than or equal to total costing booking qty!", 'error');
         } else {
           data.booking_qty_status = false;
           this.qtyFlag = true;
@@ -40183,10 +40610,11 @@ __webpack_require__.r(__webpack_exports__);
         if (isNaN(data.booking_qty) || parseInt(data.booking_qty) < 0) {
           data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)));
           $.notify("Booking qty must be numeric value and greater than 0!", 'error');
-        } else if (parseInt(data.req_qty) < parseInt(data.booking_qty)) {
-          data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
-          $.notify("Booking qty must be less than or equal to required qty!", 'error');
-        }
+        } // else if(parseInt(data.req_qty) < parseInt(data.booking_qty)){
+        //     data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
+        //     $.notify("Booking qty must be less than or equal to required qty!", 'error');
+        // }
+
 
         var total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseInt(data.booking_qty) : 0);
         data.total_value = parseFloat(total_value).toFixed(4);
@@ -40234,13 +40662,13 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             total_booking_qty += 0;
           }
-        });
-        console.log('Total booking Qty = ' + total_booking_qty);
+        }); // console.log('Total booking Qty = '+total_booking_qty);
+
         orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
         orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(4)).toFixed(4);
 
-        if (parseInt(orderDeta.orderBom.total_booking_require_qty) < parseInt(orderDeta.orderBom.total_booking_qty)) {
-          console.log('biiger');
+        if (parseInt(Math.round(singleBom.precost_req_qty)) < parseInt(orderDeta.orderBom.total_booking_qty)) {
+          // console.log('biiger');
           orderDeta.orderBom.total_booking_qty -= parseInt(Math.round(data.booking_qty));
           data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
           orderDeta.orderBom.total_booking_qty += parseInt(Math.round(data.booking_qty));
@@ -40340,8 +40768,8 @@ __webpack_require__.r(__webpack_exports__);
       this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
       this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
       this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-      this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+      this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4); // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+
       this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
     },
     setSizeWiseStandardPrice: function setSizeWiseStandardPrice() {
@@ -49903,11 +50331,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       loading: true,
       totalDesserts: 0,
       options: {},
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterMobileInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
       supplierModal: false,
       dialogDelete: false,
       dialog: false,
@@ -50064,31 +50487,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.getDataLoad();
       },
       deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
     }
   },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterMobileInput) {
-        conditions.push(this.filterMobile);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -50112,6 +50518,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           itemsPerPage = _this$options.itemsPerPage;
       axios.get(this.url + '/merch/setup/supplier-list', {
         params: {
+          search: self.search,
+          columns: self.headers,
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
           page: page,
@@ -50127,31 +50535,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         $.notify("Something wrong, please try again!", 'error');
         console.log(error);
       });
-    },
-    filterName: function filterName(item) {
-      var _item$sup_name;
-
-      return (_item$sup_name = item.sup_name) === null || _item$sup_name === void 0 ? void 0 : _item$sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterPhone: function filterPhone(item) {
-      var _item$phone;
-
-      return (_item$phone = item.phone) === null || _item$phone === void 0 ? void 0 : _item$phone.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
-    },
-    filterMobile: function filterMobile(item) {
-      var _item$mobile;
-
-      return (_item$mobile = item.mobile) === null || _item$mobile === void 0 ? void 0 : _item$mobile.toLowerCase().includes(this.filterMobileInput.toLowerCase());
-    },
-    filterEmail: function filterEmail(item) {
-      var _item$sup_email;
-
-      return (_item$sup_email = item.sup_email) === null || _item$sup_email === void 0 ? void 0 : _item$sup_email.toLowerCase().includes(this.filterEmailInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$sup_type;
-
-      return (_item$sup_type = item.sup_type) === null || _item$sup_type === void 0 ? void 0 : _item$sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     addSupplier: function addSupplier() {
       var _ref2;
@@ -58594,7 +58977,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to BTB List"
+      "data-original-title": "Bill Approval"
     },
     on: {
       click: function click($event) {
@@ -59705,7 +60088,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to BTB List"
+      "data-original-title": "Bill Audit"
     },
     on: {
       click: function click($event) {
@@ -63231,10 +63614,10 @@ var render = function render() {
       }
     }, [_c("v-select", {
       attrs: {
-        options: _vm.supplierList,
-        label: "sup_name",
+        options: _vm.transportNameList,
+        label: "transport_name",
         reduce: function reduce(transport) {
-          return transport.sup_name;
+          return transport.transport_name;
         },
         id: "transport_name-" + i
       },
@@ -63491,10 +63874,10 @@ var render = function render() {
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.supplierList,
-      label: "sup_name",
+      options: _vm.transportNameList,
+      label: "transport_name",
       reduce: function reduce(transport) {
-        return transport.sup_name;
+        return transport.transport_name;
       },
       id: "transport_name"
     },
@@ -67934,6 +68317,16 @@ var render = function render() {
         }, [_c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
+            type: "button",
+            href: "/commercial/cash-incentive/edit/".concat(item.id)
+          }
+        }, [_c("i", {
+          staticClass: "text-primary fa fa-edit bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
             type: "button"
           },
           on: {
@@ -68194,13 +68587,49 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewFormGhaModal ? _c("FormGhaModal", {
+  }), _vm._v(" Close")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewFormKhaModal ? _c("FormKhaModal", {
+    attrs: {
+      item: _vm.viewData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.viewFormKhaModal = false;
+      }
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.viewFormKha1Modal ? _c("FormKha1Modal", {
+    attrs: {
+      item: _vm.viewData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.viewFormKha1Modal = false;
+      }
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.viewFormGhaModal ? _c("FormGhaModal", {
     attrs: {
       item: _vm.viewData
     },
     on: {
       hideModal: function hideModal($event) {
         _vm.viewFormGhaModal = false;
+      }
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.viewFormGha1Modal ? _c("FormGha1Modal", {
+    attrs: {
+      item: _vm.viewData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.viewFormGha1Modal = false;
+      }
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.viewFormOnePercentKhaModal ? _c("FormOnePercentKhaModal", {
+    attrs: {
+      item: _vm.viewData
+    },
+    on: {
+      hideModal: function hideModal($event) {
+        _vm.viewFormOnePercentKhaModal = false;
       }
     }
   }) : _vm._e()], 1);
@@ -68253,6 +68682,884 @@ var staticRenderFns = [function () {
   }, [_vm._v("Port")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Rim Value")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
+    staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row py-0"
+  }, [_c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.file_no,
+      expression: "fields.file_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "file_no",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.file_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "file_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file_no"
+    }
+  }, [_vm._v("File No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 d-flex"
+  }, [_c("label", [_vm._v("Incentive Percent")]), _vm._v(" "), _vm._l(_vm.incentive_types, function (inc, i) {
+    return _c("div", {
+      key: i,
+      staticClass: "form-group",
+      "class": i == 0 ? "mx-3" : ""
+    }, [_c("input", {
+      attrs: {
+        type: "radio",
+        disabled: _vm.fields.incentive_type == inc ? false : true,
+        id: "incentive_type_".concat(inc)
+      },
+      domProps: {
+        checked: _vm.fields.incentive_type == inc ? true : false
+      }
+    }), _vm._v(" " + _vm._s(inc) + "%\n                ")]);
+  })], 2)]), _vm._v(" "), _c("div", {
+    staticClass: "row py-0"
+  }, [_c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.code,
+      expression: "fields.code"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "code",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.code
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "code", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "code"
+    }
+  }, [_vm._v("Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.unit_name,
+      expression: "fields.unit_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "code",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.unit_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "unit_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "code"
+    }
+  }, [_vm._v("Unit")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.rcv_amount_bdt,
+      expression: "fields.rcv_amount_bdt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "code"
+    },
+    domProps: {
+      value: _vm.fields.rcv_amount_bdt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "rcv_amount_bdt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "code"
+    }
+  }, [_vm._v("Receive Amount BDT")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bs_dt,
+      expression: "fields.bs_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bank_submit_date"
+    },
+    domProps: {
+      value: _vm.fields.bs_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bs_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_submit_date"
+    }
+  }, [_vm._v("Bank Submit Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bcr_dt,
+      expression: "fields.bcr_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bank_certificate_rcv_date"
+    },
+    domProps: {
+      value: _vm.fields.bcr_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bcr_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_certificate_rcv_date"
+    }
+  }, [_vm._v("Bank Certi. Rcv. Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.bgcr_dt,
+      expression: "fields.bgcr_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bgmea_certificate_rcv_date"
+    },
+    domProps: {
+      value: _vm.fields.bgcr_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "bgcr_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bgmea_certificate_rcv_date"
+    }
+  }, [_vm._v("Bgmea Certi. Rcv. Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.apc_dt,
+      expression: "fields.apc_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "audit_party_certificate_date"
+    },
+    domProps: {
+      value: _vm.fields.apc_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "apc_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "audit_party_certificate_date"
+    }
+  }, [_vm._v("Audit Party Certi. Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.ac_dt,
+      expression: "fields.ac_dt"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "audit_credit_date"
+    },
+    domProps: {
+      value: _vm.fields.ac_dt
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "ac_dt", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "audit_credit_date"
+    }
+  }, [_vm._v("Audit Credit Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.res_person,
+      expression: "fields.res_person"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "responsible_person"
+    },
+    domProps: {
+      value: _vm.fields.res_person
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "res_person", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "responsible_person"
+    }
+  }, [_vm._v("Responsible Person")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "card",
+    staticStyle: {
+      "margin-top": "30px"
+    }
+  }, [_c("div", {
+    staticClass: "card-body bordered"
+  }, [_c("h5", {
+    staticClass: "floating-title"
+  }, [_vm._v("\n                    Incentive Child\n                ")]), _vm._v(" "), _c("div", {
+    staticClass: "row py-0"
+  }, [_c("div", {
+    staticClass: "col-md-12 py-0",
+    staticStyle: {
+      height: "200px",
+      overflow: "scroll"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered"
+  }, [_c("tbody", [_vm._m(0), _vm._v(" "), _c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.fields.invoices.length,
+      expression: "!fields.invoices.length"
+    }]
+  }, [_c("td", {
+    staticClass: "text-center text-danger",
+    staticStyle: {
+      height: "30px"
+    },
+    attrs: {
+      colspan: "8"
+    }
+  })]), _vm._v(" "), _vm._l(_vm.fields.invoices, function (invoice, i) {
+    return _c("tr", {
+      directives: [{
+        name: "show",
+        rawName: "v-show",
+        value: _vm.fields.invoices.length,
+        expression: "fields.invoices.length"
+      }],
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s(i + 1) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.invoice_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.buyer_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.bank_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.cnt_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.port_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right table-warning"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: invoice.rim_value,
+        expression: "invoice.rim_value"
+      }],
+      staticClass: "form-control text-right bg-white",
+      staticStyle: {
+        width: "150px"
+      },
+      attrs: {
+        type: "text",
+        id: "rim_value_".concat(i)
+      },
+      domProps: {
+        value: invoice.rim_value
+      },
+      on: {
+        keyup: function keyup($event) {
+          return _vm.calculate_incentive_value();
+        },
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(invoice, "rim_value", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("button", {
+      staticClass: "btn btn-xs btn-danger",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Remove",
+        "data-original-title": "Remove"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeInvoice(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])])]);
+  }), _vm._v(" "), _c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: _vm.invoiceList.length > 0,
+      expression: "invoiceList.length > 0"
+    }]
+  }, [_c("td", {
+    attrs: {
+      colspan: "5",
+      rowspan: "2"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-success",
+    attrs: {
+      type: "button",
+      title: "Show Invoice List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.invoiceListDataModal = true;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-list"
+  })])]), _vm._v(" "), _c("td", {
+    staticClass: "text-right font-weight-bold"
+  }, [_vm._v("Total Rim Value")]), _vm._v(" "), _c("td", {
+    staticClass: "text-right font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_rim_value > 0 ? _vm.fields.total_rim_value : ""))]), _vm._v(" "), _c("td")]), _vm._v(" "), _c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: _vm.invoiceList.length > 0,
+      expression: "invoiceList.length > 0"
+    }]
+  }, [_c("td", {
+    staticClass: "text-right font-weight-bold"
+  }, [_vm._v("Total Incentive Value")]), _vm._v(" "), _c("td", {
+    staticClass: "text-right font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_incentive_value > 0 ? _vm.fields.total_incentive_value : ""))]), _vm._v(" "), _c("td")])], 2)])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_vm.fields.invoices.length ? _c("button", {
+    staticClass: "btn btn-primary btn-md text-white",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.update();
+      }
+    }
+  }, [_vm._v("\n                Update\n            ")]) : _vm._e()])]), _vm._v(" "), _vm.invoiceListDataModal ? _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.invoiceListDataModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v("\n                        Invoice List\n                    ")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    },
+    on: {
+      click: function click($event) {
+        _vm.invoiceListDataModal = false;
+      }
+    }
+  }), _vm._v(" "), _c("div", {
+    staticClass: "icon-input col-md-4 p-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.invoiceSearchValue,
+      expression: "invoiceSearchValue"
+    }],
+    staticClass: "form-control float-right",
+    staticStyle: {
+      width: "250px"
+    },
+    attrs: {
+      type: "text",
+      placeholder: "Search..."
+    },
+    domProps: {
+      value: _vm.invoiceSearchValue
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.invoiceSearchValue = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("i", {
+    staticClass: "fa fa-search"
+  })])]), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "10px 0 0 0"
+    }
+  }, [_c("div", {
+    staticClass: "container-fluid pt-3"
+  }, [_vm.loader ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(1)]) : _c("div", {
+    staticClass: "row"
+  }, [parseInt(_vm.fields.incentive_type) == 4 ? _c("div", {
+    staticClass: "col-md-12 py-0"
+  }, [_c("div", {
+    staticStyle: {
+      width: "80px",
+      height: "25px",
+      background: "#ef605e",
+      "float": "right",
+      "text-align": "center",
+      color: "white",
+      display: "flex",
+      "align-items": "center",
+      "justify-content": "center"
+    }
+  }, [_vm._v("Not Eligible")])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("table", {
+    staticClass: "table table-bordered m-0 invoice_list"
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Invoice No.")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Invoice Date")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("ELC No.")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("BL No.")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("BL Date")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Value")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Realise Amount")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Realise Date")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Tenor")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Ex Fty Date")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Country")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Port")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.isCheckAll,
+      expression: "isCheckAll"
+    }],
+    attrs: {
+      type: "checkbox"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.isCheckAll) ? _vm._i(_vm.isCheckAll, null) > -1 : _vm.isCheckAll
+    },
+    on: {
+      click: function click($event) {
+        return _vm.checkAll();
+      },
+      change: function change($event) {
+        var $$a = _vm.isCheckAll,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.isCheckAll = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.isCheckAll = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.isCheckAll = $$c;
+        }
+      }
+    }
+  })])]), _vm._v(" "), _c("tr", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.invoice_list.length,
+      expression: "!invoice_list.length"
+    }]
+  }, [_c("td", {
+    staticClass: "text-center text-danger",
+    attrs: {
+      colspan: "15"
+    }
+  }, [_vm._v("\n                                                    No Records Found\n                                                ")])]), _vm._v(" "), _vm._l(_vm.invoice_list, function (invoice, i) {
+    return _c("tr", {
+      directives: [{
+        name: "show",
+        rawName: "v-show",
+        value: _vm.invoice_list.length,
+        expression: "invoice_list.length"
+      }],
+      key: i,
+      "class": parseInt(_vm.fields.incentive_type) === 4 && parseInt(invoice.incentive_status) == 0 ? "bg-danger text-white" : ""
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.invoice_no) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.invoice_date) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.lc_contract_no) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.buyer_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.bank_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.bank_bill_no) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.bank_sub_date) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(parseFloat(invoice.invoice_value).toFixed(2)) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                                    " + _vm._s(parseFloat(invoice.rim_value).toFixed(2)) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.realise_date) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.tenor_days) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.ex_factory_date) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.port_name) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.checkedInvoice,
+        expression: "checkedInvoice"
+      }],
+      attrs: {
+        type: "checkbox",
+        name: "invoice_no",
+        id: "invoice_no_".concat(invoice.invoice_id),
+        disabled: parseInt(_vm.fields.incentive_type) === 4 && parseInt(invoice.incentive_status) == 0 ? true : false
+      },
+      domProps: {
+        value: invoice.invoice_id,
+        checked: Array.isArray(_vm.checkedInvoice) ? _vm._i(_vm.checkedInvoice, invoice.invoice_id) > -1 : _vm.checkedInvoice
+      },
+      on: {
+        change: [function ($event) {
+          var $$a = _vm.checkedInvoice,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = invoice.invoice_id,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && (_vm.checkedInvoice = $$a.concat([$$v]));
+            } else {
+              $$i > -1 && (_vm.checkedInvoice = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.checkedInvoice = $$c;
+          }
+        }, function ($event) {
+          return _vm.updateCheckAll();
+        }]
+      }
+    })])]);
+  })], 2)])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.invoiceListDataModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
+  }), _vm._v(" Close")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      type: "button",
+      id: "splTrackDone"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.confirmSelectedInvoice();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-check"
+  }), _vm._v(" Confirm")])])])])])]) : _vm._e()]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Invoice No.")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Country")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Port")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head",
+    staticStyle: {
+      width: "150px"
+    }
+  }, [_vm._v("Rim Value")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center sticky-head"
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-trash text-white"
+  })])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])]);
 }];
 render._withStripped = true;
 
@@ -69157,6 +70464,216 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8 text-left d-flex"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(_vm._s(_vm.item.invoice_no) + " Invoice Details")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১০। মোট প্রত্যাবসিত রপ্তানী মূল্য (বৈদেশিক মুদ্রায়) ঃ US $" + _vm._s(_vm.item.total_rim_value))])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১২। নীট এফওবি রপ্তানী মূল্য (বৈদেশিক মুদ্রায়) ঃ US $" + _vm._s(_vm.item.total_rim_value))])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7)])])])])])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১১। প্রত্যাবসিত রপ্তানী মুল্যের সনদপত্র নম্বার ঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-left": "158px"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("তারিখঃ ঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      height: "100px",
+      "vertical-align": "middle"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("(রপ্তানীকারকের স্বাক্ষর ও তারিখ)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("এতদ্বারা প্রত্যায়ন করা যাইতেছে যে, আমাদের নিজস্ব কারখানায় তৈরী পোশাক/বস্ত্র সামগ্রী উপরোক্ত ৬ ও ৭ নং ক্রমিকে বর্ণিত সুত্র থেকে উপকরণাদি সংগ্রহের মাধ্যমে রপ্তানির বিপরীতে বিশেষ নগদ সহায়তার জন্য\n                                          ঊপরোক্ত অণুচ্ছেদগুলোতে উল্লিখিত বক্তব্য সঠিক ও নির্ভুল । বিদেশী ক্রেতা/আমদানীকারকের ক্রয়াদেশের যথার্থতা/বিশ্বাসযোগ্যতা সম্পর্কেও নিশ্চিত করা হলো ।\n                                      ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      height: "120px",
+      "vertical-align": "bottom"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("(রপ্তানীকারকের স্বাক্ষর ও তারিখ)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("\n                                          রপ্তানিকারকের ঊপরোক্ত ঘোষণাগুলির যথার্থতা যাচাইয়ে সঠিক পাওয়া গিয়াছে। ৮ নং ক্রমিকে উল্লেখিত ঘোষিত রপ্তনীমূল্য যৌক্তিক ও বিদ্যমান আন্তর্জাতিক বাজার মূল্যের\n                                          সঙ্গে সংগতি পূর্ন পাওয়া গিয়াছে এবং বিদেশী ক্রেতার যথারথতা/বিশ্বাসযোগ্যতা সম্পর্কেও নিশ্চিত হওয়া গিয়েছে। প্রত্যাবাসিত রপ্তানি মূল্যের (নীট এফওবি মূল্য) ওপর বিশেষ সহায়তা পরিশোধের সুপারিশ করা হলো ।\n                                      ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "200px",
+      "verticle-align": "middle"
+    }
+  }, [_vm._v("বিজিএমইএ কর্মকর্তার স্বাক্ষর, তারিখ ও সীল")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      height: "200px",
+      "verticle-align": "middle",
+      "text-align": "right"
+    }
+  }, [_vm._v("বিজিএমইএ কর্মকর্তার স্বাক্ষর, তারিখ ও সীল")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center",
+      "font-weight": "bold"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("কোন প্রকার ঘষামাজা, কাঁটাছেড়া বা সংশোধন করা হইলে এই প্রত্যায়ন পত্র বাতিল বলিয়া গন্য হইবে।")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=template&id=2f3c4552&scoped=true&":
 /*!**********************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=template&id=2f3c4552&scoped=true& ***!
@@ -69249,7 +70766,7 @@ var render = function render() {
       id: "printArea"
     }
   }, [_vm._m(0), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered",
+    staticClass: "table table-borderless custom-table",
     attrs: {
       width: "100%"
     }
@@ -69262,7 +70779,11 @@ var render = function render() {
       "padding-left": "55px",
       "text-transform": "uppercase"
     }
-  }, [_vm._v("ঠিকানা ঃ " + _vm._s(_vm.item.unit_address))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("ঠিকানা ঃ "), _c("span", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.unit_address)
+    }
+  })])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase"
     }
@@ -69275,7 +70796,11 @@ var render = function render() {
       "padding-left": "27px",
       "text-transform": "uppercase"
     }
-  }, [_vm._v("ঠিকানা ঃ " + _vm._s(_vm.item.buyer_address))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("ঠিকানা ঃ "), _c("span", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.buyer_address)
+    }
+  })])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase"
     }
@@ -69284,8 +70809,12 @@ var render = function render() {
       "padding-left": "27px",
       "text-transform": "uppercase"
     }
-  }, [_vm._v("ঠিকানা ঃ " + _vm._s(_vm.item.bank_address))])])])]), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered",
+  }, [_vm._v("ঠিকানা ঃ "), _c("span", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.bank_address)
+    }
+  })])])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
     attrs: {
       width: "100%"
     }
@@ -69294,27 +70823,151 @@ var render = function render() {
       key: i
     }, [_c("td", {
       staticStyle: {
-        "text-align": "right",
-        "padding-right": "50px"
+        "text-align": "center"
       }
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", [_vm._v("তারিখঃ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-transform": "uppercase"
       }
     }, [_vm._v(_vm._s(invoice.invoice_date))])]);
-  }), _vm._v(" "), _c("tr", [_c("td", {
+  }), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "4"
     }
-  }, [_c("b", [_vm._v("খ) ইনভয়েসে ঊলেখিত পন্যের পরিমান ঃ ")]), _vm._v(_vm._s(_vm.item.invoice_qty) + " Pcs "), _c("b", [_vm._v("মূল্য ঃ ")]), _vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])], 2)]), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered",
+  }, [_c("b", [_vm._v("খ) ইনভয়েসে ঊলেখিত পন্যের পরিমান ঃ ")]), _vm._v(_vm._s(_vm.item.invoice_qty) + " Pcs     "), _c("b", [_vm._v("মূল্য ঃ ")]), _vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
     attrs: {
       width: "100%"
     }
-  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item.invoices, function (invoice, i) {
+  }, [_c("tbody", [_c("tr", [_vm._m(4), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v("পরিমান ঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v(" মূল্য ঃ $" + _vm._s(_vm.item.pi_value))])]), _vm._v(" "), _vm._l(_vm.item.pi_group, function (pi_group, group_name) {
+    return [group_name === "Local" ? [_vm._l(pi_group, function (pig, i) {
+      return _vm._l(pig.items, function (pi, k) {
+        return _c("tr", {
+          key: group_name + i + k
+        }, [_c("td", {
+          staticStyle: {
+            "text-transform": "uppercase"
+          },
+          attrs: {
+            colspan: "3"
+          }
+        }, [_c("span", {
+          staticStyle: {
+            "margin-left": "25px"
+          }
+        }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("span", {
+          staticStyle: {
+            "margin-left": "10px"
+          }
+        }, [_vm._v(_vm._s(pi))])])]);
+      });
+    }), _vm._v(" "), _c("tr", {
+      key: group_name + _vm.i + "_" + 1
+    }, [_c("td", {
+      staticStyle: {
+        height: "20px"
+      },
+      attrs: {
+        colspan: "3"
+      }
+    })])] : _vm._e(), _vm._v(" "), group_name === "Foreign" ? [_vm._l(pi_group, function (pig, i) {
+      return _vm._l(pig.items, function (pi, k) {
+        return _c("tr", {
+          key: group_name + i + k
+        }, [_c("td", {
+          staticStyle: {
+            "text-transform": "uppercase"
+          },
+          attrs: {
+            colspan: "3"
+          }
+        }, [_c("span", {
+          staticStyle: {
+            "margin-left": "25px"
+          }
+        }, [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("span", {
+          staticStyle: {
+            "margin-left": "10px"
+          }
+        }, [_vm._v(_vm._s(pi))])])]);
+      });
+    })] : _vm._e()];
+  }), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._l(_vm.item.pi_group, function (pi_group, group_name) {
+    return [group_name === "Local" ? _vm._l(pi_group, function (pi, i) {
+      return _c("tr", {
+        key: group_name + i
+      }, [_c("td", {
+        attrs: {
+          colspan: "3"
+        }
+      }, [_c("span", {
+        staticStyle: {
+          "margin-left": "25px"
+        }
+      }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "margin-left": "10px"
+        }
+      }, [_vm._v(_vm._s(pi.supplier_name) + ", ")]), _c("span", {
+        domProps: {
+          innerHTML: _vm._s(pi.supplier_address)
+        }
+      })])]);
+    }) : _vm._e(), _vm._v(" "), group_name === "Foreign" ? _vm._l(pi_group, function (pi, i) {
+      return _c("tr", {
+        key: group_name + i
+      }, [_c("td", {
+        attrs: {
+          colspan: "3"
+        }
+      }, [_c("span", {
+        staticStyle: {
+          "margin-left": "25px"
+        }
+      }, [_vm._v(_vm._s(_vm.item.total_local_lc + 1))]), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "margin-left": "10px"
+        }
+      }, [_vm._v(_vm._s(pi.supplier_name) + ", ")]), _c("span", {
+        domProps: {
+          innerHTML: _vm._s(pi.supplier_address)
+        }
+      })])]);
+    }) : _vm._e()];
+  }), _vm._v(" "), _vm._m(6)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", [_c("b", [_vm._v("৭। ক) রপ্তানি পণ্যের বিবরন ঃ")]), _vm._v(" " + _vm._s(_vm.item.fabric_description) + "\n                                      ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("খ) প্রকৃত রপ্তানীকৃত পন্যের পরিমান ঃ " + _vm._s(_vm.item.invoice_qty) + " Pcs    "), _c("b", [_vm._v("মূল্য ঃ ")]), _vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])])]), _vm._v(" "), _vm._m(7)])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm._m(8), _vm._v(" "), _vm._l(_vm.item.invoices, function (invoice, i) {
     return _c("tr", {
       key: i
-    }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+    }, [_c("td", {
+      staticStyle: {
+        "padding-left": "20px"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-transform": "uppercase"
       }
@@ -69323,8 +70976,8 @@ var render = function render() {
         "text-transform": "uppercase"
       }
     }, [_vm._v(_vm._s(invoice.cnt_name))])]);
-  })], 2)]), _vm._v(" "), _c("table", {
-    staticClass: "table table-bordered",
+  }), _vm._v(" "), _vm._m(9)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
     attrs: {
       width: "100%"
     }
@@ -69355,7 +71008,11 @@ var render = function render() {
   }, [_vm._v("মূল্যঃ " + _vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(_vm.item.total_invoice_value).toFixed(2)))])]), _vm._v(" "), _vm._l(_vm.item.invoices, function (invoice, i) {
     return _c("tr", {
       key: i
-    }, [_c("td", [_vm._v(_vm._s(i + 1) + ".")]), _vm._v(" "), _c("td", {
+    }, [_c("td", {
+      staticStyle: {
+        "padding-left": "20px"
+      }
+    }, [_vm._v(_vm._s(i + 1) + ".")]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-transform": "uppercase"
       }
@@ -69379,7 +71036,7 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("table", {
-    staticClass: "table table-bordered",
+    staticClass: "table table-borderless custom-table",
     attrs: {
       width: "100%"
     }
@@ -69387,7 +71044,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "70%"
     }
-  }, [_vm._v('সার্কুলার নং ২১/২০১০ এর ০৪(ক) অনু"েছদ দ্রষ্টব্য')]), _vm._v(" "), _c("td", {
+  }, [_vm._v("সার্কুলার নং ২১/২০১০ এর ০৪(ক) অনুচ্ছেদ দ্রষ্টব্য")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "right"
     },
@@ -69406,7 +71063,14 @@ var staticRenderFns = [function () {
       "text-decoration": "underline",
       "font-size": "14px"
     }
-  }, [_vm._v('বিজিএমইএ কর্ত"ক প্রদেয় সনদপত্র '), _c("br"), _vm._v(" বাজার সম্প্রসারণ সহায়তা প্রাপ্তির সনদ পত্র।")])])])])]);
+  }, [_vm._v("বিজিএমইএ কর্তৃক প্রদেয় সনদপত্র "), _c("br"), _vm._v(" বাজার সম্প্রসারণ সহায়তা প্রাপ্তির সনদ পত্র।")])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  })])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -69435,16 +71099,2099 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    },
+    attrs: {
+      colspan: "4"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "font-weight": "bold",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "40%"
+    }
+  }, [_vm._v("৬। ক) রপ্তানী পন্যে ব্যবহৃত স্থানীয় এবং "), _c("br"), _vm._v(" "), _c("span", {
+    staticStyle: {
+      "margin-left": "30px"
+    }
+  }, [_vm._v("দেশীয় ও আমদানী কৃত ঊপকরনাদির বর্ননাঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "font-weight": "bold"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_vm._v("খ) সংগ্রহসূত্র (সরবারাহকারীর নাম ঠিকানা ঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "font-weight": "bold"
+    },
     attrs: {
       width: "30%",
       colspan: "2"
     }
   }, [_vm._v("৮। জাহাজীকরনের তারিখ ঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-weight": "bold"
+    },
     attrs: {
       width: "70%",
       colspan: "3"
     }
   }, [_vm._v("গন্তব্য বন্দর ঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  })]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8 text-left d-flex"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(_vm._s(_vm.item.invoice_no) + " Invoice Details")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])])])]), _vm._v(" "), _vm._m(0)])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("(চ) বাজার সপ্রসারণ সহায়তা প্রদানকারী ব্যাংক শাখা কর্তৃক পূরণীয়ঃ")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  })])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "vertical-align": "top"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._v("প্রত্যাবাসিত রপ্তানিমূল্য (বৈদেশিক মুদ্রায়)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "vertical-align": "top"
+    },
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v("বৈদেশিক মুদ্রায় বিদেশে পরিশোধ্য কমিশন, ইনসুরেন্স ও প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়া বাবদ মোট বিয়োজন")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "vertical-align": "top"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_vm._v("নীট এফওবি রপ্তানি মূল্য "), _c("br"), _vm._v(" (বৈদেশিক মুদ্রায়)"), _c("br"), _c("br"), _vm._v("(১)-(২)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "vertical-align": "top"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._v("পরিশোধ্য সহায়তার পরিমান (টাকায়)ঃ"), _c("br"), _vm._v("(৩) ------ রপ্তানি প্রত্যাবাসন"), _c("br"), _vm._v("১০০   তারিখে সংশিষ্ঠ বৈদেশিক মুদ্রার"), _c("br"), _vm._v("ওডি সাইট ক্রয় মূল্য")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      height: "100px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      height: "100px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      height: "100px"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      height: "100px"
+    }
+  })])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      height: "238px",
+      "vertical-align": "top",
+      "padding-top": "25px"
+    }
+  }, [_vm._v("২ নং অনুছেদে ঊল্লেখিত হার।"), _c("br"), _vm._v("\n                                      পরিশোধিত সহায়তার পরিমান (টাকায়)ঃ"), _c("br"), _vm._v("\n                                      পরিশোধের তারিখঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "vertical-align": "bottom"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      width: "270px",
+      "text-align": "center",
+      "float": "right",
+      "border-top": "1px dashed black"
+    }
+  }, [_vm._v("বাজার স¤প্রসারণ সহায়তা অনুমোদনের"), _c("br"), _vm._v("\n                                          ক্ষমতাপ্রাপ্ত ব্যাংক কর্মকর্তার স্বাক্ষর নাম ও পদবী")])])])])])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8 text-left d-flex"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(_vm._s(_vm.item.invoice_no) + " Invoice Details")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_vm._m(0), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("(ক) আবেদনকারী প্রতিষ্ঠানের নাম ঃ "), _c("b", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item.unit_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-left": "55px",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("ঠিকানা ঃ "), _c("span", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.unit_address)
+    }
+  })])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("(খ) রপ্তনী ঋনপত্র/চুক্তিপত্র নম্বর,তারিখ ও মূল্য ঃ " + _vm._s(_vm.item.sales_contracts) + " 4% NEW MARKET (" + _vm._s(_vm.item.code) + ")")])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4)])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.btb_group, function (btb_group, group_name) {
+    return [group_name === "Local" ? [_vm._l(btb_group, function (btb, i) {
+      return [_c("tr", {
+        key: group_name + i + "_" + 1
+      }, [_c("td", {
+        staticStyle: {
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.supplier_name) + ", " + _vm._s(btb.supplier_address))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.items))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0",
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(btb.lc_number) + " "), _c("br"), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.lc_date))])]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0"
+        }
+      }, [_vm._v(" " + _vm._s(_vm.item.lc_currency === "BDT" ? "৳" : "$") + " " + _vm._s(btb.lc_value))])])];
+    })] : _vm._e()];
+  }), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(9), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.btb_group, function (btb_group, group_name) {
+    return [group_name === "Foreign" ? [_vm._l(btb_group, function (btb, i) {
+      return [_c("tr", {
+        key: group_name + i + "_" + 1
+      }, [_c("td", {
+        staticStyle: {
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.supplier_name) + ", " + _vm._s(btb.supplier_address))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.items))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0",
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(btb.lc_number) + " "), _c("br"), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.lc_date))])]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0"
+        }
+      }, [_vm._v(" " + _vm._s(_vm.item.lc_currency === "BDT" ? "৳" : "$") + " " + _vm._s(btb.lc_value))])])];
+    })] : _vm._e()];
+  }), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm._m(11)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.invoices, function (invoice, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.fabric_description))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.total_invoice_qty))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.cnt_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.total_invoice_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.vessel_sail))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.rim_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.bank_sub_date))])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    }
+  }, [_vm._v(_vm._s(_vm.item.invoice_qty) + " PCS")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    }
+  }, [_vm._v("$" + _vm._s(_vm.item.total_invoice_value))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      border: "0"
+    }
+  }, [_vm._v("$" + _vm._s(_vm.item.total_rim_value))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  })]), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(15), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.invoices, function (invoice, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.rim_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v("0")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("0")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.rim_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.rim_value * 0.04))])]);
+  }), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.item.rim_value_total))])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.item.rim_value_total))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.item.incentive_value_total))])])]), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22)], 2)])])])])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      width: "70%"
+    }
+  }, [_vm._v("(অনুচ্ছেদ ০৩ (ক) এফই সার্কুলার নং ২১/২০১০ দ্রষ্টব্য)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    },
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v("ফরম ”ক”")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", {
+    staticStyle: {
+      "text-decoration": "underline",
+      "font-size": "14px"
+    }
+  }, [_vm._v("বাজার সম্প্রসারণ সহায়তার জন্য আবেদন পত্র।")])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  })])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-left": "55px",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("রপ্তানি নিবন্ধন সনদ পত্র নং  ঃ 260326210105919")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("(গ) রপ্তানিকৃত পণ্য ঊৎপাদনে ব্যবহিৃত ঊপকরনাদির সংগ্রহসূত্র "), _c("br"), _vm._v(" ঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "40%",
+      colspan: "2"
+    }
+  }, [_vm._v("সররাহকারীর নাম ও ঠিকানা")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_vm._v("পন্যের নাম ও পরিমান")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._v("অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / "), _c("br"), _vm._v("ডকুমেন্টারী কালেকশন নম্বর, তারিখ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("মূল্য")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "border-left": "0",
+      "border-right": "0",
+      "border-bottom": "0",
+      "padding-top": "15px"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("\n                                          (৩ নং কলামে ঊলেখিত\n                                          ঋনপত্রগুলির পাঠযোগ্য সত্যায়িত কপি দাখিল করিতে হইবে। রপ্তনি পন্যের বর্ননা, পরিমান, মূল্য এবং সংগ্রহসূত্রের বিষয়ে\n                                          বিজিএমইএ/বিকেএমইএ/বিটিএমএ প্রদত্ত সনদপত্র দাখিল করিতে হইবে।)\n                                      ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("ফরম ”ক”")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("(২) আমদানী কৃত আনুসংগিক ঊপকরণাদিঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "40%",
+      colspan: "2"
+    }
+  }, [_vm._v("সররাহকারীর নাম ও ঠিকানা")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_vm._v("পন্যের নাম ও পরিমান")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._v("অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / "), _c("br"), _vm._v("ডকুমেন্টারী কালেকশন নম্বর, তারিখ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("মূল্য")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "border-left": "0",
+      "border-right": "0",
+      "border-bottom": "0",
+      "padding-top": "10px"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("\n                                          (৩ নং কলামে ঊলেখিত ঋনপত্রগুলির পাঠযোগ্য সত্যায়িত কপি দাখিল করিতে হইবে। )\n                                      ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0",
+      "padding-top": "15px"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("(ঘ) রপ্তানি চালানের বিবরনঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%",
+      colspan: "2"
+    }
+  }, [_vm._v("পন্যের বর্ননা")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("পরিমান")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("আমদানিকারক দেশের নাম")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("ইনভয়েস মূল্য"), _c("br"), _vm._v("(বৈদেশিক মুদ্রায়)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("জাহাজীকরনের"), _c("br"), _vm._v("তারিখ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("ইএক্সপি নম্বর")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "20%",
+      colspan: "2"
+    }
+  }, [_vm._v("বৈদেশিক মুদ্রায় প্রত্যাবাসিত রপ্তানি"), _c("br"), _vm._v("মূল্য ও প্রত্যাবাসনের তারিখ")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৫")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৬")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("৭")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-top": "10px",
+      border: "0"
+    },
+    attrs: {
+      colspan: "9"
+    }
+  }, [_vm._v("(রপ্তানি ইনভয়েস, প্যাকিং লিষ্ট এবং বিল অব লেডিং/এয়ারওয়ে বিল ইত্যাদির সত্যায়িত পাঠযোগ্য কপি এবং মূল রপ্তানিমূল্য প্রত্যাবাসন সনদপত্র (পিআরসি) দাখিল করিতে হইবে।)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-bottom": "15px",
+      border: "0"
+    },
+    attrs: {
+      colspan: "9"
+    }
+  }, [_vm._v("(ঙ) বাজার স¤প্রসারণ সহায়তার আবেদনকৃত অংকঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%",
+      colspan: "2"
+    }
+  }, [_vm._v("প্রত্যাবাসিত রপ্তানিমূল্য")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার পরিমাণ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("বৈদেশিক মুদ্রায় বিদেশে পরিশোধ্য কমিশন, ইনসুরেন্স ইত্যাদি"), _c("br"), _vm._v("(যদি থাকে)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("নীট এফওবি রপ্তানি মূল্য"), _c("br"), _vm._v("(১)-(২+৩)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("প্রাপ্য সহয়তা")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৫")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$0.00")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$0.00")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("*২ নং অনুছেদ উল্লেখিত হার।")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("(প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার উল্লেখিত সম্বলিত ফ্রেইট সার্টিফিকেটের সত্যায়িত কপি দাখিল করিতে হইবে।)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v('\n                                          এই মর্মে অঙ্গিকার করা যাইতেছে যে, আমাদেও নিজস্ব কারখানায় প্রক্রিয়াজাত/উৎপাদিত পণ্য রপ্তানির বিপরীতে বাজার স¤প্রসারণ সহায়তার জন্য আবেদন করা হইল। এই\n                                          আবেদনপত্রে প্রদত্ত তথ্যাদি/ঘোষণা সম্পূর্ণ সঠিক। যদি পরবর্তীতে ইহাতে কোন ভুল/অসত্য/প্রতারণা/জালিয়াতি প্রমাণিত হয় তবে গ"হীত সহায়তার সমুদয় অর্থ বা উহার\n                                          অংশবিশেষ আমার/আমাদের নিকট হইতে আমাদের ব্যাংক হিসাব আদায় করিয়া লওয়া যাইবে।\n                                      ')])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "150px",
+      border: "0",
+      "vertical-align": "top",
+      "padding-top": "100px"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_vm._v(" তারিখঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "vertical-align": "top",
+      border: "0",
+      height: "150px",
+      "padding-top": "100px"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      width: "270px",
+      "text-align": "center",
+      "float": "right",
+      "border-top": "1px dashed black"
+    }
+  }, [_vm._v("\n                                          আবেদনকারী প্রতিষ্ঠানের স্বত্তাধিকারী/"), _c("br"), _vm._v("ক্ষমতাপ্রপ্ত কর্মকর্তার স্বাক্ষর ও পদবী।    \n                                          ")])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true&":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true& ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8 text-left d-flex"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$emit("hideModal");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(_vm._s(_vm.item.invoice_no) + " Invoice Details")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_vm._m(0), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("(ক) আবেদনকারী প্রতিষ্ঠানের নাম ঃ "), _c("b", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.item.unit_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-left": "55px",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("ঠিকানা ঃ "), _c("span", {
+    domProps: {
+      innerHTML: _vm._s(_vm.item.unit_address)
+    }
+  })])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("(খ) রপ্তনী ঋনপত্র/চুক্তিপত্র নম্বর,তারিখ ও মূল্য ঃ " + _vm._s(_vm.item.sales_contracts) + " 1% SPECIAL CASH SUBSIDY (" + _vm._s(_vm.item.code) + ", PART-01)")])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4)])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.btb_group, function (btb_group, group_name) {
+    return [group_name === "Local" ? [_vm._l(btb_group, function (btb, i) {
+      return [_c("tr", {
+        key: group_name + i + "_" + 1
+      }, [_c("td", {
+        staticStyle: {
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.supplier_name) + ", " + _vm._s(btb.supplier_address))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.items))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0"
+        }
+      }, [_vm._v(" " + _vm._s(_vm.item.lc_currency === "BDT" ? "৳" : "$") + " " + _vm._s(btb.lc_value))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0",
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(btb.lc_number) + " "), _c("br"), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.lc_date))])])])];
+    })] : _vm._e()];
+  }), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(9), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.btb_group, function (btb_group, group_name) {
+    return [group_name === "Foreign" ? [_vm._l(btb_group, function (btb, i) {
+      return [_c("tr", {
+        key: group_name + i + "_" + 1
+      }, [_c("td", {
+        staticStyle: {
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.supplier_name) + ", " + _vm._s(btb.supplier_address))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "border-left": "0",
+          "border-right": "0",
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.items))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0",
+          "border-right": "0"
+        }
+      }, [_vm._v(_vm._s(btb.lc_number) + " "), _c("br"), _vm._v(" "), _c("span", {
+        staticStyle: {
+          "text-transform": "uppercase"
+        }
+      }, [_vm._v(_vm._s(btb.lc_date))])]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center",
+          "border-left": "0"
+        }
+      }, [_vm._v(" " + _vm._s(_vm.item.lc_currency === "BDT" ? "৳" : "$") + " " + _vm._s(btb.lc_value))])])];
+    })] : _vm._e()];
+  }), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm._m(11)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.invoices, function (invoice, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.fabric_description))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.total_invoice_qty))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.cnt_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.total_invoice_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.vessel_sail))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.rim_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.bank_sub_date))])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    }
+  }, [_vm._v(_vm._s(_vm.item.invoice_qty) + " PCS")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    }
+  }, [_vm._v("$" + _vm._s(_vm.item.total_invoice_value))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      border: "0"
+    }
+  }, [_vm._v("$" + _vm._s(_vm.item.total_rim_value))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "0"
+    }
+  })]), _vm._v(" "), _vm._m(13), _vm._v(" "), _vm._m(14)], 2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_vm._m(15), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.invoices, function (invoice, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.rim_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v("0")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("0")]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "border-left": "0"
+      }
+    }, [_vm._v("$" + _vm._s(parseFloat(invoice.rim_value).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        "text-transform": "uppercase",
+        "border-left": "0"
+      }
+    }, [_vm._v(_vm._s(invoice.rim_value * 0.04))])]);
+  }), _vm._v(" "), _c("tr", [_vm._m(16), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.item.rim_value_total))])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.item.rim_value_total))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$" + _vm._s(_vm.item.incentive_value_total))])])]), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22)], 2)])])])])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless custom-table",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      width: "70%"
+    }
+  }, [_vm._v("(অনুচ্ছেদ ০৩ (খ) এফই সার্কুলার নং ০১/২০২০ দ্রষ্টব্য)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    },
+    attrs: {
+      width: "30%"
+    }
+  }, [_vm._v("ফরম ”ক”")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", {
+    staticStyle: {
+      "text-decoration": "underline",
+      "font-size": "14px"
+    }
+  }, [_vm._v("বস্ত্রখাতে রপ্তানিতে বিশেষ নগদ সহায়তার আবেদন পত্র।")])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  })])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-left": "55px",
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("রপ্তানি নিবন্ধন সনদ পত্র নং  ঃ 260326210105919")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  }, [_vm._v("(পাঠযোগ্য সত্যায়িত কপি দাখিল করতে হবে)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("(গ) রপ্তানিকৃত পণ্য ঊৎপাদনে ব্যবহিৃত পণ্যের স্থানীয় সংগ্রহসূত্র, পরিমাণ ও মূল্য "), _c("br"), _vm._v(" ঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "40%",
+      colspan: "2"
+    }
+  }, [_vm._v("সররাহকারীর নাম ও ঠিকানা")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_vm._v("পরিমান")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("মূল্য")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._v("পরিশোধ পদ্ধতি")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "border-left": "0",
+      "border-right": "0",
+      "border-bottom": "0",
+      "padding-top": "15px"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("\n                                          (৩ নং কলামে ঊলেখিত\n                                          ঋনপত্রগুলির পাঠযোগ্য সত্যায়িত কপি দাখিল করিতে হইবে। রপ্তনি পন্যের বর্ননা, পরিমান, মূল্য এবং সংগ্রহসূত্রের বিষয়ে\n                                          বিজিএমইএ/বিকেএমইএ/বিটিএমএ প্রদত্ত সনদপত্র দাখিল করিতে হইবে।)\n                                      ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "0"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("ফরম ”ক”")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("(২) আমদানী কৃত আনুসংগিক ঊপকরণাদিঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "40%",
+      colspan: "2"
+    }
+  }, [_vm._v("সররাহকারীর নাম ও ঠিকানা")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "20%"
+    }
+  }, [_vm._v("পন্যের নাম ও পরিমান")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._v("অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / "), _c("br"), _vm._v("ডকুমেন্টারী কালেকশন নম্বর, তারিখ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("মূল্য")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "border-left": "0",
+      "border-right": "0",
+      "border-bottom": "0",
+      "padding-top": "10px"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("\n                                          (৩ নং কলামে ঊলেখিত ঋনপত্রগুলির পাঠযোগ্য সত্যায়িত কপি দাখিল করিতে হইবে। )\n                                      ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0",
+      "padding-top": "15px"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_vm._v("(ঘ) রপ্তানি চালানের বিবরনঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%",
+      colspan: "2"
+    }
+  }, [_vm._v("পন্যের বর্ননা")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("পরিমান")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("আমদানিকারক দেশের নাম")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("ইনভয়েস মূল্য"), _c("br"), _vm._v("(বৈদেশিক মুদ্রায়)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("জাহাজীকরনের"), _c("br"), _vm._v("তারিখ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("ইএক্সপি নম্বর")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "20%",
+      colspan: "2"
+    }
+  }, [_vm._v("বৈদেশিক মুদ্রায় প্রত্যাবাসিত রপ্তানি"), _c("br"), _vm._v("মূল্য ও প্রত্যাবাসনের তারিখ")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৫")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৬")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("৭")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-top": "10px",
+      border: "0"
+    },
+    attrs: {
+      colspan: "9"
+    }
+  }, [_vm._v("(রপ্তানি ইনভয়েস, প্যাকিং লিষ্ট এবং বিল অব লেডিং/এয়ারওয়ে বিল ইত্যাদির সত্যায়িত পাঠযোগ্য কপি এবং মূল রপ্তানিমূল্য প্রত্যাবাসন সনদপত্র (পিআরসি) দাখিল করিতে হইবে।)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "padding-bottom": "15px",
+      border: "0"
+    },
+    attrs: {
+      colspan: "9"
+    }
+  }, [_vm._v("(ঙ) বাজার স¤প্রসারণ সহায়তার আবেদনকৃত অংকঃ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "25%",
+      colspan: "2"
+    }
+  }, [_vm._v("প্রত্যাবাসিত রপ্তানিমূল্য")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার পরিমাণ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("বৈদেশিক মুদ্রায় বিদেশে পরিশোধ্য কমিশন, ইনসুরেন্স ইত্যাদি"), _c("br"), _vm._v("(যদি থাকে)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("নীট এফওবি রপ্তানি মূল্য"), _c("br"), _vm._v("(১)-(২+৩)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "verticle-align": "top"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("প্রাপ্য সহয়তা")])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("১")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("২")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৩")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৪")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("৫")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$0.00")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "right"
+    }
+  }, [_c("b", [_vm._v("$0.00")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("*২ নং অনুছেদ উল্লেখিত হার।")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("(প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার উল্লেখিত সম্বলিত ফ্রেইট সার্টিফিকেটের সত্যায়িত কপি দাখিল করিতে হইবে।)")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "0"
+    },
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v('\n                                          এই মর্মে অঙ্গিকার করা যাইতেছে যে, আমাদেও নিজস্ব কারখানায় প্রক্রিয়াজাত/উৎপাদিত পণ্য রপ্তানির বিপরীতে বাজার স¤প্রসারণ সহায়তার জন্য আবেদন করা হইল। এই\n                                          আবেদনপত্রে প্রদত্ত তথ্যাদি/ঘোষণা সম্পূর্ণ সঠিক। যদি পরবর্তীতে ইহাতে কোন ভুল/অসত্য/প্রতারণা/জালিয়াতি প্রমাণিত হয় তবে গ"হীত সহায়তার সমুদয় অর্থ বা উহার\n                                          অংশবিশেষ আমার/আমাদের নিকট হইতে আমাদের ব্যাংক হিসাব আদায় করিয়া লওয়া যাইবে।\n                                      ')])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "150px",
+      border: "0",
+      "vertical-align": "top",
+      "padding-top": "100px"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_vm._v(" তারিখঃ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      "vertical-align": "top",
+      border: "0",
+      height: "150px",
+      "padding-top": "100px"
+    },
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      width: "270px",
+      "text-align": "center",
+      "float": "right",
+      "border-top": "1px dashed black"
+    }
+  }, [_vm._v("\n                                          আবেদনকারী প্রতিষ্ঠানের স্বত্তাধিকারী/"), _c("br"), _vm._v("ক্ষমতাপ্রপ্ত কর্মকর্তার স্বাক্ষর ও পদবী।    \n                                          ")])])]);
 }];
 render._withStripped = true;
 
@@ -73616,7 +77363,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Declaration List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Declaration List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -73638,255 +77385,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -73944,7 +77463,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -74117,7 +77636,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -74431,7 +77950,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Export Delivery Address List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Export Delivery Address List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -74453,255 +77972,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -74735,8 +78026,11 @@ var render = function render() {
       expression: "dialogDelete"
     }
   }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete ?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticClass: "font-weight-bold text-center",
+    staticStyle: {
+      "font-size": "18px"
+    }
+  }, [_vm._v("Are you sure you want to delete " + _vm._s(_vm.fieldsEdit.delivery_address) + " ?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -74759,7 +78053,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -74997,7 +78291,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -79070,7 +82364,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Shipping Document List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Shipping Document List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -79092,255 +82386,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -79398,7 +82464,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -79613,7 +82679,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -79656,7 +82722,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Unit Wise Setup List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Unit Wise Setup List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -79678,255 +82744,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -79984,7 +82822,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -80662,7 +83500,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -81884,7 +84722,7 @@ var render = function render() {
               _vm.filterNameInput = "";
             }
           }
-        }, [_vm._v("Clean")])], 1)])];
+        }, [_vm._v("\n                                                    Clean\n                                                ")])], 1)])];
       }
     }, {
       key: "header.File_email",
@@ -81943,7 +84781,7 @@ var render = function render() {
               _vm.filterEmailInput = "";
             }
           }
-        }, [_vm._v("Clean")])], 1)])];
+        }, [_vm._v("\n                                                    Clean\n                                                ")])], 1)])];
       }
     }, {
       key: "header.File_type",
@@ -82002,7 +84840,7 @@ var render = function render() {
               _vm.filterTypeInput = "";
             }
           }
-        }, [_vm._v("Clean")])], 1)])];
+        }, [_vm._v("\n                                                    Clean\n                                                ")])], 1)])];
       }
     }, {
       key: "item.index",
@@ -82085,7 +84923,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("\n                                                                    Bank\n                                                                    Submission\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_sub_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Bank\n                                                                    Bill No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_bill_no) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Courier\n                                                                    No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.courier_no) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Courier\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.negotiation_date) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                Discrepancy Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.description_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                   Payment Due Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.payment_due_date) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                   Statement\n                                                                   Date\n                                                               ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                   " + _vm._s(_vm.fields.statement_date) + "\n                                                               ")])])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("\n                                                                    Bank Submission Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_sub_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Bank Bill No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_bill_no) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Courier No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.courier_no) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Courier Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.negotiation_date) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Discrepancy Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.description_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Payment Due Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.payment_due_date) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Statement Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.statement_date) + "\n                                                                ")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -82187,9 +85025,9 @@ var render = function render() {
     attrs: {
       "for": "bank_sub_date"
     }
-  }, [_vm._v("Bank Doc Submission\n                                                        Date")]), _vm._v(" "), _vm.errors.bank_sub_date ? _c("small", {
+  }, [_vm._v("Bank Doc Submission Date")]), _vm._v(" "), _vm.errors.bank_sub_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bank_sub_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.bank_sub_date[0]) + "\n                                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -82226,7 +85064,7 @@ var render = function render() {
     }
   }, [_vm._v("Bank Bill No")]), _vm._v(" "), _vm.errors.bank_bill_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bank_bill_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.bank_bill_no[0]) + "\n                                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -82263,7 +85101,7 @@ var render = function render() {
     }
   }, [_vm._v("Courier No")]), _vm._v(" "), _vm.errors.courier_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.courier_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.courier_no[0]) + "\n                                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -82300,7 +85138,7 @@ var render = function render() {
     }
   }, [_vm._v("Courier Date")]), _vm._v(" "), _vm.errors.negotiation_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.negotiation_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.negotiation_date[0]) + "\n                                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -82335,9 +85173,9 @@ var render = function render() {
     attrs: {
       "for": "description_date"
     }
-  }, [_vm._v("Discrepancy\n                                                        Date")]), _vm._v(" "), _vm.errors.description_date ? _c("small", {
+  }, [_vm._v("Discrepancy Date")]), _vm._v(" "), _vm.errors.description_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.description_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.description_date[0]) + "\n                                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -82374,7 +85212,7 @@ var render = function render() {
     }
   }, [_vm._v("Payment Due Date")]), _vm._v(" "), _vm.errors.description_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.description_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.description_date[0]) + "\n                                                    ")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -82409,9 +85247,9 @@ var render = function render() {
     attrs: {
       "for": "statement_date"
     }
-  }, [_vm._v("Statement\n                                                        Date")]), _vm._v(" "), _vm.errors.statement_date ? _c("small", {
+  }, [_vm._v("Statement Date")]), _vm._v(" "), _vm.errors.statement_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.statement_date[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        " + _vm._s(_vm.errors.statement_date[0]) + "\n                                                    ")]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -145375,7 +148213,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Machine Library List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Machine Library List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -145391,261 +148229,124 @@ var render = function render() {
       expression: "search"
     }
   })], 1)], 1), _vm._v(" "), _c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body approval-panel-body mobile-view",
+    staticStyle: {
+      display: "none"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered text-center"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      width: "5%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "20%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Machine Full Name")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "20%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Machine Short Name")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "20%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Brand Name")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "35%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.filteredData, function (data, k) {
+    return _c("tr", {
+      key: k
+    }, [_c("th", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.machine_full_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.machine_short_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.brand_name))]), _vm._v(" "), _c("td", [_c("a", {
+      staticClass: "btn btn-xs btn-primary text-white article-update",
+      attrs: {
+        type: "button"
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-eye bigger-120"
+    })]), _vm._v(" "), _c("a", {
+      staticClass: "btn btn-xs btn-success text-white"
+    }, [_c("i", {
+      staticClass: "fa fa-check"
+    })])])]);
+  }), 0)]), _vm._v(" "), _c("div", [_c("div", {
+    staticClass: "dataTables_info pl-1"
+  }, [_vm._v("\n        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "\n           \n        "), _c("button", {
+    staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
+    attrs: {
+      type: "button",
+      "aria-label": "Previous page"
+    },
+    on: {
+      click: _vm.prevItem
+    }
+  }, [_c("span", {
+    staticClass: "v-btn__content"
+  }, [_c("i", {
+    staticClass: "v-icon notranslate mdi mdi-chevron-left theme--light",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])]), _vm._v("\n           \n        "), _c("button", {
+    staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
+    attrs: {
+      type: "button",
+      "aria-label": "Next page"
+    },
+    on: {
+      click: _vm.nextItem
+    }
+  }, [_c("span", {
+    staticClass: "v-btn__content"
+  }, [_c("i", {
+    staticClass: "v-icon notranslate mdi mdi-chevron-right theme--light",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "panel-body approval-panel-body web-view"
   }, [_c("v-data-table", {
     staticClass: "elevation-2",
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -147493,7 +150194,21 @@ var render = function render() {
     attrs: {
       id: "printArea"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("table", {
+  }, [_c("table", {
+    staticClass: "table table-borderless",
+    attrs: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm._m(0), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("h4", {
+    staticClass: "title",
+    staticStyle: {
+      "font-weight": "bold"
+    }
+  }, [_vm._v(_vm._s(_vm.item.unit_name))])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered",
     attrs: {
       width: "100%"
@@ -147576,12 +150291,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("table", {
-    staticClass: "table table-borderless",
-    attrs: {
-      width: "100%"
-    }
-  }, [_c("tbody", [_c("tr", [_c("td", {
+  return _c("tr", [_c("td", {
     staticStyle: {
       "text-align": "center"
     }
@@ -147590,7 +150300,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "font-weight": "bold"
     }
-  }, [_vm._v("Operator Skill Assesment")])])])])]);
+  }, [_vm._v("Operator Skill Assessment")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -148811,7 +151521,32 @@ var render = function render() {
     staticClass: "headline"
   }, [_c("div", {
     staticClass: "row"
-  }, [_vm._m(1), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "25%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-6",
     staticStyle: {
       width: "50%",
@@ -148828,6 +151563,12 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
+  }, [_vm._v("Unit "), _c("b", [_vm._v(": "), _vm._l(_vm.getData.input.unit, function (u) {
+    return _c("span", [_vm._v(" " + _vm._s(_vm.getData.unit[u].hr_unit_short_name) + ",  ")]);
+  })], 2)]), _vm._v(" "), _c("h5", {
+    staticStyle: {
+      "text-align": "center"
+    }
   }, [_vm._v("Total Employee "), _c("b", [_vm._v(": " + _vm._s(_vm.getData.totalEmployees))])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-3",
     staticStyle: {
@@ -148839,7 +151580,7 @@ var render = function render() {
     on: {
       scroll: _vm.onScroll
     }
-  }, [_c("table", {
+  }, [_vm.fields.report_type === "skill-matrix" ? _c("table", {
     staticClass: "table table-bordered table-hover table-head",
     staticStyle: {
       width: "100%",
@@ -148867,7 +151608,7 @@ var render = function render() {
     attrs: {
       colspan: _vm.getData.columnSumCount
     }
-  }, [_vm._v("Operator Summery")])]), _vm._v(" "), _c("tr", [_vm._l(_vm.columnSequence, function (col) {
+  }, [_vm._v("Operator Summary")])]), _vm._v(" "), _c("tr", [_vm._l(_vm.columnSequence, function (col) {
     return _c("th", {
       staticClass: "capitalize cursor-pointer text-center bg-primary text-white",
       on: {
@@ -148918,7 +151659,36 @@ var render = function render() {
     }
   }, [_c("p", {
     staticClass: "text-center"
-  }, [_vm._v("No Data Found!")])])]) : _vm._e()], 2)])])])])])])]);
+  }, [_vm._v("No Data Found!")])])]) : _vm._e()], 2)]) : [_c("div", {
+    staticClass: "row m-0"
+  }, _vm._l(_vm.resultData, function (lineWise, k) {
+    return _c("div", {
+      staticClass: "col-6",
+      staticStyle: {
+        "margin-bottom": "20px"
+      }
+    }, [_c("table", {
+      staticClass: "table table-bordered table-hover table-head",
+      staticStyle: {
+        width: "100%",
+        border: "0 !important",
+        "margin-bottom": "0",
+        "font-size": "14px",
+        "text-align": "left"
+      },
+      attrs: {
+        border: "1",
+        cellpadding: "5"
+      }
+    }, [_c("thead", [_c("tr", [_c("th", {
+      staticClass: "text-center",
+      attrs: {
+        colspan: "4"
+      }
+    }, [_vm._v(_vm._s(k))])]), _vm._v(" "), _vm._m(1, true)]), _vm._v(" "), _c("tbody", [_vm._l(lineWise.data, function (d, dk) {
+      return _c("tr", [_c("td", [_vm._v(_vm._s(_vm.getData.designation[dk] ? _vm.getData.designation[dk].hr_designation_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.person))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.percent) + " %")]), _vm._v(" "), _c("td")]);
+    }), _vm._v(" "), _c("tr", [_vm._m(2, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(lineWise.total))])]), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td")])], 2)])]);
+  }), 0)]], 2)])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -148968,28 +151738,27 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("div", {
-    staticClass: "col-sm-3",
-    staticStyle: {
-      width: "25%",
-      "float": "left"
-    }
-  }, [_c("button", {
-    staticClass: "btn btn-sm btn-primary hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      onclick: "printDiv('report-section')",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Print Report"
-    }
-  }, [_c("i", {
-    staticClass: "las la-print"
-  })])]);
+  return _c("tr", [_c("th", {
+    staticClass: "bg-info text-white"
+  }, [_vm._v("Grade")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-info text-white"
+  }, [_vm._v("Person")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-info text-white"
+  }, [_vm._v("Percentage")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-info text-white"
+  }, [_vm._v("Remarks")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", [_c("b", [_vm._v("100.00 %")])]);
 }];
 render._withStripped = true;
 
@@ -151876,7 +154645,7 @@ var render = function render() {
   }, [_vm._l(_vm.orderList, function (item, f) {
     return _c("tr", {
       key: f
-    }, [_c("td", [_vm._v(" " + _vm._s(item.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.season_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(item.item_description) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(item.composition) + ", " + _vm._s(item.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v(" " + _vm._s(item.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_delivery_date) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.season_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(item.item_description) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(item.composition) + ", " + _vm._s(item.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color & Size")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -152066,7 +154835,8 @@ var render = function render() {
     attrs: {
       singleBom: _vm.singleBom,
       tapes: _vm.tapes,
-      fields: _vm.fields
+      fields: _vm.fields,
+      uom: _vm.attributes.uom
     },
     on: {
       submitForm: _vm.submitFormData
@@ -152757,6 +155527,8 @@ var staticRenderFns = [function () {
     staticClass: "vertical-align"
   }, [_vm._v("Order No ")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
+  }, [_vm._v("Order Delivery")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align"
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Season ")]), _vm._v(" "), _c("th", {
@@ -152788,7 +155560,7 @@ var staticRenderFns = [function () {
 
   return _c("td", {
     attrs: {
-      colspan: "11"
+      colspan: "12"
     }
   }, [_c("h4", {
     staticClass: "text-center"
@@ -152975,7 +155747,8 @@ var render = function render() {
     attrs: {
       singleBom: _vm.singleBom,
       tapes: _vm.tapes,
-      fields: _vm.fields
+      fields: _vm.fields,
+      uom: _vm.attributes.uom
     },
     on: {
       submitForm: _vm.submitFormData
@@ -154517,7 +157290,46 @@ var render = function render() {
     attrs: {
       "for": "increase_price"
     }
-  }, [_vm._v("Increment Price (cm)")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Increment Price (cm)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2",
+    staticStyle: {
+      "z-index": "999999999"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.uom,
+      label: "measurement_short_name",
+      reduce: function reduce(um) {
+        return um.id;
+      },
+      placeholder: "Choose UOM...",
+      id: "uom"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.hr_unit_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.measurement_short_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.singleBom.zipper_uom,
+      callback: function callback($$v) {
+        _vm.$set(_vm.singleBom, "zipper_uom", $$v);
+      },
+      expression: "singleBom.zipper_uom"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "increase_price"
+    }
+  }, [_vm._v("Measurement UOM")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       height: "55vh",
@@ -154622,17 +157434,17 @@ var render = function render() {
       staticClass: "sticky-heading"
     }), _vm._v(" "), _c("td", {
       staticClass: "sticky-heading text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "sticky-heading text-center"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
       attrs: {
         "data-toggle": "tooltip",
         "data-placement": "top",
         title: "",
-        "data-original-title": "Total Order Require Quantity"
+        "data-original-title": "Total Costing Require Quantity"
       }
     }, [_vm._v(" " + _vm._s(parseInt(Math.round(_vm.singleBom.precost_req_qty))))])]), _vm._v(" "), _c("td", {
-      staticClass: "sticky-heading"
-    }), _vm._v(" "), _c("td", {
       staticClass: "text-right sticky-heading"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
@@ -154951,7 +157763,7 @@ var render = function render() {
       staticClass: "text-center tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold",
-      "class": parseFloat(orderDeta.orderBom.total_booking_require_qty) < parseFloat(orderDeta.orderBom.total_booking_qty) ? "text-danger" : "text-dark",
+      "class": parseInt(Math.round(_vm.singleBom.precost_req_qty)) < parseFloat(orderDeta.orderBom.total_booking_qty) ? "text-danger" : "text-dark",
       attrs: {
         "data-toggle": "tooltip",
         "data-placement": "top",
@@ -155347,7 +158159,46 @@ var render = function render() {
     attrs: {
       "for": "increase_price"
     }
-  }, [_vm._v("Increment Price (cm)")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Increment Price (cm)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2",
+    staticStyle: {
+      "z-index": "999999999"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.uom,
+      label: "measurement_short_name",
+      reduce: function reduce(um) {
+        return um.id;
+      },
+      placeholder: "Choose UOM...",
+      id: "uom"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.hr_unit_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.measurement_short_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.fields.zipper_uom,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "zipper_uom", $$v);
+      },
+      expression: "fields.zipper_uom"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "increase_price"
+    }
+  }, [_vm._v("Measurement UOM")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       height: "55vh",
@@ -155400,17 +158251,17 @@ var render = function render() {
       staticClass: "sticky-heading"
     }), _vm._v(" "), _c("td", {
       staticClass: "sticky-heading"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "sticky-heading text-center"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
       attrs: {
         "data-toggle": "tooltip",
         "data-placement": "top",
         title: "",
-        "data-original-title": "Total Order Require Quantity"
+        "data-original-title": "Total Costing Require Quantity"
       }
     }, [_vm._v(" " + _vm._s(parseInt(Math.round(_vm.singleBom.precost_req_qty))))])]), _vm._v(" "), _c("td", {
-      staticClass: "sticky-heading"
-    }), _vm._v(" "), _c("td", {
       staticClass: "text-center sticky-heading"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
@@ -155726,7 +158577,7 @@ var render = function render() {
       staticClass: "text-center tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold",
-      "class": parseFloat(orderDeta.orderBom.total_booking_require_qty) < parseFloat(orderDeta.orderBom.total_booking_qty) ? "text-danger" : "text-dark",
+      "class": parseInt(Math.round(_vm.singleBom.precost_req_qty)) < parseFloat(orderDeta.orderBom.total_booking_qty) ? "text-danger" : "text-dark",
       attrs: {
         "data-toggle": "tooltip",
         "data-placement": "top",
@@ -156608,7 +159459,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2 br-1"
   }, [_c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(21), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
@@ -156635,7 +159486,7 @@ var render = function render() {
       }
     }, [_vm._v(_vm._s(k) + " Cost")])]);
   })], 2), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(22), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.dependencyColumn, function (column, k) {
@@ -157414,7 +160265,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2 br-1"
   }, [_c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(25), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
@@ -157441,7 +160292,7 @@ var render = function render() {
       }
     }, [_vm._v(_vm._s(k) + " Cost")])]);
   })], 2), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(26), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.dependencyColumn, function (column, k) {
@@ -163322,7 +166173,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2 br-1"
   }, [_c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(22), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
@@ -164093,7 +166944,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2 br-1"
   }, [_c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(24), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
@@ -177704,310 +180555,15 @@ var render = function render() {
       }
     },
     scopedSlots: _vm._u([{
-      key: "header.sup_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.phone",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterPhoneInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterPhoneInput,
-            callback: function callback($$v) {
-              _vm.filterPhoneInput = $$v;
-            },
-            expression: "filterPhoneInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterPhoneInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterMobileInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterMobileInput,
-            callback: function callback($$v) {
-              _vm.filterMobileInput = $$v;
-            },
-            expression: "filterMobileInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterMobileInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.sup_email",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.sup_type",
-      fn: function fn(_ref9) {
-        var header = _ref9.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref10) {
-              var on = _ref10.on,
-                  attrs = _ref10.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref12) {
-        var item = _ref12.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_vm.attributes.edit ? _c("a", {
           staticClass: "btn btn-xs btn-primary text-white",
           on: {
@@ -180645,7 +183201,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2 br-1"
   }, [_c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(21), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
@@ -181275,7 +183831,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-2 br-1"
   }, [_c("div", {
-    staticClass: "form-group mb-2 report-section-fixed"
+    staticClass: "form-group mb-2 report-section-fixed1"
   }, [_vm._m(23), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availColumn, function (column, k) {
@@ -222747,6 +225303,25 @@ exports.push([module.i, "\n.floating-title[data-v-21ae17c7] {\r\n    position: a
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.floating-title[data-v-7339a571] {\r\n    position: absolute;\r\n    top: -13px;\r\n    left: 15px;\r\n    background: white;\r\n    padding: 0px 5px 5px 5px;\r\n    font-weight: 500;\n}\n.bordered[data-v-7339a571] {\r\n    border: 1px #ccc solid;\n}\n.icon-input[data-v-7339a571] {\r\n    position: relative;\n}\n.icon-input i[data-v-7339a571] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.sticky-head[data-v-7339a571]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 1055;\n}\n.invoice_list td[data-v-7339a571]{\r\n    font-size: 11px;\n}\n.modal-header[data-v-7339a571] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.modal-header[data-v-7339a571] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7339a571] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-7339a571] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue?vue&type=style&index=0&id=4941d21b&scoped=true&lang=css&":
 /*!*************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue?vue&type=style&index=0&id=4941d21b&scoped=true&lang=css& ***!
@@ -222766,6 +225341,25 @@ exports.push([module.i, "\n.floating-title[data-v-4941d21b] {\r\n    position: a
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css&":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-55109487] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\ntable[data-v-55109487] {\r\n    margin:0 !important;\r\n    color: black !important;\n}\n.table-bordered[data-v-55109487]{\r\n    border: 0px !important;\n}\n.table-bordered th[data-v-55109487], .table-bordered td[data-v-55109487]{\r\n    border: 1px solid black;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=style&index=0&id=2f3c4552&scoped=true&lang=css&":
 /*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=style&index=0&id=2f3c4552&scoped=true&lang=css& ***!
@@ -222779,6 +225373,63 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.modal-header[data-v-2f3c4552] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\ntable[data-v-2f3c4552] {\r\n    margin:0 !important;\r\n    color: black !important;\n}\n.table-bordered[data-v-2f3c4552]{\r\n    border: 0px !important;\n}\n.table-bordered th[data-v-2f3c4552], .table-bordered td[data-v-2f3c4552]{\r\n    border: 1px solid black;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css&":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-0f1cae8b] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\ntable[data-v-0f1cae8b] {\r\n    margin:0 !important;\r\n    color: black !important;\n}\n.table-bordered[data-v-0f1cae8b]{\r\n    border: 0px !important;\n}\n.table-bordered th[data-v-0f1cae8b], .table-bordered td[data-v-0f1cae8b]{\r\n    border: 1px solid black;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-4e02dace] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\ntable[data-v-4e02dace] {\r\n    margin:0 !important;\r\n    color: black !important;\n}\n.table-bordered[data-v-4e02dace]{\r\n    border: 0px !important;\n}\n.table-bordered th[data-v-4e02dace], .table-bordered td[data-v-4e02dace]{\r\n    border: 1px solid black;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-4da149a6] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\ntable[data-v-4da149a6] {\r\n    margin:0 !important;\r\n    color: black !important;\n}\n.table-bordered[data-v-4da149a6]{\r\n    border: 0px !important;\n}\n.table-bordered th[data-v-4da149a6], .table-bordered td[data-v-4da149a6]{\r\n    border: 1px solid black;\n}\r\n", ""]);
 
 // exports
 
@@ -222835,7 +225486,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -222873,7 +225524,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -222949,7 +225600,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -222968,7 +225619,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -223025,7 +225676,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -299254,6 +301905,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue?vue&type=style&index=0&id=4941d21b&scoped=true&lang=css&":
 /*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue?vue&type=style&index=0&id=4941d21b&scoped=true&lang=css& ***!
@@ -299284,6 +301965,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=style&index=0&id=2f3c4552&scoped=true&lang=css&":
 /*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=style&index=0&id=2f3c4552&scoped=true&lang=css& ***!
@@ -299293,6 +302004,96 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormGhaModal.vue?vue&type=style&index=0&id=2f3c4552&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue?vue&type=style&index=0&id=2f3c4552&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css&":
+/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css& ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -375506,6 +378307,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue":
+/*!********************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue ***!
+  \********************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _CashIncentiveEdit_vue_vue_type_template_id_7339a571_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true& */ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true&");
+/* harmony import */ var _CashIncentiveEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CashIncentiveEdit.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _CashIncentiveEdit_vue_vue_type_style_index_0_id_7339a571_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css& */ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _CashIncentiveEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _CashIncentiveEdit_vue_vue_type_template_id_7339a571_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _CashIncentiveEdit_vue_vue_type_template_id_7339a571_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "7339a571",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CashIncentiveEdit.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_style_index_0_id_7339a571_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=style&index=0&id=7339a571&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_style_index_0_id_7339a571_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_style_index_0_id_7339a571_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_style_index_0_id_7339a571_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_style_index_0_id_7339a571_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true&":
+/*!***************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true& ***!
+  \***************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_template_id_7339a571_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue?vue&type=template&id=7339a571&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_template_id_7339a571_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_CashIncentiveEdit_vue_vue_type_template_id_7339a571_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue":
 /*!*********************************************************************************!*\
   !*** ./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue ***!
@@ -375593,6 +378481,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue":
+/*!****************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue ***!
+  \****************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FormGha1Modal_vue_vue_type_template_id_55109487_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true& */ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true&");
+/* harmony import */ var _FormGha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FormGha1Modal.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FormGha1Modal_vue_vue_type_style_index_0_id_55109487_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css& */ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FormGha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FormGha1Modal_vue_vue_type_template_id_55109487_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FormGha1Modal_vue_vue_type_template_id_55109487_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "55109487",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormGha1Modal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css&":
+/*!*************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_style_index_0_id_55109487_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=style&index=0&id=55109487&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_style_index_0_id_55109487_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_style_index_0_id_55109487_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_style_index_0_id_55109487_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_style_index_0_id_55109487_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true&":
+/*!***********************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true& ***!
+  \***********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_template_id_55109487_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormGha1Modal.vue?vue&type=template&id=55109487&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_template_id_55109487_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGha1Modal_vue_vue_type_template_id_55109487_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue":
 /*!***************************************************************************!*\
   !*** ./resources/js/components/Commercial/CashIncentive/FormGhaModal.vue ***!
@@ -375675,6 +378650,267 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGhaModal_vue_vue_type_template_id_2f3c4552_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormGhaModal_vue_vue_type_template_id_2f3c4552_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue":
+/*!****************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue ***!
+  \****************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FormKha1Modal_vue_vue_type_template_id_0f1cae8b_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true& */ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true&");
+/* harmony import */ var _FormKha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FormKha1Modal.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FormKha1Modal_vue_vue_type_style_index_0_id_0f1cae8b_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css& */ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FormKha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FormKha1Modal_vue_vue_type_template_id_0f1cae8b_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FormKha1Modal_vue_vue_type_template_id_0f1cae8b_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "0f1cae8b",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKha1Modal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css&":
+/*!*************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_style_index_0_id_0f1cae8b_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=style&index=0&id=0f1cae8b&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_style_index_0_id_0f1cae8b_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_style_index_0_id_0f1cae8b_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_style_index_0_id_0f1cae8b_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_style_index_0_id_0f1cae8b_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true&":
+/*!***********************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true& ***!
+  \***********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_template_id_0f1cae8b_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKha1Modal.vue?vue&type=template&id=0f1cae8b&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_template_id_0f1cae8b_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKha1Modal_vue_vue_type_template_id_0f1cae8b_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue":
+/*!***************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue ***!
+  \***************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FormKhaModal_vue_vue_type_template_id_4e02dace_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true& */ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true&");
+/* harmony import */ var _FormKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FormKhaModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FormKhaModal_vue_vue_type_style_index_0_id_4e02dace_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css& */ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FormKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FormKhaModal_vue_vue_type_template_id_4e02dace_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FormKhaModal_vue_vue_type_template_id_4e02dace_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "4e02dace",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/CashIncentive/FormKhaModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKhaModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css&":
+/*!************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_style_index_0_id_4e02dace_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=style&index=0&id=4e02dace&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_style_index_0_id_4e02dace_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_style_index_0_id_4e02dace_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_style_index_0_id_4e02dace_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_style_index_0_id_4e02dace_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true& ***!
+  \**********************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_template_id_4e02dace_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormKhaModal.vue?vue&type=template&id=4e02dace&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_template_id_4e02dace_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormKhaModal_vue_vue_type_template_id_4e02dace_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue":
+/*!*************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue ***!
+  \*************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _FormOnePercentKhaModal_vue_vue_type_template_id_4da149a6_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true& */ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true&");
+/* harmony import */ var _FormOnePercentKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./FormOnePercentKhaModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _FormOnePercentKhaModal_vue_vue_type_style_index_0_id_4da149a6_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css& */ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _FormOnePercentKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _FormOnePercentKhaModal_vue_vue_type_template_id_4da149a6_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _FormOnePercentKhaModal_vue_vue_type_template_id_4da149a6_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "4da149a6",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=script&lang=js&":
+/*!**************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=script&lang=js& ***!
+  \**************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormOnePercentKhaModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css&":
+/*!**********************************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css& ***!
+  \**********************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_style_index_0_id_4da149a6_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=style&index=0&id=4da149a6&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_style_index_0_id_4da149a6_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_style_index_0_id_4da149a6_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_style_index_0_id_4da149a6_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_style_index_0_id_4da149a6_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true&":
+/*!********************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true& ***!
+  \********************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_template_id_4da149a6_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/CashIncentive/FormOnePercentKhaModal.vue?vue&type=template&id=4da149a6&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_template_id_4da149a6_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_FormOnePercentKhaModal_vue_vue_type_template_id_4da149a6_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -394889,6 +398125,7 @@ Vue.component('foc-list', __webpack_require__(/*! ./../components/Commercial/imp
 Vue.component('bill-of-entry-submission-list', __webpack_require__(/*! ./../components/Commercial/import/Bill_of_Entry_submission/index.vue */ "./resources/js/components/Commercial/import/Bill_of_Entry_submission/index.vue")["default"]);
 Vue.component('cash-incentive-entry', __webpack_require__(/*! ./../components/Commercial/CashIncentive/CashIncentiveEntry.vue */ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEntry.vue")["default"]);
 Vue.component('cash-incentive', __webpack_require__(/*! ./../components/Commercial/CashIncentive/CashIncentive.vue */ "./resources/js/components/Commercial/CashIncentive/CashIncentive.vue")["default"]);
+Vue.component('cash-incentive-edit', __webpack_require__(/*! ./../components/Commercial/CashIncentive/CashIncentiveEdit.vue */ "./resources/js/components/Commercial/CashIncentive/CashIncentiveEdit.vue")["default"]);
 
 /***/ }),
 

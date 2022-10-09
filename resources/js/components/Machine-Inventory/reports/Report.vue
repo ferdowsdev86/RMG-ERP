@@ -20,7 +20,7 @@
                             <div class="row">
                                 <div class="col-sm-3" style="width: 25%; float:left">
                                     <button type="button" class="btn btn-sm btn-primary hidden-print"
-                                    onclick="printDiv('report-section')" data-toggle="tooltip"
+                                    @click="printReport()" data-toggle="tooltip"
                                     data-placement="top" title=""
                                     data-original-title="Print Report" style="font-size: 14px;"><i
                                     class="las la-print"></i></button>
@@ -29,6 +29,7 @@
                                 </div>
                                 <div class="col-sm-6" style="width: 50%; float:left">
                                     <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Report </h4>
+                                    <h5 style="text-align: center;">Unit <b>: <span v-for="u in getData.input.unit"> {{ getData.unit[u].hr_unit_short_name }},  </span></b></h5>
                                     <h5 style="text-align: center;">Total Employee <b>: {{ getData.totalEmployees }}</b></h5>
                                     
                                 </div>
@@ -37,12 +38,12 @@
                         </div>
                         
                         <div class="report-section-fixed" v-on:scroll="onScroll">
-                            <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
+                            <table v-if="fields.report_type === 'skill-matrix'" class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
                                 <thead>
                                     <tr>
                                         <th :colspan="columnSequence.length" class="text-center text-white bg-primary">Operator Detail</th>
                                         <th :colspan="getData.columnOprCount" class="text-center text-white bg-success">Operation Skill Detail</th>
-                                        <th :colspan="getData.columnSumCount" class="text-center text-white bg-info">Operator Summery</th>
+                                        <th :colspan="getData.columnSumCount" class="text-center text-white bg-info">Operator Summary</th>
                                     </tr>
                                     <tr>
                                       <th v-for="col in columnSequence" class="capitalize cursor-pointer text-center bg-primary text-white" @click="sortBy(col.name)"> 
@@ -90,6 +91,41 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <template v-else>
+                                <div class="row m-0">
+                                    <div class="col-6 " style="margin-bottom:20px;" v-for="(lineWise, k) in resultData">
+                                        <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5"> 
+                                            <thead>
+                                                <tr>
+                                                    <th colspan="4" class="text-center">{{ k }}</th>
+                                                </tr>
+                                                <tr>
+                                                    <th class="bg-info text-white">Grade</th>
+                                                    <th class="bg-info text-white">Person</th>
+                                                    <th class="bg-info text-white">Percentage</th>
+                                                    <th class="bg-info text-white">Remarks</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(d, dk) in lineWise.data">
+                                                    <td>{{ getData.designation[dk]?getData.designation[dk].hr_designation_name:'' }}</td>
+                                                    <td>{{ d.person }}</td>
+                                                    <td>{{ d.percent }} %</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-center"><b>Total</b></td>
+                                                    <td><b>{{ lineWise.total }}</b></td>
+                                                    <td><b>100.00 %</b></td>
+                                                    <td></td>
+                                                </tr>
+                                            </tbody> 
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                            </template>
+                            
                         </div>  
                     </div>
                 </div>
@@ -193,7 +229,9 @@
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            self.availableColumnChagne();
+                            if(self.fields.report_type !== 'line-wise-summary'){
+                                self.availableColumnChagne();
+                            }
                         }, 1000); 
                     }else{
                         $.notify(response.data.message, response.data.type);
@@ -233,15 +271,7 @@
                 }  
             },
             onScroll: function (event){
-                // let content = event.target;
-                // let st = content.scrollTop;
-                // let sh = content.scrollHeight;
-                // let ch = content.clientHeight;
-                // let scrollHeight = Math.ceil(st + ch);
-                // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
-                //     this.clientHeight = scrollHeight;
-                //     this.infinityScroll();
-                // }
+                
             },
 
             infinityScroll(){
@@ -257,6 +287,18 @@
                 }else{
                     console.log('No data found!')
                 } 
+            },
+
+            printReport(){
+                var base_url = window.location.origin;
+                // console.log(base_url + "/assets/css/your.css");
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/bootstrap-5-2-0.css",
+                        base_url + "/assets/css/print/machine/print.css",
+                    ],
+                });
+                print.render(document.getElementById("report-section"));
             },
              
         },

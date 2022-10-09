@@ -216,7 +216,8 @@
             </thead>
             <tbody>
                 @php
-                    $total_qty = $total_amount =  0;
+                    $total_qty =  0;
+                    $total_value =  0;
                     $last_date = '';
                 @endphp
                 @if (!$sales_order->isEmpty())
@@ -234,6 +235,10 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->contract_fob,2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->contract_value,2,'.',',') }}</td>
                     </tr>
+                    @php
+                        $total_qty += $item->order_qty;
+                        $total_value += $item->contract_value;
+                    @endphp
                     @endforeach
                 @else
                 <tr><td colspan="13" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
@@ -241,9 +246,9 @@
                 
                 <tr>
                     <td colspan="4" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Quantity in PCS</b></td>
-                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $sales->total_qty }}</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ $total_qty }}</b></td>
                     <td colspan="5" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
-                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($total_value,2,'.',',') }}</b></td>
                 </tr>
             </tbody>
         </table>

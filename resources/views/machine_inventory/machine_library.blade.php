@@ -15,7 +15,7 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Machine Inventory</a>
+                    <a href="#">IE</a>
                 </li> 
                 <li>
                     <a href="#">Machine Library</a>

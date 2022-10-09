@@ -12983,16 +12983,15 @@ __webpack_require__.r(__webpack_exports__);
   name: "epz",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
-      key: '',
+      modalType: "Add",
+      modalTitle: "",
+      key: "",
       fields: {
         name: "",
         address: ""
@@ -13045,26 +13044,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -13076,21 +13055,45 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/epz_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addEPZ: function addEPZ() {
       this.fields = {
@@ -13098,7 +13101,7 @@ __webpack_require__.r(__webpack_exports__);
         address: ""
       };
       this.dialog = true;
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.modalTitle = "EPZ";
     },
     deleteEPZ: function deleteEPZ(data, k) {
@@ -13111,22 +13114,12 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.address = data.name;
       this.fields.index = k;
     },
-    addSupplierShadeRow: function addSupplierShadeRow() {
-      this.fields.shade.push({
-        address: ''
-      });
-    },
-    removeSupplierShadeRow: function removeSupplierShadeRow(index) {
-      if (this.fields.shade.length !== 1) {
-        this.fields.shade.splice(index, 1);
-      }
-    },
     deleteConfirm: function deleteConfirm() {
       var _this = this;
 
       try {
-        axios["delete"]('/commercial/setup/epz/' + this.fields.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/commercial/setup/epz/" + this.fields.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fields.index;
 
             _this.filteredData.splice(k, 1);
@@ -13146,14 +13139,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.address = data.address;
       this.fields.index = k;
       this.dialog = true;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit";
     },
     update: function update() {
       var _this2 = this;
 
       try {
-        axios.patch('/commercial/setup/epz/' + this.fields.id, this.fields).then(function (response) {
+        axios.patch("/commercial/setup/epz/" + this.fields.id, this.fields).then(function (response) {
           var k = _this2.fields.index;
           console.log(response.data.value);
 
@@ -13168,7 +13161,7 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -13190,7 +13183,7 @@ __webpack_require__.r(__webpack_exports__);
           name: "",
           address: ""
         };
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -13609,18 +13602,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "garmentHSCode",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: 'Add',
-      modalTitle: '',
-      message: '',
-      units: '',
+      modalType: "Add",
+      modalTitle: "",
+      message: "",
+      units: "",
       fields: {
         hs_code: "",
         product_code: ""
@@ -13673,26 +13665,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -13704,30 +13676,54 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
-    filterName: function filterName(item) {
-      var _item$File_name;
-
-      return (_item$File_name = item.File_name) === null || _item$File_name === void 0 ? void 0 : _item$File_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/garment_hs_code_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-    },
-    addFile: function addFile() {
+    addGarmentHSCode: function addGarmentHSCode() {
       this.fields = {
         hs_code: "",
         product_code: ""
       };
       this.dialog = true;
     },
-    editFile: function editFile(data, k) {
+    editGarmentHSCode: function editGarmentHSCode(data, k) {
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.hs_code = data.hs_code;
       this.fieldsEdit.product_code = data.product_code;
@@ -13740,7 +13736,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/garment_hs_code/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/garment_hs_code/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           var k = _this.fieldsEdit.index;
 
           if (response.data.status === true) {
@@ -13755,7 +13751,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialogEdit = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -13784,7 +13780,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       }
     }
@@ -14144,17 +14140,16 @@ __webpack_require__.r(__webpack_exports__);
   name: "lc_charge",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: 'Add',
-      modalTitle: '',
-      message: '',
+      modalType: "Add",
+      modalTitle: "",
+      message: "",
       fields: {
         lc_open_charge: "",
         stamp_charge: "",
@@ -14238,29 +14233,20 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.lc_charge;
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -14274,20 +14260,33 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$lc_open_charge_;
-
-      return (_item$lc_open_charge_ = item.lc_open_charge_name) === null || _item$lc_open_charge_ === void 0 ? void 0 : _item$lc_open_charge_.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/lc_charge_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     editLCCharge: function editLCCharge(data, k) {
       this.fields.id = data.id;
@@ -14305,7 +14304,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios.patch('/commercial/setup/lc_charge/' + this.fields.id, this.fields).then(function (response) {
+        axios.patch("/commercial/setup/lc_charge/" + this.fields.id, this.fields).then(function (response) {
           var k = _this.fields.index;
 
           if (response.data.status === true) {
@@ -14329,7 +14328,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -14869,18 +14868,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "shippingCompany",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: 'Add',
-      modalTitle: '',
-      message: '',
-      units: '',
+      modalType: "Add",
+      modalTitle: "",
+      message: "",
+      units: "",
       fields: {
         ship_company_name: "",
         short_name: ""
@@ -14931,29 +14929,20 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.shippingCompany;
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -14967,27 +14956,40 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$ship_company_na;
-
-      return (_item$ship_company_na = item.ship_company_name) === null || _item$ship_company_na === void 0 ? void 0 : _item$ship_company_na.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/shipping_company_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addShppingCompany: function addShppingCompany() {
       this.fields = {
         ship_company_name: "",
         short_name: ""
       };
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.dialog = true;
     },
     editShppingCompany: function editShppingCompany(data, k) {
@@ -15001,7 +15003,7 @@ __webpack_require__.r(__webpack_exports__);
         short_name: data.short_name,
         index: k
       };
-      this.modalType = 'Edit';
+      this.modalType = "Edit";
       this.modalTitle = "Edit ".concat(data.name, " Data");
       this.dialog = true;
     },
@@ -15011,7 +15013,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.put('/commercial/setup/shipping_company/' + this.fields.id, this.fields).then(function (response) {
+        axios.put("/commercial/setup/shipping_company/" + this.fields.id, this.fields).then(function (response) {
           var k = _this.fields.index;
 
           if (response.data.status === true) {
@@ -15025,7 +15027,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -15054,7 +15056,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       }
     }
@@ -15631,18 +15633,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "vessel",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: 'Add',
-      modalTitle: '',
-      message: '',
-      units: '',
+      modalType: "Add",
+      modalTitle: "",
+      message: "",
+      units: "",
       fields: {
         vessel_name: ""
       },
@@ -15693,26 +15694,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -15724,21 +15705,45 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
-    filterName: function filterName(item) {
-      var _item$Vessel_name;
-
-      return (_item$Vessel_name = item.Vessel_name) === null || _item$Vessel_name === void 0 ? void 0 : _item$Vessel_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/vessel_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addVessel: function addVessel() {
       this.fields = {
@@ -15761,7 +15766,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/vessel/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/vessel/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           var k = _this.fieldsEdit.index;
 
           if (response.data.status === true) {
@@ -15774,7 +15779,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialogEdit = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -15801,7 +15806,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       }
     }
@@ -15823,17 +15828,15 @@ __webpack_require__.r(__webpack_exports__);
   name: "warehouse",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
-      bankModal: false,
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       tags: [],
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
         country_id: "",
         warehouse_address: ""
@@ -15883,29 +15886,20 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.warehouseAddress;
     this.countryList = this.attributes.country;
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -15919,26 +15913,39 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/commercial/setup/warehouse_address_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addWarehouseAddress: function addWarehouseAddress() {
       this.fields = {
         country_id: "",
         warehouse_address: ""
-      }, this.tags = [], this.modalType = 'Add';
+      }, this.tags = [], this.modalType = "Add";
       this.modalTitle = "Add Warehouse Address";
       this.dialog = true;
     },
@@ -15952,8 +15959,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/commercial/setup/warehouse_address/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/commercial/setup/warehouse_address/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -15972,7 +15979,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.warehouse_address = data.warehouse_address;
       this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Warehouse Address";
       this.dialog = true;
     },
@@ -15982,7 +15989,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/commercial/setup/warehouse_address/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/commercial/setup/warehouse_address/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -15996,7 +16003,7 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -16020,7 +16027,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -33421,19 +33428,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "countryDCCode",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
-      bankModal: false,
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       tags: [],
       dialogDelete: false,
       dialog: false,
       dialogBranch: false,
       permission: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
         country_id: "",
         dc_code: ""
@@ -33483,29 +33488,20 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.countryDCCode;
     this.countryList = this.attributes.country;
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -33519,26 +33515,39 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/country_dc_code_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addDCCode: function addDCCode() {
       this.fields = {
         country_id: "",
         dc_code: ""
-      }, this.tags = [], this.modalType = 'Add';
+      }, this.tags = [], this.modalType = "Add";
       this.modalTitle = "Add DS Code";
       this.dialog = true;
     },
@@ -33552,8 +33561,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/country_dc_code/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/country_dc_code/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -33572,7 +33581,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.dc_code = data.dc_code;
       this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
       this.fieldsEdit.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit DS Code";
       this.dialog = true;
     },
@@ -33582,7 +33591,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/country_dc_code/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/country_dc_code/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -33596,7 +33605,7 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -33620,7 +33629,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -33641,6 +33650,10 @@ __webpack_require__.r(__webpack_exports__);
   name: "Port",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       filterNameInput: "",
       filterPhoneInput: "",
       filterShortCodeInput: "",
@@ -33649,9 +33662,9 @@ __webpack_require__.r(__webpack_exports__);
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: 'Add',
-      modalTitle: '',
-      message: '',
+      modalType: "Add",
+      modalTitle: "",
+      message: "",
       fields: {
         cnt_id: "",
         port_name: "",
@@ -33712,11 +33725,11 @@ __webpack_require__.r(__webpack_exports__);
       tableData: [],
       countryList: [],
       incentiveStatus: [{
-        'key': 0,
-        'value': 'No'
+        key: 0,
+        value: "No"
       }, {
-        'key': 1,
-        'value': 'Yes'
+        key: 1,
+        value: "Yes"
       }],
       errors: {}
     };
@@ -33761,7 +33774,46 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/port_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
     filterName: function filterName(item) {
       var _item$Port_name;
 
@@ -33806,7 +33858,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/port/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/port/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           var k = _this.fieldsEdit.index;
 
           if (response.data.status === true) {
@@ -33825,7 +33877,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialogEdit = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -33856,7 +33908,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       }
     }
@@ -47948,34 +48000,33 @@ __webpack_require__.r(__webpack_exports__);
   name: "notifyContact",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       notifyContact: false,
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
       dialogBranch: false,
       permission: false,
-      modalType: 'Add',
-      modalTitle: '',
-      key: '',
+      modalType: "Add",
+      modalTitle: "",
+      key: "",
       fields: {
         notify_party_id: "",
         contact_information: [{
-          name: '',
-          contact_no: '',
-          address: ''
+          name: "",
+          contact_no: "",
+          address: ""
         }]
       },
       fieldsEdit: {
         notify_party_id: "",
-        id: '',
-        name: '',
-        contact_no: '',
-        address: ''
+        id: "",
+        name: "",
+        contact_no: "",
+        address: ""
       },
       search: "",
       headers: [{
@@ -47983,41 +48034,41 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         sortable: false,
         value: "index",
-        //   width: "7%",
+        width: "5%",
         divider: true,
         "class": "custom-header"
       }, {
         text: "Notify Party",
         value: "notify_party.name",
         align: "center",
-        //   width: "20%",
+        width: "12%",
         filterable: true,
         divider: true
       }, {
         text: "Name",
         value: "name",
         align: "center",
-        //   width: "25%",
+        width: "12%",
         filterable: true,
         divider: true
       }, {
         text: "Contact No",
         value: "contact_no",
         align: "center",
-        //   width: "25%",
+        width: "15%",
         filterable: true,
         divider: true
       }, {
         text: "Address",
         value: "address",
         align: "center",
-        //   width: "25%",
+        width: "40%",
         filterable: true,
         divider: true
       }, {
         text: "Actions",
         value: "actions",
-        //   width: "25%",
+        width: "12%",
         align: "center",
         sortable: false,
         divider: true
@@ -48030,32 +48081,22 @@ __webpack_require__.r(__webpack_exports__);
   props: ["attributes"],
   created: function created() {
     this.tableData = this.attributes.notifyContact;
-    console.log(this.tableData);
     this.notifyParty = this.attributes.notifyParty;
+  },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
   },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -48069,33 +48110,46 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/merch/setup/buyer_notify_contact_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addNotifyContact: function addNotifyContact() {
       this.fields = {
         notify_party_id: "",
         contact_information: [{
-          name: '',
-          contact_no: '',
-          address: ''
+          name: "",
+          contact_no: "",
+          address: ""
         }]
       };
-      this.key = '';
+      this.key = "";
       this.notifyContact = true;
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.modalTitle = "Add Notify Party Contarct";
     },
     deleteNotifyContact: function deleteNotifyContact(data, k) {
@@ -48108,8 +48162,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/merch/setup/buyer_notify_contact/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/merch/setup/buyer_notify_contact/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -48134,10 +48188,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     addNotifyContactRow: function addNotifyContactRow() {
       this.fields.contact_information.push({
-        id: '',
-        name: '',
-        contact_no: '',
-        address: ''
+        id: "",
+        name: "",
+        contact_no: "",
+        address: ""
       });
     },
     removeNotifyContactRow: function removeNotifyContactRow(index) {
@@ -48151,7 +48205,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/merch/setup/buyer_notify_contact/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/merch/setup/buyer_notify_contact/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(response.data.value);
@@ -48164,15 +48218,15 @@ __webpack_require__.r(__webpack_exports__);
             console.log(response.data.value);
             _this2.fieldsEdit = {
               notify_party_id: "",
-              id: '',
-              name: '',
-              contact_no: '',
-              address: ''
+              id: "",
+              name: "",
+              contact_no: "",
+              address: ""
             };
           }
 
           _this2.dialogEdit = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -48196,7 +48250,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.notifyContact = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -48217,18 +48271,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "mrBuyerNotifyParty",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: 'Add',
-      modalTitle: '',
-      message: '',
-      units: '',
+      modalType: "Add",
+      modalTitle: "",
+      message: "",
+      units: "",
       fields: {
         mr_buyer_id: "",
         country_id: "",
@@ -48244,48 +48297,48 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         sortable: false,
         value: "index",
-        //   width: "7%",
+        width: "5%",
         divider: true,
         "class": "custom-header"
       }, {
         text: "Party Name",
         value: "name",
         align: "center",
-        //   width: "20%",
+        width: "12%",
         filterable: true,
         divider: true
       }, {
         text: "Party Contact No",
         value: "contact_no",
         align: "center",
-        //   width: "25%",
+        width: "12%",
         filterable: true,
         divider: true
       }, {
         text: "Party Address",
         value: "address",
         align: "center",
-        //   width: "25%",
+        width: "30%",
         filterable: true,
         divider: true
       }, {
         text: "Buyer",
         value: "b_name",
         align: "center",
-        //   width: "25%",
+        width: "12%",
         filterable: true,
         divider: true
       }, {
         text: "Country",
         value: "cnt_name",
         align: "center",
-        //   width: "25%",
+        width: "12%",
         filterable: true,
         divider: true
       }, {
         text: "Actions",
         value: "actions",
-        //   width: "25%",
+        width: "20%",
         align: "center",
         sortable: false,
         divider: true
@@ -48300,29 +48353,20 @@ __webpack_require__.r(__webpack_exports__);
     this.countryList = this.attributes.countries;
     this.buyersList = this.attributes.buyers;
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -48336,20 +48380,33 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$BuyerNotifyPart;
-
-      return (_item$BuyerNotifyPart = item.BuyerNotifyParty_name) === null || _item$BuyerNotifyPart === void 0 ? void 0 : _item$BuyerNotifyPart.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/merch/setup/buyer_notify_party_list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
     },
     addBuyerNotifyParty: function addBuyerNotifyParty() {
       this.fields = {
@@ -48366,7 +48423,7 @@ __webpack_require__.r(__webpack_exports__);
         address: [],
         contact_no: []
       };
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.modalTitle = "Buyer Notify Party";
       this.dialog = true;
       this.dialog = true;
@@ -48381,8 +48438,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/merch/setup/buyer_notify_party/' + this.fields.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/merch/setup/buyer_notify_party/" + this.fields.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fields.index;
 
             _this.filteredData.splice(k, 1);
@@ -48413,15 +48470,15 @@ __webpack_require__.r(__webpack_exports__);
         address: [],
         contact_no: []
       };
-      this.modalType = 'Edit';
-      this.modalTitle = 'Edit Buyer Notify Party';
+      this.modalType = "Edit";
+      this.modalTitle = "Edit Buyer Notify Party";
       this.dialog = true;
     },
     update: function update() {
       var _this2 = this;
 
       try {
-        axios.put('/merch/setup/buyer_notify_party/' + this.fields.id, this.fields).then(function (response) {
+        axios.put("/merch/setup/buyer_notify_party/" + this.fields.id, this.fields).then(function (response) {
           var k = _this2.fields.index;
 
           if (response.data.status === true) {
@@ -48443,7 +48500,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -48478,7 +48535,7 @@ __webpack_require__.r(__webpack_exports__);
             _this3.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       }
     }
@@ -77679,7 +77736,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                      EPZ List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    EPZ List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -77701,8 +77758,16 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "item.index",
@@ -77771,7 +77836,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -77907,7 +77972,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [];
@@ -78631,7 +78696,7 @@ var render = function render() {
   }, [_c("button", {
     staticClass: "btn btn-primary btn-sm",
     on: {
-      click: _vm.addFile
+      click: _vm.addGarmentHSCode
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
@@ -78639,7 +78704,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                  Garment H.S. Code List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Garment H.S. Code List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -78661,260 +78726,32 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.File_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the File name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.File_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.File_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
             click: function click($event) {
-              _vm.editFile(item, _vm.tableData.indexOf(item));
+              _vm.editGarmentHSCode(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -78923,21 +78760,21 @@ var render = function render() {
       }
     }, {
       key: "item.status",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [item.status == 1 ? _c("div", {
           staticClass: "bg-success",
           staticStyle: {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                 Created\n                                 ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
+        }, [_vm._v("\n                                            Created\n                                        ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
           staticClass: "bg-danger text-white",
           staticStyle: {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                  Close\n                                 ")]) : _vm._e()];
+        }, [_vm._v("\n                                            Close\n                                        ")]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {
@@ -78945,7 +78782,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -79086,7 +78923,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -79977,7 +79814,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                  LC Charge List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    LC Charge List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -79999,255 +79836,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.Vessel_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the LC Charge name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.Vessel_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.Vessel_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -80261,8 +79870,8 @@ var render = function render() {
       }
     }, {
       key: "item.status",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [item.status == "A" ? _c("i", {
           staticClass: "fa fa-check-circle-o text-success",
           staticStyle: {
@@ -80287,7 +79896,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -81875,7 +81484,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Shipping Company List\n                                      "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Shipping Company List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -81897,255 +81506,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.ship_company_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                      " + _vm._s(header.text) + "\n                                      "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                              mdi-filter\n                                          ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the ShppingCompany name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                      " + _vm._s(header.text) + "\n                                      "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                              mdi-filter\n                                          ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.ShppingCompany_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                      " + _vm._s(header.text) + "\n                                      "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                              mdi-filter\n                                          ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.ShppingCompany_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                      " + _vm._s(header.text) + "\n                                      "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                              mdi-filter\n                                          ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_vm._v("\n                                      " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                  ")];
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -82159,8 +81540,8 @@ var render = function render() {
       }
     }, {
       key: "item.status",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [item.status == 1 ? _c("i", {
           staticClass: "fa fa-check-circle-o text-success",
           staticStyle: {
@@ -82185,7 +81566,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -83543,7 +82924,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                  Vessel List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Vessel List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -83565,14 +82946,22 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.Vessel_name",
       fn: function fn(_ref) {
         var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -83591,7 +82980,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterNameInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -83631,7 +83020,7 @@ var render = function render() {
       key: "header.mobile",
       fn: function fn(_ref3) {
         var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -83650,7 +83039,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterShortCodeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -83690,7 +83079,7 @@ var render = function render() {
       key: "header.Vessel_email",
       fn: function fn(_ref5) {
         var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -83709,7 +83098,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterEmailInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -83749,7 +83138,7 @@ var render = function render() {
       key: "header.Vessel_type",
       fn: function fn(_ref7) {
         var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -83768,7 +83157,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterTypeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -83808,7 +83197,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref9) {
         var item = _ref9.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
@@ -83853,7 +83242,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -83957,7 +83346,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -84099,7 +83488,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Warehouse Address List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Warehouse Address List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -84121,255 +83510,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -84427,7 +83588,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -84604,7 +83765,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -141451,7 +140612,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                      Country DC Code List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Country DC Code List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -141473,255 +140634,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -141779,7 +140712,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -141956,7 +140889,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 
 var staticRenderFns = [];
@@ -141999,7 +140932,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                  Port List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Port List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -142021,14 +140954,22 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.Port_name",
       fn: function fn(_ref) {
         var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -142047,7 +140988,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterNameInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -142087,7 +141028,7 @@ var render = function render() {
       key: "header.mobile",
       fn: function fn(_ref3) {
         var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -142106,7 +141047,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterShortCodeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -142146,7 +141087,7 @@ var render = function render() {
       key: "header.Port_email",
       fn: function fn(_ref5) {
         var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -142165,7 +141106,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterEmailInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -142205,7 +141146,7 @@ var render = function render() {
       key: "header.Port_type",
       fn: function fn(_ref7) {
         var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -142224,7 +141165,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterTypeInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -142264,7 +141205,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref9) {
         var item = _ref9.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
@@ -142311,7 +141252,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -142506,7 +141447,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -176018,7 +174959,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                      Notify Contact List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Notify Contact List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -176040,255 +174981,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the notify_contact name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -176345,7 +175058,7 @@ var render = function render() {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
-      background: "rgba(0,0,0,0.5)"
+      background: "rgba(0, 0, 0, 0.5)"
     },
     attrs: {
       id: "right_modal_item",
@@ -176369,7 +175082,7 @@ var render = function render() {
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to BTB List"
+      "data-original-title": "Notify Contact List"
     },
     on: {
       click: function click($event) {
@@ -176383,7 +175096,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v(_vm._s(_vm.modalTitle))]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -176605,12 +175318,12 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])], 2)])])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialogEdit ? _c("div", {
+  }, [_vm._v("\n                                                                " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                                            ")])])], 2)])])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialogEdit ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -176847,7 +175560,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                  Buyer Notify Party List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Buyer Notify Party List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -176869,255 +175582,27 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
-      key: "header.BuyerNotifyParty_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the BuyerNotifyParty name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.BuyerNotifyParty_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.BuyerNotifyParty_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -177140,21 +175625,21 @@ var render = function render() {
       }
     }, {
       key: "item.status",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [item.status == 1 ? _c("div", {
           staticClass: "bg-success",
           staticStyle: {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                 Created\n                                 ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
+        }, [_vm._v("\n                                            Created\n                                        ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
           staticClass: "bg-danger text-white",
           staticStyle: {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                  Close\n                                 ")]) : _vm._e()];
+        }, [_vm._v("\n                                            Close\n                                        ")]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {
@@ -177162,7 +175647,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -178419,7 +176904,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
+      type: "number",
       id: "measurement",
       placeholder: "Measurement",
       autocomplete: "off"
@@ -178454,7 +176939,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
+      type: "number",
       id: "additional_measurement",
       placeholder: "additional_measurement",
       autocomplete: "off"
@@ -178607,7 +177092,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
+      type: "number",
       id: "measurement",
       placeholder: "Measurement",
       autocomplete: "off"
@@ -178642,7 +177127,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
+      type: "number",
       id: "additional_measurement",
       placeholder: "additional_measurement",
       autocomplete: "off"
@@ -225201,7 +223686,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\nul.vs__dropdown-menu {\n    z-index: 1111 !important;\n}\n", ""]);
+exports.push([module.i, "\nul.vs__dropdown-menu {\r\n    z-index: 1111 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -225220,7 +223705,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-16372441] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-16372441] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-16372441] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-16372441] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-16372441] {\n    height: 35px !important;\n    width: 100% !important;\n}\n.form-group label[data-v-16372441] {\n    color: black !important;\n}\n.vs__search[data-v-16372441] {\n    height: 20px !important;\n}\n/* .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n} */\n.select-data .vs__selected-options[data-v-16372441] {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-16372441]::-webkit-outer-spin-button,\ninput[data-v-16372441]::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"][data-v-16372441] {\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-16372441] {\n    background: aliceblue;\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 99;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-16372441] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-16372441] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-16372441] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-16372441] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-16372441] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-16372441] {\r\n    color: black !important;\n}\n.vs__search[data-v-16372441] {\r\n    height: 20px !important;\n}\r\n/* .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\r\n} */\n.select-data .vs__selected-options[data-v-16372441] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-16372441]::-webkit-outer-spin-button,\r\ninput[data-v-16372441]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-16372441] {\r\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-16372441] {\r\n    background: aliceblue;\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 99;\n}\r\n", ""]);
 
 // exports
 
@@ -225239,7 +223724,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\nul.vs__dropdown-menu {\n    z-index: 1111 !important;\n}\n", ""]);
+exports.push([module.i, "\nul.vs__dropdown-menu {\r\n    z-index: 1111 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -225258,7 +223743,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-2a9d818f] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-2a9d818f] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2a9d818f] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-2a9d818f] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-2a9d818f] {\n    height: 35px !important;\n    width: 100% !important;\n}\n.form-group label[data-v-2a9d818f] {\n    color: black !important;\n}\n.vs__search[data-v-2a9d818f] {\n    height: 20px !important;\n}\n/* .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n} */\n.select-data .vs__selected-options[data-v-2a9d818f] {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-2a9d818f]::-webkit-outer-spin-button,\ninput[data-v-2a9d818f]::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"][data-v-2a9d818f] {\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-2a9d818f] {\n    background: aliceblue;\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 99;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-2a9d818f] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-2a9d818f] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2a9d818f] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-2a9d818f] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-2a9d818f] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-2a9d818f] {\r\n    color: black !important;\n}\n.vs__search[data-v-2a9d818f] {\r\n    height: 20px !important;\n}\r\n/* .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\r\n} */\n.select-data .vs__selected-options[data-v-2a9d818f] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-2a9d818f]::-webkit-outer-spin-button,\r\ninput[data-v-2a9d818f]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-2a9d818f] {\r\n    -moz-appearance: textfield;\n}\n.sticky-footer[data-v-2a9d818f] {\r\n    background: aliceblue;\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 99;\n}\r\n", ""]);
 
 // exports
 
@@ -225277,7 +223762,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\np[data-v-ae69fa9c] {\n    margin: 0;\n}\n.bt-1[data-v-ae69fa9c] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-ae69fa9c] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-ae69fa9c] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-ae69fa9c] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-ae69fa9c] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-ae69fa9c] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-ae69fa9c] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-ae69fa9c] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-ae69fa9c] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\np[data-v-ae69fa9c] {\r\n    margin: 0;\n}\n.bt-1[data-v-ae69fa9c] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-ae69fa9c] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-ae69fa9c] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-ae69fa9c] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-ae69fa9c] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-ae69fa9c] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-ae69fa9c] {\r\n    /* height: 800px !important;\r\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-ae69fa9c] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-ae69fa9c] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -225505,7 +223990,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -225543,7 +224028,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    \n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -225562,7 +224047,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -225581,7 +224066,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -225638,7 +224123,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -225657,7 +224142,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -225752,7 +224237,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.demo[data-v-9685e0de] {\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen,\n        Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif;\n}\ninput[data-v-9685e0de] {\n    /* width: 260px; */\n    /* padding: 0.5rem; */\n}\nul[data-v-9685e0de] {\n    width: 100%;\n    color: rgba(30, 39, 46, 1);\n    list-style: none;\n    margin: 0;\n    padding: 0.5rem 0 0.5rem 0;\n}\nli[data-v-9685e0de] {\n    margin: 0 0 0 0;\n    border-radius: 5px;\n    padding: 0.75rem 0 0.75rem 0.75rem;\n    display: flex;\n    align-items: center;\n}\nli[data-v-9685e0de]:hover {\n    cursor: pointer;\n}\n.autosuggest-container[data-v-9685e0de] {\n    display: flex;\n    justify-content: center;\n    width: 280px;\n}\n#autosuggest[data-v-9685e0de] {\n    width: 100%;\n    display: block;\n}\n.autosuggest__results-item--highlighted[data-v-9685e0de] {\n    background-color: rgba(51, 217, 178, 0.2);\n}\n.modal-header[data-v-9685e0de] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.icon-input[data-v-9685e0de] {\n    margin-bottom: 10px;\n    position: relative;\n    top: 0px;\n    left: 574px;\n}\n.icon-input i[data-v-9685e0de] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-9685e0de]::-webkit-outer-spin-button,\ninput[data-v-9685e0de]::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"][data-v-9685e0de] {\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-9685e0de] {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n    z-index: 10030 !important;\n}\n", ""]);
+exports.push([module.i, "\n.demo[data-v-9685e0de] {\r\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen,\r\n        Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif;\n}\ninput[data-v-9685e0de] {\r\n    /* width: 260px; */\r\n    /* padding: 0.5rem; */\n}\nul[data-v-9685e0de] {\r\n    width: 100%;\r\n    color: rgba(30, 39, 46, 1);\r\n    list-style: none;\r\n    margin: 0;\r\n    padding: 0.5rem 0 0.5rem 0;\n}\nli[data-v-9685e0de] {\r\n    margin: 0 0 0 0;\r\n    border-radius: 5px;\r\n    padding: 0.75rem 0 0.75rem 0.75rem;\r\n    display: flex;\r\n    align-items: center;\n}\nli[data-v-9685e0de]:hover {\r\n    cursor: pointer;\n}\n.autosuggest-container[data-v-9685e0de] {\r\n    display: flex;\r\n    justify-content: center;\r\n    width: 280px;\n}\n#autosuggest[data-v-9685e0de] {\r\n    width: 100%;\r\n    display: block;\n}\n.autosuggest__results-item--highlighted[data-v-9685e0de] {\r\n    background-color: rgba(51, 217, 178, 0.2);\n}\n.modal-header[data-v-9685e0de] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.icon-input[data-v-9685e0de] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    top: 0px;\r\n    left: 574px;\n}\n.icon-input i[data-v-9685e0de] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-9685e0de]::-webkit-outer-spin-button,\r\ninput[data-v-9685e0de]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-9685e0de] {\r\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-9685e0de] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\r\n    z-index: 10030 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -225771,7 +224256,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\r\n    outline: none;\r\n    position: relative;\r\n    display: block;\r\n    border: 1px solid #616161;\r\n    padding: 10px;\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n    -webkit-box-sizing: border-box;\r\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\r\n    border-bottom-left-radius: 0;\r\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\r\n    position: relative;\r\n    width: 100%;\n}\n.autosuggest__results {\r\n    font-weight: 300;\r\n    margin: 0;\r\n    position: absolute;\r\n    z-index: 10000001;\r\n    width: 100%;\r\n    border: 1px solid #e0e0e0;\r\n    border-bottom-left-radius: 4px;\r\n    border-bottom-right-radius: 4px;\r\n    background: white;\r\n    padding: 0px;\n}\n.autosuggest__results ul {\r\n    list-style: none;\r\n    padding-left: 0;\r\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\r\n    cursor: pointer;\r\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\r\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\r\n    color: gray;\r\n    font-size: 11px;\r\n    margin-left: 0;\r\n    padding: 15px 13px 5px;\r\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\r\n.autosuggest__results .autosuggest__results-item:hover,\r\n.autosuggest__results .autosuggest__results-item:focus,\r\n.autosuggest__results\r\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\r\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\r\n    height: 200px;\r\n    overflow: auto;\n}\r\n", ""]);
 
 // exports
 
@@ -225847,7 +224332,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-794a4e1d] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-794a4e1d] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-794a4e1d] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-794a4e1d] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-794a4e1d] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-794a4e1d] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-794a4e1d] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-794a4e1d] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-794a4e1d] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-794a4e1d] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-794a4e1d] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-794a4e1d] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-794a4e1d] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-794a4e1d] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-794a4e1d] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-794a4e1d] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-794a4e1d] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-794a4e1d] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -225885,7 +224370,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.b-1[data-v-61b6aacc] {\n    border: 1px solid #000;\n}\n.b-left-1[data-v-61b6aacc] {\n    border-left: 1px solid #000;\n}\n.b-right-1[data-v-61b6aacc] {\n    border-right: 1px solid #000 !important;\n}\n.b-bottom-1[data-v-61b6aacc] {\n    border-bottom: 1px solid #000 !important;\n}\n.b-right-bottom-1[data-v-61b6aacc] {\n    border-right: 1px solid #000 !important;\n    border-bottom: 1px solid #000 !important;\n}\n.b-left-right-bottom-1[data-v-61b6aacc] {\n    border-left: 1px solid #000 !important;\n    border-right: 1px solid #000 !important;\n    border-bottom: 1px solid #000 !important;\n}\n.height-18-px[data-v-61b6aacc] {\n    height: 18px !important;\n}\n.modal-footer[data-v-61b6aacc] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\n", ""]);
+exports.push([module.i, "\n.b-1[data-v-61b6aacc] {\r\n    border: 1px solid #000;\n}\n.b-left-1[data-v-61b6aacc] {\r\n    border-left: 1px solid #000;\n}\n.b-right-1[data-v-61b6aacc] {\r\n    border-right: 1px solid #000 !important;\n}\n.b-bottom-1[data-v-61b6aacc] {\r\n    border-bottom: 1px solid #000 !important;\n}\n.b-right-bottom-1[data-v-61b6aacc] {\r\n    border-right: 1px solid #000 !important;\r\n    border-bottom: 1px solid #000 !important;\n}\n.b-left-right-bottom-1[data-v-61b6aacc] {\r\n    border-left: 1px solid #000 !important;\r\n    border-right: 1px solid #000 !important;\r\n    border-bottom: 1px solid #000 !important;\n}\n.height-18-px[data-v-61b6aacc] {\r\n    height: 18px !important;\n}\n.modal-footer[data-v-61b6aacc] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\r\n", ""]);
 
 // exports
 
@@ -225923,7 +224408,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-20f4c69b] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.icon-input[data-v-20f4c69b] {\n    margin-bottom: 10px;\n    position: relative;\n    top: 0px;\n    left: 574px;\n}\n.icon-input i[data-v-20f4c69b] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-20f4c69b]::-webkit-outer-spin-button,\ninput[data-v-20f4c69b]::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"][data-v-20f4c69b] {\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-20f4c69b] {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n    z-index: 10030 !important;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-20f4c69b] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.icon-input[data-v-20f4c69b] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    top: 0px;\r\n    left: 574px;\n}\n.icon-input i[data-v-20f4c69b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-20f4c69b]::-webkit-outer-spin-button,\r\ninput[data-v-20f4c69b]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-20f4c69b] {\r\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-20f4c69b] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\r\n    z-index: 10030 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -226227,7 +224712,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-134828b4] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-134828b4] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-134828b4] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-134828b4] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-134828b4] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-134828b4] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-134828b4] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-134828b4] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-134828b4] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-134828b4] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-134828b4] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-134828b4] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-134828b4] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-134828b4] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-134828b4] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-134828b4] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-134828b4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-134828b4] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226265,7 +224750,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n}\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\n}\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\r\n    outline: none;\r\n    position: relative;\r\n    display: block;\r\n    border: 1px solid #616161;\r\n    padding: 10px;\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n    -webkit-box-sizing: border-box;\r\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\r\n    border-bottom-left-radius: 0;\r\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\r\n    position: relative;\r\n    width: 100%;\n}\n.autosuggest__results {\r\n    font-weight: 300;\r\n    margin: 0;\r\n    position: absolute;\r\n    z-index: 10000001;\r\n    width: 100%;\r\n    border: 1px solid #e0e0e0;\r\n    border-bottom-left-radius: 4px;\r\n    border-bottom-right-radius: 4px;\r\n    background: white;\r\n    padding: 0px;\n}\n.autosuggest__results ul {\r\n    list-style: none;\r\n    padding-left: 0;\r\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\r\n    cursor: pointer;\r\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\r\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\r\n    color: gray;\r\n    font-size: 11px;\r\n    margin-left: 0;\r\n    padding: 15px 13px 5px;\r\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\r\n.autosuggest__results .autosuggest__results-item:hover,\r\n.autosuggest__results .autosuggest__results-item:focus,\r\n.autosuggest__results\r\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\r\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\r\n    height: 200px;\r\n    overflow: auto;\n}\r\n", ""]);
 
 // exports
 
@@ -226284,7 +224769,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\n    width: 95px;\n}\n.select-data .vs__selected-options {\n    white-space: nowrap;\n    flex-wrap: nowrap;\n    overflow: hidden;\n}\n.consignment-pi-table {\n    padding-top: 15px;\n    padding-left: 15px;\n    padding-right: 15px;\n}\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\ninput::-webkit-inner-spin-button {\n    -webkit-appearance: none;\n    margin: 0;\n}\n\n/* Firefox */\ninput[type=\"number\"] {\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {\r\n    width: 95px;\n}\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\n.consignment-pi-table {\r\n    padding-top: 15px;\r\n    padding-left: 15px;\r\n    padding-right: 15px;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\n#autosuggest__input {\r\n    outline: none;\r\n    position: relative;\r\n    display: block;\r\n    border: 1px solid #616161;\r\n    padding: 10px;\r\n    width: 100%;\r\n    box-sizing: border-box;\r\n    -webkit-box-sizing: border-box;\r\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\r\n    border-bottom-left-radius: 0;\r\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\r\n    position: relative;\r\n    width: 100%;\n}\n.autosuggest__results {\r\n    font-weight: 300;\r\n    margin: 0;\r\n    position: absolute;\r\n    z-index: 10000001;\r\n    width: 100%;\r\n    border: 1px solid #e0e0e0;\r\n    border-bottom-left-radius: 4px;\r\n    border-bottom-right-radius: 4px;\r\n    background: white;\r\n    padding: 0px;\n}\n.autosuggest__results ul {\r\n    list-style: none;\r\n    padding-left: 0;\r\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\r\n    cursor: pointer;\r\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\r\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\r\n    color: gray;\r\n    font-size: 11px;\r\n    margin-left: 0;\r\n    padding: 15px 13px 5px;\r\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\r\n.autosuggest__results .autosuggest__results-item:hover,\r\n.autosuggest__results .autosuggest__results-item:focus,\r\n.autosuggest__results\r\n    .autosuggest__results-item.autosuggest__results-item--highlighted {\r\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\r\n    height: 200px;\r\n    overflow: auto;\n}\r\n", ""]);
 
 // exports
 
@@ -226341,7 +224826,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-763ff291] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-763ff291] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-763ff291] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-763ff291] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-763ff291] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-763ff291] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-763ff291] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-763ff291] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-763ff291] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-763ff291] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-763ff291] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-763ff291] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-763ff291] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-763ff291] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-763ff291] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-763ff291] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-763ff291] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-763ff291] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226360,7 +224845,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-078048d0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-078048d0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-078048d0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-078048d0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-078048d0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-078048d0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-078048d0] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-078048d0] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-078048d0] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-078048d0] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-078048d0] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-078048d0] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-078048d0] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-078048d0] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-078048d0] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-078048d0] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-078048d0] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-078048d0] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226379,7 +224864,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-1cc0e78d] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-1cc0e78d] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-1cc0e78d] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-1cc0e78d] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-1cc0e78d] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-1cc0e78d] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-1cc0e78d] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-1cc0e78d] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-1cc0e78d] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-1cc0e78d] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-1cc0e78d] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-1cc0e78d] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-1cc0e78d] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-1cc0e78d] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-1cc0e78d] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-1cc0e78d] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-1cc0e78d] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-1cc0e78d] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226398,7 +224883,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-48a9fbeb] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-48a9fbeb] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-48a9fbeb] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-48a9fbeb] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-48a9fbeb] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-48a9fbeb] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-48a9fbeb] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-48a9fbeb] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-48a9fbeb] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-48a9fbeb] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-48a9fbeb] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-48a9fbeb] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-48a9fbeb] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-48a9fbeb] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-48a9fbeb] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-48a9fbeb] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-48a9fbeb] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-48a9fbeb] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226417,7 +224902,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-e355fba4] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-e355fba4] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-e355fba4] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-e355fba4] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-e355fba4] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-e355fba4] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-e355fba4] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-e355fba4] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-e355fba4] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-e355fba4] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-e355fba4] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-e355fba4] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-e355fba4] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-e355fba4] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-e355fba4] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-e355fba4] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-e355fba4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-e355fba4] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226436,7 +224921,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-7e831c14] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-7e831c14] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-7e831c14] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-7e831c14] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-7e831c14] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-7e831c14] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-7e831c14] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-7e831c14] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-7e831c14] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-7e831c14] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-7e831c14] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-7e831c14] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-7e831c14] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-7e831c14] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-7e831c14] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-7e831c14] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-7e831c14] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-7e831c14] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226455,7 +224940,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-5bf70227] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-5bf70227] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-5bf70227] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-5bf70227] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-5bf70227] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-5bf70227] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-5bf70227] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-5bf70227] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-5bf70227] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-5bf70227] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-5bf70227] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-5bf70227] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-5bf70227] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-5bf70227] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-5bf70227] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-5bf70227] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-5bf70227] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-5bf70227] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226474,7 +224959,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-eb47a7d6] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-eb47a7d6] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-eb47a7d6] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-eb47a7d6] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-eb47a7d6] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-eb47a7d6] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-eb47a7d6] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-eb47a7d6] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-eb47a7d6] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-eb47a7d6] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-eb47a7d6] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-eb47a7d6] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-eb47a7d6] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-eb47a7d6] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-eb47a7d6] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-eb47a7d6] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-eb47a7d6] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-eb47a7d6] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -226626,7 +225111,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-7ff03e5d] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-7ff03e5d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7ff03e5d] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-7ff03e5d] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-7ff03e5d] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-7ff03e5d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7ff03e5d] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-7ff03e5d] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
 
 // exports
 
@@ -226854,7 +225339,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 exports.i(__webpack_require__(/*! -!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../public/assets/css/print/commercial/B255E-print-report.css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./public/assets/css/print/commercial/B255E-print-report.css"), "");
 
 // module
-exports.push([module.i, "\n", ""]);
+exports.push([module.i, "\r\n", ""]);
 
 // exports
 
@@ -227006,7 +225491,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-9a65f4a0] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-9a65f4a0] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-9a65f4a0] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-9a65f4a0] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-9a65f4a0] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-9a65f4a0] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-9a65f4a0] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-9a65f4a0] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-9a65f4a0] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-9a65f4a0] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-9a65f4a0] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-9a65f4a0] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-9a65f4a0] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-9a65f4a0] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-9a65f4a0] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-9a65f4a0] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-9a65f4a0] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit; /* [1] */\r\n    z-index: 1055; /* [2] */\n}\nspan[data-v-9a65f4a0] {\r\n    font-size: 12px;\n}\r\n", ""]);
 
 // exports
 
@@ -227215,7 +225700,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -227234,7 +225719,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -228051,7 +226536,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -228070,7 +226555,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -228298,7 +226783,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.remarks[data-v-f49bb406] {\n    border-radius: 6px !important;\n    border: 1px solid #d7dbda !important;\n    height: 35px;\n    border-color: #d7dbda !important;\n}\n.modal-header[data-v-f49bb406] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-f49bb406] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-f49bb406] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-f49bb406] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-f49bb406] {\n    height: 35px !important;\n    width: 100% !important;\n}\n.form-group label[data-v-f49bb406] {\n    color: black !important;\n}\n.vs__search[data-v-f49bb406] {\n    height: 20px !important;\n}\n", ""]);
+exports.push([module.i, "\n.remarks[data-v-f49bb406] {\r\n    border-radius: 6px !important;\r\n    border: 1px solid #d7dbda !important;\r\n    height: 35px;\r\n    border-color: #d7dbda !important;\n}\n.modal-header[data-v-f49bb406] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-f49bb406] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-f49bb406] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-f49bb406] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-f49bb406] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-f49bb406] {\r\n    color: black !important;\n}\n.vs__search[data-v-f49bb406] {\r\n    height: 20px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -228317,7 +226802,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.remarks[data-v-c9b47b6a] {\n    border-radius: 6px !important;\n    border: 1px solid #d7dbda !important;\n    height: 35px;\n    border-color: #d7dbda !important;\n}\n.modal-header[data-v-c9b47b6a] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-c9b47b6a] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c9b47b6a] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n}\n.modal-footer[data-v-c9b47b6a] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-c9b47b6a] {\n    height: 35px !important;\n    width: 100% !important;\n}\n.form-group label[data-v-c9b47b6a] {\n    color: black !important;\n}\n.vs__search[data-v-c9b47b6a] {\n    height: 20px !important;\n}\n", ""]);
+exports.push([module.i, "\n.remarks[data-v-c9b47b6a] {\r\n    border-radius: 6px !important;\r\n    border: 1px solid #d7dbda !important;\r\n    height: 35px;\r\n    border-color: #d7dbda !important;\n}\n.modal-header[data-v-c9b47b6a] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-c9b47b6a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c9b47b6a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-c9b47b6a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-c9b47b6a] {\r\n    height: 35px !important;\r\n    width: 100% !important;\n}\n.form-group label[data-v-c9b47b6a] {\r\n    color: black !important;\n}\n.vs__search[data-v-c9b47b6a] {\r\n    height: 20px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -228355,7 +226840,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -228659,7 +227144,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, ".empty-cell {\n    border: none;\n    background: white;\n}\n.total {\n    background: yellow;\n}\n.delivery_date {\n    width: 100px !important;\n}\n.custom-control-label {\n    min-width: 45px;\n}\n.report-section-fixed {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th {\n    border-bottom: none !important;\n}\n.custom-control {\n    padding-top: 4px;\n}\n.table-warning {\n    background-color: #fff271;\n}\n.table-danger {\n    background-color: #ff7775;\n}\n.table-success {\n    background-color: #4ac223;\n}\n@page {\n    size: A4;\n    margin: 0;\n}\n@media print {\nhtml,\n    body {\n        width: 210mm;\n        height: 297mm;\n}\n.text-block {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total {\n        background: yellow;\n}\n.delivery_date {\n        width: 100px !important;\n}\n.empty-cell {\n        border: none;\n}\n}\n.text-block {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra {\n    width: 200px;\n}\n.bg-yellow {\n    background: yellow;\n}\n.modal {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
+exports.push([module.i, ".empty-cell {\r\n    border: none;\r\n    background: white;\n}\n.total {\r\n    background: yellow;\n}\n.delivery_date {\r\n    width: 100px !important;\n}\n.custom-control-label {\r\n    min-width: 45px;\n}\n.report-section-fixed {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th {\r\n    border-bottom: none !important;\n}\n.custom-control {\r\n    padding-top: 4px;\n}\n.table-warning {\r\n    background-color: #fff271;\n}\n.table-danger {\r\n    background-color: #ff7775;\n}\n.table-success {\r\n    background-color: #4ac223;\n}\n@page {\r\n    size: A4;\r\n    margin: 0;\n}\n@media print {\nhtml,\r\n    body {\r\n        width: 210mm;\r\n        height: 297mm;\n}\n.text-block {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total {\r\n        background: yellow;\n}\n.delivery_date {\r\n        width: 100px !important;\n}\n.empty-cell {\r\n        border: none;\n}\n}\n.text-block {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra {\r\n    width: 200px;\n}\n.bg-yellow {\r\n    background: yellow;\n}\n.modal {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n", ""]);
 
 // exports
 
@@ -398332,8 +396817,8 @@ Vue.component("gate-in", __webpack_require__(/*! ../components/Store-Inventory/G
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

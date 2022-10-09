@@ -7,9 +7,16 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrBuyerNotifyParty;
+use App\Services\Common\CommonService;
 
 class BuyerNotifyPartyController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -17,16 +24,20 @@ class BuyerNotifyPartyController extends Controller
      */
     public function index()
     {
-        $data['mrBuyerNotifyParty'] = DB::table('mr_buyer_notify_parties as np')
-        ->join('mr_buyer as b','np.mr_buyer_id','=','b.b_id')
-        ->join('mr_country as c','np.country_id','=','c.cnt_id')
-        ->select('np.*','b.b_name','c.cnt_name')
-        ->whereNull('deleted_at')
-        ->orderByDesc('np.id')->get();
-
+        $data['mrBuyerNotifyParty'] = [];
         $data['buyers'] = Buyer::orderBy('b_id', 'desc')->get();
         $data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
         return view('commercial.setup.buyer_notify_party',compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+     $query = DB::table('mr_buyer_notify_parties as np')
+     ->join('mr_buyer as b','np.mr_buyer_id','=','b.b_id')
+     ->join('mr_country as c','np.country_id','=','c.cnt_id')
+     ->select('np.*','b.b_name','c.cnt_name')
+     ->whereNull('deleted_at');
+	 return $this->commService->sortPaginate($query, $request);
     }
 
     /**

@@ -65,10 +65,15 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::get('bank_terms_conditions/{id}','BankController@bank_terms_conditions');
 	Route::post('bank_terms_conditions/store','BankController@bank_terms_conditions_store');
 	Route::resource('port','PortController');
+	Route::get('port_list', 'PortController@list');
 	Route::resource('country_dc_code','CountryDCCodeController');
+<<<<<<< HEAD
+	Route::get('country_dc_code_list', 'CountryDCCodeController@list');
+=======
 
 
 
+>>>>>>> 162679eeb4d41f7d5dc6ac3c46ad1754e43d5f5f
 });
 
 

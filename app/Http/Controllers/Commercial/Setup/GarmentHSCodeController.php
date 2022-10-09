@@ -7,9 +7,16 @@ use App\Models\Commercial\GarmentHSCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use App\Services\Common\CommonService;
 
 class GarmentHSCodeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -20,6 +27,12 @@ class GarmentHSCodeController extends Controller
         $data['garmentHSCode'] = GarmentHSCode::orderBy('id', 'desc')->get();
         return view('commercial.setup.garment_hs_code',compact('data'));
     }
+
+    public function list(Request $request)
+{
+     $query = GarmentHSCode::select('id','hs_code','product_code','created_by','updated_by','created_at','updated_at');
+	return $this->commService->sortPaginate($query, $request);
+}
 
     /**
      * Show the form for creating a new resource.

@@ -499,7 +499,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Buyer Notify
 	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
+	Route::get('buyer_notify_party_list', 'BuyerNotifyPartyController@list');
 	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
+	Route::get('buyer_notify_contact_list', 'BuyerNotifyContactsController@list');
 
 	//Tex Count
 	Route::resource('tex_count', 'TexCountController');

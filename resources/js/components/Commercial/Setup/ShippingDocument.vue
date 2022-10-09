@@ -15,32 +15,18 @@
                                     <v-card-title class="custom-header">
                                         Shipping Document List
                                         <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify"
-                                            v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
-                                        ></v-text-field>
+                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
-                                <div class="panel-body ">
-
-                                    <v-data-table 
-                                    :headers="headers" 
-                                    :items="filteredData" 
-                                    :options.sync="options" 
-                                    :items-per-page="10" 
-                                    :search="search"
-                                    :server-items-length="totalDesserts" 
-                                    :loading="loading" 
-                                    class="elevation-2">
-
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) +1 }}
-                                    </template>
-                                    <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editShippingDocument(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a  class='btn btn-xs btn-danger text-white' @click="deleteShippingDocument(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
-                                 
-                                    </template>
-                                  
+                                <div class="panel-body">
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
+                                        <template #item.index="{ item }">
+                                            {{ tableData.indexOf(item) +1 }}
+                                        </template>
+                                        <template v-slot:item.actions="{ item }">
+                                            <a class="btn btn-xs btn-info text-white" @click="editShippingDocument(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                            <a class="btn btn-xs btn-danger text-white" @click="deleteShippingDocument(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
+                                        </template>
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -48,400 +34,330 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-           
 
-
-                     <!-- delete modal -->
-                <v-dialog v-model="dialogDelete" max-width="500px">
-                    <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.documents_address}}?</v-card-title>
-                        <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
-                        <v-spacer></v-spacer>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- delete modal -->
+                    <!-- delete modal -->
+                    <v-dialog v-model="dialogDelete" max-width="500px">
+                        <v-card>
+                            <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.documents_address}}?</v-card-title>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
+                                <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                                <v-spacer></v-spacer>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- delete modal -->
                 </v-app>
             </div>
 
             <!-- Start :: Add Edit Modal -->
-    <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-        <div role="document" class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title text-primary">{{modalTitle}}</h4>
-                    <a
-                    data-toggle="tooltip"
-                    data-dismiss="modal"
-                    data-placement="top"
-                    title=""
-                    data-original-title="Back"
-                    class="btn btn-danger btn-sm"
-                    @click="dialog = false"
-                    ><i class="fa fa-window-close text-white"></i
-                    ></a>
-                </div>
-                <form id="sampleModal">
-                    <div class="modal-body" style="padding: 0px 15px;">
-                        <div class="container">
-								      <div class="row" v-if="modalType == 'Add'" >
-                                        <div class="col-12" >
-                                                    <div class="form-group has-float-label has-required"
-                                                        style="margin-bottom: 0px">
-                                                            <v-select v-model="fields.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
-                                                        </v-select>
-                                                        <label for="country">Country</label>
-                                                    </div>
+            <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-primary">{{modalTitle}}</h4>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialog = false"><i class="fa fa-window-close text-white"></i></a>
+                        </div>
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 0px 15px;">
+                                <div class="container">
+                                    <div class="row" v-if="modalType == 'Add'">
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fields.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country"> </v-select>
+                                                <label for="country">Country</label>
+                                            </div>
                                         </div>
-                                        <div class="col-12" >
-                                        <div class="row" v-for="(document,i) in fields.document" :key="i" >
-                                         <div class="col-11" >
-                                            <div class="form-group has-float-label has-required"
-                                                    style="margin-bottom: 0px">
-                                                    <textarea class="form-control" rows="1"
-                                                    :id="'documents_address'"
-                                                    v-model="document.documents_address"></textarea>
-                                                    <label :for="'documents_address'" >Document</label>
-                                                </div>
+                                        <div class="col-12">
+                                            <div class="row" v-for="(document,i) in fields.document" :key="i">
+                                                <div class="col-11">
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <textarea class="form-control" rows="1" :id="'documents_address'" v-model="document.documents_address"></textarea>
+                                                        <label :for="'documents_address'">Document</label>
+                                                    </div>
                                                 </div>
 
                                                 <div class="col-1">
-                                                <button v-if="i !== 0" type="button" 
-                                                    class="btn btn-xs btn-danger text-white"
-                                                    @click="removeShippingDocumentRow(i)">
-                                                    <i class="ace-icon fa fa-trash"></i>
-                                                </button>
-
-                                                <button type="button" v-if="i == 0"
-                                                    class="btn btn-xs btn-success text-white "
-                                                    @click="addShippingDocumentRow">
-                                                    <i class="ace-icon fa fa-plus"></i>
+                                                    <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeShippingDocumentRow(i)">
+                                                        <i class="ace-icon fa fa-trash"></i>
                                                     </button>
-                                                    </div>
-                                                </div>
 
-                                    </div>
-                                </div>
-                                        <div class="row" v-if="modalType == 'Update'">
-                                                <div class="col-12" >
-                                                    <div class="form-group has-float-label has-required"
-                                                                style="margin-bottom: 0px">
-                                                                    <v-select v-model="fieldsEdit.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
-                                                                </v-select>
-                                                                <label for="country">Country</label>
-                                                            </div>
+                                                    <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addShippingDocumentRow">
+                                                        <i class="ace-icon fa fa-plus"></i>
+                                                    </button>
                                                 </div>
-                                                <div class="col-12">
-                                                      <div class="form-group has-float-label has-required"
-                                                            style="margin-bottom: 0px">
-                                                            <textarea class="form-control" rows="2"
-                                                            :id="'documents_address'"
-                                                            v-model="fieldsEdit.documents_address"></textarea>
-                                                            <label :for="'documents_address'" >Document</label>
-                                                     </div>
-                                                </div>
-
                                             </div>
-                                        
+                                        </div>
+                                    </div>
+                                    <div class="row" v-if="modalType == 'Update'">
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <v-select v-model="fieldsEdit.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country"> </v-select>
+                                                <label for="country">Country</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <textarea class="form-control" rows="2" :id="'documents_address'" v-model="fieldsEdit.documents_address"></textarea>
+                                                <label :for="'documents_address'">Document</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
-                                </div>
-                                       </form>
-                                   </div>
-                             </div>
-                        </div>
-    <!-- End :: Add Edit Modal -->
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()">{{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Add Edit Modal -->
         </div>
-   
     </div>
 </template>
 <script>
-export default {
-    name: "shippingDocument",
-    data() {
-        return {
-            url: window.location.origin,
-            loading: true,
-            totalDesserts: 0,
-            options: {},
-            dialogDelete: false,
-            dialog: false,
-            modalType:'Add',
-            modalTitle:'',
-            fields: {
-                country_id: "",
-                document: [
-                    {documents_address:''}
-                ]
-            },
-             fieldsEdit:{
-                country_id: "",
-                documents_address:""
-            },
-           
-            search: "",
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                //   width: "7%",
-                    divider: true,
-                    class: "custom-header",
+    export default {
+        name: "shippingDocument",
+        data() {
+            return {
+                url: window.location.origin,
+                loading: true,
+                totalDesserts: 0,
+                options: {},
+                dialogDelete: false,
+                dialog: false,
+                modalType: "Add",
+                modalTitle: "",
+                fields: {
+                    country_id: "",
+                    document: [{ documents_address: "" }],
                 },
-                {
-                    text: "Country",
-                    value: "country.cnt_name",
-                    align: "center",
-                //   width: "20%",
-                    filterable: true,
-                    divider: true,
+                fieldsEdit: {
+                    country_id: "",
+                    documents_address: "",
                 },
-                {
-                    text: "Shipping Document",
-                    value: "documents_address",
-                    align: "center",
-                //   width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-             
-                {
-                    text: "Actions",
-                    value: "actions",
-                //   width: "25%",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
-            ],
-            tableData: [],
-            countryList: [],
-            errors:{}
-        };
-    },
-    props: ["attributes"],
-    created() {
-        this.tableData = this.attributes.shippingDocument;
-        this.countryList = this.attributes.country;
-    },
-    watch: {
-	options: {
-		handler() {
-			this.getDataLoad();
-		},
-		deep: true,
-	},
-	search() {
-		this.getDataLoad();
-	},
-   },
-    computed: {
-        filteredData() {
 
-            let conditions = [];
+                search: "",
+                headers: [
+                    {
+                        text: "SL",
+                        align: "center",
+                        sortable: false,
+                        value: "index",
+                        //   width: "7%",
+                        divider: true,
+                        class: "custom-header",
+                    },
+                    {
+                        text: "Country",
+                        value: "country.cnt_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Shipping Document",
+                        value: "documents_address",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
 
-            if (this.filterNameInput) {
-                conditions.push(this.filterName);
-            }
-            if (this.filterPhoneInput) {
-                conditions.push(this.filterPhone);
-            }
-            if (this.filterShortCodeInput) {
-                conditions.push(this.filterShortCode);
-            }
-            if (this.filterEmailInput) {
-                conditions.push(this.filterEmail);
-            }
-            if (this.filterTypeInput) {
-                conditions.push(this.filterType);
-            }
-            if (conditions.length > 0) {
-                return this.tableData.filter((data) => {
-                    return conditions.every((condition) => {
-                        return condition(data);
+                    {
+                        text: "Actions",
+                        value: "actions",
+                        //   width: "25%",
+                        align: "center",
+                        sortable: false,
+                        divider: true,
+                    },
+                ],
+                tableData: [],
+                countryList: [],
+                errors: {},
+            };
+        },
+        props: ["attributes"],
+        created() {
+            this.tableData = this.attributes.shippingDocument;
+            this.countryList = this.attributes.country;
+        },
+        watch: {
+            options: {
+                handler() {
+                    this.getDataLoad();
+                },
+                deep: true,
+            },
+            search() {
+                this.getDataLoad();
+            },
+        },
+        computed: {
+            filteredData() {
+                let conditions = [];
+                if (conditions.length > 0) {
+                    return this.tableData.filter((data) => {
+                        return conditions.every((condition) => {
+                            return condition(data);
+                        });
+                    });
+                }
+                return this.tableData;
+            },
+        },
+        methods: {
+            getDataLoad() {
+                this.loading = true;
+                let self = this;
+                const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+                axios
+                    .get(this.url + "/commercial/setup/shipping_document_list", {
+                        params: {
+                            search: self.search,
+                            columns: self.headers,
+                            sortBy: sortBy[0],
+                            sortDesc: sortDesc[0],
+                            page: page,
+                            itemsPerPage: itemsPerPage,
+                        },
                     })
-                })
-            }
-            return this.tableData;
-        }
-    },
-    methods: {
-        getDataLoad() {
-        this.loading = true;
-        let self = this;
-        const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-        axios.get(this.url + "/bill-receive-list", {
-                params: {
-                    search: self.search,
-                    columns: self.headers,
-                    sortBy: sortBy[0],
-                    sortDesc: sortDesc[0],
-                    page: page,
-                    itemsPerPage: itemsPerPage,
-                },
-            })
-            .then((response) => {
-                // console.log(response.data);
-                self.tableData = response.data.data;
-                self.totalDesserts = response.data.total;
-                self.loading = false;
-            })
-            .catch((error) => {
-                $(".app-loader").hide();
-                $.notify("Something wrong, please try again!", "error");
-                console.log(error);
-            });
-        },       
-        addShippingDocument()
-        {
-            this. fields={
-                country_id: "",
-                document: [
-                    {documents_address:''}
-                ]
+                    .then((response) => {
+                        console.log(response.data);
+                        self.tableData = response.data.data;
+                        self.totalDesserts = response.data.total;
+                        self.loading = false;
+                    })
+                    .catch((error) => {
+                        $(".app-loader").hide();
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
             },
-          
-            this.modalType = 'Add';
-            this.modalTitle = `Add Shipping Document`;
-            this.dialog = true;
-        },
-        deleteShippingDocument(data, k){
-            this.dialogDelete = true
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.documents_address = data.documents_address;
-            this.fieldsEdit.index = k;
-        },
-        deleteConfirm(){
-            try{
-                axios.delete('/commercial/setup/shipping_document/'+this.fieldsEdit.id)
-                .then(response => {
-                        if(response.data.type === 'success'){
+            addShippingDocument() {
+                (this.fields = {
+                    country_id: "",
+                    document: [{ documents_address: "" }],
+                }),
+                    (this.modalType = "Add");
+                this.modalTitle = `Add Shipping Document`;
+                this.dialog = true;
+            },
+            deleteShippingDocument(data, k) {
+                this.dialogDelete = true;
+                this.fieldsEdit.id = data.id;
+                this.fieldsEdit.documents_address = data.documents_address;
+                this.fieldsEdit.index = k;
+            },
+            deleteConfirm() {
+                try {
+                    axios.delete("/commercial/setup/shipping_document/" + this.fieldsEdit.id).then((response) => {
+                        if (response.data.type === "success") {
                             var k = this.fieldsEdit.index;
                             this.filteredData.splice(k, 1);
-                             this.dialogDelete = false;
+                            this.dialogDelete = false;
                         }
 
                         $.notify(response.data.message, response.data.type);
-                    })
-            } catch (e){
-                console.log(e)
-            }
-        },
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            },
 
-        addShippingDocumentRow()
-        {
-            this.fields.document.push({documents_address:''});
-        },
-        removeShippingDocumentRow(index)
-        {
-            if (this.fields.document.length !== 1) {
-                this.fields.document.splice(index, 1);
-            }
-        },
+            addShippingDocumentRow() {
+                this.fields.document.push({ documents_address: "" });
+            },
+            removeShippingDocumentRow(index) {
+                if (this.fields.document.length !== 1) {
+                    this.fields.document.splice(index, 1);
+                }
+            },
 
-      
+            editShippingDocument(data, k) {
+                this.fieldsEdit.id = data.id;
+                this.fieldsEdit.documents_address = data.documents_address;
+                this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
+                this.fieldsEdit.index = k;
+                this.modalType = "Update";
+                this.modalTitle = `Edit Shipping Document`;
+                this.dialog = true;
+            },
 
-          editShippingDocument(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.documents_address = data.documents_address;
-            this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
-            this.fieldsEdit.index = k;
-            this.modalType = 'Update';
-            this.modalTitle = `Edit Shipping Document`;
-            this.dialog = true;
-        },
-
-
-        update(){
-            console.log(this.fieldsEdit);
-            try{
-                axios.patch('/commercial/setup/shipping_document/'+this.fieldsEdit.id, this.fieldsEdit)
-                     .then(response => {
-                          if(response.data.status === true)
-                          {
+            update() {
+                console.log(this.fieldsEdit);
+                try {
+                    axios.patch("/commercial/setup/shipping_document/" + this.fieldsEdit.id, this.fieldsEdit).then((response) => {
+                        if (response.data.status === true) {
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
                             this.filteredData[k].country_id = response.data.value.country_id;
                             this.filteredData[k].documents_address = response.data.value.documents_address;
-                            
-                            this.filteredData[k].country  = response.data.value.country;
 
-                            this.fieldsEdit={
+                            this.filteredData[k].country = response.data.value.country;
+
+                            this.fieldsEdit = {
                                 country_id: "",
-                                documents_address: "" 
+                                documents_address: "",
                             };
-                          }
-                       this.dialog= false;
-                       $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
-                    })
-           } catch (e){
-             console.log(e)
-           }
-        },
-
-     
-        
-        save()
-        {
-            axios.post("/commercial/setup/shipping_document",this.fields)
-                   .then((response) => {
-                        if(response.data.status === true)
-                        {
-                            for (let i = 0; i < Object.values(response.data.value).length; i++) 
-                            {
-                              this.filteredData.unshift(response.data.value[i]);
-                            }
-                            this.fields= {
-                                country_id: "",
-                                document: [
-                                    {documents_address:''}
-                                        ]
-                                        };
-                         
-                            this.dialog = false; 
                         }
-                        
-                        $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                        this.dialog = false;
+                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            },
 
-                   })
+            save() {
+                axios.post("/commercial/setup/shipping_document", this.fields).then((response) => {
+                    if (response.data.status === true) {
+                        for (let i = 0; i < Object.values(response.data.value).length; i++) {
+                            this.filteredData.unshift(response.data.value[i]);
+                        }
+                        this.fields = {
+                            country_id: "",
+                            document: [{ documents_address: "" }],
+                        };
+
+                        this.dialog = false;
+                    }
+
+                    $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                });
+            },
         },
-       
-    }
-
-};
+    };
 </script>
 <style>
-.v-tag-custom-style .vue-tags-input .ti-input {
-    width: 102% !important;
-    border-radius: 6px !important;
-    height: auto !important;
-}
-.vs__search,
-.vs__search:focus {
- -webkit-appearance:none;
- -moz-appearance:none;
- appearance:none;
- background:none;
- border:1px solid transparent;
- border-left:none;
- box-shadow:none;
- color:var(--vs-search-input-color);
- flex-grow:1;
- font-size:var(--vs-font-size);
- line-height:var(--vs-line-height);
- margin:4px 0 0;
- max-width:100%;
- outline:none;
- padding:0 7px;
- width:0;
- z-index:1;
- height: 20px;
-}
+    .v-tag-custom-style .vue-tags-input .ti-input {
+        width: 102% !important;
+        border-radius: 6px !important;
+        height: auto !important;
+    }
+    .vs__search,
+    .vs__search:focus {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background: none;
+        border: 1px solid transparent;
+        border-left: none;
+        box-shadow: none;
+        color: var(--vs-search-input-color);
+        flex-grow: 1;
+        font-size: var(--vs-font-size);
+        line-height: var(--vs-line-height);
+        margin: 4px 0 0;
+        max-width: 100%;
+        outline: none;
+        padding: 0 7px;
+        width: 0;
+        z-index: 1;
+        height: 20px;
+    }
 </style>

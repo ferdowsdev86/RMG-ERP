@@ -211,7 +211,7 @@
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="billRecieveDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                        <a class="view prev_btn-job" @click="billRecieveDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Bill Audit">
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
@@ -669,24 +669,7 @@ export default {
     },
     computed: {
         filteredData() {
-
             let conditions = [];
-
-            if (this.filterNameInput) {
-                conditions.push(this.filterName);
-            }
-            if (this.filterPhoneInput) {
-                conditions.push(this.filterPhone);
-            }
-            if (this.filterShortCodeInput) {
-                conditions.push(this.filterShortCode);
-            }
-            if (this.filterEmailInput) {
-                conditions.push(this.filterEmail);
-            }
-            if (this.filterTypeInput) {
-                conditions.push(this.filterType);
-            }
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
@@ -781,31 +764,7 @@ export default {
                 this.confirmButton=false;
              }
         },
-        deletebillRecieve(data, k)
-        {
-            this.dialogDelete = true
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.index = k;
-        },
-        deleteConfirm()
-        {
-            try{
-                axios.delete('/bill-receive/'+this.fieldsEdit.id)
-                .then(response => {
-                        if(response.data.type === 'success'){
-                            var k = this.fieldsEdit.index;
-                            this.filteredData.splice(k, 1);
-                            this.dialogDelete = false;
-                        }
-
-                        $.notify(response.data.message, response.data.type);
-                    })
-                } catch (e){
-                    console.log(e)
-                }
-        },
-
+       
         viewBillRecieve(data, k)
         {
             const edit_truck_no=[];
@@ -821,29 +780,6 @@ export default {
             this.fieldsEdit.remarks = data.remarks;
             this.viewDialog= true;
         },
-          editbillRecieve(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.invoice = data.invoice;
-            this.fieldsEdit.bill_receive_type = data.bill_receive_type;
-            this.fieldsEdit.amount = data.amount;
-            this.fieldsEdit.truck_no = data.truck_no;
-            this.fieldsEdit.remarks = data.remarks;
-        
-            this.fieldsEdit.index = k;
-            this.billRecieveDialog = true;
-
-            this.modalType = 'Update';
-            this.modalTitle = `Edit Tracking Booking`;
-           
-        },
-
-        confirmBillRecieve(data, k)
-        {
-            this.confirmDialog=true;
-            this.fieldsConfirm.id = data.id;
-            this.fieldsConfirm.index = k;
-        },
-       
         statusChange()
         { 
             this.confirmDialog=false;
@@ -871,47 +807,6 @@ export default {
                         index:''
                         };
                 })
-        },
-        update()
-        {
-            console.log(this.fieldsEdit);
-            try{
-                const config = {
-          headers: {
-            "content-type": "multipart/form-data",
-                },
-            };
-
-        let formData = new FormData();
-        formData.append('_method', 'PATCH');
-        formData.append("file1", this.file1);
-        formData.append("fields", JSON.stringify(this.fieldsEdit));
-        axios.post("/bill-receive/"+this.fieldsEdit.id,formData, config)
-                     .then(response => {
-                          if(response.data.status === true)
-                          {
-                            var k = this.fieldsEdit.index;
-                            console.log(this.filteredData[k]);
-                
-                            this.filteredData[k].invoice = response.data.value.invoice;
-                            this.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-                            this.filteredData[k].amount  = response.data.value.amount;
-                            this.filteredData[k].remarks  = response.data.value.remarks;
-                            this.filteredData[k].file_path = response.data.value.file_path;
-                            this.fieldsEdit={
-                                invoice:'',
-                                bill_receive_type:'',
-                                amount:'',
-                                remarks:'',
-                                truck_no:[]
-                                        };
-                          }
-                       this.billRecieveDialog= false;
-                       $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
-                    })
-           } catch (e){
-             console.log(e)
-           }
         },
         save()
         {

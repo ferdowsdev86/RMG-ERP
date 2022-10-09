@@ -520,6 +520,7 @@ export default {
                 this.checkedInvoice.splice(checked_invoice_array_index, 1); // 2nd parameter means remove one item only
                 this.fields.invoices.splice(index, 1);
                 this.updateCheckAll();
+                this.calculate_incentive_value();
             }
         },
         calculate_incentive_value()

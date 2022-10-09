@@ -50,6 +50,18 @@
                         <label for="increase_price">Increment Price (cm)</label>
                     </div>
                 </div>
+                <div class='col-sm-2'  style="z-index:999999999;">
+                    <div class="form-group has-float-label">
+                       <v-select v-model="singleBom.zipper_uom" :options="uom" label="measurement_short_name" :reduce="um=>um.id" placeholder="Choose UOM..." id="uom">
+                            <template slot="option.hr_unit_id" slot-scope="option">
+                                <div style="display: flex; align-items: baseline">
+                                <p>{{ option.measurement_short_name }}</p>
+                                </div>
+                            </template>
+                        </v-select>
+                        <label for="increase_price">Measurement UOM</label>
+                    </div>
+                </div>
             </div>
         <div class='row' style="height:55vh;overflow:scroll;">
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
@@ -224,7 +236,7 @@
 <script>
 export default {
     name: "ZipperComponent",
-    props:['singleBom','tapes','fields'],
+    props:['singleBom','tapes','fields','uom'],
     data() {
         return {
             brand:'',
@@ -240,6 +252,7 @@ export default {
             this.singleBom.shipment_date = this.fields.shipment_date;
             this.singleBom.description = this.fields.description;
             this.singleBom.remarks = this.fields.remarks;
+            this.singleBom.zipper_uom = this.fields.zipper_uom;
     },
     methods: {
        

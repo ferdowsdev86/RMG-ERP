@@ -38168,7 +38168,8 @@ __webpack_require__.r(__webpack_exports__);
         remarks: '',
         description: '',
         booking_category: 'Assort',
-        po_status: 'yes'
+        po_status: 'yes',
+        zipper_uom: ''
       },
       inputs: {
         total_booking_qty: 0,
@@ -38415,6 +38416,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.shipment_date = data.shipment_date;
       this.fields.remarks = data.remarks;
       this.fields.description = data.description;
+      this.fields.zipper_uom = data.zipper_uom;
       axios.post('/merch/order-booking', this.fields).then(function (response) {
         $('.app-loader').hide();
         console.log(response.data);
@@ -38611,7 +38613,8 @@ __webpack_require__.r(__webpack_exports__);
         remarks: '',
         description: '',
         booking_category: 'Assort',
-        po_status: 'yes'
+        po_status: 'yes',
+        zipper_uom: ''
       },
       inputs: {
         total_booking_qty: 0,
@@ -38640,7 +38643,8 @@ __webpack_require__.r(__webpack_exports__);
     this.getdata = this.attributes.value;
     this.singleBom = {};
     this.editIndex = '';
-    this.fields.description = this.fields.description = this.attributes.summary.item_description;
+    this.fields.description = this.attributes.summary.item_description;
+    this.fields.zipper_uom = this.attributes.booking_master.zipper_uom;
     this.fields.remarks = this.attributes.booking_master.remarks;
     this.fields.shipment_date = this.attributes.booking_master.delivery_date;
     console.log('Edit = ' + this.fields.shipment_date);
@@ -38744,6 +38748,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.shipment_date = data.shipment_date;
       this.fields.remarks = data.remarks;
       this.fields.description = data.description;
+      this.fields.zipper_uom = data.zipper_uom;
       this.fields.booking_master = this.attributes.booking_master;
       axios.post('/merch/order-booking-global-update', this.fields).then(function (response) {
         $('.app-loader').hide();
@@ -39839,7 +39844,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ZipperComponent",
-  props: ['singleBom', 'tapes', 'fields'],
+  props: ['singleBom', 'tapes', 'fields', 'uom'],
   data: function data() {
     return {
       brand: '',
@@ -39857,6 +39862,7 @@ __webpack_require__.r(__webpack_exports__);
     this.singleBom.shipment_date = this.fields.shipment_date;
     this.singleBom.description = this.fields.description;
     this.singleBom.remarks = this.fields.remarks;
+    this.singleBom.zipper_uom = this.fields.zipper_uom;
   },
   methods: {
     submitForm: function submitForm() {
@@ -40336,7 +40342,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ZipperComponent",
-  props: ['singleBom', 'tapes', 'fields'],
+  props: ['singleBom', 'tapes', 'fields', 'uom'],
   data: function data() {
     return {
       brand: '',
@@ -40352,7 +40358,8 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.singleBom.shipment_date = this.fields.shipment_date;
-    this.singleBom.description = this.fields.description;
+    this.singleBom.description = this.fields.description; // this.singleBom.zipper_uom = this.fields.zipper_uom;
+
     this.singleBom.remarks = this.fields.remarks;
     this.zipperOnLoadComponentCalcultation();
   },
@@ -40376,6 +40383,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (flag === 0) {
+        this.singleBom.zipper_uom = this.fields.zipper_uom;
         this.$emit('submitForm', this.singleBom);
       }
     },
@@ -154514,7 +154522,8 @@ var render = function render() {
     attrs: {
       singleBom: _vm.singleBom,
       tapes: _vm.tapes,
-      fields: _vm.fields
+      fields: _vm.fields,
+      uom: _vm.attributes.uom
     },
     on: {
       submitForm: _vm.submitFormData
@@ -155425,7 +155434,8 @@ var render = function render() {
     attrs: {
       singleBom: _vm.singleBom,
       tapes: _vm.tapes,
-      fields: _vm.fields
+      fields: _vm.fields,
+      uom: _vm.attributes.uom
     },
     on: {
       submitForm: _vm.submitFormData
@@ -156967,7 +156977,46 @@ var render = function render() {
     attrs: {
       "for": "increase_price"
     }
-  }, [_vm._v("Increment Price (cm)")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Increment Price (cm)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2",
+    staticStyle: {
+      "z-index": "999999999"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.uom,
+      label: "measurement_short_name",
+      reduce: function reduce(um) {
+        return um.id;
+      },
+      placeholder: "Choose UOM...",
+      id: "uom"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.hr_unit_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.measurement_short_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.singleBom.zipper_uom,
+      callback: function callback($$v) {
+        _vm.$set(_vm.singleBom, "zipper_uom", $$v);
+      },
+      expression: "singleBom.zipper_uom"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "increase_price"
+    }
+  }, [_vm._v("Measurement UOM")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       height: "55vh",
@@ -157797,7 +157846,46 @@ var render = function render() {
     attrs: {
       "for": "increase_price"
     }
-  }, [_vm._v("Increment Price (cm)")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Increment Price (cm)")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2",
+    staticStyle: {
+      "z-index": "999999999"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.uom,
+      label: "measurement_short_name",
+      reduce: function reduce(um) {
+        return um.id;
+      },
+      placeholder: "Choose UOM...",
+      id: "uom"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.hr_unit_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.measurement_short_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.fields.zipper_uom,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "zipper_uom", $$v);
+      },
+      expression: "fields.zipper_uom"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "increase_price"
+    }
+  }, [_vm._v("Measurement UOM")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       height: "55vh",

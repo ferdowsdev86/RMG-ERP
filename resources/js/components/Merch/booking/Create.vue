@@ -229,7 +229,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" :uom="attributes.uom" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -664,6 +664,7 @@
                     description: '',
                     booking_category: 'Assort',
                     po_status: 'yes',
+                    zipper_uom:''
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -929,6 +930,7 @@
                 this.fields.shipment_date = data.shipment_date;
                 this.fields.remarks = data.remarks;
                 this.fields.description = data.description;
+                this.fields.zipper_uom = data.zipper_uom;
                 axios.post('/merch/order-booking', this.fields)
                 .then(response => {
                     $('.app-loader').hide();

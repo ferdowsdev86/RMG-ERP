@@ -20,7 +20,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ZipperComponentEdit :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
+                                <ZipperComponentEdit :singleBom="singleBom" :tapes="tapes" :fields="fields" :uom="attributes.uom" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -61,6 +61,7 @@
                     description: '',
                     booking_category: 'Assort',
                     po_status: 'yes',
+                    zipper_uom:''
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -93,7 +94,8 @@
             this.getdata = this.attributes.value;
             this.singleBom = {};
             this.editIndex = '';
-            this.fields.description = this.fields.description = this.attributes.summary.item_description;
+            this.fields.description =  this.attributes.summary.item_description;
+            this.fields.zipper_uom =  this.attributes.booking_master.zipper_uom;
             this.fields.remarks = this.attributes.booking_master.remarks;
             this.fields.shipment_date = this.attributes.booking_master.delivery_date;
             console.log('Edit = '+this.fields.shipment_date);
@@ -201,6 +203,7 @@
                 this.fields.shipment_date = data.shipment_date;
                 this.fields.remarks = data.remarks;
                 this.fields.description = data.description;
+                this.fields.zipper_uom = data.zipper_uom;
                 this.fields.booking_master =  this.attributes.booking_master;
                 axios.post('/merch/order-booking-global-update', this.fields)
                 .then(response => {

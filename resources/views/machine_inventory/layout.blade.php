@@ -20,31 +20,13 @@
    {{-- Custom CSS --}}
    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
    {{-- merchandising css --}}
-   <link rel="stylesheet" href="{{ asset('assets/css/commercial-custom.css') }}" media='screen,print'>
    <!-- Responsive CSS -->
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
-   <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
-
-
-   <style>
-      /* .content-page{
-            background: #e0ebeb !important;
-        } */
-      @media only screen and (max-width: 990px) {
-
-         div#breadcrumbs {
-            margin-top: -102px;
-         }
-
-      }
-      #po_no .vs__selected{
-    font-size: 10px !important;
-}
-   </style>
+   
 </head>
 
 <body
-   class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">
+   class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='reports') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">
@@ -58,7 +40,7 @@
          <!-- Sidebar  -->
          <div class="iq-sidebar">
             <input type="hidden" value="{{ url('/') }}" id="base_url">
-            <div class="iq-sidebar-logo d-flex">
+            <div class="iq-sidebar-logo d-flex justify-content-between">
                <a href="{{ url('/') }}">
                   <img src="{{ asset('images/mbm-logo-w.png') }}" class="img-fluid" alt="MBM">
                </a>

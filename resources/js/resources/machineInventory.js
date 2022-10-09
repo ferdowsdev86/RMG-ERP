@@ -1,2 +1,6 @@
 
 Vue.component('machine-library', require('../components/Machine-Inventory/MachineLibrary.vue').default);
+Vue.component('skill-matrix', require('../components/Machine-Inventory/SkillMatrix/Index.vue').default);
+Vue.component('ie-skill-report', require('../components/Machine-Inventory/reports/Index.vue').default);
+
+

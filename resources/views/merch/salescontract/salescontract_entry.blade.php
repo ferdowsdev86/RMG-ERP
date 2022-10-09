@@ -240,6 +240,10 @@
                     <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
                     <label for="fromDeliverySearch" >From Delivery Date: </label>
                 </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    {{ Form::select('brands', $brand, null, ['id'=> 'brands','class'=> 'form-control', 'multiple']) }}
+                    <label for="modal-brand" >Brand (multiple): </label>
+                </div>
                 <div class="form-group has-float-label select-search-group">
                     <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
                 </div>
@@ -383,6 +387,7 @@
             var to_date = $('#toDeliverySearch').val();
             var from_date = $('#fromDeliverySearch').val();
             var unit  = $("#unit").val();
+            var brand  = $("#brands").val();
 
             if(to_date !== null && to_date !== '' &&  from_date !== null && from_date !==''){
                 console.log('hi');
@@ -392,7 +397,7 @@
                     $.ajax({
                         url : "{{ url('merch/sales_contract/filterOrderListDateWise') }}",
                         type: 'get',
-                        data: {buyer_id:b_id,unit_id:unit,fromDate:from_date,toDate:to_date},
+                        data: {buyer_id:b_id,unit_id:unit,fromDate:from_date,toDate:to_date, brand:brand},
                         success: function(data)
                         {
                             if(data!=""){
@@ -477,7 +482,7 @@
                     var contract       = contractText.trim().replace(/ /g,'');
                     var contractChar   = (contract.substr(0, 3)).toUpperCase();
 
-                    var year=new Date().getFullYear().toString().substr(-2);
+                    var year=new Date().getFullYear().toString();
                     var exlc_contract = buyerChar.toUpperCase()+'/'+unitChar+'/'+data+'/'+year;
 
                     if(contractText=='In House'){
@@ -565,16 +570,17 @@
                 var common_additional_cost= $("#common_additional_cost").val();
 
                 table_head='<tr>\
-                      <th class="text-center" width="15%">Order Number</th>\
-                      <th class="text-center" width="15%">Destination</th>\
-                      <th class="text-center" width="15%">FOB</th>\
-                      <th class="text-center" width="15%">RFID</th>\
+                      <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="20%">Style No</th>\
+                      <th class="text-center" width="10%">Destination</th>\
+                      <th class="text-center" width="10%">FOB</th>\
+                      <th class="text-center" width="10%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
                       <th class="text-center" width="15%">Qty</th>\
                       <th class="text-center" width="15%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="5"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="6"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
@@ -623,8 +629,8 @@
                     var rfid= common_additional_cost;
                     var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var style= $(this).next().next().next().next().next('.ord_style').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
-
                     // var cvalue=(qty*fob).toFixed(4);
                     var cvalue=parseFloat(qty*final_fob).toFixed(4);
                     // var cvalue=qty*fob;
@@ -632,6 +638,7 @@
                         data+='<tr>\
                             <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                             <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                            <td class="text-center" width="10%">'+style+'</td>\
                             <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                             <td class="text-center" width="10%">'+fob+'</td>\
                             <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\

@@ -162,10 +162,15 @@ class ReportBuilderController extends Controller
             ->select('education_degree_title', 'id')
             ->pluck('education_degree_title', 'id');
             $educations = DB::table('hr_education AS e')
-                ->select(DB::raw('t.*'))
-                ->from(DB::raw('(SELECT * FROM hr_education ORDER BY education_passing_year DESC) t'))
-                // ->groupBy('t.education_as_id')
-                ->pluck('education_degree_id_1', 'education_as_id');
+                ->select('education_degree_id_1', 'education_as_id')
+                ->orderBy('education_passing_year', 'desc')
+                ->get()
+                ->groupBy('education_as_id', true);
+            $educations = collect($educations)
+                ->map(function($q){
+                    $dataFirst = $q->first();
+                    return $dataFirst->education_degree_id_1;
+                });
             // dis
             $getDist = DB::table('hr_dist')
                 ->select('dis_name', 'dis_id')
@@ -300,7 +305,6 @@ class ReportBuilderController extends Controller
             return response()->json($result);
 
         } catch (\Exception $e) {
-            dd($e->getMessage());
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();
             return response()->json($result);

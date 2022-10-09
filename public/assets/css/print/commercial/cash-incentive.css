@@ -1,0 +1,33 @@
+@media print{
+    *{
+        font-family: Poppins, sans-serif;color:black;
+        /* font-weight: 400; */
+    }
+    .address{ font-size: 6pt !important;}
+    .print-hide,.hidden-print{display: none;}
+    .show-print{visibility:visible;}
+    table {
+        border-collapse: collapse;
+    }
+    table {
+        margin:0 !important;
+        color: black !important;
+    }
+    .table-bordered{
+        border: 0px !important;
+    }
+    .table-bordered th, .table-bordered td{
+        border: 1px solid black;
+    }
+    .custom-table td{
+        font-size: 7.5pt !important;
+    }
+    .pt-6{
+        font-size: 6pt !important;
+    }
+}
+
+@page{
+    size: auto;
+    margin: 7mm;
+}

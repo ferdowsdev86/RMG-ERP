@@ -1,0 +1,75 @@
+@media print{
+    *{
+        font-family: Poppins, sans-serif;color:black;
+        font-size:9pt;
+        /* font-weight: 400; */
+    }
+    .address{ font-size: 6pt !important;}
+    .print-hide,.hidden-print{display: none;}
+    .show-print{visibility:visible;}
+    table {
+        border-collapse: collapse;
+    }
+    table {
+        margin:0 !important;
+        color: #000 !important;
+    }
+    .table-bordered{
+        border: 0px !important;
+    }
+    .table-bordered th, .table-bordered td{
+        border: 1px solid #dee2e6;
+    }
+    h3.title{
+        font-size:12pt !important;
+        font-weight: bold;
+    }
+
+    .custom-control-label{
+        min-width: 45px;
+    }
+    
+    .report-section-fixed{
+        height: calc(100vh - 185px);
+        padding-bottom: 10px;
+        overflow: auto;
+        top: 0;
+    }
+
+    #report-section table thead tr th{
+        position: sticky;
+        top: 0;
+        border-bottom:1px solid #ccc;
+    }
+    .custom-control {
+        padding-top: 4px;
+    }
+    
+    .table-warning {
+        background-color: #fff271;
+    }
+    .table-danger {
+        background-color: #ff7775;
+    }
+    .table-success {
+        background-color: #4ac223;
+    }
+    @media print {
+        .text-block {
+          white-space: nowrap !important;
+          width: 80px !important;
+        }
+    }
+    .text-block {
+      white-space: nowrap;
+      width: 80px;
+    }
+    .text-block-extra {
+      width: 200px;
+    }
+}
+
+@page{
+    size: auto;
+    margin: 5mm;
+}

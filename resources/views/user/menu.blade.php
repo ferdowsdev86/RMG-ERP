@@ -79,9 +79,10 @@
          @if(auth()->user()->module_permission('Machine-Inventory'))
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
-            data-placement="top" title="Skill Martix"
-            data-original-title="Skill Martix"><i class="fa fa-cubes"></i><span>Machine Inventory</span></a>
-         
+
+            data-placement="top" title="Skill Matrix"
+            data-original-title="Skill Matrix"><i class="fa fa-cubes"></i><span>Skill Matrix</span></a>
+
          </li>
          @endif
 
@@ -141,7 +142,7 @@
             <a href="#" class="iq-waves-effect"><i class="las la-store"></i><span>Inventory</span></a>
          </li> --}}
          {{-- <li>
-            <a href="#" class="iq-waves-effect"><i class="las la-user-tie"></i><span>Attendance Summery </span></a>
+            <a href="#" class="iq-waves-effect"><i class="las la-user-tie"></i><span>Attendance Summary </span></a>
          </li>
          <li>
             <a href="#" class="iq-waves-effect"><i class="las la-file-invoice-dollar"></i><span>Budget Estimation </span></a>

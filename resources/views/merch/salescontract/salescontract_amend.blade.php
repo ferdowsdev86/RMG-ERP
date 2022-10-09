@@ -113,9 +113,13 @@
                                             <label for="total_contract_value" > Contract Value: </label>
                                       </div>
     
-                                      <div class="form-group has-float-label has-required">
+                                      {{-- <div class="form-group has-float-label has-required">
                                           <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y',strtotime($sales->contract_issue_date))}}" readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
+                                      </div> --}}
+                                      <div class="form-group has-float-label has-required">
+                                          <input type="date" name="elc_amend_date" id="elc_amend_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y')}}" />
+                                          <label for="elc_amend_date" > Contract Amend Date: </label>
                                       </div>
                                       
                                   </div>
@@ -228,6 +232,7 @@
                           <br>
                           @php
                             $amendValue = array_values($amend->toArray());
+                            // dd($amendValue );
                           @endphp
                           <div class="row">
                             <div class="col-md-12 form-horizontal">
@@ -237,7 +242,7 @@
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                     @foreach ($amendValue as $key => $info)
                                     <li class="nav-item" >
-                                      <a data-toggle="tab" data-amendment-no="{{$info['amend_no']}}" data-amend_id="{{$info['id']}}"  class="amend-active-tav nav-link {{ $key == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info['amend_no']}}">
+                                      <a data-toggle="tab" data-amendment-no="{{$info['amend_no']}}" data-amend_id="{{$info['id']}}" data-amend_date="{{$info['elc_amend_date']}}"  class="amend-active-tav nav-link {{ $key == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info['amend_no']}}">
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                       Amend No: <span style="font-weight: 600">{{ $info['amend_no']}}</span>
                                       </a>
@@ -418,6 +423,10 @@
           <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
           <label for="fromDeliverySearch" >From Delivery Date: </label>
       </div>
+      <div class="form-group has-float-label select-search-group fif-width">
+          {{ Form::select('brands', $brand, null, ['id'=> 'brands','class'=> 'form-control', 'multiple']) }}
+          <label for="modal-brand" >Brand (multiple): </label>
+      </div>
       <div class="form-group has-float-label select-search-group">
           <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
       </div>
@@ -567,12 +576,18 @@ function check_all() {
     // console.log($('#pills-tab li.active').data('amend_id'));
 
     var amendment_id = $('#pills-tab li a.active').data('amend_id');
+    var amendment_date = $('#pills-tab li a.active').data('amend_date');
+    console.log(amendment_id,amendment_date);
     $("#amendment_id").val(amendment_id);
+    $("#elc_amend_date").val(amendment_date);
 
     
     $(".amend-active-tav").on("click", function(e){
       amendment_id = $(this).data('amend_id');
+      amendment_date = $(this).data('amend_date');
       $("#amendment_id").val(amendment_id);
+      $("#elc_amend_date").val(amendment_date);
+      // console.log(amendment_date,amendment_id,'hi');
     });
 
     $(':radio:not(:checked)').attr('disabled', true);
@@ -697,7 +712,8 @@ function check_all() {
         var to_date = $('#toDeliverySearch').val();
         var from_date = $('#fromDeliverySearch').val();
         var unit  = $("#unit").val();
-        
+        var brand  = $("#brands").val();
+
         var selected_option= $("#c_number_by option:selected").text();
         $("#order_list_des").html("");
 
@@ -714,7 +730,8 @@ function check_all() {
                       is_amend:is_amend,
                       amendment_id:amendment_id,
                       fromDate:from_date,
-                      toDate:to_date
+                      toDate:to_date,
+                      brand:brand
                     },
                     success: function(data)
                     {
@@ -765,16 +782,17 @@ function check_all() {
         if(b_id == 68){
           
                 table_head='<tr>\
-                      <th class="text-center" width="15%">Order Number</th>\
-                      <th class="text-center" width="15%">Destination</th>\
-                      <th class="text-center" width="15%">FOB</th>\
+                      <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="20%">Style No</th>\
+                      <th class="text-center" width="10%">Destination</th>\
+                      <th class="text-center" width="10%">FOB</th>\
                       <th class="text-center" width="15%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
                       <th class="text-center" width="15%">Qty</th>\
                       <th class="text-center" width="15%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="5"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="6"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
                             </th>\
@@ -846,6 +864,7 @@ function check_all() {
                     var rfid= $("#common_additional_cost").val()
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    var style= $(this).next().next().next().next().next('.ord_style').val();
                   }else{
                     var common_destination = $(this).next().next().next('.destination').val(); 
                     var common_additional_cost = $(this).next().next().next().next('.additional_cost').val(); 
@@ -859,6 +878,8 @@ function check_all() {
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
                     var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    var style= $(this).next().next().next().next().next().next().next().next('.ord_style').val();
+                    console.log(style);
                   }
 
                 }else{
@@ -901,6 +922,7 @@ function check_all() {
                         data+='<tr>\
                               <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                               <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                              <td class="text-center" width="10%">'+style+'</td>\
                               <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
@@ -915,6 +937,7 @@ function check_all() {
                         data+='<tr>\
                               <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                               <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                              <td class="text-center" width="10%">'+style+'</td>\
                               <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\

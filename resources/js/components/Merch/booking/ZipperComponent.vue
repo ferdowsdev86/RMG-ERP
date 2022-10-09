@@ -70,6 +70,7 @@
                         <th class="vertical-align">Price Variation</th>
                         <th class="vertical-align">Require Qty</th>
                         <th class="vertical-align">Booking Qty</th>
+                        <!-- <th class="vertical-align">Require Value</th> -->
                         <th class="vertical-align">Booking Value</th>
                     </tr>
                     
@@ -95,10 +96,8 @@
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Price" > {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</a>
                         </td>
                         <td  class="sticky-heading"></td>
-                        <td class="sticky-heading text-center">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Require Quantity" > {{ parseInt(Math.round(singleBom.precost_req_qty)) }}</a>
-                        </td>
-                        <td class="sticky-heading"></td>
+                        <td class="sticky-heading text-center"></td>
+                        <td class="sticky-heading text-center"><a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Costing Require Quantity" > {{ parseInt(Math.round(singleBom.precost_req_qty)) }}</a></td>
                         <td class="text-right sticky-heading">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value" > {{ parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(4) }}</a>
                         </td>
@@ -180,7 +179,7 @@
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Require Qty" > {{ parseInt(Math.round(orderDeta.orderBom.total_booking_require_qty)) }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
-                            <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_booking_require_qty) < parseFloat(orderDeta.orderBom.total_booking_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Qty" > {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) }}</a>
+                            <a class="font-weight-bold" :class="parseInt(Math.round(singleBom.precost_req_qty)) < parseFloat(orderDeta.orderBom.total_booking_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Qty" > {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) }}</a>
                         </td>
                         <!-- <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Require Value" > {{ parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(4) }}</a>
@@ -396,7 +395,7 @@ export default {
                 orderDeta.orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-                orderDeta.orderBom.total_booking_req_value = (parseFloat(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+                // orderDeta.orderBom.total_booking_req_value = (parseFloat(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
                 orderDeta.orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
                 if(parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4))
@@ -479,7 +478,7 @@ export default {
                 orderDeta.orderBom.booking_unit_price = parseFloat(total_u_price).toFixed(4);
                 orderDeta.orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
                 orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-                orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+                // orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
                 
                
                 if(parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4))
@@ -492,10 +491,10 @@ export default {
                     this.priceFlag = true;
                 }
 
-                if(parseFloat(orderDeta.orderBom.total_booking_require_qty).toFixed(4) < parseFloat(total_booking_qty).toFixed(4))
+                if(parseInt(Math.round(singleBom.precost_req_qty)) < parseFloat(total_booking_qty).toFixed(4))
                 {
                     this.qtyFlag = false;
-                    $.notify("Total Booking qty must be less than or equal to total required booking qty!", 'error');
+                    $.notify("Total Booking qty must be less than or equal to total costing qty!", 'error');
 
                 }else{
                     data.booking_qty_status = false;
@@ -516,10 +515,11 @@ export default {
                 {
                     data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)));
                     $.notify("Booking qty must be numeric value and greater than 0!", 'error');
-                }else if(parseInt(data.req_qty) < parseInt(data.booking_qty)){
-                    data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
-                    $.notify("Booking qty must be less than or equal to required qty!", 'error');
                 }
+                // else if(parseInt(data.req_qty) < parseInt(data.booking_qty)){
+                //     data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
+                //     $.notify("Booking qty must be less than or equal to required qty!", 'error');
+                // }
                 let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseInt(data.booking_qty) : 0);
                 data.total_value = parseFloat(total_value).toFixed(4);
                 Object.values(orderDeta.orderPo).forEach((po) => {
@@ -560,12 +560,10 @@ export default {
                 });
                 
                 d.booking_qty = parseInt(color_booking_qty);
-                console.log('COlor Qty = '+d.booking_qty);
 
                 Object.values(orderDeta.orderPo).forEach((po) => {
                     if(po.booking_qty > 0)
                     {
-                        console.log('po qty = '+po.booking_qty);
                         total_booking_qty += parseInt(po.booking_qty);
                     }else{
                         total_booking_qty += 0;
@@ -573,15 +571,12 @@ export default {
                     
                 });
                 
-                console.log('Total booking Qty = '+total_booking_qty);
-
                 
                 orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(4)).toFixed(4);
                 
-                if(parseInt(orderDeta.orderBom.total_booking_require_qty) < parseInt(orderDeta.orderBom.total_booking_qty))
+                if(parseInt(Math.round(singleBom.precost_req_qty)) < parseInt(orderDeta.orderBom.total_booking_qty))
                 {
-                    console.log('biiger');
                     orderDeta.orderBom.total_booking_qty -= parseInt(Math.round(data.booking_qty));
                     data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
                     orderDeta.orderBom.total_booking_qty += parseInt(Math.round(data.booking_qty));
@@ -687,7 +682,7 @@ export default {
             this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
             this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
             this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-            this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+            // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
             this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
         },
         setSizeWiseStandardPrice()

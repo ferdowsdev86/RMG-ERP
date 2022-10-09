@@ -490,8 +490,12 @@ class OrderBookingController extends Controller
                     }else{
                         $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->booking_unit_price, 4, '.', '');
                     }
+                    if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
+                        $bd->total_booking_req_value = number_format((float)$bd->garments_qty * $bd->total_price, 4, '.', '');
+                    }else{
+                        $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
+                    }
                     
-                    $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
                     $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
       

@@ -11,7 +11,7 @@
          <li>
             <a style="background: #daf0f3;color: #000;">
                <i class="las la-city "></i>  <span> {!!permitted_units()!!} </span>
-               
+
             </a>
          </li>
          <li class="@if($segment1 == '') active @endif">
@@ -20,29 +20,35 @@
          {{-- @if(auth()->user()->module_permission('HR'))
          <li>
             <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR</span></a>
-         </li> 
+         </li>
          @endif   --}}
          @if(in_array(auth()->user()->id,[183,12,84,175,191,85,41,18]))
          <li>
             <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR</span></a>
-         </li> 
-         @endif  
+         </li>
+         @endif
          @if(auth()->user()->module_permission('Merchandising'))
          <li>
             <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising</span></a>
-         </li> 
+         </li>
          @endif
 
          @if(auth()->user()->module_permission('Commercial'))
          <li>
             <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commercial</span></a>
-         </li> 
+         </li>
          @endif
+
+        @if(auth()->user()->module_permission('Store-Inventory'))
+            <li>
+                <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-warehouse"></i><span>Store</span></a>
+            </li>
+        @endif
 
          @if(auth()->user()->module_permission('Store'))
          <li>
             <a href="{{ url('/store') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Chemical Inventory</span></a>
-         </li> 
+         </li>
          @endif
 
          @if(auth()->user()->module_permission('Document-Management'))
@@ -79,10 +85,8 @@
          @if(auth()->user()->module_permission('Machine-Inventory'))
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
-
             data-placement="top" title="Skill Matrix"
             data-original-title="Skill Matrix"><i class="fa fa-cubes"></i><span>Skill Matrix</span></a>
-
          </li>
          @endif
 
@@ -131,7 +135,7 @@
          {{-- <li class="@if($segment1 == 'mmr-report') active @endif">
             <a href="{{ url('/mmr-report') }}" class="iq-waves-effect"><i class="las la-file"></i><span>MMR Report</span></a>
          </li>  --}}
-         @endif                   
+         @endif
          {{-- <li>
             <a href="#" class="iq-waves-effect"><i class="las la-user-secret"></i><span>Merchandising </span></a>
          </li>
@@ -160,8 +164,8 @@
             </ul>
          </li>
 
-         
-         
+
+
       </ul>
    </nav>
 @endsection

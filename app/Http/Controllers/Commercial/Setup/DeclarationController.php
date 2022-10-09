@@ -7,10 +7,17 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Merch\Buyer;
 use App\Models\Commercial\Setup\Declaration;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class DeclarationController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -19,12 +26,17 @@ class DeclarationController extends Controller
     public function index()
     {
         //
-
         $data['country']= Country::get();
         $data['buyer']= Buyer::get();
-        $data['declaration'] = Declaration::with(['country','buyer'])->orderByDesc('id')->get();
+        //$data['declaration'] = Declaration::with(['country','buyer'])->orderByDesc('id')->get();
+        $data['declaration'] = [];
         return view('commercial.setup.declaration', compact('data'));
        
+    }
+    public function list(Request $request)
+    {
+        $query = Declaration::with(['country','buyer']);
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

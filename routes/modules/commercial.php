@@ -139,12 +139,15 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('entry', 'CashIncentiveController@create');
     Route::post('store', 'CashIncentiveController@store');
     Route::get('show/{id}', 'CashIncentiveController@show');
+    Route::get('edit/{id}', 'CashIncentiveController@edit');
+    Route::post('update', 'CashIncentiveController@update');
     Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
     Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
     Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
     Route::get('form_kha/{id}', 'CashIncentiveController@form_kha');
     Route::get('form_gha/{id}', 'CashIncentiveController@form_gha');
     Route::get('form_gha1/{id}', 'CashIncentiveController@form_gha1');
+    Route::get('form_one_percent_kha/{id}', 'CashIncentiveController@form_one_percent_kha');
 });
 /*-------shipment status--------*/
 
@@ -349,8 +352,12 @@ Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeControll
 Route::resource('commercial/setup/epz', 'Commercial\Setup\EPZController');
 Route::resource('commercial/setup/warehouse_address', 'Commercial\Setup\WarehouseAddressController');
 Route::resource('commercial/setup/shipping_document', 'Commercial\Setup\ShippingDocumentController');
+Route::get('commercial/setup/shipping_document_list', 'Commercial\Setup\ShippingDocumentController@list');
 Route::resource('commercial/setup/unit_setup', 'Commercial\Setup\UnitSetupController');
+Route::get('commercial/setup/unit_setup_list', 'Commercial\Setup\UnitSetupController@list');
 Route::resource('commercial/setup/declaration_setup', 'Commercial\Setup\DeclarationController');
+Route::get('commercial/setup/declaration_setup_list', 'Commercial\Setup\DeclarationController@list');
 Route::resource('commercial/setup/export_delivery_address', 'Commercial\Setup\ExportDeliveryAddressController');
+Route::get('commercial/setup/export_delivery_list', 'Commercial\Setup\ExportDeliveryAddressController@list');
 Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 // });

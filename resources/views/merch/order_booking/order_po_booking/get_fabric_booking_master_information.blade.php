@@ -35,11 +35,16 @@
                         <td>{{ $order_ref_no??'' }}</td>        
                     </tr>
                     <tr>
-                        <td><b>Wash:</b></td>
-                        <td >{{ $styleWash }}</td> 
+                        <td><b>Product No:</b></td>
+                        <td >{{ $product_no }}</td> 
                         <td><b>Ex-Mil Date:</b></td>
                         <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td>           
                     </tr>
+                    <tr>
+                        <td><b>Wash:</b></td>
+                        <td colspan="3"><b>{{ $styleWash }}</b></td>   
+                    </tr>
+
                 @elseif ($booking_category == 'Assort' && $greige_date != '') 
                     <tr>
                         <td><b>To:</b></td>
@@ -83,7 +88,9 @@
                     </tr>
                     <tr>
                         <td><b>Wash:</b></td>
-                        <td colspan="3"><b>{{ $styleWash }}</b></td>   
+                        <td ><b>{{ $styleWash }}</b></td> 
+                        <td><b>Product No:</b></td>
+                        <td >{{ $product_no }}</td>   
                     </tr>
 
                 @elseif ($booking_category == 'Assort' && $greige_date == '') 
@@ -120,10 +127,14 @@
                                       
                     </tr>
                     <tr>
-                        <td><b>Wash:</b></td>
-                        <td><b>{{ $styleWash }}</b></td>
+                        <td><b>Product No:</b></td>
+                        <td >{{ $product_no }}</td>  
                         <td><b>Ex-Mil Date:</b></td>
                         <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td>              
+                    </tr>
+                    <tr>
+                        <td><b>Wash:</b></td>
+                        <td colspan="3"><b>{{ $styleWash }}</b></td>   
                     </tr>
             
                 @endif

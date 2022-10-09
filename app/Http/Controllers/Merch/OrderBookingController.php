@@ -42,7 +42,7 @@ class OrderBookingController extends Controller
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-        
+        $data['uom'] = DB::table('uom')->select('id','measurement_short_name')->get();
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->values();
         $data['booking_supplier'] = collect(supplier_by_id())->where('status', 1)->values();
@@ -92,6 +92,7 @@ class OrderBookingController extends Controller
                 'remarks' => $request->remarks,
                 'total_booking_qty' => $total_booking_qty,
                 'total_booking_value' => $total_booking_value,
+                'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s')
             ]);
@@ -490,8 +491,12 @@ class OrderBookingController extends Controller
                     }else{
                         $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->booking_unit_price, 4, '.', '');
                     }
+                    if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
+                        $bd->total_booking_req_value = number_format((float)$bd->garments_qty * $bd->total_price, 4, '.', '');
+                    }else{
+                        $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
+                    }
                     
-                    $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
                     $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
       
@@ -898,6 +903,7 @@ class OrderBookingController extends Controller
             ->where('supplier_id',$booking_master->mr_supplier_sup_id)->get(); 
         }
         $data['booking_master'] = $booking_master;
+        $data['uom'] = DB::table('uom')->select('id','measurement_short_name')->get();
         $data['value'] = $bookItems;
         $data['summary'] = $summary;
         
@@ -2058,6 +2064,7 @@ class OrderBookingController extends Controller
                     'remarks' => $request->remarks,
                     'total_booking_qty' => $total_booking_qty,
                     'total_booking_value' => $total_booking_value,
+                    'zipper_uom' => $request->zipper_uom ? $request->zipper_uom : '',
                     'updated_by' => auth()->user()->id,
                 ]);
             }

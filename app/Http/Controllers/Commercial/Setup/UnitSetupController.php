@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Hr\Unit;
 use App\Models\Commercial\Setup\UnitSetup;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class UnitSetupController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -21,6 +28,12 @@ class UnitSetupController extends Controller
         $data['unit']= Unit::get();
         $data['unitSetup'] = UnitSetup::with('unit')->orderByDesc('id')->get();
         return view('commercial.setup.unit_setup', compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = UnitSetup::with('unit');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

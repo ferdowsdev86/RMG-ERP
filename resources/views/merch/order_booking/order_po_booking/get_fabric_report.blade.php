@@ -1,3 +1,42 @@
+@php
+            $i =1;
+            $totalBookingDetails = 0;
+            $totalBooking = 0;
+            @endphp
+@if ($buyer_id == 68)
+<div class="row fs-10 ">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
+            @foreach ($bookingDetails as $booking )
+                    @php
+                        if($booking->qty != ''){
+                            $totalBookingDetails += $booking->qty;
+                        }else{
+                            $totalBookingDetails += $booking->booking_qty;
+                        }
+                        
+                    @endphp
+            @endforeach
+            <tbody>
+                <tr>
+                
+                    <td width="79%" class="text-right"> <b>Total:</b>
+                    </td>
+                    @if(count($getDetails) > 0)
+                        <td><b>{{$totalBookingDetails}}</b></td>
+                    @else
+                        <td><b>{{ $totalBooking }}</b></td>
+                    @endif
+                </tr>
+
+            </tbody>
+            
+                       
+        </table>
+                            
+    </div>
+</div>   
+@endif
 <div class="row fs-10">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
@@ -26,11 +65,11 @@
                 @endif
                 <th width="4%">Trade Term</th>
             </tr>
-            @php
+            {{-- @php
             $i =1;
             $totalBookingDetails = 0;
             $totalBooking = 0;
-            @endphp
+            @endphp --}}
             {{-- @foreach ($bookingDetails as $booking )
 
                 @if(count($getDetails) > 0)
@@ -222,14 +261,7 @@
                                                                        
                             <td>{{ $booking->bom_term??'' }}</td>
                         </tr>
-                        @php
-                        if($booking->qty != ''){
-                            $totalBookingDetails += $booking->qty;
-                        }else{
-                            $totalBookingDetails += $booking->booking_qty;
-                        }
                         
-                        @endphp
             
         @endforeach
 

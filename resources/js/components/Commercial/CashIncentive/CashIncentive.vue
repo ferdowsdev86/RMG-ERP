@@ -135,6 +135,9 @@
                                                             <div class="dropdown-menu">
    
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    :href="`/commercial/cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                 </a>
                                                                 <template v-if="parseInt(item.incentive_type) == 4">
@@ -297,6 +300,8 @@
          <FormKha1Modal v-if="viewFormKha1Modal" :item="viewData" @hideModal="viewFormKha1Modal = false" />
          <FormGhaModal v-if="viewFormGhaModal" :item="viewData" @hideModal="viewFormGhaModal = false" />
          <FormGha1Modal v-if="viewFormGha1Modal" :item="viewData" @hideModal="viewFormGha1Modal = false" />
+
+         <FormOnePercentKhaModal v-if="viewFormOnePercentKhaModal" :item="viewData" @hideModal="viewFormOnePercentKhaModal = false" />
     </div><!-- /.page-content -->
 </template>
 
@@ -305,18 +310,20 @@ import FormKhaModal from './FormKhaModal.vue';
 import FormKha1Modal from './FormKha1Modal.vue';
 import FormGhaModal from './FormGhaModal.vue';
 import FormGha1Modal from './FormGha1Modal.vue';
+import FormOnePercentKhaModal from './FormOnePercentKhaModal.vue';
 export default {
 name: "CashIncentive",
-components:{FormKhaModal,FormKha1Modal,FormGhaModal,FormGha1Modal},
+components:{FormKhaModal,FormKha1Modal,FormGhaModal,FormGha1Modal,FormOnePercentKhaModal},
 data() {
     return {
         url: window.location.origin,
         loading: true,
         viewModal: false,
-        viewFormKhaModal:false,
-        viewFormKha1Modal:false,
-        viewFormGhaModal:false,
-        viewFormGha1Modal:false,
+        viewFormKhaModal:false,//4%
+        viewFormKha1Modal:false,//4%
+        viewFormGhaModal:false,//4%
+        viewFormGha1Modal:false,//4%
+        viewFormOnePercentKhaModal:false,//1%
         totalDesserts: 0,
         options: {},
         filterFileInput: '',
@@ -424,6 +431,7 @@ methods: {
         return item.file_no.toLowerCase().includes(this.filterFileInput.toLowerCase());
     },
 
+
     view(item)
     {
         this.loader = true;
@@ -510,7 +518,21 @@ methods: {
     },
     viewAdditional1Kha(item)
     {
-
+        this.loader = true;
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/cash-incentive/form_one_percent_kha/${item.id}`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.viewFormOnePercentKhaModal = true;
+                    setTimeout(() => {
+                        this.loader = false;
+                    }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
     },
     viewAdditional1Kha2p(item)
     {

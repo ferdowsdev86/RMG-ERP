@@ -229,7 +229,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" :uom="attributes.uom" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -664,6 +664,7 @@
                     description: '',
                     booking_category: 'Assort',
                     po_status: 'yes',
+                    zipper_uom:''
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -929,6 +930,7 @@
                 this.fields.shipment_date = data.shipment_date;
                 this.fields.remarks = data.remarks;
                 this.fields.description = data.description;
+                this.fields.zipper_uom = data.zipper_uom;
                 axios.post('/merch/order-booking', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
@@ -1070,7 +1072,7 @@
                 this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-                this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+                // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
             },

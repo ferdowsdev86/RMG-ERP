@@ -18,74 +18,51 @@
                                         <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
-                                <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
-                                        <template v-slot:header.bank_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterNameInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterNameInput" autofocus class="pa-4" type="text" label="Enter the bank name"></v-text-field>
-                                                    <v-btn @click="filterNameInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
 
-                                        <template v-slot:header.mobile="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterShortCodeInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 200px;">
-                                                    <v-text-field v-model="filterShortCodeInput" autofocus class="pa-4" type="text" label="Enter the short code"></v-text-field>
-                                                    <v-btn @click="filterShortCodeInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-                                        <template v-slot:header.bank_email="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterEmailInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterEmailInput" autofocus class="pa-4" type="text" label="Enter the type"></v-text-field>
-                                                    <v-btn @click="filterEmailInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
 
-                                        <template v-slot:header.bank_type="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterTypeInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterTypeInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterTypeInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
+                                <div class="panel-body approval-panel-body mobile-view" style="display:none ;" >
+<table class="table table-bordered text-center">
+<thead>
+    <tr>
+    <th scope="col" style="width: 5%;">SL</th>
+    <th scope="col" style="width: 20%;">Machine Full Name</th>
+    <th scope="col" style="width: 20%;">Machine Short Name</th>
+    <th scope="col" style="width: 20%;">Brand Name</th>
+    <th scope="col" style="width: 35%;">Actions</th>
+    </tr>
+</thead>
+<tbody>
+
+    <tr 
+    v-for="(data, k) in filteredData" :key="k"
+    
+    >
+        <th >{{k + 1}}</th>
+        <td>{{data.machine_full_name}}</td>
+        <td>{{data.machine_short_name}}</td>
+        <td>{{data.brand_name}}</td>
+            <td> 
+            <a type="button" class='btn btn-xs btn-primary text-white article-update' ><i class="ace-icon fa fa-eye bigger-120"></i></a>
+             <a class='btn btn-xs btn-success text-white' ><i class="fa fa-check"></i></a>
+        </td>
+    </tr>
+</tbody>
+</table>
+
+<div>
+    <div class="dataTables_info pl-1">
+        Showing {{ from }} to {{ to }} of {{ totalDesserts }}
+        &nbsp; &nbsp;
+        <button type="button" class="v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default" aria-label="Previous page" @click="prevItem"><span class="v-btn__content"><i aria-hidden="true" class="v-icon notranslate mdi mdi-chevron-left theme--light"></i></span></button>
+        &nbsp; &nbsp;
+        <button type="button" class="v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default" aria-label="Next page" @click="nextItem"><span class="v-btn__content"><i aria-hidden="true" class="v-icon notranslate mdi mdi-chevron-right theme--light"></i></span></button>
+    </div>
+</div> 
+
+</div>
+
+                                <div class="panel-body approval-panel-body web-view">
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
 
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
@@ -230,6 +207,17 @@
         name: "machineLibrary",
         data() {
             return {
+                url: window.location.origin,
+	            loading: true,
+	            totalDesserts: 0,
+                to:'',
+                from:'',
+                page:'',
+                prev_page_url:'',
+                next_page_url:'',
+                currentPage:'',
+                totalPages:'',
+	            options: {},
                 filterNameInput: "",
                 filterPhoneInput: "",
                 filterShortCodeInput: "",
@@ -338,7 +326,87 @@
                 return this.tableData;
             },
         },
+        watch: {
+                options: {
+                    handler() {
+                        this.getDataLoad();
+                    },
+                    deep: true,
+                },
+                search() {
+                    this.getDataLoad();
+                },
+              },
         methods: {
+            prevItem(){
+        if(this.prev_page_url !== null){
+            this.prev_page_url = this.prev_page_url;
+            this.loadManualData(this.prev_page_url);
+        }
+    },
+    nextItem(){
+        if(this.next_page_url !== null){
+            this.next_page_url = this.next_page_url;
+            this.loadManualData(this.next_page_url);
+        }
+    },
+    loadManualData(url){
+        $('.app-loader').show();
+        let self = this;
+        axios.get(url)
+        .then(response => {
+            // console.log(response.data);
+            self.tableData = response.data.data;
+            self.totalDesserts = response.data.total;
+            self.page = response.data.page;
+            self.next_page_url = response.data.next_page_url;
+            self.prev_page_url = response.data.prev_page_url;
+            self.to = response.data.to;
+            self.from = response.data.from;
+            self.currentPage = response.data.currentPage;
+            self.totalPages = response.data.totalPages;
+            console.log(response.data)
+            $('.app-loader').hide();
+        })
+        .catch(error => {
+            $('.app-loader').hide();
+            $.notify("Something wrong, please try again!", 'error');
+            console.log(error)
+        })
+    },
+            getDataLoad() {
+            this.loading = true;
+            let self = this;
+            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+            axios.get(this.url + "/machine-library-list", {
+                    params: {
+                        search: self.search,
+                        columns: self.headers,
+                        sortBy: sortBy[0],
+                        sortDesc: sortDesc[0],
+                        page: page,
+                        itemsPerPage: itemsPerPage,
+                    },
+                })
+                .then((response) => {
+                    // console.log(response.data);
+                    self.tableData = response.data.data;
+                    self.totalDesserts = response.data.total;
+                    self.page = response.data.page;
+                    self.next_page_url = response.data.next_page_url;
+                    self.prev_page_url = response.data.prev_page_url;
+                    self.to = response.data.to;
+                    self.from = response.data.from;
+                    self.currentPage = response.data.currentPage;
+                    self.totalPages = response.data.totalPages;
+                    self.loading = false;
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+            },
             filterName(item) {
                 return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
             },

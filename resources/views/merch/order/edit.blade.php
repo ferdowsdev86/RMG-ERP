@@ -100,7 +100,13 @@
     					<label for="ord-type" > Order Type </label>
     				</div>
 		    	</div>
-		    	<div class="col-sm-8">
+				<div class="col-sm-4">
+					<div class="form-group  has-float-label">
+						<input type="text" class="form-control" id="product-no" name="product_no" value="{{$order->product_no}}" placeholder="Product No" autocomplete="off" />
+						<label for="product-no" > Product No </label>
+					</div>
+				</div>
+		    	<div class="col-sm-4">
 		    		@if($order->unit_change_status != 1)
 				    <div class="form-group">
 				        <button class="btn btn-outline-success pull-right" type="button" id="itemBtn">

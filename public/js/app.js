@@ -50039,11 +50039,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       loading: true,
       totalDesserts: 0,
       options: {},
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterMobileInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
       supplierModal: false,
       dialogDelete: false,
       dialog: false,
@@ -50200,31 +50195,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.getDataLoad();
       },
       deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
     }
   },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
-
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterMobileInput) {
-        conditions.push(this.filterMobile);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -50248,6 +50226,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           itemsPerPage = _this$options.itemsPerPage;
       axios.get(this.url + '/merch/setup/supplier-list', {
         params: {
+          search: self.search,
+          columns: self.headers,
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
           page: page,
@@ -50263,31 +50243,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         $.notify("Something wrong, please try again!", 'error');
         console.log(error);
       });
-    },
-    filterName: function filterName(item) {
-      var _item$sup_name;
-
-      return (_item$sup_name = item.sup_name) === null || _item$sup_name === void 0 ? void 0 : _item$sup_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterPhone: function filterPhone(item) {
-      var _item$phone;
-
-      return (_item$phone = item.phone) === null || _item$phone === void 0 ? void 0 : _item$phone.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
-    },
-    filterMobile: function filterMobile(item) {
-      var _item$mobile;
-
-      return (_item$mobile = item.mobile) === null || _item$mobile === void 0 ? void 0 : _item$mobile.toLowerCase().includes(this.filterMobileInput.toLowerCase());
-    },
-    filterEmail: function filterEmail(item) {
-      var _item$sup_email;
-
-      return (_item$sup_email = item.sup_email) === null || _item$sup_email === void 0 ? void 0 : _item$sup_email.toLowerCase().includes(this.filterEmailInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$sup_type;
-
-      return (_item$sup_type = item.sup_type) === null || _item$sup_type === void 0 ? void 0 : _item$sup_type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     addSupplier: function addSupplier() {
       var _ref2;
@@ -177737,310 +177692,15 @@ var render = function render() {
       }
     },
     scopedSlots: _vm._u([{
-      key: "header.sup_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.phone",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterPhoneInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterPhoneInput,
-            callback: function callback($$v) {
-              _vm.filterPhoneInput = $$v;
-            },
-            expression: "filterPhoneInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterPhoneInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterMobileInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterMobileInput,
-            callback: function callback($$v) {
-              _vm.filterMobileInput = $$v;
-            },
-            expression: "filterMobileInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterMobileInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.sup_email",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.sup_type",
-      fn: function fn(_ref9) {
-        var header = _ref9.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref10) {
-              var on = _ref10.on,
-                  attrs = _ref10.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref12) {
-        var item = _ref12.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_vm.attributes.edit ? _c("a", {
           staticClass: "btn btn-xs btn-primary text-white",
           on: {

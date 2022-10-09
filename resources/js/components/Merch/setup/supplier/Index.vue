@@ -33,147 +33,6 @@
                                     class="elevation-2"
                                     >
 
-                                    <template v-slot:header.sup_name="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterNameInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterNameInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterNameInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-
-                                    <template v-slot:header.phone="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterPhoneInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterPhoneInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterPhoneInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-                                    <template v-slot:header.mobile="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterMobileInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 200px">
-                                            <v-text-field
-                                            v-model="filterMobileInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterMobileInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-                                    <template v-slot:header.sup_email="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterEmailInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterEmailInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterEmailInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-                                    <template v-slot:header.sup_type="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterTypeInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterTypeInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterTypeInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
@@ -951,11 +810,6 @@ export default {
             loading: true,
             totalDesserts: 0,
             options: {},
-            filterNameInput: "",
-            filterPhoneInput: "",
-            filterMobileInput: "",
-            filterEmailInput: "",
-            filterTypeInput: "",
             supplierModal: false,
             dialogDelete: false,
             dialog: false,
@@ -1098,27 +952,14 @@ export default {
             },
             deep: true,
         },
+        search() {
+		this.getDataLoad();
+	},
     },
     computed: {
         filteredData() {
 
             let conditions = [];
-
-            if (this.filterNameInput) {
-                conditions.push(this.filterName);
-            }
-            if (this.filterPhoneInput) {
-                conditions.push(this.filterPhone);
-            }
-            if (this.filterMobileInput) {
-                conditions.push(this.filterMobile);
-            }
-            if (this.filterEmailInput) {
-                conditions.push(this.filterEmail);
-            }
-            if (this.filterTypeInput) {
-                conditions.push(this.filterType);
-            }
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
@@ -1136,11 +977,13 @@ export default {
             const { sortBy, sortDesc, page, itemsPerPage } = this.options
             axios.get(this.url+'/merch/setup/supplier-list',{
                 params: {
+                    search: self.search,
+                    columns: self.headers,
                     sortBy: sortBy[0],
                     sortDesc: sortDesc[0],
                     page: page,
                     itemsPerPage: itemsPerPage,
-                }
+                },
             })
             .then(response => {
                 // console.log(response.data);
@@ -1153,21 +996,6 @@ export default {
                 $.notify("Something wrong, please try again!", 'error');
                 console.log(error)
             })
-        },
-        filterName(item) {
-            return item.sup_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-        },
-        filterPhone(item) {
-            return item.phone?.toLowerCase().includes(this.filterPhoneInput.toLowerCase());
-        },
-        filterMobile(item) {
-            return item.mobile?.toLowerCase().includes(this.filterMobileInput.toLowerCase());
-        },
-        filterEmail(item) {
-            return item.sup_email?.toLowerCase().includes(this.filterEmailInput.toLowerCase());
-        },
-        filterType(item) {
-            return item.sup_type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
         addSupplier()
         {

@@ -1,5 +1,3 @@
-
-
 Vue.component('compliance-dashboard', require('../components/Compliance/Dashboard.vue').default);
 Vue.component('compliance-sub-category', require('./../components/Compliance/SubCategory.vue').default);
 Vue.component('compliance-item', require('../components/Compliance/Item.vue').default);

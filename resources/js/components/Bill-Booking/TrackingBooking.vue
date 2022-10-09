@@ -189,8 +189,8 @@
 
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
-                                        <v-select v-model="tracking_booking.transport_name" :options="supplierList"
-                                            label="sup_name" :reduce="transport=>transport.sup_name"
+                                        <v-select v-model="tracking_booking.transport_name" :options="transportNameList"
+                                            label="transport_name" :reduce="transport=>transport.transport_name"
                                             :id="'transport_name-'+i">
                                         </v-select>
                                         <label :for="'transport_name-'+i">Transport Name</label>
@@ -267,8 +267,8 @@
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
 
-                                        <v-select v-model="fieldsEdit.transport_name" :options="supplierList"
-                                            label="sup_name" :reduce="transport=>transport.sup_name"
+                                        <v-select v-model="fieldsEdit.transport_name" :options="transportNameList"
+                                            label="transport_name" :reduce="transport=>transport.transport_name"
                                             :id="'transport_name'">
                                         </v-select>
                                        

@@ -55,6 +55,7 @@ class CommonService
         if($request->has('itemsPerPage')){
             $itemsPerPage = $request->get('itemsPerPage');
             if($itemsPerPage == -1){
+                // dd('ok',$itemsPerPage,$query->get());
                 $itemsPerPage = $query->count();
             }
         }

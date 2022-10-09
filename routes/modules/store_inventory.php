@@ -1,0 +1,11 @@
+<?php
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
+    Route::get('/', 'DashboardController@index');
+
+    Route::group(['prefix' => 'gate_in'], function () {
+        Route::resource('/', GateInController::class);
+        Route::put('/{id}', 'GateInController@update');
+        Route::get('/list', 'GateInController@list');
+    });
+
+});

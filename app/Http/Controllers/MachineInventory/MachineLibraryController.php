@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\MachineInventory\MachineLibrary;
 use App\Models\MachineInventory\MachineModel;
+use App\Services\Common\CommonService;
 use DB,Validator;
 
 class MachineLibraryController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -18,8 +25,15 @@ class MachineLibraryController extends Controller
     public function index()
     {
         //
-         $data['machineLibrary'] = MachineLibrary::with('machine_model')->orderBy('id', 'desc')->get();
+        // $data['machineLibrary'] = MachineLibrary::with('machine_model')->orderBy('id', 'desc')->get();
+         $data['machineLibrary'] = [];
          return view('machine_inventory.machine_library',compact('data'));
+    }
+
+    public function list(Request $request)
+    { 
+        $query = MachineLibrary::with('machine_model');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

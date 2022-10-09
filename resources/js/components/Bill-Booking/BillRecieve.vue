@@ -397,7 +397,7 @@
                             </div>
                             <div class="col-sm-3">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success"@click="modalType === 'Add' ? save() : update()"> <i class="fa fa-save"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }} &nbsp; </button> 
+                                    <button type="button" class="btn btn-outline-success" @click="modalType === 'Add' ? save() : update()"> <i class="fa fa-save"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }} &nbsp; </button> 
                                 </div>
                             </div>
                         </div>

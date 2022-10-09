@@ -79,8 +79,8 @@
          @if(auth()->user()->module_permission('Machine-Inventory'))
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
-            data-placement="top" title="Machine Inventory"
-            data-original-title="Machine Inventory"><i class="fa fa-cubes"></i><span>Machine Inventory</span></a>
+            data-placement="top" title="Skill Martix"
+            data-original-title="Skill Martix"><i class="fa fa-cubes"></i><span>Machine Inventory</span></a>
          
          </li>
          @endif

@@ -22,129 +22,15 @@
                                 </div>
                                 <div class="panel-body ">
 
-                                    <v-data-table
-                                    :headers="headers"
-                                    :items="filteredData"
-                                    :items-per-page="15"
+                                    <v-data-table 
+                                    :headers="headers" 
+                                    :items="filteredData" 
+                                    :options.sync="options" 
+                                    :items-per-page="10" 
                                     :search="search"
-                                    class="elevation-2"
-                                    >
-
-                                    <template v-slot:header.bank_name="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterNameInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterNameInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the bank name"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterNameInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-
-                                    
-                                    <template v-slot:header.mobile="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterShortCodeInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 200px">
-                                            <v-text-field
-                                            v-model="filterShortCodeInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the short code"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterShortCodeInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-                                    <template v-slot:header.bank_email="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterEmailInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterEmailInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the type"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterEmailInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
-
-                                    <template v-slot:header.bank_type="{ header }">
-                                        {{ header.text }}
-                                        <v-menu offset-y :close-on-content-click="false">
-                                        <template v-slot:activator="{ on, attrs }">
-                                            <v-btn icon v-bind="attrs" v-on="on">
-                                            <v-icon small :color="filterTypeInput ? '#089bab' : ''">
-                                                mdi-filter
-                                            </v-icon>
-                                            </v-btn>
-                                        </template>
-                                        <div style="background-color: white; width: 280px">
-                                            <v-text-field
-                                            v-model="filterTypeInput"
-                                            autofocus
-                                            class="pa-4"
-                                            type="text"
-                                            label="Enter the search term"
-                                            ></v-text-field>
-                                            <v-btn
-                                            @click="filterTypeInput = ''"
-                                            small
-                                            text
-                                            color="primary"
-                                            class="ml-2 mb-2"
-                                            >Clean</v-btn>
-                                        </div>
-                                        </v-menu>
-                                    </template>
+                                    :server-items-length="totalDesserts" 
+                                    :loading="loading" 
+                                    class="elevation-2">
 
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
@@ -279,13 +165,10 @@ export default {
     name: "shippingDocument",
     data() {
         return {
-            filterNameInput: "",
-            filterPhoneInput: "",
-            filterShortCodeInput: "",
-            filterEmailInput: "",
-            filterTypeInput: "",
-            bankModal: false,
-            tags:[],
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             dialogDelete: false,
             dialog: false,
             modalType:'Add',
@@ -348,6 +231,17 @@ export default {
         this.tableData = this.attributes.shippingDocument;
         this.countryList = this.attributes.country;
     },
+    watch: {
+	options: {
+		handler() {
+			this.getDataLoad();
+		},
+		deep: true,
+	},
+	search() {
+		this.getDataLoad();
+	},
+   },
     computed: {
         filteredData() {
 
@@ -379,15 +273,32 @@ export default {
         }
     },
     methods: {
-        filterName(item) {
-            return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-        },
-        filterShortCode(item) {
-            return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-        },
-        filterType(item) {
-            return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-        },
+        getDataLoad() {
+        this.loading = true;
+        let self = this;
+        const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+        axios.get(this.url + "/bill-receive-list", {
+                params: {
+                    search: self.search,
+                    columns: self.headers,
+                    sortBy: sortBy[0],
+                    sortDesc: sortDesc[0],
+                    page: page,
+                    itemsPerPage: itemsPerPage,
+                },
+            })
+            .then((response) => {
+                // console.log(response.data);
+                self.tableData = response.data.data;
+                self.totalDesserts = response.data.total;
+                self.loading = false;
+            })
+            .catch((error) => {
+                $(".app-loader").hide();
+                $.notify("Something wrong, please try again!", "error");
+                console.log(error);
+            });
+        },       
         addShippingDocument()
         {
             this. fields={

@@ -7,10 +7,18 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Port;
 use App\Models\Commercial\Country;
 use App\Models\Commercial\Setup\ExportDeliveryAddress;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class ExportDeliveryAddressController extends Controller
 {
+
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -19,13 +27,18 @@ class ExportDeliveryAddressController extends Controller
     public function index()
     {
         //
-       
-        $data['country'] = Country::get();
-        $data['port'] = Port::get();
-
-    $data['exportDeliveryAddress'] = ExportDeliveryAddress::with(['country','port'])->orderByDesc('id')->get();
+    $data['country'] = Country::get();
+    $data['port'] = Port::get();
+    // $data['exportDeliveryAddress'] = ExportDeliveryAddress::with(['country','port'])->orderByDesc('id')->get();
+    $data['exportDeliveryAddress'] =[];
     return view('commercial.setup.export_delivery_address', compact('data'));
 
+    }
+
+    public function list(Request $request)
+    {
+        $query = ExportDeliveryAddress::with(['country','port']);
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

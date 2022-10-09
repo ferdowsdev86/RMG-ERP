@@ -139,12 +139,15 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('entry', 'CashIncentiveController@create');
     Route::post('store', 'CashIncentiveController@store');
     Route::get('show/{id}', 'CashIncentiveController@show');
+    Route::get('edit/{id}', 'CashIncentiveController@edit');
+    Route::post('update', 'CashIncentiveController@update');
     Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
     Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
     Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
     Route::get('form_kha/{id}', 'CashIncentiveController@form_kha');
     Route::get('form_gha/{id}', 'CashIncentiveController@form_gha');
     Route::get('form_gha1/{id}', 'CashIncentiveController@form_gha1');
+    Route::get('form_one_percent_kha/{id}', 'CashIncentiveController@form_one_percent_kha');
 });
 /*-------shipment status--------*/
 

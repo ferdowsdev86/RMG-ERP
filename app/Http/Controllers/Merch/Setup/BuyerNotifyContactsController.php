@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\MrNotifyPartyContact;
 use App\Models\Merch\MrBuyerNotifyParty;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class BuyerNotifyContactsController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -17,9 +24,16 @@ class BuyerNotifyContactsController extends Controller
      */
     public function index()
     {
-       $data['notifyContact'] = MrNotifyPartyContact::with('notify_party')->orderBy('id', 'desc')->get();
+       //$data['notifyContact'] = MrNotifyPartyContact::with('notify_party')->orderBy('id', 'desc')->get();
+       $data['notifyContact'] = [];
        $data['notifyParty'] = MrBuyerNotifyParty::get();
        return view('commercial.setup.buyer_notify_contact',compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+     $query = MrNotifyPartyContact::with('notify_party');
+	 return $this->commService->sortPaginate($query, $request);
     }
 
     /**

@@ -5,10 +5,17 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
 use Illuminate\Http\Request;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class EPZController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,15 @@ class EPZController extends Controller
      */
     public function index()
     {
-        //
-        $data['epz'] = Epz::orderBy('id', 'desc')->get();
+       // $data['epz'] = Epz::orderBy('id', 'desc')->get();
+      $data['epz'] = [];
         return view('commercial.setup.epz',compact('data'));
+    }
+
+    public function list(Request $request)
+    {  
+    $query = Epz::select('id','name','address','created_by','updated_by','created_at','updated_at','deleted_at');
+	return $this->commService->sortPaginate($query, $request);
     }
 
     /**

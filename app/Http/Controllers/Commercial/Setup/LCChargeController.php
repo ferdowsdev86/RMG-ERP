@@ -5,10 +5,18 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\LCCharge;
 use Illuminate\Http\Request;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class LCChargeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -16,10 +24,18 @@ class LCChargeController extends Controller
      */
     public function index()
     {
-        $data['lc_charge']  = LCCharge::orderBy('id', 'desc')->get();
-        return view('commercial.setup.lc_charge',compact('data'));
+       //$data['lc_charge']  = LCCharge::orderBy('id', 'desc')->get();
+       $data['lc_charge']=[];
+       return view('commercial.setup.lc_charge',compact('data'));
     }
-
+    public function list(Request $request)
+    {
+     $query = LCCharge::select('id','lc_open_charge','stamp_charge','credit_report_charge','vat_on_credit_report_charge','lc_clause_charge','dc_amendment_charge','minimum_charge','created_by','updated_by','created_at','updated_at');
+	
+   
+     return $this->commService->sortPaginate($query, $request);
+    }
+   
     /**
      * Update the specified resource in storage.
      *

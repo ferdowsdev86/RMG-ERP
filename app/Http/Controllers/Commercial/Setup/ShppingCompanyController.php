@@ -6,9 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Commercial\Setup\ShippingCompany;
 use Validator,DB;
+use App\Services\Common\CommonService;
 
 class ShppingCompanyController extends Controller
 {
+
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,8 +24,15 @@ class ShppingCompanyController extends Controller
      */
     public function index()
     {
-    $data['shippingCompany']  = ShippingCompany::orderBy('id', 'desc')->get();
+   // $data['shippingCompany']  = ShippingCompany::orderBy('id', 'desc')->get();
+    $data['shippingCompany']  = [];
     return view('commercial.setup.shipping_company',compact('data'));
+    }
+
+    public function list(Request $request)
+    { 
+        $query = ShippingCompany::select('id','ship_company_name','short_name','created_by','created_at','updated_at','status','updated_by');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

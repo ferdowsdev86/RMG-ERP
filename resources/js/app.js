@@ -6,7 +6,7 @@ window.Vue = require('vue');
 import vSelect from 'vue-select'
 
 Vue.component('v-select', vSelect)
-import 'vue-select/dist/vue-select.css'; 
+import 'vue-select/dist/vue-select.css';
 
 import VueAutosuggest from "vue-autosuggest";
 Vue.use(VueAutosuggest);
@@ -36,7 +36,7 @@ import VueBarcode from '@chenfengyuan/vue-barcode';
 Vue.component(VueBarcode.name, VueBarcode);
 
 Vue.use(Vuetify)
-// import mixin from './plugins/mixin' 
+// import mixin from './plugins/mixin'
 //Vue.component('create-shift', require('./components/hr/shift/ShiftCreate.vue').default);
 
 // import  hr js components
@@ -49,6 +49,7 @@ require('./resources/globalSetting');
 require('./resources/production');
 require('./resources/billBooking');
 require('./resources/machineInventory');
+require('./resources/store_inventory');
 
 const app = new Vue({
     el: '#app',
@@ -57,7 +58,7 @@ const app = new Vue({
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         }
     },
-    vuetify: new Vuetify(), 
-    
+    vuetify: new Vuetify(),
+
 });
 

@@ -55,6 +55,7 @@
                                                         </tr>
                                                     </tbody>
                                                     </table>
+                                                    
                                                     <div>
                                                         <div class="dataTables_info pl-1">
                                                             Showing {{ from }} to {{ to }} of {{ totalDesserts }}
@@ -64,6 +65,7 @@
                                                             <button type="button" class="v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default" aria-label="Next page" @click="nextItem"><span class="v-btn__content"><i aria-hidden="true" class="v-icon notranslate mdi mdi-chevron-right theme--light"></i></span></button>
                                                         </div>
                                                     </div> 
+                                               
                                                 </div>
 
                                                 <div class="panel-body approval-panel-body web-view">

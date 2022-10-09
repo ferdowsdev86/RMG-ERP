@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Setup\ShippingDocument;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class ShippingDocumentController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -19,8 +26,15 @@ class ShippingDocumentController extends Controller
     {
         //
         $data['country']= Country::get();
-        $data['shippingDocument'] = ShippingDocument::with('country')->orderByDesc('id')->get();
-        return view('commercial.setup.shipping_documents', compact('data'));
+       // $data['shippingDocument'] = ShippingDocument::with('country')->orderByDesc('id')->get();
+       $data['shippingDocument'] =[];
+       return view('commercial.setup.shipping_documents', compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = ShippingDocument::with('country');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

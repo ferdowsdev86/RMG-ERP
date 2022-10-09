@@ -105,6 +105,15 @@ class SalesContractController extends Controller
         ->where('cm_sales_contract_amend_id',$amendmentId)->get()->keyBy('mr_order_entry_order_id');
         // dd($amendOderInfo);
 
+      
+        $common_destination = 'LSE';
+        if(!empty(array_values($amendOderInfo->toArray())[0]->destination)){
+          $common_destination = array_values($amendOderInfo->toArray())[0]->destination;
+        }else{
+          
+          $common_destination = array_values($amendOderInfo->toArray())[count($amendOderInfo) -1]->destination;
+        }
+
         $amendOderList = collect($amendOderInfo)->pluck('mr_order_entry_order_id')->toArray();
 
 
@@ -146,7 +155,7 @@ class SalesContractController extends Controller
 
             });
 
-            $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList'))->render();
+            $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList','common_destination'))->render();
         }else{
             $query = DB::table('mr_order_entry AS m')
                 ->select(

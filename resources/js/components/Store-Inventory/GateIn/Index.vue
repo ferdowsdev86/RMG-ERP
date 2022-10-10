@@ -121,7 +121,7 @@
                                                 class="form-group has-float-label has-required"
                                             >
                                                 <input
-                                                    type="number"
+                                                    type="text"
                                                     v-model="
                                                         inputField.challan_no
                                                     "
@@ -483,7 +483,7 @@ export default {
                 .slice(0, 10);
 
             this.selectedItem = item;
-            this.inputField.challan_no = "";
+            this.inputField.challan_no = item.challan_no ? item.challan_no : "";
             this.inputField.package = item.package;
             this.inputField.pkg_uom = item.pkg_uom;
 

@@ -53911,7 +53911,7 @@ __webpack_require__.r(__webpack_exports__);
     receive_qty: function receive_qty(item) {
       this.inputField.receive_date = new Date().toISOString().slice(0, 10);
       this.selectedItem = item;
-      this.inputField.challan_no = "";
+      this.inputField.challan_no = item.challan_no ? item.challan_no : "";
       this.inputField["package"] = item["package"];
       this.inputField.pkg_uom = item.pkg_uom;
       this.dialog = true;
@@ -191179,7 +191179,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "number",
+      type: "text",
       id: "challan_no",
       autocomplete: "off",
       placeholder: "Enter Challan No"

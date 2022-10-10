@@ -14,7 +14,7 @@ class ChallanReceivedController extends Controller
      */
     public function index()
     {
-        //
+        // dd('fuad');
     }
 
     /**

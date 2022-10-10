@@ -101132,6 +101132,9 @@ var render = function render() {
       value: _vm.fields.mr_supplier
     },
     on: {
+      click: function click($event) {
+        _vm.supplier_dialog = _vm.suppliers.length > 0 ? true : false;
+      },
       input: function input($event) {
         if ($event.target.composing) return;
 

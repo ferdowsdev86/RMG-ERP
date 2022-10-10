@@ -1,3 +1,19 @@
+@php $i =1;   $totalBooking = 0; @endphp
+@if ($buyer_id == 68)
+    @foreach ($bookingDetails as $booking )
+        @if(count($getDetails) > 0)
+            @foreach ($getDetails as $colorWise)
+                @foreach($colorWise->colors as $colors)
+                    @foreach ($colors->shades as $details)
+                        @php
+                            $totalBooking += $details->qty
+                        @endphp
+                    @endforeach
+                @endforeach 
+            @endforeach      
+        @endif
+    @endforeach   
+@endif
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
         <table class="table table-bordered" style="width: 100%;">
@@ -10,6 +26,10 @@
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td><b>Season:</b></td>
                             <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                            @if ($buyer_id == 68)
+                            <td><b>Total:</b></td>
+                            <td>{{ $totalBooking }}</td>
+                            @endif
                         </tr>
                        
                  @endif      
@@ -39,7 +59,7 @@
                 <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
             </tr>
-            @php $i =1;   $totalBooking = 0; @endphp
+           
             @foreach ($bookingDetails as $booking )
                 @if(count($getDetails) > 0)
                     @foreach ($getDetails as $colorWise)

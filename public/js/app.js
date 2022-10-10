@@ -53679,7 +53679,8 @@ __webpack_require__.r(__webpack_exports__);
         "package": 0,
         pkg_uom: "",
         challan_no: "",
-        receive_date: null
+        receive_date: null,
+        invoice_no: ""
       },
       search: "",
       headers: [{
@@ -53914,6 +53915,7 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.challan_no = item.challan_no ? item.challan_no : "";
       this.inputField["package"] = item["package"];
       this.inputField.pkg_uom = item.pkg_uom;
+      this.inputField.invoice_no = item.imp_code;
       this.dialog = true;
     },
     store_receive_qty: function store_receive_qty() {
@@ -191162,7 +191164,7 @@ var render = function render() {
     staticClass: "modal-card-title"
   }, [_c("h6", {
     staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("\n                                Receive Quantity\n                            ")])]), _vm._v(" "), _c("v-card-text", {
+  }, [_vm._v("\n                                Receive Quantity - " + _vm._s(_vm.inputField.invoice_no) + "\n                            ")])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("div", {
     staticClass: "row"

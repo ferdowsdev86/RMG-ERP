@@ -109,7 +109,7 @@
                                 <h6
                                     class="font-weight-bold modal-h4 text-center"
                                 >
-                                    Receive Quantity
+                                    Receive Quantity - {{inputField.invoice_no}}
                                 </h6>
                             </v-card-title>
 
@@ -237,6 +237,7 @@ export default {
                 pkg_uom: "",
                 challan_no: "",
                 receive_date: null,
+                invoice_no: "",
             },
             search: "",
             headers: [
@@ -486,6 +487,7 @@ export default {
             this.inputField.challan_no = item.challan_no ? item.challan_no : "";
             this.inputField.package = item.package;
             this.inputField.pkg_uom = item.pkg_uom;
+            this.inputField.invoice_no = item.imp_code;
 
             this.dialog = true;
         },

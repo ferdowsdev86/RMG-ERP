@@ -36620,6 +36620,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.present_salary = employee_data.ben_current_salary;
     },
     addItem: function addItem() {
+      this.employees = [];
       this.loader = false;
       this.errors = {};
       this.editIndex = '';
@@ -36736,18 +36737,32 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var _this3 = this;
 
       if (this.fields.skills.length > 0) {
-        axios.post("/skill-matrix", this.fields).then(function (res) {
-          if (res.data.type === 'success') {
-            _this3.getDataLoad();
+        if (!this.fields.employee_id) {
+          $.notify('The employee field is required!', 'error');
+        } else if (!this.fields.designation) {
+          $.notify('The designation is required!', 'error');
+        } else if (!this.fields.last_update_date) {
+          $.notify('The last update date is required!', 'error');
+        } else if (!this.fields.noom) {
+          $.notify('The number of operating machine is required!', 'error');
+        } else if (!this.fields.noop) {
+          $.notify('The number of operation is required!', 'error');
+        } else if (!this.fields.line_no) {
+          $.notify('The line no is required!', 'error');
+        } else {
+          axios.post("/skill-matrix", this.fields).then(function (res) {
+            if (res.data.type === 'success') {
+              _this3.getDataLoad();
 
-            $.notify(res.data.message, res.data.type);
-            _this3.entryModal = false;
-          } else {
-            _this3.errors = res.data.errors;
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
+              $.notify(res.data.message, res.data.type);
+              _this3.entryModal = false;
+            } else {
+              _this3.errors = res.data.errors;
+            }
+          })["catch"](function (err) {
+            console.log(err);
+          });
+        }
       } else {
         $.notify('Please add at least one row into table!', 'error');
       }
@@ -36813,20 +36828,38 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     update: function update() {
       var _this5 = this;
 
-      axios.put("/skill-matrix/" + this.fields.id, this.fields).then(function (res) {
-        if (res.data.type == 'success') {
-          _this5.getDataLoad();
-
-          _this5.editIndex = "";
-          _this5.entryModal = false;
+      if (this.fields.skills.length > 0) {
+        if (!this.fields.employee_id) {
+          $.notify('The employee field is required!', 'error');
+        } else if (!this.fields.designation) {
+          $.notify('The designation is required!', 'error');
+        } else if (!this.fields.last_update_date) {
+          $.notify('The last update date is required!', 'error');
+        } else if (!this.fields.noom) {
+          $.notify('The number of operating machine is required!', 'error');
+        } else if (!this.fields.noop) {
+          $.notify('The number of operation is required!', 'error');
+        } else if (!this.fields.line_no) {
+          $.notify('The line no is required!', 'error');
         } else {
-          _this5.errors = res.data.errors;
-        }
+          axios.put("/skill-matrix/" + this.fields.id, this.fields).then(function (res) {
+            if (res.data.type == 'success') {
+              _this5.getDataLoad();
 
-        $.notify(res.data.message, res.data.type);
-      })["catch"](function (err) {
-        console.log(err);
-      });
+              _this5.editIndex = "";
+              _this5.entryModal = false;
+            } else {
+              _this5.errors = res.data.errors;
+            }
+
+            $.notify(res.data.message, res.data.type);
+          })["catch"](function (err) {
+            console.log(err);
+          });
+        }
+      } else {
+        $.notify('Please add at least one row into table!', 'error');
+      }
     },
     view: function view(item) {
       var _this6 = this;
@@ -148502,7 +148535,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.line_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -148535,7 +148568,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.doj[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",

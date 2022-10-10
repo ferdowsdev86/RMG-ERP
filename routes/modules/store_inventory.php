@@ -8,4 +8,5 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/list', 'GateInController@list');
     });
 
+
 });

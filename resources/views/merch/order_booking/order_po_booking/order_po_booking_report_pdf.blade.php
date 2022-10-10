@@ -98,7 +98,7 @@
 
       <div>
           @if ($bookingMaster[0]->remarks != '')
-          <h5>{{$bookingMaster[0]->remarks}}</h5>
+          <h6>Remarks: {{$bookingMaster[0]->remarks}}</h6>
           @endif
       </div>
 

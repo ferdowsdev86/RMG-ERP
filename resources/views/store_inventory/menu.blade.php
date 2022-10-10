@@ -29,7 +29,27 @@ $segment4 = request()->segment(4);
                     </span></a>
             </li>
         @endif
+        @if (auth()->user()->canany(['Store Inventory Challan Received']))
+            <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
+                <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect"><i class="las la-people-carry"></i><span>
+                        Challan Received List
+                    </span></a>
+            </li>
+        @endif
+        @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole('Store Inventory Fabric Inspection'))
+            <li class="@if($segment2 == 'inspection') active @endif">
+                <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    
+                    @if($user->can('Store Inventory Fabric Inspection'))
+                    <li class="@if($segment3 == 'incentive-bonus') active @endif">
+                       <a href="{{ url('store-inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Fabric Inspection</a>
+                    </li>
+                    @endif
+                   
+                </ul>
+            </li>
+        @endif
+        
     </ul>
-</nav>
-</ul>
 </nav>

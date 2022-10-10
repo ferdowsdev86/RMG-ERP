@@ -10,6 +10,11 @@
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td><b>Season:</b></td>
                             <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                            @if ($buyer_id == 68)
+                            <td><b>Total:</b></td>
+                            <td>{{ $bookingDetails->first()->booking_qty }}</td>
+                            @endif
+                            
                         </tr>
                        
                  @endif      

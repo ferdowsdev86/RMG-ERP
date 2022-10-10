@@ -1,3 +1,44 @@
+@php
+$i =1;
+$totalBookingDetails = 0;
+$totalBooking = 0;
+@endphp
+            
+@foreach ($bookingDetails as $booking )
+@php
+    if($booking->qty != ''){
+        $totalBookingDetails += $booking->qty;
+    }else{
+        $totalBookingDetails += $booking->booking_qty;
+    }
+    
+@endphp
+@endforeach
+@if ($buyer_id == 68)
+<div class="row fs-10 ">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
+            
+            <tbody>
+                <tr>
+                
+                    <td width="79%" class="text-right"> <b>Total:</b>
+                    </td>
+                    @if(count($getDetails) > 0)
+                        <td><b>{{$totalBookingDetails}}</b></td>
+                    @else
+                        <td><b>{{ $totalBooking }}</b></td>
+                    @endif
+                </tr>
+
+            </tbody>
+            
+                       
+        </table>
+                            
+    </div>
+</div>   
+@endif
 <div class="row fs-10">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
@@ -19,11 +60,7 @@
                 <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
             </tr>
-            @php
-            $i =1;
-            $totalBookingDetails = 0;
-            $totalBooking = 0;
-            @endphp
+            
             @foreach ($bookingDetails as $booking )
 
             <tr class="text-center">
@@ -108,14 +145,7 @@
                 </td>                                            
                 <td>{{ $booking->bom_term??'' }}</td>
             </tr>
-            @php
-            if($booking->qty != ''){
-                $totalBookingDetails += $booking->qty;
-            }else{
-                $totalBookingDetails += $booking->booking_qty;
-            }
             
-            @endphp
                 
             @endforeach
 

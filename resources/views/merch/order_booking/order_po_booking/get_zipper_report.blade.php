@@ -34,7 +34,7 @@
                 <th width="100">Color</th>
                 <th width="10">Tape Color</th>
                 <th width="10">Size</th>
-                <th width="10">Mesurement</th>
+                <th width="10">Mesurement <br> (in {{$zipper_uom}})</th>
                 <th width="10">Booking qty<br> (in Piece)</th>
                 <th width="10">Construction</th>
                 <th width="10">UOM</th>

@@ -2003,6 +2003,7 @@ class OrderPoBookingController extends Controller
         $bookingMaster = $data['bookingMaster'];
         $bookingDetails = $data['bookingDetails'];
         $buyer_id = $bookingMaster[0]->mr_buyer_b_id;
+        
         $booking_category = $data['booking_category'];
         $reportType = $data['reportType'];
         $getTex = thread_tex_by_id();
@@ -2013,6 +2014,8 @@ class OrderPoBookingController extends Controller
         $getSeason = season_by_id();
         $tape_color = tape_color_by_id();
         $article = article_by_id();
+        $uom = uom_by_id();
+        $zipper_uom = isset($bookingMaster->first()->zipper_uom) ? $uom[$bookingMaster->first()->zipper_uom]->measurement_name : '';
         // dd($booking_item_id,$bookingDetails);
         $mr_booking_ids = collect($bookingDetails)->pluck('id')->unique();
         $items = collect($bookingDetails)->pluck('item_name','mr_cat_item_id')->unique();
@@ -2174,7 +2177,7 @@ class OrderPoBookingController extends Controller
                 break;
             case 'Zipper':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             case 'Thread':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id'))->render();

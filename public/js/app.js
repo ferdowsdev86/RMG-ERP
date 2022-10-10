@@ -12983,15 +12983,16 @@ __webpack_require__.r(__webpack_exports__);
   name: "epz",
   data: function data() {
     return {
-      url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
+      filterNameInput: "",
+      filterPhoneInput: "",
+      filterShortCodeInput: "",
+      filterEmailInput: "",
+      filterTypeInput: "",
       dialogDelete: false,
       dialog: false,
-      modalType: "Add",
-      modalTitle: "",
-      key: "",
+      modalType: 'Add',
+      modalTitle: '',
+      key: '',
       fields: {
         name: "",
         address: ""
@@ -13044,6 +13045,26 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
+      if (this.filterNameInput) {
+        conditions.push(this.filterName);
+      }
+
+      if (this.filterPhoneInput) {
+        conditions.push(this.filterPhone);
+      }
+
+      if (this.filterShortCodeInput) {
+        conditions.push(this.filterShortCode);
+      }
+
+      if (this.filterEmailInput) {
+        conditions.push(this.filterEmail);
+      }
+
+      if (this.filterTypeInput) {
+        conditions.push(this.filterType);
+      }
+
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -13055,45 +13076,21 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
-  },
   methods: {
-    getDataLoad: function getDataLoad() {
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-          sortBy = _this$options.sortBy,
-          sortDesc = _this$options.sortDesc,
-          page = _this$options.page,
-          itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/commercial/setup/epz_list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
+    filterName: function filterName(item) {
+      var _item$bank_name;
+
+      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    },
+    filterShortCode: function filterShortCode(item) {
+      var _item$short_code;
+
+      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
+    },
+    filterType: function filterType(item) {
+      var _item$type;
+
+      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     addEPZ: function addEPZ() {
       this.fields = {
@@ -13101,7 +13098,7 @@ __webpack_require__.r(__webpack_exports__);
         address: ""
       };
       this.dialog = true;
-      this.modalType = "Add";
+      this.modalType = 'Add';
       this.modalTitle = "EPZ";
     },
     deleteEPZ: function deleteEPZ(data, k) {
@@ -13114,12 +13111,22 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.address = data.name;
       this.fields.index = k;
     },
+    addSupplierShadeRow: function addSupplierShadeRow() {
+      this.fields.shade.push({
+        address: ''
+      });
+    },
+    removeSupplierShadeRow: function removeSupplierShadeRow(index) {
+      if (this.fields.shade.length !== 1) {
+        this.fields.shade.splice(index, 1);
+      }
+    },
     deleteConfirm: function deleteConfirm() {
       var _this = this;
 
       try {
-        axios["delete"]("/commercial/setup/epz/" + this.fields.id).then(function (response) {
-          if (response.data.type === "success") {
+        axios["delete"]('/commercial/setup/epz/' + this.fields.id).then(function (response) {
+          if (response.data.type === 'success') {
             var k = _this.fields.index;
 
             _this.filteredData.splice(k, 1);
@@ -13139,14 +13146,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.address = data.address;
       this.fields.index = k;
       this.dialog = true;
-      this.modalType = "Update";
+      this.modalType = 'Update';
       this.modalTitle = "Edit";
     },
     update: function update() {
       var _this2 = this;
 
       try {
-        axios.patch("/commercial/setup/epz/" + this.fields.id, this.fields).then(function (response) {
+        axios.patch('/commercial/setup/epz/' + this.fields.id, this.fields).then(function (response) {
           var k = _this2.fields.index;
           console.log(response.data.value);
 
@@ -13161,7 +13168,7 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
@@ -13183,7 +13190,7 @@ __webpack_require__.r(__webpack_exports__);
           name: "",
           address: ""
         };
-        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
       });
     }
   }
@@ -14140,16 +14147,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "lc_charge",
   data: function data() {
     return {
-      url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
+      filterNameInput: "",
+      filterPhoneInput: "",
+      filterShortCodeInput: "",
+      filterEmailInput: "",
+      filterTypeInput: "",
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: "Add",
-      modalTitle: "",
-      message: "",
+      modalType: 'Add',
+      modalTitle: '',
+      message: '',
       fields: {
         lc_open_charge: "",
         stamp_charge: "",
@@ -14233,20 +14241,29 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.lc_charge;
   },
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
-  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
+
+      if (this.filterNameInput) {
+        conditions.push(this.filterName);
+      }
+
+      if (this.filterPhoneInput) {
+        conditions.push(this.filterPhone);
+      }
+
+      if (this.filterShortCodeInput) {
+        conditions.push(this.filterShortCode);
+      }
+
+      if (this.filterEmailInput) {
+        conditions.push(this.filterEmail);
+      }
+
+      if (this.filterTypeInput) {
+        conditions.push(this.filterType);
+      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -14260,33 +14277,20 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    getDataLoad: function getDataLoad() {
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-          sortBy = _this$options.sortBy,
-          sortDesc = _this$options.sortDesc,
-          page = _this$options.page,
-          itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/commercial/setup/lc_charge_list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
+    filterName: function filterName(item) {
+      var _item$lc_open_charge_;
+
+      return (_item$lc_open_charge_ = item.lc_open_charge_name) === null || _item$lc_open_charge_ === void 0 ? void 0 : _item$lc_open_charge_.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    },
+    filterShortCode: function filterShortCode(item) {
+      var _item$short_code;
+
+      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
+    },
+    filterType: function filterType(item) {
+      var _item$type;
+
+      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     editLCCharge: function editLCCharge(data, k) {
       this.fields.id = data.id;
@@ -14304,7 +14308,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios.patch("/commercial/setup/lc_charge/" + this.fields.id, this.fields).then(function (response) {
+        axios.patch('/commercial/setup/lc_charge/' + this.fields.id, this.fields).then(function (response) {
           var k = _this.fields.index;
 
           if (response.data.status === true) {
@@ -14328,7 +14332,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
@@ -14868,17 +14872,18 @@ __webpack_require__.r(__webpack_exports__);
   name: "shippingCompany",
   data: function data() {
     return {
-      url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
+      filterNameInput: "",
+      filterPhoneInput: "",
+      filterShortCodeInput: "",
+      filterEmailInput: "",
+      filterTypeInput: "",
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: "Add",
-      modalTitle: "",
-      message: "",
-      units: "",
+      modalType: 'Add',
+      modalTitle: '',
+      message: '',
+      units: '',
       fields: {
         ship_company_name: "",
         short_name: ""
@@ -14929,20 +14934,29 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.shippingCompany;
   },
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
-  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
+
+      if (this.filterNameInput) {
+        conditions.push(this.filterName);
+      }
+
+      if (this.filterPhoneInput) {
+        conditions.push(this.filterPhone);
+      }
+
+      if (this.filterShortCodeInput) {
+        conditions.push(this.filterShortCode);
+      }
+
+      if (this.filterEmailInput) {
+        conditions.push(this.filterEmail);
+      }
+
+      if (this.filterTypeInput) {
+        conditions.push(this.filterType);
+      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -14956,40 +14970,27 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    getDataLoad: function getDataLoad() {
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-          sortBy = _this$options.sortBy,
-          sortDesc = _this$options.sortDesc,
-          page = _this$options.page,
-          itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/commercial/setup/shipping_company_list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
+    filterName: function filterName(item) {
+      var _item$ship_company_na;
+
+      return (_item$ship_company_na = item.ship_company_name) === null || _item$ship_company_na === void 0 ? void 0 : _item$ship_company_na.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    },
+    filterShortCode: function filterShortCode(item) {
+      var _item$short_code;
+
+      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
+    },
+    filterType: function filterType(item) {
+      var _item$type;
+
+      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     addShppingCompany: function addShppingCompany() {
       this.fields = {
         ship_company_name: "",
         short_name: ""
       };
-      this.modalType = "Add";
+      this.modalType = 'Add';
       this.dialog = true;
     },
     editShppingCompany: function editShppingCompany(data, k) {
@@ -15003,7 +15004,7 @@ __webpack_require__.r(__webpack_exports__);
         short_name: data.short_name,
         index: k
       };
-      this.modalType = "Edit";
+      this.modalType = 'Edit';
       this.modalTitle = "Edit ".concat(data.name, " Data");
       this.dialog = true;
     },
@@ -15013,7 +15014,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.put("/commercial/setup/shipping_company/" + this.fields.id, this.fields).then(function (response) {
+        axios.put('/commercial/setup/shipping_company/' + this.fields.id, this.fields).then(function (response) {
           var k = _this.fields.index;
 
           if (response.data.status === true) {
@@ -15027,7 +15028,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
@@ -15056,7 +15057,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       }
     }
@@ -15633,17 +15634,18 @@ __webpack_require__.r(__webpack_exports__);
   name: "vessel",
   data: function data() {
     return {
-      url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
+      filterNameInput: "",
+      filterPhoneInput: "",
+      filterShortCodeInput: "",
+      filterEmailInput: "",
+      filterTypeInput: "",
       dialogDelete: false,
       dialog: false,
       dialogEdit: false,
-      modalType: "Add",
-      modalTitle: "",
-      message: "",
-      units: "",
+      modalType: 'Add',
+      modalTitle: '',
+      message: '',
+      units: '',
       fields: {
         vessel_name: ""
       },
@@ -15694,6 +15696,26 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
+      if (this.filterNameInput) {
+        conditions.push(this.filterName);
+      }
+
+      if (this.filterPhoneInput) {
+        conditions.push(this.filterPhone);
+      }
+
+      if (this.filterShortCodeInput) {
+        conditions.push(this.filterShortCode);
+      }
+
+      if (this.filterEmailInput) {
+        conditions.push(this.filterEmail);
+      }
+
+      if (this.filterTypeInput) {
+        conditions.push(this.filterType);
+      }
+
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -15705,45 +15727,21 @@ __webpack_require__.r(__webpack_exports__);
       return this.tableData;
     }
   },
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
-  },
   methods: {
-    getDataLoad: function getDataLoad() {
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-          sortBy = _this$options.sortBy,
-          sortDesc = _this$options.sortDesc,
-          page = _this$options.page,
-          itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/commercial/setup/vessel_list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
+    filterName: function filterName(item) {
+      var _item$Vessel_name;
+
+      return (_item$Vessel_name = item.Vessel_name) === null || _item$Vessel_name === void 0 ? void 0 : _item$Vessel_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    },
+    filterShortCode: function filterShortCode(item) {
+      var _item$short_code;
+
+      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
+    },
+    filterType: function filterType(item) {
+      var _item$type;
+
+      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     addVessel: function addVessel() {
       this.fields = {
@@ -15766,7 +15764,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch("/commercial/setup/vessel/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch('/commercial/setup/vessel/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           var k = _this.fieldsEdit.index;
 
           if (response.data.status === true) {
@@ -15779,7 +15777,7 @@ __webpack_require__.r(__webpack_exports__);
             _this.dialogEdit = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
@@ -15806,7 +15804,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.dialog = false;
           }
 
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       }
     }
@@ -15828,15 +15826,17 @@ __webpack_require__.r(__webpack_exports__);
   name: "warehouse",
   data: function data() {
     return {
-      url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
+      filterNameInput: "",
+      filterPhoneInput: "",
+      filterShortCodeInput: "",
+      filterEmailInput: "",
+      filterTypeInput: "",
+      bankModal: false,
       tags: [],
       dialogDelete: false,
       dialog: false,
-      modalType: "Add",
-      modalTitle: "",
+      modalType: 'Add',
+      modalTitle: '',
       fields: {
         country_id: "",
         warehouse_address: ""
@@ -15886,20 +15886,29 @@ __webpack_require__.r(__webpack_exports__);
     this.tableData = this.attributes.warehouseAddress;
     this.countryList = this.attributes.country;
   },
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
-  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
+
+      if (this.filterNameInput) {
+        conditions.push(this.filterName);
+      }
+
+      if (this.filterPhoneInput) {
+        conditions.push(this.filterPhone);
+      }
+
+      if (this.filterShortCodeInput) {
+        conditions.push(this.filterShortCode);
+      }
+
+      if (this.filterEmailInput) {
+        conditions.push(this.filterEmail);
+      }
+
+      if (this.filterTypeInput) {
+        conditions.push(this.filterType);
+      }
 
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
@@ -15913,39 +15922,26 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    getDataLoad: function getDataLoad() {
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-          sortBy = _this$options.sortBy,
-          sortDesc = _this$options.sortDesc,
-          page = _this$options.page,
-          itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/commercial/setup/warehouse_address_list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
+    filterName: function filterName(item) {
+      var _item$bank_name;
+
+      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
+    },
+    filterShortCode: function filterShortCode(item) {
+      var _item$short_code;
+
+      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
+    },
+    filterType: function filterType(item) {
+      var _item$type;
+
+      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
     addWarehouseAddress: function addWarehouseAddress() {
       this.fields = {
         country_id: "",
         warehouse_address: ""
-      }, this.tags = [], this.modalType = "Add";
+      }, this.tags = [], this.modalType = 'Add';
       this.modalTitle = "Add Warehouse Address";
       this.dialog = true;
     },
@@ -15959,8 +15955,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]("/commercial/setup/warehouse_address/" + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === "success") {
+        axios["delete"]('/commercial/setup/warehouse_address/' + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === 'success') {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -15979,7 +15975,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.warehouse_address = data.warehouse_address;
       this.fieldsEdit.country_id = parseInt(data.country.cnt_id);
       this.fieldsEdit.index = k;
-      this.modalType = "Update";
+      this.modalType = 'Update';
       this.modalTitle = "Edit Warehouse Address";
       this.dialog = true;
     },
@@ -15989,7 +15985,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch("/commercial/setup/warehouse_address/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch('/commercial/setup/warehouse_address/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -16003,7 +15999,7 @@ __webpack_require__.r(__webpack_exports__);
           }
 
           _this2.dialog = false;
-          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
       } catch (e) {
         console.log(e);
@@ -16027,7 +16023,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.dialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? "success" : "error");
+        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
       });
     }
   }
@@ -223990,7 +223986,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -224047,7 +224043,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -224066,7 +224062,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -224123,7 +224119,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -224142,7 +224138,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -396817,8 +396813,8 @@ Vue.component("gate-in", __webpack_require__(/*! ../components/Store-Inventory/G
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

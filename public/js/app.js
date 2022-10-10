@@ -53693,14 +53693,15 @@ __webpack_require__.r(__webpack_exports__);
         //   width: "7%",
         divider: true,
         "class": "custom-header"
-      }, {
-        text: "File No",
-        value: "file_no",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true
-      }, {
+      }, // {
+      //     text: "File No",
+      //     value: "file_no",
+      //     align: "center",
+      //     // width: "20%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "ILC No",
         value: "lc_number",
         align: "center",

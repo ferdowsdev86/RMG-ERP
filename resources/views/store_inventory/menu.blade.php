@@ -31,7 +31,7 @@ $segment4 = request()->segment(4);
         @endif
         @if (auth()->user()->canany(['Store Inventory Challan Received']) || $user->hasRole('Super Admin'))
             <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
-                <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect"><i class="las la-people-carry"></i><span>
+                <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect"><i class="las la-boxes"></i><span>
                         Challan Received List
                     </span></a>
             </li>

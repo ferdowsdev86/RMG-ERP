@@ -298,14 +298,14 @@ export default {
                     divider: true,
                     class: "custom-header",
                 },
-                {
-                    text: "File No",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "File No",
+                //     value: "file_no",
+                //     align: "center",
+                //     // width: "20%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
                     text: "ILC No",
                     value: "lc_number",

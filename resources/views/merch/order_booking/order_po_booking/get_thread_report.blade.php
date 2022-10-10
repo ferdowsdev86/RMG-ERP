@@ -27,8 +27,8 @@
                             <td><b>Season:</b></td>
                             <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                             @if ($buyer_id == 68)
-                            <td><b>Total:</b></td>
-                            <td>{{ $totalBooking }}</td>
+                            <td><b>Total Garment Qty:</b></td>
+                            <td>{{ $greige_order_qty }}</td>
                             @endif
                         </tr>
                        

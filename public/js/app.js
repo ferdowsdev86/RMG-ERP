@@ -53623,6 +53623,7 @@ __webpack_require__.r(__webpack_exports__);
         previously_receive_qty: 0,
         total_received_qty: 0,
         "package": 0,
+        challan_no: "",
         receive_date: null,
         button_disable: false
       },
@@ -53857,6 +53858,7 @@ __webpack_require__.r(__webpack_exports__);
       this.selectedItem = item;
       this.inputField.previously_receive_qty = parseFloat(item.total_receive_qty);
       this.inputField.receive_qty = parseFloat(item["package"]) - this.inputField.previously_receive_qty;
+      this.inputField.challan_no = "";
       this.inputField["package"] = item["package"];
       this.inputField.total_received_qty = parseFloat(this.inputField.receive_qty) + parseFloat(this.inputField.previously_receive_qty);
       this.inputField.button_disable = false;
@@ -192646,9 +192648,9 @@ var render = function render() {
         var item = _ref3.item;
         return [item.store_receive_status == 2 ? _c("span", {
           staticClass: "bg-warning p-2"
-        }, [_vm._v("\n                                            Partial Received\n                                        ")]) : _c("span", {
+        }, [_vm._v("\n                                            Partial Received\n                                        ")]) : _c("span", {
           staticClass: "bg-info p-2"
-        }, [_vm._v("\n                                            Not Received\n                                        ")])];
+        }, [_vm._v("\n                                            Not Received\n                                        ")])];
       }
     }, {
       key: "item.actions",
@@ -192733,37 +192735,6 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.total_received_qty,
-      expression: "\n                                                    inputField.total_received_qty\n                                                "
-    }],
-    staticClass: "form-control",
-    style: _vm.inputField.button_disable ? "background:red" : "",
-    attrs: {
-      type: "number",
-      id: "previously_receive_qty",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.total_received_qty
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "total_received_qty", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "previously_receive_qty"
-    }
-  }, [_vm._v("Total Received Qty")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
       value: _vm.inputField.receive_date,
       expression: "\n                                                    inputField.receive_date\n                                                "
     }],
@@ -192787,7 +192758,37 @@ var render = function render() {
     attrs: {
       "for": "receive_date"
     }
-  }, [_vm._v("Receive Date :")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Receive Date :")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.challan_no,
+      expression: "\n                                                    inputField.challan_no\n                                                "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "challan_no",
+      autocomplete: "off",
+      placeholder: "Enter Challan No"
+    },
+    domProps: {
+      value: _vm.inputField.challan_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "challan_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "challan_no"
+    }
+  }, [_vm._v("Challan No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -192820,6 +192821,37 @@ var render = function render() {
       "for": "previously_receive_qty"
     }
   }, [_vm._v("Previously Receive\n                                                Qty")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.total_received_qty,
+      expression: "\n                                                    inputField.total_received_qty\n                                                "
+    }],
+    staticClass: "form-control",
+    style: _vm.inputField.button_disable ? "background:red" : "",
+    attrs: {
+      type: "number",
+      id: "previously_receive_qty",
+      autocomplete: "off",
+      readonly: "readonly"
+    },
+    domProps: {
+      value: _vm.inputField.total_received_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "total_received_qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "previously_receive_qty"
+    }
+  }, [_vm._v("Total Received Qty")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{

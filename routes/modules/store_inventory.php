@@ -11,7 +11,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
         /* fabric inspection */
-        Route::resource('/fabric-inspection', 'FabricInspectionController');      
+        Route::resource('/fabric-inspection', 'FabricInspectionController');    
+        /* Start :: Four Point Inspection */  
+        Route::get('four-point-inspection', 'FourPointInspectionController@index');
+
+        /* End :: Four Point Inspection */ 
     });
 
 });

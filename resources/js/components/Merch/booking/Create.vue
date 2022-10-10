@@ -1021,11 +1021,11 @@
                     po.poSize.reduce(function(res, value) {
                         if(value.size_length){
                             if (!res[value.size_length]) {
-                                res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
+                                res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
                                 result.push(res[value.size_length]);
                             }else{
-                                res[value.size_length].qty += value.booking_qty;
-                                res[value.size_length].max_qty += value.booking_max_qty;
+                                res[value.size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
+                                res[value.size_length].max_qty += value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
                             }
                         }
                         return res;

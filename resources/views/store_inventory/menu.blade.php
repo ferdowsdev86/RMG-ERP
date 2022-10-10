@@ -48,7 +48,7 @@ $segment4 = request()->segment(4);
                     @endif
                     @if($user->can('Store Inventory Four Point Inspection'))
                     <li class="@if($segment3 == 'incentive-bonus') active @endif">
-                       <a href="{{ url('store-inventory/inspection/four-point-inspection') }}"><i class="lab la-leanpub"></i>Four Point Inspection</a>
+                       <a href="{{ url('store_inventory/inspection/four-point-inspection') }}"><i class="lab la-leanpub"></i>Four Point Inspection</a>
                     </li>
                     @endif
                    

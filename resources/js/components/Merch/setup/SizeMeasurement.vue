@@ -168,7 +168,7 @@
                                         <div class="col-12">
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
+                                                <input type="number" class="form-control"
                                                     id="measurement" v-model="fields.measurement"
                                                     placeholder="Measurement" autocomplete="off" />
                                                 <label for="measurement">Measurement</label>
@@ -177,7 +177,7 @@
                                         <div class="col-12">
                                             <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
+                                                <input type="number" class="form-control"
                                                     id="additional_measurement" v-model="fields.additional_measurement"
                                                     placeholder="additional_measurement" autocomplete="off" />
                                                 <label for="additional_measurement">Additional Measurement</label>
@@ -220,7 +220,7 @@
                                         <div class="col-12">
                                             <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
+                                                <input type="number" class="form-control"
                                                     id="measurement" v-model="fieldsEdit.measurement"
                                                     placeholder="Measurement" autocomplete="off" />
                                                 <label for="measurement">Measurement</label>
@@ -229,7 +229,7 @@
                                         <div class="col-12">
                                             <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
+                                                <input type="number" class="form-control"
                                                     id="additional_measurement" v-model="fieldsEdit.additional_measurement"
                                                     placeholder="additional_measurement" autocomplete="off" />
                                                 <label for="additional_measurement">Additional Measurement</label>

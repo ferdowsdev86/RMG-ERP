@@ -6,10 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Setup\WarehouseAddress;
+use App\Services\Common\CommonService;
 use Validator,DB;
 
 class WarehouseAddressController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -19,8 +26,15 @@ class WarehouseAddressController extends Controller
     {
         //
         $data['country']= Country::get();
-        $data['warehouseAddress'] = WarehouseAddress::with('country')->orderByDesc('id')->get();
+        $data['warehouseAddress'] = [];
         return view('commercial.setup.warehouse', compact('data'));
+    }
+
+
+    public function list(Request $request)
+    {
+     $query = WarehouseAddress::with('country');
+	 return $this->commService->sortPaginate($query, $request);
     }
 
     /**

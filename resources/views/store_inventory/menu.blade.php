@@ -29,7 +29,13 @@ $segment4 = request()->segment(4);
                     </span></a>
             </li>
         @endif
-<<<<<<< HEAD
+        @if (auth()->user()->canany(['Store Inventory Challan Received']))
+            <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
+                <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect"><i class="las la-people-carry"></i><span>
+                        Challan Received List
+                    </span></a>
+            </li>
+        @endif
         @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole('Store Inventory Fabric Inspection'))
             <li class="@if($segment2 == 'inspection') active @endif">
                 <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -42,16 +48,8 @@ $segment4 = request()->segment(4);
                     @endif
                    
                 </ul>
-=======
-        @if (auth()->user()->canany(['Store Inventory Challan Received']) || $user->hasRole('Super Admin'))
-            <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
-                <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect"><i class="las la-people-carry"></i><span>
-                        Challan Received List
-                    </span></a>
->>>>>>> 9fd7c1c9a67e1b8eeba9c44332e34b793d1c4963
             </li>
         @endif
+        
     </ul>
-</nav>
-</ul>
 </nav>

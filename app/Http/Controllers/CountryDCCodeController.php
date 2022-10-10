@@ -6,10 +6,18 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\GlobalSetting\CountryDCCode;
+use App\Services\Common\CommonService;
+
 use Validator, DB;
 
 class CountryDCCodeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -17,10 +25,17 @@ class CountryDCCodeController extends Controller
      */
     public function index()
     {
-        //
+      //
       $data['country']= Country::get();
-      $data['countryDCCode'] = CountryDCCode::with('country')->orderByDesc('id')->get();
-        return view('commercial.setup.country_dc_code', compact('data'));
+     // $data['countryDCCode'] = CountryDCCode::with('country')->orderByDesc('id')->get();
+      $data['countryDCCode']=[];
+      return view('commercial.setup.country_dc_code', compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+    $query = CountryDCCode::with('country');
+	return $this->commService->sortPaginate($query, $request);
     }
 
     /**

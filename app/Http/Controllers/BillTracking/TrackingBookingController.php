@@ -21,7 +21,6 @@ class TrackingBookingController extends Controller
      */
     public function index()
     {
-     
         $data['transportName'] = TransportName::get();
         $data['trackingBooking'] = TrackingBooking::with('unit')->orderBy('id', 'desc')->get();
         $data['unitList'] = Unit::get();

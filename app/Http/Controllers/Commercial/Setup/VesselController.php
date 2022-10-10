@@ -6,9 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Commercial\Setup\Vessel;
 use Validator,DB;
+use App\Services\Common\CommonService;
 
 class VesselController extends Controller
 {
+
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -20,6 +28,11 @@ class VesselController extends Controller
       return view('commercial.setup.vessel',compact('data'));
     }
 
+    public function list(Request $request)
+    {
+        $query = Vessel::select('id','vessel_name','status','created_by','created_at','updated_by','updated_at');
+        return $this->commService->sortPaginate($query, $request);
+    }
     /**
      * Show the form for creating a new resource.
      *

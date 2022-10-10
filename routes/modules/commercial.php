@@ -346,11 +346,17 @@ Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVo
 Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
 Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
 Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
+Route::get('commercial/setup/garment_hs_code_list', 'Commercial\Setup\GarmentHSCodeController@list');
 Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');
+Route::get('commercial/setup/vessel_list', 'Commercial\Setup\VesselController@list');
 Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCompanyController');
+Route::get('commercial/setup/shipping_company_list', 'Commercial\Setup\ShppingCompanyController@list');
 Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
+Route::get('commercial/setup/lc_charge_list', 'Commercial\Setup\LCChargeController@list');
 Route::resource('commercial/setup/epz', 'Commercial\Setup\EPZController');
+Route::get('commercial/setup/epz_list', 'Commercial\Setup\EPZController@list');
 Route::resource('commercial/setup/warehouse_address', 'Commercial\Setup\WarehouseAddressController');
+Route::get('commercial/setup/warehouse_address_list', 'Commercial\Setup\WarehouseAddressController@list');
 Route::resource('commercial/setup/shipping_document', 'Commercial\Setup\ShippingDocumentController');
 Route::get('commercial/setup/shipping_document_list', 'Commercial\Setup\ShippingDocumentController@list');
 Route::resource('commercial/setup/unit_setup', 'Commercial\Setup\UnitSetupController');

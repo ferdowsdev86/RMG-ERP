@@ -7,9 +7,16 @@ use App\Models\Merch\Port;
 use App\Models\Commercial\Country;
 use App\Http\Controllers\Controller;
 use Validator,DB;
+use App\Services\Common\CommonService;
 
 class PortController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -18,8 +25,15 @@ class PortController extends Controller
     public function index()
     {
         $data['country'] = Country::get();
-        $data['port'] = Port::with('country')->orderBy('id', 'desc')->get();
+       // $data['port'] = Port::with('country')->orderBy('id', 'desc')->get();
+        $data['port'] =[];
        return view('commercial.setup.port',compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = Port::with('country');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

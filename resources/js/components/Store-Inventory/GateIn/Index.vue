@@ -61,10 +61,10 @@
                                                     2
                                                 "
                                             >
-                                                Partial Received
+                                                Partial&nbsp;Received
                                             </span>
                                             <span class="bg-info p-2" v-else>
-                                                Not Received
+                                                Not&nbsp;Received
                                             </span>
                                         </template>
                                         <template
@@ -138,30 +138,6 @@
                                                 class="form-group has-float-label"
                                             >
                                                 <input
-                                                    type="number"
-                                                    v-model="
-                                                        inputField.total_received_qty
-                                                    "
-                                                    class="form-control"
-                                                    id="previously_receive_qty"
-                                                    autocomplete="off"
-                                                    readonly="readonly"
-                                                    :style="
-                                                        inputField.button_disable
-                                                            ? 'background:red'
-                                                            : ''
-                                                    "
-                                                />
-
-                                                <label
-                                                    for="previously_receive_qty"
-                                                    >Total Received Qty</label
-                                                >
-                                            </div>
-                                            <div
-                                                class="form-group has-float-label"
-                                            >
-                                                <input
                                                     type="date"
                                                     v-model="
                                                         inputField.receive_date
@@ -172,6 +148,24 @@
                                                 />
                                                 <label for="receive_date"
                                                     >Receive Date :</label
+                                                >
+                                            </div>
+                                            <div
+                                                class="form-group has-float-label has-required"
+                                            >
+                                                <input
+                                                    type="number"
+                                                    v-model="
+                                                        inputField.challan_no
+                                                    "
+                                                    class="form-control"
+                                                    id="challan_no"
+                                                    autocomplete="off"
+                                                    placeholder="Enter Challan No"
+                                                />
+
+                                                <label for="challan_no"
+                                                    >Challan No</label
                                                 >
                                             </div>
                                         </div>
@@ -194,6 +188,30 @@
                                                     for="previously_receive_qty"
                                                     >Previously Receive
                                                     Qty</label
+                                                >
+                                            </div>
+                                            <div
+                                                class="form-group has-float-label"
+                                            >
+                                                <input
+                                                    type="number"
+                                                    v-model="
+                                                        inputField.total_received_qty
+                                                    "
+                                                    class="form-control"
+                                                    id="previously_receive_qty"
+                                                    autocomplete="off"
+                                                    readonly="readonly"
+                                                    :style="
+                                                        inputField.button_disable
+                                                            ? 'background:red'
+                                                            : ''
+                                                    "
+                                                />
+
+                                                <label
+                                                    for="previously_receive_qty"
+                                                    >Total Received Qty</label
                                                 >
                                             </div>
                                             <div
@@ -265,6 +283,7 @@ export default {
                 previously_receive_qty: 0,
                 total_received_qty: 0,
                 package: 0,
+                challan_no: "",
                 receive_date: null,
                 button_disable: false,
             },
@@ -508,7 +527,9 @@ export default {
         //         .includes(this.filterTypeInput.toLowerCase());
         // },
         receive_qty(item) {
-            this.inputField.receive_date= new Date().toISOString().slice(0, 10);
+            this.inputField.receive_date = new Date()
+                .toISOString()
+                .slice(0, 10);
 
             this.selectedItem = item;
             this.inputField.previously_receive_qty = parseFloat(
@@ -517,6 +538,7 @@ export default {
             this.inputField.receive_qty =
                 parseFloat(item.package) -
                 this.inputField.previously_receive_qty;
+            this.inputField.challan_no = "";
             this.inputField.package = item.package;
             this.inputField.total_received_qty =
                 parseFloat(this.inputField.receive_qty) +

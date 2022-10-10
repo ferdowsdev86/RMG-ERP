@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\StoreInventory;
+namespace App\Http\Controllers\StoreInventory\Inspection;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

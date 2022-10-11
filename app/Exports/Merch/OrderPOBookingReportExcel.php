@@ -12,15 +12,16 @@ class OrderPOBookingReportExcel implements FromView, WithHeadingRow
 {
     use Exportable;
 
-    public function __construct($data)
+    public function __construct($excel_data)
     {
-        $this->data = $data;
+        $this->data = $excel_data;
     }
 
     public function view(): View
     {
-        $data = $this->data;
-        return view('merch.reports.order-po-booking-excel',$data);
+        $fields = $this->data;
+        // dd($fields);
+        return view('merch.reports.order-po-booking-excel',$fields);
         
     }
     public function headingRow(): int

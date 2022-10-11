@@ -58,6 +58,7 @@
                                                         ? true
                                                         : false
                                                 "
+                                                @click="printSlip(item)"
                                                 type="button"
                                                 class="btn btn-sm"
                                                 :class="
@@ -69,7 +70,7 @@
                                                 Print
                                             </button>
                                         </template>
-                                        <template
+                                        <!-- <template
                                             v-slot:item.actions="{ item }"
                                         >
                                             <a
@@ -94,7 +95,7 @@
                                                 "
                                                 ><i class="fa fa-trash"></i
                                             ></a>
-                                        </template>
+                                        </template> -->
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -102,7 +103,7 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-                    <!-- container  modal -->
+                    <!-- receive  modal -->
                     <v-dialog v-model="dialog" persistent max-width="500px">
                         <v-card>
                             <v-card-title class="modal-card-title">
@@ -208,15 +209,22 @@
                             </v-card-actions>
                         </v-card>
                     </v-dialog>
-                    <!-- container modal -->
+                    <!-- end receive modal -->
                 </v-app>
             </div>
         </div>
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display:none;"></slip_print>
+        <!-- <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display:none;"></slip_print> -->
+
     </div>
 </template>
 <script>
+import slip_print from "./SlipPrint.vue";
 export default {
     name: "GateInList",
+    components: {
+        slip_print,
+    },
     data() {
         return {
             url: window.location.origin,
@@ -231,6 +239,7 @@ export default {
             // bankModal: false,
             // tags: [],
             dialog: false,
+            printDialog: false,
             selectedItem: null,
             inputField: {
                 package: 0,
@@ -269,6 +278,14 @@ export default {
                 {
                     text: "Invoice No",
                     value: "imp_code",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Gate In No",
+                    value: "gate_in_code",
                     align: "center",
                     // width: "20%",
                     filterable: true,
@@ -389,6 +406,7 @@ export default {
             ],
             tableData: [],
             errors: {},
+            slip_data: {},
         };
     },
     props: ["data"],
@@ -492,6 +510,7 @@ export default {
             this.dialog = true;
         },
         store_receive_qty() {
+
             let self = this;
             try {
                 if (this.inputField.challan_no.trim().length == 0) {
@@ -510,6 +529,7 @@ export default {
                                         if (val.id == self.selectedItem.id) {
                                             val.challan_no =
                                                 self.inputField.challan_no;
+                                            val.gate_in_code = response.data.gate_in_code;
                                         }
                                     }
                                 );
@@ -521,6 +541,17 @@ export default {
                 console.log(e);
             }
         },
+        printSlip(item){
+            this.printDialog=false;
+            axios
+                .get(this.url + "/store_inventory/gate_in/slip_data/"+item.id)
+                .then((response) => {
+                    this.slip_data=response.data;
+                    this.slip_data.master_data.challan_no=item.challan_no;
+                    this.slip_data.master_data.gate_in_code=item.gate_in_code;
+                    this.printDialog=true;
+                });
+        }
     },
 };
 </script>

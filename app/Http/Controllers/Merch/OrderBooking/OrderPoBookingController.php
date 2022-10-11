@@ -2122,8 +2122,8 @@ class OrderPoBookingController extends Controller
                 ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
             }
             $getDetails = $query->get();
-            // dd($getDetails);
-            if ($request->export != 'mesaurementPdf'){
+            // dd($request->export);
+            if ($request->export != 'mesaurementPdf' && $request->export != 'mesaurementExcel' ){
                 $getDetails = collect($getDetails)->chunk(10);
             }else{
                 $getDetails = collect($getDetails)->groupBy('size_length')->map(function($q){
@@ -2142,10 +2142,11 @@ class OrderPoBookingController extends Controller
                     $p->qty = $qty;
                     $p->garment_qty = collect($q)->sum('garment_qty');
                     return $p;
+                   
                 });
             }
             
-            // dd($getDetails->sum('garment_qty'));
+            // dd($getDetails);
         }
         
         // if ($booking_category == 'Assort') {
@@ -2176,24 +2177,27 @@ class OrderPoBookingController extends Controller
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
         $export = $request->export;
-        switch ($reportType) {
-            case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id','booking_date','product_no'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
-                break;
-            case 'Zipper':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
-                break;
-            case 'Thread':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
-                break;
-            default:
-                 //Others 
-                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id'))->render();
-                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();  
+        if($request->export != 'mesaurementExcel'){
+            switch ($reportType) {
+                case 'Fabric':
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id','booking_date','product_no'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    break;
+                case 'Zipper':
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
+                    break;
+                case 'Thread':
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    break;
+                default:
+                     //Others 
+                     $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id'))->render();
+                     $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();  
+            }
         }
+        
 
       
         if ($request->export == 'pdf') {
@@ -2209,10 +2213,32 @@ class OrderPoBookingController extends Controller
         }
 
 
-        // if ($type == 'excel') {
-        //     $filename = 'order-po-booking-Report.xlsx';
-        //     return Excel::download(new OrderPOBookingReportExcel($data), $filename);
-        // }
+        if ($request->export == 'mesaurementExcel') {
+            // dd($getDetails);
+            $excel_data['bookingMaster'] = $bookingMaster;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['styleWash'] = $styleWash;
+            $excel_data['userName'] = $userName;
+            $excel_data['item_name'] = $item_name;
+            $excel_data['product_no'] = $product_no;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['booking_id'] = $booking_id;
+            $excel_data['zipper_uom'] = $zipper_uom;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['orderQty'] = $orderQty;
+            $excel_data['getDetails'] = $getDetails;
+            $excel_data['color'] = $color;
+            $excel_data['size'] = $size;
+            $excel_data['tape_color'] = $tape_color;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['brandList'] = $brandList;
+            $excel_data['getSeason'] = $getSeason;
+            $excel_data['article'] = $article;
+            $excel_data['greige_order_qty'] = $greige_order_qty;
+            $filename = 'order-po-booking-Report.xlsx';
+            return Excel::download(new OrderPOBookingReportExcel($excel_data), $filename);
+        }
      
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','booking_id','reportType'));
     }

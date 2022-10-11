@@ -2132,9 +2132,9 @@ class OrderPoBookingController extends Controller
                     $qty = 0;
                     if(collect($q)->sum('qty') > 0 && collect($q)->sum('qty') <= 30)
                     {
-                        $qty = collect($q)->sum('qty');
+                        $qty = collect($q)->sum('qty') + 3;
                     }elseif (collect($q)->sum('qty') > 30 && collect($q)->sum('qty') <= 100) {
-                        $qty = collect($q)->sum('qty');
+                        $qty = collect($q)->sum('qty') + 5;
                     }else{
                         $qty = collect($q)->sum('qty');
                     }
@@ -2146,7 +2146,7 @@ class OrderPoBookingController extends Controller
                 });
             }
             
-            dd($getDetails);
+            // dd($getDetails);
         }
         
         // if ($booking_category == 'Assort') {

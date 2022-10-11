@@ -161,10 +161,10 @@
                         <i class="fa fa-file-pdf-o"></i>
                         </a>
                         
-                        <a class="inline btn btn-danger btn-sm"
+                        <a class="inline btn btn-info btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementExcel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
-                        <i class="fa fa-file-pdf-o"></i>
+                        <i class="fa fa-file-excel-o"></i>
                         </a>
                     @endif
                     
@@ -172,7 +172,8 @@
                     {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}    
                  
                     <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
-                        title="Print">
+                    data-toggle="tooltip"
+                    data-placement="top" title="" data-original-title="Regular Excel" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
                     </button> 
                     

@@ -995,7 +995,8 @@
                 let total_consumption_item = 0;
                 let total_booking_qty = 0;
                 let total_booking_max_qty = 0;
-
+                
+                let result = [];
                 Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
                     
                     Object.values(po.poSize).forEach((size) => {
@@ -1017,7 +1018,7 @@
                             }
                         }
                     });
-                    let result = [];
+                    
                     po.poSize.reduce(function(res, value) {
                         if(value.size_length){
                             if (!res[value.size_length]) {

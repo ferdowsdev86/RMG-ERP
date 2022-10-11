@@ -16,7 +16,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <four-point-inspection />
+            <four-point-inspection :attributes="{{ json_encode($data) }}"  />
         </div>
     </div><!--main-content-->
 @endsection

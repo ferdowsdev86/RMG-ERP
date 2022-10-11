@@ -38584,6 +38584,7 @@ __webpack_require__.r(__webpack_exports__);
             }
           }
         });
+        console.log(po.poSize);
         po.poSize.reduce(function (res, value) {
           if (value.size_length) {
             if (!res[value.size_length]) {
@@ -38601,6 +38602,7 @@ __webpack_require__.r(__webpack_exports__);
 
           return res;
         }, {});
+        console.log(result);
         var color_booking_qty = 0;
         var color_booking_max_qty = 0;
         Object.values(result).forEach(function (size_length) {
@@ -39929,11 +39931,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ZipperComponent",
-  props: ['singleBom', 'tapes', 'fields', 'uom'],
+  props: ["singleBom", "tapes", "fields", "uom"],
   data: function data() {
     return {
-      brand: '',
-      texModal: '',
+      brand: "",
+      texModal: "",
       texCountArray: [0, 1],
       comsumptionFlag: true,
       priceFlag: true,
@@ -39954,27 +39956,27 @@ __webpack_require__.r(__webpack_exports__);
       var flag = 0;
 
       if (!this.comsumptionFlag) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+        $.notify("The booking consumption can't exceed the unit consumption!", "error");
         flag = 1;
       }
 
       if (!this.priceFlag) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
+        $.notify("The booking price can't exceed the unit price!", "error");
         flag = 1;
       }
 
       if (!this.qtyFlag) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        $.notify("The booking qty can't exceed the booking required qty!", "error");
         flag = 1;
       }
 
       if (flag === 0) {
-        this.$emit('submitForm', this.singleBom);
+        this.$emit("submitForm", this.singleBom);
       }
     },
     zipperBookingConsumption: function zipperBookingConsumption(data, gQty, orderDeta, singleBom, d) {
       if (!data.size_length) {
-        $.notify("Please enter size measurement first!", 'error');
+        $.notify("Please enter size measurement first!", "error");
       } else {
         var order_consumption = parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty);
         var total_booking_consumption = 0;
@@ -39989,7 +39991,7 @@ __webpack_require__.r(__webpack_exports__);
 
         if (isNaN(data.unit_consumption) || parseFloat(data.unit_consumption) < 0) {
           data.unit_consumption = order_consumption;
-          $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
+          $.notify("Booking consumption must be numeric value and greater than 0!", "error");
         } // else if(parseFloat(order_consumption) < parseFloat(data.unit_consumption)){
         //     data.unit_consumption = order_consumption;
         //     $.notify("Booking consumption must be less than or equal to unit consumption!", 'error');
@@ -40098,7 +40100,7 @@ __webpack_require__.r(__webpack_exports__);
 
         if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
           this.priceFlag = false;
-          $.notify("Total booking price must be less than or equal to total order price!", 'error');
+          $.notify("Total booking price must be less than or equal to total order price!", "error");
         } else {
           this.priceFlag = true;
         }
@@ -40106,7 +40108,7 @@ __webpack_require__.r(__webpack_exports__);
         if (parseFloat(total_bk_consumption).toFixed(4) > parseFloat(order_consumption).toFixed(4)) {
           data.unit_consumption_status = true;
           this.comsumptionFlag = false;
-          $.notify("Total booking consumption must be less than or equal to total unit consumption!", 'error');
+          $.notify("Total booking consumption must be less than or equal to total unit consumption!", "error");
         } else {
           if (data.unit_consumption) {
             data.unit_consumption_status = false;
@@ -40118,7 +40120,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     zipperBookingPrice: function zipperBookingPrice(data, orderDeta, singleBom, d) {
       if (!data.size_length) {
-        $.notify("Please enter size measurement first!", 'error');
+        $.notify("Please enter size measurement first!", "error");
       } else {
         var precost_unit_price = parseFloat(singleBom.precost_unit_price);
         var total_booking_price = 0;
@@ -40131,7 +40133,7 @@ __webpack_require__.r(__webpack_exports__);
 
         if (isNaN(data.booking_price) || parseFloat(data.booking_price) < 0) {
           data.booking_price = precost_unit_price;
-          $.notify("Booking price must be numeric value and greater than 0!", 'error');
+          $.notify("Booking price must be numeric value and greater than 0!", "error");
         }
 
         var total_require_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_max_qty > 0 ? parseFloat(data.booking_max_qty) : 0);
@@ -40169,7 +40171,7 @@ __webpack_require__.r(__webpack_exports__);
         if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
           data.booking_price_status = true;
           this.priceFlag = false;
-          $.notify("Total booking price must be less than or equal to total order price!", 'error');
+          $.notify("Total booking price must be less than or equal to total order price!", "error");
         } else {
           data.booking_price_status = false;
           this.priceFlag = true;
@@ -40177,7 +40179,7 @@ __webpack_require__.r(__webpack_exports__);
 
         if (parseInt(Math.round(singleBom.precost_req_qty)) < parseFloat(total_booking_qty).toFixed(4)) {
           this.qtyFlag = false;
-          $.notify("Total Booking qty must be less than or equal to total costing qty!", 'error');
+          $.notify("Total Booking qty must be less than or equal to total costing qty!", "error");
         } else {
           data.booking_qty_status = false;
           this.qtyFlag = true;
@@ -40186,7 +40188,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     zipperBookingQty: function zipperBookingQty(data, orderDeta, singleBom, d) {
       if (!data.size_length) {
-        $.notify("Please enter size measurement first!", 'error');
+        $.notify("Please enter size measurement first!", "error");
       } else {
         console.log(parseInt(orderDeta.orderBom.total_booking_require_qty), parseInt(orderDeta.orderBom.total_booking_qty), orderDeta.orderBom.total_booking_value);
         var total_booking_qty = 0;
@@ -40194,7 +40196,7 @@ __webpack_require__.r(__webpack_exports__);
 
         if (isNaN(data.booking_qty) || parseInt(data.booking_qty) < 0) {
           data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)));
-          $.notify("Booking qty must be numeric value and greater than 0!", 'error');
+          $.notify("Booking qty must be numeric value and greater than 0!", "error");
         } // else if(parseInt(data.req_qty) < parseInt(data.booking_qty)){
         //     data.booking_qty = parseInt(Math.round((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4));
         //     $.notify("Booking qty must be less than or equal to required qty!", 'error');
@@ -40261,7 +40263,7 @@ __webpack_require__.r(__webpack_exports__);
           orderDeta.orderBom.total_booking_value = parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(4); // data.booking_qty_status = true;
 
           this.qtyFlag = false;
-          $.notify("Total Booking qty must be less than or equal to total required booking qty!", 'error');
+          $.notify("Total Booking qty must be less than or equal to total required booking qty!", "error");
         } else {
           data.booking_qty_status = false;
           this.qtyFlag = true;
@@ -156683,7 +156685,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Unit Consumption"
       }
-    }, [_vm._v(" " + _vm._s((parseFloat(_vm.singleBom.consumption) + parseFloat(_vm.singleBom.extra_qty)).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s((parseFloat(_vm.singleBom.consumption) + parseFloat(_vm.singleBom.extra_qty)).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right sticky-heading"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
@@ -156693,7 +156695,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Unit Price"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.precost_unit_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.precost_unit_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right sticky-heading"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
@@ -156703,7 +156705,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Order Price"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.total_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "sticky-heading"
     }), _vm._v(" "), _c("td", {
       staticClass: "sticky-heading text-center"
@@ -156717,7 +156719,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Costing Require Quantity"
       }
-    }, [_vm._v(" " + _vm._s(parseInt(Math.round(_vm.singleBom.precost_req_qty))))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseInt(Math.round(_vm.singleBom.precost_req_qty))))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right sticky-heading"
     }, [_c("a", {
       staticClass: "font-weight-bold text-primary",
@@ -156727,7 +156729,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Value"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(4)))])])]), _vm._v(" "), _vm._l(orderDeta.orderPo, function (d, ck) {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(4)))])])]), _vm._v(" "), _vm._l(orderDeta.orderPo, function (d, ck) {
       return [_c("tr", {
         key: ck,
         staticClass: "sticky-heading-2"
@@ -156738,7 +156740,7 @@ var render = function render() {
         attrs: {
           colspan: "13"
         }
-      }, [_vm.fields.buyer_id === "68" ? _c("span", [_vm._v(_vm._s(d.color_name) + " | " + _vm._s(d.remarks) + " | " + _vm._s(d.additional_color))]) : _c("span", [_vm._v(_vm._s(d.color_name))])])]), _vm._v(" "), _vm._l(d.poSize, function (data, k) {
+      }, [_vm.fields.buyer_id === "68" ? _c("span", [_vm._v(_vm._s(d.color_name) + " | " + _vm._s(d.remarks) + " |\n                " + _vm._s(d.additional_color))]) : _c("span", [_vm._v(_vm._s(d.color_name))])])]), _vm._v(" "), _vm._l(d.poSize, function (data, k) {
         return [_c("tr", {
           key: ck + "-" + k
         }, [k === 0 ? _c("td", {
@@ -156748,7 +156750,7 @@ var render = function render() {
             "padding-top": "15px"
           },
           attrs: {
-            rowspan: orderDeta.poSize.length
+            rowspan: d.poSize.length
           }
         }, [_c("v-select", {
           staticStyle: {
@@ -156775,7 +156777,7 @@ var render = function render() {
           staticStyle: {
             "padding-top": "15px"
           }
-        }, [_vm._v(" " + _vm._s(data.size_name) + " ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(data.size_name))]), _vm._v(" "), _c("td", {
           "class": data.size_length ? "table-warning" : "table-danger",
           staticStyle: {
             "padding-top": "15px"
@@ -156858,7 +156860,7 @@ var render = function render() {
           staticStyle: {
             "padding-top": "15px"
           }
-        }, [_vm._v(" " + _vm._s(parseFloat(data.qty).toFixed(4)) + " ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                " + _vm._s(parseFloat(data.qty).toFixed(4)) + "\n              ")]), _vm._v(" "), _c("td", {
           "class": data.unit_consumption_status === true ? "table-danger" : "table-warning",
           staticStyle: {
             "padding-top": "15px"
@@ -156923,17 +156925,17 @@ var render = function render() {
           staticStyle: {
             "padding-top": "15px"
           }
-        }, [_vm._v(" " + _vm._s(parseFloat(data.total_booking_price).toFixed(4)) + " ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                " + _vm._s(parseFloat(data.total_booking_price).toFixed(4)) + "\n              ")]), _vm._v(" "), _c("td", {
           staticClass: "text-right",
           staticStyle: {
             "padding-top": "15px"
           }
-        }, [_vm._v(" " + _vm._s(parseFloat(data.price_variation).toFixed(4)) + " ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                " + _vm._s(parseFloat(data.price_variation).toFixed(4)) + "\n              ")]), _vm._v(" "), _c("td", {
           staticClass: "text-center",
           staticStyle: {
             "padding-top": "15px"
           }
-        }, [_vm._v(" " + _vm._s(parseInt(Math.round(data.booking_max_qty))) + " ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v("\n                " + _vm._s(parseInt(Math.round(data.booking_max_qty))) + "\n              ")]), _vm._v(" "), _c("td", {
           "class": data.booking_qty_status === true ? "table-danger" : "table-warning",
           staticStyle: {
             "padding-top": "15px"
@@ -156968,7 +156970,7 @@ var render = function render() {
           staticStyle: {
             "padding-top": "15px"
           }
-        }, [_vm._v(_vm._s(parseFloat(data.booking_value).toFixed(4)))])])];
+        }, [_vm._v("\n                " + _vm._s(parseFloat(data.booking_value).toFixed(4)) + "\n              ")])])];
       })];
     }), _vm._v(" "), _c("tr", [_vm._m(1, true), _vm._v(" "), _c("td", {
       staticClass: "text-right tsticky-bottom"
@@ -156980,7 +156982,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Garment Quantity"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(_vm.singleBom.garments_qty).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(_vm.singleBom.garments_qty).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -156991,7 +156993,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Booking Consumption"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_consumption).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_consumption).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -157001,7 +157003,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Booking Unit Price"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.booking_unit_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold",
@@ -157012,7 +157014,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Booking Price"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -157022,7 +157024,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Price Variation"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_price_variation).toFixed(4)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.total_price_variation).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -157032,7 +157034,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Booking Require Qty"
       }
-    }, [_vm._v(" " + _vm._s(parseInt(Math.round(orderDeta.orderBom.total_booking_require_qty))))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseInt(Math.round(orderDeta.orderBom.total_booking_require_qty))))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold",
@@ -157043,7 +157045,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Booking Qty"
       }
-    }, [_vm._v(" " + _vm._s(parseInt(Math.round(orderDeta.orderBom.total_booking_qty))))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n              " + _vm._s(parseInt(Math.round(orderDeta.orderBom.total_booking_qty))))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right tsticky-bottom"
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -157053,7 +157055,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total Booking Value"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)))])])])], 2);
+    }, [_vm._v("\n              " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)))])])])], 2);
   })], 2)]), _vm._v(" "), _c("div", {
     staticClass: "row pt-5"
   }, [_c("div", {
@@ -157164,7 +157166,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save")])])])])]);
+  }), _vm._v(" Save\n        ")])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -157175,9 +157177,9 @@ var staticRenderFns = [function () {
     staticClass: "text-center active"
   }, [_c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Tape Color ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Tape Color")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Size ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Measurements")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
@@ -157185,7 +157187,7 @@ var staticRenderFns = [function () {
     staticClass: "vertical-align"
   }, [_vm._v("Puller"), _c("br"), _vm._v("Color")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Garment Qty ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Booking "), _c("br"), _vm._v("Consumption")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
@@ -227325,7 +227327,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-7df4a200]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:62px;\r\n    z-index: 9999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:104px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\r\n  background: white;\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  bottom: 0;\r\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n  color: #000;\r\n  z-index: 9999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-7df4a200] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 62px;\r\n  z-index: 9999;\r\n  background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 104px;\r\n  z-index: 999;\r\n  background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\r\n  background: white;\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  bottom: 0;\r\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n  color: #000;\r\n  z-index: 9999;\n}\r\n", ""]);
 
 // exports
 

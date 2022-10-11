@@ -995,7 +995,7 @@
                 let total_consumption_item = 0;
                 let total_booking_qty = 0;
                 let total_booking_max_qty = 0;
-                
+
                 let result = [];
                 Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
                     
@@ -1018,8 +1018,10 @@
                             }
                         }
                     });
-                    
+                 
+                    console.log(po.poSize);
                     po.poSize.reduce(function(res, value) {
+
                         if(value.size_length){
                             if (!res[value.size_length]) {
                                 res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
@@ -1031,6 +1033,8 @@
                         }
                         return res;
                     }, {});
+
+                    console.log(result);
 
                     let color_booking_qty = 0;
                     let color_booking_max_qty = 0;

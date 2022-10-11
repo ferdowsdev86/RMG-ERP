@@ -221,14 +221,14 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
+                                            <div class="form-group has-float-label">
                                                 <input type="text" class="form-control" id="doj" v-model="fields.doj" readonly>
                                                 <label for="doj">Date Of Joining</label>
                                                 <small v-if="errors.doj" class="text-danger">{{ errors.doj[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
+                                            <div class="form-group has-float-label">
                                                 <input type="text" class="form-control" id="total_experience" v-model="fields.total_experience" readonly>
                                                 <label for="total_experience">Total Year Of Experience</label>
                                                 <small v-if="errors.total_experience" class="text-danger">{{ errors.total_experience[0] }}</small>
@@ -565,6 +565,7 @@ methods: {
     },
     addItem()
     {
+        this.employees = [];
         this.loader = false;
         this.errors={};
         this.editIndex= '';
@@ -685,20 +686,42 @@ methods: {
     save() {
         if (this.fields.skills.length > 0) 
         {
-            axios
-            .post("/skill-matrix", this.fields)
-            .then((res) => {
-                if (res.data.type === 'success') {
-                    this.getDataLoad();
-                    $.notify(res.data.message,res.data.type);
-                    this.entryModal = false;
-                } else {
-                    this.errors = res.data.errors;
-                }
-            })
-            .catch((err) => {
-                console.log(err);
-            });
+            if(!this.fields.employee_id)
+            {
+                $.notify('The employee field is required!','error');
+            }else if(!this.fields.designation)
+            {
+                $.notify('The designation is required!','error');
+            }else if(!this.fields.last_update_date)
+            {
+                $.notify('The last update date is required!','error');
+            }else if(!this.fields.noom)
+            {
+                $.notify('The number of operating machine is required!','error');
+            }else if(!this.fields.noop)
+            {
+                $.notify('The number of operation is required!','error');
+            }else if(!this.fields.line_no)
+            {
+                $.notify('The line no is required!','error');
+            }else{
+                axios
+                .post("/skill-matrix", this.fields)
+                .then((res) => {
+                    if (res.data.type === 'success') {
+                        this.getDataLoad();
+                        $.notify(res.data.message,res.data.type);
+                        this.entryModal = false;
+                    } else {
+                        this.errors = res.data.errors;
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+            }
+            
+            
         }else{
             $.notify('Please add at least one row into table!','error');
         }
@@ -766,27 +789,52 @@ methods: {
         
     },
     update() {
-        axios
-            .put(
-                "/skill-matrix/"+this.fields.id,
-                this.fields
-            )
-            .then((res) => {
-                if (res.data.type == 'success') {
-                    this.getDataLoad();
-                    this.editIndex = "";
-                    this.entryModal = false;
-                } else {
-                    this.errors = res.data.errors;
-                }
-                $.notify(
-                    res.data.message,
-                    res.data.type
-                );
-            })
-            .catch((err) => {
-                console.log(err);
-            });
+        if (this.fields.skills.length > 0) 
+        {
+            if(!this.fields.employee_id)
+            {
+                $.notify('The employee field is required!','error');
+            }else if(!this.fields.designation)
+            {
+                $.notify('The designation is required!','error');
+            }else if(!this.fields.last_update_date)
+            {
+                $.notify('The last update date is required!','error');
+            }else if(!this.fields.noom)
+            {
+                $.notify('The number of operating machine is required!','error');
+            }else if(!this.fields.noop)
+            {
+                $.notify('The number of operation is required!','error');
+            }else if(!this.fields.line_no)
+            {
+                $.notify('The line no is required!','error');
+            }else{
+                axios
+                    .put(
+                        "/skill-matrix/"+this.fields.id,
+                        this.fields
+                    )
+                    .then((res) => {
+                        if (res.data.type == 'success') {
+                            this.getDataLoad();
+                            this.editIndex = "";
+                            this.entryModal = false;
+                        } else {
+                            this.errors = res.data.errors;
+                        }
+                        $.notify(
+                            res.data.message,
+                            res.data.type
+                        );
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            }
+        }else{
+            $.notify('Please add at least one row into table!','error');
+        }
     },
     view(item)
     {

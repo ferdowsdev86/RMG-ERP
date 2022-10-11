@@ -269,13 +269,7 @@ export default {
             }
             if(flag === 0){
                 this.singleBom.zipper_uom = this.fields.zipper_uom;
-                if(parseInt(Math.round(this.singleBom.precost_req_qty)) < parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty).toFixed(4))
-                {
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                }else{
-                    this.$emit('submitForm',this.singleBom);
-                }
-                
+                this.$emit('submitForm',this.singleBom);
             }
         },
         zipperBookingConsumption(data,gQty,orderDeta,singleBom,d)
@@ -344,11 +338,11 @@ export default {
                 d.poSize.reduce(function(res, value) {
                     if(value.size_length){
                         if (!res[value.size_length]) {
-                            res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
+                            res[value.size_length] = { size_length: value.size_length, qty: parseInt(value.booking_qty), max_qty: parseInt(value.booking_max_qty) };
                             result.push(res[value.size_length]);
                         }else{
-                            res[value.size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
-                            res[value.size_length].max_qty += value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
+                            res[value.size_length].qty += parseInt(value.booking_qty);
+                            res[value.size_length].max_qty += parseInt(value.booking_max_qty);
                         }
                     }
                     return res;
@@ -433,14 +427,6 @@ export default {
                     }
                     
                     this.comsumptionFlag = true;
-                }
-
-                
-                if(parseInt(Math.round(singleBom.precost_req_qty)) < parseFloat(total_booking_qty).toFixed(4))
-                {
-                    this.qtyFlag = false;
-                }else{
-                    this.qtyFlag = true;
                 }
             }
             
@@ -531,7 +517,7 @@ export default {
             {
                 $.notify("Please enter size measurement first!", 'error');
             }else{
-               
+                console.log(parseInt(orderDeta.orderBom.total_booking_require_qty),parseInt(orderDeta.orderBom.total_booking_qty),orderDeta.orderBom.total_booking_value);
                 let total_booking_qty = 0;
                 this.qtyFlag= true;
                 if(isNaN(data.booking_qty) || parseInt(data.booking_qty) < 0)
@@ -557,10 +543,10 @@ export default {
                 d.poSize.reduce(function(res, value) {
                     if(value.size_length){
                         if (!res[value.size_length]) {
-                            res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0};
+                            res[value.size_length] = { size_length: value.size_length, qty: parseInt(value.booking_qty)};
                             result.push(res[value.size_length]);
                         }else{
-                            res[value.size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
+                            res[value.size_length].qty += parseInt(value.booking_qty);
                         }
                     }
                     return res;
@@ -659,11 +645,11 @@ export default {
                 po.poSize.reduce(function(res, value) {
                     if(value.size_length){
                         if (!res[value.size_length]) {
-                            res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
+                            res[value.size_length] = { size_length: value.size_length, qty: parseInt(value.booking_qty), max_qty: parseInt(value.booking_max_qty) };
                             result.push(res[value.size_length]);
                         }else{
-                            res[value.size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
-                            res[value.size_length].max_qty += value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
+                            res[value.size_length].qty += parseInt(value.booking_qty);
+                            res[value.size_length].max_qty += parseInt(value.booking_max_qty);
                         }
                     }
                     return res;
@@ -712,12 +698,7 @@ export default {
             this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
             // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
             this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
-            if(parseInt(Math.round(this.singleBom.precost_req_qty)) < parseFloat(total_booking_qty).toFixed(4))
-                {
-                    this.qtyFlag = false;
-                }else{
-                    this.qtyFlag = true;
-                }
+
         },
         setSizeWiseStandardPrice()
         {

@@ -159,7 +159,13 @@
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementPdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Size Mesurement Pdf" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
-                        </a> 
+                        </a>
+                        
+                        <a class="inline btn btn-danger btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementExcel" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
+                        <i class="fa fa-file-pdf-o"></i>
+                        </a>
                     @endif
                     
                     

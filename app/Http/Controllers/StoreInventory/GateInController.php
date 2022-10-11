@@ -42,7 +42,7 @@ class GateInController extends Controller
             ->leftjoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no');
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -99,7 +99,7 @@ class GateInController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'challan_no' => 'required | unique:mysql_store_inventory.mbm_store_inventory.gate_in,challan_no',
+            'challan_no' => 'required | unique:mysql_store_inventory.mbm_store_inventory.gate_in,challan_no,' . $id . ',import_master_id',
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -129,11 +129,12 @@ class GateInController extends Controller
 
                 ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id', 'c.inv_no', 'c.inv_date', 'e.pi_id', 'f.mr_style_stl_id', 'f.mr_buyer_b_id', 'f.unit_id', 'g.stl_description', 'h.construction')
                 ->where('a.id', $id)->first();
+            $gate_in_code = 'GIN-' . date('y/m/d') . '-' . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
 
             DB::table('mbm_store_inventory.gate_in')->updateOrInsert(
                 ['import_master_id' => $id],
                 [
-                    'gate_in_code' => 'GIN-' . date('y/m/d') . '-' . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
+                    'gate_in_code' => $gate_in_code,
                     'challan_no' => $request->challan_no,
                     'mr_cat_id' => $master_data->mr_cat_id ?? null,
                     'mr_supplier_id' => $master_data->mr_supplier_id ?? null,
@@ -155,6 +156,7 @@ class GateInController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive Qty Has Been Updated Successfully';
+            $data['gate_in_code']=$gate_in_code;
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
@@ -173,5 +175,22 @@ class GateInController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function slip_data($import_master_id)
+    {
+        $data['child_data'] = DB::table('mbmcomm.import_child as a')
+            ->leftJoin('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
+            ->leftJoin('cm_pi_details as c', 'b.cm_pi_details_id', 'c.id')
+            ->leftjoin('cm_pi_master as d', 'c.pi_id', 'd.id')
+            ->leftJoin('mr_material_color as e', 'c.clr_id', 'e.clr_id')
+            ->leftJoin('uom as f', 'c.uom', 'f.id')
+            ->select('a.*', 'b.qty as challan_qty', 'd.pi_no', 'e.clr_name', 'f.measurement_short_name')
+            ->where('a.import_id', $import_master_id)->get();
+        $data['master_data']['inv_no'] = $data['child_data']->first()->inv_no ?? null;
+        $data['master_data']['inv_date'] = $data['child_data']->first()->inv_date ?? null;
+        $data['master_data']['pi_no'] = $data['child_data']->first()->pi_no ?? null;
+
+        return $data;
     }
 }

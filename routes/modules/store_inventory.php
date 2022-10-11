@@ -4,7 +4,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
-        Route::get('/getReceivedData/{master_id}', 'GateInController@getReceivedData');
+        Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
         Route::put('/{id}', 'GateInController@update');
         Route::get('/list', 'GateInController@list');
     });
@@ -16,13 +16,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
         /* fabric inspection */
-        Route::resource('/fabric-inspection', 'FabricInspectionController');    
-        /* Start :: Four Point Inspection */  
+        Route::resource('/fabric-inspection', 'FabricInspectionController');
+        /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
         Route::get('four-point-inspection/roll-list/{id}', 'FourPointInspectionController@roll_list');
 
-        /* End :: Four Point Inspection */ 
+        /* End :: Four Point Inspection */
     });
 
 });

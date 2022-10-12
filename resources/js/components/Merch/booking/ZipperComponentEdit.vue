@@ -117,7 +117,7 @@
                         <template v-for="(data, k) in d.poSize">
                             <tr :key="ck+'-'+k">
                                 
-                                <td :class="d.tape_id ? 'table-warning' : 'table-danger'" v-if="k === 0" :rowspan="orderDeta.poSize.length" style="vertical-align: top !important;padding-top: 15px;">
+                                <td :class="d.tape_id ? 'table-warning' : 'table-danger'" v-if="k === 0" :rowspan="d.poSize.length" style="vertical-align: top !important;padding-top: 15px;">
                                     <v-select v-model="d.tape_id" :options="tapes" label="tape_color" :reduce="tape=>tape.id" placeholder="Choose Tape Color..." id="item-thread-brand" style="width:150px;background:white;">
                             
                                     </v-select> 

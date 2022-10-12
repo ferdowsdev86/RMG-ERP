@@ -156,7 +156,7 @@ class GateInController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive Qty Has Been Updated Successfully';
-            $data['gate_in_code']=$gate_in_code;
+            $data['gate_in_code'] = $gate_in_code;
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
@@ -179,18 +179,23 @@ class GateInController extends Controller
 
     public function slip_data($import_master_id)
     {
-        $data['child_data'] = DB::table('mbmcomm.import_child as a')
-            ->leftJoin('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
-            ->leftJoin('cm_pi_details as c', 'b.cm_pi_details_id', 'c.id')
-            ->leftjoin('cm_pi_master as d', 'c.pi_id', 'd.id')
-            ->leftJoin('mr_material_color as e', 'c.clr_id', 'e.clr_id')
-            ->leftJoin('uom as f', 'c.uom', 'f.id')
-            ->select('a.*', 'b.qty as challan_qty', 'd.pi_no', 'e.clr_name', 'f.measurement_short_name')
-            ->where('a.import_id', $import_master_id)->get();
-        $data['master_data']['inv_no'] = $data['child_data']->first()->inv_no ?? null;
-        $data['master_data']['inv_date'] = $data['child_data']->first()->inv_date ?? null;
-        $data['master_data']['pi_no'] = $data['child_data']->first()->pi_no ?? null;
+        DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update(['store_receive_status' => 1]);
+        DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $import_master_id)->update(['status' => 1]);
 
+
+        // $data['child_data'] = DB::table('mbmcomm.import_child as a')
+        //     ->leftJoin('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
+        //     ->leftJoin('cm_pi_details as c', 'b.cm_pi_details_id', 'c.id')
+        //     ->leftjoin('cm_pi_master as d', 'c.pi_id', 'd.id')
+        //     ->leftJoin('mr_material_color as e', 'c.clr_id', 'e.clr_id')
+        //     ->leftJoin('uom as f', 'c.uom', 'f.id')
+        //     ->select('a.*', 'b.qty as challan_qty', 'd.pi_no', 'e.clr_name', 'f.measurement_short_name')
+        //     ->where('a.import_id', $import_master_id)->get();
+        // $data['master_data']['inv_no'] = $data['child_data']->first()->inv_no ?? null;
+        // $data['master_data']['inv_date'] = $data['child_data']->first()->inv_date ?? null;
+        // $data['master_data']['pi_no'] = $data['child_data']->first()->pi_no ?? null;
+
+        $data = [];
         return $data;
     }
 }

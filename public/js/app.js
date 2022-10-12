@@ -40038,12 +40038,11 @@ __webpack_require__.r(__webpack_exports__);
       if (this.qtyFlag || parseInt(Math.round(this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty))) {
         $.notify("The booking qty can't exceed the costing required qty!", "error");
         flag = 1;
-      }
+      } // if (this.bookingValueFlag || (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))) {
+      //     $.notify("The total booking value can't exceed the total costing value!", "error");
+      //     flag = 1;
+      // }
 
-      if (this.bookingValueFlag || parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value) < parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_value)) {
-        $.notify("The total booking value can't exceed the total costing value!", "error");
-        flag = 1;
-      }
 
       if (flag === 0) {
         this.singleBom.zipper_uom = this.fields.zipper_uom;
@@ -40392,13 +40391,13 @@ __webpack_require__.r(__webpack_exports__);
         this.priceFlag = true; // $.notify("Total booking price must be less than or equal to total order price!", "error");
       } else {
         this.priceFlag = false;
-      }
+      } //  if(parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))
+      // {
+      //     this.bookingValue = true;
+      // }else{
+      //     this.bookingValue = false;
+      // }
 
-      if (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value) < parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_value)) {
-        this.bookingValue = true;
-      } else {
-        this.bookingValue = false;
-      }
 
       console.log('bk_value = ' + this.bookingValue);
 

@@ -1541,7 +1541,7 @@ class OrderBookingController extends Controller
             $ps->qty = collect($q)->sum('qty');
             if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper')
             {
-                $ps->unit_consumption = $ps->qty > 100 ? number_format((float)$b->consumption+$b->extra_qty, 4, '.', '') : number_format((float)$b->consumption, 4, '.', '');
+                $ps->unit_consumption = $ps->qty > 100 ? number_format((float)$b->consumption+$b->extra_qty, 4, '.', '') : number_format((float)$b->consumption, 4, '.', ''); //if garments qty is greater than 100 than unit consumtion is with extra 5% other wise actual consumtion
             }else{
                 $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
             }

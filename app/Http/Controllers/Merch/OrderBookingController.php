@@ -152,18 +152,7 @@ class OrderBookingController extends Controller
                                 DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
                             }
 
-                            if(isset($bookItemdetails['size_details']))
-                            {
-                                $size_details = [];
-                                foreach ($bookItemdetails['size_details'] as $key => $value) {
-                                    $size_details[] = collect($value)->only(['qty','act_qty'])->merge(['booking_id'=>$id,'size'=>$value['size_length']])->all();
-                                }
-                                if(count($size_details) > 0)
-                                {
-                                    DB::table('mr_booking_size_details')->insert($size_details);
-                                }
-
-                            }
+                            
 
 
                         }
@@ -238,6 +227,28 @@ class OrderBookingController extends Controller
                                    
                                     // if(!empty($po['tape_id']))
                                     // {
+                                        if(isset($bookItemdetails['size_details']))
+                                        {
+                                            
+                                            $size_details = [];
+                                            foreach ($bookItemdetails['size_details'] as $size) {
+                                                foreach ($size as $value) {
+                                                   
+                                                    if($value['po_id'] == $po['po_id'] && $value['clr_id'] == $po['clr_id'])
+                                                    {
+                                                        
+                                                        $size_details[] = collect($value)->except(['size_length','max_qty'])
+                                                        ->merge(['booking_id'=>$id,'size'=>$value['size_length'],'tape_id' => $po['tape_id']])->all();
+                                                    }
+                                                    
+                                                }
+                                            }
+                                            if(count($size_details) > 0)
+                                            {
+                                                DB::table('mr_booking_size_details')->insert($size_details);
+                                            }
+
+                                        }
                                         foreach ($po['poSize'] as $key => $value) {
 
                                             if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))

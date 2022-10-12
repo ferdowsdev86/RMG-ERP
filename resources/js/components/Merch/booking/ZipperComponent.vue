@@ -393,10 +393,10 @@
                     $.notify("The booking qty can't exceed the costing required qty!", "error");
                     flag = 1;
                 }
-                if (this.bookingValueFlag || (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))) {
-                    $.notify("The total booking value can't exceed the total costing value!", "error");
-                    flag = 1;
-                }
+                // if (this.bookingValueFlag || (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))) {
+                //     $.notify("The total booking value can't exceed the total costing value!", "error");
+                //     flag = 1;
+                // }
 
                 if (flag === 0) {
                     this.$emit("submitForm", this.singleBom);
@@ -746,12 +746,12 @@
                 } else {
                     this.priceFlag = false;
                 }
-                 if(parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))
-                {
-                    this.bookingValue = true;
-                }else{
-                    this.bookingValue = false;
-                }
+                //  if(parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_req_value ) < parseFloat( this.singleBom.orderDetails[0].orderBom.total_booking_value))
+                // {
+                //     this.bookingValue = true;
+                // }else{
+                //     this.bookingValue = false;
+                // }
                 console.log('bk_value = '+this.bookingValue);
                 if (parseFloat(total_bk_consumption).toFixed(4) > parseFloat(order_consumption).toFixed(4)) {      
                     this.comsumptionFlag = true;

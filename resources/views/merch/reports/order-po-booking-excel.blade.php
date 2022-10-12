@@ -99,7 +99,8 @@
         @endphp
         
 
-            @foreach ($getDetails as $details)
+        @foreach ($getDetails as $masterDetails)
+            @foreach ($masterDetails as $details)
             
             <tr class="text-center">
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $i++ }}</td>
@@ -134,6 +135,7 @@
             </tr>
            
             @endforeach
+        @endforeach
         
         <tr class="font-bold text-center">
             <td colspan="8" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>

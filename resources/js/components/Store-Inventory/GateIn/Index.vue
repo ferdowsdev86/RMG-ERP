@@ -214,7 +214,6 @@
             </div>
         </div>
         <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display:none;"></slip_print>
-        <!-- <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display:none;"></slip_print> -->
 
     </div>
 </template>
@@ -546,10 +545,10 @@ export default {
             axios
                 .get(this.url + "/store_inventory/gate_in/slip_data/"+item.id)
                 .then((response) => {
-                    this.slip_data=response.data;
-                    this.slip_data.master_data.challan_no=item.challan_no;
-                    this.slip_data.master_data.gate_in_code=item.gate_in_code;
+                    this.slip_data.challan_no=item.challan_no;
+                    this.slip_data.gate_in_code=item.gate_in_code;
                     this.printDialog=true;
+                    this.tableData.splice(this.tableData.indexOf(item), 1);
                 });
         }
     },

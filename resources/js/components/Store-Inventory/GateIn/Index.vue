@@ -51,23 +51,26 @@
                                                 >{{ item.package }}</a
                                             >
                                         </template>
-                                        <template
-                                            #item.receive_status="{ item }"
-                                        >
-                                            <span
-                                                class="bg-warning p-2"
-                                                v-if="
-                                                    item.store_receive_status ==
-                                                    2
+                                        <template #item.receipt="{ item }">
+                                            <button
+                                                :disabled="
+                                                    item.challan_no == null
+                                                        ? true
+                                                        : false
+                                                "
+                                                @click="printSlip(item)"
+                                                type="button"
+                                                class="btn btn-sm"
+                                                :class="
+                                                    item.challan_no == null
+                                                        ? 'btn-secondary'
+                                                        : 'btn-info'
                                                 "
                                             >
-                                                Partial&nbsp;Received
-                                            </span>
-                                            <span class="bg-info p-2" v-else>
-                                                Not&nbsp;Received
-                                            </span>
+                                                Print
+                                            </button>
                                         </template>
-                                        <template
+                                        <!-- <template
                                             v-slot:item.actions="{ item }"
                                         >
                                             <a
@@ -92,7 +95,7 @@
                                                 "
                                                 ><i class="fa fa-trash"></i
                                             ></a>
-                                        </template>
+                                        </template> -->
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -100,14 +103,14 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-                    <!-- container  modal -->
+                    <!-- receive  modal -->
                     <v-dialog v-model="dialog" persistent max-width="500px">
                         <v-card>
                             <v-card-title class="modal-card-title">
                                 <h6
                                     class="font-weight-bold modal-h4 text-center"
                                 >
-                                    Receive Quantity
+                                    Receive Quantity - {{inputField.invoice_no}}
                                 </h6>
                             </v-card-title>
 
@@ -116,22 +119,21 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div
-                                                class="form-group has-float-label"
+                                                class="form-group has-float-label has-required"
                                             >
                                                 <input
-                                                    @input="checkReceivedQty"
-                                                    type="number"
+                                                    type="text"
                                                     v-model="
-                                                        inputField.receive_qty
+                                                        inputField.challan_no
                                                     "
                                                     class="form-control"
-                                                    id="receive_qty"
+                                                    id="challan_no"
                                                     autocomplete="off"
-                                                    placeholder="Enter Receive Qty"
+                                                    placeholder="Enter Challan No"
                                                 />
 
-                                                <label for="receive_qty"
-                                                    >Receive Qty</label
+                                                <label for="challan_no"
+                                                    >Challan No</label
                                                 >
                                             </div>
                                             <div
@@ -150,24 +152,6 @@
                                                     >Receive Date :</label
                                                 >
                                             </div>
-                                            <div
-                                                class="form-group has-float-label has-required"
-                                            >
-                                                <input
-                                                    type="number"
-                                                    v-model="
-                                                        inputField.challan_no
-                                                    "
-                                                    class="form-control"
-                                                    id="challan_no"
-                                                    autocomplete="off"
-                                                    placeholder="Enter Challan No"
-                                                />
-
-                                                <label for="challan_no"
-                                                    >Challan No</label
-                                                >
-                                            </div>
                                         </div>
                                         <div class="col-6">
                                             <div
@@ -175,60 +159,31 @@
                                             >
                                                 <input
                                                     type="number"
-                                                    v-model="
-                                                        inputField.previously_receive_qty
-                                                    "
-                                                    class="form-control"
-                                                    id="previously_receive_qty"
-                                                    autocomplete="off"
-                                                    readonly="readonly"
-                                                />
-
-                                                <label
-                                                    for="previously_receive_qty"
-                                                    >Previously Receive
-                                                    Qty</label
-                                                >
-                                            </div>
-                                            <div
-                                                class="form-group has-float-label"
-                                            >
-                                                <input
-                                                    type="number"
-                                                    v-model="
-                                                        inputField.total_received_qty
-                                                    "
-                                                    class="form-control"
-                                                    id="previously_receive_qty"
-                                                    autocomplete="off"
-                                                    readonly="readonly"
-                                                    :style="
-                                                        inputField.button_disable
-                                                            ? 'background:red'
-                                                            : ''
-                                                    "
-                                                />
-
-                                                <label
-                                                    for="previously_receive_qty"
-                                                    >Total Received Qty</label
-                                                >
-                                            </div>
-                                            <div
-                                                class="form-group has-float-label"
-                                            >
-                                                <input
-                                                    type="number"
                                                     v-model="inputField.package"
                                                     class="form-control"
-                                                    id="previously_receive_qty"
+                                                    id="package"
                                                     autocomplete="off"
                                                     readonly="readonly"
                                                 />
 
-                                                <label
-                                                    for="previously_receive_qty"
+                                                <label for="package"
                                                     >Package Qty</label
+                                                >
+                                            </div>
+                                            <div
+                                                class="form-group has-float-label"
+                                            >
+                                                <input
+                                                    type="text"
+                                                    v-model="inputField.pkg_uom"
+                                                    class="form-control"
+                                                    id="pkg_uom"
+                                                    autocomplete="off"
+                                                    readonly="readonly"
+                                                />
+
+                                                <label for="pkg_uom"
+                                                    >Package UOM</label
                                                 >
                                             </div>
                                         </div>
@@ -247,22 +202,28 @@
                                 <v-btn
                                     color="blue darken-1"
                                     @click="store_receive_qty"
-                                    :disabled="inputField.button_disable"
+                                    style="color: white"
                                 >
                                     Done
                                 </v-btn>
                             </v-card-actions>
                         </v-card>
                     </v-dialog>
-                    <!-- container modal -->
+                    <!-- end receive modal -->
                 </v-app>
             </div>
         </div>
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display:none;"></slip_print>
+
     </div>
 </template>
 <script>
+import slip_print from "./SlipPrint.vue";
 export default {
     name: "GateInList",
+    components: {
+        slip_print,
+    },
     data() {
         return {
             url: window.location.origin,
@@ -277,15 +238,14 @@ export default {
             // bankModal: false,
             // tags: [],
             dialog: false,
+            printDialog: false,
             selectedItem: null,
             inputField: {
-                receive_qty: 0,
-                previously_receive_qty: 0,
-                total_received_qty: 0,
                 package: 0,
+                pkg_uom: "",
                 challan_no: "",
                 receive_date: null,
-                button_disable: false,
+                invoice_no: "",
             },
             search: "",
             headers: [
@@ -298,14 +258,14 @@ export default {
                     divider: true,
                     class: "custom-header",
                 },
-                {
-                    text: "File No",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "File No",
+                //     value: "file_no",
+                //     align: "center",
+                //     // width: "20%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
                     text: "ILC No",
                     value: "lc_number",
@@ -317,6 +277,14 @@ export default {
                 {
                     text: "Invoice No",
                     value: "imp_code",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Gate In No",
+                    value: "gate_in_code",
                     align: "center",
                     // width: "20%",
                     filterable: true,
@@ -419,8 +387,8 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Receive Status",
-                    value: "receive_status",
+                    text: "Receipt",
+                    value: "receipt",
                     //   width: "25%",
                     align: "center",
                     sortable: false,
@@ -437,6 +405,7 @@ export default {
             ],
             tableData: [],
             errors: {},
+            slip_data: {},
         };
     },
     props: ["data"],
@@ -532,39 +501,19 @@ export default {
                 .slice(0, 10);
 
             this.selectedItem = item;
-            this.inputField.previously_receive_qty = parseFloat(
-                item.total_receive_qty
-            );
-            this.inputField.receive_qty =
-                parseFloat(item.package) -
-                this.inputField.previously_receive_qty;
-            this.inputField.challan_no = "";
+            this.inputField.challan_no = item.challan_no ? item.challan_no : "";
             this.inputField.package = item.package;
-            this.inputField.total_received_qty =
-                parseFloat(this.inputField.receive_qty) +
-                parseFloat(this.inputField.previously_receive_qty);
-            this.inputField.button_disable = false;
+            this.inputField.pkg_uom = item.pkg_uom;
+            this.inputField.invoice_no = item.imp_code;
+
             this.dialog = true;
         },
-        checkReceivedQty() {
-            this.inputField.total_received_qty =
-                parseFloat(this.inputField.receive_qty) +
-                parseFloat(this.inputField.previously_receive_qty);
-            this.inputField.button_disable = false;
-
-            if (
-                this.inputField.total_received_qty >
-                parseFloat(this.selectedItem.package)
-            ) {
-                $.notify("Received Qty exceed the Package Qty!", "error");
-                this.inputField.button_disable = true;
-            }
-        },
         store_receive_qty() {
+
             let self = this;
             try {
-                if (self.inputField.receive_qty <= 0) {
-                    $.notify("Received Qty Must be gather than Zero!", "error");
+                if (this.inputField.challan_no.trim().length == 0) {
+                    $.notify("Challan No is required!", "error");
                 } else {
                     axios
                         .put(
@@ -577,16 +526,9 @@ export default {
                                 Object.values(self.tableData).forEach(
                                     (val, index) => {
                                         if (val.id == self.selectedItem.id) {
-                                            val.total_receive_qty =
-                                                self.inputField.total_received_qty;
-                                            val.store_receive_status = 2;
-                                            if (
-                                                val.package ==
-                                                self.inputField
-                                                    .total_received_qty
-                                            ) {
-                                                self.tableData.splice(index, 1);
-                                            }
+                                            val.challan_no =
+                                                self.inputField.challan_no;
+                                            val.gate_in_code = response.data.gate_in_code;
                                         }
                                     }
                                 );
@@ -598,6 +540,17 @@ export default {
                 console.log(e);
             }
         },
+        printSlip(item){
+            this.printDialog=false;
+            axios
+                .get(this.url + "/store_inventory/gate_in/slip_data/"+item.id)
+                .then((response) => {
+                    this.slip_data.challan_no=item.challan_no;
+                    this.slip_data.gate_in_code=item.gate_in_code;
+                    this.printDialog=true;
+                    this.tableData.splice(this.tableData.indexOf(item), 1);
+                });
+        }
     },
 };
 </script>

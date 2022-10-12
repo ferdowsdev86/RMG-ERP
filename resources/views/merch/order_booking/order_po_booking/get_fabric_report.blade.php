@@ -21,13 +21,11 @@ $totalBooking = 0;
             <tbody>
                 <tr>
                 
-                    <td width="79%" class="text-right"> <b>Total:</b>
+                    <td width="79%" class="text-right"> <b>Total Garment Qty:</b>
                     </td>
-                    @if(count($getDetails) > 0)
-                        <td><b>{{$totalBookingDetails}}</b></td>
-                    @else
-                        <td><b>{{ $totalBooking }}</b></td>
-                    @endif
+                    
+                        <td><b>{{ $greige_order_qty }}</b></td>
+                    
                 </tr>
 
             </tbody>

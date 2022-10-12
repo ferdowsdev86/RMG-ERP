@@ -2126,23 +2126,29 @@ class OrderPoBookingController extends Controller
             if ($request->export != 'mesaurementPdf' && $request->export != 'mesaurementExcel' ){
                 $getDetails = collect($getDetails)->chunk(10);
             }else{
-                $getDetails = collect($getDetails)->groupBy('size_length')->map(function($q){
-                    $p = (object)[];
-                    $p = clone collect($q)->first();
-                    $qty = 0;
-                    if(collect($q)->sum('qty') > 0 && collect($q)->sum('qty') <= 30)
-                    {
-                        $qty = collect($q)->sum('qty') + 3;
-                    }elseif (collect($q)->sum('qty') > 30 && collect($q)->sum('qty') <= 100) {
-                        $qty = collect($q)->sum('qty') + 5;
-                    }else{
-                        $qty = collect($q)->sum('qty');
-                    }
-
-                    $p->qty = $qty;
-                    $p->garment_qty = collect($q)->sum('garment_qty');
-                    return $p;
-                   
+                
+                $getDetails = collect($getDetails)->groupBy('tape_id')->map(function($t){
+                    
+                    $tape = (object)[];
+                    $tape = collect($t)->groupBy('size_length')->map(function($q){
+                        $p = (object)[];
+                        $p = clone collect($q)->first();
+                        $qty = 0;
+                        if(collect($q)->sum('qty') > 0 && collect($q)->sum('qty') <= 30)
+                        {
+                            $qty = collect($q)->sum('qty') + 3;
+                        }elseif (collect($q)->sum('qty') > 30 && collect($q)->sum('qty') <= 100) {
+                            $qty = collect($q)->sum('qty') + 5;
+                        }else{
+                            $qty = collect($q)->sum('qty');
+                        }
+    
+                        $p->qty = $qty;
+                        $p->garment_qty = collect($q)->sum('garment_qty');
+                        return $p;
+                       
+                    });
+                    return $tape;
                 });
             }
             

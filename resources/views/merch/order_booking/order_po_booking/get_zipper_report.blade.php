@@ -142,7 +142,7 @@
             @endif
             <tr class="font-bold text-center">
                 <td colspan="8" class="text-right">Total</td>
-                <td>{{ $bookingDetails->first()->booking_qty }}</td>
+                <td>{{ $totalBooking }}</td>
                 <td></td>
                 <td></td>
                 <td></td>

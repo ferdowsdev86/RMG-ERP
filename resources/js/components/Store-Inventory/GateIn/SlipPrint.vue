@@ -10,7 +10,7 @@
             "
         >
             <barcode
-                :value="data.master_data.challan_no"
+                :value="data.challan_no"
                 tag="svg"
                 :options="{
                     height: 30,
@@ -18,7 +18,7 @@
                     displayValue: false,
                 }"
             ></barcode>
-            <p style="font-size: 12px">{{ data.master_data.gate_in_code }}</p>
+            <p style="font-size: 12px">{{ data.gate_in_code }}</p>
         </div>
         <!-- <div class="card mb-3" style="border: 1px dashed black">
             <div class="card-header bg-transparent border-success text-center">
@@ -135,13 +135,13 @@ export default {
     created() {},
     computed: {},
     methods: {
-        totalQty() {
-            var totalQty = 0;
-            Object.values(this.data.child_data).forEach((val) => {
-                totalQty += parseInt(val.challan_qty);
-            });
-            return totalQty;
-        },
+        // totalQty() {
+        //     var totalQty = 0;
+        //     Object.values(this.data.child_data).forEach((val) => {
+        //         totalQty += parseInt(val.challan_qty);
+        //     });
+        //     return totalQty;
+        // },
     },
 };
 </script>

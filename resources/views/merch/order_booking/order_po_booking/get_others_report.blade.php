@@ -41,22 +41,22 @@ $totalBooking = 0;
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
-                <th width="5">SL</th>
-                <th width="10">Order Ref No</th>
-                <th width="100">Style</th>
-                <th width="10">Season</th>
-                <th width="10">Item</th>
-                <th width="10">Article</th>
-                <th width="10">Description</th>
-                <th width="10">Construction</th>
-                <th width="10">UOM</th>
-                <th width="10">Consumption</th>
+                <th width="3%">SL</th>
+                <th width="5%">Order Ref No</th>
+                <th width="13%">Style</th>
+                <th width="5%">Season</th>
+                <th width="5%">Item</th>
+                <th width="5%">Article</th>
+                <th width="9%">Description</th>
+                <th width="5%">Construction</th>
+                <th width="5%">UOM</th>
+                <th width="5%">Consumption</th>
                 {{-- <th width="5">Price</th> --}}
-                <th width="10">Size</th>
-                <th width="10">Color</th>
-                <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
-                <th width="10">Garment qty</th>
-                <th width="10">Trade Term</th>
+                <th width="5%">Size</th>
+                <th width="5%">Color</th>
+                <th width="5%">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                <th width="5%">Garment qty</th>
+                <th width="5%">Trade Term</th>
             </tr>
             
             @foreach ($bookingDetails as $booking )

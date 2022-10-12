@@ -141,7 +141,7 @@ class OrderBookingController extends Controller
                         
                         if($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper'){
                             $booking_status = 2;
-                            if($bookingdetail['total_booking_require_qty'] >= $order_booking_qty)
+                            if($order_booking_qty >= $bookingdetail['total_booking_require_qty'])
                             {
                                 $booking_status = 1;
                             }

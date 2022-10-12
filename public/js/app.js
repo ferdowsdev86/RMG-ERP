@@ -40016,8 +40016,8 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     this.singleBom.shipment_date = this.fields.shipment_date;
     this.singleBom.description = this.fields.description;
-    this.singleBom.remarks = this.fields.remarks;
-    this.singleBom.zipper_uom = this.fields.zipper_uom; // this.calculateAllData();
+    this.singleBom.remarks = this.fields.remarks; // this.singleBom.zipper_uom = this.fields.zipper_uom;
+    // this.calculateAllData();
   },
   methods: {
     submitForm: function submitForm() {
@@ -40043,6 +40043,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
       if (flag === 0) {
+        this.singleBom.zipper_uom = this.fields.zipper_uom;
         this.$emit("submitForm", this.singleBom);
       }
     },
@@ -156649,11 +156650,11 @@ var render = function render() {
       }
     }]),
     model: {
-      value: _vm.singleBom.zipper_uom,
+      value: _vm.fields.zipper_uom,
       callback: function callback($$v) {
-        _vm.$set(_vm.singleBom, "zipper_uom", $$v);
+        _vm.$set(_vm.fields, "zipper_uom", $$v);
       },
-      expression: "singleBom.zipper_uom"
+      expression: "fields.zipper_uom"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {

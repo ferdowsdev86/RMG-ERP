@@ -47,19 +47,9 @@
 
                                         <template #item.receipt="{ item }">
                                             <button
-                                                :disabled="
-                                                    item.challan_no == null
-                                                        ? true
-                                                        : false
-                                                "
                                                 @click="printSlip(item)"
                                                 type="button"
-                                                class="btn btn-sm"
-                                                :class="
-                                                    item.challan_no == null
-                                                        ? 'btn-secondary'
-                                                        : 'btn-info'
-                                                "
+                                                class="btn btn-sm btn-info"
                                             >
                                                 Print
                                             </button>

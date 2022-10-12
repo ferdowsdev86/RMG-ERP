@@ -1054,7 +1054,7 @@
                         }
                         return res;
                     }, {});
-
+                    
                     size_measurements.push(result);
 
                     let color_booking_qty = 0;
@@ -1082,13 +1082,14 @@
                         color_booking_qty +=  size_length.qty;
                         color_booking_max_qty +=  size_length.max_qty;
                     });
+                    console.log(result);
                     po.booking_qty = color_booking_qty;
                     po.booking_max_qty = color_booking_max_qty;
 
                     total_booking_qty += color_booking_qty;
                     total_booking_max_qty += color_booking_max_qty;
                 });
-
+                console.log(size_measurements);
 
                 // var result = [];
                 // size_measurements.reduce(function(res, value) {

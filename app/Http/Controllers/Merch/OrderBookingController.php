@@ -126,8 +126,8 @@ class OrderBookingController extends Controller
                             'req_qty' => $bookingdetail['total_booking_require_qty'],
                             'booking_qty' => $order_booking_qty,
                             'booking_value' => $bookingdetail['total_booking_value'],
-                            'booking_consumption' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['unit_consumption'] : $bookingdetail['total_booking_consumption'],
-                            'booking_unit_price' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['precost_unit_price'] : $bookingdetail['total_booking_price'],
+                            'booking_consumption' => ($bookingdetail['item_name'] != 'Thread' && $bookingdetail['item_name'] != 'Zipper' && $bookingdetail['item_name'] != 'Hidden Zipper') ? $bookingdetail['unit_consumption'] : $bookingdetail['total_booking_consumption'],
+                            'booking_unit_price' => ($bookingdetail['item_name'] != 'Thread' && $bookingdetail['item_name'] != 'Zipper' && $bookingdetail['item_name'] != 'Hidden Zipper') ? $bookingdetail['precost_unit_price'] : $bookingdetail['total_booking_price'],
                             'mr_supplier_sup_id' => $request->booking_supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
@@ -234,7 +234,7 @@ class OrderBookingController extends Controller
                                             foreach ($bookItemdetails['size_details'] as $size) {
                                                 foreach ($size as $value) {
                                                    
-                                                    if($value['po_id'] == $po['po_id'] && $value['clr_id'] == $po['clr_id'])
+                                                    if($value['clr_id'] == $po['clr_id'])
                                                     {
                                                         
                                                         $size_details[] = collect($value)->except(['size_length','max_qty'])
@@ -1539,10 +1539,11 @@ class OrderBookingController extends Controller
             $ps->po_id = $pzs[0]->po_id;
             $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
             $ps->qty = collect($q)->sum('qty');
-            $ps->req_qty = $bd->item_name == 'Zipper' ? (int) round($ps->qty * $bd->unit_consumption) : round($ps->qty * $bd->unit_consumption);
+            $ps->req_qty = $bd->item_name == 'Zipper' ? (int) round($ps->qty * $b->consumption) : round($ps->qty * $bd->unit_consumption);
             $ps->booking_qty = $ps->req_qty;
             $ps->booking_max_qty = $ps->req_qty;
-            $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+            // $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+            $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
             $ps->booking_price = $b->precost_unit_price;
             $ps->price_variation = 0;
             $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 4, '.', '');

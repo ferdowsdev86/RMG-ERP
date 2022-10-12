@@ -53992,7 +53992,7 @@ __webpack_require__.r(__webpack_exports__);
         _this.slip_data.challan_no = item.challan_no;
         _this.slip_data.gate_in_code = item.gate_in_code;
         _this.printDialog = true;
-      }, 1000);
+      }, 10);
     }
   }
 });

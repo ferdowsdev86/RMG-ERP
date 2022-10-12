@@ -424,7 +424,7 @@ export default {
                 this.slip_data.challan_no=item.challan_no;
                 this.slip_data.gate_in_code=item.gate_in_code;
                 this.printDialog=true;
-            }, 1000)
+            }, 10)
         }
     },
 };

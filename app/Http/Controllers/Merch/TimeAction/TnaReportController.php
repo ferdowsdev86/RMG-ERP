@@ -13,7 +13,7 @@ use App\Models\Merch\TnaActionHistory;
 use App\Http\Requests\Merch\TnaActionUpdateRequest;
 use PDF,File;
 
-class TnaReportCOntroller extends Controller
+class TnaReportController extends Controller
 {
     
     public function index()

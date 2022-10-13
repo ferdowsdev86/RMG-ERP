@@ -99,8 +99,8 @@
         @endphp
         
 
-        @foreach ($getDetails as $masterDetails)
-            @foreach ($masterDetails as $details)
+        @foreach ($getDetails as $details)
+            {{-- @foreach ($masterDetails as $details) --}}
             
             <tr class="text-center">
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $i++ }}</td>
@@ -111,32 +111,32 @@
                     @if ($buyer_id == 68)
                             {{$details->pc_nine}} <br>
                         @endif 
-                        @if (isset($details->crl_id))
-                            @if ($color[$details->crl_id]->clr_addt_name != '')
-                                {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                        @if (isset($details->clr_id))
+                            @if ($color[$details->clr_id]->clr_addt_name != '')
+                                {{$color[$details->clr_id]->clr_addt_name??''}} <br>
                                 {{$details->teeth_color??''}} <br>
                                 {{$details->puller_color??''}} 
                             @else
-                                {{ $color[$details->crl_id]->clr_name??'' }}<br>
+                                {{ $color[$details->clr_id]->clr_name??'' }}<br>
                                 {{$details->teeth_color??''}} <br>
                                 {{$details->puller_color??''}} 
                             @endif
                         @endif                                     
                 </td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ isset($details->tape_id) ? $tape_color[$details->tape_id]->tape_color : '' }}</td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ isset($details->size_id) ? $size[$details->size_id]->mr_product_pallete_name : '' }}</td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_name }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_length??'' }}</td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->qty??0 }}</td> 
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->booking_qty??0 }}</td> 
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->construction??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->uom??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->unit_consumption??0 }}</td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->garment_qty??0 }}</td>                                          
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->qty??0 }}</td>                                          
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->bom_term??'' }}</td>
             </tr>
             @php
-                    $totalBooking += $details->qty;
+                    $totalBooking += $details->booking_qty;
                     @endphp
-            @endforeach
+            {{-- @endforeach --}}
         @endforeach
         
         <tr class="font-bold text-center">

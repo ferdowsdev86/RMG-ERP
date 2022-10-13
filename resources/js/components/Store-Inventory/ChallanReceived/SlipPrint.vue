@@ -2,23 +2,22 @@
     <div class="isseueslip" id="printArea" style="height: 25mm; width: 40mm;position: relative;">
         <div
             class="text-center"
-            style="
-                position: absolute;
+            style="position: absolute;
                 top: 50%;
                 left: 50%;
                 transform: translate(-50%, -50%);
             "
         >
             <barcode
-                :value="data.challan_no"
+                :value="data.gate_in_code"
                 tag="svg"
                 :options="{
-                    height: 30,
-                    width: 1.5,
+                    height:25,
+                    width: 0.8,
                     displayValue: false,
                 }"
             ></barcode>
-            <p style="font-size: 12px">{{ data.gate_in_code }}</p>
+            <p style="font-size: 10px">{{ data.challan_no }}</p>
         </div>
 
     </div>
@@ -40,9 +39,6 @@ export default {
                 base_url + "/assets/css/print/store_inventory/gate_in_slip.css",
             ],
         });
-        console.log(
-            base_url + "/assets/css/print/store_inventory/gate_in_slip.css"
-        );
 
         print.render(document.getElementById("printArea"));
     },

@@ -38,7 +38,8 @@ class ChallanReceivedController extends Controller
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
-            ->where('gi.status', 1)
+            ->where('gi.status','>', 0)
+            ->orderBy('gi.id', 'DESC')
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code');
         return $this->commService->sortPaginate($query, $request);
     }

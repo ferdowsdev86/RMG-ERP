@@ -10,15 +10,15 @@
             "
         >
             <barcode
-                :value="data.challan_no"
+                :value="data.gate_in_code"
                 tag="svg"
                 :options="{
-                    height: 30,
-                    width: 1.5,
+                    height:25,
+                    width: 0.8,
                     displayValue: false,
                 }"
             ></barcode>
-            <p style="font-size: 12px">{{ data.gate_in_code }}</p>
+            <p style="font-size: 10px">{{ data.challan_no }}</p>
         </div>
         <!-- <div class="card mb-3" style="border: 1px dashed black">
             <div class="card-header bg-transparent border-success text-center">

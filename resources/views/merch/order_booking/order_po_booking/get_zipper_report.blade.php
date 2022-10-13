@@ -51,8 +51,8 @@
             @endphp
             
 
-                @foreach ($getDetails as $masterDetails)
-                    @foreach ($masterDetails as $details)
+                @foreach ($getDetails as $details)
+                    {{-- @foreach ($masterDetails as $details) --}}
                     <tr class="text-center">
                         <td>{{ $i++ }}</td>
                         <td>{{ $booking->item_name??''}}</td>
@@ -62,34 +62,34 @@
                             @if ($buyer_id == 68)
                                 {{$details->pc_nine}} <br>
                             @endif 
-                            @if (isset($details->crl_id))
-                                @if ($color[$details->crl_id]->clr_addt_name != '')
-                                    {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                            @if (isset($details->clr_id))
+                                @if ($color[$details->clr_id]->clr_addt_name != '')
+                                    {{$color[$details->clr_id]->clr_addt_name??''}} <br>
                                     {{$details->teeth_color??''}} <br>
                                     {{$details->puller_color??''}} 
                                 @else
-                                    {{ $color[$details->crl_id]->clr_name??'' }}<br>
+                                    {{ $color[$details->clr_id]->clr_name??'' }}<br>
                                     {{$details->teeth_color??''}} <br>
                                     {{$details->puller_color??''}} 
                                 @endif
                             @endif                                     
                         </td>
                         <td>{{ isset($details->tape_id) ? $tape_color[$details->tape_id]->tape_color : '' }}</td>
-                        <td>{{ isset($details->size_id) ? $size[$details->size_id]->mr_product_pallete_name : '' }}</td>
+                        <td>{{ $details->size_name }}</td>
                         <td>{{ $details->size_length??'' }}</td>
-                        <td>{{ $details->qty??0 }}</td> 
+                        <td>{{ $details->booking_qty??0 }}</td> 
                         <td>{{ $booking->construction??'' }}</td>
                         <td>{{ $booking->uom??'' }}</td>
                         <td>{{ $details->unit_consumption??0 }}</td>
-                        <td>{{ $details->garment_qty??0 }}</td>                                          
+                        <td>{{ $details->qty??0 }}</td>                                          
                         <td>{{ $booking->bom_term??'' }}</td>
                     </tr>
                     @php
-                    $totalBooking += $details->qty;
+                    $totalBooking += $details->booking_qty;
                     @endphp
-                    @endforeach
+                    {{-- @endforeach --}}
                 @endforeach
-            
+
             <tr class="font-bold text-center">
                 <td colspan="8" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>

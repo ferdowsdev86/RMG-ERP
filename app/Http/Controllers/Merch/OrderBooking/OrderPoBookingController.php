@@ -2113,58 +2113,61 @@ class OrderPoBookingController extends Controller
             $getDetails = $bookingDetails;
             // dd($getDetails);
            
-        }else if($reportType == 'Zipper'){
-            $query = DB::table('mr_booking_details as mbd')
-            ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
-            if ($booking_category == 'Assort') {
-                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
-            }
-            $getDetails = $query->get();
-            // dd($request->export);
-            if ($request->export == 'pdf'){
-                $getDetails = collect($getDetails)->chunk(10);
+        }else{
+            if($reportType == 'Zipper' || $reportType == 'Hidden Zipper')
+            {
+                $getDetails = DB::table('mr_booking_size_details as mbd')
+                ->select('mbd.*','mpo.remarks as pc_nine')
+                ->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+                ->where('booking_id', $booking_info->id)
+                ->orderBy('id','asc')
+                ->get();
             }else{
-                
-                $getDetails = collect($getDetails)->groupBy('tape_id')->map(function($t){
-                    
-                    $tape = (object)[];
-                    $tape = collect($t)->groupBy('size_length')->map(function($q){
-                        $p = (object)[];
-                        $p = clone collect($q)->first();
-                        $qty = 0;
-                        if(collect($q)->sum('qty') > 0 && collect($q)->sum('qty') <= 30)
-                        {
-                            $qty = collect($q)->sum('qty') + 3;
-                        }elseif (collect($q)->sum('qty') > 30 && collect($q)->sum('qty') <= 100) {
-                            $qty = collect($q)->sum('qty') + 5;
-                        }else{
-                            $qty = collect($q)->sum('qty');
-                        }
-    
-                        $p->qty = $qty;
-                        $p->garment_qty = collect($q)->sum('garment_qty');
-                        return $p;
-                       
-                    });
-                    return $tape;
-                });
+                $query = DB::table('mr_booking_details as mbd')
+                ->where('booking_id', $booking_info->id)
+                ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
+                if ($booking_category == 'Assort') {
+                    $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+                    ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+                }
+                $getDetails = $query->get();
             }
+           
+            // dd($request->export);
+            if ($request->export != 'mesaurementPdf' && $request->export != 'mesaurementExcel' && $request->export != 'pdf' &&  $reportType != 'Zipper' && $reportType != 'Hidden Zipper'){
+                $getDetails = collect($getDetails)->chunk(10);
+            }
+            // dd($getDetails);
+            // else{
+                
+                
+                // $getDetails = collect($getDetails)->groupBy('tape_id')->map(function($t){
+                    
+                //     $tape = (object)[];
+                //     $tape = collect($t)->groupBy('size_length')->map(function($q){
+                //         $p = (object)[];
+                //         $p = clone collect($q)->first();
+                //         $qty = 0;
+                //         if(collect($q)->sum('qty') > 0 && collect($q)->sum('qty') <= 30)
+                //         {
+                //             $qty = collect($q)->sum('qty') + 3;
+                //         }elseif (collect($q)->sum('qty') > 30 && collect($q)->sum('qty') <= 100) {
+                //             $qty = collect($q)->sum('qty') + 5;
+                //         }else{
+                //             $qty = collect($q)->sum('qty');
+                //         }
+    
+                //         $p->qty = $qty;
+                //         $p->garment_qty = collect($q)->sum('garment_qty');
+                //         return $p;
+                       
+                //     });
+                //     return $tape;
+                // });
+            // }
             
             // dd($getDetails);
-        }else{
-            $query = DB::table('mr_booking_details as mbd')
-            ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
-            if ($booking_category == 'Assort') {
-                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
-            }
-            $getDetails = $query->get();
-            $getDetails = collect($getDetails)->chunk(10);
         }
-        
         // if ($booking_category == 'Assort') {
         //         $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
         //         ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as garment_qty');
@@ -2203,11 +2206,11 @@ class OrderPoBookingController extends Controller
                     $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
                     break;
                 case 'Zipper':
-                    if($request->export == 'pdf'){
-                        $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
-                    }else{
+                    // if($request->export == 'pdf'){
+                    //     $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
+                    // }else{
                         $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render(); 
-                    }
+                    // }
                     break;
                 case 'Thread':
                     

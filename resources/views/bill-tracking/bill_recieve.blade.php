@@ -18,7 +18,7 @@
                     <a href="#">Bill Booking</a>
                 </li> 
                 <li>
-                    <a href="#">Bill Recieve</a>
+                    <a href="#">Bill Receive</a>
                 </li>
                
             </ul>

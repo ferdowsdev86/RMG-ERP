@@ -9,30 +9,39 @@ $segment4 = request()->segment(4);
 
 <nav class="iq-sidebar-menu">
     <ul id="iq-sidebar-toggle" class="iq-menu">
-        @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole(['Store Inventory Dashboard']))
+        @if ($user->can(['Store Inventory Dashboard']))
             <li class="{{ $segment1 == 'store_inventory' && $segment2 == null ? 'active' : '' }}">
                 <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard
                     </span></a>
             </li>
         @endif
-        @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole(['Store Inventory Report']))
+        @if ($user->hasRole(['Store Inventory Report']))
             <li class="@if ($segment3 == 'builder') active @endif"><a href="#">
                     <i class="las la-search"></i>
                     &nbsp; Search</a>
             </li>
         @endif
 
-        @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole(['Store Inventory Gate In']))
+        @if ($user->can(['Store Inventory Gate In']))
             <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate_in' ? 'active' : '' }}">
                 <a href="{{ url('/store_inventory/gate_in') }}" class="iq-waves-effect"><i class="las la-people-carry"></i><span>
                         Gate In List
                     </span></a>
             </li>
         @endif
-        @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole(['Store Inventory Challan Received']))
+        @if ($user->can(['Store Inventory Challan Received']))
             <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
                 <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect"><i class="las la-boxes"></i><span>
                         Challan Received List
+                    </span></a>
+            </li>
+        @endif
+        @if ($user->can(['Store Inventory Initial Inventory']))
+            <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'initial_inventory' ? 'active' : '' }}">
+                <a href="{{ url('/store_inventory/initial_inventory') }}" class="iq-waves-effect">
+                    <i class="las la-th"></i>
+                    <span>
+                        Initial Inventory List
                     </span></a>
             </li>
         @endif

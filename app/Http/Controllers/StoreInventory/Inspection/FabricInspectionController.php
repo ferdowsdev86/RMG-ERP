@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers\StoreInventory\Inspection;
 
+use App\Helpers\PaginationHelper;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\Common\CommonService;
 use DB, DataTables;
+use Illuminate\Http\Request;
 
 class FabricInspectionController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
+    
     /**
      * Display a listing of the resource.
      *
@@ -50,6 +59,13 @@ class FabricInspectionController extends Controller
             })
             ->rawColumns(['pi_no', 'challan_no', 'inv_no', 'sup_name', 'b_name', 'stl_no', 'total_receive_qty', 'package_qty', 'action'])
             ->make(true);   
+    }
+
+    public function rollList(Request $request)
+    {
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f');
+        return $this->commService->sortPaginate($query, $request);
+        
     }
 
     /**

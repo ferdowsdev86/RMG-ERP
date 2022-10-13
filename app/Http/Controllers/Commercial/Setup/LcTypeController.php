@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\LcType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
+use App\Services\Common\CommonService;
 
 class LcTypeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -18,6 +25,13 @@ class LcTypeController extends Controller
     {
         $lc_type = LcType::orderBy('id', 'desc')->get();
         return view('commercial.setup.lc_type',compact('lc_type'));
+    }
+
+
+    public function list(Request $request)
+    {
+        $query = LcType::select('id','lc_type_name','created_by','created_at','updated_at','status');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

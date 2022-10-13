@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Commercial\Setup;
 
 use App\Models\Commercial\Setup\CnfAgentContact;
+use App\Services\Common\CommonService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator,DB;
 
 class CnfAgentContactController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -19,9 +26,16 @@ class CnfAgentContactController extends Controller
         $agent = DB::table('mbmcomm.setup_cnf_agent_master')
         ->select('id','agent_name')
         ->get();
-        $cnfAgent = CnfAgentContact::with(['agent'])->orderBy('id', 'desc')->get();
+       // $cnfAgent = CnfAgentContact::with(['agent'])->orderBy('id', 'desc')->get();
         // dd($agent);
+        $cnfAgent =[];
         return view('commercial.setup.cnf_agent_contact',compact('agent','cnfAgent'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = CnfAgentContact::with(['agent']);
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**
@@ -42,6 +56,8 @@ class CnfAgentContactController extends Controller
      */
     public function store(Request $request)
     {
+
+       
         $validator= Validator::make($request->all(),[
             'agent_master_id' => 'required',
             'person_name' => 'required',
@@ -75,7 +91,7 @@ class CnfAgentContactController extends Controller
             return response($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
-            return response($data);
+            return response($e->getMessage());
         }
     }
 
@@ -110,7 +126,7 @@ class CnfAgentContactController extends Controller
      */
     public function update(Request $request, CnfAgentContact $cnfAgentContact)
     {
-        // dd($request->all());
+        //dd($request->all());
         $validator= Validator::make($request->all(),[
             'agent_master_id' => 'required',
             'person_name' => 'required',

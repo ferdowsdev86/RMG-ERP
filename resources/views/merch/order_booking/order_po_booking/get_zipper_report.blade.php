@@ -75,7 +75,7 @@
                             @endif                                     
                         </td>
                         <td>{{ isset($details->tape_id) ? $tape_color[$details->tape_id]->tape_color : '' }}</td>
-                        <td>{{ $details->size_name }}</td>
+                        <td>{{ $details->size_name }} @if(($export != 'mesaurementPdf' || $export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif</td>
                         <td>{{ $details->size_length??'' }}</td>
                         <td>{{ $details->booking_qty??0 }}</td> 
                         <td>{{ $booking->construction??'' }}</td>

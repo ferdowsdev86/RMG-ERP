@@ -67,14 +67,15 @@
                     
                                                     <div class="panel-body ">
                         
-                                                        <v-data-table
-                                                        :headers="headers"
-                                                        :items="filteredData"
-                                                        :items-per-page="5"
+                                                        <v-data-table 
+                                                        :headers="headers" 
+                                                        :items="filteredData" 
+                                                        :options.sync="options" 
+                                                        :items-per-page="10" 
                                                         :search="search"
-                                                        class="elevation-2"
-                                                        >
-
+                                                        :server-items-length="totalDesserts" 
+                                                        :loading="loading" 
+                                                        class="elevation-2">
                                                         <template v-slot:header.agent.agent_name="{ header }">
                                                             {{ header.text }}
                                                             <v-menu offset-y :close-on-content-click="false">
@@ -400,6 +401,10 @@ export default {
     name: "CnfAgentContact",
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             filterAgentInput: '',
             filterParsonInput: '',
             filterContactNoInput: '',
@@ -452,6 +457,17 @@ export default {
             // console.log(this.tableData);
 
         },
+  watch: {
+	options: {
+		handler() {
+			this.getDataLoad();
+		},
+		deep: true,
+	},
+	search() {
+		this.getDataLoad();
+	},
+         },
     computed: {
         filteredData() {
 
@@ -484,6 +500,32 @@ export default {
         }
     },
     methods: {
+        getDataLoad() {
+	this.loading = true;
+	let self = this;
+	const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+	axios.get(this.url + "/commercial/setup/cnf_agent_contact_list", {
+			params: {
+				search: self.search,
+				columns: self.headers,
+				sortBy: sortBy[0],
+				sortDesc: sortDesc[0],
+				page: page,
+				itemsPerPage: itemsPerPage,
+			},
+		})
+		.then((response) => {
+			// console.log(response.data);
+			self.tableData = response.data.data;
+			self.totalDesserts = response.data.total;
+			self.loading = false;
+		})
+		.catch((error) => {
+			$(".app-loader").hide();
+			$.notify("Something wrong, please try again!", "error");
+			console.log(error);
+		});
+},
         filterAgent(item) {
             return item.agent.agent_name.toLowerCase().includes(this.filterAgentInput.toLowerCase());
         },
@@ -503,7 +545,8 @@ export default {
                 .then(response => {
                        
                         if(response.data.type === 'success'){
-                            this.filteredData.unshift(response.data.value)
+                            //this.filteredData.unshift(response.data.value)
+                            this.getDataLoad();
                             this.contacts={
                                 agent_master_id:"",
                                 person_name:"",

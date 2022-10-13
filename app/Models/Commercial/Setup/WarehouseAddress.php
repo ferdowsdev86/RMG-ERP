@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Commercial\setup;
+namespace App\Models\Commercial\Setup;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\Country;

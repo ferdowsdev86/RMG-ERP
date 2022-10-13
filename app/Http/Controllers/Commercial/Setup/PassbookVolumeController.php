@@ -6,9 +6,18 @@ use App\Models\Commercial\Setup\PassbookVolume;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Cache,Validator;
+use App\Services\Common\CommonService;
+
 
 class PassbookVolumeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -17,8 +26,14 @@ class PassbookVolumeController extends Controller
     public function index()
     {
         $unit = collect(unit_by_id())->values();
-        $passBookVolume = PassbookVolume::with(['unit'])->orderBy('id', 'desc')->get();
+       // $passBookVolume = PassbookVolume::with(['unit'])->orderBy('id', 'desc')->get();
+        $passBookVolume =[];
         return view('commercial.setup.passbook_volume',compact('unit','passBookVolume'));
+    }
+    public function list(Request $request)
+    {
+        $query = PassbookVolume::with(['unit']);
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

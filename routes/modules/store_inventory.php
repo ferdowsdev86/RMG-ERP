@@ -36,4 +36,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* End :: Four Point Inspection */
     });
 
+    
+    Route::group(['prefix' => 'final_inventory'], function () {
+        Route::resource('/', FinalInventoryController::class);
+        Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
+    });
+
 });

@@ -1487,11 +1487,15 @@ class OrderBookingController extends Controller
                     {
                         $size = $k;
                     }
-                    
+                    // dd($style_reference);
                     if($style_reference)
                     {
                         $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';
-                        
+                        // if($size == 35)
+                        // {
+                        //     dd($style_reference,$size_measurements);
+                        // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first()); 
+                        // }
                         if(!$measurement)
                         {
                             $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',$size)->first() : '';
@@ -1531,7 +1535,8 @@ class OrderBookingController extends Controller
                 $ps->booking_unit_price = $b->precost_unit_price;
                 $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
                 return $ps;
-            })->values();
+            })->sortBy('size_name');
+            // dd($size_list);
             $size_group = collect($size_list)->groupBy('size_length')->map(function($s){
            
                 $sg = (object)[];

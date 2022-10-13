@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
+use App\Services\Common\CommonService;
 
 class InsuranceCompanyNameController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,17 @@ class InsuranceCompanyNameController extends Controller
      */
     public function index()
     {   
-        $insurance_company_name = InsuranceCompanyName::orderBy('id', 'desc')->get();
+        //$insurance_company_name = InsuranceCompanyName::orderBy('id', 'desc')->get();
+        $insurance_company_name =[];
         return view('commercial.setup.insurance_company_name',compact('insurance_company_name'));
     }
+
+    public function list(Request $request)
+   {
+	$query = InsuranceCompanyName::select('id','company_name','short_code','created_by','created_at','updated_at','status');
+	return $this->commService->sortPaginate($query, $request);
+    }
+
 
     /**
      * Show the form for creating a new resource.

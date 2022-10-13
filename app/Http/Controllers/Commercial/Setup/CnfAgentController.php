@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Commercial\Setup;
 
 use App\Models\Commercial\Setup\CnfAgent;
+use App\Services\Common\CommonService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator,DB;
 
 class CnfAgentController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,16 @@ class CnfAgentController extends Controller
      */
     public function index()
     {
-        $cnfAgent = CnfAgent::orderBy('id', 'desc')->get();
+       // $cnfAgent = CnfAgent::orderBy('id', 'desc')->get();
+       $cnfAgent =[];
         return view('commercial.setup.cnf_agent',compact('cnfAgent'));
     }
+
+    public function list(Request $request)
+  {
+	$query = CnfAgent::select('id','agent_type','agent_name','created_by','created_at','updated_at','status','updated_by');
+	return $this->commService->sortPaginate($query, $request);
+  }
 
     /**
      * Show the form for creating a new resource.

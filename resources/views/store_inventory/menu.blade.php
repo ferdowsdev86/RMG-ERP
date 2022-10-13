@@ -29,7 +29,22 @@ $segment4 = request()->segment(4);
                     </span></a>
             </li>
         @endif
+
+
+
+        <li class="menu-level @if ($segment2 == 'setup') active @endif">
+                <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-cogs" aria-hidden="true"></i><span>Setup</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif"><a
+                    href="{{ url('store_inventory/setup/defect_point') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Defect Point</a></li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'warehouse') active @endif"><a
+                    href="{{ url('store_inventory/setup/warehouse') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Warehouse</a></li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'bin') active @endif"><a
+                    href="{{ url('store_inventory/setup/bin') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Bin</a></li>
+                </ul>
+            </li>
     </ul>
 </nav>
-</ul>
-</nav>
+

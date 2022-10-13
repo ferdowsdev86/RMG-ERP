@@ -54841,19 +54841,19 @@ __webpack_require__.r(__webpack_exports__);
         // width: "105px",
         filterable: true,
         divider: true
-      } // {
-      //     text: "Actions",
-      //     value: "actions",
-      //     //   width: "25%",
-      //     align: "center",
-      //     sortable: false,
-      //     divider: true,
-      // },
-      ],
+      }, {
+        text: "Actions",
+        value: "actions",
+        //   width: "25%",
+        align: "center",
+        sortable: false,
+        divider: true
+      }],
       tableData: [],
       inputField: {
         gate_in_id: null,
-        pi_data: []
+        pi_data: [],
+        selected_index: null
       },
       errors: {}
     };
@@ -54937,6 +54937,7 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type == 'success') {
           _this.inputField.pi_data = Object.values(response.data.child_data);
           _this.inputField.gate_in_id = item.gate_in_id;
+          _this.inputField.selected_index = _this.tableData.indexOf(item);
           _this.dialog = true;
         }
       });
@@ -54947,6 +54948,7 @@ __webpack_require__.r(__webpack_exports__);
       axios.post('/store_inventory/initial_inventory', this.inputField).then(function (response) {
         if (response.data.type === "success") {
           $.notify(response.data.message, response.data.type);
+          _this2.tableData[_this2.inputField.selected_index].gate_in_status = 2;
           _this2.dialog = false;
         }
       })["catch"](function (err) {
@@ -193601,6 +193603,21 @@ var render = function render() {
           }
         }, [_vm._v("\n                                            " + _vm._s(item.gate_in_code) + "\n                                        ")])];
       }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [_c("button", {
+          staticClass: "btn btn-sm",
+          "class": item.gate_in_status < 2 ? "btn-secondary" : "btn-info",
+          attrs: {
+            disabled: item.gate_in_status < 2 ? true : false,
+            type: "button"
+          }
+        }, [_c("i", {
+          staticClass: "las la-list-ul"
+        })])];
+      }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {
     attrs: {
@@ -193623,7 +193640,7 @@ var render = function render() {
       "padding-bottom": "5px",
       width: "100%"
     }
-  }, [_c("div", [_c("h6", [_vm._v("Inventory")])])])]), _vm._v(" "), _c("v-card-text", {
+  }, [_c("div", [_c("h6", [_c("b", [_vm._v("Inventory")])])])])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", {
     staticClass: "px-0"

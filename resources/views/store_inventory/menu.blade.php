@@ -55,5 +55,13 @@ $segment4 = request()->segment(4);
             </li>
         @endif
 
+        @if (auth()->user()->canany(['Store Final Inventory']))
+            <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'final_inventory' ? 'active' : '' }}">
+                <a href="{{ url('/store_inventory/final_inventory') }}" class="iq-waves-effect"><i class="las la-truck-loading"></i><span>
+                        Final Inventory
+                    </span></a>
+            </li>
+        @endif
+
     </ul>
 </nav>

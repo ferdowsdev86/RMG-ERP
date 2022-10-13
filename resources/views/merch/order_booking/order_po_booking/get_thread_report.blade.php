@@ -1,3 +1,19 @@
+@php $i =1;   $totalBooking = 0; @endphp
+@if ($buyer_id == 68)
+    @foreach ($bookingDetails as $booking )
+        @if(count($getDetails) > 0)
+            @foreach ($getDetails as $colorWise)
+                @foreach($colorWise->colors as $colors)
+                    @foreach ($colors->shades as $details)
+                        @php
+                            $totalBooking += $details->qty
+                        @endphp
+                    @endforeach
+                @endforeach 
+            @endforeach      
+        @endif
+    @endforeach   
+@endif
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
         <table class="table table-bordered" style="width: 100%;">
@@ -10,6 +26,10 @@
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td><b>Season:</b></td>
                             <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                            @if ($buyer_id == 68)
+                            <td><b>Total Garment Qty:</b></td>
+                            <td>{{ $greige_order_qty }}</td>
+                            @endif
                         </tr>
                        
                  @endif      
@@ -22,24 +42,24 @@
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
-                <th width="5">SL</th>
-                <th width="10">Item</th>
-                <th width="10">Article</th>
-                <th width="10">Description</th>
-                <th width="10">Construction</th>
-                <th width="10">UOM</th>
-                <th width="5">Color</th>
-                <th width="5">Shade</th>
-                <th width="5">Remarks</th>
-                <th width="10">Thread Brand</th>
-                <th width="10">Tex</th>
-                <th width="10">Consumption</th>
+                <th width="2%">SL</th>
+                <th width="5%">Item</th>
+                <th width="13%">Article</th>
+                <th width="15%">Description</th>
+                <th width="5%">Construction</th>
+                <th width="5%">UOM</th>
+                <th width="10%">Color</th>
+                <th width="5%">Shade</th>
+                <th width="5%">Remarks</th>
+                <th width="5%">Thread Brand</th>
+                <th width="10%">Tex</th>
+                <th width="5%">Consumption</th>
                 {{-- <th width="10">Price</th> --}}
-                <th width="10">Booking qty<br> (in Cone)</th>
-                <th width="10">Garment qty</th>
-                <th width="10">Trade Term</th>
+                <th width="5%">Booking qty<br> (in Cone)</th>
+                <th width="5%">Garment qty</th>
+                <th width="5%">Trade Term</th>
             </tr>
-            @php $i =1;   $totalBooking = 0; @endphp
+           
             @foreach ($bookingDetails as $booking )
                 @if(count($getDetails) > 0)
                     @foreach ($getDetails as $colorWise)

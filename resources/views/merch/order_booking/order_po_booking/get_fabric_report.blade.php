@@ -1,13 +1,9 @@
 @php
-            $i =1;
-            $totalBookingDetails = 0;
-            $totalBooking = 0;
-            @endphp
-@if ($buyer_id == 68)
-<div class="row fs-10 ">
-    <div class="col-sm-12 table-responsive">
-        <table class="table table-bordered" style="width: 100%;">
-            @foreach ($bookingDetails as $booking )
+$i =1;
+$totalBookingDetails = 0;
+$totalBooking = 0;
+@endphp
+@foreach ($bookingDetails as $booking )
                     @php
                         if($booking->qty != ''){
                             $totalBookingDetails += $booking->qty;
@@ -17,16 +13,19 @@
                         
                     @endphp
             @endforeach
+@if ($buyer_id == 68)
+<div class="row fs-10 ">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
+            
             <tbody>
                 <tr>
                 
-                    <td width="79%" class="text-right"> <b>Total:</b>
+                    <td width="79%" class="text-right"> <b>Total Garment Qty:</b>
                     </td>
-                    @if(count($getDetails) > 0)
-                        <td><b>{{$totalBookingDetails}}</b></td>
-                    @else
-                        <td><b>{{ $totalBooking }}</b></td>
-                    @endif
+                    
+                        <td><b>{{ $greige_order_qty }}</b></td>
+                    
                 </tr>
 
             </tbody>

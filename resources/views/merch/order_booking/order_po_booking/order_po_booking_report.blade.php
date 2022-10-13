@@ -154,13 +154,30 @@
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
                     </a>
+                    @if ($reportType == 'Zipper')
+                        <a class="inline btn btn-primary btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementPdf" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Size Mesurement Pdf" target="_blank">
+                        <i class="fa fa-file-pdf-o"></i>
+                        </a>
+                        
+                        <a class="inline btn btn-info btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementExcel" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
+                        <i class="fa fa-file-excel-o"></i>
+                        </a>
+                    @else
+                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
+                    data-toggle="tooltip"
+                    data-placement="top" title="" data-original-title="Regular Excel" target="_blank">
+                        <i class="fa fa-file-excel-o"></i>
+                    </button>
+                    @endif
+                    
                     
                     {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}    
                  
-                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
-                        title="Print">
-                        <i class="fa fa-file-excel-o"></i>
-                    </button> 
+                     
                     
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}

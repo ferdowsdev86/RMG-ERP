@@ -1,4 +1,5 @@
 <div class="row fs-10">
+    
     <div class="col-md-12">
         <table class="table table-bordered" style="width:100%;">
             
@@ -32,17 +33,19 @@
             </tr>
             @if ($buyer_id == 47)
             <tr>
+                <td><b>Order No:</b></td>
+                <td>{{ $poNo }}</td>
                 <td><b>Product No:</b></td>
-                <td >{{ $product_no }}</td> 
-                <td><b>Wash:</b></td>
-                <td>{{ $styleWash }}</td>
-            </tr>
-            @else
-            <tr>
-                <td><b>Wash:</b></td>
-                <td colspan="3">{{ $styleWash }}</td>
+                <td>{{ $product_no }}</td> 
             </tr>
             @endif
+            <tr>
+                <td><b>Wash:</b></td>
+                <td><b>{{ $styleWash }}</b></td>
+                <td><b>Order Ref No:</b></td>
+                <td>{{ $order_ref_no }}</td>
+            </tr>
+            
             
         </table>
     </div>

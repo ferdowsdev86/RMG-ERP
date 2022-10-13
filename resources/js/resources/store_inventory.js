@@ -6,5 +6,6 @@ Vue.component("initial-inventory",require("../components/Store-Inventory/Initial
 Vue.component("four-point-inspection",require("../components/Store-Inventory/FourPointInspection/Index.vue").default);
 
 Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
+Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);
 Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 

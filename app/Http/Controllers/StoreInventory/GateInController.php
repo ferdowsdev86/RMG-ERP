@@ -111,13 +111,6 @@ class GateInController extends Controller
 
         DB::beginTransaction();
         try {
-            // $store_receive_status = 2;
-
-            // if ($request->total_received_qty == $request->package) {
-            //     $store_receive_status = 1;
-            // }
-            // DB::table('mbmcomm.import_master')->where('id', $id)->update(['store_receive_qty' => $request->total_received_qty, 'store_receive_status' => $store_receive_status]);
-
             $master_data = DB::table('mbmcomm.import_master as a')
                 ->join('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
                 ->leftJoin('mbmcomm.import_child as c', 'a.id', 'c.import_id')
@@ -129,7 +122,7 @@ class GateInController extends Controller
 
                 ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id', 'c.inv_no', 'c.inv_date', 'e.pi_id', 'f.mr_style_stl_id', 'f.mr_buyer_b_id', 'f.unit_id', 'g.stl_description', 'h.construction')
                 ->where('a.id', $id)->first();
-            $gate_in_code = 'GIN-' . date('y/m/d') . '-' . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+            $gate_in_code =  date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
 
             DB::table('mbm_store_inventory.gate_in')->updateOrInsert(
                 ['import_master_id' => $id],
@@ -155,7 +148,7 @@ class GateInController extends Controller
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Receive Qty Has Been Updated Successfully';
+            $data['message'] = 'Receive data Has Been Updated Successfully';
             $data['gate_in_code'] = $gate_in_code;
             return $data;
         } catch (\Exception $e) {
@@ -181,19 +174,6 @@ class GateInController extends Controller
     {
         DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update(['store_receive_status' => 1]);
         DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $import_master_id)->update(['status' => 1]);
-
-
-        // $data['child_data'] = DB::table('mbmcomm.import_child as a')
-        //     ->leftJoin('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
-        //     ->leftJoin('cm_pi_details as c', 'b.cm_pi_details_id', 'c.id')
-        //     ->leftjoin('cm_pi_master as d', 'c.pi_id', 'd.id')
-        //     ->leftJoin('mr_material_color as e', 'c.clr_id', 'e.clr_id')
-        //     ->leftJoin('uom as f', 'c.uom', 'f.id')
-        //     ->select('a.*', 'b.qty as challan_qty', 'd.pi_no', 'e.clr_name', 'f.measurement_short_name')
-        //     ->where('a.import_id', $import_master_id)->get();
-        // $data['master_data']['inv_no'] = $data['child_data']->first()->inv_no ?? null;
-        // $data['master_data']['inv_date'] = $data['child_data']->first()->inv_date ?? null;
-        // $data['master_data']['pi_no'] = $data['child_data']->first()->pi_no ?? null;
 
         $data = [];
         return $data;

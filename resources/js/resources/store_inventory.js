@@ -2,8 +2,10 @@ window.Vue = require('vue');
 
 Vue.component("gate-in",require("../components/Store-Inventory/GateIn/Index.vue").default);
 Vue.component("challan-received",require("../components/Store-Inventory/ChallanReceived/Index.vue").default);
+Vue.component("initial-inventory",require("../components/Store-Inventory/InitialInventory/Index.vue").default);
 Vue.component("four-point-inspection",require("../components/Store-Inventory/FourPointInspection/Index.vue").default);
 
 Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
 Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);
+Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 

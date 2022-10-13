@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Services\Common\CommonService;
 
 class FinalInventoryController extends Controller
 {
+    protected $commService;
+    
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -15,7 +22,7 @@ class FinalInventoryController extends Controller
      */
     public function index()
     {
-        $data = DB::table('mbm_store_inventory.st_inspection_fabric')->get();
+        $data['ware_house_info'] = DB::table('mbm_store_inventory.st_warehouse')->get();
         return view('store_inventory.final_inventory',compact('data'));
     }
 
@@ -83,5 +90,13 @@ class FinalInventoryController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function rollList(Request $request)
+    {
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric')
+        ->where('status',1);
+        return $this->commService->sortPaginate($query, $request);
+        
     }
 }

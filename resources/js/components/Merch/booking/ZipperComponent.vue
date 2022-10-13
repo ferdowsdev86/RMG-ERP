@@ -140,7 +140,11 @@
                                     <v-select v-model="d.tape_id" :options="tapes" label="tape_color" :reduce="(tape) => tape.id" placeholder="Choose Tape Color..." id="item-thread-brand" style="width: 150px; background: white;">
                                     </v-select>
                                 </td>
-                                <td style="padding-top: 15px;">{{ data.size_name }}</td>
+                                <td style="padding-top: 15px;">
+                                     <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" v-bind:data-original-title="`${data.mr_product_size_name}`">
+                                    {{ data.size_name }}
+                                     </a>    
+                                </td>
                                 <td style="padding-top: 15px;" :class="data.size_length ? 'table-warning' : 'table-danger'">
                                     <input type="text" class="form-control cursor-pointer bg-white" @input="calculateAllData" v-model="data.size_length" />
                                 </td>
@@ -151,7 +155,7 @@
                                     <input type="text" class="form-control cursor-pointer bg-white" v-model="data.puller_color" />
                                 </td>
                                 <td style="padding-top: 15px;" class="text-right">
-                                    {{ parseFloat(data.qty).toFixed(4) }}
+                                    {{ parseInt(data.qty) }}
                                 </td>
 
                                 <td
@@ -165,7 +169,7 @@
                                     <input
                                         type="text"
                                         step="any"
-                                        :readonly="data.size_length ? false : true"
+                                        :readonly="data.size_length && (parseInt(data.qty) >= 100) ? false : true"
                                         class="form-control cursor-pointer text-right bg-white"
                                         v-model="data.unit_consumption"
                                         @input="
@@ -308,11 +312,13 @@
                                 title=""
                                 data-original-title="Total Booking Qty"
                             >
-                                {{ parseInt(Math.round(orderDeta.orderBom.total_booking_actual_qty)) }}
-                            </a> <b style="color:#3f414d;">+ {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) - parseInt(Math.round(orderDeta.orderBom.total_booking_actual_qty)) }}</b>
+                                <!-- {{ parseInt(Math.round(orderDeta.orderBom.total_booking_actual_qty)) }} -->
+                                {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) }}
+                            </a> 
+                            <!-- <b style="color:#3f414d;">+ {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) - parseInt(Math.round(orderDeta.orderBom.total_booking_actual_qty)) }}</b> -->
                             
                             <br>
-                            <b style="color:#3f414d;"> {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) }} </b>
+                            <!-- <b style="color:#3f414d;"> {{ parseInt(Math.round(orderDeta.orderBom.total_booking_qty)) }} </b> -->
                         </td>
                         <!-- <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Require Value" > {{ parseFloat(orderDeta.orderBom.total_booking_req_value).toFixed(4) }}</a>
@@ -614,8 +620,8 @@
                 let total_booking_qty = 0;
                 let total_booking_max_qty = 0;
 
-                let size_measurements = [];
-                let actual_qty = 0;
+                // let size_measurements = [];
+                // let actual_qty = 0;
                 Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
                     Object.values(po.poSize).forEach((size) => {
                         if(size.size_length && parseFloat(size.unit_consumption) > 0){
@@ -629,58 +635,60 @@
                             } else {
                                 total_booking_price += 0;
                             }
+                            total_booking_qty += size.booking_qty ? parseInt(size.booking_qty) : 0;
+                            total_booking_max_qty += size.booking_max_qty ? parseInt(size.booking_max_qty) : 0;
                         }
                     });
-                    let result = [];
-                    po.poSize.reduce(function(res, value) {
+                    // let result = [];
+                    // po.poSize.reduce(function(res, value) {
                         
-                        console.log(value.size_length+' = '+value.booking_qty);
-                        let size_length = parseFloat(value.size_length);
-                        if(value.size_length){
-                            if (!res[size_length]) {
-                                res[size_length] = { po_id:value.po_id,clr_id:po.clr_id,size_length: size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0,act_qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
-                                result.push(res[size_length]);
-                            }else{
-                                res[size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
-                                res[size_length].act_qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
-                                res[size_length].max_qty +=  value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
-                            }
-                        }
-                        return res;
-                    }, {});
+                    //     console.log(value.size_length+' = '+value.booking_qty);
+                    //     let size_length = parseFloat(value.size_length);
+                    //     if(value.size_length){
+                    //         if (!res[size_length]) {
+                    //             res[size_length] = { po_id:value.po_id,clr_id:po.clr_id,size_length: size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0,act_qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
+                    //             result.push(res[size_length]);
+                    //         }else{
+                    //             res[size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
+                    //             res[size_length].act_qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
+                    //             res[size_length].max_qty +=  value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
+                    //         }
+                    //     }
+                    //     return res;
+                    // }, {});
 
-                    size_measurements.push(result);
+                    // size_measurements.push(result);
 
-                    let color_booking_qty = 0;
-                    let color_booking_max_qty = 0;
-                    Object.values(result).forEach((size_length) => {
-                        actual_qty += parseInt(size_length.act_qty);
-                        if(size_length.qty <= 30)
-                        {
-                            size_length.qty += 3;
-                        }else if(size_length.qty > 30 && size_length.qty <= 100)
-                        {
-                            size_length.qty += 5;
-                        }else{
-                            size_length.qty += 0;
-                        }
-                        // if(size_length.max_qty <= 30)
-                        // {
-                        //     size_length.max_qty += 3;
-                        // }else if(size_length.max_qty > 30 && size_length.max_qty <= 100)
-                        // {
-                        //     size_length.max_qty += 5;
-                        // }else{
-                        //     size_length.max_qty += 0;
-                        // }
-                        color_booking_qty +=  size_length.qty;
-                        color_booking_max_qty +=  size_length.max_qty;
-                    });
-                    po.booking_qty = color_booking_qty;
-                    po.booking_max_qty = color_booking_max_qty;
+                    // let color_booking_qty = 0;
+                    // let color_booking_max_qty = 0;
+                    // Object.values(result).forEach((size_length) => {
+                    //     actual_qty += parseInt(size_length.act_qty);
+                    //     if(size_length.qty <= 30)
+                    //     {
+                    //         size_length.qty += 3;
+                    //     }else if(size_length.qty > 30 && size_length.qty <= 100)
+                    //     {
+                    //         size_length.qty += 5;
+                    //     }else{
+                    //         size_length.qty += 0;
+                    //     }
+                    //     // if(size_length.max_qty <= 30)
+                    //     // {
+                    //     //     size_length.max_qty += 3;
+                    //     // }else if(size_length.max_qty > 30 && size_length.max_qty <= 100)
+                    //     // {
+                    //     //     size_length.max_qty += 5;
+                    //     // }else{
+                    //     //     size_length.max_qty += 0;
+                    //     // }
+                    //     color_booking_qty +=  size_length.qty;
+                    //     color_booking_max_qty +=  size_length.max_qty;
+                    // });
+                    // po.booking_qty = color_booking_qty;
+                    // po.booking_max_qty = color_booking_max_qty;
 
-                    total_booking_qty += color_booking_qty;
-                    total_booking_max_qty += color_booking_max_qty;
+                    // total_booking_qty += color_booking_qty;
+                    // total_booking_max_qty += color_booking_max_qty;
                 });
                 //   var result = [];
                 //   size_measurements.reduce(function(res, value) {
@@ -720,7 +728,7 @@
                 //     total_booking_qty +=  parseInt(size_length.qty);
                 //     total_booking_max_qty +=  parseInt(size_length.max_qty);
                 //   });
-                console.log(size_measurements);
+                // console.log(size_measurements);
                 const total_bk_price = total_item > 0 ? total_booking_price / total_item : 0;
                 const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
                 const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption / total_consumption_item : 0;
@@ -730,7 +738,7 @@
                 this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
+                // this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
                 this.singleBom.orderDetails[0].size_details = size_measurements;
@@ -753,7 +761,7 @@
                 // }else{
                 //     this.bookingValue = false;
                 // }
-                console.log('bk_value = '+this.bookingValue);
+                // console.log('bk_value = '+this.bookingValue);
                 if (parseFloat(total_bk_consumption).toFixed(4) > parseFloat(order_consumption).toFixed(4)) {      
                     this.comsumptionFlag = true;
                         // $.notify("Total booking consumption must be less than or equal to total unit consumption!", "error");

@@ -23,6 +23,7 @@
                                         <v-text-field
                                             class="search-modify"
                                             v-model="search"
+                                            autofocus
                                             append-icon="mdi-magnify"
                                             label="Search"
                                             single-line
@@ -115,7 +116,6 @@ export default {
             // filterTypeInput: "",
             // bankModal: false,
             // tags: [],
-            dialog: false,
             printDialog: false,
             selectedItem: null,
             inputField: {
@@ -163,6 +163,14 @@ export default {
                 {
                     text: "Gate In No",
                     value: "gate_in_code",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Challan No",
+                    value: "challan_no",
                     align: "center",
                     // width: "20%",
                     filterable: true,
@@ -373,51 +381,6 @@ export default {
         //         ?.toLowerCase()
         //         .includes(this.filterTypeInput.toLowerCase());
         // },
-        receive_qty(item) {
-            this.inputField.receive_date = new Date()
-                .toISOString()
-                .slice(0, 10);
-
-            this.selectedItem = item;
-            this.inputField.challan_no = item.challan_no ? item.challan_no : "";
-            this.inputField.package = item.package;
-            this.inputField.pkg_uom = item.pkg_uom;
-            this.inputField.invoice_no = item.imp_code;
-
-            this.dialog = true;
-        },
-        store_receive_qty() {
-
-            let self = this;
-            try {
-                if (this.inputField.challan_no.trim().length == 0) {
-                    $.notify("Challan No is required!", "error");
-                } else {
-                    axios
-                        .put(
-                            "/store_inventory/gate_in/" + this.selectedItem.id,
-                            this.inputField
-                        )
-                        .then(function (response) {
-                            $.notify(response.data.message, response.data.type);
-                            if (response.data.type === "success") {
-                                Object.values(self.tableData).forEach(
-                                    (val, index) => {
-                                        if (val.id == self.selectedItem.id) {
-                                            val.challan_no =
-                                                self.inputField.challan_no;
-                                            val.gate_in_code = response.data.gate_in_code;
-                                        }
-                                    }
-                                );
-                                self.dialog = false;
-                            }
-                        });
-                }
-            } catch (e) {
-                console.log(e);
-            }
-        },
         printSlip(item){
             this.printDialog=false;
             setTimeout(() => {

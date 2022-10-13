@@ -54,6 +54,7 @@
             "App\\": "app/"
         },
         "files": [
+            "app/Helpers/PaginationHelper.php",
             "app/Helpers/helper.php",
             "app/Helpers/employee.php",
             "app/Helpers/merchHelper.php",

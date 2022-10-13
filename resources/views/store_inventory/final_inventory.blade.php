@@ -16,7 +16,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <final-inventory :data="{{ json_encode($data) }}"/>
+            <final-inventory />
         </div>
     </div><!--main-content-->
 @endsection

@@ -330,21 +330,34 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 //-------------SETUP--------------------------//
 
 Route::resource('commercial/setup/bank_account_type', 'Commercial\Setup\BankAccountTypeController');
+Route::get('commercial/setup/bank_account_type_list', 'Commercial\Setup\BankAccountTypeController@list');
 Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');
+Route::get('commercial/setup/btb_from_date_list', 'Commercial\Setup\BtbFromDateController@list');
 Route::resource('commercial/setup/buyer_address', 'Commercial\Setup\BuyerAddressController');
 Route::resource('commercial/setup/cash_incentive_country', 'Commercial\Setup\CashIncentiveCountryController');
 Route::resource('commercial/setup/cnf_agent', 'Commercial\Setup\CnfAgentController');
+Route::get('commercial/setup/cnf_agent_list', 'Commercial\Setup\CnfAgentController@list');
 Route::resource('commercial/setup/cnf_agent_contact', 'Commercial\Setup\CnfAgentContactController');
+Route::get('commercial/setup/cnf_agent_contact_list', 'Commercial\Setup\CnfAgentContactController@list');
 Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');
+Route::get('commercial/setup/courier_service_name_list', 'Commercial\Setup\CourierServiceNameController@list');
 Route::resource('commercial/setup/currency', 'Commercial\Setup\CurrencyController');
+Route::get('commercial/setup/currency_list', 'Commercial\Setup\CurrencyController@list');
 Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');
+Route::get('commercial/setup/export_hub_name_list', 'Commercial\Setup\ExportHubNameController@list');
 Route::resource('commercial/setup/inco_term', 'Commercial\Setup\IncoTermController');
+Route::get('commercial/setup/inco_term_list', 'Commercial\Setup\IncoTermController@list');
 Route::resource('commercial/setup/insurance_company_name', 'Commercial\Setup\InsuranceCompanyNameController');
+Route::get('commercial/setup/insurance_company_name_list', 'Commercial\Setup\InsuranceCompanyNameController@list');
 Route::resource('commercial/setup/lc_payment_type', 'Commercial\Setup\LcPaymentTypeController');
+Route::get('commercial/setup/lc_payment_type_list', 'Commercial\Setup\LcPaymentTypeController@list');
 Route::resource('commercial/setup/lc_type', 'Commercial\Setup\LcTypeController');
+Route::get('commercial/setup/lc_type_list', 'Commercial\Setup\LcTypeController@list');
 Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVolumeController');
+Route::get('commercial/setup/passbook_volume_list', 'Commercial\Setup\PassbookVolumeController@list');
 Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
 Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
+Route::get('commercial/setup/file_list', 'Commercial\Setup\CMFileController@list');
 Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
 Route::get('commercial/setup/garment_hs_code_list', 'Commercial\Setup\GarmentHSCodeController@list');
 Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');

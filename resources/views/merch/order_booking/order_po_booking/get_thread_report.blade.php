@@ -42,22 +42,22 @@
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
-                <th width="5">SL</th>
-                <th width="10">Item</th>
-                <th width="10">Article</th>
-                <th width="10">Description</th>
-                <th width="10">Construction</th>
-                <th width="10">UOM</th>
-                <th width="5">Color</th>
-                <th width="5">Shade</th>
-                <th width="5">Remarks</th>
-                <th width="10">Thread Brand</th>
-                <th width="10">Tex</th>
-                <th width="10">Consumption</th>
+                <th width="2%">SL</th>
+                <th width="5%">Item</th>
+                <th width="13%">Article</th>
+                <th width="15%">Description</th>
+                <th width="5%">Construction</th>
+                <th width="5%">UOM</th>
+                <th width="10%">Color</th>
+                <th width="5%">Shade</th>
+                <th width="5%">Remarks</th>
+                <th width="5%">Thread Brand</th>
+                <th width="10%">Tex</th>
+                <th width="5%">Consumption</th>
                 {{-- <th width="10">Price</th> --}}
-                <th width="10">Booking qty<br> (in Cone)</th>
-                <th width="10">Garment qty</th>
-                <th width="10">Trade Term</th>
+                <th width="5%">Booking qty<br> (in Cone)</th>
+                <th width="5%">Garment qty</th>
+                <th width="5%">Trade Term</th>
             </tr>
            
             @foreach ($bookingDetails as $booking )

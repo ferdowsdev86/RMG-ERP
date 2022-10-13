@@ -1482,17 +1482,27 @@ class OrderBookingController extends Controller
                 if(!$size_measurements->isEmpty())
                 {
                     $style_reference = DB::table('mr_style')->where('stl_id',$bd->mr_style_stl_id)->value('stl_product_name');
-                    
+                    $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
+                    if(!(int) $size)
+                    {
+                        $size = $k;
+                    }
+                    // dd($style_reference);
                     if($style_reference)
                     {
-                        $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';
+                        // if($size == 35)
+                        // {
+                        //     dd($style_reference,$size_measurements);
+                        // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first()); 
+                        // }
                         if(!$measurement)
                         {
-                            $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                            $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',$size)->first() : '';
                         }
                         if(!$measurement)
                         {
-                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',$size)->first() : '';
                         }
                         if($bd->item_name == 'Hidden Zipper')
                         {
@@ -1501,10 +1511,10 @@ class OrderBookingController extends Controller
                             $ps->size_length = $measurement ? $measurement->measurement : '';
                         }
                     }else{
-                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',$size)->first() : '';
                         if(!$measurement)
                         {
-                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',$size)->first() : '';
                         }
                         if($bd->item_name == 'Hidden Zipper')
                         {
@@ -1525,11 +1535,17 @@ class OrderBookingController extends Controller
                 $ps->booking_unit_price = $b->precost_unit_price;
                 $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
                 return $ps;
-            })->values();
+            })->sortBy('size_name');
+            // dd($size_list);
             $size_group = collect($size_list)->groupBy('size_length')->map(function($s){
            
                 $sg = (object)[];
-                $sg->size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
+                $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
+                if(!(int) $size_name)
+                {
+                    $size_name = $s[0]->size_name;
+                }
+                $sg->size_name = $size_name;
                 $sg->size_length = $s[0]->size_length;
                 $sg->po_id = $s[0]->po_id;
                 $sg->mr_product_size_name = rtrim(implode(',',collect($s)->pluck('size_name')->all()),',');
@@ -1566,6 +1582,7 @@ class OrderBookingController extends Controller
                 $sg->puller_color = '';
                 return $sg;
             })->filter()->sortBy('size_length')->values();
+            // dd($size_group);
             return $size_group;
         }else{
             return collect($poSizeData)->groupBy('size_name', true)

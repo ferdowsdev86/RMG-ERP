@@ -41,7 +41,7 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->where('gi.status', '>', 0)
             ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id');
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id', 'gi.status as gate_in_status');
         return $this->commService->sortPaginate($query, $request);
     }
     /**
@@ -64,7 +64,10 @@ class InitialInventoryController extends Controller
     {
         DB::beginTransaction();
         try {
+            $total_receive_qty = 0;
             foreach($request->pi_data as $item){
+                $total_receive_qty += $item['qty']??0;
+
                 DB::table('mbm_store_inventory.gate_in_details')->updateOrInsert(
                     ['gate_in_id' => $request->gate_in_id, 'import_child_pi_id' => $item['import_child_pi_id']],
                     [
@@ -72,12 +75,12 @@ class InitialInventoryController extends Controller
                         'clr_id' => $item['clr_id'],
                         'pi_unit_price' => $item['pi_unit_price'],
                         'import_child_pi_qty' => $item['challan_qty'],
-                        'receive_qty' => $item['qty'],
+                        'receive_qty' => $item['qty']??0,
                         'pi_uom_id' => $item['pi_uom_id'],
                         'roll_qty' => $item['roll_qty'],
                     ]);
             }
-
+            DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)->update(['total_receive_qty'=> $total_receive_qty, 'status'=>2]);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive Qty Has Been Updated Successfully';

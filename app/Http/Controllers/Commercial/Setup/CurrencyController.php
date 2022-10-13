@@ -5,9 +5,16 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\Currency;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Services\Common\CommonService;
 use Validator;
 class CurrencyController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -15,8 +22,15 @@ class CurrencyController extends Controller
      */
     public function index()
     {
-        $currency = Currency::orderBy('id', 'desc')->get();
+       // $currency = Currency::orderBy('id', 'desc')->get();
+       $currency = [];
         return view('commercial.setup.currency',compact('currency'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = Currency::select('id','currency_name','currency_symbol','status');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\BtbFromDate;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator, DB;
+use App\Services\Common\CommonService;
 
 class BtbFromDateController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,10 +23,16 @@ class BtbFromDateController extends Controller
      */
     public function index()
     {
-        $btb_from_date = BtbFromDate::orderBy('id', 'desc')->get();
-
+       // $btb_from_date = BtbFromDate::orderBy('id', 'desc')->get();
+       $btb_from_date =[];
         // dd($btb_from_date);
         return view('commercial.setup.btb_from_date',compact('btb_from_date'));
+    }
+    
+    public function list(Request $request)
+    {
+	$query = BtbFromDate::select('id','name','created_by','created_at','updated_at','status');
+	return $this->commService->sortPaginate($query, $request);
     }
 
     /**

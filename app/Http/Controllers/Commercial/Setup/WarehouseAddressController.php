@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\commercial\setup;
+namespace App\Http\Controllers\Commercial\Setup;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;

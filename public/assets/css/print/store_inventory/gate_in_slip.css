@@ -10,9 +10,7 @@
     font-size: 10px;
 }
 @page {
-    /* margin-left: 20px !important;
-    height: 30mm;
-    width: 40mm; */
+    margin: 0;
 }
 
 @media print {

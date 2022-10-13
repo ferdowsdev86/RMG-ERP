@@ -13,6 +13,12 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/list', 'ChallanReceivedController@list');
     });
 
+    Route::group(['prefix' => 'initial_inventory'], function () {
+        Route::resource('/', InitialInventoryController::class);
+        Route::get('/list', 'InitialInventoryController@list');
+        Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
+    });
+
     /* inspection */
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
         /* fabric inspection */

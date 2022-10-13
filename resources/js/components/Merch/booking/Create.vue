@@ -1032,64 +1032,67 @@
                                 //     //     // console.log("After = "+size_length + '  => '+result[size_length].qty);
                                 //     // }
                                 // }
+
+                                total_booking_qty += size.booking_qty ? parseInt(size.booking_qty) : 0;
+                                total_booking_max_qty += size.booking_max_qty ? parseInt(size.booking_max_qty) : 0;
                             }else{
                                 total_booking_consumption += 0;
                             }
                         }
                     });
-                    let result = [];
-                    po.poSize.reduce(function(res, value) {
+                    // let result = [];
+                    // po.poSize.reduce(function(res, value) {
                         
-                        console.log(value.size_length+' = '+value.booking_qty);
-                        let size_length = parseFloat(value.size_length);
-                        if(value.size_length){
-                            if (!res[size_length]) {
-                                res[size_length] = { po_id:value.po_id,clr_id:po.clr_id,size_length: size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0,act_qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
-                                result.push(res[size_length]);
-                            }else{
-                                res[size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
-                                res[size_length].act_qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
-                                res[size_length].max_qty +=  value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
-                            }
-                        }
-                        return res;
-                    }, {});
+                    //     console.log(value.size_length+' = '+value.booking_qty);
+                    //     let size_length = parseFloat(value.size_length);
+                    //     if(value.size_length){
+                    //         if (!res[size_length]) {
+                    //             res[size_length] = { po_id:value.po_id,clr_id:po.clr_id,size_length: size_length, qty: value.booking_qty ? parseInt(value.booking_qty) : 0,act_qty: value.booking_qty ? parseInt(value.booking_qty) : 0, max_qty: value.booking_max_qty ? parseInt(value.booking_max_qty) : 0 };
+                    //             result.push(res[size_length]);
+                    //         }else{
+                    //             res[size_length].qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
+                    //             res[size_length].act_qty += value.booking_qty ? parseInt(value.booking_qty) : 0;
+                    //             res[size_length].max_qty +=  value.booking_max_qty ? parseInt(value.booking_max_qty) : 0;
+                    //         }
+                    //     }
+                    //     return res;
+                    // }, {});
                     
-                    size_measurements.push(result);
+                    // size_measurements.push(result);
 
-                    let color_booking_qty = 0;
-                    let color_booking_max_qty = 0;
-                    Object.values(result).forEach((size_length) => {
-                        actual_qty += parseInt(size_length.act_qty);
-                        if(size_length.qty <= 30)
-                        {
-                            size_length.qty += 3;
-                        }else if(size_length.qty > 30 && size_length.qty <= 100)
-                        {
-                            size_length.qty += 5;
-                        }else{
-                            size_length.qty += 0;
-                        }
-                        // if(size_length.max_qty <= 30)
-                        // {
-                        //     size_length.max_qty += 3;
-                        // }else if(size_length.max_qty > 30 && size_length.max_qty <= 100)
-                        // {
-                        //     size_length.max_qty += 5;
-                        // }else{
-                        //     size_length.max_qty += 0;
-                        // }
-                        color_booking_qty +=  size_length.qty;
-                        color_booking_max_qty +=  size_length.max_qty;
-                    });
-                    console.log(result);
-                    po.booking_qty = color_booking_qty;
-                    po.booking_max_qty = color_booking_max_qty;
+                    // let color_booking_qty = 0;
+                    // let color_booking_max_qty = 0;
+                    // Object.values(result).forEach((size_length) => {
+                    //     actual_qty += parseInt(size_length.act_qty);
+                    //     if(size_length.qty <= 30)
+                    //     {
+                    //         size_length.qty += 3;
+                    //     }else if(size_length.qty > 30 && size_length.qty <= 100)
+                    //     {
+                    //         size_length.qty += 5;
+                    //     }else{
+                    //         size_length.qty += 0;
+                    //     }
+                    //     // if(size_length.max_qty <= 30)
+                    //     // {
+                    //     //     size_length.max_qty += 3;
+                    //     // }else if(size_length.max_qty > 30 && size_length.max_qty <= 100)
+                    //     // {
+                    //     //     size_length.max_qty += 5;
+                    //     // }else{
+                    //     //     size_length.max_qty += 0;
+                    //     // }
+                    //     color_booking_qty +=  size_length.qty;
+                    //     color_booking_max_qty +=  size_length.max_qty;
+                    // });
+                    // // console.log(result);
+                    // po.booking_qty = color_booking_qty;
+                    // po.booking_max_qty = color_booking_max_qty;
 
-                    total_booking_qty += color_booking_qty;
-                    total_booking_max_qty += color_booking_max_qty;
+                    // total_booking_qty += color_booking_qty;
+                    // total_booking_max_qty += color_booking_max_qty;
                 });
-                console.log(size_measurements);
+                // console.log(size_measurements);
 
                 // var result = [];
                 // size_measurements.reduce(function(res, value) {
@@ -1130,7 +1133,7 @@
                 //     total_booking_max_qty +=  parseInt(size_length.max_qty);
                 // });
 
-                console.log(size_measurements);
+                // console.log(size_measurements);
              
                 const total_bk_price = total_item > 0 ? total_booking_price/total_item : 0;
                 const total_u_price = total_item > 0 ? total_unit_price/total_item : 0;
@@ -1141,7 +1144,7 @@
                 this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
+                // this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
                this.singleBom.orderDetails[0].size_details = size_measurements;
                 // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);

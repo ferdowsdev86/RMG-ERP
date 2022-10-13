@@ -166,16 +166,18 @@
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
                         </a>
+                    @else
+                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
+                    data-toggle="tooltip"
+                    data-placement="top" title="" data-original-title="Regular Excel" target="_blank">
+                        <i class="fa fa-file-excel-o"></i>
+                    </button>
                     @endif
                     
                     
                     {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}    
                  
-                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
-                    data-toggle="tooltip"
-                    data-placement="top" title="" data-original-title="Regular Excel" target="_blank">
-                        <i class="fa fa-file-excel-o"></i>
-                    </button> 
+                     
                     
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}

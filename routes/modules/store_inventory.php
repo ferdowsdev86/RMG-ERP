@@ -31,7 +31,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
-        Route::get('four-point-inspection/roll-list/{id}', 'FourPointInspectionController@roll_list');
+        Route::get('four-point-inspection/fabric-roll/{barcode}', 'FourPointInspectionController@fabric_roll_data');
+        Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
 
         /* End :: Four Point Inspection */
     });

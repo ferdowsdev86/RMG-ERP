@@ -1513,52 +1513,17 @@ class OrderBookingController extends Controller
                             $ps->size_length = $measurement ? $measurement->measurement : '';
                         }
                     }
-                        
-                    
-                    
                 }else{
                     $ps->size_length = '';
                 }
-                // $ps->tex_count = '';
-                // $ps->thread_brand = '';
                 $ps->po_id = $pzs[0]->po_id;
                 $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
                 $ps->qty = collect($q)->sum('qty');
-                // if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper')
-                // {
-                //     $ps->unit_consumption = $ps->qty > 100 ? number_format((float)$b->consumption+$b->extra_qty, 4, '.', '') : number_format((float)$b->consumption, 4, '.', ''); //if garments qty is greater than 100 than unit consumtion is with extra 5% other wise actual consumtion
-                // }else{
-                //     $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
-                // }
-                // if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper')
-                // {
-                //     $ps->req_qty =  (int) round($ps->qty * $ps->unit_consumption);
-                // }else{
-                //     $ps->req_qty = round($ps->qty * $bd->unit_consumption);
-                // }
-
                 $ps->unit_consumption =  number_format((float)$b->consumption, 4, '.', '');
                 $ps->extra_qty = $b->extra_qty;
-                
-                // $ps->booking_qty = $ps->req_qty;
-                // $ps->booking_max_qty = $ps->req_qty;
-    
-
                 $ps->booking_price = $b->precost_unit_price;
-                // $ps->price_variation = 0;
-                // $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 4, '.', '');
-                // $ps->total_require_value = $ps->total_value;
-                // $ps->booking_qty_status = false;
-                // $ps->unit_consumption_status = false;
-                // $ps->booking_price_status = false;
-                // $ps->booking_consumption = $ps->unit_consumption;
                 $ps->booking_unit_price = $b->precost_unit_price;
                 $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
-                // $ps->req_value = $ps->total_value;
-                // $ps->booking_value = $ps->total_value;
-                // $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
-                // $ps->teeth_color = '';
-                // $ps->puller_color = '';
                 return $ps;
             })->values();
             $size_group = collect($size_list)->groupBy('size_length')->map(function($s){

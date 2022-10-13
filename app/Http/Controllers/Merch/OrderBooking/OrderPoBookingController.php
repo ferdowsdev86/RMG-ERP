@@ -2122,6 +2122,25 @@ class OrderPoBookingController extends Controller
                 ->where('booking_id', $booking_info->id)
                 ->orderBy('id','asc')
                 ->get();
+                $getDetails = collect($getDetails)->map(function($q){
+                    $product_size = explode(',',$q->mr_product_size_name);
+                    
+                    $sizes =  [];
+                    if(count($product_size) > 0){
+                       
+                        foreach ($product_size as $key => $value) {
+                            $size = preg_split("/(\/| \?|=|X|x|-)/", $value);
+                            if(count($size) > 1)
+                            {
+                                $sizes[] = collect($size)->last();
+                            }
+                        }
+                    }
+                    
+                    $q->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+                    return $q;
+                });
+            
             }else{
                 $query = DB::table('mr_booking_details as mbd')
                 ->where('booking_id', $booking_info->id)

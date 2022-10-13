@@ -26,6 +26,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');      
         Route::get('/fabric-inspection-list', 'FabricInspectionController@list');      
+        Route::get('/fabric-inspection-roll', 'FabricInspectionController@rollList');      
 
         /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');

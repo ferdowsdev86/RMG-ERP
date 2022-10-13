@@ -5,4 +5,5 @@ Vue.component("challan-received",require("../components/Store-Inventory/ChallanR
 Vue.component("four-point-inspection",require("../components/Store-Inventory/FourPointInspection/Index.vue").default);
 
 Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
+Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 

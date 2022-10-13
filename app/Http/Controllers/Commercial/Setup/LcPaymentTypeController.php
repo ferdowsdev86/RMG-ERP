@@ -5,10 +5,17 @@ namespace App\Http\Controllers\Commercial\Setup;
 use App\Models\Commercial\Setup\LcPaymentType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Services\Common\CommonService;
 use Validator;
 
 class LcPaymentTypeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,17 @@ class LcPaymentTypeController extends Controller
      */
     public function index()
     {
-        $lc_payment_type = LcPaymentType::orderBy('id', 'desc')->get();
+        //$lc_payment_type = LcPaymentType::orderBy('id', 'desc')->get();
+        $lc_payment_type = [];
         return view('commercial.setup.lc_payment_type',compact('lc_payment_type'));
     }
+
+    public function list(Request $request)
+        {
+            $query = LcPaymentType::select('id','type_name','created_by','created_at','updated_at','status');
+
+            return $this->commService->sortPaginate($query, $request);
+        }
 
     /**
      * Show the form for creating a new resource.

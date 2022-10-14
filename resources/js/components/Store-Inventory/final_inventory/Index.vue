@@ -26,8 +26,8 @@
                                         </template>
 
                                         <template #item.actions="{ item }">
-                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Initial Stage" @click="billReceiveHistory(item, tableData.indexOf(item))">
-                                                <i class="las la-clipboard-list text-yellow f-25"></i>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Initial Stage" @click="addFinalInventory(item, tableData.indexOf(item))">
+                                                <i class="las la-plus-square text-yellow f-25"></i>
                                             </a>
                                             
                                         </template>
@@ -40,7 +40,7 @@
                         <!-- </v-container> -->
                     </v-main>
                     <!-- Inventory  modal -->
-                    <v-row justify="center">
+                <v-row justify="center">
                     <v-dialog
                     v-model="dialog"
                     persistent
@@ -54,34 +54,23 @@
                         </v-card-title>
 
                         <v-card-text class="card-padding">
-                        <v-container>
-                            <div class="col">
-                                <div class="form-group has-required has-float-label">
-                                  <v-select v-model="fields.wareHouse" :options="sub_category" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Sub Category">
-                                        <template slot="option.id" slot-scope="option">
-                                          <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.name }}</p>
-                                          </div>
-                                        </template>
-                                      </v-select>
-                                  <label for="sub_category" >Sub Category </label>
+                            <v-container>
+                                <div class="col">
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select v-model="fields.ware_house_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse" @input="getBinInfo">
+                                                
+                                            </v-select>
+                                        <label for="sub_category" >Sub Category </label>
+                                    </div>
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin">
+                                                
+                                            </v-select>
+                                        <label for="sub_category" >Sub Category </label>
+                                    </div>
                                 </div>
-                                <div class="form-group has-required has-float-label">
-                                  <input type="text" id="item_name" placeholder="Enter Item Name" class="form-control" v-model="fieldsEdit.name" autocomplete="off" required/>
-                                  <label for="item_name" > Item Name </label>
-                                </div>
-                                <div class="form-group has-required has-float-label">
-                                  <input type="text" id="item_code" placeholder="Enter Item Code" class="form-control" v-model="fieldsEdit.item_code" autocomplete="off" required/>
-                                  <label for="item_code" > Item Code </label>
-                                </div>
-                                <div class="form-group has-float-label">
-                                  <input type="text" id="description" placeholder="Enter Description" class="form-control" v-model="fieldsEdit.description" autocomplete="off"/>
-                                  <label for="description" > Description </label>
-                                </div>
-
-                            </div>
-                        </v-container>
-                        <small class="required-indicator-color">*indicates required field</small>
+                            </v-container>
+                            <small class="required-indicator-color">*indicates required field</small>
                         </v-card-text>
                         <v-card-actions>
                         <v-spacer></v-spacer>
@@ -95,9 +84,9 @@
                         <v-btn
                             color="blue darken-1"
                             text
-                            @click="update()"
+                            @click="addtoFinalInventory()"
                         >
-                            Update
+                            Add
                         </v-btn>
                         </v-card-actions>
                     </v-card>
@@ -111,7 +100,7 @@
 </template>
 <script>
     export default {
-        name: "Fabric-Inspection",
+        name: "FinalInventory",
         data() {
             return {
                 url: window.location.origin,
@@ -119,8 +108,13 @@
                 totalDesserts: 0,
                 options: {},
                 search: "",
+                dialog:false,
                 fields:{
                     roll_no:'',
+                    ware_house_id:'',
+                    bin_id:'',
+                    inspection_id:'',
+                    fabric_inspection_id:'',
                 },
                 headers: [
                     {
@@ -243,6 +237,8 @@
                     },
                 ],
                 tableData: [],
+                wareHouseList: [],
+                binList: [],
             };
         },
         //props: [""],
@@ -290,10 +286,62 @@
                         console.log(error);
                     });
             },
+            addFinalInventory(data,k){
+                console.log(data);
+                
+                this.fields.roll_no = data.roll_no;
+                this.fields.inspection_id = data.inspection_id;
+                this.fields.fabric_inspection_id = data.id;
+                axios.get(this.url+"/store_inventory/final_inventory/get_ware_house_list")
+                .then((response)=>{
+                    this.wareHouseList = response.data;
+                })
+                .catch((error)=>{
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error); 
+                })
+                this.dialog=true;
+            },
+            getBinInfo(){
+                
+                console.log(this.fields.ware_house_id);
+                axios.get(this.url+"/store_inventory/final_inventory/get_bin_list/"+this.fields.ware_house_id)
+                .then((response)=>{
+                    this.binList = response.data;
+                })
+                .catch((error)=>{
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error); 
+                })
+                
+            },
+            addtoFinalInventory(){
+                
+                // console.log(this.fields.ware_house_id);
+                axios.post(this.url+"/store_inventory/final_inventory",this.fields)
+                .then((response)=>{
+                    if(response.data.type === 'success'){
+                        this.dialog=false; 
+                        this.fields={
+                            roll_no:'',
+                            ware_house_id:'',
+                            bin_id:'',
+                            inspection_id:'',
+                            fabric_inspection_id:''
+                        };
+                    }
+                    $.notify(response.data.message, response.data.type);
+                })
+                .catch((error)=>{
+                    $.notify(response.data.message, response.data.type);
+                    console.log(error); 
+                })
+                
+            }
         },
     };
 </script>
-<style>
+<style scoped>
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;

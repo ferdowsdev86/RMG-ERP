@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use DB;
+use DB,Validator;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
@@ -45,6 +45,48 @@ class FinalInventoryController extends Controller
     public function store(Request $request)
     {
         //
+        $input = $request->all();
+        $data['type'] = 'error';
+    
+         $validator = Validator::make($request->all(), [
+             "ware_house_id" => "required",
+             "bin_id" => "required",
+         ]);
+ 
+         if ($validator->fails()) {
+             foreach ($validator->errors()->all() as $message) {
+                 $data["message"][] = $message;
+             }
+             return $data;
+         }
+
+         
+ 
+         DB::beginTransaction();
+         try {
+            $store_final_inventory = DB::table('mbm_store_inventory.st_fabric_final_inventory')->insert([
+                'inspection_id' => $input['inspection_id'],
+                'roll_no' => $input['roll_no'],
+                'fabric_inspection_id' => $input['fabric_inspection_id'],
+                'ware_house_id' => $input['ware_house_id'],
+                'bin_id' => $input['bin_id'],
+                'created_by' => auth()->user()->id
+            ]);
+ 
+             $data['type'] = 'success';
+             $data['message'] = 'Data Saved Successfully';
+ 
+           
+             $data["value"] = $store_final_inventory;
+ 
+             DB::commit();
+             return response()->json($data);
+
+         } catch(\Exception $e) {
+            return $e->getMessage();
+        }
+
+    
     }
 
     /**
@@ -97,6 +139,23 @@ class FinalInventoryController extends Controller
         $query = DB::table('mbm_store_inventory.st_inspection_fabric')
         ->where('status',1);
         return $this->commService->sortPaginate($query, $request);
+        
+    }
+
+    public function getWareHouse()
+    {
+        $data = DB::table('mbm_store_inventory.st_warehouse')
+        ->get();
+        return response()->json($data);
+        
+    }
+    public function getBinList($warehouse_id)
+    {
+        
+        $data = DB::table('mbm_store_inventory.st_bin')
+        ->where('warehouse_id',$warehouse_id)
+        ->get();
+        return response()->json($data);
         
     }
 }

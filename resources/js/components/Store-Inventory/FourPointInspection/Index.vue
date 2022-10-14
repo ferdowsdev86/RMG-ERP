@@ -8,7 +8,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
-                                    v-model="query.unit"
+                                    v-model="query.gi_id"
                                     multiple id="unit"
                                     :options="challans"
                                     label="hr_unit_short_name"
@@ -20,14 +20,8 @@
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select
-                                    v-model="query.buyer"
-                                    multiple
-                                    :options="rolls"
-                                    label="b_name"
-                                    :reduce="(buyer) => buyer.b_id"
-                                    placeholder="Choose Buyer..."
-                                ></v-select>
+                                 <input class="form-control float-right" style="width: 250px" type="text"
+                                v-model="query.roll_no" />
                                 <label for="buyer">Roll No.</label>
                             </div>
                         </div>
@@ -191,16 +185,16 @@
                                 <template v-if="tableData.length">
                                     <tr v-for="(item,i) in tableData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">{{ item.chllan_no }}</td>
+                                        <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.clr_name }}</td>
                                         <td class="text-center">{{ item.lot_no }}</td>
-                                        <td class="text-center">{{ item.roll_no }}</td>
+                                        <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{ item.roll_no }}</a></td>
                                         <td class="text-center">{{ item.act_yds }}</td>
                                         <td class="text-center">{{ item.inv_width }}</td>
                                         <td class="text-center">{{ item.act_width }}</td>
                                         <td class="text-center">{{ item.total_point }}</td>
                                         <td class="text-center">{{ item.avg_point }}</td>
-                                        <td class="text-center">{{ item.inspection_status_label }}</td>
+                                        <td class="text-center" :class="parseInt(item.inspection_status) === 1 ? 'bg-success text-white' : ''">{{ item.inspection_status_label }}</td>
                                         <td class="text-center">{{ item.inspection_date }}</td>
                                         <td class="text-center">{{ item.name }}</td>
                                     </tr>
@@ -569,6 +563,7 @@ export default {
                     if(res.data.type == 'success')
                     {
                         this.getData();
+                        this.barcode = '';
                         this.fabricEditModal = false;
                     }
                     $.notify(res.data.message,res.data.type);
@@ -578,7 +573,7 @@ export default {
                 });
             }
         },
-        viewFabricRollData(fabric,index)
+        showInspectionDetails(fabric)
         {
             this.editFabricIndex = index;
             this.fabricInputs = fabric;

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
+use App\Models\StoreInventory\InspectionFabric;
 use App\Http\Resources\StoreInventory\FabricRollResource;
 
 class FourPointInspectionController extends Controller
@@ -44,7 +45,7 @@ class FourPointInspectionController extends Controller
             }
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
-            ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.challan_no')
+            ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
             ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
             ->leftJoin('users as u','f.inspected_by','u.id')
             ->when($challan_no,function($challan_no){
@@ -60,7 +61,7 @@ class FourPointInspectionController extends Controller
                 $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
             })
             ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
-            DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Complete' ELSE '' END AS inspection_status_label"),
+            DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
             'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'))
             ->orderByDesc('f.id');
 
@@ -112,18 +113,18 @@ class FourPointInspectionController extends Controller
             $fabric_defects = !$fabric_defects->isEmpty() ? collect($fabric_defects)->groupBy('defect_point_id')->all() : [];
 
             $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')
-            ->select('id','name')->where('status',1)->get())
+            ->select('id','name')->where('status',1)->orderBy('id','asc')->get())
             ->map(function($q) use ($fabric_defects,$inspection_fabrics){
                 $fd = (object)[];
                 $fd->defect_name = $q->name;
-                $fd->id = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id]['id'] : '';
+                $fd->id = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->id : '';
                 $fd->inspection_id = $inspection_fabrics->inspection_id;
                 $fd->ins_fab_id = $inspection_fabrics->id;
                 $fd->defect_point_id = $q->id;
-                $fd->first_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id]['first_point'] : 0;
-                $fd->second_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id]['second_point'] : 0;
-                $fd->third_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id]['third_point'] : 0;
-                $fd->fourth_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id]['fourth_point'] : 0;
+                $fd->first_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->first_point : 0;
+                $fd->second_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->second_point : 0;
+                $fd->third_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->third_point : 0;
+                $fd->fourth_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->fourth_point : 0;
                 return $fd;
             });
 
@@ -141,8 +142,32 @@ class FourPointInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // $inspected_fabric = 
-            $data['type'] = 'success';
+            $inspected_fabric = InspectionFabric::with('defect_points')->findOrFail($request->id);
+            
+            if($inspected_fabric)
+            {
+                $inspected_fabric->update(
+                    collect($request->all())->only([
+                        'total_point','avg_point','inspection_date','fabric_length',
+                        'total_first_pt','total_second_pt','total_third_pt','total_fourth_pt'
+                    ])->merge(['inspection_status'=>1,'inspected_by'=>auth()->user()->id])->all());
+                $fabric_defects = [];
+                foreach ($request->defect_points as $key => $value) {
+                    if(!$value['first_point'] == 0 || !$value['second_point'] == 0 || !$value['third_point'] == 0 || !$value['fourth_point'] == 0){
+                        $fabric_defects[$value['defect_point_id']] = collect($value)->except(['id','defect_point_id','defect_name'])->all();
+                    }
+                    
+                }
+
+                if(count($fabric_defects) > 0)
+                {
+                    $inspected_fabric->defect_points()->sync($fabric_defects);
+                }
+                $data['type'] = 'success';
+                $data['message'] = 'Data has been saved successfully';
+            }else{
+                $data['message'] = 'Failed to save data!';
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();

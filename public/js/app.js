@@ -54657,6 +54657,7 @@ __webpack_require__.r(__webpack_exports__);
           if (res.data.type == 'success') {
             _this3.getData();
 
+            _this3.barcode = '';
             _this3.fabricEditModal = false;
           }
 
@@ -54666,7 +54667,7 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    viewFabricRollData: function viewFabricRollData(fabric, index) {
+    showInspectionDetails: function showInspectionDetails(fabric) {
       this.editFabricIndex = index;
       this.fabricInputs = fabric;
       this.fabricEditModal = true;
@@ -193639,11 +193640,11 @@ var render = function render() {
       placeholder: "Choose Unit..."
     },
     model: {
-      value: _vm.query.unit,
+      value: _vm.query.gi_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.query, "unit", $$v);
+        _vm.$set(_vm.query, "gi_id", $$v);
       },
-      expression: "query.unit"
+      expression: "query.gi_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -193653,28 +193654,35 @@ var render = function render() {
     staticClass: "col-sm-4 col-md-2 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      multiple: "",
-      options: _vm.rolls,
-      label: "b_name",
-      reduce: function reduce(buyer) {
-        return buyer.b_id;
-      },
-      placeholder: "Choose Buyer..."
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.query.roll_no,
+      expression: "query.roll_no"
+    }],
+    staticClass: "form-control float-right",
+    staticStyle: {
+      width: "250px"
     },
-    model: {
-      value: _vm.query.buyer,
-      callback: function callback($$v) {
-        _vm.$set(_vm.query, "buyer", $$v);
-      },
-      expression: "query.buyer"
+    attrs: {
+      type: "text"
+    },
+    domProps: {
+      value: _vm.query.roll_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.query, "roll_no", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "buyer"
     }
-  }, [_vm._v("Roll No.")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Roll No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4 col-md-2 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
@@ -193876,13 +193884,20 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.chllan_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.challan_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.lot_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.roll_no))]), _vm._v(" "), _c("td", {
+    }, [_c("a", {
+      staticClass: "text-prumary",
+      on: {
+        click: function click($event) {
+          return _vm.showInspectionDetails(item);
+        }
+      }
+    }, [_vm._v(_vm._s(item.roll_no))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.act_yds))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -193893,7 +193908,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.total_point))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.avg_point))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      "class": parseInt(item.inspection_status) === 1 ? "bg-success text-white" : ""
     }, [_vm._v(_vm._s(item.inspection_status_label))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.inspection_date))]), _vm._v(" "), _c("td", {

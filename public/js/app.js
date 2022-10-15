@@ -54639,17 +54639,20 @@ __webpack_require__.r(__webpack_exports__);
 
       this.formLoading = true;
       this.fabricInputs = {};
-      axios.get("/store_inventory/inspection/four-point-inspection/fabric-roll/".concat(this.barcode)).then(function (res) {
-        if (res.data.type == 'success') {
-          _this2.fabricInputs = res.data.inspection_fabrics;
-          _this2.fabricEditModal = true;
-          _this2.formLoading = false;
-        } else {
-          $.notify(res.data.message, res.data.type);
-        }
-      })["catch"](function (e) {
-        console.log(e);
-      });
+
+      if (this.barcode.length >= 9) {
+        axios.get("/store_inventory/inspection/four-point-inspection/fabric-roll/".concat(this.barcode)).then(function (res) {
+          if (res.data.type == 'success') {
+            _this2.fabricInputs = res.data.inspection_fabrics;
+            _this2.fabricEditModal = true;
+            _this2.formLoading = false;
+          } else {
+            $.notify(res.data.message, res.data.type);
+          }
+        })["catch"](function (e) {
+          console.log(e);
+        });
+      }
     },
     save: function save() {
       var _this3 = this;

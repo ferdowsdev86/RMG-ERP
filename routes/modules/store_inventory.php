@@ -49,6 +49,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/', FinalInventoryController::class);
         Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
+        Route::get('/get_ware_house_list', 'FinalInventoryController@getWareHouse');
+        Route::get('/get_bin_list_id_wise/{warehouse_id}', 'FinalInventoryController@getBinListIdWise');
+        Route::get('/get_bin_list', 'FinalInventoryController@getBinList');
+        Route::get('/get_warehouse_id_bin_wise/{bin_id}', 'FinalInventoryController@getWareHouseBinWise');
+        // Route::post('/', 'FinalInventoryController@store');
     });
 
 });

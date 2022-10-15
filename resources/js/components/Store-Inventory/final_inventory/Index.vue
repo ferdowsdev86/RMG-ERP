@@ -16,7 +16,15 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="tableData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
+                                    <v-data-table 
+                                    :headers="headers" 
+                                    :items="tableData" 
+                                    :options.sync="options" 
+                                    :items-per-page="25" 
+                                    :search="search" 
+                                    :server-items-length="totalPages" 
+                                    :loading="loading" 
+                                    class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
@@ -122,7 +130,7 @@
             return {
                 url: window.location.origin,
                 loading: true,
-                totalDesserts: 0,
+                totalPages: 0,
                 options: {},
                 search: "",
                 dialog: false,
@@ -311,7 +319,7 @@
                     .then((response) => {
                         // console.log(response.data);
                         self.tableData = response.data.data;
-                        self.totalDesserts = response.data.total;
+                        self.totalPages = response.data.total;
                         self.loading = false;
                     })
                     .catch((error) => {

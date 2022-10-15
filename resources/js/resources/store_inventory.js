@@ -13,3 +13,5 @@ Vue.component("fabric-insp-create",require("../components/Store-Inventory/fabric
 Vue.component("final-inventory",require("../components/Store-Inventory/final_inventory/Index.vue").default);
 Vue.component("fabric-inspection",require("../components/Store-Inventory/fabric_inspection/Index.vue").default);
 
+Vue.component('store-inventory-report', require('../components/Store-Inventory/reports/Index.vue').default);
+

@@ -57,7 +57,7 @@
                             </div>
                         </div>
 
-                        <div class="col-sm-4 col-md-2">
+                        <div class="col-sm-4 col-md-4">
                             <div class="form-group m-0 text-center pull-right">
                                 <button
                                     type="button"
@@ -205,7 +205,7 @@
 
         <!-- Start :: Roll List Modal -->
         <div id="right_modal_item" v-if="fabricEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="fabricEditModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -401,7 +401,7 @@
 
          <!-- Start :: View Modal -->
         <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -852,17 +852,14 @@ export default {
     border-radius: 0 6px 6px 0;
     color: white;
 }
-@media only screen (min-width:641px) and (min-width:1025px) {
-
+.right-modal-width-100{
+    width:83% !important;
 }
 @media screen 
-  and (min-device-width: 641px) 
-  and (max-device-width: 1080px) 
-  and (-webkit-min-device-pixel-ratio: 2)
-  and (min-resolution: 192dpi) { 
-
-    .right-modal-width {
-        width: 100% !important;
+  and (max-width: 1080px)  { 
+    .right-modal-width-100{
+        width:100% !important;
     }
+
 }
 </style>

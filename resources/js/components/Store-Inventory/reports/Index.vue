@@ -355,11 +355,18 @@ export default {
         },
         setComment()
         {
-            if (this.challans.filter((challan) => parseInt(challan.id) == parseInt(this.fields.challans)).length) {
-                console.log('ok');
-                this.fields.comment = this.challans.filter((challan) => parseInt(challan.id) == parseInt(this.fields.challans))[0].comment;
-            }
-            console.log('okkk');
+            this.fields.comment = '';
+            axios
+                .get(
+                    `/store_inventory/reports/invoice-comment/${this.fields.challans}`
+                )
+                .then((response) => {
+                    this.fields.comment = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
         }
 
     },

@@ -90,7 +90,7 @@ class ReportBuilderController extends Controller
         ->select('m.id','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
         'm.qty','um.measurement_short_name as uom','g.total_receive_qty','m.comment')
-        ->where('g.id',$input['challans'])
+        ->where([['g.id',$input['challans']],['m.type',1]])
         ->first();
 
         if(isset($input['comment']) && !empty($input['comment']))
@@ -174,12 +174,22 @@ class ReportBuilderController extends Controller
 
     public function invoice_list(Request $request)
     {
-        $data =  DB::table('mbm_store_inventory.gate_in as gi')
-        ->leftJoin('mbm_store_inventory.st_inspection_master as m','gi.id','m.gi_id')
-                ->where('gi.challan_no','LIKE',"%{$request->search_text}%")
-                ->select('gi.id','gi.challan_no','m.comment')
+        $data =  DB::table('mbm_store_inventory.gate_in')
+        // ->leftJoin('mbm_store_inventory.st_inspection_master as m','gi.id','m.gi_id')
+                ->where('challan_no','LIKE',"%{$request->search_text}%")
+                ->select('id','challan_no')
+                // ->where('m.type',1)
                 ->get();
         return response()->json($data);
+    }
 
+    public function inspection_comment(int $gate_in_id)
+    {
+        $data =  DB::table('mbm_store_inventory.gate_in as gi')
+                ->leftJoin('mbm_store_inventory.st_inspection_master as m','gi.id','m.gi_id')
+                ->where('gi.id',$gate_in_id)
+                ->where('m.type',1)
+                ->value('m.comment');
+        return response()->json($data);
     }
 }

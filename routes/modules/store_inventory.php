@@ -73,4 +73,5 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
         Route::get('data', 'StoreInventory\Reports\ReportBuilderController@report_data');
     });
     Route::get('invoices', 'StoreInventory\Reports\ReportBuilderController@invoice_list');
+    Route::get('invoice-comment/{gate_in_id}', 'StoreInventory\Reports\ReportBuilderController@inspection_comment');
 });

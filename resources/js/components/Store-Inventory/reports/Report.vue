@@ -79,15 +79,15 @@
                                                 </button>
                                                 </td>
                                                 <td width="50%" style="text-align:center;">
-                                                    <h4 style="font-weight:bold;">{{ resultData.hr_unit_name }}</h4>
-                                                    <p>Fabric Inspection Report</p>
-                                                    <p>Date: {{ getData.date }}</p>
+                                                    <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
+                                                    <p style="margin:0;">Fabric Inspection Report <br> Date: {{ getData.date }}</p>
                                                 </td>
                                                 <td width="25%"></td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                     <table class="table table-borderless table-sm" style="width:100%">
+                                    
+                                    <table class="table table-bordered table-sm" style="width:100%">
                                         <tbody>
                                             <tr>
                                                 <td><b>Invoice No.</b></td>
@@ -119,25 +119,26 @@
                                                 <td>{{ resultData.stl_description }}</td>
                                                 <td><b>Finishing Weight</b></td>
                                                 <td>{{ resultData.weight }}</td>
-                                                <td></td>
-                                                <td></td>
+                                                <td><b>Defect Point/100sq. yds</b></td>
+                                                <td>{{ resultData.total_point }}%</td>
                                             </tr>
                                         </tbody>
                                      </table>
                                 </div>
-                                <div class="report-section-fixed" v-on:scroll="onScroll">
+                                <br>
+                                <div class="col-md-12 px-1">
                                    
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
-                                        <table class="table table-bordered table-sm" style="width:100%">
+                                        <table class="table table-bordered table-sm fabric-table" style="width:100%;page-break-after: always;" :key="i">
                                             <tbody>
                                                 <tr :key="i">
                                                     <template v-for="(roll,r) in fabric">
-                                                        <td :key="`${i}_${r}`" style="border:1px solid white;padding:0px !important;vertical-align: top !important;;">
+                                                        <td :key="`${i}_${r}`" style="padding:0px !important;vertical-align: top !important;;">
                                                             <table class="table table-bordered roll-table" style="width:100%">
                                                                 <tbody>
                                                                     <tr :key="`${i}_${r}_one`">
-                                                                        <td style="font-weight:bold;" v-if="parseInt(r) === 0">Color</td>
-                                                                        <td colspan="4">{{ roll.clr_name }}</td>
+                                                                        <td style="font-weight:bold;border-top:1px solid white;" v-if="parseInt(r) === 0">Color</td>
+                                                                        <td colspan="4" style="border-top:1px solid white;">{{ roll.clr_name }}</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_two`">
                                                                         <td style="font-weight:bold;" v-if="parseInt(r) === 0">Lot No</td>
@@ -158,17 +159,17 @@
                                                                         <td colspan="2" class="text-right">{{ roll.act_width }} width</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_six`">
-                                                                        <td v-if="parseInt(r) === 0" rowspan="2" class="text-left font-weight-bold">Defect Point</td>
-                                                                        <td class="text-center font-weight-bold">0-3"</td>
-                                                                        <td class="text-center font-weight-bold">3-6"</td>
-                                                                        <td class="text-center font-weight-bold">6-9"</td>
-                                                                        <td class="text-center font-weight-bold">9-A"</td>
+                                                                        <td v-if="parseInt(r) === 0" rowspan="2" width="10%" class="text-left font-weight-bold">Defect Point</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">0-3"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">3-6"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">6-9"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">9-A"</td>
                                                                     </tr>
                                                                     <tr :key="`${i}_${r}_seven`">
-                                                                        <td class="text-center font-weight-bold">1p</td>
-                                                                        <td class="text-center font-weight-bold">2p</td>
-                                                                        <td class="text-center font-weight-bold">3p</td>
-                                                                        <td class="text-center font-weight-bold">4p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">1p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">2p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">3p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">4p</td>
                                                                     </tr>
                                                                     <tr v-for="(dp,d) in roll.defect_points" :key="`${i}_${r}_${d}`">
                                                                         <td v-if="parseInt(r) === 0">{{ dp.name }}</td>
@@ -177,6 +178,21 @@
                                                                         <td class="text-center">{{ dp.third_point }}</td>
                                                                         <td class="text-center">{{ dp.fourth_point }}</td>
                                                                     </tr>
+                                                                    <tr :key="`${i}_${r}_eight`">
+                                                                        <td class="font-weight-bold" v-if="parseInt(r) === 0">Sub Total</td>
+                                                                        <td class="text-center font-weight-bold">{{ roll.total_first_pt }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ roll.total_second_pt }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ roll.total_third_pt }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ roll.total_fourth_pt }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_nine`">
+                                                                        <td class="font-weight-bold" v-if="parseInt(r) === 0">Total Point</td>
+                                                                        <td class="text-center font-weight-bold" colspan="4">{{ roll.total_point }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_ten`">
+                                                                        <td class="font-weight-bold" style="border-bottom:1px solid white;" v-if="parseInt(r) === 0">Point/100sq.yds</td>
+                                                                        <td class="text-center font-weight-bold" style="border-bottom:1px solid white;" colspan="4">{{ roll.avg_point }}%</td>
+                                                                    </tr>
                                                                 </tbody>
                                                             </table>
                                                         </td>
@@ -184,6 +200,7 @@
                                                 </tr>
                                             </tbody>
                                         </table>
+                                        
                                     </template>
                                             
                                         

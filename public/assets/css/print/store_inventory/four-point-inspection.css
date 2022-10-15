@@ -1,0 +1,45 @@
+@media print{
+    *{
+        font-family: Poppins, sans-serif;color:black;
+        /* font-weight: 400; */
+    }
+    .address{ font-size: 7pt !important;}
+    .print-hide,.hidden-print{display: none;}
+    .show-print{visibility:visible;}
+    table {
+        border-collapse: collapse;
+    }
+    table {
+        margin:0 !important;
+        color: black !important;
+    }
+    .table-bordered{
+        border: 0px !important;
+    }
+    .table-bordered th, .table-bordered td{
+        border: 1px solid black;
+    }
+
+    .roll-table tr td{
+        height: 20px !important;padding:2px !important;font-size:8pt;
+    }
+    .border-top-white{
+        border-top:1px solid white;
+    }
+    .border-bottom-white{
+        border-bottom:1px solid white;
+    }
+
+    .pt-6{
+        font-size: 7pt !important;
+    }
+    .text-left{text-align:left;}
+    .text-center{text-align:center;}
+    .text-right{text-align:right;}
+}
+
+@page{
+    size: landscape;
+    margin: 1mm;
+
+}

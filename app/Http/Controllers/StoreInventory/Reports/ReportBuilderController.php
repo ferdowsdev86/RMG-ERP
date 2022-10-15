@@ -92,17 +92,19 @@ class ReportBuilderController extends Controller
         'm.qty','um.measurement_short_name as uom','g.total_receive_qty','m.comment')
         ->where([['g.id',$input['challans']],['m.type',1]])
         ->first();
-
+        $comment = '';
         if(isset($input['comment']) && !empty($input['comment']))
         {
-            $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)->update(['comment' => $input['comment']]);
-            if($comment_update)
-            {
-                $inspection_master->comment = $input['comment'];
-            }
-           
+            
+           $comment = $input['comment'];
         }
+        $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)
+            ->update(['comment' => $comment]);
 
+        if($comment_update)
+        {
+            $inspection_master->comment = $comment ? $comment : $inspection_master->comment;
+        }
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
@@ -190,6 +192,7 @@ class ReportBuilderController extends Controller
                 ->where('gi.id',$gate_in_id)
                 ->where('m.type',1)
                 ->value('m.comment');
-        return response()->json($data);
+
+        return $data;
     }
 }

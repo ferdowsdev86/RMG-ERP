@@ -201,6 +201,7 @@ export default {
                 unit: [],
                 from_date: "",
                 to_date: "",
+                comment:"",
                 columns: [
                     
                 ],
@@ -361,7 +362,7 @@ export default {
                     `/store_inventory/reports/invoice-comment/${this.fields.challans}`
                 )
                 .then((response) => {
-                    this.fields.comment = response.data;
+                    this.fields.comment = response.data ? response.data : '';
                 })
                 .catch((error) => {
                     console.log(error);

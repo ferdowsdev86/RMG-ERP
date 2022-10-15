@@ -56869,6 +56869,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         unit: [],
         from_date: "",
         to_date: "",
+        comment: "",
         columns: []
       },
       availableColumn: [],
@@ -57010,7 +57011,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       this.fields.comment = '';
       axios.get("/store_inventory/reports/invoice-comment/".concat(this.fields.challans)).then(function (response) {
-        _this3.fields.comment = response.data;
+        _this3.fields.comment = response.data ? response.data : '';
       })["catch"](function (error) {
         console.log(error);
         _this3.errors = true;

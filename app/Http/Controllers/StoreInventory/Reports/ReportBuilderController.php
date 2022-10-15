@@ -78,7 +78,7 @@ class ReportBuilderController extends Controller
         {
             $to_date = $input['to_date'];
         }
-        
+     
         $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
         ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
         // ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
@@ -90,7 +90,7 @@ class ReportBuilderController extends Controller
         ->select('m.id','g.inv_no as invoice_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
         'm.qty','um.measurement_short_name as uom','g.total_receive_qty')
-        ->where('g.id',$input['invoice_id'])
+        ->where('g.id',$input['challans'])
         ->first();
 
 
@@ -165,7 +165,7 @@ class ReportBuilderController extends Controller
     {
         $data =  DB::table('mbm_store_inventory.gate_in')
                 ->where('challan_no','LIKE',"%{$request->search_text}%")
-                ->select('id','challan_no as invoice_no')
+                ->select('id','challan_no')
                 ->get();
         return response()->json($data);
 

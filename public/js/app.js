@@ -56265,12 +56265,14 @@ __webpack_require__.r(__webpack_exports__);
       search: "",
       dialog: false,
       fields: {
-        roll_no: '',
-        ware_house_id: '',
-        bin_id: '',
-        inspection_id: '',
-        fabric_inspection_id: ''
+        roll_no: "",
+        ware_house_id: "",
+        bin_id: "",
+        inspection_id: "",
+        item_inspection_id: "",
+        gate_in_id: ""
       },
+      tableIndex: '',
       headers: [{
         text: "SL.",
         align: "center",
@@ -56289,7 +56291,19 @@ __webpack_require__.r(__webpack_exports__);
         text: "Factory Roll",
         value: "roll_no",
         align: "center",
-        filterable: true,
+        filterable: false,
+        divider: true
+      }, {
+        text: "Ware house",
+        value: "warehouse_name",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
+        text: "Bin",
+        value: "bin_name",
+        align: "center",
+        filterable: false,
         divider: true
       }, {
         text: "Color",
@@ -56352,19 +56366,21 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         filterable: true,
         divider: true
-      }, {
-        text: "Shrinkage Group",
-        value: "shrinkage_group",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Shade",
-        value: "shade",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      }, // {
+      //     text: "Shrinkage Group",
+      //     value: "shrinkage_group",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Shade",
+      //     value: "shade",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Actions",
         value: "actions",
         align: "center",
@@ -56425,41 +56441,78 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       console.log(data);
+      this.tableIndex = k;
       this.fields.roll_no = data.roll_no;
       this.fields.inspection_id = data.inspection_id;
-      this.fields.fabric_inspection_id = data.id;
+      this.fields.item_inspection_id = data.id;
+      this.fields.ware_house_id = data.ware_house_id;
+      this.fields.bin_id = data.bin_id;
+      this.fields.gate_in_id = data.gate_in_id;
       axios.get(this.url + "/store_inventory/final_inventory/get_ware_house_list").then(function (response) {
         _this.wareHouseList = response.data;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
+      this.getBinInfo();
       this.dialog = true;
     },
     getBinInfo: function getBinInfo() {
       var _this2 = this;
 
-      console.log(this.fields.ware_house_id);
-      axios.get(this.url + "/store_inventory/final_inventory/get_bin_list/" + this.fields.ware_house_id).then(function (response) {
+      axios.get(this.url + "/store_inventory/final_inventory/get_bin_list").then(function (response) {
         _this2.binList = response.data;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
-    addtoFinalInventory: function addtoFinalInventory() {
+    getBinInfoIdWise: function getBinInfoIdWise() {
       var _this3 = this;
 
       // console.log(this.fields.ware_house_id);
+      var wareHouseId = this.fields.ware_house_id;
+      axios.get(this.url + "/store_inventory/final_inventory/get_bin_list_id_wise/" + wareHouseId).then(function (response) {
+        _this3.binList = response.data;
+        _this3.fields.bin_id = '';
+      })["catch"](function (error) {
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    getWareHouseInfoIdWise: function getWareHouseInfoIdWise() {
+      var _this4 = this;
+
+      // console.log(this.fields.ware_house_id);
+      var binId = this.fields.bin_id;
+      axios.get(this.url + "/store_inventory/final_inventory/get_warehouse_id_bin_wise/" + binId).then(function (response) {
+        // console.log(response.data);
+        _this4.fields.ware_house_id = response.data.warehouse_id;
+      })["catch"](function (error) {
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    addtoFinalInventory: function addtoFinalInventory() {
+      var _this5 = this;
+
+      // console.log(this.fields.ware_house_id);
       axios.post(this.url + "/store_inventory/final_inventory", this.fields).then(function (response) {
-        if (response.data.type === 'success') {
-          _this3.dialog = false;
-          _this3.fields = {
-            roll_no: '',
-            ware_house_id: '',
-            bin_id: '',
-            inspection_id: '',
-            fabric_inspection_id: ''
+        // console.log(response.data.value);
+        if (response.data.type === "success") {
+          var k = _this5.tableIndex; // console.log(this.tableData[k])
+
+          _this5.tableData[k].warehouse_name = response.data.value.warehouse_name;
+          _this5.tableData[k].ware_house_id = response.data.value.ware_house_id;
+          _this5.tableData[k].bin_name = response.data.value.bin_name;
+          _this5.tableData[k].bin_id = response.data.value.bin_id;
+          _this5.dialog = false;
+          _this5.fields = {
+            roll_no: "",
+            ware_house_id: "",
+            bin_id: "",
+            inspection_id: "",
+            item_inspection_id: ""
           };
         }
 
@@ -197075,7 +197128,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Roll List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Final Inventory List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -197129,7 +197182,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "",
-            "data-original-title": "Initial Stage"
+            "data-original-title": "Add To Final Inventory"
           },
           on: {
             click: function click($event) {
@@ -197177,7 +197230,7 @@ var render = function render() {
       placeholder: "Select Warehouse"
     },
     on: {
-      input: _vm.getBinInfo
+      input: _vm.getBinInfoIdWise
     },
     model: {
       value: _vm.fields.ware_house_id,
@@ -197190,7 +197243,7 @@ var render = function render() {
     attrs: {
       "for": "sub_category"
     }
-  }, [_vm._v("Sub Category ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("Ware House Name")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     attrs: {
@@ -197200,6 +197253,9 @@ var render = function render() {
         return sub_category.id;
       },
       placeholder: "Select Bin"
+    },
+    on: {
+      input: _vm.getWareHouseInfoIdWise
     },
     model: {
       value: _vm.fields.bin_id,
@@ -197212,7 +197268,7 @@ var render = function render() {
     attrs: {
       "for": "sub_category"
     }
-  }, [_vm._v("Sub Category ")])], 1)])]), _vm._v(" "), _c("small", {
+  }, [_vm._v("Bin Name ")])], 1)])]), _vm._v(" "), _c("small", {
     staticClass: "required-indicator-color"
   }, [_vm._v("*indicates required field")])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
@@ -197224,7 +197280,7 @@ var render = function render() {
         _vm.dialog = false;
       }
     }
-  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                                    Close\n                                ")]), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -197234,7 +197290,7 @@ var render = function render() {
         return _vm.addtoFinalInventory();
       }
     }
-  }, [_vm._v("\n                        Add\n                    ")])], 1)], 1)], 1)], 1)], 1)], 1)])]);
+  }, [_vm._v("\n                                    Add\n                                ")])], 1)], 1)], 1)], 1)], 1)], 1)])]);
 };
 
 var staticRenderFns = [];
@@ -232931,7 +232987,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-9f4f55c8] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-9f4f55c8],\n.vs__search[data-v-9f4f55c8]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-9f4f55c8]{\n    height:238px;\n    overflow:auto;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-9f4f55c8] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-9f4f55c8],\n.vs__search[data-v-9f4f55c8]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-9f4f55c8] {\n    height: 238px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 

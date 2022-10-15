@@ -39,6 +39,9 @@ p.search-title{
 .dropdown-inline-flex .btn-dropdown-icon:last-child{
     border-right: 0px;
 }
+.custom-header-sl{
+    width:50px !important;
+}
 input::placeholder, ::placeholder{
     font-size: 12px;
 }

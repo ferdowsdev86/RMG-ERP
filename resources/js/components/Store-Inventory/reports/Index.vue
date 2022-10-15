@@ -5,45 +5,27 @@
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
-        
-                        <!-- Start :: Invoice Select Box -->
-                        <div  class="row">
+                        <div class="row">
                             <div class="col-sm-3">
-                                <button
-                                    class="btn btn-sm w-100p btn-outline-primary"
-                                    @click="openNav('invoice', 'click')"
-                                    @mouseover="openNav('invoice', 'mouseover')"
-                                    @mouseleave="
-                                        openNav('invoice', 'mouseleave')
-                                    "
-                                >
-                                    Challan
-                                </button>
+                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button> 
                             </div>
-                            <div class="col-sm-9 input-col z-index-1">
-                                <div
-                                    class="form-group has-float-label"
-                                    v-if="showAttributes.invoice.show"
-                                >
-                                    <v-select v-model="fields.invoice_id"
+                            <div class="col-sm-9 input-col">
+                                <div id="unitShow" class="sidepanel">
+                                  
+                                    <div class="row">
+                                        <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" v-if="showAttributes.unit.show">
+                                          <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
+                                            <input type="checkbox" class="custom-control-input bg-primary unit" :id="'unit-'+key" v-model="fields.unit" :value="key">
+                                            <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
+                                          </div>
+                                        </div>
                                         
-                                        :options="invoices"
-                                        :filterable="false"
-                                        @search="onSearchInvoice"
-                                        label="invoice_no"
-                                        :reduce="(invoice) => invoice.id"
-                                        placeholder="Type To Search Invoice No. ..."
-                                    >
-                                        <template slot="no-options"
-                                            >Type To Search Invoice No.
-                                            ...</template
-                                        >
-                                    </v-select>
-
+                                    </div>
                                 </div>
                             </div>
+                                 
                         </div>
-                        <!-- End :: Invoice Select Box -->
+                        
                     </div>
 
                     <!-- Left Side End:: Search Input Fields -->
@@ -51,20 +33,9 @@
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-4">
                         <!-- Start :: Report Type Select Box -->
-                        <div
-                            v-if="attributes.lastSegment === 'builder'"
-                            class="form-group has-float-label select-search-group capitalize"
-                        >
-                            <v-select
-                                v-model="fields.report_type"
-                                :options="getType"
-                                label="key"
-                                :reduce="(report_type) => report_type.value"
-                                placeholder="Choose report type..."
-                                @input="reportChange"
-                            >
-                            </v-select>
-                            <label for="report_type">Report Type </label>
+                        <div class="form-group has-float-label select-search-group capitalize">
+                            <v-select v-model="fields.report_type" :options="getType" label="key" :reduce="(report_type) => report_type.value" placeholder="Choose report type..." @input="reportChange"></v-select>
+                            <label for="to_designation">Report Type </label>
                         </div>
                         <!-- End :: Report Type Select Box -->
 
@@ -72,7 +43,21 @@
                         <div class="report_format_section">
                             <hr />
 
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.invoice_id"
+                                    
+                                    :options="invoices"
+                                    :filterable="false"
+                                    @search="onSearchInvoice"
+                                    label="invoice_no"
+                                    :reduce="(invoice) => invoice.id"
+                                    placeholder="Type To Search Invoice No. ...">
+                                    <template slot="no-options"
+                                        >Type To Search Invoice No.
+                                        ...</template>
+                                </v-select>
 
+                            </div>
                             <div class="row mt-2" id="range-form">
                                 <div class="col">
                                     <div class="form-group has-float-label">
@@ -197,39 +182,29 @@ export default {
         return {
             base_url: window.location.origin,
             errors: [],
-            reportShow: true,
+            reportShow:false,
             columnSection: true,
-            showAttributes: {
-                invoice: { show: false },
+            showAttributes:{
+                unit:{'show':false},
             },
             invoices: [],
             dialog:false,
             fields: {
                 report_type: "four_point_inspection",
                 invoices: [],
+                unit: [],
                 from_date: "",
                 to_date: "",
                 columns: [
-                    // { sl: 1, name: "invoice_no" },
-                    // { sl: 2, name: "bill_type" },
-                    // { sl: 3, name: "supplier" },
-                    // { sl: 4, name: "department" },
-                    // { sl: 5, name: "bill_date" },
-                    // { sl: 6, name: "status" },
-                    // { sl: 7, name: "amount" },
+                    
                 ],
             },
             availableColumn: [
-                // { sl: 1, name: "invoice_no" },
-                // { sl: 2, name: "bill_type" },
-                // { sl: 3, name: "supplier" },
-                // { sl: 4, name: "department" },
-                // { sl: 5, name: "bill_date" },
-                // { sl: 6, name: "status" },
-                // { sl: 7, name: "amount" },
+                
             ],
             reportWiseColumn: [],
             getType: [
+                { key: "Fabric Inventory & Inspection Status", value: "fabric_inspection" },
                 {
                     key: "Four Point Inspection",
                     value: "four_point_inspection",
@@ -294,7 +269,6 @@ export default {
             }
         },
         //Available Columns Name Replace Special Characters with Space
-        //Available Columns Name Replace Special Characters with Space
         columnName(text) {
             return text.name.replace(/(?:_)/g, " ");
         },
@@ -314,7 +288,7 @@ export default {
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange() {
             this.reportShow = false;
-            this.columnSection = true;
+            this.columnSection = false;
             this.invoices = [];
             this.fields.invoices = [];
             this.fields.from_date = "";
@@ -394,7 +368,7 @@ export default {
     position: absolute;
     z-index: 1;
     height: auto;
-    top: 0;
+    top: 20px;
     left: 0;
     display: inline-block;
 }

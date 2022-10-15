@@ -56564,11 +56564,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     return {
       base_url: window.location.origin,
       errors: [],
-      reportShow: true,
+      reportShow: false,
       columnSection: true,
       showAttributes: {
-        invoice: {
-          show: false
+        unit: {
+          'show': false
         }
       },
       invoices: [],
@@ -56576,27 +56576,17 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       fields: {
         report_type: "four_point_inspection",
         invoices: [],
+        unit: [],
         from_date: "",
         to_date: "",
-        columns: [// { sl: 1, name: "invoice_no" },
-          // { sl: 2, name: "bill_type" },
-          // { sl: 3, name: "supplier" },
-          // { sl: 4, name: "department" },
-          // { sl: 5, name: "bill_date" },
-          // { sl: 6, name: "status" },
-          // { sl: 7, name: "amount" },
-        ]
+        columns: []
       },
-      availableColumn: [// { sl: 1, name: "invoice_no" },
-        // { sl: 2, name: "bill_type" },
-        // { sl: 3, name: "supplier" },
-        // { sl: 4, name: "department" },
-        // { sl: 5, name: "bill_date" },
-        // { sl: 6, name: "status" },
-        // { sl: 7, name: "amount" },
-      ],
+      availableColumn: [],
       reportWiseColumn: [],
       getType: [{
+        key: "Fabric Inventory & Inspection Status",
+        value: "fabric_inspection"
+      }, {
         key: "Four Point Inspection",
         value: "four_point_inspection"
       }]
@@ -56656,7 +56646,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }
     },
     //Available Columns Name Replace Special Characters with Space
-    //Available Columns Name Replace Special Characters with Space
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
@@ -56677,7 +56666,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     //On Change Report Type Show Available Columns Checked According to Report Types
     reportChange: function reportChange() {
       this.reportShow = false;
-      this.columnSection = true;
+      this.columnSection = false;
       this.invoices = [];
       this.fields.invoices = [];
       this.fields.from_date = "";
@@ -198147,21 +198136,105 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-sm-3"
   }, [_c("button", {
-    staticClass: "btn btn-sm w-100p btn-outline-primary",
+    staticClass: "btn btn-sm w-100p",
+    "class": _vm.fields.unit.length > 0 ? "btn-outline-success" : "btn-outline-primary",
     on: {
       click: function click($event) {
-        return _vm.openNav("invoice", "click");
+        return _vm.openNav("unit", "click");
       },
       mouseover: function mouseover($event) {
-        return _vm.openNav("invoice", "mouseover");
+        return _vm.openNav("unit", "mouseover");
       },
       mouseleave: function mouseleave($event) {
-        return _vm.openNav("invoice", "mouseleave");
+        return _vm.openNav("unit", "mouseleave");
       }
     }
-  }, [_vm._v("\n                                Challan\n                            ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-9 input-col z-index-1"
-  }, [_vm.showAttributes.invoice.show ? _c("div", {
+  }, [_vm._v("Unit")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-9 input-col"
+  }, [_c("div", {
+    staticClass: "sidepanel",
+    attrs: {
+      id: "unitShow"
+    }
+  }, [_c("div", {
+    staticClass: "row"
+  }, _vm._l(_vm.attributes.unitList, function (unit, key) {
+    return _vm.showAttributes.unit.show ? _c("div", {
+      staticClass: "col p-0 pr-1"
+    }, [_c("div", {
+      staticClass: "custom-control custom-checkbox custom-checkbox-color-check text-left"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.fields.unit,
+        expression: "fields.unit"
+      }],
+      staticClass: "custom-control-input bg-primary unit",
+      attrs: {
+        type: "checkbox",
+        id: "unit-" + key
+      },
+      domProps: {
+        value: key,
+        checked: Array.isArray(_vm.fields.unit) ? _vm._i(_vm.fields.unit, key) > -1 : _vm.fields.unit
+      },
+      on: {
+        change: function change($event) {
+          var $$a = _vm.fields.unit,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = key,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && _vm.$set(_vm.fields, "unit", $$a.concat([$$v]));
+            } else {
+              $$i > -1 && _vm.$set(_vm.fields, "unit", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.$set(_vm.fields, "unit", $$c);
+          }
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label",
+      attrs: {
+        "for": "unit-" + key
+      }
+    }, [_c("p", [_vm._v(_vm._s(unit))])])])]) : _vm._e();
+  }), 0)])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group capitalize"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.getType,
+      label: "key",
+      reduce: function reduce(report_type) {
+        return report_type.value;
+      },
+      placeholder: "Choose report type..."
+    },
+    on: {
+      input: _vm.reportChange
+    },
+    model: {
+      value: _vm.fields.report_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "report_type", $$v);
+      },
+      expression: "fields.report_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_designation"
+    }
+  }, [_vm._v("Report Type ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "report_format_section"
+  }, [_c("hr"), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
@@ -198185,36 +198258,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search Invoice No.\n                                        ...")])], 2)], 1) : _vm._e()])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4"
-  }, [_vm.attributes.lastSegment === "builder" ? _c("div", {
-    staticClass: "form-group has-float-label select-search-group capitalize"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.getType,
-      label: "key",
-      reduce: function reduce(report_type) {
-        return report_type.value;
-      },
-      placeholder: "Choose report type..."
-    },
-    on: {
-      input: _vm.reportChange
-    },
-    model: {
-      value: _vm.fields.report_type,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "report_type", $$v);
-      },
-      expression: "fields.report_type"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "report_type"
-    }
-  }, [_vm._v("Report Type ")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "report_format_section"
-  }, [_c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Type To Search Invoice No.\n                                    ...")])], 2)], 1), _vm._v(" "), _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"
@@ -234735,7 +234779,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-38eda408] {\n    min-width: 45px;\n}\n.sidepanel[data-v-38eda408] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-38eda408] {\n    height: 28px;\n}\n.custom-control[data-v-38eda408] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-38eda408] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-38eda408] {\n    z-index: 0;\n}\n.z-index-1[data-v-38eda408] {\n    z-index: 1;\n}\n.z-index-2[data-v-38eda408] {\n    z-index: 2;\n}\n.z-index-3[data-v-38eda408] {\n    z-index: 3;\n}\n.column_section_content[data-v-38eda408] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-38eda408] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-38eda408] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-38eda408]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-38eda408] {\n    min-width: 45px;\n}\n.sidepanel[data-v-38eda408] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 20px;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-38eda408] {\n    height: 28px;\n}\n.custom-control[data-v-38eda408] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-38eda408] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-38eda408] {\n    z-index: 0;\n}\n.z-index-1[data-v-38eda408] {\n    z-index: 1;\n}\n.z-index-2[data-v-38eda408] {\n    z-index: 2;\n}\n.z-index-3[data-v-38eda408] {\n    z-index: 3;\n}\n.column_section_content[data-v-38eda408] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-38eda408] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-38eda408] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-38eda408]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 

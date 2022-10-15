@@ -22,6 +22,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', InitialInventoryController::class);
         Route::get('/list', 'InitialInventoryController@list');
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
+        Route::get('/get_roll_info/{id}/{gate_id}', 'InitialInventoryController@get_roll_info');
+        Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
     });
 
     /* inspection */
@@ -29,9 +32,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
 
-        Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');      
-        Route::get('/fabric-inspection-list', 'FabricInspectionController@list');      
-        Route::get('/fabric-inspection-roll', 'FabricInspectionController@rollList');      
+        Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');
+        Route::get('/fabric-inspection-list', 'FabricInspectionController@list');
+        Route::get('/fabric-inspection-roll', 'FabricInspectionController@rollList');
 
         /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');

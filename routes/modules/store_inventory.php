@@ -1,7 +1,12 @@
 <?php
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
-
+    //Reports
+    Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
+        Route::get('builder', 'ReportBuilderController@index');
+        Route::get('builder/data', 'ReportBuilderController@report_data');
+    });
+    
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');

@@ -9,16 +9,18 @@ $segment4 = request()->segment(4);
 
 <nav class="iq-sidebar-menu">
     <ul id="iq-sidebar-toggle" class="iq-menu">
+        <li>
+            <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+        </li>
         @if ($user->can(['Store Inventory Dashboard']))
             <li class="{{ $segment1 == 'store_inventory' && $segment2 == null ? 'active' : '' }}">
-                <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard
+                <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Store Dashboard
                     </span></a>
             </li>
         @endif
-        @if ($user->hasRole(['Store Inventory Report']))
-            <li class="@if ($segment3 == 'builder') active @endif"><a href="#">
-                    <i class="las la-search"></i>
-                    &nbsp; Search</a>
+        @if (auth()->user()->canany(['Store Search Reports']))
+            <li class="@if ($segment2 == 'reports' && $segment3 == 'builder') active @endif">
+                <a href="{{ url('store_inventory/reports/builder') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
             </li>
         @endif
 

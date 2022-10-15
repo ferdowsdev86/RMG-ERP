@@ -17,7 +17,7 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="tableData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2" >
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
@@ -26,8 +26,8 @@
                                         </template>
 
                                         <template #item.actions="{ item }">
-                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Initial Stage" @click="billReceiveHistory(item, tableData.indexOf(item))">
-                                                <i class="las la-clipboard-list text-yellow f-25"></i>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
+                                                <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
                                             
                                         </template>
@@ -42,7 +42,134 @@
                 </v-app>
             </div>
         </div>
+        <!-- inspection modal -->
+        <div class="modal fade apps-modal" id="inspectionDialog" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 65%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 300px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Inspection</h5>
+                        <hr>
+                        <div class="item_section modal-main-containers1">
+                            <div class="row">
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="before_wash_length" v-model="fields.before_wash_length" placeholder="Before Wash Length" autocomplete="off" />
+                                        <label for="before_wash_length">Before Wash Length</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="length_1" v-model="fields.length_1" placeholder="Length 1" autocomplete="off" @input="inputOnChange(fields, 'length')"  />
+                                        <label for="length_1">Length 1</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="length_2" v-model="fields.length_2" placeholder="Length 2" autocomplete="off" @input="inputOnChange(fields, 'length')"  />
+                                        <label for="length_2">Length 2</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="length_3" v-model="fields.length_3" placeholder="Length 3" autocomplete="off" @input="inputOnChange(fields, 'length')"  />
+                                        <label for="length_3">Length 3</label>
+                                    </div>
+                                </div>
+                            </div>
+                         
+                            <div class="row">
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="before_wash_width" v-model="fields.before_wash_width" placeholder="Before Wash Width" autocomplete="off"  />
+                                        <label for="before_wash_width">Before Wash Width</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="width_1" v-model="fields.width_1" placeholder="Width 1" autocomplete="off" @input="inputOnChange(fields, 'width')"  />
+                                        <label for="width_1">Width 1</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="width_2" v-model="fields.width_2" placeholder="Width 2" autocomplete="off" @input="inputOnChange(fields, 'width')"  />
+                                        <label for="width_2">Width 2</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="width_3" v-model="fields.width_3" placeholder="Width 3" autocomplete="off" @input="inputOnChange(fields, 'width')"  />
+                                        <label for="width_3">Width 3</label>
+                                    </div>
+                                </div>
+                            </div>
 
+                            <div class="row">
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="avg_length" v-model="fields.avg_length" placeholder="Average Length" autocomplete="off" readonly />
+                                        <label for="avg_length">Avg Length</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="avg_width" v-model="fields.avg_width" placeholder="Average Width" autocomplete="off" readonly />
+                                        <label for="avg_width">Avg Width</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="shrinkage_length" v-model="fields.shrinkage_length" placeholder="Shrinkage Length" autocomplete="off" readonly />
+                                        <label for="shrinkage_length">Shrinkage Length</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="shrinkage_width" v-model="fields.shrinkage_width" placeholder="Shrinkage Width" autocomplete="off" readonly />
+                                        <label for="shrinkage_width">Shrinkage Width</label>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="row">
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="shrinkage_group" v-model="fields.shrinkage_group" placeholder="Shrinkage Group" autocomplete="off"  />
+                                        <label for="shrinkage_group">Shrinkage Group</label>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="shade" v-model="fields.shade" placeholder="Shade" autocomplete="off"  />
+                                        <label for="shade">Shade</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" id="remarks" v-model="fields.remarks" placeholder="Remarks" autocomplete="off"  />
+                                        <label for="remarks">Remarks</label>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                        <hr class="">
+                        <div class="row">
+                            <div class="col-sm-6"></div>
+                            <div class="col-sm-3">
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="save()"> <i class="fa fa-save"></i> Save </button> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- inspection modal -->
     </div>
 </template>
 <script>
@@ -55,6 +182,7 @@
                 totalDesserts: 0,
                 options: {},
                 search: "",
+                fields: {},
                 headers: [
                     {
                         text: "SL.",
@@ -194,7 +322,9 @@
             },
         },
         computed: {
-            //
+            filteredData() {
+                return this.tableData;
+            }
         },
         methods: {
             getDataLoad() {
@@ -202,35 +332,80 @@
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
                 axios.get(this.url + "/store_inventory/inspection/fabric-inspection-roll", {
-                        params: {
-                            search: self.search,
-                            columns: self.headers,
-                            sortBy: sortBy[0],
-                            sortDesc: sortDesc[0],
-                            page: page,
-                            itemsPerPage: itemsPerPage,
-                        },
-                    })
-                    .then((response) => {
-                        // console.log(response.data);
-                        self.tableData = response.data.data;
-                        self.totalDesserts = response.data.total;
-                        self.loading = false;
-                    })
-                    .catch((error) => {
-                        $(".app-loader").hide();
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
+                    params: {
+                        search: self.search,
+                        columns: self.headers,
+                        sortBy: sortBy[0],
+                        sortDesc: sortDesc[0],
+                        page: page,
+                        itemsPerPage: itemsPerPage,
+                    },
+                })
+                .then((response) => {
+                    // console.log(response.data);
+                    self.tableData = response.data.data;
+                    self.totalDesserts = response.data.total;
+                    self.loading = false;
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
             },
+            inspectionAction(item, key){
+                this.fields = item;
+                $("#inspectionDialog").modal('show');
+            }, 
+            inputOnChange(item, type){
+                let beforeType = item['before_wash_'+type] !== ''?parseFloat(item['before_wash_'+type]):0;
+                let actWidth = item.act_width !== ''?parseFloat(item.act_width):0;
+                let type1 = item[type+'_1'] != ''?parseFloat(item[type+'_1']):0; 
+                let type2 = item[type+'_2'] != ''?parseFloat(item[type+'_2']):0;
+                let type3 = item[type+'_3'] != ''?parseFloat(item[type+'_3']):0;
+                let typeSum = parseFloat(parseFloat(type1) + parseFloat(type2) + parseFloat(type3));
+                let avg = 0;
+                if(typeSum !== 0){
+                    avg = parseFloat(typeSum/3).toFixed(2);
+                }
+                item['avg_'+type] = avg;
+                let shrinkage = parseFloat(avg) - parseFloat(actWidth);
+                let shrinkageGroup = 0;
+                if(shrinkage !== 0 && beforeType !== 0){
+                    shrinkageGroup = (parseFloat(avg) - parseFloat(actWidth))/parseFloat(beforeType);
+                }
+                item['shrinkage_'+type] = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+
+            },
+            save() {
+                let self = this;
+                axios.post(this.url+"/store_inventory/inspection/fabric-inspection",this.fields)
+                .then(function (response) {
+                    if (response.data.type === "success") {
+                        setTimeout(function () {
+                            //self.fields.editable = 'edit';
+                            $("#inspectionDialog").modal('hide');
+                        }, 300);
+                    }
+                    $.notify(response.data.message, response.data.type);
+                });
+            },
+            row_classes(item){
+                // if(typeof item.editable !== 'undefined'){
+                //     return "editable_color";
+                // }
+            }
         },
     };
 </script>
-<style>
+<style scoped>
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;
         height: auto !important;
+    }
+    .editable_color {
+        background: #acffac;
     }
     .vs__search,
     .vs__search:focus {

@@ -56571,11 +56571,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           'show': false
         }
       },
-      invoices: [],
+      challans: [],
       dialog: false,
       fields: {
         report_type: "four_point_inspection",
-        invoices: [],
+        challans: [],
         unit: [],
         from_date: "",
         to_date: "",
@@ -56654,7 +56654,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       var flag = true;
       var message = '';
 
-      if (this.fields.challan_no !== null) {
+      if (!this.fields.challans.length) {
         flag = false;
         message = "Challan No required!";
       }
@@ -56675,8 +56675,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     reportChange: function reportChange() {
       this.reportShow = false;
       this.columnSection = false;
-      this.invoices = [];
-      this.fields.invoices = [];
+      this.challans = [];
+      this.fields.challans = [];
       this.fields.from_date = "";
       this.fields.to_date = "";
       this.availableColumn = this.fields.columns;
@@ -56707,7 +56707,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       loading(true);
       axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
-        _this2.invoices = response.data;
+        _this2.challans = response.data;
       })["catch"](function (error) {
         console.log(error);
         _this2.errors = true;
@@ -198247,11 +198247,11 @@ var render = function render() {
     staticClass: "form-group has-float-label select-search-group capitalize has-required"
   }, [_c("v-select", {
     attrs: {
-      options: _vm.invoices,
+      options: _vm.challans,
       filterable: false,
-      label: "invoice_no",
-      reduce: function reduce(invoice) {
-        return invoice.id;
+      label: "challan_no",
+      reduce: function reduce(challan) {
+        return challan.id;
       },
       placeholder: "Type To Search Challan No. ..."
     },
@@ -198259,17 +198259,17 @@ var render = function render() {
       search: _vm.onSearchInvoice
     },
     model: {
-      value: _vm.fields.invoice_id,
+      value: _vm.fields.challans,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "invoice_id", $$v);
+        _vm.$set(_vm.fields, "challans", $$v);
       },
-      expression: "fields.invoice_id"
+      expression: "fields.challans"
     }
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("Type To Search Challan No.\n                                    ...")])], 2), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "invoice_no"
+      "for": "challan_no"
     }
   }, [_vm._v("Chllan No.")])], 1), _vm._v(" "), _c("div", {
     staticClass: "row mt-2",
@@ -198538,19 +198538,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_vm._m(2), _vm._v(" "), _c("td", {
-    attrs: {
-      width: "20%"
-    }
-  }, [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.inv_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", {
-    attrs: {
-      width: "25%"
-    }
-  }, [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.sup_name))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
-    attrs: {
-      width: "20%"
-    }
-  }, [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_receive_qty) + " Rolls")])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.b_shortname))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.qty) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.construction))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.width))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_inspected_rolls) + " Rolls " + _vm._s(_vm.resultData.total_inspected_yds) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_description))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.weight))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_point) + "%")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_vm._m(2), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.inv_no))]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.sup_name))]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_receive_qty) + " Rolls")])]), _vm._v(" "), _c("tr", [_vm._m(5), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.b_shortname))]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_no))]), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.qty) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.construction))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.width))]), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_inspected_rolls) + " Rolls " + _vm._s(_vm.resultData.total_inspected_yds) + " Yds")])]), _vm._v(" "), _c("tr", [_vm._m(11), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.stl_description))]), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.weight))]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.resultData.total_point) + "%")])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-1"
   }, [_vm._l(_vm.resultData.fabric_inspection, function (fabric, i) {
     return [_c("table", {
@@ -199035,29 +199023,17 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
-    attrs: {
-      width: "10%"
-    }
-  }, [_c("b", [_vm._v("Invoice No.")])]);
+  return _c("td", [_c("b", [_vm._v("Invoice No.")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
-    attrs: {
-      width: "15%"
-    }
-  }, [_c("b", [_vm._v("Mill")])]);
+  return _c("td", [_c("b", [_vm._v("Mill")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
-    attrs: {
-      width: "10%"
-    }
-  }, [_c("b", [_vm._v("Total Rolls")])]);
+  return _c("td", [_c("b", [_vm._v("Total Rolls")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

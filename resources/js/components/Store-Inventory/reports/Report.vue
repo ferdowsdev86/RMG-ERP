@@ -255,7 +255,7 @@
                                 </div>
 
                                 <div class="col-md-12 px-1">
-                                    <table>
+                                    <table class="table table-borderless footer-table">
                                         <tbody>
                                             <tr>
                                                 <td width="20%"><b>Action:</b></td>

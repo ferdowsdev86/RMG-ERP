@@ -56900,16 +56900,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     setComment: function setComment() {
       var _this3 = this;
 
-      if (this.challans.filter(function (challan) {
-        return parseInt(challan.id) == parseInt(_this3.fields.challans);
-      }).length) {
-        console.log('ok');
-        this.fields.comment = this.challans.filter(function (challan) {
-          return parseInt(challan.id) == parseInt(_this3.fields.challans);
-        })[0].comment;
-      }
-
-      console.log('okkk');
+      this.fields.comment = '';
+      axios.get("/store_inventory/reports/invoice-comment/".concat(this.fields.challans)).then(function (response) {
+        _this3.fields.comment = response.data;
+      })["catch"](function (error) {
+        console.log(error);
+        _this3.errors = true;
+      });
     }
   },
   mounted: function mounted() {
@@ -200095,7 +200092,9 @@ var render = function render() {
     }) : _vm._e()], 2)])])];
   })], 2), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-1"
-  }, [_c("table", [_c("tbody", [_c("tr", [_vm._m(14), _vm._v(" "), _c("td", {
+  }, [_c("table", {
+    staticClass: "table table-borderless footer-table"
+  }, [_c("tbody", [_c("tr", [_vm._m(14), _vm._v(" "), _c("td", {
     attrs: {
       width: "80%"
     }

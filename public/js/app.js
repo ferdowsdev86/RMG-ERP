@@ -56652,6 +56652,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     filter: function filter() {
       var data = $.param(this.fields);
       var flag = true;
+      var message = '';
+
+      if (this.fields.challan_no !== null) {
+        flag = false;
+        message = "Challan No required!";
+      }
 
       if (flag) {
         this.reportShow = true;
@@ -56661,6 +56667,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
             report_type: data
           }
         });
+      } else {
+        $.notify(message, "error");
       }
     },
     //On Change Report Type Show Available Columns Checked According to Report Types
@@ -198208,7 +198216,7 @@ var render = function render() {
   }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_c("div", {
-    staticClass: "form-group has-float-label select-search-group capitalize"
+    staticClass: "form-group has-float-label select-search-group capitalize has-required"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getType,
@@ -198216,7 +198224,8 @@ var render = function render() {
       reduce: function reduce(report_type) {
         return report_type.value;
       },
-      placeholder: "Choose report type..."
+      placeholder: "Choose report type...",
+      required: ""
     },
     on: {
       input: _vm.reportChange
@@ -198235,7 +198244,7 @@ var render = function render() {
   }, [_vm._v("Report Type ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "report_format_section"
   }, [_c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-float-label select-search-group capitalize has-required"
   }, [_c("v-select", {
     attrs: {
       options: _vm.invoices,
@@ -198244,7 +198253,8 @@ var render = function render() {
       reduce: function reduce(invoice) {
         return invoice.id;
       },
-      placeholder: "Type To Search Invoice No. ..."
+      placeholder: "Type To Search Challan No. ...",
+      required: ""
     },
     on: {
       search: _vm.onSearchInvoice
@@ -198258,7 +198268,11 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search Invoice No.\n                                    ...")])], 2)], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("Type To Search Challan No.\n                                    ...")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_designation"
+    }
+  }, [_vm._v("Challan No ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"

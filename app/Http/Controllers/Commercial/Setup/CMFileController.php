@@ -7,9 +7,18 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\CMFile;
 use Illuminate\Support\Facades\Validator;
+use App\Services\Common\CommonService;
+
 
 class CMFileController extends Controller
 {
+
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -19,11 +28,17 @@ class CMFileController extends Controller
     {
 
         $unit = DB::table("hr_unit")->get();
-        unset($unit[3],$unit[4],$unit[5]);
+        unset($unit[3],$unit[4],$unit[5],$unit[6]);
         $data['unit'] = $unit;
         $data['cmFile']  = CMFile::with('unit')->orderBy('id', 'desc')->get();
         return view('commercial.setup.cm_file',compact('data'));
     }
+
+    public function list(Request $request)
+   {
+	$query = CMFile::with('unit');
+	return $this->commService->sortPaginate($query, $request);
+   }
 
   
     /**

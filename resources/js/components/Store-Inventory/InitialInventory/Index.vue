@@ -56,32 +56,26 @@
                                             </a>
                                         </template>
 
-                                        <!-- <template
+                                        <template
                                             v-slot:item.actions="{ item }"
                                         >
-                                            <a
-                                                class="btn btn-xs btn-info text-white"
-                                                @click="
-                                                    editMachineLibrary(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
+                                            <button
+                                                :disabled="
+                                                    item.gate_in_status <2
+                                                        ? true
+                                                        : false
                                                 "
-                                                ><i
-                                                    class="ace-icon fa fa-pencil bigger-120"
-                                                ></i
-                                            ></a>
-                                            <a
-                                                class="btn btn-xs btn-danger text-white"
-                                                @click="
-                                                    deleteMachineLibrary(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
+                                                type="button"
+                                                class="btn btn-sm"
+                                                :class="
+                                                    item.gate_in_status <2
+                                                        ? 'btn-secondary'
+                                                        : 'btn-info'
                                                 "
-                                                ><i class="fa fa-trash"></i
-                                            ></a>
-                                        </template> -->
+                                            >
+                                                <i class="las la-list-ul"></i>
+                                            </button>
+                                        </template>
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -102,7 +96,7 @@
                                     "
                                 >
                                     <div>
-                                        <h6>Inventory</h6>
+                                        <h6><b>Inventory</b></h6>
                                     </div>
                                     <!-- <div>
                                         <input
@@ -390,19 +384,20 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                // {
-                //     text: "Actions",
-                //     value: "actions",
-                //     //   width: "25%",
-                //     align: "center",
-                //     sortable: false,
-                //     divider: true,
-                // },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    //   width: "25%",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
             ],
             tableData: [],
             inputField:{
                 gate_in_id: null,
-                pi_data:[],
+                pi_data: [],
+                selected_index: null,
             },
             errors: {},
         };
@@ -490,6 +485,7 @@ export default {
                     if(response.data.type=='success'){
                         this.inputField.pi_data = Object.values(response.data.child_data);
                         this.inputField.gate_in_id = item.gate_in_id;
+                        this.inputField.selected_index = this.tableData.indexOf(item);
                         this.dialog = true;
                     }
                 });
@@ -499,6 +495,7 @@ export default {
                 .then(response => {
                     if (response.data.type === "success") {
                         $.notify(response.data.message, response.data.type);
+                        this.tableData[this.inputField.selected_index].gate_in_status = 2;
                         this.dialog = false;
                     }
 

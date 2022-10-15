@@ -234,12 +234,12 @@
             },
 
             addDeclaration() {
-                (this.fields = {
+                this.fields = {
                     country_id: "",
                     buyer_id: "",
                     Status: "",
-                }),
-                    (this.modalType = "Add");
+                },
+                    this.modalType = "Add";
                 this.modalTitle = `Add Declaration Setup`;
                 this.dialog = true;
             },

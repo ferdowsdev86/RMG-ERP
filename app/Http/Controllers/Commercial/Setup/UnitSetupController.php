@@ -26,7 +26,8 @@ class UnitSetupController extends Controller
     {
         //
         $data['unit']= Unit::get();
-        $data['unitSetup'] = UnitSetup::with('unit')->orderByDesc('id')->get();
+       // $data['unitSetup'] = UnitSetup::with('unit')->orderByDesc('id')->get();
+       $data['unitSetup'] =[];
         return view('commercial.setup.unit_setup', compact('data'));
     }
 

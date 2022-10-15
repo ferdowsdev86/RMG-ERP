@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\BankAccountType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator, DBname;
+use App\Services\Common\CommonService;
 
 class BankAccountTypeController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,15 @@ class BankAccountTypeController extends Controller
      */
     public function index()
     {
-        //
-        $bank_account = BankAccountType::orderBy('id', 'desc')->get();
+         //$bank_account = BankAccountType::orderBy('id', 'desc')->get();
+        $bank_account = [];
         return view('commercial.setup.bank_account_type',compact('bank_account'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = BankAccountType::select('id','acc_type_name','created_by','created_at','updated_at','status');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

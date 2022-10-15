@@ -36,9 +36,33 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
-        Route::get('four-point-inspection/roll-list/{id}', 'FourPointInspectionController@roll_list');
+        Route::get('four-point-inspection/fabric-roll/{barcode}', 'FourPointInspectionController@fabric_roll_data');
+        Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
 
         /* End :: Four Point Inspection */
     });
 
+    
+    Route::group(['prefix' => 'final_inventory'], function () {
+        Route::resource('/', FinalInventoryController::class);
+        Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
+    });
+
+});
+//setup
+Route::resource('store_inventory/setup/defect_point', 'StoreInventory\Setup\DefectPointController');
+Route::get('store_inventory/setup/defect_point_list', 'StoreInventory\Setup\DefectPointController@list');
+
+Route::resource('store_inventory/setup/warehouse', 'StoreInventory\Setup\WarehouseController');
+Route::get('store_inventory/setup/warehouse_list', 'StoreInventory\Setup\WarehouseController@list');
+
+Route::resource('store_inventory/setup/bin', 'StoreInventory\Setup\BinController');
+Route::get('store_inventory/setup/bin_list', 'StoreInventory\Setup\BinController@list');
+
+Route::group(['prefix' => 'store_inventory/reports'], function () {
+    Route::get('builder', 'StoreInventory\Reports\ReportBuilderController@index');
+    Route::group(['prefix' => 'builder'], function () {
+        Route::get('data', 'StoreInventory\Reports\ReportBuilderController@report_data');
+    });
+    Route::get('invoices', 'StoreInventory\Reports\ReportBuilderController@invoice_list');
 });

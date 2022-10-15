@@ -1,15 +1,14 @@
 @extends('store_inventory.layout')
 @section('title', 'Search')
 
-@section('main-content')
 @push('css')
 <style type="text/css">
     .single-employee-search {
       margin-top: 82px !important;
     }
-    .view:hover, .view:hover{
+    .view:hover{
       color: #ccc !important;
-      
+
     }
     .view i{
       font-size: 25px;
@@ -74,29 +73,35 @@
 </style>
 
 @endpush
+
+@section('main-content')
+
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#">Store</a>
+
+                    <a href="#">Store Inventory</a>
                 </li>
-                <li class="#"> Reports</li>
-                <li class="active"> Search</li>
+                <li>
+                    <a href="#">Reports</a>
+                </li>
+                <li class="active">Dynamic Reports</li>
             </ul>
         </div>
+        @include('inc/message')
+        <store-inventory-report :attributes="{{ json_encode($data) }}" />
 
-        <div class="page-content"> 
-            <div class="row">
-                <div class="col-12">
-                    <store-adv-report :attributes="{{ json_encode($data) }}"></store-adv-report>
-                </div>
-            </div>
-        </div><!-- /.page-content -->
     </div>
 </div>
-@push('js')
 
-@endpush
 @endsection
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main-menu');
+    });
+</script>
+@endpush

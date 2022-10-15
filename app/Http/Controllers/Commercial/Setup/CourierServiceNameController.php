@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\CourierServiceName;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
+use App\Services\Common\CommonService;
 
 class CourierServiceNameController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,16 @@ class CourierServiceNameController extends Controller
      */
     public function index()
     {
-        $courier_service_name = CourierServiceName::orderBy('id', 'desc')->get();
+        //$courier_service_name = CourierServiceName::orderBy('id', 'desc')->get();
         // dd($courier_service_name);
+        $courier_service_name =[];
         return view('commercial.setup.courier_service_name',compact('courier_service_name'));
+    }
+
+    public function list(Request $request)
+    {
+        $query = CourierServiceName::select('id','courier_service_name','short_name','created_at','created_by','updated_at','status');
+        return $this->commService->sortPaginate($query, $request);
     }
 
     /**

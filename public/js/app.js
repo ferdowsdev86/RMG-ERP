@@ -45176,6 +45176,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         from_date: "",
         to_date: "",
         ex_factory_date: "",
+        ex_factory_from: "",
+        ex_factory_to: "",
         delivery_date: "",
         order_no: "",
         po_no: "",
@@ -45544,6 +45546,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.fields.from_date = "";
       this.fields.to_date = "";
       this.fields.ex_factory_date = "";
+      this.fields.ex_factory_from = "";
+      this.fields.ex_factory_to = "";
       this.fields.delivery_date = "";
       this.fields.order_no = "";
       this.fields.po_no = "";
@@ -45954,6 +45958,10 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           $.notify("To date must be greater than or equal from date", "error");
         }
       }
+    },
+    dateChange: function dateChange(from, to) {
+      var self = this;
+      self.fields[to] = self.fields[from];
     }
   },
   mounted: function mounted() {
@@ -173323,13 +173331,51 @@ var render = function render() {
       "for": "year"
     }
   }, [_vm._v("Year")])]) : _vm._e(), _vm._v(" "), _vm.exFactoryDateSection ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm.exFactoryDateSection ? _c("div", {
     staticClass: "form-group has-float-label select-search-group"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.ex_factory_date,
-      expression: "fields.ex_factory_date"
+      value: _vm.fields.ex_factory_from,
+      expression: "fields.ex_factory_from"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "to_date_from",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.ex_factory_from
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "ex_factory_from", $event.target.value);
+      }, function ($event) {
+        return _vm.dateChange("ex_factory_from", "ex_factory_to");
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_from"
+    }
+  }, [_vm._v("Ex Factory Date From")])]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_vm.exFactoryDateSection ? _c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.ex_factory_to,
+      expression: "fields.ex_factory_to"
     }],
     staticClass: "report_date datepicker form-control",
     attrs: {
@@ -173339,20 +173385,20 @@ var render = function render() {
       autocomplete: "off"
     },
     domProps: {
-      value: _vm.fields.ex_factory_date
+      value: _vm.fields.ex_factory_to
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fields, "ex_factory_date", $event.target.value);
+        _vm.$set(_vm.fields, "ex_factory_to", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "ex_factory_date"
+      "for": "ex_factory_to"
     }
-  }, [_vm._v("Ex Factory Date")])]) : _vm._e(), _vm._v(" "), _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "order_po_details" && _vm.fields.report_type !== "sample" ? _c("div", {
+  }, [_vm._v("Ex Factory Date To")])]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "order_po_details" && _vm.fields.report_type !== "sample" ? _c("div", {
     staticClass: "column_section"
   }, [_c("hr", {
     staticClass: "mt-2"

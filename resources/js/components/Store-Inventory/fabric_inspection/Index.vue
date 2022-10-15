@@ -393,6 +393,7 @@
             },
             onSearchInput(){
                 let roll = this.search;
+                
                 $("#id-"+roll).click();
             },
             row_classes(item){

@@ -51,12 +51,12 @@
                                     @search="onSearchInvoice"
                                     label="invoice_no"
                                     :reduce="(invoice) => invoice.id"
-                                    placeholder="Type To Search Invoice No. ...">
+                                    placeholder="Type To Search Challan No. ...">
                                     <template slot="no-options"
-                                        >Type To Search Invoice No.
+                                        >Type To Search Challan No.
                                         ...</template>
                                 </v-select>
-
+                                <label for="invoice_no">Chllan No.</label>
                             </div>
                             <div class="row mt-2" id="range-form">
                                 <div class="col">

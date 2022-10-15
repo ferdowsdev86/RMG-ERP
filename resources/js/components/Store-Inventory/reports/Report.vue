@@ -79,41 +79,41 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    
-                                    <table class="table table-bordered table-sm" style="width:100%">
+                                    <hr>
+                                    <table class="table table-borderless table-sm basic-info" style="width:100%">
                                         <tbody>
                                             <tr>
-                                                <td><b>Invoice No.</b></td>
-                                                <td>{{ resultData.inv_no }}</td>
-                                                <td><b>Mill</b></td>
-                                                <td>{{ resultData.sup_name }}</td>
-                                                <td><b>Total Rolls</b></td>
-                                                <td>{{ resultData.total_receive_qty }} Rolls</td>
+                                                <td width="10%"><b>Invoice No.</b></td>
+                                                <td width="20%"><b>: </b>{{ resultData.inv_no }}</td>
+                                                <td width="15%"><b>Mill</b></td>
+                                                <td width="25%"><b>: </b>{{ resultData.sup_name }}</td>
+                                                <td width="10%"><b>Total Rolls</b></td>
+                                                <td width="20%"><b>: </b>{{ resultData.total_receive_qty }} Rolls</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Buyer</b></td>
-                                                <td>{{ resultData.b_shortname }}</td>
+                                                <td><b>: </b>{{ resultData.b_shortname }}</td>
                                                 <td><b>Style No.</b></td>
-                                                <td>{{ resultData.stl_no }}</td>
+                                                <td><b>: </b>{{ resultData.stl_no }}</td>
                                                 <td><b>Total Yds</b></td>
-                                                <td>{{ resultData.qty }} Yds</td>
+                                                <td><b>: </b>{{ resultData.qty }} Yds</td>
                                             </tr>
                                             <tr>
                                                 
                                                 <td><b>Fabric Construction</b></td>
-                                                <td>{{ resultData.construction }}</td>
+                                                <td><b>: </b>{{ resultData.construction }}</td>
                                                 <td><b>Finishing Width</b></td>
-                                                <td>{{ resultData.width }}</td>
+                                                <td><b>: </b>{{ resultData.width }}</td>
                                                 <td><b>Sample Roll</b></td>
-                                                <td>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
+                                                <td><b>: </b>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Fabric Content</b></td>
-                                                <td>{{ resultData.stl_description }}</td>
+                                                <td><b>: </b>{{ resultData.stl_description }}</td>
                                                 <td><b>Finishing Weight</b></td>
-                                                <td>{{ resultData.weight }}</td>
+                                                <td><b>: </b>{{ resultData.weight }}</td>
                                                 <td><b>Defect Point/100sq. yds</b></td>
-                                                <td>{{ resultData.total_point }}%</td>
+                                                <td><b>: </b>{{ resultData.total_point }}%</td>
                                             </tr>
                                         </tbody>
                                      </table>

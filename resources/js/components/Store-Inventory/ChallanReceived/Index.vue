@@ -181,7 +181,7 @@ export default {
                     value: "package",
                     align: "center",
                     // width: "60px",
-                    filterable: true,
+                    filterable: false,
                     divider: true,
                 },
                 {

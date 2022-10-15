@@ -83,12 +83,12 @@
                                     <table class="table table-borderless table-sm basic-info" style="width:100%">
                                         <tbody>
                                             <tr>
-                                                <td width="10%"><b>Invoice No.</b></td>
-                                                <td width="20%"><b>: </b>{{ resultData.inv_no }}</td>
-                                                <td width="15%"><b>Mill</b></td>
-                                                <td width="25%"><b>: </b>{{ resultData.sup_name }}</td>
-                                                <td width="10%"><b>Total Rolls</b></td>
-                                                <td width="20%"><b>: </b>{{ resultData.total_receive_qty }} Rolls</td>
+                                                <td><b>Invoice No.</b></td>
+                                                <td><b>: </b>{{ resultData.inv_no }}</td>
+                                                <td><b>Mill</b></td>
+                                                <td><b>: </b>{{ resultData.sup_name }}</td>
+                                                <td><b>Total Rolls</b></td>
+                                                <td><b>: </b>{{ resultData.total_receive_qty }} Rolls</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Buyer</b></td>

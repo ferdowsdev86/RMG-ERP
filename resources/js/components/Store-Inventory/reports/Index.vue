@@ -44,18 +44,18 @@
                             <hr />
 
                             <div class="form-group has-float-label select-search-group capitalize has-required">
-                                <v-select v-model="fields.invoice_id"
-                                    :options="invoices"
+                                <v-select v-model="fields.challans"
+                                    :options="challans"
                                     :filterable="false"
                                     @search="onSearchInvoice"
-                                    label="invoice_no"
-                                    :reduce="(invoice) => invoice.id"
+                                    label="challan_no"
+                                    :reduce="(challan) => challan.id"
                                     placeholder="Type To Search Challan No. ...">
                                     <template slot="no-options"
                                         >Type To Search Challan No.
                                         ...</template>
                                 </v-select>
-                                <label for="invoice_no">Chllan No.</label>
+                                <label for="challan_no">Chllan No.</label>
                             </div>
                             <div class="row mt-2" id="range-form">
                                 <div class="col">
@@ -186,11 +186,11 @@ export default {
             showAttributes:{
                 unit:{'show':false},
             },
-            invoices: [],
+            challans: [],
             dialog:false,
             fields: {
                 report_type: "four_point_inspection",
-                invoices: [],
+                challans: [],
                 unit: [],
                 from_date: "",
                 to_date: "",
@@ -276,7 +276,7 @@ export default {
             let data = $.param(this.fields);
             let flag = true;
             let message = '';
-            if(this.fields.challan_no !== null){
+            if(!this.fields.challans.length){
                 flag = false;
                 message = "Challan No required!";
             }
@@ -294,8 +294,8 @@ export default {
         reportChange() {
             this.reportShow = false;
             this.columnSection = false;
-            this.invoices = [];
-            this.fields.invoices = [];
+            this.challans = [];
+            this.fields.challans = [];
             this.fields.from_date = "";
             this.fields.to_date = ""; 
             this.availableColumn = this.fields.columns;
@@ -336,7 +336,7 @@ export default {
                     `/store_inventory/reports/invoices?search_text=${search}`
                 )
                 .then((response) => {
-                    this.invoices = response.data;
+                    this.challans = response.data;
                 })
                 .catch((error) => {
                     console.log(error);

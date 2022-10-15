@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\StoreInventroy\GateIn;
 use App\Services\Common\CommonService;
 use DB;
 use Illuminate\Http\Request;
-use Validator;
+use Validator, Image;
 
 class GateInController extends Controller
 {
@@ -108,7 +109,7 @@ class GateInController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $master_data = DB::table('mbmcomm.import_master as a')
@@ -124,11 +125,11 @@ class GateInController extends Controller
                 ->where('a.id', $id)->first();
             $gate_in_code =  date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
 
-            DB::table('mbm_store_inventory.gate_in')->updateOrInsert(
-                ['import_master_id' => $id],
+             $sData = GateIn::updateOrCreate(
+                ['challan_no' => $request->challan_no],
                 [
                     'gate_in_code' => $gate_in_code,
-                    'challan_no' => $request->challan_no,
+                    'import_master_id' => $id,
                     'mr_cat_id' => $master_data->mr_cat_id ?? null,
                     'mr_supplier_id' => $master_data->mr_supplier_id ?? null,
                     'mr_style_stl_id' => $master_data->mr_style_stl_id ?? null,
@@ -145,7 +146,44 @@ class GateInController extends Controller
                     'receive_date' => $request->receive_date,
                     'received_by' => auth()->user()->id,
                 ]);
+            $id = $sData->id;
+            $file = [];
+            $folderPath = "assets/images/gate_in/";
+            if ($request->images) {
+                DB::table('mbm_store_inventory.st_file')
+                ->where('subject_id', $id)
+                ->where('subject_type', 'gate_in')
+                ->delete();
 
+                foreach ($request->images as $key => $value) {
+                    $matches = explode(";base64,", $value);
+                    $imageData = base64_decode($matches[1]);
+                    $image = imagecreatefromstring($imageData);
+                    $img = Image::make($imageData);
+                            
+                    $filename = rand(1,1000).date('dmyhis').".jpg";
+                    $directory = $folderPath.date("Y").'/'.date("m").'/'.date("d").'/';
+                    //If the directory doesn't already exists.
+                    if(!is_dir($directory)){
+                        //Create our directory.
+                        mkdir($directory, 755, true);
+                    }
+
+                    $as_pic = '/'.$directory . $filename;
+                    // $img->resize(800, null, function ($constraint) {
+                    //     $constraint->aspectRatio();
+                    // })
+                    $img->save(public_path( $as_pic ) );
+                    DB::table('mbm_store_inventory.st_file')
+                    ->insert([
+                        'subject_id' => $id,
+                        'subject_type' => 'gate_in',
+                        'file' => $as_pic,
+                        'created_by' => auth()->user()->id
+                    ]);
+                }
+            }
+            
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive data Has Been Updated Successfully';

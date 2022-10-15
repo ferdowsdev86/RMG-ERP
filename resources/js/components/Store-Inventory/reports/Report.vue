@@ -1,25 +1,18 @@
 <template>
     <div>
-        <div v-if="loader">
+        <div class="row" v-if="loader">
+
             <div class="col">
                 <div class="panel">
                     <div class="panel-body pt-5">
                         <div class="pageload report-section-fixed">
-                            <div class="animationLoading">
-                                <div id="container-loader">
-                                    <div id="one"></div>
-                                    <div id="two"></div>
-                                    <div id="three"></div>
-                                </div>
-                                <div id="four"></div>
-                                <div id="five"></div>
-                                <div id="six"></div>
-                            </div>
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
         <div v-else>
             <!-- Start :: Four Point Inspection Report (Arman) -->
             <div v-if="fields.report_type === 'four_point_inspection'">
@@ -451,6 +444,7 @@
     </div>
 </template>
 <script>
+
 import moment from "moment";
 
 export default {

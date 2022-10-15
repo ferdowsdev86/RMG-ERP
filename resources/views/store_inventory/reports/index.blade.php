@@ -1,11 +1,12 @@
 @extends('store_inventory.layout')
 @section('title', 'Search')
+
 @push('css')
 <style type="text/css">
     .single-employee-search {
       margin-top: 82px !important;
     }
-    .view:hover, .view:hover{
+    .view:hover{
       color: #ccc !important;
 
     }
@@ -72,6 +73,7 @@
 </style>
 
 @endpush
+
 @section('main-content')
 
 <div class="main-content">
@@ -80,6 +82,7 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
+
                     <a href="#">Store Inventory</a>
                 </li>
                 <li>

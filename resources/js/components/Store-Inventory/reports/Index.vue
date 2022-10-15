@@ -17,7 +17,7 @@
                                         openNav('invoice', 'mouseleave')
                                     "
                                 >
-                                    Chllan
+                                    Challan
                                 </button>
                             </div>
                             <div class="col-sm-9 input-col z-index-1">
@@ -167,10 +167,12 @@
                 v-if="reportShow"
             >
             </router-view>
+
         </div>
     </div>
 </template>
 <script>
+
 import VueRouter from "vue-router";
 import Report from "./Report";
 const router = new VueRouter({

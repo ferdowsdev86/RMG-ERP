@@ -65,6 +65,7 @@
                                                         ? true
                                                         : false
                                                 "
+                                                @click="roll_entry_modal(item)"
                                                 type="button"
                                                 class="btn btn-sm"
                                                 :class="
@@ -113,8 +114,19 @@
                             </v-card-title>
 
                             <v-card-text class="card-padding">
-                                <v-container class="px-0"
-                                    ><div
+                                <v-container class="px-0">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="inputField.width"
+                                            class="form-control"
+                                            id="width"
+                                            placeholder="Please Enter Width"
+                                            style="width: 225px;"
+                                        />
+                                        <label for="width">Width :</label>
+                                    </div>
+                                    <div
                                         class="w-100 table-responsive"
                                         style="height: 385px"
                                     >
@@ -218,11 +230,22 @@
                 </v-app>
             </div>
         </div>
+        <RollEntryModal
+            v-if="rollEntryModal"
+            :data="rollEntryData"
+            :item="rollEntrySelectedItem"
+            @hideModal="rollEntryModal = false"
+        />
     </div>
 </template>
 <script>
+import RollEntryModal from "./RollEntryModal";
+
 export default {
     name: "Initial_inventory_List",
+    components: {
+        RollEntryModal
+    },
     data() {
         return {
             url: window.location.origin,
@@ -237,6 +260,9 @@ export default {
             // bankModal: false,
             // tags: [],
             dialog: false,
+            rollEntryModal: false,
+            rollEntryData: {},
+            rollEntrySelectedItem: null,
             search: "",
             headers: [
                 {
@@ -293,7 +319,7 @@ export default {
                     value: "package",
                     align: "center",
                     // width: "60px",
-                    filterable: true,
+                    filterable: false,
                     divider: true,
                 },
                 {
@@ -398,6 +424,9 @@ export default {
                 gate_in_id: null,
                 pi_data: [],
                 selected_index: null,
+                mr_cat_id: null,
+                pkg_uom_id: null,
+                width: null,
             },
             errors: {},
         };
@@ -485,6 +514,9 @@ export default {
                     if(response.data.type=='success'){
                         this.inputField.pi_data = Object.values(response.data.child_data);
                         this.inputField.gate_in_id = item.gate_in_id;
+                        this.inputField.mr_cat_id = item.mr_cat_id;
+                        this.inputField.pkg_uom_id = item.pkg_uom_id;
+                        this.inputField.width = item.width;
                         this.inputField.selected_index = this.tableData.indexOf(item);
                         this.dialog = true;
                     }
@@ -496,12 +528,28 @@ export default {
                     if (response.data.type === "success") {
                         $.notify(response.data.message, response.data.type);
                         this.tableData[this.inputField.selected_index].gate_in_status = 2;
+                        this.tableData[this.inputField.selected_index].width = this.inputField.width;
                         this.dialog = false;
                     }
 
                 })
                 .catch(err=>{
                     console.log(err);
+                });
+        },
+        roll_entry_modal(item){
+            axios
+                .get(
+                    this.url +
+                        "/store_inventory/initial_inventory/get_roll_info/" +
+                        item.id+"/"+item.gate_in_id
+                )
+                .then((response) => {
+                    if(response.data.type=='success'){
+                        this.rollEntryModal = true;
+                        this.rollEntryData = response.data;
+                        this.rollEntrySelectedItem = item;
+                    }
                 });
         }
 

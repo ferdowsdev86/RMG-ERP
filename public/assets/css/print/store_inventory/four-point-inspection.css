@@ -3,7 +3,7 @@
         font-family: Poppins, sans-serif;color:black;
         /* font-weight: 400; */
     }
-    .address{ font-size: 7pt !important;}
+    .small-text{ font-size: 8pt !important;}
     .print-hide,.hidden-print{display: none;}
     .show-print{visibility:visible;}
     table {
@@ -20,16 +20,19 @@
         border: 1px solid black;
         font-size:8pt;
     }
+    .footer-table{
+        font-size:8pt;
+    }
     .table-bordered td b{
         font-size:8pt;
     }
     .basic-info td,.basic-info td b{font-size:8pt;}
     .basic-info tr td:first-child{width:10%;}
-    .basic-info tr td:nth-child(1){width:20%;background: yellow;}
-    .basic-info tr td:nth-child(2){width:15%;}
-    .basic-info tr td:nth-child(3){width:25%;}
-    .basic-info tr td:nth-child(4){width:10%;}
-    .basic-info tr td:last-child(3){width:20%;}
+    .basic-info tr td:nth-child(2){width:20%;}
+    .basic-info tr td:nth-child(3){width:13%;}
+    .basic-info tr td:nth-child(4){width:27%;}
+    .basic-info tr td:nth-child(5){width:15%;}
+    .basic-info tr td:last-child{width:15%;}
     .roll-table tr td{
         height: 20px !important;padding:2px !important;font-size:8pt;
     }
@@ -46,10 +49,11 @@
     .text-left{text-align:left;}
     .text-center{text-align:center;}
     .text-right{text-align:right;}
+    /* .parent_column{border:0px;border-top:1px solid black;border-bottom:1px solid black;} */
 }
 
 @page{
     size: landscape;
-    margin: 1mm;
+    margin: 5mm;
 
 }

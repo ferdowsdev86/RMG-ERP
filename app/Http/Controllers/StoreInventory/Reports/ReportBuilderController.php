@@ -73,7 +73,7 @@ class ReportBuilderController extends Controller
 
     public function four_point_inspection_report($input)
     {
-
+        
         $from_date = $to_date = '';
         if(isset($input['from_date']) && !empty($input['from_date']))
         {
@@ -92,12 +92,21 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
         ->leftJoin('uom AS um', 'm.uom', 'um.id')
         ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-        ->select('m.id','g.inv_no as invoice_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+        ->select('m.id','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
-        'm.qty','um.measurement_short_name as uom','g.total_receive_qty')
-        ->where('g.id',$input['challans'])
+        'm.qty','um.measurement_short_name as uom','g.total_receive_qty','m.comment')
+        ->where([['g.id',$input['challans']],['m.type',1]])
         ->first();
 
+        if(isset($input['comment']) && !empty($input['comment']))
+        {
+            $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)->update(['comment' => $input['comment']]);
+            if($comment_update)
+            {
+                $inspection_master->comment = $input['comment'];
+            }
+           
+        }
 
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
@@ -112,14 +121,15 @@ class ReportBuilderController extends Controller
             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
         })
         ->get();
-        $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = 0;
+        $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
         if(!$fabric_inspection->isEmpty())
         {
             $total_defect_points = collect($fabric_inspection)->sum('total_point');
             $total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
+            $total_avg_width = number_format((collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls),2,'.','');
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
-            $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * (collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls)),2,'.','');
+            $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
                             ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
 
@@ -152,6 +162,7 @@ class ReportBuilderController extends Controller
         $inspection_master->fabric_inspection = $fabric_inspection;
         $inspection_master->total_inspected_yds = $total_inspected_yds;
         $inspection_master->total_inspected_rolls = $total_inspected_rolls;
+        $inspection_master->total_avg_width = $total_avg_width;
         $inspection_master->total_point = $total_point;
         $inspection_master->total_defect_points = $total_defect_points;
         $data['report'] = $inspection_master;
@@ -247,10 +258,21 @@ class ReportBuilderController extends Controller
     public function invoice_list(Request $request)
     {
         $data =  DB::table('mbm_store_inventory.gate_in')
+        // ->leftJoin('mbm_store_inventory.st_inspection_master as m','gi.id','m.gi_id')
                 ->where('challan_no','LIKE',"%{$request->search_text}%")
                 ->select('id','challan_no')
+                // ->where('m.type',1)
                 ->get();
         return response()->json($data);
+    }
 
+    public function inspection_comment(int $gate_in_id)
+    {
+        $data =  DB::table('mbm_store_inventory.gate_in as gi')
+                ->leftJoin('mbm_store_inventory.st_inspection_master as m','gi.id','m.gi_id')
+                ->where('gi.id',$gate_in_id)
+                ->where('m.type',1)
+                ->value('m.comment');
+        return response()->json($data);
     }
 }

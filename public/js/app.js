@@ -56689,6 +56689,81 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=script&lang=js&":
+/*!****************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=script&lang=js& ***!
+  \****************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "filterGspReport",
+  data: function data() {
+    return {
+      base_url: window.location.origin,
+      date: new Date(),
+      image_src: "",
+      month: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    };
+  },
+  props: ["data", "fields"],
+  created: function created() {},
+  methods: {
+    onScroll: function onScroll(event) {},
+    printFunction: function printFunction() {
+      var printWindow = window.open("", "PRINT", "height=600,width=800");
+      printWindow.document.write("<html><head><title>" + document.title + "</title>");
+      printWindow.document.write("</head><body >"); //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
+      // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+
+      printWindow.document.write(document.getElementById("printarea").innerHTML);
+      printWindow.document.write("</body></html>");
+      printWindow.document.close(); // IE >= 10
+
+      printWindow.focus(); //  IE >= 10*/
+
+      printWindow.print();
+      printWindow.close();
+      return true;
+    },
+    printCo: function printCo() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/certificate-of-origin.css"]
+      });
+      print.render(document.getElementById("printArea")); // window.print(document.getElementById("printArea"));
+    },
+    printchCoO: function printchCoO() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    excelDownload: function excelDownload() {
+      var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printarea").html());
+      location.href = url;
+      return false;
+    },
+    printBtbCirtificate: function printBtbCirtificate() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/btb-cirtificate-report.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  },
+  mounted: function mounted() {// this.image_src = window.location.origin + this.data.unit.hr_unit_logo;
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/reports/Index.vue?vue&type=script&lang=js&":
 /*!****************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/reports/Index.vue?vue&type=script&lang=js& ***!
@@ -56901,9 +56976,14 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _Fabric_inspection__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Fabric_inspection */ "./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue");
+
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterReport",
+  components: {
+    Fabric_inspection_Report: _Fabric_inspection__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
   data: function data() {
     return {
       base_url: window.location.origin,
@@ -56918,7 +56998,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       searchValue: "",
       urldata: "",
-      staticReports: ['four_point_inspection']
+      staticReports: ['four_point_inspection', 'fabric_inspection']
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -198974,6 +199054,244 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body",
+    attrs: {
+      id: "report-section"
+    }
+  }, [_c("div", {
+    staticClass: "headline"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printBtbCirtificate();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])])])]), _vm._v(" "), _c("h4", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                        Fabric Inventory & Inspection Status Report\n                    ")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "report-gsp-fixed",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("table", {
+    staticClass: "table table-borderless table-sm"
+  }, [_vm.data.master_data != null ? _c("tbody", [_c("tr", [_c("td", [_c("b", [_vm._v("Rcvd Date: ")]), _vm._v(_vm._s(_vm.data.master_data.receive_date) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Item: ")]), _vm._v(_vm._s(_vm.data.master_data.item) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Buyer Name: ")]), _vm._v(_vm._s(_vm.data.master_data.b_shortname) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Package: ")]), _vm._v(_vm._s(_vm.data.master_data.package_qty) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Invoice No: ")]), _vm._v(_vm._s(_vm.data.master_data.inv_no) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Fabric Construction: ")]), _vm._v(_vm._s(_vm.data.master_data.construction) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("File #: ")]), _vm._v(_vm._s(_vm.data.master_data.file_no) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Fabric Content: ")]), _vm._v(_vm._s(_vm.data.master_data.construction) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Supplier: ")]), _vm._v(_vm._s(_vm.data.master_data.sup_name) + "\n                                        ")]), _vm._v(" "), _c("td")])]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm.data.child_data.length == 0 ? _c("tr", [_vm._m(1)]) : _vm._e(), _vm._v(" "), _vm._l(_vm.data.child_data, function (item, key) {
+    return _c("tr", {
+      key: key
+    }, [_c("td", [_vm._v("\n                                                " + _vm._s(_vm.data.master_data.stl_no) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_yds))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lot_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.act_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_group))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remarks))])]);
+  })], 2)])])])])])])])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("th", {
+    attrs: {
+      scope: "col",
+      colspan: "5",
+      rowspan: "2"
+    }
+  }, [_vm._v("STORE")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("CUTTING")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      colspan: "2",
+      rowspan: "2"
+    }
+  }, [_vm._v("STORE")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      colspan: "12"
+    }
+  }, [_vm._v("QUALITY")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("CAD")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("QUALITY")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  })]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      scope: "col",
+      colspan: "2"
+    }
+  }, [_vm._v("Before Wash")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col",
+      colspan: "10"
+    }
+  }, [_vm._v("After Wash")])]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Invoice Roll")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Factory Roll No.")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Invoice Yds")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("LOT")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Invoice width")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Actual Width")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Length")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Width")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Length-1")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Length-2")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Length-3")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Width-1")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Width-2")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Width-3")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Average  Length")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Average width")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shrinkage Length %")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shrinkage Width %")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shrinkage  Group")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Remarks")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    attrs: {
+      colspan: "23"
+    }
+  }, [_c("p", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                                    No Data Found!\n                                                ")])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/reports/Index.vue?vue&type=template&id=38eda408&scoped=true&":
 /*!**************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/reports/Index.vue?vue&type=template&id=38eda408&scoped=true& ***!
@@ -199588,7 +199906,12 @@ var render = function render() {
         }
       }, [_vm._v(_vm._s(roll.avg_point) + "%")])])], 2)])])];
     })], 2)])])];
-  })], 2)])])])])]) : _c("div", [_vm.loader ? _c("div", {
+  })], 2)])])])])]) : _vm.fields.report_type === "fabric_inspection" ? _c("div", [_c("Fabric_inspection_Report", {
+    attrs: {
+      data: _vm.getData.data,
+      fields: _vm.fields
+    }
+  })], 1) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(14)]) : _c("div", {
     staticClass: "row"
@@ -235761,7 +236084,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
 
 // exports
 
@@ -404698,6 +405021,75 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_9f4f55c8___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_9f4f55c8___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue":
+/*!*******************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue ***!
+  \*******************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Fabric_inspection_vue_vue_type_template_id_b85f44f8_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true& */ "./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true&");
+/* harmony import */ var _Fabric_inspection_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Fabric_inspection.vue?vue&type=script&lang=js& */ "./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _Fabric_inspection_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Fabric_inspection_vue_vue_type_template_id_b85f44f8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Fabric_inspection_vue_vue_type_template_id_b85f44f8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "b85f44f8",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Store-Inventory/reports/Fabric_inspection.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Fabric_inspection_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Fabric_inspection.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Fabric_inspection_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true&":
+/*!**************************************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true& ***!
+  \**************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Fabric_inspection_vue_vue_type_template_id_b85f44f8_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/reports/Fabric_inspection.vue?vue&type=template&id=b85f44f8&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Fabric_inspection_vue_vue_type_template_id_b85f44f8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Fabric_inspection_vue_vue_type_template_id_b85f44f8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

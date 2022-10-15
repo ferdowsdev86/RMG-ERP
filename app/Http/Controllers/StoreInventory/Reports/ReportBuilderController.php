@@ -37,7 +37,7 @@ class ReportBuilderController extends Controller
                 $result['data']     = $bills['report'];
                 $result['date']     = $bills['date'];
                 $urldata = http_build_query($input) . "\n";
-                
+
                 $result['input']    = $input;
                 $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -46,11 +46,16 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } 
+            }elseif ($input['report_type'] == 'fabric_inspection') {
+                $data = $this->fabric_inspection($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            }
 
             $urldata = http_build_query($input) . "\n";
             $input['columns']  = collect($input['columns'])->sortBy('sl');
-            
+
             $result['input']    = $input;
 
             $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
@@ -78,7 +83,7 @@ class ReportBuilderController extends Controller
         {
             $to_date = $input['to_date'];
         }
-     
+
         $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
         ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
         // ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
@@ -119,12 +124,12 @@ class ReportBuilderController extends Controller
                             ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
 
             $fabric_defects = collect(DB::table('mbm_store_inventory.st_inspection_fabric_defect')
-                            ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point, 
+                            ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point,
                             second_point, third_point, fourth_point')
                             ->whereIn('ins_fab_id',collect($fabric_inspection)->pluck('id')->all())
                             ->orderBy('id','asc')
                             ->get())->groupBy('ins_fab_id');
-            
+
             $fabric_inspection = collect($fabric_inspection)->map(function($q) use ($defect_points,$fabric_defects){
                 $fabric_defect_points = isset($fabric_defects[$q->id]) ? collect($fabric_defects[$q->id])->groupBy('defect_point_id') : [];
                 $q->defect_points = collect($defect_points)->map(function($d) use ($fabric_defect_points){
@@ -158,6 +163,84 @@ class ReportBuilderController extends Controller
             $data['date'] = date('d-M-Y');
         }
         // dd($data);
+        return $data;
+    }
+
+    public function fabric_inspection($input)
+    {
+
+        $from_date = $to_date = '';
+        if(isset($input['from_date']) && !empty($input['from_date']))
+        {
+            $from_date = $input['from_date'];
+        }
+        if(isset($input['to_date']) && !empty($input['to_date']))
+        {
+            $to_date = $input['to_date'];
+        }
+        $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
+        ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+        ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
+        ->leftJoin('mbmcomm.btb_master AS btb', 'im.btb_master_id', 'btb.id')
+        ->join('cm_file as file', 'btb.file_id', '=', 'file.id')
+        ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+        ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+        ->leftJoin('uom AS um', 'm.uom', 'um.id')
+        ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+        ->select('m.id','m.package_qty', 'm.type','g.construction','g.stl_description','g.construction','g.receive_date','file.file_no','m.width','m.weight','h.hr_unit_name',
+        'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
+        'm.qty','um.measurement_short_name as uom','g.total_receive_qty')
+        ->where('g.id',$input['challans'])
+        ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
+            $q->whereBetween('g.receive_date',[$from_date,$to_date]);
+        })
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->whereIn('g.unit_id',$input['unit']);
+        })
+        ->first();
+        if($inspection_master){
+
+            $inspection_master->item='';
+
+            $mr_cat_ids = explode(',', $inspection_master->type??null);
+
+
+            $numItems = count($mr_cat_ids);
+            $i = 0;
+            foreach ($mr_cat_ids as $key => $cat_id) {
+                if ($cat_id == '1') {
+                    $inspection_master->item .= 'Fabric';
+                } else {
+                    $inspection_master->item .= 'Accessories';
+                }
+                if (++$i != $numItems) {
+                    $inspection_master->item .= ', ';
+                }
+
+            }
+        }
+        $data['master_data']=$inspection_master;
+
+
+        $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+        ->leftJoin('users as u','f.inspected_by','u.id')
+        ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','f.before_wash_length','f.before_wash_width','f.length_1','f.length_2','f.length_3','f.avg_length','f.width_1','f.width_2','f.width_3','f.avg_width','f.shrinkage_length','f.shrinkage_width','f.shrinkage_group','f.shade','f.remarks','c.clr_name','u.name',
+        DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
+        WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
+        'f.total_point','f.avg_point',
+        'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
+        ->where([['f.inspection_id',$inspection_master->id??null]])
+        ->get();
+        $data['child_data']=$fabric_inspection;
+
+        if($from_date && $to_date)
+        {
+            $data['date'] = date('d-M-Y',strtotime($from_date)).' To '.date('d-M-Y',strtotime($to_date));
+        }else{
+            $data['date'] = date('d-M-Y');
+        }
         return $data;
     }
 

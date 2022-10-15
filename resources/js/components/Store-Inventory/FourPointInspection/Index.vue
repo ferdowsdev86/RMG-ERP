@@ -8,14 +8,16 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
-                                    v-model="query.gi_id"
-                                    multiple id="unit"
+                                    v-model="query.challan_no"
+                                    id="challan_no"
+                                    :filterable="false"
+                                    @search="onSearchInvoice"
                                     :options="challans"
-                                    label="hr_unit_short_name"
-                                    :reduce="(unit) => unit.hr_unit_id"
-                                    placeholder="Choose Unit..."
+                                    label="challan_no"
+                                    :reduce="(challan) => challan.id"
+                                    placeholder="Choose Challan No. ..."
                                 ></v-select>
-                                <label for="unit">Challan No.</label>
+                                <label for="challan_no">Challan No.</label>
                             </div>
                         </div>
                         <div class="col-sm-4 col-md-2 px-1">
@@ -23,19 +25,6 @@
                                  <input class="form-control float-right" type="text"
                                 v-model="query.roll_no" />
                                 <label for="buyer">Roll No.</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select
-                                    v-model="query.brand"
-                                    multiple
-                                    :options="lots"
-                                    label="br_name"
-                                    :reduce="(brand) => brand.br_id"
-                                    placeholder="Choose Brand..."
-                                ></v-select>
-                                <label for="brand">Lot No.</label>
                             </div>
                         </div>
                         
@@ -215,7 +204,7 @@
 
 
         <!-- Start :: Roll List Modal -->
-         <div id="right_modal_item" v-if="fabricEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
+        <div id="right_modal_item" v-if="fabricEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
@@ -410,6 +399,138 @@
         </div>
         <!-- End :: Roll List Modal -->
 
+         <!-- Start :: View Modal -->
+        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ fabricInputs.roll }} Fabric Defect Form</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
+                                                        <b style="font-size:16px;">{{ viewData.hr_unit_name }}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Challan No.</b></td>
+                                                        <td>{{ viewData.challan_no }}</td>
+                                                        <td><b>Invoice No.</b></td>
+                                                        <td>{{ viewData.inv_no }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Mill</b></td>
+                                                        <td>{{ viewData.sup_name }}</td>
+                                                        <td><b>Buyer</b></td>
+                                                        <td>{{ viewData.b_shortname }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Style No.</b></td>
+                                                        <td>{{ viewData.stl_no }}</td>
+                                                        <td><b>Fabric Construction</b></td>
+                                                        <td>{{ viewData.construction }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Fabric Content</b></td>
+                                                        <td colspan="3">{{ viewData.stl_description }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Color</b></td>
+                                                        <td>{{ viewData.clr_name }}</td>
+                                                        <td><b>Lot No</b></td>
+                                                        <td class="text-right">{{ viewData.lot_no }}</td>
+                                                        <td><b>Roll</b></td>
+                                                        <td class="text-right">{{ viewData.roll_no }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="2"><b>Invoice</b></td>
+                                                        <td colspan="2" class="text-right">{{ viewData.inv_yds }} y</td>
+                                                        <td colspan="2" class="text-right">{{ viewData.inv_width }}<i v-if="viewData.inv_width">"</i> width</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="2"><b>Actual</b></td>
+                                                        <td colspan="2" class="text-right">{{ viewData.act_yds }} y</td>
+                                                        <td colspan="2" class="text-right">{{ viewData.act_width }}<i v-if="viewData.act_width">"</i> width</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Inspection Date</b></td>
+                                                        <td colspan="2">{{ viewData.inspection_date }}</td>
+                                                        <td><b>Fabric Length</b></td>
+                                                        <td colspan="2">{{ viewData.fabric_length }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- Start :: Fabric Roll List -->
+                                        <div class="col-md-12 pt-0"  style="min-height:60vh;">
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="sticky_head text-left bg-primary text-white font-weight-bold" width="24%">Defect Point</td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="19%" style="padding:3px 0 !important;"><ul class="heading-list"><li>0-3"</li><li>1p</li></ul></td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="19%" style="padding:3px 0 !important;"><ul class="heading-list"><li>3-6"</li><li>2p</li></ul></td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="19%" style="padding:3px 0 !important;"><ul class="heading-list"><li>6-9"</li><li>3p</li></ul></td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="19%" style="padding:3px 0 !important;"><ul class="heading-list"><li>9-A"</li><li>4p</li></ul></td>
+                                                    </tr>
+
+                                                    <tr v-for="(fabric_defect,i) in viewData.defect_points" :key="i">
+                                                        <td class="text-left">
+                                                            {{ fabric_defect.defect_name }}
+                                                        </td>
+                                                        <td class="text-center">{{ parseInt(fabric_defect.first_point) !== 0 ? fabric_defect.first_point : '' }}</td>
+                                                        <td class="text-center">{{ parseInt(fabric_defect.second_point) !== 0 ? fabric_defect.second_point : '' }}</td>
+                                                        <td class="text-center">{{ parseInt(fabric_defect.third_point) !== 0 ? fabric_defect.third_point : '' }}</td>
+                                                        <td class="text-center">{{ parseInt(fabric_defect.fourth_point) !== 0 ? fabric_defect.fourth_point : '' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Sub Total</b></td>
+                                                        <td class="text-center">{{ parseInt(viewData.total_first_pt) !== 0 ? viewData.total_first_pt : '' }}</td>
+                                                        <td class="text-center">{{ parseInt(viewData.total_second_pt) !== 0 ? viewData.total_second_pt : '' }}</td>
+                                                        <td class="text-center">{{ parseInt(viewData.total_third_pt) !== 0 ? viewData.total_third_pt : '' }}</td>
+                                                        <td class="text-center">{{ parseInt(viewData.total_fourth_pt) !== 0 ? viewData.total_fourth_pt : '' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Total Point</b></td>
+                                                        <td colspan="4" class="text-center">{{ viewData.total_point }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Point/100sq.yds</b></td>
+                                                        <td  class="text-center" colspan="4">{{ viewData.avg_point }}%</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- End :: Fabric Roll List -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="fa fa-times-circle-o"></i> Close</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: View Modal -->
+
     </div>
 </template>
 <script>
@@ -427,9 +548,8 @@ export default {
             tableData:[],
             urldata:"",
             query: {
-                challan_no: [],
-                roll_no: [],
-                lot_no: [],
+                challan_no: "",
+                roll_no: "",
                 from_date: "",
                 to_date: "",
             },
@@ -441,6 +561,7 @@ export default {
 
             fabricEditModal:false,
             rollListModal:false,
+            viewModal:false,
             fabricInputs: {},
             errors: {},
             editIndex:'',
@@ -448,6 +569,7 @@ export default {
             challans:[],
             lots:[],
             rolls:[],
+            viewData:{}
         };
     },
     created() {
@@ -481,9 +603,8 @@ export default {
         },
         reload() {
             this.query = {
-                challan_no: [],
-                roll_no: [],
-                lot_no: [],
+                challan_no: "",
+                roll_no: "",
                 from_date: "",
                 to_date: "",
             };
@@ -575,9 +696,17 @@ export default {
         },
         showInspectionDetails(fabric)
         {
-            this.editFabricIndex = index;
-            this.fabricInputs = fabric;
-            this.fabricEditModal = true;
+            this.viewData = {};
+            axios
+                .get(`/store_inventory/inspection/four-point-inspection/fabric-roll/${fabric.roll_no}`)
+                .then((response) => {
+                    this.viewData = response.data.inspection_fabrics;
+                    this.viewModal = true;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
 
         },
 
@@ -627,8 +756,25 @@ export default {
             let actual_width                = this.fabricInputs.act_width ? parseFloat(this.fabricInputs.act_width) : 0;
             this.fabricInputs.total_point   = first_point + second_point + third_point + fourth_point;
             this.fabricInputs.avg_point     = parseFloat((this.fabricInputs.total_point * 3600)/(actual_yds*actual_width)).toFixed(2);
-        }
+        },
 
+        onSearchInvoice(search, loading) {
+            loading(true);
+            axios
+                .get(
+                    `/store_inventory/reports/invoices?search_text=${search}`
+                )
+                .then((response) => {
+                    this.challans = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+        },
 
     },
 };

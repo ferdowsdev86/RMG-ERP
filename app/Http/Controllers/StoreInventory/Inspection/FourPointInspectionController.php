@@ -48,17 +48,14 @@ class FourPointInspectionController extends Controller
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
             ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
             ->leftJoin('users as u','f.inspected_by','u.id')
-            ->when($challan_no,function($challan_no){
-                $q->where('g.challan_no','LIKE',"%{$challan_no}%");
+            ->when($challan_no,function($q) use ($challan_no){
+                $q->where('g.id',$challan_no);
             })
-            ->when($lot_no,function($lot_no){
-                $q->where('f.lot_no','LIKE',"%{$lot_no}%");
-            })
-            ->when($roll_no,function($roll_no){
+            ->when($roll_no,function($q) use ($roll_no){
                 $q->where('f.roll_no','LIKE',"%{$roll_no}%");
             })
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
-                $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
+                $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
             })
             ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
             DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),

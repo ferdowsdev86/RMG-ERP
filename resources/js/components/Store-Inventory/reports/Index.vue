@@ -55,7 +55,7 @@
                                         >Type To Search Challan No.
                                         ...</template>
                                 </v-select>
-                                <label for="challan_no">Chllan No.</label>
+                                <label for="challan_no">Challan No.</label>
                             </div>
                             <div class="row mt-2" id="range-form">
                                 <div class="col">

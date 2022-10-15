@@ -1,0 +1,173 @@
+<?php
+
+namespace App\Http\Controllers\StoreInventory\Reports;
+
+use DB, Excel, PDF;
+use Illuminate\Http\Request;
+use App\Models\Merch\Supplier;
+use App\Http\Controllers\Controller;
+use App\Models\BillTracking\Setup\BillType;
+use App\Exports\BillReceive\ReportBuilderExport;
+
+class ReportBuilderController extends Controller
+{
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
+
+    public function index(Request $request)
+    {
+        $data['lastSegment']    = request()->segment(count(request()->segments()));
+        $data['input']          = $request->all();
+        $data['unitList']  = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['locationList']  = collect(location_by_id())->whereIn('hr_location_id', auth()->user()->location_permissions())->pluck('hr_location_short_name', 'hr_location_id');
+        return view('store_inventory.reports.index', compact('data'));
+    }
+
+    public function report_data(Request $request)
+    {
+        $result['type'] = 'success';
+        $input = $request->all();
+        try {
+
+            if ($input['report_type'] == 'four_point_inspection')
+            {
+                $bills = $this->four_point_inspection_report($input);
+                $result['data']     = $bills['report'];
+                $result['date']     = $bills['date'];
+                $urldata = http_build_query($input) . "\n";
+                
+                $result['input']    = $input;
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } 
+
+            $urldata = http_build_query($input) . "\n";
+            $input['columns']  = collect($input['columns'])->sortBy('sl');
+            
+            $result['input']    = $input;
+
+            $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+            if (isset($input['export']) && $input['export'] == 'excel') {
+                $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                $filename .= '.xlsx';
+                return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+            }
+        } catch (\Exception $e) {
+            $result['type'] = 'error';
+            $result['message'] = $e->getMessage();
+        }
+        return response()->json($result);
+    }
+
+    public function four_point_inspection_report($input)
+    {
+
+        $from_date = $to_date = '';
+        if(isset($input['from_date']) && !empty($input['from_date']))
+        {
+            $from_date = $input['from_date'];
+        }
+        if(isset($input['to_date']) && !empty($input['to_date']))
+        {
+            $to_date = $input['to_date'];
+        }
+     
+        $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
+        ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
+        // ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
+        ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
+        ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
+        ->leftJoin('uom AS um', 'm.uom', 'um.id')
+        ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
+        ->select('m.id','g.inv_no as invoice_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+        'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
+        'm.qty','um.measurement_short_name as uom','g.total_receive_qty')
+        ->where('g.id',$input['challans'])
+        ->first();
+
+
+        $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
+        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
+        ->leftJoin('users as u','f.inspected_by','u.id')
+        ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
+        DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
+        WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
+        'f.total_point','f.avg_point',
+        'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
+        ->where([['f.inspection_id',$inspection_master->id],['f.inspection_status',1]])
+        ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
+            $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
+        })
+        ->get();
+        $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = 0;
+        if(!$fabric_inspection->isEmpty())
+        {
+            $total_defect_points = collect($fabric_inspection)->sum('total_point');
+            $total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
+            $total_inspected_rolls = collect($fabric_inspection)->count();
+            // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
+            $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * (collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls)),2,'.','');
+            $defect_points = DB::table('mbm_store_inventory.st_defect_point')
+                            ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
+
+            $fabric_defects = collect(DB::table('mbm_store_inventory.st_inspection_fabric_defect')
+                            ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point, 
+                            second_point, third_point, fourth_point')
+                            ->whereIn('ins_fab_id',collect($fabric_inspection)->pluck('id')->all())
+                            ->orderBy('id','asc')
+                            ->get())->groupBy('ins_fab_id');
+            
+            $fabric_inspection = collect($fabric_inspection)->map(function($q) use ($defect_points,$fabric_defects){
+                $fabric_defect_points = isset($fabric_defects[$q->id]) ? collect($fabric_defects[$q->id])->groupBy('defect_point_id') : [];
+                $q->defect_points = collect($defect_points)->map(function($d) use ($fabric_defect_points){
+                    $dp = (object)[];
+                    $fdp = isset($fabric_defect_points[$d->id]) ? collect($fabric_defect_points[$d->id][0])->all() : [];
+                    $dp->id = $d->id;
+                    $dp->name = $d->name;
+                    $dp->first_point = isset($fdp['first_point']) ? $fdp['first_point'] : '';
+                    $dp->second_point = isset($fdp['second_point']) ? $fdp['second_point'] : '';
+                    $dp->third_point = isset($fdp['third_point']) ? $fdp['third_point'] : '';
+                    $dp->fourth_point = isset($fdp['fourth_point']) ? $fdp['fourth_point'] : '';
+                    return $dp;
+                })->values()->all();
+                return $q;
+            })->values()->all();
+            $fabric_inspection = array_chunk($fabric_inspection,5);
+        }else{
+            $fabric_inspection = [];
+        }
+        $inspection_master->fabric_inspection = $fabric_inspection;
+        $inspection_master->total_inspected_yds = $total_inspected_yds;
+        $inspection_master->total_inspected_rolls = $total_inspected_rolls;
+        $inspection_master->total_point = $total_point;
+        $inspection_master->total_defect_points = $total_defect_points;
+        $data['report'] = $inspection_master;
+
+        if($from_date && $to_date)
+        {
+            $data['date'] = date('d-M-Y',strtotime($from_date)).' To '.date('d-M-Y',strtotime($to_date));
+        }else{
+            $data['date'] = date('d-M-Y');
+        }
+        // dd($data);
+        return $data;
+    }
+
+    public function invoice_list(Request $request)
+    {
+        $data =  DB::table('mbm_store_inventory.gate_in')
+                ->where('challan_no','LIKE',"%{$request->search_text}%")
+                ->select('id','challan_no')
+                ->get();
+        return response()->json($data);
+
+    }
+}

@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\IncoTerm;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
+use App\Services\Common\CommonService;
 
 class IncoTermController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,8 +23,15 @@ class IncoTermController extends Controller
      */
     public function index()
     {
-        $inco_term = IncoTerm::orderBy('id', 'desc')->get();
-        return view('commercial.setup.inco_term',compact('inco_term'));
+      //  $inco_term = IncoTerm::orderBy('id', 'desc')->get();
+      $inco_term = [];
+      return view('commercial.setup.inco_term',compact('inco_term'));
+    }
+
+    public function list(Request $request)
+    {
+	$query = IncoTerm::select('id','name','created_by','created_at','updated_at','status');
+	return $this->commService->sortPaginate($query, $request);
     }
 
     /**

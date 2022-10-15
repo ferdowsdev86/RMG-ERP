@@ -6,9 +6,16 @@ use App\Models\Commercial\Setup\ExportHubName;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator;
+use App\Services\Common\CommonService;
 
 class ExportHubNameController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -16,9 +23,16 @@ class ExportHubNameController extends Controller
      */
     public function index()
     {
-        $export_hub_name = ExportHubName::orderBy('id', 'desc')->get();
+        //$export_hub_name = ExportHubName::orderBy('id', 'desc')->get();
+        $export_hub_name =[];
         return view('commercial.setup.export_hub_name',compact('export_hub_name'));
     }
+
+    public function list(Request $request)
+   {
+    $query = ExportHubName::select('id','hub_name','created_by','created_at','updated_at','status');
+	return $this->commService->sortPaginate($query, $request);
+   }
 
     /**
      * Show the form for creating a new resource.

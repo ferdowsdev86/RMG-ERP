@@ -16,7 +16,7 @@ class FabricInspectionController extends Controller
     {
         $this->commService = $commService;
     }
-    
+
     /**
      * Display a listing of the resource.
      *
@@ -24,7 +24,6 @@ class FabricInspectionController extends Controller
      */
     public function index()
     {
-        $challanList = [];
         return view('store_inventory.inspection.fabric.index');    
     }
 
@@ -63,7 +62,7 @@ class FabricInspectionController extends Controller
 
     public function rollList(Request $request)
     {
-        $query = DB::table('mbm_store_inventory.st_inspection_fabric AS f');
+        $query = DB::table('mbm_store_inventory.st_inspection_fabric');
         return $this->commService->sortPaginate($query, $request);
         
     }
@@ -119,7 +118,19 @@ class FabricInspectionController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            DB::table('mbm_store_inventory.st_inspection_fabric')
+            ->where('id', $request->id)
+            ->update($request->all());
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Updated inspection';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+
     }
 
     /**

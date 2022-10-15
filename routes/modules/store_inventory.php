@@ -42,13 +42,24 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
     });
 
-});
+    Route::group(['prefix' => 'warehouse_inventory'], function () {
+        Route::resource('/', WarehouseInventoryController::class);
+        Route::get('/list', 'WarehouseInventoryController@list');
+        Route::get('/report/{type}', 'WarehouseInventoryController@downloadFile');
+
+    });
+
+
 //setup
-Route::resource('store_inventory/setup/defect_point', 'StoreInventory\Setup\DefectPointController');
-Route::get('store_inventory/setup/defect_point_list', 'StoreInventory\Setup\DefectPointController@list');
+Route::group(['prefix' => 'setup'], function () {
+Route::resource('/defect_point', 'Setup\DefectPointController');
+Route::get('/defect_point_list', 'Setup\DefectPointController@list');
 
-Route::resource('store_inventory/setup/warehouse', 'StoreInventory\Setup\WarehouseController');
-Route::get('store_inventory/setup/warehouse_list', 'StoreInventory\Setup\WarehouseController@list');
+Route::resource('/warehouse', 'Setup\WarehouseController');
+Route::get('/warehouse_list', 'Setup\WarehouseController@list');
 
-Route::resource('store_inventory/setup/bin', 'StoreInventory\Setup\BinController');
-Route::get('store_inventory/setup/bin_list', 'StoreInventory\Setup\BinController@list');
+Route::resource('/bin', 'Setup\BinController');
+Route::get('/bin_list', 'Setup\BinController@list');
+});
+
+});

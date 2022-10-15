@@ -341,7 +341,7 @@
                         console.log(this.filteredData);
                         if (response.data.status === true) {
                             console.log(response.data.value);
-                            this.filteredData.unshift(response.data.value);
+                            this.getDataLoad();
                             this.dialog = false;
                         }
                         $.notify(response.data.message, response.data.status === true ? "success" : "error");

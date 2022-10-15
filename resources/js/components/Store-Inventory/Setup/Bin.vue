@@ -73,8 +73,8 @@
                                             <div class="row" v-for="(bin,i) in fields.bin" :key="i">
                                                 <div class="col-11">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <textarea class="form-control" rows="1" :id="'name'" v-model="bin.name"></textarea>
-                                                        <label :for="'name'">Bin</label>
+                                                        <textarea class="form-control" rows="1" :id="'name-'+i" v-model="bin.name"></textarea>
+                                                        <label :for="'name-'+i">Bin</label>
                                                     </div>
                                                 </div>
 

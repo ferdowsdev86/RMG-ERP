@@ -73,8 +73,8 @@
                                             <div class="row" v-for="(warehouse,i) in fields.warehouse" :key="i">
                                                 <div class="col-11">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <textarea class="form-control" rows="1" :id="'name'" v-model="warehouse.name"></textarea>
-                                                        <label :for="'name'">Warehouse</label>
+                                                        <textarea class="form-control" rows="1" :id="'name-'+i" v-model="warehouse.name"></textarea>
+                                                        <label :for="'name-'+i">Warehouse</label>
                                                     </div>
                                                 </div>
 

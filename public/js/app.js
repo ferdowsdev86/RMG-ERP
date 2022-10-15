@@ -54639,17 +54639,20 @@ __webpack_require__.r(__webpack_exports__);
 
       this.formLoading = true;
       this.fabricInputs = {};
-      axios.get("/store_inventory/inspection/four-point-inspection/fabric-roll/".concat(this.barcode)).then(function (res) {
-        if (res.data.type == 'success') {
-          _this2.fabricInputs = res.data.inspection_fabrics;
-          _this2.fabricEditModal = true;
-          _this2.formLoading = false;
-        } else {
-          $.notify(res.data.message, res.data.type);
-        }
-      })["catch"](function (e) {
-        console.log(e);
-      });
+
+      if (this.barcode.length >= 9) {
+        axios.get("/store_inventory/inspection/four-point-inspection/fabric-roll/".concat(this.barcode)).then(function (res) {
+          if (res.data.type == 'success') {
+            _this2.fabricInputs = res.data.inspection_fabrics;
+            _this2.fabricEditModal = true;
+            _this2.formLoading = false;
+          } else {
+            $.notify(res.data.message, res.data.type);
+          }
+        })["catch"](function (e) {
+          console.log(e);
+        });
+      }
     },
     save: function save() {
       var _this3 = this;
@@ -57013,6 +57016,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         unit: [],
         from_date: "",
         to_date: "",
+        comment: "",
         columns: []
       },
       availableColumn: [],
@@ -57088,9 +57092,16 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       var flag = true;
       var message = '';
 
-      if (!this.fields.challans.length) {
-        flag = false;
-        message = "Challan No required!";
+      if (this.fields.report_type == 'four_point_inspection') {
+        if (!this.fields.challans) {
+          flag = false;
+          message = "Challan No required!";
+        }
+      } else {
+        if (!this.fields.challans.length) {
+          flag = false;
+          message = "Challan No required!";
+        }
       }
 
       if (flag) {
@@ -57154,7 +57165,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
       this.fields.comment = '';
       axios.get("/store_inventory/reports/invoice-comment/".concat(this.fields.challans)).then(function (response) {
-        _this3.fields.comment = response.data;
+        _this3.fields.comment = response.data ? response.data : '';
       })["catch"](function (error) {
         console.log(error);
         _this3.errors = true;

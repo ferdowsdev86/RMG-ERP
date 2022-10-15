@@ -54741,6 +54741,7 @@ __webpack_require__.r(__webpack_exports__);
       loading: true,
       totalDesserts: 0,
       options: {},
+      imageData: [],
       // filterNameInput: "",
       // filterPhoneInput: "",
       // filterShortCodeInput: "",
@@ -54751,6 +54752,11 @@ __webpack_require__.r(__webpack_exports__);
       dialog: false,
       printDialog: false,
       selectedItem: null,
+      isCameraOpen: false,
+      isPhotoTaken: false,
+      isShotPhoto: false,
+      isLoading: false,
+      link: '#',
       inputField: {
         "package": 0,
         pkg_uom: "",
@@ -54978,21 +54984,6 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    // filterName(item) {
-    //     return item.bank_name
-    //         ?.toLowerCase()
-    //         .includes(this.filterNameInput.toLowerCase());
-    // },
-    // filterShortCode(item) {
-    //     return item.short_code
-    //         ?.toLowerCase()
-    //         .includes(this.filterShortCodeInput.toLowerCase());
-    // },
-    // filterType(item) {
-    //     return item.type
-    //         ?.toLowerCase()
-    //         .includes(this.filterTypeInput.toLowerCase());
-    // },
     receive_qty: function receive_qty(item) {
       this.inputField.receive_date = new Date().toISOString().slice(0, 10);
       this.selectedItem = item;
@@ -55009,7 +55000,9 @@ __webpack_require__.r(__webpack_exports__);
         if (this.inputField.challan_no.trim().length == 0) {
           $.notify("Challan No is required!", "error");
         } else {
-          axios.put("/store_inventory/gate_in/" + this.selectedItem.id, this.inputField).then(function (response) {
+          this.inputField.images = this.imageData;
+          axios.put(this.url + "/store_inventory/gate_in/" + this.selectedItem.id, this.inputField).then(function (response) {
+            // console.log(response.data);
             $.notify(response.data.message, response.data.type);
 
             if (response.data.type === "success") {
@@ -55019,7 +55012,7 @@ __webpack_require__.r(__webpack_exports__);
                   val.gate_in_code = response.data.gate_in_code;
                 }
               });
-              self.dialog = false;
+              self.modalClose();
             }
           });
         }
@@ -55038,6 +55031,67 @@ __webpack_require__.r(__webpack_exports__);
 
         _this.tableData.splice(_this.tableData.indexOf(item), 1);
       });
+    },
+    modalClose: function modalClose() {
+      this.isCameraOpen = false;
+      this.isPhotoTaken = false;
+      this.isShotPhoto = false;
+      this.isLoading = false;
+      this.imageData = [];
+      this.dialog = false;
+    },
+    toggleCamera: function toggleCamera() {
+      if (this.isCameraOpen) {
+        this.isCameraOpen = false;
+        this.isPhotoTaken = false;
+        this.isShotPhoto = false;
+        this.stopCameraStream();
+      } else {
+        this.isCameraOpen = true;
+        this.createCameraElement();
+      }
+    },
+    createCameraElement: function createCameraElement() {
+      var _this2 = this;
+
+      this.isLoading = true;
+      var constraints = window.constraints = {
+        audio: false,
+        video: true
+      };
+      navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+        _this2.isLoading = false;
+        _this2.$refs.camera.srcObject = stream;
+      })["catch"](function (error) {
+        _this2.isLoading = false;
+        alert("May the browser didn't support or there is some errors.");
+      });
+    },
+    stopCameraStream: function stopCameraStream() {
+      var tracks = this.$refs.camera.srcObject.getTracks();
+      tracks.forEach(function (track) {
+        track.stop();
+      });
+    },
+    takePhoto: function takePhoto() {
+      var self = this;
+
+      if (!self.isPhotoTaken) {
+        self.isShotPhoto = true;
+        var FLASH_TIMEOUT = 50;
+        setTimeout(function () {
+          self.isShotPhoto = false;
+        }, FLASH_TIMEOUT);
+      } // self.isPhotoTaken = !self.isPhotoTaken;
+
+
+      var context = self.$refs.canvas.getContext('2d');
+      context.drawImage(self.$refs.camera, 0, 0, 450, 337.5);
+      var canvas = document.getElementById("photoTaken").toDataURL("image/jpeg").replace("image/jpeg", "image/octet-stream");
+      self.imageData.push(canvas);
+    },
+    deleteFile: function deleteFile(item, k) {
+      this.imageData.splice(k, 1);
     }
   }
 });
@@ -56316,11 +56370,12 @@ __webpack_require__.r(__webpack_exports__);
       search: "",
       fields: {},
       headers: [{
-        text: "SL.",
+        text: "SL",
         align: "center",
         sortable: false,
         value: "index",
-        divider: true
+        divider: true,
+        "class": "custom-header-sl"
       }, // {
       //     text: "Invoice Roll",
       //     value: "supplier.sup_name",
@@ -56505,6 +56560,10 @@ __webpack_require__.r(__webpack_exports__);
 
         $.notify(response.data.message, response.data.type);
       });
+    },
+    onSearchInput: function onSearchInput() {
+      var roll = this.search;
+      $("#id-" + roll).click();
     },
     row_classes: function row_classes(item) {// if(typeof item.editable !== 'undefined'){
       //     return "editable_color";
@@ -195315,6 +195374,7 @@ var render = function render() {
   }, [_vm._v("\n                                    Gate In List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
+      autofocus: "",
       "append-icon": "mdi-magnify",
       label: "Search",
       "single-line": "",
@@ -195382,7 +195442,9 @@ var render = function render() {
               return _vm.printSlip(item);
             }
           }
-        }, [_vm._v("\n                                            Print\n                                        ")])];
+        }, [_c("i", {
+          staticClass: "fa fa-print f-25"
+        })])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {
@@ -195414,7 +195476,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.challan_no,
-      expression: "\n                                                    inputField.challan_no\n                                                "
+      expression: "inputField.challan_no"
     }],
     staticClass: "form-control",
     attrs: {
@@ -195528,15 +195590,130 @@ var render = function render() {
     attrs: {
       "for": "pkg_uom"
     }
-  }, [_vm._v("Package UOM")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Package UOM")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "photo-section text-center"
+  }, [_c("div", {
+    staticClass: "camera-button"
+  }, [_c("button", {
+    staticClass: "btn btn-sm- btn-outline-primary button is-rounded",
+    "class": {
+      "is-primary": !_vm.isCameraOpen,
+      "is-danger": _vm.isCameraOpen
+    },
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.toggleCamera
+    }
+  }, [!_vm.isCameraOpen ? _c("span", [_vm._v("Open Camera")]) : _c("span", [_vm._v("Close Camera")])])]), _vm._v(" "), _c("div", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: _vm.isCameraOpen && _vm.isLoading,
+      expression: "isCameraOpen && isLoading"
+    }],
+    staticClass: "camera-loading"
+  }, [_c("ul", {
+    staticClass: "loader-circle"
+  }, [_c("li"), _vm._v(" "), _c("li"), _vm._v(" "), _c("li")])]), _vm._v(" "), _vm.isCameraOpen ? _c("div", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.isLoading,
+      expression: "!isLoading"
+    }],
+    staticClass: "camera-box mt-1",
+    "class": {
+      flash: _vm.isShotPhoto
+    }
+  }, [_c("div", {
+    staticClass: "camera-shutter",
+    "class": {
+      flash: _vm.isShotPhoto
+    }
+  }), _vm._v(" "), _c("video", {
+    directives: [{
+      name: "show",
+      rawName: "v-show",
+      value: !_vm.isPhotoTaken,
+      expression: "!isPhotoTaken"
+    }],
+    ref: "camera",
+    attrs: {
+      width: 450,
+      height: 337.5,
+      autoplay: ""
+    }
+  })]) : _vm._e(), _vm._v(" "), _vm.isCameraOpen && !_vm.isLoading ? _c("div", {
+    staticClass: "camera-shoot"
+  }, [_c("button", {
+    staticClass: "button",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.takePhoto
+    }
+  }, [_c("img", {
+    attrs: {
+      src: _vm.url + "/assets/img/camera--v2.png"
+    }
+  })])]) : _vm._e(), _vm._v(" "), _c("canvas", {
+    ref: "canvas",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      id: "photoTaken",
+      width: 450,
+      height: 337.5
+    }
+  })]), _vm._v(" "), _vm.imageData.length > 0 ? _c("div", {
+    staticClass: "show-photo"
+  }, [_c("div", {
+    staticClass: "row"
+  }, _vm._l(_vm.imageData, function (img, k) {
+    return _c("div", {
+      staticClass: "col p-0"
+    }, [_c("a", {
+      staticClass: "fa fa-times",
+      staticStyle: {
+        "vertical-align": "1px !important",
+        border: "1px solid red",
+        "border-radius": "25px !important",
+        background: "red !important",
+        color: "#fff !important"
+      },
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.deleteFile(img, k);
+        }
+      }
+    }), _vm._v(" "), _c("img", {
+      staticStyle: {
+        width: "auto",
+        height: "50px",
+        margin: "5px"
+      },
+      attrs: {
+        src: img
+      }
+    })]);
+  }), 0)]) : _vm._e()])]), _vm._v(" "), _c("hr")])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
     },
     on: {
-      click: function click($event) {
-        _vm.dialog = false;
-      }
+      click: _vm.modalClose
     }
   }, [_vm._v("\n                                Close\n                            ")]), _vm._v(" "), _c("v-btn", {
     staticStyle: {
@@ -198010,10 +198187,17 @@ var render = function render() {
   }, [_vm._v("\n                                    Roll List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
+      autofocus: "",
       "append-icon": "mdi-magnify",
       label: "Search",
       "single-line": "",
       "hide-details": ""
+    },
+    on: {
+      keyup: function keyup($event) {
+        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+        return _vm.onSearchInput();
+      }
     },
     model: {
       value: _vm.search,
@@ -198060,6 +198244,7 @@ var render = function render() {
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
+            id: "id-" + item.roll_no,
             title: "",
             "data-original-title": "Fabric Inspection"
           },

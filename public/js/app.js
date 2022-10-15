@@ -55280,6 +55280,7 @@ __webpack_require__.r(__webpack_exports__);
       inputField: {
         gate_in_id: null,
         pi_data: [],
+        file_data: [],
         selected_index: null,
         mr_cat_id: null,
         pkg_uom_id: null,
@@ -55364,8 +55365,9 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       axios.get(this.url + "/store_inventory/initial_inventory/get_pi_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
-        if (response.data.type == 'success') {
+        if (response.data.type == "success") {
           _this.inputField.pi_data = Object.values(response.data.child_data);
+          _this.inputField.file_data = Object.values(response.data.file);
           _this.inputField.gate_in_id = item.gate_in_id;
           _this.inputField.mr_cat_id = item.mr_cat_id;
           _this.inputField.pkg_uom_id = item.pkg_uom_id;
@@ -55378,7 +55380,7 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this2 = this;
 
-      axios.post('/store_inventory/initial_inventory', this.inputField).then(function (response) {
+      axios.post("/store_inventory/initial_inventory", this.inputField).then(function (response) {
         if (response.data.type === "success") {
           $.notify(response.data.message, response.data.type);
           _this2.tableData[_this2.inputField.selected_index].gate_in_status = 2;
@@ -55393,7 +55395,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this3 = this;
 
       axios.get(this.url + "/store_inventory/initial_inventory/get_roll_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
-        if (response.data.type == 'success') {
+        if (response.data.type == "success") {
           _this3.rollEntryModal = true;
           _this3.rollEntryData = response.data;
           _this3.rollEntrySelectedItem = item;
@@ -196311,7 +196313,7 @@ var render = function render() {
   }, [_vm._v("Width :")])]), _vm._v(" "), _c("div", {
     staticClass: "w-100 table-responsive",
     staticStyle: {
-      height: "385px"
+      "max-height": "385px"
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover",
@@ -196335,7 +196337,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    UOM\n                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "105px"
     },
@@ -196349,7 +196351,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Roll Qty")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.pi_data == 0 ? _c("td", {
+  }, [_vm._v("\n                                                    Roll Qty\n                                                ")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.pi_data == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -196389,7 +196391,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: pi.roll_qty,
-        expression: "pi.roll_qty"
+        expression: "\n                                                            pi.roll_qty\n                                                        "
       }],
       staticClass: "form-control",
       staticStyle: {
@@ -196410,7 +196412,25 @@ var render = function render() {
         }
       }
     })])]);
-  })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  })], 2)])]), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "justify-content": "space-around"
+    }
+  }, _vm._l(_vm.inputField.file_data, function (file, file_key) {
+    return _c("div", {
+      key: file_key,
+      staticClass: "col-4"
+    }, [_c("img", {
+      staticStyle: {
+        "max-height": "150px"
+      },
+      attrs: {
+        src: _vm.url + file.file,
+        alt: "Image Not Found"
+      }
+    })]);
+  }), 0)])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""

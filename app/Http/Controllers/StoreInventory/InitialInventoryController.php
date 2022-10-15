@@ -173,6 +173,7 @@ class InitialInventoryController extends Controller
                 $q->roll_qty = isset($gate->roll_qty) ? $gate->roll_qty : null;
                 return $q;
             });
+            $data['file'] = DB::table('mbm_store_inventory.st_file')->where(['subject_id'=> $gate_id, 'subject_type'=>'gate_in'])->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

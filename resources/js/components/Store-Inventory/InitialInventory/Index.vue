@@ -61,7 +61,7 @@
                                         >
                                             <button
                                                 :disabled="
-                                                    item.gate_in_status <2
+                                                    item.gate_in_status < 2
                                                         ? true
                                                         : false
                                                 "
@@ -69,7 +69,7 @@
                                                 type="button"
                                                 class="btn btn-sm"
                                                 :class="
-                                                    item.gate_in_status <2
+                                                    item.gate_in_status < 2
                                                         ? 'btn-secondary'
                                                         : 'btn-info'
                                                 "
@@ -122,13 +122,13 @@
                                             class="form-control"
                                             id="width"
                                             placeholder="Please Enter Width"
-                                            style="width: 225px;"
+                                            style="width: 225px"
                                         />
                                         <label for="width">Width :</label>
                                     </div>
                                     <div
                                         class="w-100 table-responsive"
-                                        style="height: 385px"
+                                        style="max-height: 385px"
                                     >
                                         <table
                                             class="table table-sm table-bordered table-hover"
@@ -145,23 +145,32 @@
                                                     <th scope="col">
                                                         Challan Qty
                                                     </th>
+                                                    <th scope="col">UOM</th>
                                                     <th
                                                         scope="col"
+                                                        style="width: 105px"
                                                     >
-                                                        UOM
-                                                    </th>
-                                                    <th scope="col" style="width:105px">
                                                         Qty
                                                     </th>
-                                                    <th scope="col" style="width:105px">Roll Qty</th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 105px"
+                                                    >
+                                                        Roll Qty
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
                                                     <td
                                                         colspan="5"
-                                                        style="text-align: center;"
-                                                        v-if="inputField.pi_data == 0"
+                                                        style="
+                                                            text-align: center;
+                                                        "
+                                                        v-if="
+                                                            inputField.pi_data ==
+                                                            0
+                                                        "
                                                     >
                                                         No Po Found
                                                     </td>
@@ -176,12 +185,12 @@
                                                         {{ pi.clr_name }}
                                                     </td>
                                                     <td>
-                                                        {{
-                                                            pi.challan_qty
-                                                        }}
+                                                        {{ pi.challan_qty }}
                                                     </td>
                                                     <td>
-                                                        {{ pi.measurement_short_name }}
+                                                        {{
+                                                            pi.measurement_short_name
+                                                        }}
                                                     </td>
                                                     <td>
                                                         <input
@@ -189,21 +198,46 @@
                                                             v-model="pi.qty"
                                                             class="form-control"
                                                             autocomplete="off"
-                                                            style="text-align: center"
+                                                            style="
+                                                                text-align: center;
+                                                            "
                                                         />
                                                     </td>
                                                     <td>
                                                         <input
                                                             type="number"
-                                                            v-model="pi.roll_qty"
+                                                            v-model="
+                                                                pi.roll_qty
+                                                            "
                                                             class="form-control"
                                                             autocomplete="off"
-                                                            style="text-align: center"
+                                                            style="
+                                                                text-align: center;
+                                                            "
                                                         />
                                                     </td>
                                                 </tr>
                                             </tbody>
                                         </table>
+                                    </div>
+                                    <div
+                                        class="row"
+                                        style="justify-content: space-around"
+                                    >
+                                        <div
+                                            class="col-4"
+                                            v-for="(
+                                                file, file_key
+                                            ) in inputField.file_data"
+                                            :key="file_key"
+                                        >
+                                            <img
+                                                class=""
+                                                :src="url + file.file"
+                                                alt="Image Not Found"
+                                                style="max-height: 150px"
+                                            />
+                                        </div>
                                     </div>
                                 </v-container>
                             </v-card-text>
@@ -244,7 +278,7 @@ import RollEntryModal from "./RollEntryModal";
 export default {
     name: "Initial_inventory_List",
     components: {
-        RollEntryModal
+        RollEntryModal,
     },
     data() {
         return {
@@ -420,9 +454,10 @@ export default {
                 },
             ],
             tableData: [],
-            inputField:{
+            inputField: {
                 gate_in_id: null,
                 pi_data: [],
+                file_data: [],
                 selected_index: null,
                 mr_cat_id: null,
                 pkg_uom_id: null,
@@ -508,50 +543,63 @@ export default {
                 .get(
                     this.url +
                         "/store_inventory/initial_inventory/get_pi_info/" +
-                        item.id+"/"+item.gate_in_id
+                        item.id +
+                        "/" +
+                        item.gate_in_id
                 )
                 .then((response) => {
-                    if(response.data.type=='success'){
-                        this.inputField.pi_data = Object.values(response.data.child_data);
+                    if (response.data.type == "success") {
+                        this.inputField.pi_data = Object.values(
+                            response.data.child_data
+                        );
+                        this.inputField.file_data = Object.values(
+                            response.data.file
+                        );
                         this.inputField.gate_in_id = item.gate_in_id;
                         this.inputField.mr_cat_id = item.mr_cat_id;
                         this.inputField.pkg_uom_id = item.pkg_uom_id;
                         this.inputField.width = item.width;
-                        this.inputField.selected_index = this.tableData.indexOf(item);
+                        this.inputField.selected_index =
+                            this.tableData.indexOf(item);
                         this.dialog = true;
                     }
                 });
         },
-        save(){
-            axios.post('/store_inventory/initial_inventory',this.inputField)
-                .then(response => {
+        save() {
+            axios
+                .post("/store_inventory/initial_inventory", this.inputField)
+                .then((response) => {
                     if (response.data.type === "success") {
                         $.notify(response.data.message, response.data.type);
-                        this.tableData[this.inputField.selected_index].gate_in_status = 2;
-                        this.tableData[this.inputField.selected_index].width = this.inputField.width;
+                        this.tableData[
+                            this.inputField.selected_index
+                        ].gate_in_status = 2;
+                        this.tableData[this.inputField.selected_index].width =
+                            this.inputField.width;
                         this.dialog = false;
                     }
-
                 })
-                .catch(err=>{
+                .catch((err) => {
                     console.log(err);
                 });
         },
-        roll_entry_modal(item){
+        roll_entry_modal(item) {
             axios
                 .get(
                     this.url +
                         "/store_inventory/initial_inventory/get_roll_info/" +
-                        item.id+"/"+item.gate_in_id
+                        item.id +
+                        "/" +
+                        item.gate_in_id
                 )
                 .then((response) => {
-                    if(response.data.type=='success'){
+                    if (response.data.type == "success") {
                         this.rollEntryModal = true;
                         this.rollEntryData = response.data;
                         this.rollEntrySelectedItem = item;
                     }
                 });
-        }
+        },
 
         // filterName(item) {
         //     return item.bank_name

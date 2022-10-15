@@ -13,7 +13,7 @@
                                     <v-card-title class="custom-header">
                                         Roll List
                                         <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
+                                        <v-text-field autofocus class="search-modify" v-on:keyup.enter="onSearchInput()" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
@@ -26,7 +26,7 @@
                                         </template>
 
                                         <template #item.actions="{ item }">
-                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
+                                            <a data-toggle="tooltip" data-placement="top" :id="'id-'+item.roll_no" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
                                             
@@ -185,11 +185,12 @@
                 fields: {},
                 headers: [
                     {
-                        text: "SL.",
+                        text: "SL",
                         align: "center",
                         sortable: false,
                         value: "index",
                         divider: true,
+                        class: "custom-header-sl",
                     },
                     // {
                     //     text: "Invoice Roll",
@@ -390,6 +391,11 @@
                     $.notify(response.data.message, response.data.type);
                 });
             },
+            onSearchInput(){
+                let roll = this.search;
+                
+                $("#id-"+roll).click();
+            },
             row_classes(item){
                 // if(typeof item.editable !== 'undefined'){
                 //     return "editable_color";
@@ -399,6 +405,7 @@
     };
 </script>
 <style scoped>
+
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;

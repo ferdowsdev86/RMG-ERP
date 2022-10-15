@@ -21,6 +21,7 @@
                                         Gate In List
                                         <v-spacer></v-spacer>
                                         <v-text-field
+                                            autofocus
                                             class="search-modify"
                                             v-model="search"
                                             append-icon="mdi-magnify"
@@ -32,6 +33,7 @@
                                 </div>
                                 <div class="panel-body">
                                     <v-data-table
+
                                         :headers="headers"
                                         :items="filteredData"
                                         :options.sync="options"
@@ -39,8 +41,7 @@
                                         :search="search"
                                         :server-items-length="totalDesserts"
                                         :loading="loading"
-                                        class="elevation-2"
-                                    >
+                                        class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
@@ -67,7 +68,7 @@
                                                         : 'btn-info'
                                                 "
                                             >
-                                                Print
+                                                <i class="fa fa-print f-25"></i>
                                             </button>
                                         </template>
                                         <!-- <template
@@ -107,9 +108,7 @@
                     <v-dialog v-model="dialog" persistent max-width="500px">
                         <v-card>
                             <v-card-title class="modal-card-title">
-                                <h6
-                                    class="font-weight-bold modal-h4 text-center"
-                                >
+                                <h6 class="font-weight-bold modal-h4 text-center">
                                     Receive Quantity - {{inputField.invoice_no}}
                                 </h6>
                             </v-card-title>
@@ -118,14 +117,9 @@
                                 <v-container>
                                     <div class="row">
                                         <div class="col-6">
-                                            <div
-                                                class="form-group has-float-label has-required"
-                                            >
-                                                <input
-                                                    type="text"
-                                                    v-model="
-                                                        inputField.challan_no
-                                                    "
+                                            <div class="form-group has-float-label has-required">
+                                                <input type="text"
+                                                    v-model="inputField.challan_no"
                                                     class="form-control"
                                                     id="challan_no"
                                                     autocomplete="off"
@@ -136,9 +130,7 @@
                                                     >Challan No</label
                                                 >
                                             </div>
-                                            <div
-                                                class="form-group has-float-label"
-                                            >
+                                            <div class="form-group has-float-label">
                                                 <input
                                                     type="date"
                                                     v-model="
@@ -188,15 +180,60 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="photo-section text-center">
+                                                <div class="camera-button">
+                                                  <button type="button" class=" btn btn-sm- btn-outline-primary button is-rounded" :class="{ 'is-primary' : !isCameraOpen, 'is-danger' : isCameraOpen}" @click="toggleCamera">
+                                                    <span v-if="!isCameraOpen">Open Camera</span>
+                                                    <span v-else>Close Camera</span>
+                                                </button>
+                                              </div>
+                                              
+                                              <div v-show="isCameraOpen && isLoading" class="camera-loading">
+                                                <ul class="loader-circle">
+                                                  <li></li>
+                                                  <li></li>
+                                                  <li></li>
+                                                </ul>
+                                              </div>
+                                              
+                                              <div v-if="isCameraOpen" v-show="!isLoading" class="camera-box mt-1" :class="{ 'flash' : isShotPhoto }">
+                                                
+                                                <div class="camera-shutter" :class="{'flash' : isShotPhoto}"></div>
+                                                  
+                                                <video v-show="!isPhotoTaken" ref="camera" :width="450" :height="337.5" autoplay></video>
+                                                
+                                                
+                                              </div>
+                                              
+                                              <div v-if="isCameraOpen && !isLoading" class="camera-shoot">
+                                                <button type="button" class="button" @click="takePhoto">
+                                                  <img :src="url+'/assets/img/camera--v2.png'">
+                                                </button>
+                                              </div>
+                                              <canvas id="photoTaken" ref="canvas" :width="450" :height="337.5" style="display:none"></canvas>
+                                            </div>
+
+                                            <div class="show-photo" v-if="imageData.length > 0">
+                                                <div class="row">
+                                                  <div v-for="(img,k) in imageData" class="col p-0">
+                                                    <a style="vertical-align: 1px !important;border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" @click="deleteFile(img, k)" class="fa fa-times">
+                                                    </a>
+                                                    <img :src="img" style="width:auto; height:50px; margin:5px;">
+                                                      
+                                                  </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
                                 </v-container>
                             </v-card-text>
                             <v-card-actions>
                                 <v-spacer></v-spacer>
-                                <v-btn
-                                    color="blue darken-1"
-                                    text
-                                    @click="dialog = false"
-                                >
+                                <v-btn color="blue darken-1" text @click="modalClose" >
                                     Close
                                 </v-btn>
                                 <v-btn
@@ -230,6 +267,7 @@ export default {
             loading: true,
             totalDesserts: 0,
             options: {},
+            imageData:[],
             // filterNameInput: "",
             // filterPhoneInput: "",
             // filterShortCodeInput: "",
@@ -240,6 +278,11 @@ export default {
             dialog: false,
             printDialog: false,
             selectedItem: null,
+            isCameraOpen: false,
+            isPhotoTaken: false,
+            isShotPhoto: false,
+            isLoading: false,
+            link: '#',
             inputField: {
                 package: 0,
                 pkg_uom: "",
@@ -480,21 +523,7 @@ export default {
                     console.log(error);
                 });
         },
-        // filterName(item) {
-        //     return item.bank_name
-        //         ?.toLowerCase()
-        //         .includes(this.filterNameInput.toLowerCase());
-        // },
-        // filterShortCode(item) {
-        //     return item.short_code
-        //         ?.toLowerCase()
-        //         .includes(this.filterShortCodeInput.toLowerCase());
-        // },
-        // filterType(item) {
-        //     return item.type
-        //         ?.toLowerCase()
-        //         .includes(this.filterTypeInput.toLowerCase());
-        // },
+        
         receive_qty(item) {
             this.inputField.receive_date = new Date()
                 .toISOString()
@@ -515,12 +544,10 @@ export default {
                 if (this.inputField.challan_no.trim().length == 0) {
                     $.notify("Challan No is required!", "error");
                 } else {
-                    axios
-                        .put(
-                            "/store_inventory/gate_in/" + this.selectedItem.id,
-                            this.inputField
-                        )
+                    this.inputField.images = this.imageData;
+                    axios.put(this.url+"/store_inventory/gate_in/" + this.selectedItem.id, this.inputField)
                         .then(function (response) {
+                            // console.log(response.data);
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type === "success") {
                                 Object.values(self.tableData).forEach(
@@ -532,7 +559,7 @@ export default {
                                         }
                                     }
                                 );
-                                self.dialog = false;
+                                self.modalClose();
                             }
                         });
                 }
@@ -550,6 +577,78 @@ export default {
                     this.printDialog=true;
                     this.tableData.splice(this.tableData.indexOf(item), 1);
                 });
+        },
+        modalClose(){
+            this.isCameraOpen = false;
+            this.isPhotoTaken = false;
+            this.isShotPhoto = false;
+            this.isLoading = false;
+            this.imageData = [];
+            this.dialog = false;
+        },
+        toggleCamera() {
+          if(this.isCameraOpen) {
+            this.isCameraOpen = false;
+            this.isPhotoTaken = false;
+            this.isShotPhoto = false;
+            this.stopCameraStream();
+          } else {
+            this.isCameraOpen = true;
+            this.createCameraElement();
+          }
+        },
+        
+        createCameraElement() {
+          this.isLoading = true;
+          
+          const constraints = (window.constraints = {
+            audio: false,
+            video: true
+          });
+
+
+          navigator.mediaDevices
+            .getUserMedia(constraints)
+            .then(stream => {
+              this.isLoading = false;
+              this.$refs.camera.srcObject = stream;
+            })
+            .catch(error => {
+              this.isLoading = false;
+              alert("May the browser didn't support or there is some errors.");
+            });
+        },
+        
+        stopCameraStream() {
+          let tracks = this.$refs.camera.srcObject.getTracks();
+
+          tracks.forEach(track => {
+            track.stop();
+          });
+        },
+        
+        takePhoto() {
+            let self = this;
+            if(!self.isPhotoTaken) {
+                self.isShotPhoto = true;
+
+                const FLASH_TIMEOUT = 50;
+
+                setTimeout(() => {
+                  self.isShotPhoto = false;
+                }, FLASH_TIMEOUT);
+            }
+              
+            // self.isPhotoTaken = !self.isPhotoTaken;
+              
+            const context = self.$refs.canvas.getContext('2d');
+            context.drawImage(self.$refs.camera, 0, 0, 450, 337.5);
+
+            const canvas = document.getElementById("photoTaken").toDataURL("image/jpeg").replace("image/jpeg", "image/octet-stream");
+            self.imageData.push(canvas);
+        },
+        deleteFile(item, k){
+            this.imageData.splice(k, 1);
         }
     },
 };

@@ -8,6 +8,7 @@ use App\Jobs\ProcessAttendanceInOutTime;
 use App\Jobs\ProcessAttendanceIntime;
 use App\Jobs\ProcessAttendanceOuttime;
 use App\Jobs\ProcessBuyerSalary;
+use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
@@ -57,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->holidayRosterCreate();
+        return $this->manualAbsentProcess();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -5054,6 +5055,17 @@ class TestXYZController extends Controller
             ]);
         }
         return "done";
+    }
+
+    public function manualAbsentProcess()
+    {
+        $unit = 2;
+        $date = ['2022-10-14'];
+        $tableName = get_att_table($unit);
+        $queue = (new ProcessEmployeeAbsent($tableName, $date, $unit))
+            ->delay(Carbon::now()->addSeconds(2));
+            dispatch($queue);
+        return 'success';
     }
 } 
 

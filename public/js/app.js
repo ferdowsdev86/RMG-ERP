@@ -56550,7 +56550,7 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       loading: true,
-      totalDesserts: 0,
+      totalPages: 0,
       options: {},
       search: "",
       dialog: false,
@@ -56719,7 +56719,7 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         // console.log(response.data);
         self.tableData = response.data.data;
-        self.totalDesserts = response.data.total;
+        self.totalPages = response.data.total;
         self.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
@@ -199210,7 +199210,7 @@ var render = function render() {
       options: _vm.options,
       "items-per-page": 25,
       search: _vm.search,
-      "server-items-length": _vm.totalDesserts,
+      "server-items-length": _vm.totalPages,
       loading: _vm.loading
     },
     on: {

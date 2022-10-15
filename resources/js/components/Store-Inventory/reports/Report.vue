@@ -41,7 +41,7 @@
                         <div class="panel">
                             <div class="panel-body" id="report-section">
                                 <div class="headline">
-                                
+
                                     <table class="table table-borderless table-sm" style="width:100%">
                                         <tbody>
                                             <tr>
@@ -99,7 +99,7 @@
                                                 <td><b>: </b>{{ resultData.qty }} Yds</td>
                                             </tr>
                                             <tr>
-                                                
+
                                                 <td><b>Fabric Construction</b></td>
                                                 <td><b>: </b>{{ resultData.construction }}</td>
                                                 <td><b>Finishing Width</b></td>
@@ -120,7 +120,7 @@
                                 </div>
                                 <br>
                                 <div class="col-md-12 px-1">
-                                   
+
                                     <template v-for="(fabric,i) in resultData.fabric_inspection">
                                         <table class="table table-bordered table-sm fabric-table" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
                                             <tbody>
@@ -248,10 +248,10 @@
                                                 </tr>
                                             </tbody>
                                         </table>
-                                        
+
                                     </template>
-                                            
-                                        
+
+
                                 </div>
 
                                 <div class="col-md-12 px-1">
@@ -288,6 +288,14 @@
                 </div>
             </div>
             <!-- End :: Four Point Inspection Report -- >
+            <!-- Start :: fabric_inspection -->
+            <div v-else-if="fields.report_type === 'fabric_inspection'">
+                <Fabric_inspection_Report
+                    :data="getData.data"
+                    :fields="fields"
+                ></Fabric_inspection_Report>
+            </div>
+            <!-- End :: fabric_inspection -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -530,11 +538,14 @@
 <script>
 
 import moment from "moment";
-import Team from '../../Merch/setup/Team.vue';
+import Fabric_inspection_Report from "./Fabric_inspection";
+
 
 export default {
-  components: { Team },
     name: "filterReport",
+    components: {
+        Fabric_inspection_Report
+    },
     data() {
         return {
             base_url: window.location.origin,
@@ -549,7 +560,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection'],
+            staticReports: ['four_point_inspection','fabric_inspection'],
         };
     },
     props: ["attributes", "fields", "availcolumn"],

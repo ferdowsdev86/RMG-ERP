@@ -197214,7 +197214,7 @@ var render = function render() {
     staticClass: "modal-card-title"
   }, [_c("h6", {
     staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("Roll No")])]), _vm._v(" "), _c("v-card-text", {
+  }, [_vm._v("Add To Inventory")])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("div", {
     staticClass: "col"

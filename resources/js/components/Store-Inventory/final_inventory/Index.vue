@@ -80,7 +80,7 @@
                         <v-dialog v-model="dialog" persistent max-width="500px">
                             <v-card>
                                 <v-card-title class="modal-card-title">
-                                    <h6 class="font-weight-bold modal-h4 text-center">Roll No</h6>
+                                    <h6 class="font-weight-bold modal-h4 text-center">Add To Inventory</h6>
                                 </v-card-title>
 
                                 <v-card-text class="card-padding">

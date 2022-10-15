@@ -96,12 +96,12 @@ class FinalInventoryController extends Controller
                 ],
                 [
                     'inspection_id' => $input['inspection_id'],
-                        'roll_no' => $input['roll_no'],
-                        'item_inspection_id' => $input['item_inspection_id'],
-                        'ware_house_id' => $input['ware_house_id'],
-                        'bin_id' => $input['bin_id'],
-                        'gate_in_id' => $input['gate_in_id'],
-                        'inspection_type' => 'Fabric',
+                    'roll_no' => $input['roll_no'],
+                    'item_inspection_id' => $input['item_inspection_id'],
+                    'ware_house_id' => $input['ware_house_id'],
+                    'bin_id' => $input['bin_id'],
+                    'gate_in_id' => $input['gate_in_id'],
+                    'inspection_type' => 'Fabric',
                 ]);
 
             $lastId = $storeData->id;

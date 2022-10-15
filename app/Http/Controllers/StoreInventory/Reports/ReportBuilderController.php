@@ -6,6 +6,7 @@ use DB, Excel, PDF;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
+use App\Models\StoreInventory\GateIn;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
 
@@ -175,7 +176,7 @@ class ReportBuilderController extends Controller
         }else{
             $data['date'] = date('d-M-Y');
         }
-        // dd($data);
+
         return $data;
     }
 
@@ -259,12 +260,9 @@ class ReportBuilderController extends Controller
 
     public function invoice_list(Request $request)
     {
-        $data =  DB::table('mbm_store_inventory.gate_in')
-        // ->leftJoin('mbm_store_inventory.st_inspection_master as m','gi.id','m.gi_id')
-                ->where('challan_no','LIKE',"%{$request->search_text}%")
-                ->select('id','challan_no')
-                // ->where('m.type',1)
-                ->get();
+        $data =  GateIn::whereHas('inspection_master')->where('challan_no','LIKE',"%{$request->search_text}%")
+        ->select('id','challan_no')->get();
+        
         return response()->json($data);
     }
 

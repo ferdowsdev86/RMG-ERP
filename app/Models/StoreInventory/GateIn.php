@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models\StoreInventroy;
+namespace App\Models\StoreInventory;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\StoreInventory\InspectionMaster;
 
 class GateIn extends Model
 {
@@ -13,4 +14,9 @@ class GateIn extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function inspection_master()
+    {
+        return $this->hasMany(InspectionMaster::class,'gi_id','id');
+    }
 }

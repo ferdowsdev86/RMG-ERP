@@ -20,6 +20,9 @@
         border: 1px solid black;
         font-size:8pt;
     }
+    .footer-table{
+        font-size:8pt;
+    }
     .table-bordered td b{
         font-size:8pt;
     }

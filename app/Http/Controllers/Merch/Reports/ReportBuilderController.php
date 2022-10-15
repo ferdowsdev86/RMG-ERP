@@ -674,8 +674,9 @@ class ReportBuilderController extends Controller
                 ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
                     $q->where('a.order_code', $input['order']);
                 })
-                ->when(isset($input['ex_factory_date']) && $input['ex_factory_date'] != '', function ($q) use ($input) {
-                    $q->where('a.order_delivery_date', $input['ex_factory_date']);
+                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+                    // $q->where('a.order_delivery_date', $input['ex_factory_date']);
+                    $q->whereBetween('a.order_delivery_date', [$input['ex_factory_from'], $input['ex_factory_to']]);
                 })
                 ->when($order_year, function ($q) use ($order_year) {
                     $q->where('a.order_year', $order_year);
@@ -747,9 +748,18 @@ class ReportBuilderController extends Controller
                     $q->where('a.mbm_order', $input['order']);
                 })
 
-                ->when(isset($input['ex_factory_date']) && $input['ex_factory_date'] != '', function ($q) use ($input) {
+                /*->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
 
-                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') = ?", $input['ex_factory_date']);
+                    // $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') = ?", $input['ex_factory_date']);
+                    $q->whereBetween(DB::raw("to_char(a.gdd,'yyyy-mm-dd') = ?"), [$input['ex_factory_from'], $input['ex_factory_to']]);
+                })*/
+                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+
+                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') >= ?", $input['ex_factory_from']);
+                })
+                ->when(isset($input['ex_factory_to']) && $input['ex_factory_to'] != '', function ($q) use ($input) {
+
+                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') <= ?", $input['ex_factory_to']);
                 })
                 ->when($year, function ($q) use ($year) {
                     $q->where('a.yr', $year);
@@ -943,8 +953,9 @@ class ReportBuilderController extends Controller
                 ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
                     $q->where('a.order_code', $input['order']);
                 })
-                ->when(isset($input['ex_factory_date']) && $input['ex_factory_date'] != '', function ($q) use ($input) {
-                    $q->where('a.order_delivery_date', $input['ex_factory_date']);
+                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+                    // $q->where('a.order_delivery_date', $input['ex_factory_date']);
+                    $q->whereBetween('a.order_delivery_date', [$input['ex_factory_from'], $input['ex_factory_to']]);
                 })
                 ->when($order_year, function ($q) use ($order_year) {
                     $q->where('a.order_year', $order_year);
@@ -995,9 +1006,18 @@ class ReportBuilderController extends Controller
                     $q->where('a.mbm_order', $input['order']);
                 })
 
-                ->when(isset($input['ex_factory_date']) && $input['ex_factory_date'] != '', function ($q) use ($input) {
+                /*->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
 
-                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') = ?", $input['ex_factory_date']);
+                    // $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') = ?", $input['ex_factory_date']);
+                    $q->whereBetween(DB::raw("to_char(a.gdd,'yyyy-mm-dd') = ?"), [$input['ex_factory_from'], $input['ex_factory_to']]);
+                })*/
+                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+
+                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') >= ?", $input['ex_factory_from']);
+                })
+                ->when(isset($input['ex_factory_to']) && $input['ex_factory_to'] != '', function ($q) use ($input) {
+
+                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') <= ?", $input['ex_factory_to']);
                 })
                 ->when($year, function ($q) use ($year) {
                     $q->where('a.yr', $year);

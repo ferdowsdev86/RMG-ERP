@@ -610,22 +610,42 @@
                             <!-- End :: Year Input Box -->
 
                             <!-- Start :: Ex Factory Date Input Box -->
-                            <div
-                                class="form-group has-float-label select-search-group"
-                                v-if="exFactoryDateSection"
-                            >
-                                <input
-                                    type="date"
+                            <div class="row" v-if="exFactoryDateSection">
+                                <div class="col">
+                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                        <input type="date"
+                                            v-model="fields.ex_factory_from"
+                                            class="report_date datepicker form-control"
+                                            id="to_date_from"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off" @input="dateChange('ex_factory_from', 'ex_factory_to')"
+                                        />
+                                        <label for="ex_factory_from">Ex Factory Date From</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                        <input type="date"
+                                            v-model="fields.ex_factory_to"
+                                            class="report_date datepicker form-control"
+                                            id="to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="ex_factory_to">Ex Factory Date To</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- <div class="form-group has-float-label select-search-group" v-if="exFactoryDateSection">
+                                <input type="date"
                                     v-model="fields.ex_factory_date"
                                     class="report_date datepicker form-control"
                                     id="to_date"
                                     placeholder="Y-m-d"
                                     autocomplete="off"
                                 />
-                                <label for="ex_factory_date"
-                                    >Ex Factory Date</label
-                                >
-                            </div>
+                                <label for="ex_factory_date">Ex Factory Date</label>
+                            </div> -->
                             <!-- End :: Ex Factory Date Input Box -->
 
                             <div
@@ -768,6 +788,8 @@ export default {
                 from_date: "",
                 to_date: "",
                 ex_factory_date: "",
+                ex_factory_from: "",
+                ex_factory_to: "",
                 delivery_date: "",
                 order_no: "",
                 po_no: "",
@@ -1083,6 +1105,8 @@ export default {
             this.fields.from_date = "";
             this.fields.to_date = "";
             this.fields.ex_factory_date = "";
+            this.fields.ex_factory_from = "";
+            this.fields.ex_factory_to = "";
             this.fields.delivery_date = "";
             this.fields.order_no = "";
             this.fields.po_no = "";
@@ -1296,6 +1320,10 @@ export default {
                 }
             }
         },
+        dateChange(from, to){
+            let self = this;
+            self.fields[to] = self.fields[from];
+        }
     },
     mounted() {
         // this.fields.year = this.attributes.year;

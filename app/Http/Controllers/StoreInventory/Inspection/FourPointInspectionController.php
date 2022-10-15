@@ -99,34 +99,38 @@ class FourPointInspectionController extends Controller
             'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
             ->where('f.roll_no',$barcode)
             ->first();
-            
-            $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
+            if($inspection_fabrics)
+            {
+                $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
 
-            $fabric_defects = DB::table('mbm_store_inventory.st_inspection_fabric_defect')
-            ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point, second_point, third_point, fourth_point')
-            ->where('ins_fab_id',$inspection_fabrics->id)
-            ->get();
+                $fabric_defects = DB::table('mbm_store_inventory.st_inspection_fabric_defect')
+                ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point, second_point, third_point, fourth_point')
+                ->where('ins_fab_id',$inspection_fabrics->id)
+                ->get();
 
-            $fabric_defects = !$fabric_defects->isEmpty() ? collect($fabric_defects)->groupBy('defect_point_id')->all() : [];
+                $fabric_defects = !$fabric_defects->isEmpty() ? collect($fabric_defects)->groupBy('defect_point_id')->all() : [];
 
-            $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')
-            ->select('id','name')->where('status',1)->orderBy('id','asc')->get())
-            ->map(function($q) use ($fabric_defects,$inspection_fabrics){
-                $fd = (object)[];
-                $fd->defect_name = $q->name;
-                $fd->id = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->id : '';
-                $fd->inspection_id = $inspection_fabrics->inspection_id;
-                $fd->ins_fab_id = $inspection_fabrics->id;
-                $fd->defect_point_id = $q->id;
-                $fd->first_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->first_point : 0;
-                $fd->second_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->second_point : 0;
-                $fd->third_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->third_point : 0;
-                $fd->fourth_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->fourth_point : 0;
-                return $fd;
-            });
+                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')
+                ->select('id','name')->where('status',1)->orderBy('id','asc')->get())
+                ->map(function($q) use ($fabric_defects,$inspection_fabrics){
+                    $fd = (object)[];
+                    $fd->defect_name = $q->name;
+                    $fd->id = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->id : '';
+                    $fd->inspection_id = $inspection_fabrics->inspection_id;
+                    $fd->ins_fab_id = $inspection_fabrics->id;
+                    $fd->defect_point_id = $q->id;
+                    $fd->first_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->first_point : 0;
+                    $fd->second_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->second_point : 0;
+                    $fd->third_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->third_point : 0;
+                    $fd->fourth_point = isset($fabric_defects[$q->id]) ? $fabric_defects[$q->id][0]->fourth_point : 0;
+                    return $fd;
+                });
 
-            $data['inspection_fabrics'] = $inspection_fabrics;
-            $data['type'] = 'success';
+                $data['inspection_fabrics'] = $inspection_fabrics;
+                $data['type'] = 'success';
+            }else{
+                $data['message'] = "No Data Found";
+            }
 
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

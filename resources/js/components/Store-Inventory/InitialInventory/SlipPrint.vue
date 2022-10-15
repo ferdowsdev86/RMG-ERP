@@ -19,13 +19,12 @@
             ></barcode>
             <p style="font-size:10px">{{ data.roll_no }}</p>
         </div>
-
     </div>
 </template>
 
 <script>
 export default {
-    name: "RequisitionIsseuSlip",
+    name: "Roll_Slip",
     data() {
         return {};
     },

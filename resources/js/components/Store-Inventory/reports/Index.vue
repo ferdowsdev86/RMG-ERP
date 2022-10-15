@@ -33,8 +33,8 @@
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-4">
                         <!-- Start :: Report Type Select Box -->
-                        <div class="form-group has-float-label select-search-group capitalize">
-                            <v-select v-model="fields.report_type" :options="getType" label="key" :reduce="(report_type) => report_type.value" placeholder="Choose report type..." @input="reportChange"></v-select>
+                        <div class="form-group has-float-label select-search-group capitalize has-required">
+                            <v-select v-model="fields.report_type" :options="getType" label="key" :reduce="(report_type) => report_type.value" placeholder="Choose report type..." @input="reportChange" required></v-select>
                             <label for="to_designation">Report Type </label>
                         </div>
                         <!-- End :: Report Type Select Box -->
@@ -43,9 +43,8 @@
                         <div class="report_format_section">
                             <hr />
 
-                            <div class="form-group has-float-label">
+                            <div class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.invoice_id"
-                                    
                                     :options="invoices"
                                     :filterable="false"
                                     @search="onSearchInvoice"
@@ -276,13 +275,19 @@ export default {
         filter() {
             let data = $.param(this.fields);
             let flag = true;
-
+            let message = '';
+            if(this.fields.challan_no !== null){
+                flag = false;
+                message = "Challan No required!";
+            }
             if (flag) {
                 this.reportShow = true;
                 this.$router.push({
                     name: "filterStoreInventoryReport",
                     params: { report_type: data },
                 });
+            }else{
+                $.notify(message, "error");
             }
         },
         //On Change Report Type Show Available Columns Checked According to Report Types

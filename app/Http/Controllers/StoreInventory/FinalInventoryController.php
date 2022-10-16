@@ -202,8 +202,7 @@ class FinalInventoryController extends Controller
         ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
         ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
         ->where('status',1);
-        return $this->commService->sortPaginate($query, $request);
-        
+        return $this->commService->sortPaginate($query, $request); 
     }
 
     public function getWareHouse()

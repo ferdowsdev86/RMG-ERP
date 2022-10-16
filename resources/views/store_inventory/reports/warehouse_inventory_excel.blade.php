@@ -23,6 +23,7 @@
                             <th style="border:1px solid #000 !important;text-align:center;">Supplier Name</th>
                             <th style="border:1px solid #000 !important;text-align:center;">Item</th>
                             <th style="border:1px solid #000 !important;text-align:center;">Qty</th>
+                            <th style="border:1px solid #000 !important;text-align:center;">Act. Qty</th>
                             <th style="border:1px solid #000 !important;text-align:center;">UOM</th>
                             <th style="border:1px solid #000 !important;text-align:center;">Warehouse Name</th>
                             <th style="border:1px solid #000 !important;text-align:center;">Bin Name</th>
@@ -40,6 +41,7 @@
                                     <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->sup_name}} </td>
                                     <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->item}} </td>
                                     <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->qty}} </td>
+                                    <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->act_qty}} </td>
                                     <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->measurement_short_name}} </td>
                                     <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->warehouse_name}} </td>
                                     <td  style="border:1px solid #000 !important;text-align:center;"> {{ $item->bin_name}} </td>

@@ -196023,15 +196023,16 @@ var render = function render() {
     }, [_c("td", {
       staticClass: "text-left",
       staticStyle: {
-        padding: "10px"
+        padding: "20px 10px"
       }
     }, [_vm._v("\n                                                        " + _vm._s(fabric_defect.defect_name) + "\n                                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
+      "class": parseInt(fabric_defect.first_point) > 0 ? "table-warning" : "",
       staticStyle: {
-        padding: "10px"
+        padding: "20px 10px"
       }
     }, [_c("div", {
-      staticClass: "w-100 d-flex justify-centent-center"
+      staticClass: "w-100 btn-gp"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
       attrs: {
@@ -196047,34 +196048,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fa fa-chevron-down"
-    })]), _vm._v(" "), _c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: fabric_defect.first_point,
-        expression: "fabric_defect.first_point"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        border: "0"
-      },
-      attrs: {
-        type: "text",
-        id: "1p_".concat(i),
-        min: "0",
-        readonly: ""
-      },
-      domProps: {
-        value: fabric_defect.first_point
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(fabric_defect, "first_point", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("button", {
+    })]), _vm._v(" "), _c("span", [_vm._v(_vm._s(fabric_defect.first_point))]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-success btn-sm",
       attrs: {
         type: "button"
@@ -196090,11 +196064,12 @@ var render = function render() {
       staticClass: "fa fa-chevron-up"
     })])])]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
+      "class": parseInt(fabric_defect.second_point) > 0 ? "table-warning" : "",
       staticStyle: {
-        padding: "10px"
+        padding: "20px 10px"
       }
     }, [_c("div", {
-      staticClass: "w-100 d-flex justify-centent-center"
+      staticClass: "w-100 btn-gp"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
       attrs: {
@@ -196110,34 +196085,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fa fa-chevron-down"
-    })]), _vm._v(" "), _c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: fabric_defect.second_point,
-        expression: "fabric_defect.second_point"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        border: "0"
-      },
-      attrs: {
-        type: "text",
-        id: "2p_".concat(i),
-        min: "0",
-        readonly: ""
-      },
-      domProps: {
-        value: fabric_defect.second_point
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(fabric_defect, "second_point", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("button", {
+    })]), _vm._v(" "), _c("span", [_vm._v(_vm._s(fabric_defect.second_point))]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-success btn-sm",
       attrs: {
         type: "button"
@@ -196153,11 +196101,12 @@ var render = function render() {
       staticClass: "fa fa-chevron-up"
     })])])]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
+      "class": parseInt(fabric_defect.third_point) > 0 ? "table-warning" : "",
       staticStyle: {
-        padding: "10px"
+        padding: "20px 10px"
       }
     }, [_c("div", {
-      staticClass: "w-100 d-flex justify-centent-center"
+      staticClass: "w-100 btn-gp"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
       attrs: {
@@ -196173,34 +196122,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fa fa-chevron-down"
-    })]), _vm._v(" "), _c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: fabric_defect.third_point,
-        expression: "fabric_defect.third_point"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        border: "0"
-      },
-      attrs: {
-        type: "text",
-        id: "3p_".concat(i),
-        min: "0",
-        readonly: ""
-      },
-      domProps: {
-        value: fabric_defect.third_point
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(fabric_defect, "third_point", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("button", {
+    })]), _vm._v(" "), _c("span", [_vm._v(_vm._s(fabric_defect.third_point))]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-success btn-sm",
       attrs: {
         type: "button"
@@ -196216,11 +196138,12 @@ var render = function render() {
       staticClass: "fa fa-chevron-up"
     })])])]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
+      "class": parseInt(fabric_defect.fourth_point) > 0 ? "table-warning" : "",
       staticStyle: {
-        padding: "10px"
+        padding: "20px 10px"
       }
     }, [_c("div", {
-      staticClass: "w-100 d-flex justify-centent-center"
+      staticClass: "w-100 btn-gp"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
       attrs: {
@@ -196236,34 +196159,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fa fa-chevron-down"
-    })]), _vm._v(" "), _c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: fabric_defect.fourth_point,
-        expression: "fabric_defect.fourth_point"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        border: "0"
-      },
-      attrs: {
-        type: "text",
-        id: "4p_".concat(i),
-        min: "0",
-        readonly: ""
-      },
-      domProps: {
-        value: fabric_defect.fourth_point
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(fabric_defect, "fourth_point", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("button", {
+    })]), _vm._v(" "), _c("span", [_vm._v(_vm._s(fabric_defect.fourth_point))]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-success btn-sm",
       attrs: {
         type: "button"
@@ -238003,7 +237899,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen \r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky_head[data-v-6cab90f2]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background: #0796a5;\r\n    color: white;\r\n    z-index: 99;\n}\n.modal-header[data-v-6cab90f2] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 999;\n}\n.modal-header[data-v-6cab90f2] {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  justify-content: space-between;\r\n  padding: 1rem 1rem;\r\n  border-bottom: 1px solid #dee2e6;\r\n  border-top-left-radius: calc(0.3rem - 1px);\r\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-6cab90f2] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-6cab90f2] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 999;\n}\n.heading-list[data-v-6cab90f2]{\r\n    list-style:none;\r\n    margin:0;\r\n    padding:0;\n}\n.heading-list li[data-v-6cab90f2]:first-child {\r\n    border-bottom:1px solid #dee2e6;\r\n    color:white;\r\n    font-weight:bold;\n}\n.heading-list li[data-v-6cab90f2]{\r\n    color:white;\r\n    font-weight:bold;\n}\n.icon-input[data-v-6cab90f2] {\r\n    position: relative;\n}\n.icon-input i[data-v-6cab90f2] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.right-modal-width-100[data-v-6cab90f2]{\r\n    width:83% !important;\n}\n@media screen \r\n  and (max-width: 1080px)  {\n.right-modal-width-100[data-v-6cab90f2]{\r\n        width:100% !important;\n}\n}\n.btn-gp[data-v-6cab90f2]{\r\n    display:flex;\r\n    justify-content: center;\r\n    align-items: center;\n}\n.btn-gp span[data-v-6cab90f2]{width:40px;}\r\n", ""]);
 
 // exports
 

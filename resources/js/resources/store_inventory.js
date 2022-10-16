@@ -16,4 +16,8 @@ Vue.component("store-inventory-warehouse-inventory",require("../components/Store
 Vue.component('store-inventory-defect-point', require('./../components/Store-Inventory/Setup/DefectPoint.vue').default);
 Vue.component('store-inventory-bin-setup', require('./../components/Store-Inventory/Setup/Bin.vue').default);
 Vue.component('store-inventory-warehouse-setup', require('./../components/Store-Inventory/Setup/Warehouse.vue').default);
+//Vue.component('store-adv-report', require('./../components/Store-Inventory/reports/Index.vue').default);
+
+
+Vue.component('store-inventory-report', require('../components/Store-Inventory/reports/Index.vue').default);
 

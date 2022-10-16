@@ -1,7 +1,12 @@
 <?php
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
     Route::get('/', 'DashboardController@index');
-
+    //Reports
+    Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
+        Route::get('builder', 'ReportBuilderController@index');
+        Route::get('builder/data', 'ReportBuilderController@report_data');
+    });
+    
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
@@ -17,6 +22,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', InitialInventoryController::class);
         Route::get('/list', 'InitialInventoryController@list');
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
+        Route::get('/get_roll_info/{id}/{gate_id}', 'InitialInventoryController@get_roll_info');
+        Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
     });
 
     /* inspection */
@@ -24,14 +32,15 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
 
-        Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');      
-        Route::get('/fabric-inspection-list', 'FabricInspectionController@list');      
-        Route::get('/fabric-inspection-roll', 'FabricInspectionController@rollList');      
+        Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');
+        Route::get('/fabric-inspection-list', 'FabricInspectionController@list');
+        Route::get('/fabric-inspection-roll', 'FabricInspectionController@rollList');
 
         /* Start :: Four Point Inspection */
         Route::get('four-point-inspection', 'FourPointInspectionController@index');
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
-        Route::get('four-point-inspection/roll-list/{id}', 'FourPointInspectionController@roll_list');
+        Route::get('four-point-inspection/fabric-roll/{barcode}', 'FourPointInspectionController@fabric_roll_data');
+        Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
 
         /* End :: Four Point Inspection */
     });
@@ -40,6 +49,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/', FinalInventoryController::class);
         Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
+        Route::get('/get_ware_house_list', 'FinalInventoryController@getWareHouse');
+        Route::get('/get_bin_list_id_wise/{warehouse_id}', 'FinalInventoryController@getBinListIdWise');
+        Route::get('/get_bin_list', 'FinalInventoryController@getBinList');
+        Route::get('/get_warehouse_id_bin_wise/{bin_id}', 'FinalInventoryController@getWareHouseBinWise');
+        // Route::post('/', 'FinalInventoryController@store');
     });
 
     Route::group(['prefix' => 'warehouse_inventory'], function () {
@@ -49,17 +63,26 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
+    //setup
+    Route::group(['prefix' => 'setup'], function () {
+        Route::resource('/defect_point', 'Setup\DefectPointController');
+        Route::get('/defect_point_list', 'Setup\DefectPointController@list');
 
-//setup
-Route::group(['prefix' => 'setup'], function () {
-Route::resource('/defect_point', 'Setup\DefectPointController');
-Route::get('/defect_point_list', 'Setup\DefectPointController@list');
+        Route::resource('/warehouse', 'Setup\WarehouseController');
+        Route::get('/warehouse_list', 'Setup\WarehouseController@list');
 
-Route::resource('/warehouse', 'Setup\WarehouseController');
-Route::get('/warehouse_list', 'Setup\WarehouseController@list');
+        Route::resource('/bin', 'Setup\BinController');
+        Route::get('/bin_list', 'Setup\BinController@list');
+    });
 
-Route::resource('/bin', 'Setup\BinController');
-Route::get('/bin_list', 'Setup\BinController@list');
 });
 
+
+Route::group(['prefix' => 'store_inventory/reports'], function () {
+    Route::get('builder', 'StoreInventory\Reports\ReportBuilderController@index');
+    Route::group(['prefix' => 'builder'], function () {
+        Route::get('data', 'StoreInventory\Reports\ReportBuilderController@report_data');
+    });
+    Route::get('invoices', 'StoreInventory\Reports\ReportBuilderController@invoice_list');
+    Route::get('invoice-comment/{gate_in_id}', 'StoreInventory\Reports\ReportBuilderController@inspection_comment');
 });

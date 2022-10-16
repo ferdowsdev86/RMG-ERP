@@ -1,0 +1,777 @@
+<template>
+    <div>
+        <div class="row" v-if="loader">
+
+            <div class="col">
+                <div class="panel">
+                    <div class="panel-body pt-5">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-else>
+            <!-- Start :: Four Point Inspection Report (Arman) -->
+            <div v-if="fields.report_type === 'four_point_inspection'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+
+                                    <table class="table table-borderless table-sm" style="width:100%">
+                                        <tbody>
+                                            <tr>
+                                                <td width="25%">
+                                                    <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-primary hidden-print"
+                                                    @click="printFourPointInspectionFunction()"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title=""
+                                                    data-original-title="Print Report"
+                                                    style="font-size: 14px"
+                                                >
+                                                    <i class="las la-print"></i>
+                                                </button>
+                                                <!-- <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-info hidden-print"
+                                                    @click="excelDownload()"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title=""
+                                                    data-original-title="Excel Download"
+                                                    style="font-size: 14px"
+                                                >
+                                                    <i class="fa fa-file-excel-o"></i>
+                                                </button> -->
+                                                </td>
+                                                <td width="50%" style="text-align:center;">
+                                                    <h4 style="font-weight:bold;margin:0;">{{ resultData.hr_unit_name }}</h4>
+                                                    <p style="margin:0;" class="small-text">Fabric Inspection Report <br> Date: {{ getData.date }}</p>
+                                                </td>
+                                                <td width="25%"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <hr>
+                                    <table class="table table-borderless table-sm basic-info" style="width:100%">
+                                        <tbody>
+                                            <tr>
+                                                <td><b>Challan No.</b></td>
+                                                <td><b>: </b>{{ resultData.challan_no }}</td>
+                                                <td><b>Mill</b></td>
+                                                <td><b>: </b>{{ resultData.sup_name }}</td>
+                                                <td><b>Total Rolls</b></td>
+                                                <td><b>: </b>{{ resultData.total_receive_qty }} Rolls</td>
+                                            </tr>
+                                            <tr>
+                                                <td><b>Buyer</b></td>
+                                                <td><b>: </b>{{ resultData.b_shortname }}</td>
+                                                <td><b>Style No.</b></td>
+                                                <td><b>: </b>{{ resultData.stl_no }}</td>
+                                                <td><b>Total Yds</b></td>
+                                                <td><b>: </b>{{ resultData.qty }} Yds</td>
+                                            </tr>
+                                            <tr>
+
+                                                <td><b>Fabric Construction</b></td>
+                                                <td><b>: </b>{{ resultData.construction }}</td>
+                                                <td><b>Finishing Width</b></td>
+                                                <td><b>: </b>{{ resultData.width }}</td>
+                                                <td><b>Sample Roll</b></td>
+                                                <td><b>: </b>{{ resultData.total_inspected_rolls }} Rolls {{ resultData.total_inspected_yds }} Yds</td>
+                                            </tr>
+                                            <tr>
+                                                <td><b>Fabric Content</b></td>
+                                                <td><b>: </b>{{ resultData.stl_description }}</td>
+                                                <td><b>Finishing Weight</b></td>
+                                                <td><b>: </b>{{ resultData.weight }}</td>
+                                                <td><b>Defect Point/100sq. yds</b></td>
+                                                <td><b>: </b>{{ resultData.total_point }}%</td>
+                                            </tr>
+                                        </tbody>
+                                     </table>
+                                </div>
+                                <br>
+                                <div class="col-md-12 px-1">
+
+                                    <template v-for="(fabric,i) in resultData.fabric_inspection">
+                                        <table class="table table-bordered table-sm fabric-table" style="width:100%;" :style="(parseInt(resultData.fabric_inspection.length) - 1) !== i ? 'page-break-after: always;' : ''" :key="i">
+                                            <tbody>
+                                                <tr :key="i">
+                                                    <template v-for="(roll,r) in fabric">
+                                                        <td :key="`${i}_${r}`" style="padding:0px !important;vertical-align: top !important;">
+                                                            <table class="table table-bordered roll-table" style="width:100%">
+                                                                <tbody>
+                                                                    <tr :key="`${i}_${r}_one`">
+                                                                        <td style="font-weight:bold;border-top:1px solid white;" v-if="parseInt(r) === 0">Color</td>
+                                                                        <td colspan="4" style="border-top:1px solid white;">{{ roll.clr_name }} </td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_two`">
+                                                                        <td style="font-weight:bold;" v-if="parseInt(r) === 0">Lot No</td>
+                                                                        <td colspan="4" class="text-right">{{ roll.lot_no }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_three`">
+                                                                        <td style="font-weight:bold;" v-if="parseInt(r) === 0">Roll</td>
+                                                                        <td colspan="4" class="text-right">{{ roll.roll_no }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_four`">
+                                                                        <td style="font-weight:bold;" v-if="parseInt(r) === 0">Invoice</td>
+                                                                        <td colspan="2" class="text-right">{{ roll.inv_yds }} y</td>
+                                                                        <td colspan="2" class="text-right">{{ roll.inv_width }}<i v-if="roll.inv_width">"</i> width</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_five`">
+                                                                        <td style="font-weight:bold;" v-if="parseInt(r) === 0">Actual</td>
+                                                                        <td colspan="2" class="text-right">{{ roll.act_yds }} y</td>
+                                                                        <td colspan="2" class="text-right">{{ roll.act_width }}<i v-if="roll.act_width">"</i> width</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_six`">
+                                                                        <td v-if="parseInt(r) === 0" rowspan="2" width="10%" class="text-left font-weight-bold">Defect Point</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">0-3"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">3-6"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">6-9"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">9-A"</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_seven`">
+                                                                        <td class="text-center font-weight-bold" width="4.5%">1p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">2p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">3p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">4p</td>
+                                                                    </tr>
+                                                                    <tr v-for="(dp,d) in roll.defect_points" :key="`${i}_${r}_${d}`">
+                                                                        <td v-if="parseInt(r) === 0">{{ dp.name }}</td>
+                                                                        <td class="text-center">{{ parseInt(dp.first_point) !== 0 ? dp.first_point : '' }}</td>
+                                                                        <td class="text-center">{{ parseInt(dp.second_point) !== 0 ? dp.second_point : '' }}</td>
+                                                                        <td class="text-center">{{ parseInt(dp.third_point) !== 0 ? dp.third_point : '' }}</td>
+                                                                        <td class="text-center">{{ parseInt(dp.fourth_point) !== 0 ? dp.fourth_point : '' }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_eight`">
+                                                                        <td class="font-weight-bold" v-if="parseInt(r) === 0">Sub Total</td>
+                                                                        <td class="text-center font-weight-bold">{{ parseInt(roll.total_first_pt) !== 0 ? roll.total_first_pt : '' }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ parseInt(roll.total_second_pt) !== 0 ? roll.total_second_pt : '' }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ parseInt(roll.total_third_pt) !== 0 ? roll.total_third_pt : '' }}</td>
+                                                                        <td class="text-center font-weight-bold">{{ parseInt(roll.total_fourth_pt) !== 0 ? roll.total_fourth_pt : '' }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_nine`">
+                                                                        <td class="font-weight-bold" v-if="parseInt(r) === 0">Total Point</td>
+                                                                        <td class="text-center font-weight-bold" colspan="4">{{ roll.total_point }}</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_ten`">
+                                                                        <td class="font-weight-bold" style="border-bottom:1px solid white;" v-if="parseInt(r) === 0">Point/100sq.yds</td>
+                                                                        <td class="text-center font-weight-bold" style="border-bottom:1px solid white;" colspan="4">{{ roll.avg_point }}%</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </template>
+                                                    <template v-if="fabric.length < 5">
+                                                        <td :key="`${i}_${r}_second`" v-for="(l,r) in (5 - parseInt(fabric.length))" style="padding:0px !important;vertical-align: top !important;">
+                                                            <table class="table table-bordered roll-table" style="width:100%">
+                                                                <tbody>
+                                                                    <tr :key="`${i}_${r}_one`">
+                                                                        <td colspan="4" style="border-top:1px solid white;"></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_two`">
+                                                                        <td colspan="4" class="text-right"></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_three`">
+                                                                        <td colspan="4" class="text-right"></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_four`">
+                                                                        <td colspan="2" class="text-right"> y</td>
+                                                                        <td colspan="2" class="text-right"> width</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_five`">
+                                                                        <td colspan="2" class="text-right"> y</td>
+                                                                        <td colspan="2" class="text-right"> width</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_six`">
+                                                                        <td class="text-center font-weight-bold" width="4.5%">0-3"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">3-6"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">6-9"</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">9-A"</td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_seven`">
+                                                                        <td class="text-center font-weight-bold" width="4.5%">1p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">2p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">3p</td>
+                                                                        <td class="text-center font-weight-bold" width="4.5%">4p</td>
+                                                                    </tr>
+                                                                    <tr v-for="(dp,d) in fabric[0].defect_points" :key="`${i}_${r}_${d}`">
+                                                                        <td class="text-center"></td>
+                                                                        <td class="text-center"></td>
+                                                                        <td class="text-center"></td>
+                                                                        <td class="text-center"></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_eight`">
+                                                                        <td class="text-center font-weight-bold"></td>
+                                                                        <td class="text-center font-weight-bold"></td>
+                                                                        <td class="text-center font-weight-bold"></td>
+                                                                        <td class="text-center font-weight-bold"></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_nine`">
+                                                                        <td class="text-center font-weight-bold" colspan="4"></td>
+                                                                    </tr>
+                                                                    <tr :key="`${i}_${r}_ten`">
+                                                                        <td class="text-center font-weight-bold" style="border-bottom:1px solid white;" colspan="4"></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </template>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                    </template>
+
+
+                                </div>
+
+                                <div class="col-md-12 px-1">
+                                    <table class="table table-borderless footer-table">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%"><b>Action:</b></td>
+                                                <td width="80%">
+                                                    <div style="display:flex;">
+                                                        <ul style="list-style:none;width:225px;margin-right:10px;">
+                                                            <li style="border-bottom:1px solid black;text-align:center;">Total Defect Point X 36 X 100 :</li>
+                                                            <li style="text-align:center;">Sample Yds X Sample Width:</li>
+                                                        </ul>
+                                                        <ul style="list-style:none;width:125px;">
+                                                            <li style="border-bottom:1px solid black;text-align:center;">{{ resultData.total_defect_points }} X 3600</li>
+                                                            <li style="text-align:center;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width }}<i v-if="resultData.total_avg_width">"</i></li>
+                                                        </ul>
+                                                        <ul style="list-style:none;width:115px;padding-top: 10px;margin-left: 10px;">
+                                                            <li> = {{ resultData.total_point }}%</li>
+                                                        </ul>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td width="20%"><b>Comment:</b></td>
+                                                <td width="80%">{{ resultData.comment }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Four Point Inspection Report -- >
+            <!-- Start :: fabric_inspection -->
+            <div v-else-if="fields.report_type === 'fabric_inspection'">
+                <Fabric_inspection_Report
+                    :data="getData.data"
+                    :fields="fields"
+                ></Fabric_inspection_Report>
+            </div>
+            <!-- End :: fabric_inspection -->
+
+            <!-- Start :: Dynamic Report Builder (Arman)-->
+            <div v-else>
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div
+                        class="pr-0"
+                        :class="
+                            availableColumnSection === true ? 'col-md-2' : ''
+                        "
+                        v-if="availableColumnSection"
+                    >
+                        <div class="panel" style="height: 98%">
+                            <div class="panel-body">
+                                <div
+                                    class="form-group mb-2 report-section-fixed"
+                                >
+                                    <label for="" class="m-0 fwb"
+                                        ><h5>Available Column</h5></label
+                                    >
+                                    <hr class="mt-2" />
+                                    <div
+                                        class="custom-control custom-checkbox custom-checkbox-color-check"
+                                        v-for="column in availcolumn"
+                                        :key="column.sl"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            v-model="fields.columns"
+                                            :value="column"
+                                            :id="column.sl"
+                                            checked="checked"
+                                            class="custom-control-input bg-primary sta"
+                                            @change="availableColumnChagne"
+                                        />
+                                        <label
+                                            :for="column.sl"
+                                            class="custom-control-label capitalize"
+                                            v-html="columnName(column)"
+                                        ></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        :class="
+                            availableColumnSection === true
+                                ? 'col-md-10'
+                                : 'col-md-12'
+                        "
+                    >
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-success hidden-print"
+                                                @click="
+                                                    availableColumnSection =
+                                                        !availableColumnSection
+                                                "
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Available Column"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-bars"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                onclick="printDiv('report-section')"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+
+                                            <a
+                                                :href="urldata"
+                                                target="_blank"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                id="excel"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                ><i
+                                                    class="fa fa-file-excel-o"
+                                                ></i
+                                            ></a>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                            <h5
+                                                v-if="
+                                                    fields.report_type ===
+                                                    'bill_receive'
+                                                "
+                                                style="text-align: center"
+                                            >
+                                                Total Bill Amount:
+                                                    {{ getData.total_amount }}
+                                            </h5>
+                                            <h5 v-if="getData.date" style="text-align: center">Date: {{ getData.date }}</h5>
+                                        </div>
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                >
+                                    <table
+                                        class="table table-bordered table-hover table-head"
+                                        style="
+                                            width: 100%;
+                                            border: 0 !important;
+                                            margin-bottom: 0;
+                                            font-size: 14px;
+                                            text-align: left;
+                                        "
+                                        border="1"
+                                        cellpadding="5"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <th
+                                                    v-for="(
+                                                        col, key
+                                                    ) in columnSequence"
+                                                    :key="key"
+                                                    class="capitalize cursor-pointer text-center"
+                                                    @click="sortBy(col.name)"
+                                                >
+                                                    <span
+                                                        v-html="columnName(col)"
+                                                    ></span>
+                                                    <span
+                                                        class="dataTables_filter"
+                                                    >
+                                                        <i
+                                                            :class="
+                                                                sort.field ===
+                                                                    col.name &&
+                                                                sort.desc
+                                                                    ? 'las la-sort-amount-down'
+                                                                    : 'las la-sort-amount-up'
+                                                            "
+                                                        ></i>
+                                                    </span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr
+                                                v-for="(d, key) in sortedData"
+                                                :key="key"
+                                            >
+                                                <td
+                                                    v-for="(
+                                                        col, key2
+                                                    ) in columnSequence"
+                                                    :key="key2"
+                                                >
+                                                    <p v-if="fields.report_type === 'bill_receive' && col.name == 'amount'" style="text-align:right;">
+                                                        {{ parseFloat(d[col.name]).toFixed(2) }}
+                                                    </p>
+                                                    <p v-else>{{ d[col.name] }}</p>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="resultData.length === 0">
+                                                <td
+                                                    :colspan="
+                                                        fields.columns.length
+                                                    "
+                                                >
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Dynamic Report Builder-->
+        </div>
+    </div>
+</template>
+<script>
+
+import moment from "moment";
+import Fabric_inspection_Report from "./Fabric_inspection";
+
+
+export default {
+    name: "filterReport",
+    components: {
+        Fabric_inspection_Report
+    },
+    data() {
+        return {
+            base_url: window.location.origin,
+            loader: true,
+            availableColumnSection: false,
+            resultData: [],
+            getData: [],
+            sort: {
+                field: "",
+                format: "text",
+                desc: false,
+            },
+            searchValue: "",
+            urldata: "",
+            staticReports: ['four_point_inspection','fabric_inspection'],
+        };
+    },
+    props: ["attributes", "fields", "availcolumn"],
+
+    computed: {
+        columnSequence() {
+            $(".app-loader").hide();
+            return _.orderBy(this.fields.columns, "sl", "asc");
+        },
+
+        sortedData: function () {
+            let self = this;
+            let field = self.sort.field;
+            // if (field === "designation") {
+            //   field = "grade_sequence";
+            // } else if (field === "unit") {
+            //   field = "unit_sequence";
+            // } else if (field === "service_length") {
+            //   field = "service_count";
+            // }
+            $(".app-loader").hide();
+            this.$nextTick(() => {
+                $('[data-toggle="tooltip"]').tooltip();
+            });
+            try {
+                let resultArray = $.map(
+                    self.resultData,
+                    function (value, index) {
+                        return [value];
+                    }
+                );
+
+                $(".app-loader").hide();
+                return resultArray.sort((a, b) => {
+                    let modifier = 1;
+                    if (self.sort.desc) modifier = -1;
+                    if (self.sort.format === "digit") {
+                        if (self.sort.desc) {
+                            return a[field] - b[field];
+                        } else {
+                            return b[field] - a[field];
+                        }
+                    } else {
+                        if (a[field] < b[field]) return -1 * modifier;
+                        if (a[field] > b[field]) return 1 * modifier;
+                        return 0;
+                    }
+                });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        reportName() {
+            return this.fields.report_type.replace(/(?:_)/g, " ");
+        },
+    },
+
+    methods: {
+        reportPreview() {
+            $("html, body").animate(
+                {
+                    scrollTop: $("#report-section-container").offset().top,
+                },
+                2000
+            );
+
+            let self = this;
+            self.fields.export = "";
+            self.reportShow = true;
+            self.loader = true;
+
+            axios
+                .get("/store_inventory/reports/builder/data", {
+                    params: self.fields,
+                })
+                .then((response) => {
+                    self.resultData = [];
+                    if (response.data.type === "success") {
+                        setTimeout(function () {
+                            self.availableColumnChagne();
+                            self.getData = response.data;
+                            self.resultData = response.data.data;
+                            self.loader = false;
+                            self.dataCount = self.dataLimit;
+
+                            if (
+                                self.staticReports.includes(
+                                    self.getData.input.report_type
+                                )
+                            ) {
+                                //Check report name exist
+                                $(".app-loader").hide();
+                            }
+                        }, 1000);
+                    } else {
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
+        availableColumnChagne() {
+            $(".app-loader").show();
+            let self = this;
+            var query = $.param(self.fields);
+            self.urldata =
+                "/store_inventory/reports/builder/data?" +
+                query +
+                "&export=excel";
+        },
+        columnName(text) {
+            return text.name.replace(/(?:_)/g, " ");
+        },
+        sortBy: function (field) {
+            $(".app-loader").show();
+            if (field == this.sort.field) {
+                this.sort.desc = !this.sort.desc;
+            } else {
+                this.sort.field = field;
+                this.sort.desc = true;
+            }
+        },
+        onScroll: function (event) {
+            // let content = event.target;
+            // let st = content.scrollTop;
+            // let sh = content.scrollHeight;
+            // let ch = content.clientHeight;
+            // let scrollHeight = Math.ceil(st + ch);
+            // if(scrollHeight >= sh && scrollHeight > this.clientHeight){
+            //     this.clientHeight = scrollHeight;
+            //     this.infinityScroll();
+            // }
+        },
+        dateFormat(date = null) {
+            let formatedDate = "";
+            if (date) {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = datePart[1],
+                    day = datePart[2];
+                formatedDate = day + "-" + month + "-" + year;
+            }
+            return formatedDate;
+        },
+        printFourPointInspectionFunction()
+        {
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store_inventory/four-point-inspection.css",
+                ],
+            });
+            print.render(document.getElementById("printarea"));
+        },
+
+
+    },
+    mounted() {
+        this.loader = true;
+        this.reportPreview();
+    },
+};
+</script>
+<style scoped>
+
+.empty-cell {
+    border: none;
+    background: white;
+}
+
+
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
+}
+
+#report-section table thead tr th {
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid #ccc;
+}
+.sticky-head {
+    position: sticky;
+    top: 0;
+    background: white;
+}
+
+#printArea table thead tr th {
+    border-bottom: none !important;
+}
+
+
+.table-warning {
+    background-color: #fff271;
+}
+.table-danger {
+    background-color: #ff7775;
+}
+.table-success {
+    background-color: #4ac223;
+}
+
+.modal {
+    background: rgba(0, 0, 0, 0.5) !important;
+}
+.roll-table tr td{
+    height: 28px !important;padding:2px !important;font-size:10px;
+}
+</style>

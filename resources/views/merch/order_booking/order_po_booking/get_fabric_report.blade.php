@@ -40,7 +40,7 @@ $totalBooking = 0;
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
-                <th width="3%">SL</th>
+                <th width="2%">SL</th>
                 @if ($buyer_id != 47)
                     <th width="5%">Order Ref No</th>
                     <th width="15%">Style</th>
@@ -48,8 +48,8 @@ $totalBooking = 0;
                 @endif
                 
                 <th width="4%">Item</th>
-                <th width="15%">Article</th>
-                <th width="6%">Description</th>
+                <th width="6%">Article</th>
+                <th width="15%">Description</th>
                 @if ($buyer_id != 47)
                 <th width="6%">Construction</th>
                

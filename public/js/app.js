@@ -56723,6 +56723,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Actual Qty",
+        value: "qty",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "UOM",
         value: "measurement_short_name",
         align: "center",

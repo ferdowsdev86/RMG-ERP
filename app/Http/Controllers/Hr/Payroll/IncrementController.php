@@ -1328,7 +1328,7 @@ class IncrementController extends Controller
             ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
             ->whereIn('b.as_location',auth()->user()->location_permissions());
             // extra permission
-            if(in_array(auth()->user()->id, [12,16,40,53,59,84,127,41,139])){
+            if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
                 $query->whereIn('b.as_emp_type_id',[1,2,3]);
             }else{
                 $query->whereIn('b.as_emp_type_id',[3]);
@@ -1449,7 +1449,7 @@ class IncrementController extends Controller
                 }
             });
             // extra permission
-            if(in_array(auth()->user()->id, [12,16,40,53,59,84,127,41,139])){
+            if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
                 $query->whereIn('b.as_emp_type_id',[1,2,3]);
             }else{
                 $query->whereIn('b.as_emp_type_id',[3]);

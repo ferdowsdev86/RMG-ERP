@@ -143,7 +143,7 @@
                                                     
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id]: ''}}</td>
+                                                    <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id].clr_name: ''}}</td>
                                                     
                                                     <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
 

@@ -200804,7 +200804,7 @@ var render = function render() {
     attrs: {
       width: "70%"
     }
-  }, [_c("b", [_vm._v("Color:")]), _vm._v(" " + _vm._s(_vm.fields.clr_id ? _vm.color_list[_vm.fields.clr_id] : ""))]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Color:")]), _vm._v(" " + _vm._s(_vm.fields.clr_id ? _vm.color_list[_vm.fields.clr_id].clr_name : ""))]), _vm._v(" "), _c("td", {
     attrs: {
       width: "30%"
     }

@@ -43,7 +43,7 @@ class GateInController extends Controller
             ->leftjoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code');
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -109,7 +109,6 @@ class GateInController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-        // dd($request->all());
         DB::beginTransaction();
         try {
             $master_data = DB::table('mbmcomm.import_master as a')
@@ -126,8 +125,9 @@ class GateInController extends Controller
             $gate_in_code =  date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
 
              $sData = GateIn::updateOrCreate(
-                ['challan_no' => $request->challan_no],
+                ['id' => $request->gate_in_id],
                 [
+                    'challan_no' => $request->challan_no,
                     'gate_in_code' => $gate_in_code,
                     'import_master_id' => $id,
                     'mr_cat_id' => $master_data->mr_cat_id ?? null,
@@ -146,12 +146,12 @@ class GateInController extends Controller
                     'receive_date' => $request->receive_date,
                     'received_by' => auth()->user()->id,
                 ]);
-            $id = $sData->id;
+            $gate_in_id = $sData->id;
             $file = [];
             $folderPath = "assets/images/gate_in/";
             if ($request->images) {
                 DB::table('mbm_store_inventory.st_file')
-                ->where('subject_id', $id)
+                ->where('subject_id', $gate_in_id)
                 ->where('subject_type', 'gate_in')
                 ->delete();
 
@@ -160,7 +160,7 @@ class GateInController extends Controller
                     $imageData = base64_decode($matches[1]);
                     $image = imagecreatefromstring($imageData);
                     $img = Image::make($imageData);
-                            
+
                     $filename = rand(1,1000).date('dmyhis').".jpg";
                     $directory = $folderPath.date("Y").'/'.date("m").'/'.date("d").'/';
                     //If the directory doesn't already exists.
@@ -176,18 +176,19 @@ class GateInController extends Controller
                     $img->save(public_path( $as_pic ) );
                     DB::table('mbm_store_inventory.st_file')
                     ->insert([
-                        'subject_id' => $id,
+                        'subject_id' => $gate_in_id,
                         'subject_type' => 'gate_in',
                         'file' => $as_pic,
                         'created_by' => auth()->user()->id
                     ]);
                 }
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive data Has Been Updated Successfully';
             $data['gate_in_code'] = $gate_in_code;
+            $data['gate_in_id'] = $gate_in_id;
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

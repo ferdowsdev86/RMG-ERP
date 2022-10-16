@@ -54757,6 +54757,8 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _SlipPrint_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SlipPrint.vue */ "./resources/js/components/Store-Inventory/GateIn/SlipPrint.vue");
+function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "GateInList",
@@ -54790,7 +54792,8 @@ __webpack_require__.r(__webpack_exports__);
         pkg_uom: "",
         challan_no: "",
         receive_date: null,
-        invoice_no: ""
+        invoice_no: "",
+        gate_in_id: null
       },
       search: "",
       headers: [{
@@ -55004,6 +55007,19 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         // console.log(response.data);
         self.tableData = response.data.data;
+        console.log(_typeof(self.tableData)); // Object.values(self.tableData).forEach(([key, value]) => {
+        //     console.log(key,value);
+        // });
+
+        Object.values(self.tableData).forEach(function (val, index) {
+          console.log(val.store_receive_status == 2);
+
+          if (val.store_receive_status == 2) {
+            val.challan_no = null;
+            val.gate_in_code = null;
+            val.gate_in_id = null;
+          }
+        });
         self.totalDesserts = response.data.total;
         self.loading = false;
       })["catch"](function (error) {
@@ -55015,6 +55031,7 @@ __webpack_require__.r(__webpack_exports__);
     receive_qty: function receive_qty(item) {
       this.inputField.receive_date = new Date().toISOString().slice(0, 10);
       this.selectedItem = item;
+      this.inputField.gate_in_id = item.gate_in_id;
       this.inputField.challan_no = item.challan_no ? item.challan_no : "";
       this.inputField["package"] = item["package"];
       this.inputField.pkg_uom = item.pkg_uom;
@@ -55038,6 +55055,7 @@ __webpack_require__.r(__webpack_exports__);
                 if (val.id == self.selectedItem.id) {
                   val.challan_no = self.inputField.challan_no;
                   val.gate_in_code = response.data.gate_in_code;
+                  val.gate_in_id = response.data.gate_in_id;
                 }
               });
               self.modalClose();
@@ -55345,6 +55363,8 @@ __webpack_require__.r(__webpack_exports__);
         file_data: [],
         selected_index: null,
         mr_cat_id: null,
+        import_master_id: null,
+        "package": null,
         pkg_uom_id: null,
         width: null
       },
@@ -55432,6 +55452,8 @@ __webpack_require__.r(__webpack_exports__);
           _this.inputField.file_data = Object.values(response.data.file);
           _this.inputField.gate_in_id = item.gate_in_id;
           _this.inputField.mr_cat_id = item.mr_cat_id;
+          _this.inputField["package"] = item["package"];
+          _this.inputField.import_master_id = item.id;
           _this.inputField.pkg_uom_id = item.pkg_uom_id;
           _this.inputField.width = item.width;
           _this.inputField.selected_index = _this.tableData.indexOf(item);
@@ -194495,7 +194517,7 @@ var render = function render() {
       tag: "svg",
       options: {
         height: 25,
-        width: 0.8,
+        width: 1.2,
         displayValue: false
       }
     }
@@ -196358,7 +196380,7 @@ var render = function render() {
       tag: "svg",
       options: {
         height: 25,
-        width: 0.8,
+        width: 1.2,
         displayValue: false
       }
     }
@@ -196497,7 +196519,7 @@ var render = function render() {
       "padding-bottom": "5px",
       width: "100%"
     }
-  }, [_c("div", [_c("h6", [_c("b", [_vm._v("Inventory")])])])])]), _vm._v(" "), _c("v-card-text", {
+  }, [_c("div", [_c("h6", [_c("b", [_vm._v("Initial Inventory")])])])])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", {
     staticClass: "px-0"
@@ -196644,6 +196666,11 @@ var render = function render() {
     return _c("div", {
       key: file_key,
       staticClass: "col-4"
+    }, [_c("a", {
+      attrs: {
+        href: _vm.url + file.file,
+        target: "_blank"
+      }
     }, [_c("img", {
       staticStyle: {
         "max-height": "150px"
@@ -196652,7 +196679,7 @@ var render = function render() {
         src: _vm.url + file.file,
         alt: "Image Not Found"
       }
-    })]);
+    })])]);
   }), 0)])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -197324,7 +197351,7 @@ var render = function render() {
       tag: "svg",
       options: {
         height: 25,
-        width: 0.8,
+        width: 1.2,
         displayValue: false
       }
     }

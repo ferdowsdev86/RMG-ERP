@@ -295,5 +295,6 @@ export default {
   border-bottom-right-radius: calc(0.3rem - 1px);
   border-bottom-left-radius: calc(0.3rem - 1px);
   z-index: 99999;
+  
 }
 </style>

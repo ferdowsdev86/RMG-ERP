@@ -200,5 +200,50 @@ class SkillMatrixController extends Controller
         return response()->json($master);
     }
 
+    public function employee_qrcode_scanner()
+    {
+        return view('machine_inventory.skill-matrix.qrcode-scanner');
+    }
+
+    public function show_employee_id_wise_data($employee_id)
+    {
+        $data['type'] = 'error';
+        try {
+            $master = DB::table('mbm_ie.skill_matrix_master as sm')
+                    ->leftJoin('hr_as_basic_info as h','sm.employee_id','h.associate_id')
+                    ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
+                    ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+                    ->leftJoin('hr_designation as pd','sm.proposed_grade_id','d.hr_designation_id')
+                    ->leftJoin('hr_as_adv_info as a','sm.employee_id','a.emp_adv_info_as_id')
+                    ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
+                    ->select('sm.id','sm.employee_id', 'sm.temp_id', 'sm.average_efficiency', 'sm.noom', 'sm.noop', 'sm.line_no',
+                     DB::raw('DATE_FORMAT(sm.last_update_date,"%d-%b-%Y") as last_update_date'),
+                    'sm.proposed_increment', 'sm.proposed_gross_salary',
+                    'h.associate_id','h.as_name','d.hr_designation_name','pd.hr_designation_name as proposed_designation',
+                    'a.emp_adv_info_work_exp',DB::raw('DATE_FORMAT(h.as_doj,"%d-%b-%Y") as doj'),'b.ben_current_salary',
+                    'u.hr_unit_name as unit_name','h.as_pic','h.as_contact','h.as_gender')
+                    ->where('sm.employee_id',$employee_id)
+                    ->first();
+            if($master)
+            {
+                $master->details = DB::table('mbm_ie.skill_matrix_details as d')
+                    ->leftJoin('mbm_ie.machine_library as m','d.machine_id','m.id')
+                    ->leftJoin('mbm_ie.operation_list as o','d.operation_id','o.id')
+                    ->select('d.*','m.machine_short_name','o.operation_name')
+                    ->where('d.master_id',$master->id)
+                    ->get();
+                $data['master'] = $master;
+                $data['type'] = 'success';
+            }else{
+                $data['message'] = "Invalid QR Code!";
+            }
+            
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
+    }
+
 
 }

@@ -521,7 +521,7 @@ export default {
                     // });
                     Object.values(self.tableData).forEach(
                         (val, index) => {
-                            console.log(val.store_receive_status == 2);
+                            //console.log(val.store_receive_status == 2);
                             if (val.store_receive_status == 2) {
                                 val.challan_no = null;
                                 val.gate_in_code = null;

@@ -43,6 +43,7 @@ class GateInController extends Controller
             ->leftjoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
+            ->groupBy('a.id')
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id');
         return $this->commService->sortPaginate($query, $request);
     }
@@ -146,7 +147,10 @@ class GateInController extends Controller
                     'receive_date' => $request->receive_date,
                     'received_by' => auth()->user()->id,
                 ]);
+
             $gate_in_id = $sData->id;
+            DB::table('mbmcomm.import_master')->where('id', $id)->update(['store_receive_status' => 3]);
+
             $file = [];
             $folderPath = "assets/images/gate_in/";
             if ($request->images) {

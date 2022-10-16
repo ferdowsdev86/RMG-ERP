@@ -26,7 +26,7 @@
                                         </template>
 
                                         <template #item.actions="{ item }">
-                                            <a data-toggle="tooltip" data-placement="top" :class="'id-'+item.roll_no" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
+                                            <a data-toggle="tooltip" data-placement="top" :id="k" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
                                             
@@ -395,9 +395,9 @@
                 let roll = this.search;
                 if(roll.length === 9){
                     console.log(roll)
-                    setTimeout(function () {
-                        $(".id-"+roll).click();
-                    },500);
+                    // setTimeout(function () {
+                    //     $("#id-"+roll).click();
+                    // },500);
                 }
                 
             },

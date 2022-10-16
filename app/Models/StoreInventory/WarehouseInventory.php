@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Models\StoreInventroy;
+namespace App\Models\StoreInventory;
 
 use Illuminate\Database\Eloquent\Model;
 
-class GateIn extends Model
+class WarehouseInventory extends Model
 {
-	protected $table = 'mbm_store_inventory.gate_in';
+	protected $table = 'mbm_store_inventory.st_warehouse_inventory';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

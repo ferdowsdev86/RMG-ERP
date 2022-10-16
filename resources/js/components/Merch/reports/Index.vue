@@ -455,7 +455,7 @@
                                             class="date_type custom-control-input"
                                             v-model="fields.date_type"
                                             value="year"
-                                            checked
+                                            
                                         />
                                         <label
                                             class="custom-control-label cursor-pointer"
@@ -793,7 +793,7 @@ export default {
                 delivery_date: "",
                 order_no: "",
                 po_no: "",
-                date_type: "year",
+                date_type: "",
                 tna_type: "",
                 tna_buyer: "",
                 tna_style: "",
@@ -1110,7 +1110,7 @@ export default {
             this.fields.delivery_date = "";
             this.fields.order_no = "";
             this.fields.po_no = "";
-            this.fields.date_type = "year";
+            this.fields.date_type = "";
             this.fields.tna_type = "";
             this.fields.tna_buyer = "";
             this.fields.tna_style = "";

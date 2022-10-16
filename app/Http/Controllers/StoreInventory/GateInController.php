@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use App\Models\StoreInventroy\GateIn;
-use App\Services\Common\CommonService;
 use DB;
-use Illuminate\Http\Request;
 use Validator, Image;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\StoreInventory\GateIn;
+use App\Services\Common\CommonService;
 
 class GateInController extends Controller
 {

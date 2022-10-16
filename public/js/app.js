@@ -45181,7 +45181,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         delivery_date: "",
         order_no: "",
         po_no: "",
-        date_type: "year",
+        date_type: "",
         tna_type: "",
         tna_buyer: "",
         tna_style: "",
@@ -45551,7 +45551,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.fields.delivery_date = "";
       this.fields.order_no = "";
       this.fields.po_no = "";
-      this.fields.date_type = "year";
+      this.fields.date_type = "";
       this.fields.tna_type = "";
       this.fields.tna_buyer = "";
       this.fields.tna_style = "";
@@ -173493,8 +173493,7 @@ var render = function render() {
     attrs: {
       type: "radio",
       id: "form-year",
-      value: "year",
-      checked: ""
+      value: "year"
     },
     domProps: {
       checked: _vm._q(_vm.fields.date_type, "year")

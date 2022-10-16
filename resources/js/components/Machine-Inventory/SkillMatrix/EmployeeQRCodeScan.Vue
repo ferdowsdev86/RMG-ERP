@@ -266,6 +266,7 @@ export default {
   background-color: inherit;
   z-index: 1055;
 }
+
 .modal-header {
   display: flex;
   align-items: flex-start;
@@ -294,5 +295,6 @@ export default {
   border-bottom-right-radius: calc(0.3rem - 1px);
   border-bottom-left-radius: calc(0.3rem - 1px);
   z-index: 99999;
+  
 }
 </style>

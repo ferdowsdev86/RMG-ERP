@@ -95,22 +95,10 @@ class ReportBuilderController extends Controller
         ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
         ->select('m.id','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
-        'm.qty','um.measurement_short_name as uom','g.total_receive_qty','m.comment')
+        'm.act_qty as total_yds','um.measurement_short_name as uom','m.package_qty as total_rolls','m.comment','m.inspection_result')
         ->where([['g.id',$input['challans']],['m.type',1]])
         ->first();
-        $comment = '';
-        if(isset($input['comment']) && !empty($input['comment']))
-        {
-            
-           $comment = $input['comment'];
-        }
-        $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)
-            ->update(['comment' => $comment]);
-
-        if($comment_update)
-        {
-            $inspection_master->comment = $comment ? $comment : $inspection_master->comment;
-        }
+        
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
@@ -124,6 +112,9 @@ class ReportBuilderController extends Controller
             $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
         })
         ->get();
+
+        
+
         $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
         if(!$fabric_inspection->isEmpty())
         {
@@ -158,6 +149,45 @@ class ReportBuilderController extends Controller
                 })->values()->all();
                 return $q;
             })->values()->all();
+            $comment = '';
+            $roll_comment = '';
+            $defect_fabric_roll = collect($fabric_inspection)->where('avg_point','>',24)->sortByDesc('avg_point');
+           
+            if(count($defect_fabric_roll) > 0)
+            {
+                $highest_defect_fabric_roll = $defect_fabric_roll->first();
+               
+                if(!empty($highest_defect_fabric_roll))
+                {
+                    $four_points = [
+                        'first_point' => $highest_defect_fabric_roll->total_first_pt,
+                        'second_point' => $highest_defect_fabric_roll->total_second_pt,
+                        'third_point' => $highest_defect_fabric_roll->total_third_pt,
+                        'fourth_point' =>  $highest_defect_fabric_roll->total_fourth_pt,
+                    ];
+                    
+                    $highest_point =  array_keys($four_points, max($four_points));
+                    $defect_names  = rtrim(implode(', ',collect($highest_defect_fabric_roll->defect_points)->where($highest_point[0],'<>',0)->pluck('name')->all()),',');
+                    $roll_comment = "Because Roll No. ".$highest_defect_fabric_roll->roll_no." fail for $defect_names defect problem.";
+                }
+            }
+            
+            if($total_point > 18)
+            {
+                $inspection_result = 2;
+                $comment = "As per four point inspection system fail. ".$roll_comment;
+            }else{
+                $inspection_result = 1;
+                $comment = "As per four point inspection system pass. ".$roll_comment;
+            }   
+           
+            $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)
+                ->update(['inspection_result'=>$inspection_result,'comment' => $comment]);
+            if($comment_update)
+            {
+                $inspection_master->comment = $comment;
+            }
+            $inspection_master->inspection_result = $inspection_result;
             $fabric_inspection = array_chunk($fabric_inspection,5);
         }else{
             $fabric_inspection = [];

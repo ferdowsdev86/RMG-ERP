@@ -26,6 +26,8 @@ class FabricRollResource extends JsonResource
             'name' => $this->name,
             'inspection_status_label' => $this->inspection_status_label,
             'inspection_status' => $this->inspection_status,
+            'result_label' => $this->result_label,
+            'result_bg' => $this->result_bg,
             'total_point' => $this->total_point,
             'avg_point' => $this->avg_point,
             'challan_no' => $this->challan_no,

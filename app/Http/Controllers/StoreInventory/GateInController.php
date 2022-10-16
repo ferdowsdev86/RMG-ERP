@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use DB;
-use Validator, Image;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
+use DB;
+use Illuminate\Http\Request;
+use Image;
+use Validator;
 
 class GateInController extends Controller
 {
@@ -24,13 +25,7 @@ class GateInController extends Controller
      */
     public function index()
     {
-        $data = [];
-        return view('store_inventory/gate_in', compact('data'));
-    }
-
-    function list(Request $request) {
-
-        $query = DB::table('mbmcomm.import_master AS a')
+        $data = DB::table('mbmcomm.import_master AS a')
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -40,13 +35,49 @@ class GateInController extends Controller
             ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
-            ->leftjoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
-            ->groupBy('a.id')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id');
-        return $this->commService->sortPaginate($query, $request);
+        // ->orderBy('gi.id', 'DESC')
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom')->get();
+        $gate_in_data = DB::table('mbm_store_inventory.gate_in')->whereIn('import_master_id', $data->pluck('id'))->get();
+        collect($data)->map(function ($q) use ($gate_in_data) {
+            $q->challan_no = null;
+            $q->gate_in_code = null;
+            $q->gate_in_id = null;
+            if ($q->store_receive_status == '3') {
+                $gi = $gate_in_data->where('import_master_id', $q->id)->last();
+                $q->challan_no = $gi->challan_no ?? null;
+                $q->gate_in_code = $gi->gate_in_code ?? null;
+                $q->gate_in_id = $gi->id ?? null;
+            }
+            return $q;
+
+        });
+        return view('store_inventory/gate_in', compact('data'));
     }
+
+    // function list(Request $request) {
+
+    //     $query = DB::table('mbmcomm.import_master AS a')
+    //         ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+    //         ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
+    //         ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+    //         ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
+    //         ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+    //         ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+    //         ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+    //         ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
+    //         ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
+    //         ->leftjoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+    //         ->where('a.delivery', '<>', null)
+    //         ->where('a.store_receive_status', '<>', 1)
+    //     // ->orderBy('gi.id', 'DESC')
+    //         ->groupBy('a.id')
+    //         ->distinct()
+    //         ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id');
+    //     // dd($query->get());
+    //     return $this->commService->sortPaginate($query, $request);
+    // }
 
     /**
      * Show the form for creating a new resource.
@@ -123,9 +154,9 @@ class GateInController extends Controller
 
                 ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id', 'c.inv_no', 'c.inv_date', 'e.pi_id', 'f.mr_style_stl_id', 'f.mr_buyer_b_id', 'f.unit_id', 'g.stl_description', 'h.construction')
                 ->where('a.id', $id)->first();
-            $gate_in_code =  date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+            $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
 
-             $sData = GateIn::updateOrCreate(
+            $sData = GateIn::updateOrCreate(
                 ['id' => $request->gate_in_id],
                 [
                     'challan_no' => $request->challan_no,
@@ -155,9 +186,9 @@ class GateInController extends Controller
             $folderPath = "assets/images/gate_in/";
             if ($request->images) {
                 DB::table('mbm_store_inventory.st_file')
-                ->where('subject_id', $gate_in_id)
-                ->where('subject_type', 'gate_in')
-                ->delete();
+                    ->where('subject_id', $gate_in_id)
+                    ->where('subject_type', 'gate_in')
+                    ->delete();
 
                 foreach ($request->images as $key => $value) {
                     $matches = explode(";base64,", $value);
@@ -165,26 +196,26 @@ class GateInController extends Controller
                     $image = imagecreatefromstring($imageData);
                     $img = Image::make($imageData);
 
-                    $filename = rand(1,1000).date('dmyhis').".jpg";
-                    $directory = $folderPath.date("Y").'/'.date("m").'/'.date("d").'/';
+                    $filename = rand(1, 1000) . date('dmyhis') . ".jpg";
+                    $directory = $folderPath . date("Y") . '/' . date("m") . '/' . date("d") . '/';
                     //If the directory doesn't already exists.
-                    if(!is_dir($directory)){
+                    if (!is_dir($directory)) {
                         //Create our directory.
                         mkdir($directory, 755, true);
                     }
 
-                    $as_pic = '/'.$directory . $filename;
+                    $as_pic = '/' . $directory . $filename;
                     // $img->resize(800, null, function ($constraint) {
                     //     $constraint->aspectRatio();
                     // })
-                    $img->save(public_path( $as_pic ) );
+                    $img->save(public_path($as_pic));
                     DB::table('mbm_store_inventory.st_file')
-                    ->insert([
-                        'subject_id' => $gate_in_id,
-                        'subject_type' => 'gate_in',
-                        'file' => $as_pic,
-                        'created_by' => auth()->user()->id
-                    ]);
+                        ->insert([
+                            'subject_id' => $gate_in_id,
+                            'subject_type' => 'gate_in',
+                            'file' => $as_pic,
+                            'created_by' => auth()->user()->id,
+                        ]);
                 }
             }
 

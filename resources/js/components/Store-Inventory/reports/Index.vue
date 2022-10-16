@@ -48,7 +48,6 @@
                                     :options="challans"
                                     :filterable="false"
                                     @search="onSearchInvoice"
-                                    @input="setComment"
                                     label="challan_no"
                                     :reduce="(challan) => challan.id"
                                     placeholder="Type To Search Challan No. ...">
@@ -93,11 +92,11 @@
                                     </div>
                                 </div>
                             </div>
-
+<!-- 
                             <div class="form-group has-float-label" v-if="fields.report_type == 'four_point_inspection'">
                                 <textarea class="form-control" id="comment" style="min-height:100px;" v-model="fields.comment"></textarea>
                                 <label for="challan_no">Comment</label>
-                            </div>
+                            </div> -->
 
                             <div class="column_section" v-if="columnSection && fields.report_type !== 'four_point_inspection'">
                                 <hr class="mt-2" />
@@ -201,7 +200,7 @@ export default {
                 unit: [],
                 from_date: "",
                 to_date: "",
-                comment:"",
+                // comment:"",
                 columns: [
                     
                 ],
@@ -363,21 +362,7 @@ export default {
                     loading(false);
                 });
         },
-        setComment()
-        {
-            this.fields.comment = '';
-            axios
-                .get(
-                    `/store_inventory/reports/invoice-comment/${this.fields.challans}`
-                )
-                .then((response) => {
-                    this.fields.comment = response.data ? response.data : '';
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
-        }
+
 
     },
 

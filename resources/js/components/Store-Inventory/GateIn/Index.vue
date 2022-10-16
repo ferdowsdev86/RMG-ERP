@@ -33,14 +33,10 @@
                                 </div>
                                 <div class="panel-body">
                                     <v-data-table
-
                                         :headers="headers"
                                         :items="filteredData"
-                                        :options.sync="options"
                                         :items-per-page="10"
                                         :search="search"
-                                        :server-items-length="totalDesserts"
-                                        :loading="loading"
                                         class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
@@ -264,9 +260,9 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            loading: true,
-            totalDesserts: 0,
-            options: {},
+            // loading: true,
+            // totalDesserts: 0,
+            // options: {},
             imageData:[],
             // filterNameInput: "",
             // filterPhoneInput: "",
@@ -455,21 +451,22 @@ export default {
     props: ["data"],
     created() {
         this.tableData = this.data;
+        console.log(this.data);
     },
-    watch: {
-        options: {
-            handler() {
-                this.getDataLoad();
-            },
-            deep: true,
-        },
-        search() {
-            this.getDataLoad();
-        },
-    },
+    // watch: {
+    //     options: {
+    //         handler() {
+    //             this.getDataLoad();
+    //         },
+    //         deep: true,
+    //     },
+    //     search() {
+    //         this.getDataLoad();
+    //     },
+    // },
     computed: {
         filteredData() {
-            // let conditions = [];
+            let conditions = [];
 
             // if (this.filterNameInput) {
             //     conditions.push(this.filterName);
@@ -486,58 +483,44 @@ export default {
             // if (this.filterTypeInput) {
             //     conditions.push(this.filterType);
             // }
-            // if (conditions.length > 0) {
-            //     return this.tableData.filter((data) => {
-            //         return conditions.every((condition) => {
-            //             return condition(data);
-            //         });
-            //     });
-            // }
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
+                });
+            }
             return this.tableData;
         },
     },
     methods: {
-        getDataLoad() {
-            this.loading = true;
-            let self = this;
-            const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-            axios
-                .get(this.url + "/store_inventory/gate_in/list", {
-                    params: {
-                        search: self.search,
-                        columns: self.headers,
-                        sortBy: sortBy[0],
-                        sortDesc: sortDesc[0],
-                        page: page,
-                        itemsPerPage: itemsPerPage,
-                    },
-                })
-                .then((response) => {
-                    // console.log(response.data);
-                    self.tableData = response.data.data;
-                    console.log(typeof self.tableData);
-                    // Object.values(self.tableData).forEach(([key, value]) => {
-                    //     console.log(key,value);
-                    // });
-                    Object.values(self.tableData).forEach(
-                        (val, index) => {
-                            //console.log(val.store_receive_status == 2);
-                            if (val.store_receive_status == 2) {
-                                val.challan_no = null;
-                                val.gate_in_code = null;
-                                val.gate_in_id = null;
-                            }
-                        }
-                    );
-                    self.totalDesserts = response.data.total;
-                    self.loading = false;
-                })
-                .catch((error) => {
-                    $(".app-loader").hide();
-                    $.notify("Something wrong, please try again!", "error");
-                    console.log(error);
-                });
-        },
+        // getDataLoad() {
+        //     this.loading = true;
+        //     let self = this;
+        //     const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+        //     axios
+        //         .get(this.url + "/store_inventory/gate_in/list", {
+        //             params: {
+        //                 search: self.search,
+        //                 columns: self.headers,
+        //                 sortBy: sortBy[0],
+        //                 sortDesc: sortDesc[0],
+        //                 page: page,
+        //                 itemsPerPage: itemsPerPage,
+        //             },
+        //         })
+        //         .then((response) => {
+        //             // console.log(response.data);
+        //             self.tableData = response.data.data;
+        //             self.totalDesserts = response.data.total;
+        //             self.loading = false;
+        //         })
+        //         .catch((error) => {
+        //             $(".app-loader").hide();
+        //             $.notify("Something wrong, please try again!", "error");
+        //             console.log(error);
+        //         });
+        // },
 
         receive_qty(item) {
             this.inputField.receive_date = new Date()

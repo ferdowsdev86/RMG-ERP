@@ -16,15 +16,7 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table 
-                                    :headers="headers" 
-                                    :items="tableData" 
-                                    :options.sync="options" 
-                                    :items-per-page="25" 
-                                    :search="search" 
-                                    :server-items-length="totalPages" 
-                                    :loading="loading" 
-                                    class="elevation-2">
+                                    <v-data-table :headers="headers" :items="tableData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalPages" :loading="loading" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
@@ -85,27 +77,106 @@
                     </v-main>
                     <!-- Inventory  modal -->
                     <v-row justify="center">
-                        <v-dialog v-model="dialog" persistent max-width="500px">
+                        <v-dialog v-model="dialog" persistent max-width="700px">
                             <v-card>
                                 <v-card-title class="modal-card-title">
                                     <h6 class="font-weight-bold modal-h4 text-center">Add To Inventory</h6>
                                 </v-card-title>
 
-                                <v-card-text class="card-padding">
+                                <v-card-text class="card-padding" style="padding:0 !important;">
+                                    
+                                    <!-- <v-container>
+                                        <table class="table table-striped table-bordered m-0" style="width:100%; ">
+                                            <tbody>
+                                                <tr>
+                                                    <td width="15%" ><b>Style: </b></td>
+                                                    <td width="35%">{{fields.stl_no}}</td>
+                                                    <td width="15%"><b>Supplier:</b></td>
+                                                    <td width="15%">{{fields.sup_id != '' ?sup_list[fields.sup_id].sup_name: ''}}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td width="15%"><b>Color:</b></td>
+                                                    <td width="35%">{{fields.clr_id != '' ?color_list[fields.clr_id].clr_name: ''}}</td>
+                                                    <td width="15%"><b>Challan:</b></td>
+                                                    <td width="35%">{{fields.challan_no}}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td width="15%"><b>Buyer:</b></td>
+                                                    <td width="35%">{{fields.buyer_id != '' ?buyerList[fields.buyer_id].b_name: ''}}</td>
+                                                    <td width="15%"><b>Roll No:</b></td>
+                                                    <td width="35%">{{fields.roll_no}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </v-container> -->
+                                    <!-- <v-container>
+                                        <table class="table table-borderless m-0" style="width:100%; background: #eee;">
+                                            <tbody>
+                                                <tr>
+                                                    <td width="15%" ><b>Style: {{fields.stl_no}}</b></td>
+                                                    <td width="35%">{{fields.stl_no}}</td>
+                                                    <td width="15%"><b>Supplier:</b></td>
+                                                    <td width="15%">{{fields.sup_id != '' ?sup_list[fields.sup_id].sup_name: ''}}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td width="15%"><b>Color:</b></td>
+                                                    <td width="35%">{{fields.clr_id != '' ?color_list[fields.clr_id].clr_name: ''}}</td>
+                                                    <td width="15%"><b>Challan:</b></td>
+                                                    <td width="35%">{{fields.challan_no}}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td width="15%"><b>Buyer:</b></td>
+                                                    <td width="35%">{{fields.buyer_id != '' ?buyerList[fields.buyer_id].b_name: ''}}</td>
+                                                    <td width="15%"><b>Roll No:</b></td>
+                                                    <td width="35%">{{fields.roll_no}}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </v-container> -->
+                                    <v-container >
+                                        <table class="table table-borderless m-0 modal-table" style="width:100%; background: #eee;">
+                                            <tbody>
+                                                <tr>
+                                                    <td width="70%" ><b>Style: </b>{{fields.stl_no}}</td>
+                                                    
+                                                    <td width="30%"><b>Supplier:</b> {{ fields.sup_id !='' ? sup_list[fields.sup_id].sup_name: ''}}</td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                    <td width="70%"><b>Color:</b> {{fields.clr_id !==  null ?color_list[fields.clr_id]: ''}}</td>
+                                                    
+                                                    <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
+
+                                                </tr>
+                                                <tr>
+                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_id != '' ?buyerList[fields.buyer_id].b_name: ''}}</td>
+                                                    
+                                                    <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                                    
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </v-container>
+                                    <!-- <v-divider></v-divider> -->
                                     <v-container>
-                                        <div class="col">
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.ware_house_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse" @input="getBinInfoIdWise"> </v-select>
-                                                <label for="sub_category">Ware House Name</label>
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="form-group has-required has-float-label">
+                                                    <v-select v-model="fields.ware_house_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse" @input="getBinInfoIdWise"> </v-select>
+                                                    <label for="sub_category">Ware House Name</label>
+                                                </div>
                                             </div>
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" @input="getWareHouseInfoIdWise"> </v-select>
-                                                <label for="sub_category">Bin Name </label>
+                                            <div class="col">
+                                                <div class="form-group has-required has-float-label">
+                                                    <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" @input="getWareHouseInfoIdWise"> </v-select>
+                                                    <label for="sub_category">Bin Name </label>
+                                                </div>
                                             </div>
                                         </div>
                                     </v-container>
-                                    <small class="required-indicator-color">*indicates required field</small>
+                                    <small class="required-indicator-color" style="padding-left:15px !important;">*indicates required field</small>
                                 </v-card-text>
+                                <v-divider></v-divider>
                                 <v-card-actions>
                                     <v-spacer></v-spacer>
                                     <v-btn color="blue darken-1" text @click="dialog = false">
@@ -141,8 +212,14 @@
                     inspection_id: "",
                     item_inspection_id: "",
                     gate_in_id: "",
+                    style_id: "",
+                    buyer_id: "",
+                    sup_id: "",
+                    challan_no: "",
+                    stl_no: "",
+                    clr_id: "",
                 },
-                tableIndex:'',
+                tableIndex: "",
                 headers: [
                     {
                         text: "SL.",
@@ -280,11 +357,16 @@
                 tableData: [],
                 wareHouseList: [],
                 binList: [],
+                buyerList: [],
+                sup_list: [],
+                color_list: [],
             };
         },
-        //props: [""],
+        props: ["data"],
         created() {
-            //
+            this.buyerList = this.data.buyer_list;
+            this.sup_list = this.data.sup_list;
+            this.color_list = this.data.color_list;
         },
         watch: {
             options: {
@@ -317,7 +399,6 @@
                         },
                     })
                     .then((response) => {
-                        // console.log(response.data);
                         self.tableData = response.data.data;
                         self.totalPages = response.data.total;
                         self.loading = false;
@@ -329,7 +410,7 @@
                     });
             },
             addFinalInventory(data, k) {
-                console.log(data);
+                // console.log(data);
                 this.tableIndex = k;
                 this.fields.roll_no = data.roll_no;
                 this.fields.inspection_id = data.inspection_id;
@@ -337,6 +418,13 @@
                 this.fields.ware_house_id = data.ware_house_id;
                 this.fields.bin_id = data.bin_id;
                 this.fields.gate_in_id = data.gate_in_id;
+                this.fields.style_id = data.mr_style_stl_id;
+                this.fields.buyer_id = data.mr_buyer_b_id;
+                this.fields.sup_id = data.mr_supplier_id;
+                this.fields.challan_no = data.challan_no;
+                this.fields.stl_no = data.stl_no;
+                this.fields.clr_id = data.clr_id;
+                console.log(this.fields.sup_id)
                 axios
                     .get(this.url + "/store_inventory/final_inventory/get_ware_house_list")
                     .then((response) => {
@@ -350,7 +438,8 @@
                 this.dialog = true;
             },
             getBinInfo() {
-                axios.get(this.url + "/store_inventory/final_inventory/get_bin_list")
+                axios
+                    .get(this.url + "/store_inventory/final_inventory/get_bin_list")
                     .then((response) => {
                         this.binList = response.data;
                     })
@@ -358,28 +447,26 @@
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
                     });
-                
-                    
             },
             getBinInfoIdWise() {
                 // console.log(this.fields.ware_house_id);
                 let wareHouseId = this.fields.ware_house_id;
-                axios.get(this.url + "/store_inventory/final_inventory/get_bin_list_id_wise/" + wareHouseId)
+                axios
+                    .get(this.url + "/store_inventory/final_inventory/get_bin_list_id_wise/" + wareHouseId)
                     .then((response) => {
                         this.binList = response.data;
-                        this.fields.bin_id = '';
+                        this.fields.bin_id = "";
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
                     });
-                
-                    
             },
             getWareHouseInfoIdWise() {
                 // console.log(this.fields.ware_house_id);
                 let binId = this.fields.bin_id;
-                axios.get(this.url + "/store_inventory/final_inventory/get_warehouse_id_bin_wise/" + binId)
+                axios
+                    .get(this.url + "/store_inventory/final_inventory/get_warehouse_id_bin_wise/" + binId)
                     .then((response) => {
                         // console.log(response.data);
                         this.fields.ware_house_id = response.data.warehouse_id;
@@ -388,8 +475,6 @@
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
                     });
-                
-                    
             },
             addtoFinalInventory() {
                 // console.log(this.fields.ware_house_id);
@@ -397,7 +482,7 @@
                     .post(this.url + "/store_inventory/final_inventory", this.fields)
                     .then((response) => {
                         // console.log(response.data.value);
-                        
+
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
 
@@ -455,5 +540,8 @@
     .modal-main-containers {
         height: 238px;
         overflow: auto;
+    }
+    .modal-table tr td{
+        font-size:13px !important;
     }
 </style>

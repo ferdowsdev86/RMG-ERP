@@ -179,7 +179,7 @@
                                 <v-divider></v-divider>
                                 <v-card-actions>
                                     <v-spacer></v-spacer>
-                                    <v-btn color="blue darken-1" text @click="dialog = false">
+                                    <v-btn color="blue darken-1" text @click="modalClose">
                                         Close
                                     </v-btn>
                                     <v-btn color="blue darken-1" text @click="addtoFinalInventory()">
@@ -402,6 +402,11 @@
                         self.tableData = response.data.data;
                         self.totalPages = response.data.total;
                         self.loading = false;
+                        if(self.search.length === 9 && self.tableData.length === 1){
+                        let item = self.tableData[0];
+                        // console.log(self.tableData)
+                        this.addFinalInventory(item, 0)
+                    }
                     })
                     .catch((error) => {
                         $(".app-loader").hide();
@@ -410,7 +415,7 @@
                     });
             },
             addFinalInventory(data, k) {
-                // console.log(data);
+                console.log(k);
                 this.tableIndex = k;
                 this.fields.roll_no = data.roll_no;
                 this.fields.inspection_id = data.inspection_id;
@@ -481,7 +486,7 @@
                 axios
                     .post(this.url + "/store_inventory/final_inventory", this.fields)
                     .then((response) => {
-                        // console.log(response.data.value);
+                        console.log(response.data.value);
 
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
@@ -491,7 +496,8 @@
                             this.tableData[k].ware_house_id = response.data.value.ware_house_id;
                             this.tableData[k].bin_name = response.data.value.bin_name;
                             this.tableData[k].bin_id = response.data.value.bin_id;
-                            this.dialog = false;
+                            this.dialog= false
+                            this.search= ''
                             this.fields = {
                                 roll_no: "",
                                 ware_house_id: "",
@@ -503,10 +509,14 @@
                         $.notify(response.data.message, response.data.type);
                     })
                     .catch((error) => {
-                        $.notify(response.data.message, response.data.type);
+                        // $.notify(response.data.message, response.data.type);
                         console.log(error);
                     });
             },
+            modalClose(){
+                this.dialog= false
+                this.search= ''
+            }
         },
     };
 </script>

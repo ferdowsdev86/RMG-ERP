@@ -59,6 +59,8 @@ class FourPointInspectionController extends Controller
             })
             ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
             DB::raw("CASE WHEN f.inspection_status = '1' THEN 'Done' ELSE '' END AS inspection_status_label"),
+            DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+            DB::raw("CASE WHEN f.result = '1' THEN 'bg-success'  WHEN f.result = '0' THEN 'bg-danger' ELSE '' END AS result_bg"),
             'f.inspection_status','f.total_point','f.avg_point','g.challan_no',DB::raw('DATE_FORMAT(f.inspection_date,"%d-%b-%Y") AS inspection_date'))
             ->orderByDesc('f.id');
 
@@ -94,8 +96,8 @@ class FourPointInspectionController extends Controller
             DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
             WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
             'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
-            'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
-            'm.qty','um.measurement_short_name as uom','g.total_receive_qty',
+            'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
+            'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
             'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
             ->where('f.roll_no',$barcode)
             ->first();
@@ -147,11 +149,31 @@ class FourPointInspectionController extends Controller
             
             if($inspected_fabric)
             {
+
+                $result = 1;
+                $comment = $inspected_fabric->comment;
+                if($request->avg_point > 24)
+                {
+                    $result = 0;
+                    $four_points = [
+                        'first_point' => $request->total_first_pt,
+                        'second_point' => $request->total_second_pt,
+                        'third_point' => $request->total_third_pt,
+                        'fourth_point' =>  $request->total_fourth_pt,
+                    ];
+                    $highest_point =  array_keys($four_points, max($four_points));
+                    $defect_names  = rtrim(implode(', ',collect($request->defect_points)->where($highest_point[0],'<>',0)->pluck('defect_name')->all()),',');
+
+                    $comment = "As per four point inspection system fail because of $defect_names defect problem";
+                }else{
+                    $comment = "As per four point inspection system pass";
+                }
+               
                 $inspected_fabric->update(
                     collect($request->all())->only([
                         'total_point','avg_point','inspection_date','fabric_length',
                         'total_first_pt','total_second_pt','total_third_pt','total_fourth_pt'
-                    ])->merge(['inspection_status'=>1,'inspected_by'=>auth()->user()->id])->all());
+                    ])->merge(['inspection_status'=>1,'result'=>$result,'comment'=>$comment,'inspected_by'=>auth()->user()->id])->all());
                 $fabric_defects = [];
                 foreach ($request->defect_points as $key => $value) {
                     if(!$value['first_point'] == 0 || !$value['second_point'] == 0 || !$value['third_point'] == 0 || !$value['fourth_point'] == 0){

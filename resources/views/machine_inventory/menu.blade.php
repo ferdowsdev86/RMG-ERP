@@ -4,6 +4,7 @@ $segment1 = request()->segment(1);
 $segment2 = request()->segment(2);
 $segment3 = request()->segment(3);
 $segment4 = request()->segment(4);
+
 @endphp
 
 
@@ -15,7 +16,7 @@ $segment4 = request()->segment(4);
         </li>
 
         @if(auth()->user()->canany(['Machine Inventory Dashboard']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'machine-inventory'?'active':'' }}">
+        <li class="{{ $segment1 == 'machine-inventory'?'active':'' }}">
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect"><i class="fa fa-cubes"></i><span>Skill Matrix Dashboard
                 </span></a>
         </li>
@@ -25,13 +26,13 @@ $segment4 = request()->segment(4);
         @endif
         
         @if(auth()->user()->canany(['Skill Matrix']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'skill-matrix'?'active':'' }}">
+        <li class="{{ $segment1 == 'skill-matrix' ? 'active':'' }}">
             <a href="{{ url('/skill-matrix') }}" class="iq-waves-effect"><i class="fa fa-braille"></i><span>Skill Matrix List
                 </span></a>
         </li>
         @endif
         @if(auth()->user()->canany(['Scan Employee QR Code']) || $user->hasRole('Super Admin'))
-        <li class="{{ $segment2 == 'employee-qrcode-scanner'?'active':'' }}">
+        <li class="{{ $segment1 == 'employee-qrcode-scanner'?'active':'' }}">
             <a href="{{ url('/employee-qrcode-scanner') }}" class="iq-waves-effect"><i class="fa fa-qrcode"></i><span>Scan QR Code
                 </span></a>
         </li>

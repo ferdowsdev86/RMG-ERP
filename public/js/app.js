@@ -173625,7 +173625,7 @@ var render = function render() {
     attrs: {
       "for": "month"
     }
-  }, [_vm._v("Month")])]) : _c("div", {
+  }, [_vm._v("Month")])]) : _vm.fields.date_type === "range" ? _c("div", {
     staticClass: "row",
     attrs: {
       id: "range-form"
@@ -173696,7 +173696,7 @@ var render = function render() {
     attrs: {
       "for": "to_date"
     }
-  }, [_vm._v(_vm._s(_vm.fields.report_type === "shipment_schedule" ? "To Delivery Date" : "To Date"))])])])])]) : _vm._e(), _vm._v(" "), _vm.yearSection ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.report_type === "shipment_schedule" ? "To Delivery Date" : "To Date"))])])])]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.yearSection ? _c("div", {
     staticClass: "form-group has-float-label select-search-group",
     "class": _vm.fields.report_type === "load_vs_capacity" ? "has-required" : ""
   }, [_c("input", {

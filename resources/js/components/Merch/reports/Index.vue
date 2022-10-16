@@ -544,7 +544,7 @@
                                     />
                                     <label for="month">Month</label>
                                 </div>
-                                <div class="row" id="range-form" v-else>
+                                <div class="row" id="range-form" v-else-if="fields.date_type === 'range'">
                                     <div class="col">
                                         <div class="form-group has-float-label">
                                             <input

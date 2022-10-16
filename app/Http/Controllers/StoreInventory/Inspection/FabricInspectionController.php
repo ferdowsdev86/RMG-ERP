@@ -24,7 +24,8 @@ class FabricInspectionController extends Controller
      */
     public function index()
     {
-        return view('store_inventory.inspection.fabric.index');    
+        $data['color'] = material_color_by_id();
+        return view('store_inventory.inspection.fabric.index', compact('data'));    
     }
 
     public function list()
@@ -176,5 +177,21 @@ class FabricInspectionController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function getRoll($roll)
+    {
+        $data['type'] = 'error';
+        try {
+            $data['value'] = DB::table('mbm_store_inventory.st_inspection_fabric')
+            ->where('roll_no', $roll)
+            ->first();
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+        
     }
 }

@@ -57025,7 +57025,7 @@ __webpack_require__.r(__webpack_exports__);
       tableData: []
     };
   },
-  //props: [""],
+  props: ["attributes"],
   created: function created() {//
   },
   watch: {
@@ -57046,6 +57046,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     getDataLoad: function getDataLoad() {
+      var _this = this;
+
       this.loading = true;
       var self = this;
       var _this$options = this.options,
@@ -57067,6 +57069,12 @@ __webpack_require__.r(__webpack_exports__);
         self.tableData = response.data.data;
         self.totalDesserts = response.data.total;
         self.loading = false;
+
+        if (self.search.length === 9 && self.tableData.length === 1) {
+          var item = self.tableData[0];
+
+          _this.inspectionAction(item, 1);
+        }
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
@@ -57113,14 +57121,9 @@ __webpack_require__.r(__webpack_exports__);
         $.notify(response.data.message, response.data.type);
       });
     },
-    onSearchInput: function onSearchInput() {
-      var roll = this.search;
-
-      if (roll.length === 9) {
-        console.log(roll); // setTimeout(function () {
-        //     $("#id-"+roll).click();
-        // },500);
-      }
+    onSearchInput: function onSearchInput() {// let roll = this.search;
+      // if(roll.length === 9){
+      // }
     },
     row_classes: function row_classes(item) {// if(typeof item.editable !== 'undefined'){
       //     return "editable_color";
@@ -199996,7 +199999,7 @@ var render = function render() {
       headers: _vm.headers,
       items: _vm.filteredData,
       options: _vm.options,
-      "items-per-page": 25,
+      "items-per-page": 15,
       search: _vm.search,
       "server-items-length": _vm.totalDesserts,
       loading: _vm.loading
@@ -200016,7 +200019,7 @@ var render = function render() {
       key: "item.clr_id",
       fn: function fn(_ref2) {
         var item = _ref2.item;
-        return [_vm._v("\n                                        " + _vm._s(item.clr_id) + "\n                                    ")];
+        return [_vm._v("\n                                        " + _vm._s(item.clr_id !== null ? _vm.attributes.color[item.clr_id].clr_name : "") + "\n                                    ")];
       }
     }, {
       key: "item.actions",
@@ -200026,7 +200029,6 @@ var render = function render() {
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
-            id: _vm.k,
             title: "",
             "data-original-title": "Fabric Inspection"
           },

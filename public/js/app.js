@@ -16120,7 +16120,7 @@ __webpack_require__.r(__webpack_exports__);
 
       axios.post("/commercial/setup/unit_setup", this.fields).then(function (response) {
         if (response.data.status === true) {
-          _this3.filteredData.unshift(response.data.value);
+          _this3.getDataLoad();
 
           _this3.fields = {
             unit_id: "",
@@ -16325,7 +16325,7 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.status === true) {
             console.log(response.data.value);
 
-            _this2.filteredData.unshift(response.data.value);
+            _this2.getDataLoad();
 
             _this2.dialog = false;
           }
@@ -45466,7 +45466,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         delivery_date: "",
         order_no: "",
         po_no: "",
-        date_type: "year",
+        date_type: "",
         tna_type: "",
         tna_buyer: "",
         tna_style: "",
@@ -45836,7 +45836,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.fields.delivery_date = "";
       this.fields.order_no = "";
       this.fields.po_no = "";
-      this.fields.date_type = "year";
+      this.fields.date_type = "";
       this.fields.tna_type = "";
       this.fields.tna_buyer = "";
       this.fields.tna_style = "";
@@ -56599,6 +56599,173 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=script&lang=js&":
+/*!***************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=script&lang=js& ***!
+  \***************************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "warehouseInventory",
+  data: function data() {
+    return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
+      dialogDelete: false,
+      dialog: false,
+      modalType: "Add",
+      urldata: "",
+      urldata2: "",
+      modalTitle: "",
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        //   width: "7%",
+        divider: true,
+        "class": "custom-header"
+      }, {
+        text: "Challan No",
+        value: "challan_no",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Invoice No",
+        value: "inv_no",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Style No",
+        value: "stl_no",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Supplier Name",
+        value: "sup_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Item",
+        value: "item",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Qty",
+        value: "qty",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "UOM",
+        value: "measurement_short_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Warehouse Name",
+        value: "warehouse_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Bin Nane",
+        value: "bin_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }],
+      tableData: [],
+      errors: {}
+    };
+  },
+  props: ["attributes"],
+  created: function created() {
+    this.tableData = this.attributes.warehouseInventory;
+    var self = this;
+    self.urldata = "warehouse_inventory/report/excel";
+    self.urldata2 = "warehouse_inventory/report/pdf";
+  },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
+  },
+  methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/store_inventory/warehouse_inventory/list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/fabric_inspection/Create.vue?vue&type=script&lang=js&":
 /*!***************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/fabric_inspection/Create.vue?vue&type=script&lang=js& ***!
@@ -56949,7 +57116,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Factory Roll",
         value: "roll_no",
         align: "center",
-        filterable: false,
+        filterable: true,
         divider: true
       }, {
         text: "Ware house",
@@ -174087,8 +174254,7 @@ var render = function render() {
     attrs: {
       type: "radio",
       id: "form-year",
-      value: "year",
-      checked: ""
+      value: "year"
     },
     domProps: {
       checked: _vm._q(_vm.fields.date_type, "year")
@@ -174220,7 +174386,7 @@ var render = function render() {
     attrs: {
       "for": "month"
     }
-  }, [_vm._v("Month")])]) : _c("div", {
+  }, [_vm._v("Month")])]) : _vm.fields.date_type === "range" ? _c("div", {
     staticClass: "row",
     attrs: {
       id: "range-form"
@@ -174291,7 +174457,7 @@ var render = function render() {
     attrs: {
       "for": "to_date"
     }
-  }, [_vm._v(_vm._s(_vm.fields.report_type === "shipment_schedule" ? "To Delivery Date" : "To Date"))])])])])]) : _vm._e(), _vm._v(" "), _vm.yearSection ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.report_type === "shipment_schedule" ? "To Delivery Date" : "To Date"))])])])]) : _vm._e()]) : _vm._e(), _vm._v(" "), _vm.yearSection ? _c("div", {
     staticClass: "form-group has-float-label select-search-group",
     "class": _vm.fields.report_type === "load_vs_capacity" ? "has-required" : ""
   }, [_c("input", {
@@ -198346,7 +198512,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         rows: "1",
-        id: "name"
+        id: "name-" + i
       },
       domProps: {
         value: bin.name
@@ -198360,7 +198526,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "name"
+        "for": "name-" + i
       }
     }, [_vm._v("Bin")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-1"
@@ -198552,8 +198718,8 @@ var render = function render() {
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
-            title: "",
-            "data-original-title": "Bill Recieve Unfinished"
+            title: "Inactive",
+            "data-original-title": "Inactive"
           }
         }, [_c("i", {
           staticClass: "lar la-times-circle text-red f-25"
@@ -198561,8 +198727,8 @@ var render = function render() {
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
-            title: "",
-            "data-original-title": "Bill Recieve Completed"
+            title: "Active",
+            "data-original-title": "Active"
           }
         }, [_c("i", {
           staticClass: "las la-check-circle text-green f-25"
@@ -199059,7 +199225,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         rows: "1",
-        id: "name"
+        id: "name-" + i
       },
       domProps: {
         value: warehouse.name
@@ -199073,7 +199239,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "name"
+        "for": "name-" + i
       }
     }, [_vm._v("Warehouse")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-1"
@@ -199176,6 +199342,108 @@ var render = function render() {
       }
     }
   }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+};
+
+var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=template&id=7db5e6e6&":
+/*!*************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=template&id=7db5e6e6& ***!
+  \*************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "panel panel-info"
+  }, [_c("div", {
+    staticClass: "col-md-12 text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-danger hidden-print",
+    attrs: {
+      href: _vm.urldata2,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "PDF Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
+  })])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("v-card-title", {
+    staticClass: "custom-header"
+  }, [_vm._v("\n                                    Warehouse Inventory List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+    staticClass: "search-modify",
+    attrs: {
+      "append-icon": "mdi-magnify",
+      label: "Search",
+      "single-line": "",
+      "hide-details": ""
+    },
+    model: {
+      value: _vm.search,
+      callback: function callback($$v) {
+        _vm.search = $$v;
+      },
+      expression: "search"
+    }
+  })], 1)], 1), _vm._v(" "), _c("div", {
+    staticClass: "panel-body"
+  }, [_c("v-data-table", {
+    staticClass: "elevation-2",
+    attrs: {
+      headers: _vm.headers,
+      items: _vm.filteredData,
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
+    },
+    scopedSlots: _vm._u([{
+      key: "item.index",
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+      }
+    }])
+  })], 1)])], 1)], 1)], 1)], 1)])]);
 };
 
 var staticRenderFns = [];
@@ -237647,6 +237915,25 @@ exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    
 /*!*************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/Setup/Warehouse.vue?vue&type=style&index=0&id=b36b63d2&lang=css& ***!
   \*************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -316451,6 +316738,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Warehouse.vue?vue&type=style&index=0&id=b36b63d2&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/Setup/Warehouse.vue?vue&type=style&index=0&id=b36b63d2&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -418043,6 +418360,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue":
+/*!******************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue ***!
+  \******************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Index_vue_vue_type_template_id_7db5e6e6___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Index.vue?vue&type=template&id=7db5e6e6& */ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=template&id=7db5e6e6&");
+/* harmony import */ var _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Index.vue?vue&type=script&lang=js& */ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _Index_vue_vue_type_style_index_0_id_7db5e6e6_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css& */ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Index_vue_vue_type_template_id_7db5e6e6___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Index_vue_vue_type_template_id_7db5e6e6___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Store-Inventory/WarehouseInventory/Index.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=script&lang=js&":
+/*!*******************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=script&lang=js& ***!
+  \*******************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css&":
+/*!***************************************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css& ***!
+  \***************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_7db5e6e6_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=style&index=0&id=7db5e6e6&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_7db5e6e6_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_7db5e6e6_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_7db5e6e6_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_style_index_0_id_7db5e6e6_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=template&id=7db5e6e6&":
+/*!*************************************************************************************************************!*\
+  !*** ./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=template&id=7db5e6e6& ***!
+  \*************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_7db5e6e6___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=template&id=7db5e6e6& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue?vue&type=template&id=7db5e6e6&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_7db5e6e6___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_7db5e6e6___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Store-Inventory/fabric_inspection/Create.vue":
 /*!******************************************************************************!*\
   !*** ./resources/js/components/Store-Inventory/fabric_inspection/Create.vue ***!
@@ -421094,17 +421498,18 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /***/ (function(module, exports, __webpack_require__) {
 
 window.Vue = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.common.js");
-Vue.component("gate-in", __webpack_require__(/*! ../components/Store-Inventory/GateIn/Index.vue */ "./resources/js/components/Store-Inventory/GateIn/Index.vue")["default"]); //setup
-
-Vue.component('store-inventory-defect-point', __webpack_require__(/*! ./../components/Store-Inventory/Setup/DefectPoint.vue */ "./resources/js/components/Store-Inventory/Setup/DefectPoint.vue")["default"]);
-Vue.component('store-inventory-bin-setup', __webpack_require__(/*! ./../components/Store-Inventory/Setup/Bin.vue */ "./resources/js/components/Store-Inventory/Setup/Bin.vue")["default"]);
-Vue.component('store-inventory-warehouse-setup', __webpack_require__(/*! ./../components/Store-Inventory/Setup/Warehouse.vue */ "./resources/js/components/Store-Inventory/Setup/Warehouse.vue")["default"]);
+Vue.component("gate-in", __webpack_require__(/*! ../components/Store-Inventory/GateIn/Index.vue */ "./resources/js/components/Store-Inventory/GateIn/Index.vue")["default"]);
 Vue.component("challan-received", __webpack_require__(/*! ../components/Store-Inventory/ChallanReceived/Index.vue */ "./resources/js/components/Store-Inventory/ChallanReceived/Index.vue")["default"]);
 Vue.component("initial-inventory", __webpack_require__(/*! ../components/Store-Inventory/InitialInventory/Index.vue */ "./resources/js/components/Store-Inventory/InitialInventory/Index.vue")["default"]);
 Vue.component("four-point-inspection", __webpack_require__(/*! ../components/Store-Inventory/FourPointInspection/Index.vue */ "./resources/js/components/Store-Inventory/FourPointInspection/Index.vue")["default"]);
 Vue.component("fabric-insp-create", __webpack_require__(/*! ../components/Store-Inventory/fabric_inspection/Create.vue */ "./resources/js/components/Store-Inventory/fabric_inspection/Create.vue")["default"]);
 Vue.component("final-inventory", __webpack_require__(/*! ../components/Store-Inventory/final_inventory/Index.vue */ "./resources/js/components/Store-Inventory/final_inventory/Index.vue")["default"]);
-Vue.component("fabric-inspection", __webpack_require__(/*! ../components/Store-Inventory/fabric_inspection/Index.vue */ "./resources/js/components/Store-Inventory/fabric_inspection/Index.vue")["default"]); //Vue.component('store-adv-report', require('./../components/Store-Inventory/reports/Index.vue').default);
+Vue.component("fabric-inspection", __webpack_require__(/*! ../components/Store-Inventory/fabric_inspection/Index.vue */ "./resources/js/components/Store-Inventory/fabric_inspection/Index.vue")["default"]);
+Vue.component("store-inventory-warehouse-inventory", __webpack_require__(/*! ../components/Store-Inventory/WarehouseInventory/Index.vue */ "./resources/js/components/Store-Inventory/WarehouseInventory/Index.vue")["default"]); //setup
+
+Vue.component('store-inventory-defect-point', __webpack_require__(/*! ./../components/Store-Inventory/Setup/DefectPoint.vue */ "./resources/js/components/Store-Inventory/Setup/DefectPoint.vue")["default"]);
+Vue.component('store-inventory-bin-setup', __webpack_require__(/*! ./../components/Store-Inventory/Setup/Bin.vue */ "./resources/js/components/Store-Inventory/Setup/Bin.vue")["default"]);
+Vue.component('store-inventory-warehouse-setup', __webpack_require__(/*! ./../components/Store-Inventory/Setup/Warehouse.vue */ "./resources/js/components/Store-Inventory/Setup/Warehouse.vue")["default"]); //Vue.component('store-adv-report', require('./../components/Store-Inventory/reports/Index.vue').default);
 
 Vue.component('store-inventory-report', __webpack_require__(/*! ../components/Store-Inventory/reports/Index.vue */ "./resources/js/components/Store-Inventory/reports/Index.vue")["default"]);
 

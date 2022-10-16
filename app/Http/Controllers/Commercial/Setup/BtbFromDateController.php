@@ -25,7 +25,6 @@ class BtbFromDateController extends Controller
     {
        // $btb_from_date = BtbFromDate::orderBy('id', 'desc')->get();
        $btb_from_date =[];
-        // dd($btb_from_date);
         return view('commercial.setup.btb_from_date',compact('btb_from_date'));
     }
     

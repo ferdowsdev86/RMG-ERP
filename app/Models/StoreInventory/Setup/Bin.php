@@ -14,8 +14,8 @@ class Bin extends Model
         'created_at', 'updated_at','deleted_at'
     ];
 
-    protected static $logAttributes = ['warehouse_id','bin'];
-    protected static $logName = 'st_defect_point';
+    protected static $logAttributes = ['warehouse_id','name'];
+    protected static $logName = 'st_bin';
     protected static $logOnlyDirty = true;
 
     protected static function boot() {

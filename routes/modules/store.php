@@ -24,7 +24,6 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::get('update-delivery-status','IssuePendingController@deliveryStatusUpdate');
 	// receive
 	Route::resource('receive', 'StoreRecieveController');
-
 	// autocomplete section
 	Route::get('supplier-autocomplete', 'AutocompleteController@getSupplier');
 	Route::get('item-autocomplete', 'AutocompleteController@getItem');

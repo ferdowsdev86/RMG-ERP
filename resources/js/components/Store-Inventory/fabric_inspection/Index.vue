@@ -51,6 +51,23 @@
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Inspection</h5>
                         <hr>
                         <div class="item_section modal-main-containers1">
+                            <table class="table table-borderless m-0 modal-table" style="width:100%; background: #eee;">
+                                <tbody>
+                                    <tr>
+                                        <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                        
+                                    </tr>
+                                    <tr>
+                                        <td width="70%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
+                                        
+                                    </tr>
+                                    <!-- <tr>
+                                        <td width="70%" ><b>Style: </b></td>
+                                        
+                                    </tr> -->
+                                </tbody>
+                            </table>
+                            <hr>
                             <div class="row">
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">

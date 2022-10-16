@@ -52,7 +52,7 @@
                                                 type="button"
                                                 class="btn btn-sm btn-info"
                                             >
-                                                Print
+                                                <i class="fa fa-print" aria-hidden="true"></i>
                                             </button>
                                         </template>
                                         <!-- <template

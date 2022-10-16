@@ -59,7 +59,8 @@ class WarehouseInventoryController extends Controller
                 "w.name as warehouse_name",
                 "b.name as bin_name",
                 "u.measurement_short_name",
-                "m.qty"
+                "m.qty",
+                "m.act_qty"
             );
 
         $priId = "id"; // primary key
@@ -232,7 +233,8 @@ class WarehouseInventoryController extends Controller
                 "w.name as warehouse_name",
                 "b.name as bin_name",
                 "u.measurement_short_name",
-                "m.qty"
+                "m.qty",
+                "m.act_qty"
             )
             ->get();
 

@@ -139,17 +139,17 @@
                                                 <tr>
                                                     <td width="70%" ><b>Style: </b>{{fields.stl_no}}</td>
                                                     
-                                                    <td width="30%"><b>Supplier:</b> {{ fields.sup_id !='' ? sup_list[fields.sup_id].sup_name: ''}}</td>
+                                                    <td width="30%"><b>Supplier:</b> {{ fields.sup_id ? sup_list[fields.sup_id].sup_name: ''}}</td>
                                                     
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Color:</b> {{fields.clr_id !==  null ?color_list[fields.clr_id]: ''}}</td>
+                                                    <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id]: ''}}</td>
                                                     
                                                     <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
 
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_id != '' ?buyerList[fields.buyer_id].b_name: ''}}</td>
+                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_id ?buyerList[fields.buyer_id].b_name: ''}}</td>
                                                     
                                                     <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
                                                     

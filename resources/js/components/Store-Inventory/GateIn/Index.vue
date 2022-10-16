@@ -190,7 +190,7 @@
                                                     <span v-else>Close Camera</span>
                                                 </button>
                                               </div>
-                                              
+
                                               <div v-show="isCameraOpen && isLoading" class="camera-loading">
                                                 <ul class="loader-circle">
                                                   <li></li>
@@ -198,16 +198,16 @@
                                                   <li></li>
                                                 </ul>
                                               </div>
-                                              
+
                                               <div v-if="isCameraOpen" v-show="!isLoading" class="camera-box mt-1" :class="{ 'flash' : isShotPhoto }">
-                                                
+
                                                 <div class="camera-shutter" :class="{'flash' : isShotPhoto}"></div>
-                                                  
+
                                                 <video v-show="!isPhotoTaken" ref="camera" :width="450" :height="337.5" autoplay></video>
-                                                
-                                                
+
+
                                               </div>
-                                              
+
                                               <div v-if="isCameraOpen && !isLoading" class="camera-shoot">
                                                 <button type="button" class="button" @click="takePhoto">
                                                   <img :src="url+'/assets/img/camera--v2.png'">
@@ -222,7 +222,7 @@
                                                     <a style="vertical-align: 1px !important;border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" @click="deleteFile(img, k)" class="fa fa-times">
                                                     </a>
                                                     <img :src="img" style="width:auto; height:50px; margin:5px;">
-                                                      
+
                                                   </div>
                                                 </div>
                                             </div>
@@ -289,6 +289,7 @@ export default {
                 challan_no: "",
                 receive_date: null,
                 invoice_no: "",
+                gate_in_id:null,
             },
             search: "",
             headers: [
@@ -514,6 +515,20 @@ export default {
                 .then((response) => {
                     // console.log(response.data);
                     self.tableData = response.data.data;
+                    console.log(typeof self.tableData);
+                    // Object.values(self.tableData).forEach(([key, value]) => {
+                    //     console.log(key,value);
+                    // });
+                    Object.values(self.tableData).forEach(
+                        (val, index) => {
+                            console.log(val.store_receive_status == 2);
+                            if (val.store_receive_status == 2) {
+                                val.challan_no = null;
+                                val.gate_in_code = null;
+                                val.gate_in_id = null;
+                            }
+                        }
+                    );
                     self.totalDesserts = response.data.total;
                     self.loading = false;
                 })
@@ -523,13 +538,14 @@ export default {
                     console.log(error);
                 });
         },
-        
+
         receive_qty(item) {
             this.inputField.receive_date = new Date()
                 .toISOString()
                 .slice(0, 10);
 
             this.selectedItem = item;
+            this.inputField.gate_in_id = item.gate_in_id;
             this.inputField.challan_no = item.challan_no ? item.challan_no : "";
             this.inputField.package = item.package;
             this.inputField.pkg_uom = item.pkg_uom;
@@ -556,6 +572,7 @@ export default {
                                             val.challan_no =
                                                 self.inputField.challan_no;
                                             val.gate_in_code = response.data.gate_in_code;
+                                            val.gate_in_id = response.data.gate_in_id;
                                         }
                                     }
                                 );
@@ -597,10 +614,10 @@ export default {
             this.createCameraElement();
           }
         },
-        
+
         createCameraElement() {
           this.isLoading = true;
-          
+
           const constraints = (window.constraints = {
             audio: false,
             video: true
@@ -618,7 +635,7 @@ export default {
               alert("May the browser didn't support or there is some errors.");
             });
         },
-        
+
         stopCameraStream() {
           let tracks = this.$refs.camera.srcObject.getTracks();
 
@@ -626,7 +643,7 @@ export default {
             track.stop();
           });
         },
-        
+
         takePhoto() {
             let self = this;
             if(!self.isPhotoTaken) {
@@ -638,9 +655,9 @@ export default {
                   self.isShotPhoto = false;
                 }, FLASH_TIMEOUT);
             }
-              
+
             // self.isPhotoTaken = !self.isPhotoTaken;
-              
+
             const context = self.$refs.canvas.getContext('2d');
             context.drawImage(self.$refs.camera, 0, 0, 450, 337.5);
 

@@ -13,7 +13,7 @@
                 tag="svg"
                 :options="{
                     height:25,
-                    width: 0.8,
+                    width: 1.2,
                     displayValue: false,
                 }"
             ></barcode>

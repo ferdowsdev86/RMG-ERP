@@ -181,7 +181,7 @@
 	.iq-circle-progressbar { margin: 0 auto; width: 200px !important; height: 200px !important; }
 }
 @media(max-width:767px) {
-	.table { width: 100%; max-width: 100%; margin-bottom: 1rem; display: block; overflow-x: auto; }
+	.table { width: 100%; max-width: 100%; margin-bottom: 1rem; overflow-x: auto; }
 	.display-1 { font-size: 2.5rem; font-weight: 500; }
 	.display-2 { font-size: 2.3rem; font-weight: 500; }
 	.display-3 { font-size: 2rem; font-weight: 500; }
@@ -317,7 +317,12 @@
 		margin-right: 0px 
 	}
 	
-	.v-data-table>.v-data-table__wrapper>table>tbody>tr>td, .v-data-table>.v-data-table__wrapper>table>tbody>tr>th, .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td, .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th, .v-data-table>.v-data-table__wrapper>table>thead>tr>td, .v-data-table>.v-data-table__wrapper>table>thead>tr>th {
+	.v-data-table>.v-data-table__wrapper>table>tbody>tr>td,
+	 .v-data-table>.v-data-table__wrapper>table>tbody>tr>th,
+	  .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td, 
+	  .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th,
+	   .v-data-table>.v-data-table__wrapper>table>thead>tr>td, 
+	   .v-data-table>.v-data-table__wrapper>table>thead>tr>th {
 		padding: 0 16px !important;
 	}
 

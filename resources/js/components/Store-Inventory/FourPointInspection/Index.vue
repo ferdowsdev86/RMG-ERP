@@ -204,7 +204,7 @@
 
 
         <!-- Start :: Roll List Modal -->
-        <div id="right_modal_item" v-if="fabricEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
+        <div id="right_modal_item" v-if="fabricEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999;">
             <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
@@ -297,7 +297,7 @@
                                             </table>
                                             <div class="row mx-1">
                                                 <div class="col-md-3 px-1">
-                                                    <div class="form-group m-0 has-float-label">
+                                                    <div class="form-group m-0 has-float-label  has-required">
                                                         <input
                                                             type="date"
                                                             v-model="fabricInputs.inspection_date"
@@ -308,7 +308,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-md-3 px-1">
-                                                    <div class="form-group m-0 has-float-label">
+                                                    <div class="form-group m-0 has-float-label has-required">
                                                         <input
                                                             type="text"
                                                             v-model="fabricInputs.fabric_length"
@@ -338,30 +338,30 @@
                                                         </td>
                                                         <td class="text-center" style="padding:10px;">
                                                             <div class="w-100 d-flex justify-centent-center">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.first_point--;calculate_first_point()" :disabled="parseInt(fabric_defect.first_point) === 0 ? true : false"><i class="fa fa-chevron-circle-down"></i></button>
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.first_point--;calculate_first_point()" :disabled="parseInt(fabric_defect.first_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <input type="text" :id="`1p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.first_point" min="0" style="border:0;" readonly>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.first_point++;calculate_first_point()"><i class="fa fa-chevron-circle-up"></i></button>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.first_point++;calculate_first_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                         <td class="text-center" style="padding:10px;">
                                                             <div class="w-100 d-flex justify-centent-center">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.second_point--;calculate_second_point()" :disabled="parseInt(fabric_defect.second_point) === 0 ? true : false"><i class="fa fa-chevron-circle-down"></i></button>
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.second_point--;calculate_second_point()" :disabled="parseInt(fabric_defect.second_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <input type="text" :id="`2p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.second_point" min="0" style="border:0;" readonly>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.second_point++;calculate_second_point()"><i class="fa fa-chevron-circle-up"></i></button>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.second_point++;calculate_second_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                         <td class="text-center" style="padding:10px;">
                                                             <div class="w-100 d-flex justify-centent-center">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.third_point--;calculate_third_point()" :disabled="parseInt(fabric_defect.third_point) === 0 ? true : false"><i class="fa fa-chevron-circle-down"></i></button>
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.third_point--;calculate_third_point()" :disabled="parseInt(fabric_defect.third_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <input type="text" :id="`3p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.third_point" min="0" style="border:0;" readonly>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.third_point++;calculate_third_point()"><i class="fa fa-chevron-circle-up"></i></button>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.third_point++;calculate_third_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                         <td class="text-center" style="padding:10px;">
                                                             <div class="w-100 d-flex justify-centent-center">
-                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.fourth_point--;calculate_fourth_point()" :disabled="parseInt(fabric_defect.fourth_point) === 0 ? true : false"><i class="fa fa-chevron-circle-down"></i></button>
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.fourth_point--;calculate_fourth_point()" :disabled="parseInt(fabric_defect.fourth_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
                                                                 <input type="text" :id="`4p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.fourth_point" min="0" style="border:0;" readonly>
-                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.fourth_point++;calculate_fourth_point()"><i class="fa fa-chevron-circle-up"></i></button>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.fourth_point++;calculate_fourth_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -400,7 +400,7 @@
         <!-- End :: Roll List Modal -->
 
          <!-- Start :: View Modal -->
-        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999999999;">
+        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999;">
             <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
@@ -674,14 +674,21 @@ export default {
 
         },
         save(){
+            let flag = true;
             if(!this.fabricInputs.fabric_length){
-                $.notify("Fabric length is required","error");
-            }else if(!this.fabricInputs.inspection_date){
-                $.notify("Inspection date is required","error");
-            }else if(!parseInt(this.fabricInputs.total_point) > 0)
+                flag = false;
+                $.notify('Fabric length is required','error');
+            }
+            if(!this.fabricInputs.inspection_date){
+                flag = false;
+                $.notify('Inspection date is required','error');
+            }
+            if(!parseInt(this.fabricInputs.total_point) > 0)
             {
-                $.notify("Please add at least one defect point","error");
-            }else{
+                flag = false;
+                $.notify('Please add at least one defect point','error');
+            }
+            if(flag){
                 axios
                 .post(`/store_inventory/inspection/four-point-inspection/store`,this.fabricInputs)
                 .then(res => {
@@ -789,13 +796,13 @@ export default {
     top: 0;
     background: #0796a5;
     color: white;
-    z-index: 1055;
+    z-index: 99;
 }
 .modal-header {
   position: sticky;
   top: 0;
   background-color: inherit;
-  z-index: 999999999;
+  z-index: 999;
 }
 .modal-header {
   display: flex;
@@ -824,7 +831,7 @@ export default {
   border-top: 1px solid #dee2e6;
   border-bottom-right-radius: calc(0.3rem - 1px);
   border-bottom-left-radius: calc(0.3rem - 1px);
-  z-index: 99999;
+  z-index: 999;
 }
 .heading-list{
     list-style:none;

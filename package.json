@@ -33,7 +33,7 @@
         "chart.js": "^2.9.4",
         "html2pdf.js": "^0.10.1",
         "http-build-query": "^0.7.0",
-        "qrcode.vue": "1.0",
+        "qrcode.vue": "^1.0.0",
         "simple-print": "^1.4.3",
         "tinymce": "^6.1.0",
         "vue-autosuggest": "^2.2.0",

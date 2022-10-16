@@ -23,7 +23,10 @@ class FinalInventoryController extends Controller
      */
     public function index()
     {
-        $data['ware_house_info'] = DB::table('mbm_store_inventory.st_warehouse')->get();
+        
+        $data['buyer_list'] = buyer_by_id();
+        $data['sup_list'] = supplier_by_id();
+        $data['color_list'] = material_color_by_id();
         return view('store_inventory.final_inventory',compact('data'));
     }
 
@@ -96,7 +99,7 @@ class FinalInventoryController extends Controller
                 ],
                 [
                     'inspection_id' => $input['inspection_id'],
-                    'roll_no' => $input['roll_no'],
+                    'roll' => $input['roll_no'],
                     'item_inspection_id' => $input['item_inspection_id'],
                     'ware_house_id' => $input['ware_house_id'],
                     'bin_id' => $input['bin_id'],
@@ -195,14 +198,24 @@ class FinalInventoryController extends Controller
             'mbm_store_inventory.st_warehouse.name as warehouse_name',
             'mbm_store_inventory.st_bin.name as bin_name',
             'mbm_store_inventory.gate_in_details.gate_in_id',
+            'mbm_store_inventory.gate_in_details.clr_id',
+            'mbm_store_inventory.gate_in.challan_no',
+            'mbm_store_inventory.gate_in.mr_supplier_id',
+            'mbm_store_inventory.gate_in.mr_buyer_b_id',
+            'mbm_store_inventory.gate_in.mr_style_stl_id',
+            'mbm_store_inventory.gate_in.unit_id',
+            'mr_style.stl_no',
 
         )
         ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
         ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
         ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
         ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
-        ->where('status',1);
-        return $this->commService->sortPaginate($query, $request); 
+        ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
+        ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.gate_in.mr_style_stl_id')
+        ->where('mbm_store_inventory.st_inspection_fabric.status',1);
+        return $this->commService->sortPaginate($query, $request);
+        
     }
 
     public function getWareHouse()

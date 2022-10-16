@@ -88,7 +88,7 @@
                                                 <td><b>Mill</b></td>
                                                 <td><b>: </b>{{ resultData.sup_name }}</td>
                                                 <td><b>Total Rolls</b></td>
-                                                <td><b>: </b>{{ resultData.total_receive_qty }} Rolls</td>
+                                                <td><b>: </b>{{ resultData.total_rolls }} Rolls</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Buyer</b></td>
@@ -96,7 +96,7 @@
                                                 <td><b>Style No.</b></td>
                                                 <td><b>: </b>{{ resultData.stl_no }}</td>
                                                 <td><b>Total Yds</b></td>
-                                                <td><b>: </b>{{ resultData.qty }} Yds</td>
+                                                <td><b>: </b>{{ resultData.total_yds }} Yds</td>
                                             </tr>
                                             <tr>
 
@@ -258,9 +258,9 @@
                                     <table class="table table-borderless footer-table">
                                         <tbody>
                                             <tr>
-                                                <td width="20%"><b>Action:</b></td>
-                                                <td width="80%">
-                                                    <div style="display:flex;">
+                                                <td width="10%"><b>Action:</b></td>
+                                                <td width="90%">
+                                                    <div style="display:flex;justify-content: space-between;">
                                                         <ul style="list-style:none;width:225px;margin-right:10px;">
                                                             <li style="border-bottom:1px solid black;text-align:center;">Total Defect Point X 36 X 100 :</li>
                                                             <li style="text-align:center;">Sample Yds X Sample Width:</li>
@@ -269,15 +269,23 @@
                                                             <li style="border-bottom:1px solid black;text-align:center;">{{ resultData.total_defect_points }} X 3600</li>
                                                             <li style="text-align:center;">{{ resultData.total_inspected_yds }} X {{ resultData.total_avg_width }}<i v-if="resultData.total_avg_width">"</i></li>
                                                         </ul>
+                                                        <ul style="list-style:none;padding-top: 10px;margin-left: 10px;width:315px;">
+                                                            <li> = {{ resultData.total_point }}% <span style="margin-left:10px;">Average defect point per 100 square yds</span></li>
+                                                        </ul>
                                                         <ul style="list-style:none;width:115px;padding-top: 10px;margin-left: 10px;">
-                                                            <li> = {{ resultData.total_point }}%</li>
+                                                            <li v-if="parseInt(resultData.inspection_result) === 1" style="display: flex;align-items: center;">
+                                                                <span style="width:50px;height:30px;display:flex;justify-content:center;align-items:center;border:2px solid green;color:green;">Pass</span>
+                                                            </li>
+                                                            <li v-if="parseInt(resultData.inspection_result) === 2" style="display: flex;align-items: center;">
+                                                                <span style="width:50px;height:30px;display:flex;justify-content:center;align-items:center;border:2px solid red;color:red;">Fail</span>
+                                                            </li>
                                                         </ul>
                                                     </div>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td width="20%"><b>Comment:</b></td>
-                                                <td width="80%">{{ resultData.comment }}</td>
+                                                <td width="10%"><b>Comment:</b></td>
+                                                <td width="90%">{{ resultData.comment }}</td>
                                             </tr>
                                         </tbody>
                                     </table>

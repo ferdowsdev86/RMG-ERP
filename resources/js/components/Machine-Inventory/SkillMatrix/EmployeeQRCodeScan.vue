@@ -42,7 +42,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            camera: 'auto',
+            camera: 'rear',
             loading: false,
             destroyed: false,
             error: '',
@@ -151,7 +151,7 @@ export default {
             this.destroyed = false
         },
         unpause () {
-            this.camera = 'auto'
+            this.camera = 'rear'
         },
 
         pause () {

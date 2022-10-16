@@ -57298,6 +57298,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     getDataLoad: function getDataLoad() {
+      var _this = this;
+
       this.loading = true;
       var self = this;
       var _this$options = this.options,
@@ -57318,6 +57320,12 @@ __webpack_require__.r(__webpack_exports__);
         self.tableData = response.data.data;
         self.totalPages = response.data.total;
         self.loading = false;
+
+        if (self.search.length === 9 && self.tableData.length === 1) {
+          var item = self.tableData[0]; // console.log(self.tableData)
+
+          _this.addFinalInventory(item, 0);
+        }
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
@@ -57325,9 +57333,9 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     addFinalInventory: function addFinalInventory(data, k) {
-      var _this = this;
+      var _this2 = this;
 
-      // console.log(data);
+      console.log(k);
       this.tableIndex = k;
       this.fields.roll_no = data.roll_no;
       this.fields.inspection_id = data.inspection_id;
@@ -57343,7 +57351,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.clr_id = data.clr_id;
       console.log(this.fields.sup_id);
       axios.get(this.url + "/store_inventory/final_inventory/get_ware_house_list").then(function (response) {
-        _this.wareHouseList = response.data;
+        _this2.wareHouseList = response.data;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
@@ -57352,56 +57360,58 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
     },
     getBinInfo: function getBinInfo() {
-      var _this2 = this;
+      var _this3 = this;
 
       axios.get(this.url + "/store_inventory/final_inventory/get_bin_list").then(function (response) {
-        _this2.binList = response.data;
+        _this3.binList = response.data;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     getBinInfoIdWise: function getBinInfoIdWise() {
-      var _this3 = this;
+      var _this4 = this;
 
       // console.log(this.fields.ware_house_id);
       var wareHouseId = this.fields.ware_house_id;
       axios.get(this.url + "/store_inventory/final_inventory/get_bin_list_id_wise/" + wareHouseId).then(function (response) {
-        _this3.binList = response.data;
-        _this3.fields.bin_id = "";
+        _this4.binList = response.data;
+        _this4.fields.bin_id = "";
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     getWareHouseInfoIdWise: function getWareHouseInfoIdWise() {
-      var _this4 = this;
+      var _this5 = this;
 
       // console.log(this.fields.ware_house_id);
       var binId = this.fields.bin_id;
       axios.get(this.url + "/store_inventory/final_inventory/get_warehouse_id_bin_wise/" + binId).then(function (response) {
         // console.log(response.data);
-        _this4.fields.ware_house_id = response.data.warehouse_id;
+        _this5.fields.ware_house_id = response.data.warehouse_id;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     addtoFinalInventory: function addtoFinalInventory() {
-      var _this5 = this;
+      var _this6 = this;
 
       // console.log(this.fields.ware_house_id);
       axios.post(this.url + "/store_inventory/final_inventory", this.fields).then(function (response) {
-        // console.log(response.data.value);
-        if (response.data.type === "success") {
-          var k = _this5.tableIndex; // console.log(this.tableData[k])
+        console.log(response.data.value);
 
-          _this5.tableData[k].warehouse_name = response.data.value.warehouse_name;
-          _this5.tableData[k].ware_house_id = response.data.value.ware_house_id;
-          _this5.tableData[k].bin_name = response.data.value.bin_name;
-          _this5.tableData[k].bin_id = response.data.value.bin_id;
-          _this5.dialog = false;
-          _this5.fields = {
+        if (response.data.type === "success") {
+          var k = _this6.tableIndex; // console.log(this.tableData[k])
+
+          _this6.tableData[k].warehouse_name = response.data.value.warehouse_name;
+          _this6.tableData[k].ware_house_id = response.data.value.ware_house_id;
+          _this6.tableData[k].bin_name = response.data.value.bin_name;
+          _this6.tableData[k].bin_id = response.data.value.bin_id;
+          _this6.dialog = false;
+          _this6.search = '';
+          _this6.fields = {
             roll_no: "",
             ware_house_id: "",
             bin_id: "",
@@ -57412,9 +57422,13 @@ __webpack_require__.r(__webpack_exports__);
 
         $.notify(response.data.message, response.data.type);
       })["catch"](function (error) {
-        $.notify(response.data.message, response.data.type);
+        // $.notify(response.data.message, response.data.type);
         console.log(error);
       });
+    },
+    modalClose: function modalClose() {
+      this.dialog = false;
+      this.search = '';
     }
   }
 });
@@ -200886,9 +200900,7 @@ var render = function render() {
       text: ""
     },
     on: {
-      click: function click($event) {
-        _vm.dialog = false;
-      }
+      click: _vm.modalClose
     }
   }, [_vm._v("\n                                    Close\n                                ")]), _vm._v(" "), _c("v-btn", {
     attrs: {

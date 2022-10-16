@@ -104,6 +104,11 @@ class FinalInventoryController extends Controller
                     'ware_house_id' => $input['ware_house_id'],
                     'bin_id' => $input['bin_id'],
                     'gate_in_id' => $input['gate_in_id'],
+                    'clr_id' => $input['clr_id'],
+                    'sup_id' => $input['sup_id'],
+                    'style_id' => $input['style_id'],
+                    'buyer_id' => $input['buyer_id'],
+                    'challan_no' => $input['challan_no'],
                     'inspection_type' => 'Fabric',
                 ]);
 

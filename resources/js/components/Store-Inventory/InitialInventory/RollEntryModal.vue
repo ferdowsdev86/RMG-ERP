@@ -480,9 +480,10 @@ export default {
             this.dialog = true;
         },
         removeRoll(item,index) {
+            console.log(this.inputField.master_data);
             if (confirm("Want to delete?")) {
                 axios
-                    .delete("/store_inventory/initial_inventory/roll_delete/" + item.id)
+                    .delete("/store_inventory/initial_inventory/roll_delete/" + item.id, { data: this.inputField.master_data })
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.roll.splice(index, 1);

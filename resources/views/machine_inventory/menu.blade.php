@@ -30,6 +30,12 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Scan Employee QR Code']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'employee-qrcode-scanner'?'active':'' }}">
+            <a href="{{ url('/employee-qrcode-scanner') }}" class="iq-waves-effect"><i class="fa fa-qrcode"></i><span>Scan QR Code
+                </span></a>
+        </li>
+        @endif
 
         @if(auth()->user()->canany(['Machine Library']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'machine-library'?'active':'' }}">

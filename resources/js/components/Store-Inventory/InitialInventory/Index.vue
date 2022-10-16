@@ -87,9 +87,29 @@
                     <!-- start pi modal -->
                     <v-dialog v-model="dialog" persistent max-width="800px">
                         <v-card>
-                            <v-card-title class="modal-card-title" style="padding: 2px 24px 2px !important;">
-                                <div class="d-flex justify-content-between" style="align-items: center; padding-bottom: 2px; width: 100%; font-family: 'Times New Roman', serif;">
-                                    <h3 style="color: #25a7b5; font-weight: bold; font-family: 'Times New Roman', serif;">Inventory</h3>
+                            <v-card-title
+                                class="modal-card-title"
+                                style="padding: 2px 24px 2px !important"
+                            >
+                                <div
+                                    class="d-flex justify-content-between"
+                                    style="
+                                        align-items: center;
+                                        padding-bottom: 2px;
+                                        width: 100%;
+                                        font-family: 'Times New Roman', serif;
+                                    "
+                                >
+                                    <h3
+                                        style="
+                                            color: #25a7b5;
+                                            font-weight: bold;
+                                            font-family: 'Times New Roman',
+                                                serif;
+                                        "
+                                    >
+                                        Inventory
+                                    </h3>
 
                                     <!-- <div>
                                         <input
@@ -109,56 +129,156 @@
                                 <v-container class="px-0">
                                     <div class="row border">
                                         <div class="col-12">
-                                            <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
+                                            <table
+                                                class="table table-sm table-bordered table-hover"
+                                                style="
+                                                    display: table;
+                                                    margin-bottom: 0rem;
+                                                "
+                                            >
                                                 <thead></thead>
                                                 <tbody>
                                                     <tr>
-                                                        <th scope="col">ILC No</th>
-                                                        <td>{{fields.lc_number}}</td>
-                                                        <th scope="col">Invoice No</th>
-                                                        <td>{{fields.imp_code}}</td>
-                                                        <th scope="col">Gate In No</th>
-                                                        <td>{{fields.gate_in_code}}</td>
+                                                        <th scope="col">
+                                                            ILC No
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.lc_number
+                                                            }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Invoice No
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.imp_code
+                                                            }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Gate In No
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.gate_in_code
+                                                            }}
+                                                        </td>
                                                     </tr>
                                                     <tr>
-                                                        <th scope="col">Challan No</th>
-                                                        <td>{{fields.challan_no}}</td>
-                                                        <th scope="col">PKG Qty</th>
-                                                        <td>{{fields.package}}</td>
-                                                        <th scope="col">PKG Uom</th>
-                                                        <td>{{fields.pkg_uom}}</td>
+                                                        <th scope="col">
+                                                            Challan No
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.challan_no
+                                                            }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            PKG Qty
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.package }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            PKG Uom
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.pkg_uom }}
+                                                        </td>
                                                     </tr>
                                                     <tr>
-                                                        <th scope="col">Value</th>
-                                                        <td>{{fields.pkg_value}}</td>
-                                                        <th scope="col">Ship Mode</th>
-                                                        <td>{{fields.shipping_mode_name}}</td>
-                                                        <th scope="col">BL No</th>
-                                                        <td>{{fields.transp_doc_no1}}</td>
+                                                        <th scope="col">
+                                                            Value
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.pkg_value
+                                                            }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Ship Mode
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.shipping_mode_name
+                                                            }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            BL No
+                                                        </th>
+                                                        <td>
+                                                            {{
+                                                                fields.transp_doc_no1
+                                                            }}
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
                                         </div>
-                                        <div class="col-12" style="padding-bottom: 0px !important;">
-                                            <div class="form-group has-float-label">
-                                                <input type="number" v-model="inputField.width" class="form-control" id="width" placeholder="Please Enter Width" style="width: 225px;" />
-                                                <label for="width">Width :</label>
+                                        <div
+                                            class="col-12"
+                                            style="
+                                                padding-bottom: 0px !important;
+                                            "
+                                        >
+                                            <div
+                                                class="form-group has-float-label has-required"
+                                            >
+                                                <input
+                                                    type="number"
+                                                    v-model="inputField.width"
+                                                    class="form-control"
+                                                    id="width"
+                                                    placeholder="Please Enter Width"
+                                                    style="width: 225px"
+                                                />
+                                                <label for="width"
+                                                    >Width :</label
+                                                >
                                             </div>
                                         </div>
                                         <div class="col-12">
-                                            <div class="w-100 table-responsive" style="max-height: 385px;">
-                                                <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
+                                            <div
+                                                class="w-100 table-responsive"
+                                                style="max-height: 385px"
+                                            >
+                                                <table
+                                                    class="table table-sm table-bordered table-hover"
+                                                    style="
+                                                        display: table;
+                                                        margin-bottom: 0rem;
+                                                    "
+                                                >
                                                     <thead>
-                                                        <tr class="sticky-top" style="background: aliceblue;">
-                                                            <th scope="col">Color</th>
+                                                        <tr
+                                                            class="sticky-top"
+                                                            style="
+                                                                background: aliceblue;
+                                                            "
+                                                        >
+                                                            <th scope="col">
+                                                                Color
+                                                            </th>
                                                             <th scope="col">
                                                                 Challan Qty
                                                             </th>
-                                                            <th scope="col">UOM</th>
-                                                            <th scope="col" style="width: 105px;">
+                                                            <th scope="col">
+                                                                UOM
+                                                            </th>
+                                                            <th
+                                                                scope="col"
+                                                                style="
+                                                                    width: 105px;
+                                                                "
+                                                            >
                                                                 Qty
                                                             </th>
-                                                            <th scope="col" style="width: 105px;">
+                                                            <th
+                                                                scope="col"
+                                                                style="
+                                                                    width: 105px;
+                                                                "
+                                                            >
                                                                 Roll Qty
                                                             </th>
                                                         </tr>
@@ -167,42 +287,62 @@
                                                         <tr>
                                                             <td
                                                                 colspan="5"
-                                                                style="text-align: center;"
+                                                                style="
+                                                                    text-align: center;
+                                                                "
                                                                 v-if="
-                                                            inputField.pi_data ==
-                                                            0
-                                                        "
+                                                                    inputField.pi_data ==
+                                                                    0
+                                                                "
                                                             >
                                                                 No Po Found
                                                             </td>
                                                         </tr>
                                                         <tr
                                                             v-for="(
-                                                        pi, index
-                                                    ) in inputField.pi_data"
+                                                                pi, index
+                                                            ) in inputField.pi_data"
                                                             :key="index"
                                                         >
                                                             <td>
-                                                                {{ pi.clr_name }}
+                                                                {{
+                                                                    pi.clr_name
+                                                                }}
                                                             </td>
                                                             <td>
-                                                                {{ pi.challan_qty }}
+                                                                {{
+                                                                    pi.challan_qty
+                                                                }}
                                                             </td>
                                                             <td>
-                                                                {{ pi.measurement_short_name }}
-                                                            </td>
-                                                            <td>
-                                                                <input type="number" v-model="pi.qty" class="form-control" autocomplete="off" style="text-align: center;" />
+                                                                {{
+                                                                    pi.measurement_short_name
+                                                                }}
                                                             </td>
                                                             <td>
                                                                 <input
                                                                     type="number"
                                                                     v-model="
-                                                                pi.roll_qty
-                                                            "
+                                                                        pi.qty
+                                                                    "
                                                                     class="form-control"
                                                                     autocomplete="off"
-                                                                    style="text-align: center;"
+                                                                    style="
+                                                                        text-align: center;
+                                                                    "
+                                                                />
+                                                            </td>
+                                                            <td>
+                                                                <input
+                                                                    type="number"
+                                                                    v-model="
+                                                                        pi.roll_qty
+                                                                    "
+                                                                    class="form-control"
+                                                                    autocomplete="off"
+                                                                    style="
+                                                                        text-align: center;
+                                                                    "
                                                                 />
                                                             </td>
                                                         </tr>
@@ -212,7 +352,10 @@
                                         </div>
                                     </div>
 
-                                    <div class="row" style="justify-content: space-around;">
+                                    <div
+                                        class="row"
+                                        style="justify-content: space-around"
+                                    >
                                         <div
                                             class="col-4"
                                             v-for="(
@@ -220,7 +363,12 @@
                                             ) in inputField.file_data"
                                             :key="file_key"
                                         >
-                                            <img class="" :src="url + file.file" alt="Image Not Found" style="max-height: 150px;" />
+                                            <img
+                                                class=""
+                                                :src="url + file.file"
+                                                alt="Image Not Found"
+                                                style="max-height: 150px"
+                                            />
                                         </div>
                                     </div>
                                 </v-container>
@@ -702,22 +850,30 @@ export default {
                 });
         },
         save() {
-            axios
-                .post("/store_inventory/initial_inventory", this.inputField)
-                .then((response) => {
-                    if (response.data.type === "success") {
-                        $.notify(response.data.message, response.data.type);
-                        this.tableData[
-                            this.inputField.selected_index
-                        ].gate_in_status = 2;
-                        this.tableData[this.inputField.selected_index].width =
-                            this.inputField.width;
-                        this.dialog = false;
-                    }
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
+            if (
+                this.inputField.width == null ||
+                this.inputField.width.trim().length == 0
+            ) {
+                $.notify("Width is Required!", "error");
+            } else {
+                axios
+                    .post("/store_inventory/initial_inventory", this.inputField)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            $.notify(response.data.message, response.data.type);
+                            this.tableData[
+                                this.inputField.selected_index
+                            ].gate_in_status = 2;
+                            this.tableData[
+                                this.inputField.selected_index
+                            ].width = this.inputField.width;
+                            this.dialog = false;
+                        }
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            }
         },
         roll_entry_modal(item) {
             axios

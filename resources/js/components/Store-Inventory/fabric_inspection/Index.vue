@@ -13,7 +13,7 @@
                                     <v-card-title class="custom-header">
                                         Roll List
                                         <v-spacer></v-spacer>
-                                        <v-text-field autofocus class="search-modify" v-on:keyup.enter="onSearchInput()" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
+                                        <v-text-field autofocus class="search-modify" @input="onSearchInput()" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
@@ -26,7 +26,7 @@
                                         </template>
 
                                         <template #item.actions="{ item }">
-                                            <a data-toggle="tooltip" data-placement="top" :id="'id-'+item.roll_no" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
+                                            <a data-toggle="tooltip" data-placement="top" :class="'id-'+item.roll_no" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
                                             
@@ -393,8 +393,13 @@
             },
             onSearchInput(){
                 let roll = this.search;
+                if(roll.length === 9){
+                    console.log(roll)
+                    setTimeout(function () {
+                        $(".id-"+roll).click();
+                    },500);
+                }
                 
-                $("#id-"+roll).click();
             },
             row_classes(item){
                 // if(typeof item.editable !== 'undefined'){

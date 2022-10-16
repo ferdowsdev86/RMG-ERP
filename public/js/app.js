@@ -56763,7 +56763,13 @@ __webpack_require__.r(__webpack_exports__);
     },
     onSearchInput: function onSearchInput() {
       var roll = this.search;
-      $("#id-" + roll).click();
+
+      if (roll.length === 9) {
+        console.log(roll);
+        setTimeout(function () {
+          $(".id-" + roll).click();
+        }, 500);
+      }
     },
     row_classes: function row_classes(item) {// if(typeof item.editable !== 'undefined'){
       //     return "editable_color";
@@ -199068,8 +199074,7 @@ var render = function render() {
       "hide-details": ""
     },
     on: {
-      keyup: function keyup($event) {
-        if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+      input: function input($event) {
         return _vm.onSearchInput();
       }
     },
@@ -199115,10 +199120,10 @@ var render = function render() {
       fn: function fn(_ref3) {
         var item = _ref3.item;
         return [_c("a", {
+          "class": "id-" + item.roll_no,
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
-            id: "id-" + item.roll_no,
             title: "",
             "data-original-title": "Fabric Inspection"
           },

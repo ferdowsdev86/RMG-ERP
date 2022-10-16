@@ -55056,8 +55056,6 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _SlipPrint_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SlipPrint.vue */ "./resources/js/components/Store-Inventory/GateIn/SlipPrint.vue");
-function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
-
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "GateInList",
@@ -55067,9 +55065,9 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
   data: function data() {
     return {
       url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
+      // loading: true,
+      // totalDesserts: 0,
+      // options: {},
       imageData: [],
       // filterNameInput: "",
       // filterPhoneInput: "",
@@ -55245,22 +55243,22 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
   props: ["data"],
   created: function created() {
     this.tableData = this.data;
+    console.log(this.data);
   },
-  watch: {
-    options: {
-      handler: function handler() {
-        this.getDataLoad();
-      },
-      deep: true
-    },
-    search: function search() {
-      this.getDataLoad();
-    }
-  },
+  // watch: {
+  //     options: {
+  //         handler() {
+  //             this.getDataLoad();
+  //         },
+  //         deep: true,
+  //     },
+  //     search() {
+  //         this.getDataLoad();
+  //     },
+  // },
   computed: {
     filteredData: function filteredData() {
-      // let conditions = [];
-      // if (this.filterNameInput) {
+      var conditions = []; // if (this.filterNameInput) {
       //     conditions.push(this.filterName);
       // }
       // if (this.filterPhoneInput) {
@@ -55275,57 +55273,46 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
       // if (this.filterTypeInput) {
       //     conditions.push(this.filterType);
       // }
-      // if (conditions.length > 0) {
-      //     return this.tableData.filter((data) => {
-      //         return conditions.every((condition) => {
-      //             return condition(data);
-      //         });
-      //     });
-      // }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
       return this.tableData;
     }
   },
   methods: {
-    getDataLoad: function getDataLoad() {
-      this.loading = true;
-      var self = this;
-      var _this$options = this.options,
-          sortBy = _this$options.sortBy,
-          sortDesc = _this$options.sortDesc,
-          page = _this$options.page,
-          itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/store_inventory/gate_in/list", {
-        params: {
-          search: self.search,
-          columns: self.headers,
-          sortBy: sortBy[0],
-          sortDesc: sortDesc[0],
-          page: page,
-          itemsPerPage: itemsPerPage
-        }
-      }).then(function (response) {
-        // console.log(response.data);
-        self.tableData = response.data.data;
-        console.log(_typeof(self.tableData)); // Object.values(self.tableData).forEach(([key, value]) => {
-        //     console.log(key,value);
-        // });
-
-        Object.values(self.tableData).forEach(function (val, index) {
-          //console.log(val.store_receive_status == 2);
-          if (val.store_receive_status == 2) {
-            val.challan_no = null;
-            val.gate_in_code = null;
-            val.gate_in_id = null;
-          }
-        });
-        self.totalDesserts = response.data.total;
-        self.loading = false;
-      })["catch"](function (error) {
-        $(".app-loader").hide();
-        $.notify("Something wrong, please try again!", "error");
-        console.log(error);
-      });
-    },
+    // getDataLoad() {
+    //     this.loading = true;
+    //     let self = this;
+    //     const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+    //     axios
+    //         .get(this.url + "/store_inventory/gate_in/list", {
+    //             params: {
+    //                 search: self.search,
+    //                 columns: self.headers,
+    //                 sortBy: sortBy[0],
+    //                 sortDesc: sortDesc[0],
+    //                 page: page,
+    //                 itemsPerPage: itemsPerPage,
+    //             },
+    //         })
+    //         .then((response) => {
+    //             // console.log(response.data);
+    //             self.tableData = response.data.data;
+    //             self.totalDesserts = response.data.total;
+    //             self.loading = false;
+    //         })
+    //         .catch((error) => {
+    //             $(".app-loader").hide();
+    //             $.notify("Something wrong, please try again!", "error");
+    //             console.log(error);
+    //         });
+    // },
     receive_qty: function receive_qty(item) {
       this.inputField.receive_date = new Date().toISOString().slice(0, 10);
       this.selectedItem = item;
@@ -196975,16 +196962,8 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      options: _vm.options,
       "items-per-page": 10,
-      search: _vm.search,
-      "server-items-length": _vm.totalDesserts,
-      loading: _vm.loading
-    },
-    on: {
-      "update:options": function updateOptions($event) {
-        _vm.options = $event;
-      }
+      search: _vm.search
     },
     scopedSlots: _vm._u([{
       key: "item.index",

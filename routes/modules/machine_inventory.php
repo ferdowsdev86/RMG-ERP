@@ -5,6 +5,8 @@ Route::get('machine-library-list', 'MachineInventory\MachineLibraryController@li
 Route::resource('skill-matrix', 'MachineInventory\SkillMatrixController');
 Route::get('skill-matrix-list-data', 'MachineInventory\SkillMatrixController@list_data');
 Route::get('skill-matrix-employee-list/{search_text}', 'MachineInventory\SkillMatrixController@employee_list');
+Route::get('employee-qrcode-scanner', 'MachineInventory\SkillMatrixController@employee_qrcode_scanner');
+Route::get('employee-qrcode-scan-data/{employee_id}', 'MachineInventory\SkillMatrixController@show_employee_id_wise_data');
 
 // report builder summery
 Route::get('ie/reports/builder', 'Ie\Reports\ReportBuilderController@index');

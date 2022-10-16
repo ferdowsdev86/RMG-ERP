@@ -4,7 +4,7 @@
             <div class="top_summery_section">
                 <div class="page-header">
                     
-          <table style="width:100%;border:1px solid #000; border-collapse: collapse; margin-bottom:0;font-size:14px;text-align:left" >
+          <table style="width:100%;border:1px solid #000; border-collapse: collapse; margin-bottom:0;font-size:14px; text-align:left" >
 
                         <tr>
                             <td colspan="10" style="margin:4px 10px; font-weight: bold; text-align: center; border-collapse: collapse;"><h3 style="text-transform: capitalize;">Warehouse Inventory List</h3> </td>

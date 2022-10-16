@@ -97,7 +97,7 @@
                                     "
                                 >
                                     <div>
-                                        <h6><b>Inventory</b></h6>
+                                        <h6><b>Initial Inventory</b></h6>
                                     </div>
                                     <!-- <div>
                                         <input
@@ -231,12 +231,14 @@
                                             ) in inputField.file_data"
                                             :key="file_key"
                                         >
+                                        <a :href="url + file.file" target="_blank">
                                             <img
                                                 class=""
                                                 :src="url + file.file"
                                                 alt="Image Not Found"
                                                 style="max-height: 150px"
                                             />
+                                        </a>
                                         </div>
                                     </div>
                                 </v-container>
@@ -460,6 +462,8 @@ export default {
                 file_data: [],
                 selected_index: null,
                 mr_cat_id: null,
+                import_master_id: null,
+                package: null,
                 pkg_uom_id: null,
                 width: null,
             },
@@ -557,6 +561,8 @@ export default {
                         );
                         this.inputField.gate_in_id = item.gate_in_id;
                         this.inputField.mr_cat_id = item.mr_cat_id;
+                        this.inputField.package = item.package;
+                        this.inputField.import_master_id = item.id;
                         this.inputField.pkg_uom_id = item.pkg_uom_id;
                         this.inputField.width = item.width;
                         this.inputField.selected_index =

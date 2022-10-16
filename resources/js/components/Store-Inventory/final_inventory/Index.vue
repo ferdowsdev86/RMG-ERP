@@ -163,7 +163,7 @@
                         text: "Factory Roll",
                         value: "roll_no",
                         align: "center",
-                        filterable: false,
+                        filterable: true,
                         divider: true,
                     },
                     {

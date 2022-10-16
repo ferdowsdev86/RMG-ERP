@@ -25,8 +25,8 @@
                                         </template>
 
                                         <template v-slot:item.status="{ item }">
-                                            <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished"><i class="lar la-times-circle text-red f-25"></i></a>
-                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed"><i class="las la-check-circle text-green f-25"></i></a>
+                                            <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" title="Inactive" data-original-title="Inactive"><i class="lar la-times-circle text-red f-25"></i></a>
+                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="Active" data-original-title="Active"><i class="las la-check-circle text-green f-25"></i></a>
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
@@ -266,7 +266,6 @@
 
             editDefectPoint(data, k) {
                 this.fieldsEdit.id = data.id;
-
                 this.fieldsEdit.status = parseInt(data.status);
                 this.fieldsEdit.name = data.name;
                 this.fieldsEdit.index = k;

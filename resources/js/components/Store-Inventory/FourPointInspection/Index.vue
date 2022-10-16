@@ -651,7 +651,9 @@ export default {
         {
             this.formLoading = true;
             this.fabricInputs = {};
-            axios
+            if(this.barcode.length >= 9)
+            {
+                axios
                 .get(`/store_inventory/inspection/four-point-inspection/fabric-roll/${this.barcode}`)
                 .then(res => {
                     if(res.data.type == 'success')
@@ -667,6 +669,8 @@ export default {
                 .catch(e => {
                     console.log(e);
                 });
+            }
+            
 
         },
         save(){

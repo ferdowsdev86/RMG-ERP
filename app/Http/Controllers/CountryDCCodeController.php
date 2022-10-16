@@ -74,10 +74,7 @@ class CountryDCCodeController extends Controller
             }
             return $data;
         }
-      
-
-      
-
+        
         DB::beginTransaction();
         try {
             $getId = array();

@@ -815,6 +815,7 @@ class ReportBuilderController extends Controller
             $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             $q->wash_type = '';
             $q->wash_type_data = '';
+            $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('d-M-Y', strtotime($q->ex_factory_date)):'';
             if(isset($q->stl_id))
             {
                 if (isset($wash_types[$q->stl_id])) {

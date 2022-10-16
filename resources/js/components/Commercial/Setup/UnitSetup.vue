@@ -487,8 +487,7 @@
             save() {
                 axios.post("/commercial/setup/unit_setup", this.fields).then((response) => {
                     if (response.data.status === true) {
-                        this.filteredData.unshift(response.data.value);
-
+                        this.getDataLoad();
                         this.fields = {
                             unit_id: "",
                             epb_regn: "",

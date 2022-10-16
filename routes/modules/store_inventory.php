@@ -6,6 +6,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('builder', 'ReportBuilderController@index');
         Route::get('builder/data', 'ReportBuilderController@report_data');
     });
+
+    // search
+    Route::get('get-roll/{id}', 'Inspection\FabricInspectionController@getRoll');
     
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);

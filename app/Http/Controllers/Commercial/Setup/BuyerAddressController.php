@@ -15,9 +15,7 @@ class BuyerAddressController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {   
-        
-        
+    { 
         $country = collect(country_by_id())->values();
         $buyer = collect(buyer_by_id())->values();
         $buyerAddress = BuyerAddress::with(['buyer', 'country'])->orderBy('id', 'desc')->get();

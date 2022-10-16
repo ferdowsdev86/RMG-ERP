@@ -17,7 +17,7 @@ class CreateStBinTable extends Migration
         {
         Schema::create('mbm_store_inventory.st_bin', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('location_id')->nullable();
+            $table->unsignedBigInteger('warehouse_id')->nullable();
             $table->string('name')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

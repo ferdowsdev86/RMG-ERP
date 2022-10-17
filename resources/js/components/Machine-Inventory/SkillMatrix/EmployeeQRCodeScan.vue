@@ -166,6 +166,9 @@ export default {
         },
         switchCamera () {
             switch (this.camera) {
+                case 'auto':
+                this.camera = 'rear'
+                break
                 case 'front':
                 this.camera = 'rear'
                 break

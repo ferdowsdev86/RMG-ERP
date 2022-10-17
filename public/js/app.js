@@ -36981,7 +36981,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       url: window.location.origin,
-      camera: 'rear',
+      camera: 'auto',
       loading: false,
       destroyed: false,
       error: '',

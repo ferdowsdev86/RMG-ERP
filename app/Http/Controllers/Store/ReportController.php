@@ -73,10 +73,13 @@ class ReportController extends Controller
                 } elseif ($input['report_type'] == 'Loan Receive') {
                     $data = StoreReceive::with(['unit', 'supplier'])->where('type', 1)->orderBy('id', 'desc')->get();
                 } elseif ($input['report_type'] == 'Stock' || $input['report_type'] == 'Low Stock') {
-                    $getSotck = Stocks::with(['item', 'rack'])->orderBy('id', 'desc')->get();
+                    $getSotck = Stocks::orderBy('id', 'desc')->get();
+                    $item = store_item_by_id();
+                    $rack = store_rack_by_id();
 
-                    $getSotck = collect($getSotck)->map(function ($q) use ($uom) {
-                        $q->rack_name = $q->rack == null ? '' : $q->rack->rack_name;
+                    $getSotck = collect($getSotck)->map(function ($q) use ($uom,$item,$rack) {
+                        $q->item_name = $item[$q->item_id]->item_name??'';
+                        $q->rack_name = $rack[$q->rack_id]->rack_name??'';
                         $q->uom_name = $uom[$q->uom_id]->measurement_name ?? '';
                         return $q;
                     });

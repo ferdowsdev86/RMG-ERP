@@ -3,6 +3,7 @@
 Route::group(['prefix' => 'production'], function(){
     Route::group(['namespace' => 'Production'], function(){
 
+        Route::get('/reports/builder', 'DashboardController@search');
         Route::get('/', 'DashboardController@index');
         Route::get('/group-status-report', 'DashboardController@report');
         Route::get('/export-invoice', 'ExportInvoiceController@index');

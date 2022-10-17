@@ -81,7 +81,7 @@ $segment4 = request()->segment(4);
             </ul>
         </li>
         @endif
-        @if(auth()->user()->canany(['Manage Lone']))
+        @if(auth()->user()->canany(['Manage Store Lone']))
         <li class="menu-level @if($segment2 == 'loan-issue' || $segment2 == 'loan-receive') active @endif">
             <a href="#store_loan" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-store-alt"></i><span> Loan</span><i
@@ -100,7 +100,7 @@ $segment4 = request()->segment(4);
         @endif
 
         
-        @if(auth()->user()->canany(['Manage Report']))
+        @if(auth()->user()->canany(['Manage Store Report']))
         <li class="{{ $segment2 == 'reports'?'active':'' }}">
             <a href="{{url('store/reports/builder')}}" class="iq-waves-effect"><i class="las la-file-invoice"></i><span>Reports</span></a>
         </li>

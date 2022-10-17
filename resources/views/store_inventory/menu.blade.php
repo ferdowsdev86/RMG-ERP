@@ -101,9 +101,15 @@
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'warehouse') active @endif">
                     <a href="{{ url('store_inventory/setup/warehouse') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Warehouse</a>
                 </li>
-                @endif @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
+                @endif 
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bin') active @endif">
                     <a href="{{ url('store_inventory/setup/bin') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Bin</a>
+                </li>
+                @endif
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Accessories Check Point']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'accessories_check_point') active @endif">
+                    <a href="{{ url('store_inventory/setup/accessories_check_point') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Accessories Check Point</a>
                 </li>
                 @endif
             </ul>

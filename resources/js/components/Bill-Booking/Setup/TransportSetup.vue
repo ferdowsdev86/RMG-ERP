@@ -358,7 +358,7 @@ export default {
         },
         deleteConfirm(){
             try{
-                axios.delete('/bill_tracking/setup/transport_name/'+this.fieldsEdit.id)
+                axios.delete('/bill_tracking/setup/bill_type/'+this.fieldsEdit.id)
                 .then(response => {
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
@@ -395,7 +395,7 @@ export default {
 
         update(){
             try{
-                axios.patch('/bill_tracking/setup/transport_name/'+this.fields.id, this.fields)
+                axios.patch('/bill_tracking/setup/bill_type/'+this.fields.id, this.fields)
                      .then(response => {
                         if(response.data.status === true)
                         { 
@@ -419,7 +419,7 @@ export default {
         },
 
         save() {
-            axios.post("/bill_tracking/setup/transport_name",this.fields)
+            axios.post("/bill_tracking/setup/bill_type",this.fields)
            .then((response) => {
                 if(response.data.status === true)
                 {

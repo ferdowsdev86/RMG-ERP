@@ -195532,7 +195532,8 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-size": "10px"
+      "font-size": "10px",
+      "text-align": "center"
     }
   }, [_vm._v(_vm._s(_vm.data.challan_no))])], 1)]);
 };
@@ -197302,7 +197303,8 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-size": "10px"
+      "font-size": "10px",
+      "text-align": "center"
     }
   }, [_vm._v(_vm._s(_vm.data.challan_no))])], 1)]);
 };
@@ -198332,7 +198334,8 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("p", {
     staticStyle: {
-      "font-size": "10px"
+      "font-size": "10px",
+      "text-align": "center"
     }
   }, [_vm._v(_vm._s(_vm.data.roll_no))])], 1)]);
 };

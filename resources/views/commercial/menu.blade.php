@@ -59,7 +59,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/bill-of-entry-submission') }}"> <i class="las la-folder-plus"></i> Bill Of Entry Submission</a>
                 </li>
 				@endif
-				@if (auth()->user()->canany(['Bank Acpt and Bill Payment']) || $user->hasRole('Super Admin'))
+				@if (auth()->user()->canany(['Bank Acceptance Bill Payment']) || $user->hasRole('Super Admin'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bank-acceptance-entry') active @endif">
                     <a href="{{ url('commercial/import/bank-acceptance-entry') }}"><i class="las la-folder-plus"></i>Bank Acpt. & Bill Payment </a>
                 </li>
@@ -248,7 +248,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/passbook_volume') }}"><i class="las la-folder-plus"></i>Passbook Volume</a>
                 </li>
 				@endif
-				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['File']))
+				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['File List']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'file') active @endif">
                     <a href="{{ url('commercial/setup/file') }}"><i class="las la-folder-plus"></i>File</a>
                 </li>

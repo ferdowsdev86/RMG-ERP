@@ -151,8 +151,8 @@ class DefectPointController extends Controller
         DB::beginTransaction();
         try {
 
-            $unitSetup = DefectPoint::find($id);
-            $unitSetup->update(collect($request->all())->except(['id','index'])->merge([
+            $defectPoint = DefectPoint::find($id);
+            $defectPoint->update(collect($request->all())->except(['id','index'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
 

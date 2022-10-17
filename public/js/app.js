@@ -54718,6 +54718,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     getDataLoad: function getDataLoad() {
+      var _this = this;
+
       this.loading = true;
       var self = this;
       var _this$options = this.options,
@@ -54739,6 +54741,12 @@ __webpack_require__.r(__webpack_exports__);
         self.tableData = response.data.data;
         self.totalDesserts = response.data.total;
         self.loading = false;
+
+        if (self.search.trim().length === 9 && self.tableData.length === 1) {
+          var item = self.tableData[0];
+
+          _this.printSlip(item);
+        }
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
@@ -54761,13 +54769,13 @@ __webpack_require__.r(__webpack_exports__);
     //         .includes(this.filterTypeInput.toLowerCase());
     // },
     printSlip: function printSlip(item) {
-      var _this = this;
+      var _this2 = this;
 
       this.printDialog = false;
       setTimeout(function () {
-        _this.slip_data.challan_no = item.challan_no;
-        _this.slip_data.gate_in_code = item.gate_in_code;
-        _this.printDialog = true;
+        _this2.slip_data.challan_no = item.challan_no;
+        _this2.slip_data.gate_in_code = item.gate_in_code;
+        _this2.printDialog = true;
       }, 10);
     }
   }
@@ -55712,6 +55720,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     getDataLoad: function getDataLoad() {
+      var _this = this;
+
       this.loading = true;
       var self = this;
       var _this$options = this.options,
@@ -55733,6 +55743,12 @@ __webpack_require__.r(__webpack_exports__);
         self.tableData = response.data.data;
         self.totalDesserts = response.data.total;
         self.loading = false;
+
+        if (self.search.trim().length === 9 && self.tableData.length === 1) {
+          var item = self.tableData[0];
+
+          _this.color_wise_insertion(item);
+        }
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
@@ -55740,7 +55756,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     color_wise_insertion: function color_wise_insertion(item) {
-      var _this = this;
+      var _this2 = this;
 
       this.fields.lc_number = item.lc_number;
       this.fields.imp_code = item.imp_code;
@@ -55753,21 +55769,21 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.transp_doc_no1 = item.transp_doc_no1;
       axios.get(this.url + "/store_inventory/initial_inventory/get_pi_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
         if (response.data.type == "success") {
-          _this.inputField.pi_data = Object.values(response.data.child_data);
-          _this.inputField.file_data = Object.values(response.data.file);
-          _this.inputField.gate_in_id = item.gate_in_id;
-          _this.inputField.mr_cat_id = item.mr_cat_id;
-          _this.inputField["package"] = item["package"];
-          _this.inputField.import_master_id = item.id;
-          _this.inputField.pkg_uom_id = item.pkg_uom_id;
-          _this.inputField.width = item.width;
-          _this.inputField.selected_index = _this.tableData.indexOf(item);
-          _this.dialog = true;
+          _this2.inputField.pi_data = Object.values(response.data.child_data);
+          _this2.inputField.file_data = Object.values(response.data.file);
+          _this2.inputField.gate_in_id = item.gate_in_id;
+          _this2.inputField.mr_cat_id = item.mr_cat_id;
+          _this2.inputField["package"] = item["package"];
+          _this2.inputField.import_master_id = item.id;
+          _this2.inputField.pkg_uom_id = item.pkg_uom_id;
+          _this2.inputField.width = item.width;
+          _this2.inputField.selected_index = _this2.tableData.indexOf(item);
+          _this2.dialog = true;
         }
       });
     },
     save: function save() {
-      var _this2 = this;
+      var _this3 = this;
 
       if (this.inputField.width == null || this.inputField.width.trim().length == 0) {
         $.notify("Width is Required!", "error");
@@ -55775,9 +55791,9 @@ __webpack_require__.r(__webpack_exports__);
         axios.post("/store_inventory/initial_inventory", this.inputField).then(function (response) {
           if (response.data.type === "success") {
             $.notify(response.data.message, response.data.type);
-            _this2.tableData[_this2.inputField.selected_index].gate_in_status = 2;
-            _this2.tableData[_this2.inputField.selected_index].width = _this2.inputField.width;
-            _this2.dialog = false;
+            _this3.tableData[_this3.inputField.selected_index].gate_in_status = 2;
+            _this3.tableData[_this3.inputField.selected_index].width = _this3.inputField.width;
+            _this3.dialog = false;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -55785,13 +55801,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     roll_entry_modal: function roll_entry_modal(item) {
-      var _this3 = this;
+      var _this4 = this;
 
       axios.get(this.url + "/store_inventory/initial_inventory/get_roll_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
         if (response.data.type == "success") {
-          _this3.rollEntryModal = true;
-          _this3.rollEntryData = response.data;
-          _this3.rollEntrySelectedItem = item;
+          _this4.rollEntryModal = true;
+          _this4.rollEntryData = response.data;
+          _this4.rollEntrySelectedItem = item;
         }
       });
     } // filterName(item) {
@@ -197519,7 +197535,7 @@ var render = function render() {
       "font-weight": "bold",
       "font-family": "'Times New Roman',"
     }
-  }, [_vm._v("\n                                    Inventory\n                                ")])])]), _vm._v(" "), _c("v-card-text", {
+  }, [_vm._v("\n                                    Initial Inventory\n                                ")])])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", {
     staticClass: "px-0"

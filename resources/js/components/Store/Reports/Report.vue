@@ -617,7 +617,7 @@
                   <tbody>
                     <tr v-for="(item, k) in resultData" :key="k">
                       <td class="center">{{ k + 1 }}</td>
-                      <td class="center">{{ item.item.item_name }}</td>
+                      <td class="center">{{ item.item_name }}</td>
                       <td class="center">
                         <span>{{ item.rack_name }}</span>
                       </td>

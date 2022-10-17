@@ -1032,6 +1032,7 @@ export default {
                 buyer: null,
                 transport_name: null,
                 tracking_id: null,
+                challan_date_time: null,
                 ship_mode: "",
                 challan_type: 0,
                 order: [],

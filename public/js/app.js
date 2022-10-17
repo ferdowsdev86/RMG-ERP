@@ -37101,6 +37101,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this3.viewModal = true;
         } else {
           $.notify(response.data.message, response.data.type);
+
+          _this3.resetAll();
         }
       })["catch"](function (error) {
         console.log(error);
@@ -152009,7 +152011,7 @@ var render = function render() {
       "margin-right": "15px"
     },
     on: {
-      click: _vm.reload
+      click: _vm.resetAll
     }
   }, [_c("img", {
     attrs: {

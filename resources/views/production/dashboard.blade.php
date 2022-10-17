@@ -1,4 +1,4 @@
-@extends('merch.layout')
+@extends('production.layout')
 @section('title', 'Production Dashboard')
 @section('main-content')
     <div class="main-content">

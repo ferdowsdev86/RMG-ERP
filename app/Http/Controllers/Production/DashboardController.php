@@ -19,10 +19,15 @@ class DashboardController extends Controller
 
     public function index()
     {
+        return view('production.dashboard');
+    }
+
+    public function search()
+    {
         $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         $data['current_date'] = date('Y-m-d');
         $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_short_name', 'hr_unit_id');
-        return view('production.dashboard', compact('data'));
+        return view('production.reports.index', compact('data'));
     }
 
     public function report(Request $request)

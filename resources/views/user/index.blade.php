@@ -232,7 +232,7 @@
                                     @endif
                                     @if($user->can('Manage Production Dashboard'))
                                       <div class="col-md-4 pr-0">
-                                        <a href="{{ url('/production') }}">
+                                        <a href="{{ url('/production/reports/builder') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                               <div class="feature-i iq-bg-danger">
                                                 <i class="las la-industry"></i>

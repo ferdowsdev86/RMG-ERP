@@ -96,7 +96,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/export/shipment_schedule') }}"><i class="las la-folder-plus"></i>Shipment Schedule List</a>
                 </li>
                 @endif 
-				@if (auth()->user()->canany(['PO List']) || $user->hasRole('Super Admin'))
+				@if (auth()->user()->canany(['Commercial PO List']) || $user->hasRole('Super Admin'))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'po-list') active @endif">
                     <a href="{{ url('commercial/export/po-list') }}"><i class="las la-folder-plus"></i>PO List</a>
                 </li>

@@ -63,8 +63,8 @@
                                                             v-for="(data, k) in resultMobileViewData" :key="k"
                                                             > 
                                                             <td>{{k+1}}</td>    
-                                                            <td>{{data.item.item_name}}</td>
-                                                            <td>{{data.rack !=null?data.rack.rack_name:'' }}</td>
+                                                            <td>{{data.item_name}}</td>
+                                                            <td>{{data.rack_name }}</td>
                                                             <td>{{data.uom_name}}</td>
                                                             <td> <div class="w-100 p-0 m-0 h-100 d-flex justify-content-center stock_qty" style="align-items: center;" :class="data.total_qty < 10 ? 'bg-danger' : ''">{{data.total_qty}}</div></td>
                                                             <td>{{data.loan_qty}}</td>
@@ -140,7 +140,7 @@
                                                         </v-menu>
                                                     </template>
 
-                                                    <template v-slot:header.rack.rack_name="{ header }">
+                                                    <template v-slot:header.rack_name="{ header }">
                                                         {{ header.text }}
                                                         <v-menu offset-y :close-on-content-click="false">
                                                         <template v-slot:activator="{ on, attrs }">
@@ -358,8 +358,8 @@ data() {
                 class: 'custom-header'
 
             },
-            { text: 'Item', value: 'item.item_name', align: 'center', width: '15%',filterable: true ,divider: true},
-            { text: 'Rack', value: 'rack.rack_name', align: 'center', width: '10%',filterable: true ,divider: true},
+            { text: 'Item', value: 'item_name', align: 'center', width: '15%',filterable: true ,divider: true},
+            { text: 'Rack', value: 'rack_name', align: 'center', width: '10%',filterable: true ,divider: true},
             { text: 'Uom', value: 'uom_name', align: 'center', width: '10%',filterable: true ,divider: true},
             { text: 'Total Qty', value: 'total_qty', align: 'center', width: '10%',filterable: true ,divider: true},
             { text: 'Loan Qty', value: 'loan_qty', align: 'center', width: '10%',filterable: true ,divider: true},
@@ -377,7 +377,7 @@ data() {
 },
 props: ['dbdata'],
 mounted() {
-    // console.log(this.dbdata);
+    console.log(this.dbdata);
 },
 created() {
         this.tableData = this.dbdata.regular;
@@ -413,7 +413,7 @@ computed: {
             let filteredPo = this.tableData;
             if (this.search && this.search.lenght != 0) {
                 filteredPo = filteredPo.filter((value) => {  
-              return (value.item.item_name
+              return (value.item_name
                 ?.toLowerCase()
                 .includes(this.search.toLowerCase().trim()) 
                 );
@@ -424,10 +424,10 @@ computed: {
 },
 methods: {
     filterItem(item) {
-        return item.item.item_name.toLowerCase().includes(this.filterItemInput.toLowerCase());
+        return item.item_name.toLowerCase().includes(this.filterItemInput.toLowerCase());
     },
     filterRack(item) {
-        return item.rack.rack_name.toLowerCase().includes(this.filterRackInput.toLowerCase());
+        return item.rack_name.toLowerCase().includes(this.filterRackInput.toLowerCase());
     },
     lowStock(){
         this.tableData = this.dbdata.low;

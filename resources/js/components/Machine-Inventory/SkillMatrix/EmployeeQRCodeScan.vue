@@ -42,7 +42,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            camera: 'rear',
+            camera: 'auto',
             loading: false,
             destroyed: false,
             error: '',

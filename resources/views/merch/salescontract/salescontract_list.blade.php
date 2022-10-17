@@ -20,14 +20,14 @@
                 width: 100% !important;
             }
 
-            #dataTables th:nth-child(3) select {
+            #dataTables th:nth-child(3) input {
                 width: 100% !important;
             }
 
-            #dataTables th:nth-child(4) select {
+            #dataTables th:nth-child(4) input {
                 width: 100% !important;
             }
-            #dataTables th:nth-child(5) select {
+            #dataTables th:nth-child(5) input {
                 width: 100% !important;
             }
 
@@ -38,7 +38,7 @@
                 width: 100% !important;
             }
 
-            #dataTables th:nth-child(8) select {
+            #dataTables th:nth-child(8) input {
                 width: 100% !important;
             }
 
@@ -121,8 +121,8 @@
         var table;
         $(document).ready(function () {
 
-            var searchable = [1, 4, 5, 6];
-            var selectable = [2, 3, 7];
+            var searchable = [1,2, 4, 3,5, 6,7];
+            // var selectable = [2, 3, 7];
 
             var dropdownList = {
 
@@ -222,23 +222,23 @@
                     });
 
                     // each column select list
-                    api.columns(selectable).every(function (i, x) {
-                        var column = this;
+                    // api.columns(selectable).every(function (i, x) {
+                    //     var column = this;
 
-                        var select = $('<select><option value="">' + $(column.header()).text() + '</option></select>')
-                            .appendTo($(column.header()).empty())
-                            .on('change', function (e) {
-                                var val = $.fn.dataTable.util.escapeRegex(
-                                    $(this).val()
-                                );
-                                column.search(val ? val : '', true, false).draw();
-                                e.stopPropagation();
-                            });
+                    //     var select = $('<select><option value="">' + $(column.header()).text() + '</option></select>')
+                    //         .appendTo($(column.header()).empty())
+                    //         .on('change', function (e) {
+                    //             var val = $.fn.dataTable.util.escapeRegex(
+                    //                 $(this).val()
+                    //             );
+                    //             column.search(val ? val : '', true, false).draw();
+                    //             e.stopPropagation();
+                    //         });
 
-                        $.each(dropdownList[i], function (j, v) {
-                            select.append('<option value="' + v + '">' + v + '</option>')
-                        });
-                    });
+                    //     $.each(dropdownList[i], function (j, v) {
+                    //         select.append('<option value="' + v + '">' + v + '</option>')
+                    //     });
+                    // });
                 }
             });
         });

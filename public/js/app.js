@@ -8035,7 +8035,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/bill_tracking/setup/transport_name/' + this.fieldsEdit.id).then(function (response) {
+        axios["delete"]('/bill_tracking/setup/bill_type/' + this.fieldsEdit.id).then(function (response) {
           if (response.data.type === 'success') {
             var k = _this.fieldsEdit.index;
 
@@ -8073,7 +8073,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this2 = this;
 
       try {
-        axios.patch('/bill_tracking/setup/transport_name/' + this.fields.id, this.fields).then(function (response) {
+        axios.patch('/bill_tracking/setup/bill_type/' + this.fields.id, this.fields).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fields.index;
             _this2.filteredData[k].bill_type = response.data.value.bill_type;
@@ -8096,7 +8096,7 @@ __webpack_require__.r(__webpack_exports__);
     save: function save() {
       var _this3 = this;
 
-      axios.post("/bill_tracking/setup/transport_name", this.fields).then(function (response) {
+      axios.post("/bill_tracking/setup/bill_type", this.fields).then(function (response) {
         if (response.data.status === true) {
           _this3.filteredData.unshift(response.data.value);
 

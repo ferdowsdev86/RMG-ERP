@@ -132,7 +132,10 @@ class DashboardController extends Controller
                 return $q->first();
             });
             $cumulativeShip = collect($getShipData)->groupBy('unit', true)->map(function($q){
-                return $q->first();
+                $b = (object)[];
+                $b->pcs = $q->sum('pcs')??0;
+                $b->value = $q->sum('value')??0;
+                return $b;
             });
 
             // $dailyShip = $this->getShipmentInfo($date, $date);

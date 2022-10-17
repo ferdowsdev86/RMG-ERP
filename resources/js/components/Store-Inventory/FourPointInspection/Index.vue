@@ -156,13 +156,14 @@
                                     <td class="sticky_head text-center">Challan No.</td>
                                     <td class="sticky_head text-center">Color</td>
                                     <td class="sticky_head text-center">Lot No.</td>
-                                    <td class="sticky_head text-center">Roll</td>
+                                    <td class="sticky_head text-center">Roll No.</td>
                                     <td class="sticky_head text-center">Yds</td>
                                     <td class="sticky_head text-center">Inv Width</td>
                                     <td class="sticky_head text-center">Act. Width</td>
                                     <td class="sticky_head text-center">Total Point</td>
                                     <td class="sticky_head text-center">Point/100sq.yds</td>
                                     <td class="sticky_head text-center">Status</td>
+                                    <td class="sticky_head text-center">Result</td>
                                     <td class="sticky_head text-center">Ispection Date</td>
                                     <td class="sticky_head text-center">Ispected By</td>
                                 </tr>
@@ -182,8 +183,9 @@
                                         <td class="text-center">{{ item.inv_width }}</td>
                                         <td class="text-center">{{ item.act_width }}</td>
                                         <td class="text-center">{{ item.total_point }}</td>
-                                        <td class="text-center">{{ item.avg_point }}</td>
+                                        <td class="text-center">{{ item.avg_point }}%</td>
                                         <td class="text-center" :class="parseInt(item.inspection_status) === 1 ? 'bg-success text-white' : ''">{{ item.inspection_status_label }}</td>
+                                        <td class="text-center" :class="item.result_bg">{{ item.result_label }}</td>
                                         <td class="text-center">{{ item.inspection_date }}</td>
                                         <td class="text-center">{{ item.name }}</td>
                                     </tr>
@@ -280,7 +282,7 @@
                                                         <td>{{ fabricInputs.clr_name }}</td>
                                                         <td><b>Lot No</b></td>
                                                         <td class="text-right">{{ fabricInputs.lot_no }}</td>
-                                                        <td><b>Roll</b></td>
+                                                        <td><b>Roll No.</b></td>
                                                         <td class="text-right">{{ fabricInputs.roll_no }}</td>
                                                     </tr>
                                                     <tr>
@@ -333,34 +335,38 @@
                                                     </tr>
 
                                                     <tr v-for="(fabric_defect,i) in fabricInputs.defect_points" :key="i">
-                                                        <td class="text-left" style="padding:10px;">
+                                                        <td class="text-left" style="padding: 20px 10px;">
                                                             {{ fabric_defect.defect_name }}
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.first_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.first_point--;calculate_first_point()" :disabled="parseInt(fabric_defect.first_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`1p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.first_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`1p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.first_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.first_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.first_point++;calculate_first_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.second_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.second_point--;calculate_second_point()" :disabled="parseInt(fabric_defect.second_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`2p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.second_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`2p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.second_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.second_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.second_point++;calculate_second_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.third_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.third_point--;calculate_third_point()" :disabled="parseInt(fabric_defect.third_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`3p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.third_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`3p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.third_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.third_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.third_point++;calculate_third_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.fourth_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.fourth_point--;calculate_fourth_point()" :disabled="parseInt(fabric_defect.fourth_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`4p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.fourth_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`4p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.fourth_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.fourth_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.fourth_point++;calculate_fourth_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
@@ -456,7 +462,7 @@
                                                         <td>{{ viewData.clr_name }}</td>
                                                         <td><b>Lot No</b></td>
                                                         <td class="text-right">{{ viewData.lot_no }}</td>
-                                                        <td><b>Roll</b></td>
+                                                        <td><b>Roll No.</b></td>
                                                         <td class="text-right">{{ viewData.roll_no }}</td>
                                                     </tr>
                                                     <tr>
@@ -471,9 +477,11 @@
                                                     </tr>
                                                     <tr>
                                                         <td><b>Inspection Date</b></td>
-                                                        <td colspan="2">{{ viewData.inspection_date }}</td>
+                                                        <td class="text-right">{{ viewData.inspection_date }}</td>
                                                         <td><b>Fabric Length</b></td>
-                                                        <td colspan="2">{{ viewData.fabric_length }}</td>
+                                                        <td class="text-right">{{ viewData.fabric_length }}</td>
+                                                        <td><b>Result</b></td>
+                                                        <td class="text-right">{{ viewData.result_label }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -513,6 +521,15 @@
                                                     <tr>
                                                         <td><b>Point/100sq.yds</b></td>
                                                         <td  class="text-center" colspan="4">{{ viewData.avg_point }}%</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <table class="table table-borderless">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="15%"><b>Comment</b></td>
+                                                        <td><b>:</b> {{ viewData.comment }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -873,4 +890,10 @@ export default {
     }
 
 }
+.btn-gp{
+    display:flex;
+    justify-content: center;
+    align-items: center;
+}
+.btn-gp span{width:40px;}
 </style>

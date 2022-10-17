@@ -237,7 +237,8 @@ class InitialInventoryController extends Controller
             $rollData['id']=$id;
             $rollData['clr_name'] = material_color_by_id()[$rollData['clr_id']]->clr_name??null;
             $data['roll_data'] = $rollData;
-
+            $total_act_yds = DB::table('mbm_store_inventory.st_inspection_fabric')->where('inspection_id', $st_inspection_master['id'])->sum('act_yds');
+            DB::table('mbm_store_inventory.st_inspection_master')->where('id', $st_inspection_master['id'])->update(['act_qty' => $total_act_yds]);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Roll Has Been Updated Successfully';
@@ -249,11 +250,13 @@ class InitialInventoryController extends Controller
             return $data;
         }
     }
-    public function roll_delete($id)
+    public function roll_delete($id, Request $request)
     {
         DB::beginTransaction();
         try {
             DB::table('mbm_store_inventory.st_inspection_fabric')->where('id', $id)->delete();
+            $total_act_yds = DB::table('mbm_store_inventory.st_inspection_fabric')->where('inspection_id', $request->id)->sum('act_yds');
+            DB::table('mbm_store_inventory.st_inspection_master')->where('id', $request->id)->update(['act_qty' => $total_act_yds]);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Roll Has Been deleted Successfully';

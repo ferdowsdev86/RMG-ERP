@@ -52,7 +52,7 @@
                                                 type="button"
                                                 class="btn btn-sm btn-info"
                                             >
-                                                Print
+                                                <i class="fa fa-print" aria-hidden="true"></i>
                                             </button>
                                         </template>
                                         <!-- <template
@@ -359,6 +359,10 @@ export default {
                     self.tableData = response.data.data;
                     self.totalDesserts = response.data.total;
                     self.loading = false;
+                    if(self.search.trim().length === 9 && self.tableData.length === 1){
+                        let item = self.tableData[0];
+                        this.printSlip(item);
+                    }
                 })
                 .catch((error) => {
                     $(".app-loader").hide();

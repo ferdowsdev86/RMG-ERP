@@ -108,7 +108,7 @@ class ChalanController extends Controller
             $random = rand(0, count($chars) - 1);
             $randstr .= $chars[$random];
         }
-        return ($randstr . '/' . date('y'));
+        return ($randstr . '/' . date('y/m/d'));
     }
 
     public function checkPiQtyByLc($ilc_no)

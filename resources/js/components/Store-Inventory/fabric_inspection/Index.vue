@@ -17,16 +17,16 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2" >
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="15" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2" >
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
                                         <template #item.clr_id="{ item }">
-                                            {{ item.clr_id }}
+                                            {{ item.clr_id !==null?attributes.color[item.clr_id].clr_name:'' }}
                                         </template>
 
                                         <template #item.actions="{ item }">
-                                            <a data-toggle="tooltip" data-placement="top" :id="k" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Fabric Inspection" @click="inspectionAction(item, tableData.indexOf(item))">
                                                 <i class="las la-clipboard-list f-25" :class="item.shade && item.shrinkage_group ?'text-green':'text-yellow'"></i>
                                             </a>
                                             
@@ -51,6 +51,23 @@
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Fabric Inspection</h5>
                         <hr>
                         <div class="item_section modal-main-containers1">
+                            <table class="table table-borderless m-0 modal-table" style="width:100%; background: #eee;">
+                                <tbody>
+                                    <tr>
+                                        <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                        
+                                    </tr>
+                                    <tr>
+                                        <td width="70%"><b>Color:</b> {{fields.clr_id ?attributes.color[fields.clr_id].clr_name: ''}}</td>
+                                        
+                                    </tr>
+                                    <!-- <tr>
+                                        <td width="70%" ><b>Style: </b></td>
+                                        
+                                    </tr> -->
+                                </tbody>
+                            </table>
+                            <hr>
                             <div class="row">
                                 <div class="col-3">
                                     <div class="form-group has-float-label " style="margin-bottom: 0px;">
@@ -307,7 +324,7 @@
                 tableData: [],
             };
         },
-        //props: [""],
+        props: ["attributes"],
         created() {
             //
         },
@@ -347,6 +364,10 @@
                     self.tableData = response.data.data;
                     self.totalDesserts = response.data.total;
                     self.loading = false;
+                    if(self.search.length === 9 && self.tableData.length === 1){
+                        let item = self.tableData[0];
+                        this.inspectionAction(item, 1)
+                    }
                 })
                 .catch((error) => {
                     $(".app-loader").hide();
@@ -392,13 +413,10 @@
                 });
             },
             onSearchInput(){
-                let roll = this.search;
-                if(roll.length === 9){
-                    console.log(roll)
-                    // setTimeout(function () {
-                    //     $("#id-"+roll).click();
-                    // },500);
-                }
+                // let roll = this.search;
+                // if(roll.length === 9){
+                    
+                // }
                 
             },
             row_classes(item){

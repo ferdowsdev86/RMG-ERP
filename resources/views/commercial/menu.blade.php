@@ -248,7 +248,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/passbook_volume') }}"><i class="las la-folder-plus"></i>Passbook Volume</a>
                 </li>
 				@endif
-				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['File']))
+				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['File List']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'file') active @endif">
                     <a href="{{ url('commercial/setup/file') }}"><i class="las la-folder-plus"></i>File</a>
                 </li>
@@ -273,7 +273,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/lc_charge') }}"><i class="las la-folder-plus"></i>LC Charge</a>
                 </li>
 				@endif
-				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['EPZ']))
+				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['EPZ List']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'epz') active @endif">
                     <a href="{{ url('commercial/setup/epz') }}"><i class="las la-folder-plus"></i>EPZ</a>
                 </li>

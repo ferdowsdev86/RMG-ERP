@@ -152,11 +152,11 @@ export default {
             this.destroyed = false
         },
         unpause () {
-            this.camera = 'rear'
+            this.camera = 'auto';
         },
 
         pause () {
-            this.camera = 'off'
+            this.camera = 'off';
         },
 
         timeout (ms) {

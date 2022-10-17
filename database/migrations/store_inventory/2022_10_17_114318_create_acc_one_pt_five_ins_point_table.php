@@ -15,7 +15,7 @@ class CreateAccOnePtFiveInsPointTable extends Migration
     {
         if(!Schema::hasTable('mbm_store_inventory.acc_one_pt_five_ins_point'))
         {
-            Schema::create('acc_one_pt_five_ins_point', function (Blueprint $table) {
+            Schema::create('mbm_store_inventory.acc_one_pt_five_ins_point', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('inspection_id');
                 $table->unsignedBigInteger('check_point_id');

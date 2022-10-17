@@ -37155,7 +37155,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     unpause: function unpause() {
-      this.camera = 'rear';
+      this.camera = 'auto';
     },
     pause: function pause() {
       this.camera = 'off';

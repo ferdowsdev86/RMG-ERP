@@ -236,7 +236,7 @@
             addDefectPoint() {
                 (this.fields = {
                     name: "",
-                    status: "",
+                    status: 1,
                 }),
                     (this.modalType = "Add");
                 this.modalTitle = "Add Defect Point";

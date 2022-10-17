@@ -73,6 +73,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::resource('/bin', 'Setup\BinController');
         Route::get('/bin_list', 'Setup\BinController@list');
+
+        Route::resource('/accessories_check_point', 'Setup\AccessoriesCheckPointController');
+        Route::get('/accessories_check_point_list', 'Setup\AccessoriesCheckPointController@list');
     });
 
 });

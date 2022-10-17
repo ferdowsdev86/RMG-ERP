@@ -16,7 +16,7 @@ Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingControll
 Route::get('billReceive/{type}', 'BillTracking\BillReceiveController@downloadFile');
 
 //setup
-Route::resource('bill_tracking/setup/transport_name', 'BillTracking\Setup\TransportNameController');
+Route::resource('bill_tracking/setup/bill_type', 'BillTracking\Setup\TransportNameController');
 
 Route::group(['prefix' => 'bill_tracking/reports'], function () {
     Route::get('builder', 'BillTracking\Reports\ReportBuilderController@index');

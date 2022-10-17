@@ -46,6 +46,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
 
         /* End :: Four Point Inspection */
+
+        /* Start :: AQL 1.5 Normal Inspection */
+        Route::get('aql-one-point-five-inspection', 'FourPointInspectionController@index');
+        Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
+        Route::get('four-point-inspection/fabric-roll/{barcode}', 'FourPointInspectionController@fabric_roll_data');
+        Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
+
+        /* End :: Four Point Inspection */
     });
 
     
@@ -76,6 +84,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
         Route::resource('/bin', 'Setup\BinController');
         Route::get('/bin_list', 'Setup\BinController@list');
+
+        Route::resource('/accessories_check_point', 'Setup\AccessoriesCheckPointController');
+        Route::get('/accessories_check_point_list', 'Setup\AccessoriesCheckPointController@list');
     });
 
 });

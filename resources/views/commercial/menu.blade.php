@@ -44,7 +44,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/foc') }}"> <i class="las la-folder-plus"></i>Foc List </a>
                 </li>
 				@endif
-				@if (auth()->user()->canany(['High Seas/Port List']) || $user->hasRole('Super Admin'))
+				@if (auth()->user()->canany(['High Seas Port List']) || $user->hasRole('Super Admin'))
                 <li class="@if ($segment1 == 'comm' && $segment2 == 'import' && $segment3 == 'import-data-update' && $segment4 == 'consignment' && $segment5 == 'list') active @endif">
                     <a href="{{ url('comm/import/import-data-update/consignment/list') }}"><i class="las la-folder-plus"></i>High Seas/Port List</a>
                 </li>
@@ -59,12 +59,12 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/bill-of-entry-submission') }}"> <i class="las la-folder-plus"></i> Bill Of Entry Submission</a>
                 </li>
 				@endif
-				@if (auth()->user()->canany(['Bank Acpt. & Bill Payment']) || $user->hasRole('Super Admin'))
+				@if (auth()->user()->canany(['Bank Acpt and Bill Payment']) || $user->hasRole('Super Admin'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'bank-acceptance-entry') active @endif">
                     <a href="{{ url('commercial/import/bank-acceptance-entry') }}"><i class="las la-folder-plus"></i>Bank Acpt. & Bill Payment </a>
                 </li>
 				@endif
-               @if (auth()->user()->canany(['Passbook & Volume']) || $user->hasRole('Super Admin'))
+               @if (auth()->user()->canany(['Passbook and Volume']) || $user->hasRole('Super Admin'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'passbook_and_volume') active @endif">
                     <a href="{{ url('commercial/import/passbook_and_volume') }}"><i class="las la-folder-plus"></i>Passbook & Volume</a>
                 </li>
@@ -253,7 +253,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/file') }}"><i class="las la-folder-plus"></i>File</a>
                 </li>
 				@endif
-				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['Garment H.S. Code']))
+				@if ($user->hasRole('Super Admin') || auth()->user()->canany(['Garment HS Code']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'garment_hs_code') active @endif">
                     <a href="{{ url('commercial/setup/garment_hs_code') }}"><i class="las la-folder-plus"></i>Garment H.S. Code</a>
                 </li>

@@ -37101,6 +37101,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this3.viewModal = true;
         } else {
           $.notify(response.data.message, response.data.type);
+
+          _this3.resetAll();
         }
       })["catch"](function (error) {
         console.log(error);
@@ -37153,7 +37155,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     unpause: function unpause() {
-      this.camera = 'rear';
+      this.camera = 'auto';
     },
     pause: function pause() {
       this.camera = 'off';
@@ -37165,6 +37167,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     switchCamera: function switchCamera() {
       switch (this.camera) {
+        case 'auto':
+          this.camera = 'rear';
+          break;
+
         case 'front':
           this.camera = 'rear';
           break;
@@ -152243,7 +152249,7 @@ var render = function render() {
       "margin-right": "15px"
     },
     on: {
-      click: _vm.reload
+      click: _vm.resetAll
     }
   }, [_c("img", {
     attrs: {
@@ -422371,8 +422377,8 @@ Vue.component('store-inventory-report', __webpack_require__(/*! ../components/St
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -335,34 +335,38 @@
                                                     </tr>
 
                                                     <tr v-for="(fabric_defect,i) in fabricInputs.defect_points" :key="i">
-                                                        <td class="text-left" style="padding:10px;">
+                                                        <td class="text-left" style="padding: 20px 10px;">
                                                             {{ fabric_defect.defect_name }}
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.first_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.first_point--;calculate_first_point()" :disabled="parseInt(fabric_defect.first_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`1p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.first_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`1p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.first_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.first_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.first_point++;calculate_first_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.second_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.second_point--;calculate_second_point()" :disabled="parseInt(fabric_defect.second_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`2p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.second_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`2p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.second_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.second_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.second_point++;calculate_second_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.third_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.third_point--;calculate_third_point()" :disabled="parseInt(fabric_defect.third_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`3p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.third_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`3p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.third_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.third_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.third_point++;calculate_third_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="padding:10px;">
-                                                            <div class="w-100 d-flex justify-centent-center">
+                                                        <td class="text-center" :class="parseInt(fabric_defect.fourth_point) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
                                                                 <button type="button" class="btn btn-danger btn-sm" @click="fabric_defect.fourth_point--;calculate_fourth_point()" :disabled="parseInt(fabric_defect.fourth_point) === 0 ? true : false"><i class="fa fa-chevron-down"></i></button>
-                                                                <input type="text" :id="`4p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.fourth_point" min="0" style="border:0;" readonly>
+                                                                <!-- <input type="text" :id="`4p_${i}`" class="form-control text-center bg-white" v-model="fabric_defect.fourth_point" min="0" style="border:0;" readonly> -->
+                                                                <span>{{ fabric_defect.fourth_point }}</span>
                                                                 <button type="button" class="btn btn-success btn-sm" @click="fabric_defect.fourth_point++;calculate_fourth_point()"><i class="fa fa-chevron-up"></i></button>
                                                             </div>
                                                         </td>
@@ -886,4 +890,10 @@ export default {
     }
 
 }
+.btn-gp{
+    display:flex;
+    justify-content: center;
+    align-items: center;
+}
+.btn-gp span{width:40px;}
 </style>

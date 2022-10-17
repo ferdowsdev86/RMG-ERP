@@ -18,7 +18,7 @@
                     displayValue: false,
                 }"
             ></barcode>
-            <p style="font-size: 10px">{{ data.challan_no }}</p>
+            <p style="font-size: 10px;text-align: center;">{{ data.challan_no }}</p>
         </div>
         <!-- <div class="card mb-3" style="border: 1px dashed black">
             <div class="card-header bg-transparent border-success text-center">

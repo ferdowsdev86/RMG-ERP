@@ -29,19 +29,19 @@
          @endif
          @if(auth()->user()->module_permission('Merchandising'))
          <li>
-            <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Merchandising</span></a>
+            <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="las la-tshirt"></i><span>Merchandising</span></a>
          </li>
          @endif
 
          @if(auth()->user()->module_permission('Commercial'))
          <li>
-            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Commercial</span></a>
+            <a href="{{ url('/commercial') }}" class="iq-waves-effect"><i class="las la-ship"></i><span>Commercial</span></a>
          </li>
          @endif
 
         @if(auth()->user()->module_permission('Store-Inventory'))
             <li>
-                <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-warehouse"></i><span>Store</span></a>
+                <a href="{{ url('/store_inventory') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Store</span></a>
             </li>
         @endif
 
@@ -55,12 +55,12 @@
          <li>
             <a href="{{ url('/document-management') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Document Management System"
-            data-original-title="Document Management System"><i class="lab la-opencart"></i><span>Document Management(DMS)</span></a>
+            data-original-title="Document Management System"><i class="las la-folder-open"></i><span>Document Management(DMS)</span></a>
          </li>
          @endif
          @if(auth()->user()->module_permission('Production'))
          <li>
-            <a href="{{ url('/production') }}" class="iq-waves-effect"><i class="lab la-product-hunt"></i><span>Production</span></a>
+            <a href="{{ url('/production') }}" class="iq-waves-effect"><i class="las la-industry"></i><span>Production</span></a>
          </li>
          @endif
 
@@ -78,7 +78,7 @@
          <li>
             <a href="{{ url('/bill-tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Bill Tracking"
-            data-original-title="Bill Tracking"><i class="fa fa-money"></i><span>Bill Tracking</span></a>
+            data-original-title="Bill Tracking"><i class="las la-recycle"></i><span>Bill Tracking</span></a>
          </li>
          @endif
 
@@ -86,7 +86,7 @@
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Skill Matrix"
-            data-original-title="Skill Matrix"><i class="fa fa-cubes"></i><span>Skill Matrix</span></a>
+            data-original-title="Skill Matrix"><i class="las la-sitemap"></i><span>Skill Matrix</span></a>
          </li>
          @endif
 

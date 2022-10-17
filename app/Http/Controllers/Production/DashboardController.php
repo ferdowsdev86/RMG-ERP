@@ -36,11 +36,28 @@ class DashboardController extends Controller
             $startDate = date('Y-m-01', strtotime($request->date));
             $endDate = $date;
             $getWeeks = $this->getWeekByDateRange([],$startDate, $endDate);
+            
+            // $getEmployee = DB::connection('hrm')
+            //     ->table("hr_as_basic_info")
+            //     ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
+            //     //->whereIn('as_unit_id', [1,2,3,4,5])
+            //     ->whereNotIn('as_status', [0])
+            //     ->get()
+            //     ->keyBy('as_id');
+
             $getEmployee = DB::connection('hrm')
-                ->table("hr_as_basic_info")
+                ->table('hr_as_basic_info')
                 ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
-                //->whereIn('as_unit_id', [1,2,3,4,5])
-                ->whereNotIn('as_status', [0])
+                ->where('as_doj' , '<=', $date)
+                ->where(function($q) use ($date){
+                    $q->where(function($qa){
+                        $qa->where('as_status',1);
+                    });
+                    $q->orWhere(function($qa) use ($date){
+                        $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                        $qa->where('as_status_date' , '>', $date);
+                    });
+                })
                 ->get()
                 ->keyBy('as_id');
 
@@ -49,6 +66,7 @@ class DashboardController extends Controller
             $lefty = collect($getEmployee)->whereBetween('as_status_date', [$startDate, $endDate])->whereIn('as_status', [2,5])->groupBy('as_unit_id', true);
             
             $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, $getEmployee);
+            
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $getEmployee); 
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $getEmployee);
             // absent 
@@ -60,13 +78,16 @@ class DashboardController extends Controller
             $absentUnit = collect($absent)->groupBy('hr_unit', true)->map(function($q){
                 return $q->count();
             });
-            $empOnroll = collect($getEmployee)->where('as_status', 1)->groupBy('hr_unit', true)->map(function($q){
+
+            $totalActive = collect($getEmployee)->whereNotIn('as_location', [12,13])->whereNotIn('as_department_id', [67]);
+
+            $employeeOnroll = collect($totalActive)->groupBy('as_unit_id', true)->map(function($q){
                 return $q->count();
             });
             
-            $value['MBM'] = $this->getProData($mbmData, $absentUnit[1]??0);
-            $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0);
-            $value['AQL'] = $this->getProData($aqlData, $absentUnit[3]??0);
+            $value['MBM'] = $this->getProData($mbmData, $absentUnit[1]??0, $employeeOnroll[1]??0);
+            $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0, $employeeOnroll[2]??0);
+            $value['AQL'] = $this->getProData($aqlData, $absentUnit[3]??0, $employeeOnroll[3]??0);
 
             // shipping status
             $shipmentPo = DB::table('mr_purchase_order AS po')
@@ -83,7 +104,42 @@ class DashboardController extends Controller
                 ->get()
                 ->groupBy('unit_id', true);
             $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_id', 'hr_unit_short_name');
-            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo, $getWeeks){
+            
+            // get shipment archive
+            $getShipData = $this->getShipmentDateWiseInfo($startDate, $endDate);
+            $shipData = collect($getShipData)->map(function($q){
+                $q->ex_fty = $q->ex_fty != null?date('Y-m-d', strtotime($q->ex_fty)):'';
+                if($q->unit == 'MBM'){
+                    $q->unit_id = 1;
+                }elseif($q->unit == 'CEG'){
+                    $q->unit_id = 2;
+                }elseif($q->unit == 'AQL'){
+                    $q->unit_id = 3;
+                }else{
+                    $q->unit_id = 8;
+                }
+                return $q;
+            })->groupBy('unit_id', true);
+
+            // shipment section
+            $dailyShip = collect($getShipData)->where('ex_fty', $date);
+            $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
+                return $q->first();
+            });
+            $cumulativeShip = collect($getShipData)->groupBy('unit', true)->map(function($q){
+                return $q->first();
+            });
+
+            // $dailyShip = $this->getShipmentInfo($date, $date);
+            // $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
+            //     return $q->first();
+            // });
+            // $cumulativeShip = $this->getShipmentInfo($startDate, $endDate);
+            // $cumulativeShip = collect($cumulativeShip)->groupBy('unit', true)->map(function($q){
+            //     return $q->first();
+            // });
+
+            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo, $getWeeks, $shipData){
                 $p = (object)[];
                 $prod = null;
                 if(isset($production[$q])){
@@ -97,7 +153,7 @@ class DashboardController extends Controller
                         }elseif($prod['prod_plan'] == 0){
                             $prod['prod_divi_per'] = 100.00;
                         }
-                        $prod['cm_divi'] = $prod['cm_achive'] - $prod['cm_plan'];
+                        $prod['cm_divi'] = round($prod['cm_achive'] - $prod['cm_plan']);
                         $prod['cm_divi_per'] = 0;
                         if($prod['cm_divi'] != 0 && $prod['cm_plan'] != 0){
                             $prod['cm_divi_per'] = number_format((float)($prod['cm_divi']/$prod['cm_plan'])*100??0, 2, '.', '');
@@ -192,9 +248,9 @@ class DashboardController extends Controller
                     $p->cumulative_prod_divi_per = 100.00;
                 }
                 // cm section
-                $p->cumulative_cm_plan = isset($production[$q])?collect($production[$q])->sum('cm_plan'):0;
-                $p->cumulative_cm_achive = isset($production[$q])?collect($production[$q])->sum('cm_achive'):0;
-                $p->cumulative_cm_divi = ($p->cumulative_cm_achive - $p->cumulative_cm_plan)??0;
+                $p->cumulative_cm_plan = isset($production[$q])?round(collect($production[$q])->sum('cm_plan')):0;
+                $p->cumulative_cm_achive = isset($production[$q])?round(collect($production[$q])->sum('cm_achive')):0;
+                $p->cumulative_cm_divi = round($p->cumulative_cm_achive - $p->cumulative_cm_plan)??0;
                 $p->cumulative_cm_divi_per = 0;
                 if($p->cumulative_cm_divi != 0 && $p->cumulative_cm_plan != 0){
                     $p->cumulative_cm_divi_per = number_format((float)($p->cumulative_cm_divi/$p->cumulative_cm_plan)*100??0, 2, '.', '');
@@ -284,9 +340,11 @@ class DashboardController extends Controller
                     }
 
                     // weekly ship
-                    $shipPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('ship_plan'):0;
+                    $shipArchive = isset($shipData[$q])?collect($shipData[$q])->whereBetween('ex_fty', [$wvalue['start_date'], $wvalue['end_date']])->sum('pcs'):0;
+                    
+                    $shipPlan = isset($shipmentPo[$q])?collect($shipmentPo[$q])->whereBetween('po_ex_fty', [$wvalue['start_date'], $wvalue['end_date']])->sum('order_qty'):0;
                     $p->shipWeek[$wkey]['plan'] = $shipPlan;
-                    $p->shipWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('ship_achive'):0;
+                    $p->shipWeek[$wkey]['achive'] = $shipArchive;
                     $shipDivi = ((float)$p->shipWeek[$wkey]['achive'] - (float)$shipPlan)??0;
                     $p->shipWeek[$wkey]['divi'] = $shipDivi;
                     if($shipDivi != 0 && $shipPlan != 0){
@@ -310,16 +368,6 @@ class DashboardController extends Controller
                 return $p;
             });
             
-            // shipment section
-            $dailyShip = $this->getShipmentInfo($date, $date);
-            $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
-                return $q->first();
-            });
-            $cumulativeShip = $this->getShipmentInfo($startDate, $endDate);
-            $cumulativeShip = collect($cumulativeShip)->groupBy('unit', true)->map(function($q){
-                return $q->first();
-            });
-
             $mbmDaPla = $productionInfo['MBM']->ship_plan??0;
             $mbmDaAct = $dailyShip['MBM']->pcs??0;
             $mbmCumPla = $productionInfo['MBM']->cumulative_ship_plan??0;
@@ -376,9 +424,10 @@ class DashboardController extends Controller
         }
     }
 
-    public function getProData($unitData, $absent)
+    public function getProData($unitData, $absent, $totalEmp)
     {
         $cumulaOt = $unitData['cumulativeOt']??0;
+        $cumulaWorkingHour = $unitData['cumulativeWorking']??0;
         $data = $unitData['att']??[];
 
         $proData = collect($data)->whereNotIn('as_location', [12,13])->whereNotIn('as_department_id', [67]);
@@ -392,10 +441,12 @@ class DashboardController extends Controller
         $ot = collect($data)->sum('ot_hour');
         $workingHour = collect($data)->sum('working_hour');
         $workingHour = numberToTimeClockFormat($workingHour);
+        $cumulaWorkingHourMin = numberToTimeClockFormat($cumulaWorkingHour);
         $otHour = numberToTimeClockFormat($ot);
         $cumulaOt = numberToTimeClockFormat($cumulaOt);
         $otEmp = collect($data)->where('as_emp_type_id', 3)->count();
         $avgOt = numberToTimeClockFormat(round($ot/($otEmp == 0?1:$otEmp),2));
+        $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour/($present == 0?1:$present),2));
         return [
             'worker' => $otEmp,
             'staff_mana' => collect($data)->whereIn('as_emp_type_id', [1,2])->count(),
@@ -403,12 +454,16 @@ class DashboardController extends Controller
             'ot' => $otHour,
             'ot_hour' => str_replace(':', '.', $otHour),
             'working_hour' => $workingHour,
+            'cumulaWorkingHour' => $cumulaWorkingHourMin,
+            'avgWorkingHour' => $avgWorkingHour,
             'avgOt' => $avgOt,
             'avgOtHour' => str_replace(':', '.', $avgOt),
             'cumulaOt' => $cumulaOt,
             'cumulaOtHour' => str_replace(':', '.', $cumulaOt),
             'absentPer' => round(($absent/$present)*100,2),
-            'mmr' => round(($present/($opr < 1?1:$opr)),2)
+            'mmr' => round(($present/($opr < 1?1:$opr)),2),
+            'total_emp' => $totalEmp,
+            'total_vari' => round($totalEmp - $present)
         ];
     }
 
@@ -421,6 +476,13 @@ class DashboardController extends Controller
             ->where('ot_hour', '>', 0)
             ->sum('ot_hour');
 
+        $cumulativeWorking = DB::connection('hrm')
+            ->table($tableName)
+            ->selectRaw('round(sum((TIMESTAMPDIFF(MINUTE,in_time, out_time ) - 30)/60),2) as hours')
+            ->whereBetween('in_date', [$startDate,$date])
+            ->pluck('hours')
+            ->first();
+
         $data = DB::connection('hrm')
             ->table($tableName)
             ->select('as_id', 'ot_hour', 'in_time', 'out_time')
@@ -428,9 +490,9 @@ class DashboardController extends Controller
             ->get();
         
         $att = collect($data)->map(function($q)use($employee){
-            $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id;
-            $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id;
-            $q->as_department_id = $employee[$q->as_id]->as_department_id;
+            $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id??'';
+            $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id??'';
+            $q->as_department_id = $employee[$q->as_id]->as_department_id??'';
             if($q->in_time != null && $q->out_time != null){
                 $starttimestamp = strtotime($q->in_time);
                 $endtimestamp = strtotime($q->out_time);
@@ -444,6 +506,7 @@ class DashboardController extends Controller
 
         return [
             'cumulativeOt' => $cumulativeOt,
+            'cumulativeWorking' => $cumulativeWorking,
             'att' =>$att
         ];
     }
@@ -661,6 +724,221 @@ class DashboardController extends Controller
                                 B.FCR_NO)
                                where EX_FTY BETWEEN '$from_date' AND '$to_date'
                     GROUP BY UNIT"));
+    }
+
+    public function getShipmentDateWiseInfo($from_date, $to_date)
+    {
+        return DB::connection('oracle')
+                ->select(DB::raw("select UNIT, EX_FTY, SUM(QTY_PCS) pcs,SUM(VALUE) value   from 
+                    (SELECT A.FNO,
+                                A.INVNO,
+                                A.INVDT,
+                                A.EXPNO,
+                                A.EXPDT,
+                                A.BYR,
+                                A.BNK,
+                                A.ELCNO,
+                                A.QY,
+                                A.QCAT,
+                                A.ITEM,
+                                A.GDES,
+                                A.FBDES,
+                                A.PKG,
+                                A.WEIGHT,
+                                A.CBM,
+                                A.SMODE,
+                                A.VALUE,
+                                A.DEST,
+                                DECODE (D.UNIT_QTY,
+                                        'PCS', ROUND (SUM (D.EXQTY / 12), 2),
+                                        SUM (D.EXQTY))
+                                   QTY,
+                                DECODE (D.UNIT_QTY,
+                                        'DOZ', ROUND (SUM (D.EXQTY * 12)),
+                                        SUM (D.EXQTY))
+                                   QTY_PCS,
+                                B.EX_FTY,
+                                B.STFG,
+                                B.VSL1,
+                                B.ETA_BD,
+                                B.ETD_BD,
+                                B.SCO1,
+                                B.TDN1,
+                                B.TD1DT,
+                                B.SCO2,
+                                B.TDN2,
+                                B.TD2DT,
+                                B.HUB,
+                                B.VSL2 || ' V-' || VSL2_VYG VSL2,
+                                B.ETD_HUB,
+                                B.ETA_DEST,
+                                B.DOC2CONSOL,
+                                B.TDRDT,
+                                B.ICRD,
+                                B.DS_LA,
+                                B.LA_RD,
+                                B.VRD,
+                                B.VISANO,
+                                C.BSD,
+                                B.INPUTDT,
+                                B.USERID,
+                                B.CUS_NOTING,
+                                B.VSL_BERTH,
+                                B.VSL_SAIL,
+                                B.SHP_DT,
+                                B.SHPLINE,
+                                B.SHIP_BILL_NO,
+                                B.SHIP_BILL_DT,
+                                B.PB_PG_NO,
+                                B.PB_VL_NO,
+                                B.DOC_SUB_2_BYR,
+                                B.EX_DT,
+                                B.CNF_BILL_RCV_DT,
+                                C.BILLNO,
+                                C.NEGCOLDT,
+                                C.DHLNO_BNK,
+                                C.DHLDT_BNK,
+                                C.DISCRPDT,
+                                C.RDT,
+                                C.RAM,
+                                DECODE (C.EXRATE, NULL, E.E_RATE, C.EXRATE) EXRATE,
+                                C.FCAMT,
+                                C.CDamt,
+                                C.ST_DT,
+                                B.EPZ,
+                                A.FREIGHT_TYP,
+                                A.REMRKS,
+                                A.ACC_STATUS,
+                                B.F_TD1DT,
+                                B.FCR_DATE,
+                                A.VALUE_TAKEN,
+                                b.ACTUAL_FREAD_AMO,
+                                b.ACTUAL_FREAD_DATE,
+                                b.INSURANCE_CHARGE,
+                                a.HS_CODE,
+                                B.FCR_NO,
+                                (A.VALUE * .001) commission_usd,
+                                1000 courier_charge_bdt,
+                                150 exp_certify_charge_bdt,
+                                (A.VALUE * .0003) rmg_fund_usd,
+                                NVL ( (SELECT NVL (EXPORT_RATE, 0)
+                                         FROM month_wise_rate
+                                        WHERE rate_dt = C.RDT),
+                                     0)
+                                   bangladesh_bank_rate_rdt,
+                                (a.VALUE - NVL (c.ram, a.VALUE)) fcc_charge_usd,
+                                NVL (
+                                   (SELECT NVL (EXPORT_RATE, 0)
+                                      FROM month_wise_rate
+                                     WHERE TO_DATE (rate_dt, 'DD-MM-RR') =
+                                              TO_DATE (B.TD1DT, 'DD-MM-RR')),
+                                   0)
+                                   bangladesh_bank_rate_td1dt,
+                                DECODE (SUBSTR (A.FNO, 1, 1),
+                                        'G', 'MBM',
+                                        'C', 'CEG',
+                                        'A', 'AQL',
+                                        'F', 'MFW',
+                                        'NO')
+                                   UNIT
+                           FROM EXPORT01A A,
+                                EXPORT01B D,
+                                EXPORT02 B,
+                                EXPORT03 C,
+                                LAST_EXRATE E
+                          WHERE     A.FNO = B.FNO
+                                AND B.FNO = C.FNO
+                                AND C.FNO = D.FNO
+                                AND A.INVNO = B.INVNO
+                                AND B.INVNO = C.INVNO
+                                AND C.INVNO = D.INVNO
+                                AND A.INVDT = B.INVDT
+                                AND B.INVDT = C.INVDT
+                                AND C.INVDT = D.INVDT
+                                AND A.VALUE > 0
+                                AND A.BNK = E.BNK
+                       GROUP BY A.FNO,
+                                A.INVNO,
+                                A.INVDT,
+                                A.EXPNO,
+                                A.EXPDT,
+                                A.BYR,
+                                A.BNK,
+                                A.ELCNO,
+                                A.QY,
+                                A.QCAT,
+                                A.ITEM,
+                                A.GDES,
+                                A.FBDES,
+                                A.PKG,
+                                A.WEIGHT,
+                                A.CBM,
+                                A.SMODE,
+                                A.VALUE,
+                                A.DEST,
+                                B.EX_FTY,
+                                B.STFG,
+                                B.VSL1,
+                                B.ETA_BD,
+                                B.ETD_BD,
+                                B.SCO1,
+                                B.TDN1,
+                                B.TD1DT,
+                                B.SCO2,
+                                B.TDN2,
+                                B.TD2DT,
+                                B.HUB,
+                                B.VSL2 || ' V-' || VSL2_VYG,
+                                B.ETD_HUB,
+                                B.ETA_DEST,
+                                B.DOC2CONSOL,
+                                B.TDRDT,
+                                B.ICRD,
+                                B.DS_LA,
+                                B.LA_RD,
+                                B.VRD,
+                                B.VISANO,
+                                C.BSD,
+                                B.INPUTDT,
+                                B.USERID,
+                                B.CUS_NOTING,
+                                B.VSL_BERTH,
+                                B.VSL_SAIL,
+                                B.SHP_DT,
+                                B.SHPLINE,
+                                B.SHIP_BILL_NO,
+                                B.SHIP_BILL_DT,
+                                B.PB_PG_NO,
+                                B.PB_VL_NO,
+                                B.DOC_SUB_2_BYR,
+                                B.EX_DT,
+                                B.CNF_BILL_RCV_DT,
+                                C.BILLNO,
+                                C.NEGCOLDT,
+                                C.DHLNO_BNK,
+                                C.DHLDT_BNK,
+                                C.DISCRPDT,
+                                C.RDT,
+                                C.RAM,
+                                DECODE (C.EXRATE, NULL, E.E_RATE, C.EXRATE),
+                                C.FCAMT,
+                                C.CDAMT,
+                                C.ST_DT,
+                                D.UNIT_QTY,
+                                B.EPZ,
+                                A.FREIGHT_TYP,
+                                A.REMRKS,
+                                A.ACC_STATUS,
+                                B.F_TD1DT,
+                                B.FCR_DATE,
+                                A.VALUE_TAKEN,
+                                b.ACTUAL_FREAD_AMO,
+                                b.ACTUAL_FREAD_DATE,
+                                b.INSURANCE_CHARGE,
+                                a.HS_CODE,
+                                B.FCR_NO)
+                               where EX_FTY BETWEEN '$from_date' AND '$to_date'
+                    GROUP BY UNIT, EX_FTY"));
     }
 
     public function getWeekByDateRange($dates, $startDate, $endDate)

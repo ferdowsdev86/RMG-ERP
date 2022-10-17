@@ -161,6 +161,155 @@
                             </div>
                         </div>
                     </div> 
+                    @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard', 'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report']))  
+                    <div class="col-lg-12">
+                     <div class="iq-card">
+                        <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
+                           <div class="iq-header-title">
+                              <h4 class="card-title text-primary border-left-heading">Search Shortcut Link </h4>
+                           </div>
+                        </div>
+                        <div class="iq-card-body p-0">
+                          <div class="hr-section">
+                            <section id="features">
+                              <div class="container-fluid p-0">
+                                  <div class="row">
+                                    @if($user->can('Salary Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('hr/employee-search') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-users"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>HR</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    @if($user->can('Manage Search Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('merch/reports/builder') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-info">
+                                                <i class="las la-tshirt"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Merchandising</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    @if($user->can('Commercial Reports'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('commercial/reports/builder') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-warning">
+                                                <i class="las la-ship"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Commercial</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    @if($user->can('Store Search Reports'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('store_inventory/reports/builder') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-primary">
+                                                <i class="las la-truck"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Store</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    @if($user->can('Manage Production Dashboard'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('/production') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-danger">
+                                                <i class="las la-industry"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Production</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    {{-- @if($user->can('Salary Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('hr/employee-search') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-search"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Chemical Inventory</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif --}}
+                                    @if($user->can('Manage Document Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/compliance/details-report') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-folder-open"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                
+                                                  <h5>DMS</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    @if($user->can('Bill Tracking Reports'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('bill_tracking/reports/builder') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-warning">
+                                                <i class="las la-recycle"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Bill Tracking</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                    @if($user->can('Skill Matrix Search Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('ie/reports/builder') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-sitemap"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  <h5>Skill Matrix</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                    @endif
+                                  </div>
+                                </div>
+                            </section>
+                          </div>
+                        </div>
+                     </div>
+                    </div>
+                    
+                    @endif
                     @if($user->hasRole('Super Admin') || $user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))  
                     <div class="col-lg-12">
                      <div class="iq-card">
@@ -174,91 +323,7 @@
                             <section id="features">
                               <div class="container-fluid p-0">
                                   <div class="row">
-                                    @if($user->can('Salary Report'))
-                                      <div class="col-md-4 pr-0">
-                                        <a href="{{ url('hr/employee-search') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                              <div class="feature-i iq-bg-success">
-                                                <i class="las la-users-cog"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Employee Search</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                    @if($user->can('Attendance Summary Report'))
-                                    <div class="col-md-4 pr-0">
-                                        <a href="{{ url('hr/reports/attendance_summary_report') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.8s">
-                                              <div class="feature-i iq-bg-info">
-                                                <i class="las la-fingerprint"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Attendance Report</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      @if($user->can('Attendance Report'))
-                                      <div class="col-md-4 pr-0">
-                                        <a href="{{ url('hr/reports/daily-attendance-activity') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i iq-bg-success">
-                                                <i class="lar la-chart-bar"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Daily Report</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      @if($user->can('Attendance Summary Report'))
-                                      <div class="col-md-4 pr-0">
-                                        <a href="{{ url('hr/reports/summary') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                              <div class="feature-i iq-bg-warning">
-                                                <i class="lab la-buffer"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Summary Report</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      @if($user->can('Attendance Consecutive Report'))
-                                      <div class="col-md-4">
-                                        <a href="{{ url('hr/reports/attendance-consecutive') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                                              <div class="feature-i iq-bg-danger">
-                                                <i class="las la-project-diagram"></i>
-                                              </div>
-                                              <div class="feature-icon">
-                                                  <h5>Consecutive</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      @if($user->can('Salary Report'))
-                                      <div class="col-md-4 pr-0">
-                                        <a href="{{ url('hr/reports/salary') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                            <div class="feature-i iq-bg-primary">
-                                              <i class="las la-file-invoice-dollar"></i>
-                                            </div>
-                                              <div class="feature-icon">
-                                                  <h5>Salary</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      @if($user->can('Job Card'))
+                                    @if($user->can('Job Card'))
                                       <div class="col-md-4 pr-0">
                                         <a href="{{ url('hr/operation/job_card') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -272,29 +337,30 @@
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->can('Employee List'))
-                                      <div class="col-md-4">
-                                        <a href="{{ url('hr/employee/list') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                            <div class="feature-i iq-bg-success">
-                                              <i class="las la-users"></i>
-                                            </div>
+                                      @if($user->can('Attendance Summary Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('hr/reports/attendance-summary-head-report') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i iq-bg-warning">
+                                                <i class="lab la-buffer"></i>
+                                              </div>
                                               <div class="feature-icon">
-                                                  <h5>Employee</h5>
+                                                  <h5>Summary Report</h5>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
                                       @endif
-                                      @if($user->can('Attendance Upload'))
-                                      <div class="col-md-4">
-                                        <a href="{{ url('hr/timeattendance/attendance-upload') }}">
+                                      
+                                      @if($user->can('Salary Report'))
+                                      <div class="col-md-4 pr-0">
+                                        <a href="{{ url('hr/reports/salary') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                             <div class="feature-i iq-bg-primary">
-                                              <i class="las la-cloud-upload-alt"></i>
+                                              <i class="las la-file-invoice-dollar"></i>
                                             </div>
                                               <div class="feature-icon">
-                                                  <h5>Attendance Upload</h5>
+                                                  <h5>Salary</h5>
                                               </div>
                                           </div>
                                         </a>
@@ -314,6 +380,22 @@
                                         </a>
                                       </div>
                                       @endcan
+                                      @if($user->can('Employee List'))
+                                      <div class="col-md-4">
+                                        <a href="{{ url('hr/employee/list') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i iq-bg-success">
+                                              <i class="las la-user-friends"></i>
+                                            </div>
+                                              <div class="feature-icon">
+                                                  <h5>Employee</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      
+                                      
                                   </div>
                                 </div>
                             </section>
@@ -321,75 +403,6 @@
                         </div>
                      </div>
                     </div>
-                    @else
-                    <div class="col-lg-7">
-                        <div class="iq-card">
-                            <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
-                               <div class="iq-header-title">
-                                  <h4 class="card-title text-primary border-left-heading">Attendance History</h4>
-                               </div>
-                            </div>
-                            <div class="iq-card-body p-0">
-                               <div id="patient-chart-2"></div>
-                            </div>
-                         </div>
-                      </div>
-                      <div class="col-lg-5">
-
-                         <div class="iq-card mb-0">
-                            <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
-                               <div class="iq-header-title">
-                                  <h4 class="card-title text-primary border-left-heading">My Leave - {{ date('Y') }}</h4>
-                               </div>
-                            </div>
-                            <div class="iq-card-body p-0">
-                               <ul class="speciality-list m-0 p-0">
-                                  @if(count($leaves) >0 )
-                                     @foreach($leaves as $key => $lv)
-                                    <li class="d-flex mb-4 align-items-center">
-                                       <div class="user-img img-fluid">
-                                        @if($lv->leave_status==1)
-                                             <a href="#" class="iq-bg-success">
-                                              <i class="las f-18 la-check-circle"></i>
-                                           </a>
-                                         @else
-                                             <a href="#" class="iq-bg-danger">
-                                              <i class="las f-18 la-times-circle"></i>
-                                           </a>
-                                         @endif
-                                        
-                                        </div>
-                                       <div class="media-support-info ml-3">
-                                          <h6>{{$lv->leave_type}} Leave</h6>
-                                          <p class="mb-0">
-                                          @if($lv->leave_from != $lv->leave_to)
-                                              {{$lv->leave_from->format('d M, Y')}} - {{$lv->leave_to->format('d M, Y')}}
-                                           @else
-                                              {{$lv->leave_from->format('d M, Y')}}
-                                           @endif
-                                           </p>
-                                       </div>
-                                    </li>
-                                    @endforeach
-                                  @else
-                                     <li class="d-flex mb-4 align-items-center">
-                                       <div class="user-img img-fluid">
-                                           <a href="#" class="iq-bg-danger">
-                                              <i class="las f-18 la-times-circle"></i>
-                                           </a>
-                                        </div>
-                                       <div class="media-support-info ml-3">
-                                          <h6>No leave record!</h6>
-                                          <p class="mb-0">
-                                           ------------
-                                           </p>
-                                       </div>
-                                    </li>
-                                  @endif
-                               </ul>
-                            </div>
-                         </div>
-                      </div>
                     @endif
                </div>
             </div>

@@ -35,7 +35,7 @@ class ChallanController extends Controller
         });
         // dd($pr_challan_master);
        $data = $pr_challan_master;
-        
+
         return view('production.challan.list', compact('data'));
     }
 
@@ -210,7 +210,7 @@ class ChallanController extends Controller
                 ->select('a.*', 'b.item_name')
                 ->get();
 
-              
+
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;
@@ -416,12 +416,26 @@ class ChallanController extends Controller
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
-                ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
+                // ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
             // ->where('a.sent_commercial', 1)
                 ->where('b.unit_id', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id)
-                ->select('a.*', 'b.order_code', 'c.stl_no', 'c.stl_description', 'd.clr_name', 'b.unit_id', 'b.mr_buyer_b_id', 'e.cnt_name')
+                ->select('a.*', 'b.order_code', 'c.stl_no', 'c.stl_description', 'd.clr_name', 'b.unit_id', 'b.mr_buyer_b_id'
+                // ,'e.cnt_name'
+                )
                 ->get();
+
+            $exp_data = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
+            ->leftJoin('mr_country as c', 'b.country_id', 'c.cnt_id')
+            ->whereIn('a.mr_purchase_order_id', $data['value']->pluck('po_id')->unique())
+            ->select('a.mr_purchase_order_id', 'c.cnt_name')
+            ->get();
+
+            collect($data['value'])->map(function($q) use ($exp_data){
+                $q->cnt_name = $exp_data->where('mr_purchase_order_id', $q->po_id)->last()->cnt_name ?? null;
+                return $q;
+            });
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -529,5 +543,5 @@ class ChallanController extends Controller
         }
         return response()->json($data);
     }
-   
+
 }

@@ -689,7 +689,6 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
-
         // dd($erpOrders->whereNotNull('file_no')->all());
         if (empty($brand) && count($brand) == 0) {
             $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
@@ -787,12 +786,13 @@ class ReportBuilderController extends Controller
 
         $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
+        
         $orderId = collect($monthlyOrder)->pluck('order_id')->filter()->toArray();
         $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
             ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
 
-        $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
-            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+        $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
 
         $washCost = DB::table('mr_order_operation_n_cost')
             ->select('mr_order_entry_order_id','unit_price')
@@ -805,12 +805,12 @@ class ReportBuilderController extends Controller
         //     ->whereIn('mr_style_stl_id', array_values($orderStlId))
         //     ->where('mr_operation_opr_id', 9)
         //     ->get()->keyBy('mr_style_stl_id');
-
+        
         $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
-            $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
-            $q->total_fob = $orderFob[$q->stl_id]->orderFob ?? 0;
+            $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
+            $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
             $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             $q->wash_type = '';
@@ -1050,9 +1050,9 @@ class ReportBuilderController extends Controller
             ->get()->keyBy('mr_style_stl_id');
 
         $orderFob = DB::table('mr_order_bom_other_costing')
-            ->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
             ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))
-            ->get()->keyBy('mr_style_stl_id');
+            ->get()->keyBy('mr_order_entry_order_id');
 
         $washCost = DB::table('mr_style_operation_n_cost')
             ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price as wash_price', DB::raw("IFNULL(unit_price,'N/A') as unit_price"))
@@ -1088,9 +1088,9 @@ class ReportBuilderController extends Controller
             $q->file_no = $oracleOrdersFile[$q->erp_id] ?? '';
             // $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
-            $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
-            $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
-            $q->total_fob = $orderFob[$q->stl_id]->orderFob ?? 0;
+            $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
+            $q->orderFob = $orderFob[$q->order_id]->orderFob ?? 0;
+            $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
             $q->wsh_cm = $washCost[$q->stl_id]->wash_price ?? 0;
             $q->wash_type = '';
@@ -2723,8 +2723,8 @@ class ReportBuilderController extends Controller
             $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
                 ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
 
-            $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
-                ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
+            $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
+                ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
 
             $washCost = DB::table('mr_style_operation_n_cost')
                 ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
@@ -2734,12 +2734,12 @@ class ReportBuilderController extends Controller
 
             $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input) {
                 // $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
-                $total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+                $total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
                 $q->total_fob = number_format((float)$total_fob, 2, '.', '');
-                $orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
+                $orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
                 $q->orderCM = number_format((float)$orderCM, 2, '.', '');
                 
-                $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
+                $q->orderFob = $orderFob[$q->order_id]->orderFob ?? 0;
                 if(isset($washCost[$q->stl_id]->unit_price)){
                     $q->wash_cm = (float)$washCost[$q->stl_id]->unit_price;
                 }else{

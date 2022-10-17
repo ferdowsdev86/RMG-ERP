@@ -50,7 +50,7 @@
                 </span>
             </a>
         </li>
-        @endif @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole('Store Inventory Fabric Inspection'))
+        @endif @if (auth()->user()->canany(['Store Inspection']))
         <li class="@if($segment2 == 'inspection') active @endif">
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -101,9 +101,15 @@
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'warehouse') active @endif">
                     <a href="{{ url('store_inventory/setup/warehouse') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Warehouse</a>
                 </li>
-                @endif @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
+                @endif 
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bin']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bin') active @endif">
                     <a href="{{ url('store_inventory/setup/bin') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Bin</a>
+                </li>
+                @endif
+                @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Accessories Check Point']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'accessories_check_point') active @endif">
+                    <a href="{{ url('store_inventory/setup/accessories_check_point') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Accessories Check Point</a>
                 </li>
                 @endif
             </ul>

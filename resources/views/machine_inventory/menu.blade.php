@@ -15,17 +15,17 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
 
-        @if(auth()->user()->canany(['Machine Inventory Dashboard']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Skill Matrix Dashboard']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'machine-inventory'?'active':'' }}">
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect"><i class="fa fa-cubes"></i><span>Skill Matrix Dashboard
                 </span></a>
         </li>
         @endif
-        @if(auth()->user()->canany(['Machine Report']))
+        @if(auth()->user()->canany(['Skill Matrix Search Report']))
         <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i> &nbsp; Search</a></li>
         @endif
         
-        @if(auth()->user()->canany(['Skill Matrix']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Skill Matrix List']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'skill-matrix' ? 'active':'' }}">
             <a href="{{ url('/skill-matrix') }}" class="iq-waves-effect"><i class="fa fa-braille"></i><span>Skill Matrix List
                 </span></a>

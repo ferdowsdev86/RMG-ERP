@@ -14,10 +14,10 @@
                         <a @click="torchActive = !torchActive" :disabled="torchNotSupported" >
                             <img :src="icon" alt="toggle torch" >
                         </a>
-                        <a @click="switchCamera"  style="margin: 0 15px;">
+                        <a @click="switchCamera" style="margin: 0 15px;">
                             <img :src="`${url}/assets/images/icons/camera-switch.png`" alt="switch camera" >
                         </a>
-                        <a @click="reload"style="margin-right:15px;">
+                        <a @click="resetAll" style="margin-right:15px;">
                             <img :src="`${url}/assets/images/icons/refresh.png`" alt="switch camera" >
                         </a>
                         <a @click="showNavBar" class="showmenu">
@@ -42,7 +42,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
-            camera: 'rear',
+            camera: 'auto',
             loading: false,
             destroyed: false,
             error: '',
@@ -126,6 +126,7 @@ export default {
                     this.viewModal = true;
                 }else{
                     $.notify(response.data.message,response.data.type);
+                    this.resetAll();
                 }
                 
             })
@@ -151,11 +152,11 @@ export default {
             this.destroyed = false
         },
         unpause () {
-            this.camera = 'rear'
+            this.camera = 'auto';
         },
 
         pause () {
-            this.camera = 'off'
+            this.camera = 'off';
         },
 
         timeout (ms) {
@@ -165,6 +166,9 @@ export default {
         },
         switchCamera () {
             switch (this.camera) {
+                case 'auto':
+                this.camera = 'rear'
+                break
                 case 'front':
                 this.camera = 'rear'
                 break

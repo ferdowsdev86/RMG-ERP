@@ -224,7 +224,7 @@ class OrderBookingController extends Controller
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
 
                                 if($bookingdetail['item_name'] == 'Zipper' || $bookingdetail['item_name'] == 'Hidden Zipper'){
-                                   
+                                  
                                         foreach ($po['poSize'] as $key => $value) {
 
                                             if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))

@@ -98,6 +98,11 @@ class SupplierShadeController extends Controller
             ->whereIn('id', $getId)
             ->where('supplier_id',$request->supplier_id)
             ->get();
+
+            if (Cache::has('thread_shade_by_id')){
+                Cache::forget('thread_shade_by_id');
+            }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -168,6 +173,9 @@ class SupplierShadeController extends Controller
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
             $data["value"] = MrSupplierShade::with('supplier')->findOrFail($supplierShade->id);
+            if (Cache::has('thread_shade_by_id')){
+                Cache::forget('thread_shade_by_id');
+            }
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -189,6 +197,9 @@ class SupplierShadeController extends Controller
         try {
             $supplierShade = MrSupplierShade::findOrFail($id);
             $supplierShade->delete();
+            if (Cache::has('thread_shade_by_id')){
+                Cache::forget('thread_shade_by_id');
+            }
             $supplierShade["type"] = "success";
             $supplierShade["message"] = "Successfully Deleted";
             return response($supplierShade);

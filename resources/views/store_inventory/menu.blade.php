@@ -50,7 +50,7 @@
                 </span>
             </a>
         </li>
-        @endif @if (auth()->user()->canany(['Store Inspection']) || $user->hasRole('Store Inventory Fabric Inspection'))
+        @endif @if (auth()->user()->canany(['Store Inspection']))
         <li class="@if($segment2 == 'inspection') active @endif">
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">

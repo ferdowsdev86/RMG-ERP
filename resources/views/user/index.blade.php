@@ -15,7 +15,7 @@
     .iq-fancy-box .fancy-content h4 { z-index: 9; position: relative; padding-bottom: 5px }
     .iq-fancy-box .fancy-content p { margin-bottom: 0 }
     .iq-fancy-box .future-img i { font-size: 45px; color: #089bab; }
-    .feature-effect-box { box-shadow: 0px 7px 22px 0px rgba(0, 0, 0, 0.06); padding: 10px 15px; margin-bottom: 30px; position: relative; top: 0; -webkit-transition: all 0.3s ease-in-out; -o-transition: all 0.3s ease-in-out; -ms-transition: all 0.3s ease-in-out; -webkit-transition: all 0.3s ease-in-out; }
+    .feature-effect-box { box-shadow: 0px 7px 22px 0px rgba(0, 0, 0, 0.06); padding: 10px 15px; margin-bottom: 15px; position: relative; top: 0; -webkit-transition: all 0.3s ease-in-out; -o-transition: all 0.3s ease-in-out; -ms-transition: all 0.3s ease-in-out; -webkit-transition: all 0.3s ease-in-out; }
     .feature-effect-box:hover { top: -10px }
     .feature-effect-box .feature-i { margin-right: 10px; width: 60px; padding: 18px 18px; padding-bottom: 12px;border-radius: 50%;  display: inline-block;}
     .feature-effect-box .feature-i i{ font-size: 25px;}
@@ -163,7 +163,7 @@
                     </div> 
                     @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard', 'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report']))  
                     <div class="col-lg-12">
-                     <div class="iq-card">
+                     <div class="iq-card m-0">
                         <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
                            <div class="iq-header-title">
                               <h4 class="card-title text-primary border-left-heading">Search Shortcut Link </h4>
@@ -312,7 +312,7 @@
                     @endif
                     @if($user->hasRole('Super Admin') || $user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))  
                     <div class="col-lg-12">
-                     <div class="iq-card">
+                     <div class="iq-card m-0">
                         <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
                            <div class="iq-header-title">
                               <h4 class="card-title text-primary border-left-heading">HR Shortcut Link </h4>
@@ -330,9 +330,9 @@
                                             <div class="feature-i iq-bg-info">
                                               <i class="las la-id-card"></i>
                                             </div>
-                                              <div class="feature-icon">
-                                                  <h5>Job Card</h5>
-                                              </div>
+                                            <div class="feature-icon">
+                                                <h5>Job Card</h5>
+                                            </div>
                                           </div>
                                         </a>
                                       </div>
@@ -380,21 +380,6 @@
                                         </a>
                                       </div>
                                       @endcan
-                                      @if($user->can('Employee List'))
-                                      <div class="col-md-4">
-                                        <a href="{{ url('hr/employee/list') }}">
-                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                            <div class="feature-i iq-bg-success">
-                                              <i class="las la-user-friends"></i>
-                                            </div>
-                                              <div class="feature-icon">
-                                                  <h5>Employee</h5>
-                                              </div>
-                                          </div>
-                                        </a>
-                                      </div>
-                                      @endif
-                                      
                                       
                                   </div>
                                 </div>

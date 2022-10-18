@@ -8,6 +8,7 @@ use App\Models\Merch\Supplier;
 use App\Models\Merch\MrTapeColor;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Imports\Merch\tapeColorFileImport;
+use Illuminate\Support\Facades\Cache;
 use Validator,DB,Excel;
 
 class TapeColorController extends Controller
@@ -92,7 +93,12 @@ class TapeColorController extends Controller
                 $tapeColor->save();
                 $getId[] = $tapeColor->id;
                 $this->logFileWrite("Tape Color Saved", $tapeColor->id);
-              }
+                if (Cache::has('tape_color_by_id')){
+                    Cache::forget('tape_color_by_id');
+                }
+    
+            }
+
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
             $data["value"] = MrTapeColor::with('supplier')
@@ -165,6 +171,11 @@ class TapeColorController extends Controller
             $tapeColor->update(collect($request->all())->except(['id','index','tapeColor'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
+
+            if (Cache::has('tape_color_by_id')){
+                Cache::forget('tape_color_by_id');
+            }
+
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
             $data["value"] = MrTapeColor::with('supplier')->findOrFail($tapeColor->id);
@@ -189,6 +200,10 @@ class TapeColorController extends Controller
         try {
             $tapeColor = MrTapeColor::findOrFail($id);
             $tapeColor->delete();
+            if (Cache::has('tape_color_by_id')){
+                Cache::forget('tape_color_by_id');
+            }
+
             $tapeColor["type"] = "success";
             $tapeColor["message"] = "Successfully Deleted";
             return response($tapeColor);

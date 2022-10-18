@@ -74,7 +74,7 @@
                </ul>
         </li>
 
-        @if(auth()->user()->module_permission('Bill-Tracking'))
+        @if(auth()->user()->module_permission('Bill Tracking'))
          <li>
             <a href="{{ url('/bill-tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Bill Tracking"
@@ -87,6 +87,14 @@
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Skill Matrix"
             data-original-title="Skill Matrix"><i class="fa fa-cubes"></i><span>Skill Matrix</span></a>
+         </li>
+         @endif
+
+         @if(auth()->user()->module_permission('Indent Tracking'))
+         <li>
+            <a href="{{ url('/indent_tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
+            data-placement="top" title="Indent Tracking"
+            data-original-title="Indent Tracking"><i class="las la-stream"></i><span>Indent Tracking</span></a>
          </li>
          @endif
 

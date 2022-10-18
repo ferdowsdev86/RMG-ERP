@@ -241,17 +241,17 @@ class SizeMeasurementController extends Controller
       }
       else{
        
-          if($request->supplier_id && DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['measurement',$request->measurement],['additional_measurement',$request->additional_measurement],['id','<>',$id]])->exists())
+          if($request->supplier_id && DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->exists())
           {
               $data["message"] = "This record already used!";
               return $data;
           }
-          if($request->style_id && DB::table('mr_size_measurements')->where([['style_id',$request->style_id],['size',$request->size],['measurement',$request->measurement],['additional_measurement',$request->additional_measurement],['id','<>',$id]])->exists())
+          if($request->style_id && DB::table('mr_size_measurements')->where([['style_id',$request->style_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->exists())
           {
               $data["message"] = "This record already used!";
               return $data;
           }
-          if($request->style_id && DB::table('mr_size_measurements')->where([['style_reference',$request->style_reference],['size',$request->size],['measurement',$request->measurement],['additional_measurement',$request->additional_measurement],['id','<>',$id]])->exists())
+          if($request->style_id && DB::table('mr_size_measurements')->where([['style_reference',$request->style_reference],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->exists())
           {
               $data["message"] = "This record already used!";
               return $data;

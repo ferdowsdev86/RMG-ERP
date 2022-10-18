@@ -151358,12 +151358,6 @@ var render = function render() {
         var item = _ref2.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n\n                                    ")];
       }
-    }, {
-      key: "item.priority",
-      fn: function fn(_ref3) {
-        var item = _ref3.item;
-        return [_c("p")];
-      }
     }])
   })], 1)])], 1), _vm._v(" "), _c("v-row", {
     attrs: {

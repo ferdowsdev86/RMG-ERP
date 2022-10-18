@@ -27,12 +27,7 @@
 
                                         </template>
 
-                                        <template #item.priority="{ item }">
-
-                                            <p v-if="" ></p>
-
-                                           
-                                        </template>
+                                      
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->

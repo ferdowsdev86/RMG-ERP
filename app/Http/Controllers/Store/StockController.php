@@ -18,9 +18,13 @@ class StockController extends Controller
     public function index()
     {
         $uom = uom_by_id();
-        $getSotck = Stocks::with(['item','rack'])->orderBy('id', 'desc')->get();
-        $getSotck = collect($getSotck)->map(function($q)use($uom){
+        $item = store_item_by_id();
+        $rack = store_rack_by_id();
+        $getSotck = Stocks::orderBy('id', 'desc')->get();
+        $getSotck = collect($getSotck)->map(function($q)use($uom,$item,$rack){
             $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            $q->item_name = $item[$q->item_id]->item_name??'';
+            $q->rack_name = $rack[$q->rack_id]->rack_name??'';
             return $q;
         });
         

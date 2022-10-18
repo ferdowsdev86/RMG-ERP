@@ -20,6 +20,7 @@
         background: -ms-linear-gradient(left,#d84a45 0,#f26361 100%);
         background: linear-gradient(to right,#d84a45 0,#f26361 100%);
     }
+    .hidden-act{display: block;}
     .table-bordered {
         border: 1px solid #dee2e6;
     }

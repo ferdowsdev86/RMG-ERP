@@ -180,13 +180,13 @@
         @endif --}}
         @if(auth()->user()->canany(['Manage Booking', 'Create Booking', 'Edit Booking', 'View Booking', 'Booking List']) || $user->hasRole('Super Admin'))
 
-            <li class="@if($segment2 == 'order_booking') active @endif">
+            <li class="@if($segment2 == 'order-booking') active @endif">
                 <a href="#order_booking" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-book-medical"></i><span>Order Booking</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="order_booking" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Create Booking') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'order_po_booking' && $segment3=='showForm') active @endif">
+                        <li class="@if($segment2 == 'order-booking' && $segment3=='create') active @endif">
                             <a href="{{url('merch/order-booking/create')}}"><i class="las la-folder-plus"></i>
                                 Create Order Booking</a>
                         </li>
@@ -210,19 +210,19 @@
                         class="las la-shopping-bag"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Create PI') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
+                        <li class="@if($segment2 == 'pi' && $segment3=='create') active @endif">
                             <a href="{{url('merch/pi/create')}}"><i class="las la-folder-plus"></i> Create
                                 PI</a>
                         </li>
                     @endif
                     @if($user->can('Manual PI') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
+                        <li class="@if($segment2 == 'manual-pi') active @endif">
                             <a href="{{url('merch/manual-pi')}}"><i class="las la-folder-plus"></i> Manual
                                 PI</a>
                         </li>
                     @endif
                     @if($user->can('PI List') || $user->hasRole('Super Admin'))
-                        <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
+                        <li class="@if($segment2 == 'proforma_invoice') active @endif">
                             <a href="{{url('merch/proforma_invoice')}}"><i class="las la-list-ol"></i> PI List</a>
                         </li>
                     @endif

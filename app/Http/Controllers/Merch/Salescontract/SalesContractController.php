@@ -1,30 +1,28 @@
 <?php
 namespace App\Http\Controllers\Merch\Salescontract;
 
-use DB;
-use Auth;
-use File;
-use App\User;
-use Validator;
-use DataTables;
-use App\Models\Hr\Unit;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\MrFile;
-use Illuminate\Http\Request;
-use App\Models\Merch\Country;
-use App\Models\Commercial\Bank;
-use App\Models\Merch\MrTnaAction;
-use App\Models\Merch\BuyerAddress;
-use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
-use App\Models\Inventory\MrOrderEntry;
-use App\Models\Commercial\SalesContract;
 use App\Jobs\SendEmailToBuyerWithAttachment;
+use App\Models\Commercial\Bank;
+use App\Models\Commercial\SalesContract;
 use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
-use App\Notifications\SendEmailWithAttachment;
+use App\Models\Hr\Unit;
+use App\Models\Inventory\MrOrderEntry;
+use App\Models\Merch\Buyer;
+use App\Models\Merch\Country;
+use App\Models\Merch\MrFile;
+use App\Models\Merch\MrTnaAction;
 use App\Notifications\Merch\NotifyEmailWithAttachment;
-
+use App\Notifications\SendEmailWithAttachment;
+use App\User;
+use Auth;
+use Barryvdh\DomPDF\Facade as PDF;
+use DataTables;
+use DB;
+use File;
+use Illuminate\Http\Request;
+use Validator;
 
 class SalesContractController extends Controller
 {
@@ -52,8 +50,8 @@ class SalesContractController extends Controller
 
         $order = $orderList->count();
         $list = $order + $list;
-        if(strlen($list) == 1){
-            $list = '0'.$list;
+        if (strlen($list) == 1) {
+            $list = '0' . $list;
         }
         return $list;
     }
@@ -82,11 +80,11 @@ class SalesContractController extends Controller
             ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
             ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
             ->where('m.mr_buyer_b_id', $request->buyer_id)
-            // ->where('m.unit_id', $request->unit_id)
-            ->where('m.sales_contract_status','!=',1)
+        // ->where('m.unit_id', $request->unit_id)
+            ->where('m.sales_contract_status', '!=', 1)
             ->where('m.order_qty', '>', 0)
             ->orderBy('m.order_delivery_date', "ASC");
-        if($request->buyer_id != 68){
+        if ($request->buyer_id != 68) {
             $query->where('m.unit_id', $request->unit_id);
         }
         $orderList = $query->get();
@@ -102,22 +100,20 @@ class SalesContractController extends Controller
         $list = "";
         $amendmentId = $request->amendment_id;
         $amendOderInfo = DB::table('cm_sales_contract_order')
-        ->where('cm_sales_contract_amend_id',$amendmentId)->get()->keyBy('mr_order_entry_order_id');
-        
+            ->where('cm_sales_contract_amend_id', $amendmentId)->get()->keyBy('mr_order_entry_order_id');
 
-      
         $common_destination = 'LSE';
-        if(!empty(array_values($amendOderInfo->toArray())[0]->destination)){
-          $common_destination = array_values($amendOderInfo->toArray())[0]->destination;
-        }else{
-          
-          $common_destination = array_values($amendOderInfo->toArray())[count($amendOderInfo) -1]->destination;
+        if (!empty(array_values($amendOderInfo->toArray())[0]->destination)) {
+            $common_destination = array_values($amendOderInfo->toArray())[0]->destination;
+        } else {
+
+            $common_destination = array_values($amendOderInfo->toArray())[count($amendOderInfo) - 1]->destination;
         }
 
         $amendOderList = collect($amendOderInfo)->pluck('mr_order_entry_order_id')->toArray();
         // dd($amendOderList);
 
-        if($request->is_amend != 1){
+        if ($request->is_amend != 1) {
             $query = DB::table('mr_order_entry AS m')
                 ->select(
                     'm.order_code',
@@ -136,15 +132,15 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
-                // ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
-                // ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
-                ->where('m.sales_contract_status','!=',1)
+            // ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
+            // ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
+                ->where('m.sales_contract_status', '!=', 1)
                 ->where('m.order_qty', '>', 0)
                 ->orderBy('m.order_delivery_date', "ASC");
-            if($request->buyer_id != 68){
+            if ($request->buyer_id != 68) {
                 $query->where('m.unit_id', $request->unit_id);
             }
-            
+
             $orderQuery = $query->get()->keyBy('order_id');
 
             $amendmentOrderQuery = DB::table('mr_order_entry AS m')
@@ -166,24 +162,24 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.order_qty', '>', 0)
-                ->whereIn('m.order_id',$amendOderList)
+                ->whereIn('m.order_id', $amendOderList)
                 ->orderBy('m.order_delivery_date', "ASC");
-            if($request->buyer_id != 68){
+            if ($request->buyer_id != 68) {
                 $amendmentOrderQuery->where('m.unit_id', $request->unit_id);
             }
-            
+
             $amendmentOrder = $amendmentOrderQuery->get()->keyBy('order_id');
-            $orderInfo = array_merge($orderQuery->toArray(),$amendmentOrder->toArray());
-            
-            $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
-                $q->destination = $amendOderInfo[$q->order_id]->destination??'';
-                $q->additional_cost = $amendOderInfo[$q->order_id]->additional_cost??0;
-                $q->sales_order_id = isset($amendOderInfo[$q->order_id]->id)?$amendOderInfo[$q->order_id]->id:null;
+            $orderInfo = array_merge($orderQuery->toArray(), $amendmentOrder->toArray());
+
+            $orderList = collect($orderInfo)->map(function ($q) use ($amendOderInfo) {
+                $q->destination = $amendOderInfo[$q->order_id]->destination ?? '';
+                $q->additional_cost = $amendOderInfo[$q->order_id]->additional_cost ?? 0;
+                $q->sales_order_id = isset($amendOderInfo[$q->order_id]->id) ? $amendOderInfo[$q->order_id]->id : null;
                 return $q;
 
             });
-            $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList','common_destination'))->render();
-        }else{
+            $list = view('merch.salescontract.order_list_amend', compact('orderList', 'amendOderList', 'common_destination'))->render();
+        } else {
             $query = DB::table('mr_order_entry AS m')
                 ->select(
                     'm.order_code',
@@ -202,11 +198,11 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
-                // ->where('m.unit_id', $request->unit_id)
-                ->where('m.sales_contract_status','!=',1)
+            // ->where('m.unit_id', $request->unit_id)
+                ->where('m.sales_contract_status', '!=', 1)
                 ->where('m.order_qty', '>', 0)
                 ->orderBy('m.order_delivery_date', "ASC");
-            if($request->buyer_id != 68){
+            if ($request->buyer_id != 68) {
                 $query->where('m.unit_id', $request->unit_id);
             }
 
@@ -215,10 +211,8 @@ class SalesContractController extends Controller
 
         }
 
-
         return $list;
     }
-
 
     public function filterOrderListDateWise(Request $request)
     {
@@ -243,16 +237,16 @@ class SalesContractController extends Controller
             ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
             ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
             ->where('m.mr_buyer_b_id', $request->buyer_id)
-            // ->where('m.unit_id', $request->unit_id)
-            ->where('m.sales_contract_status','!=',1)
+        // ->where('m.unit_id', $request->unit_id)
+            ->where('m.sales_contract_status', '!=', 1)
             ->where('m.order_qty', '>', 0)
             ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate])
             ->orderBy('m.order_delivery_date', "ASC");
-        if(isset($request->brand) && count($request->brand) > 0){
+        if (isset($request->brand) && count($request->brand) > 0) {
             $query->whereIn('mb.br_id', $request->brand);
         }
 
-        if($request->buyer_id != 68){
+        if ($request->buyer_id != 68) {
             $query->where('m.unit_id', $request->unit_id);
         }
         $orderList = $query->get();
@@ -267,13 +261,12 @@ class SalesContractController extends Controller
         $list = "";
         $amendmentId = $request->amendment_id;
         $amendOderInfo = DB::table('cm_sales_contract_order')
-        ->where('cm_sales_contract_amend_id',$amendmentId)->get()->keyBy('mr_order_entry_order_id');
+            ->where('cm_sales_contract_amend_id', $amendmentId)->get()->keyBy('mr_order_entry_order_id');
         // dd($amendOderInfo);
 
         $amendOderList = collect($amendOderInfo)->pluck('mr_order_entry_order_id')->toArray();
 
-
-        if($request->is_amend != 1){
+        if ($request->is_amend != 1) {
             $query = DB::table('mr_order_entry AS m')
                 ->select(
                     'm.order_code',
@@ -293,31 +286,31 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
-                ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
-                // ->where('m.sales_contract_status','!=',1)
+                        ->whereNotIn('cm_sales_contract_amend_id', [$amendmentId])->pluck('mr_order_entry_order_id'))
+            // ->where('m.sales_contract_status','!=',1)
                 ->where('m.order_qty', '>', 0)
                 ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate])
                 ->orderBy('m.order_delivery_date', "ASC");
-            if($request->buyer_id != 68){
+            if ($request->buyer_id != 68) {
                 $query->where('m.unit_id', $request->unit_id);
             }
 
-            if(isset($request->brand) && count($request->brand) > 0){
+            if (isset($request->brand) && count($request->brand) > 0) {
                 $query->whereIn('mb.br_id', $request->brand);
             }
 
             $orderInfo = $query->get()->keyBy('order_id');
 
-            $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
-                $q->destination = $amendOderInfo[$q->order_id]->destination??'';
-                $q->additional_cost = $amendOderInfo[$q->order_id]->additional_cost??0;
-                $q->sales_order_id = isset($amendOderInfo[$q->order_id]->id)?$amendOderInfo[$q->order_id]->id:null;
+            $orderList = collect($orderInfo)->map(function ($q) use ($amendOderInfo) {
+                $q->destination = $amendOderInfo[$q->order_id]->destination ?? '';
+                $q->additional_cost = $amendOderInfo[$q->order_id]->additional_cost ?? 0;
+                $q->sales_order_id = isset($amendOderInfo[$q->order_id]->id) ? $amendOderInfo[$q->order_id]->id : null;
                 return $q;
 
             });
 
-            $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList'))->render();
-        }else{
+            $list = view('merch.salescontract.order_list_amend', compact('orderList', 'amendOderList'))->render();
+        } else {
             $query = DB::table('mr_order_entry AS m')
                 ->select(
                     'm.order_code',
@@ -336,26 +329,23 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
-                // ->where('m.unit_id', $request->unit_id)
-                ->where('m.sales_contract_status','!=',1)
+            // ->where('m.unit_id', $request->unit_id)
+                ->where('m.sales_contract_status', '!=', 1)
                 ->where('m.order_qty', '>', 0)
                 ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate])
                 ->orderBy('m.order_delivery_date', "ASC");
-            if($request->buyer_id != 68){
+            if ($request->buyer_id != 68) {
                 $query->where('m.unit_id', $request->unit_id);
             }
 
             $orderList = $query->get();
-            
+
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
 
         }
 
-
         return $list;
     }
-
-
 
     # Sales Store
     public function salesStore(Request $request)
@@ -369,12 +359,12 @@ class SalesContractController extends Controller
             'elc_date' => 'required',
         ]);
 
-        if($validator->fails()){
-            foreach ($validator->errors()->all() as $message){
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
                 toastr()->error($message);
             }
             return back()->withInput();
-        }else {
+        } else {
             $checkExisting = SalesContract::where('mr_buyer_b_id', $request->buyer)
                 ->where('hr_unit_id', $request->unit)
                 ->where('contract_no_by', $request->contract_no)
@@ -409,70 +399,70 @@ class SalesContractController extends Controller
                         'created_by' => auth()->user()->id,
                     ]);
 
-                    if($newsales->save()){
-                        if(isset($request->upload_sales_contract)){
+                    if ($newsales->save()) {
+                        if (isset($request->upload_sales_contract)) {
 
                             if ($request->hasfile('upload_sales_contract')) {
                                 foreach ($request->file('upload_sales_contract') as $file) {
-                                    $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
-                                    $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
-                                        if(!is_dir($directory)){
-                                                //Create our directory.
-                                                mkdir($directory, 755, true);
-                                            }
-                                        $file->move(public_path($directory), $fileFullName);
-                                    $dataName[] = $directory.$fileFullName;
+                                    $fileFullName = uniqid() . '-' . $file->getClientOriginalName();
+                                    $directory = 'assets/files/salesContract/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                                    if (!is_dir($directory)) {
+                                        //Create our directory.
+                                        mkdir($directory, 755, true);
+                                    }
+                                    $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $directory . $fileFullName;
                                 }
                             }
 
-                            for($i=0; $i < count($dataName); $i++){
+                            for ($i = 0; $i < count($dataName); $i++) {
                                 DB::table('mr_file')->insert([
-                                    'subject_id'=>$newsales->id,
+                                    'subject_id' => $newsales->id,
                                     'subject_type' => 'sales_contract',
-                                    'file'=>$dataName[$i],
-                                    ]);
+                                    'file' => $dataName[$i],
+                                ]);
                             }
 
                         }
                     }
                     if (!empty($request->order_id)) {
 
-                            for ($i = 0; $i < sizeof($request->order_id); $i++) {
-                                if($request->buyer == 68){
-                                    SalesContractOrder::insert([
-                                        'cm_sales_contract_id' => $last_sales_id,
-                                        'mr_order_entry_order_id' => $request->order_id[$i],
-                                        'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
-                                        'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
-                                        'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                                        'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                                        'cm_sales_contract_amend_id' => $last_id,
-                                    ]);
-                                }else{
-                                    SalesContractOrder::insert([
-                                        'cm_sales_contract_id' => $last_sales_id,
-                                        'mr_order_entry_order_id' => $request->order_id[$i],
-                                        'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                                        'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                                        'cm_sales_contract_amend_id' => $last_id,
-                                    ]);
-                                }
-
-                                MrOrderEntry::where([
-									'order_id'=>$request->order_id[$i]
-								])->update([
-									'sales_contract_status' => 1
-								]);
-								MrTnaAction::where([
-									'tna_action_id'=>$request->order_id[$i],'tna_action_type'=>2,'mr_tna_library_id'=>11
-								])->update([
-									'tna_action_date' => date('Y-m-d'),
-									// 'data' => json_encode($data),
-									'status' => 1,
-									'updated_by' => auth()->user()->id,
-									'updated_at' => date('Y-m-d H:i:s')
-								]);
+                        for ($i = 0; $i < sizeof($request->order_id); $i++) {
+                            if ($request->buyer == 68) {
+                                SalesContractOrder::insert([
+                                    'cm_sales_contract_id' => $last_sales_id,
+                                    'mr_order_entry_order_id' => $request->order_id[$i],
+                                    'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
+                                    'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
+                                    'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                    'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                    'cm_sales_contract_amend_id' => $last_id,
+                                ]);
+                            } else {
+                                SalesContractOrder::insert([
+                                    'cm_sales_contract_id' => $last_sales_id,
+                                    'mr_order_entry_order_id' => $request->order_id[$i],
+                                    'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                    'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                    'cm_sales_contract_amend_id' => $last_id,
+                                ]);
                             }
+
+                            MrOrderEntry::where([
+                                'order_id' => $request->order_id[$i],
+                            ])->update([
+                                'sales_contract_status' => 1,
+                            ]);
+                            MrTnaAction::where([
+                                'tna_action_id' => $request->order_id[$i], 'tna_action_type' => 2, 'mr_tna_library_id' => 11,
+                            ])->update([
+                                'tna_action_date' => date('Y-m-d'),
+                                // 'data' => json_encode($data),
+                                'status' => 1,
+                                'updated_by' => auth()->user()->id,
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
                     }
                     DB::commit();
                     $this->logFileWrite("Commercial Sales Contract Saved", $last_sales_id); //log entry
@@ -492,7 +482,6 @@ class SalesContractController extends Controller
             }
         }
     }
-
 
     # Contract Sales list
     public function salesContractList()
@@ -581,6 +570,8 @@ class SalesContractController extends Controller
                 ->get();
         }
 
+        // dd($data);
+
         return DataTables::of($data)
 
             ->addColumn('contract_qty', function ($data) {
@@ -602,7 +593,7 @@ class SalesContractController extends Controller
 
 										<div class=\"dropdown-menu \">";
 
-                if($data->buyer_status != 1){
+                if ($data->buyer_status != 1) {
                     $return .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Approve and Send to Commercial\">
 											<center><i class=\"ace-icon fa fa-check-circle text-success\"></i></center>
 											</a>";
@@ -620,9 +611,16 @@ class SalesContractController extends Controller
 											<center><i class=\"ace-icon fa fa-eye icon-color-costing\"></i></center>
 
 											</a>
+                                            ";
+                if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Sales Contract Delete')) {
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_contract\" title=\"Delete Contract\" data-contract_no=\"$data->lc_contract_no\" onClick='rollBackSalesContract($data->id)'>
+            <center>
+            <i class=\"ace-icon fa fa-trash bigger-120 icon-color-delete\"></i>
+            </center>
+              </a>";
+                }
 
-
-										</div>
+                $return .= "					</div>
 
 									</div></center>";
                 return $return;
@@ -631,11 +629,10 @@ class SalesContractController extends Controller
                 'serial_no',
                 'action',
                 'contract_qty',
-                'elc_date','buyer_status'
+                'elc_date', 'buyer_status',
             ])
             ->toJson();
     }
-
 
     public function view($id)
     {
@@ -667,15 +664,14 @@ class SalesContractController extends Controller
             ->get()
             ->groupBy('cm_sales_contract_amend_id');
 
-        $amendData = collect($amend)->map(function($q, $k)use($sales_order){
-            $q->details = $sales_order[$q->id]??[];
+        $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
+            $q->details = $sales_order[$q->id] ?? [];
             return $q;
         });
 
-
         // dd($amendData);
 
-        return view('merch.salescontract.salesContractView', compact('buyer', 'unit', 'sales', 'amend', 'sales_order','amendData','total_qty','total_value'));
+        return view('merch.salescontract.salesContractView', compact('buyer', 'unit', 'sales', 'amend', 'sales_order', 'amendData', 'total_qty', 'total_value'));
     }
 
     # Sales Update action
@@ -763,17 +759,44 @@ class SalesContractController extends Controller
     //     }
     // }
 
-    // public function salesDelete($id)
-    // {
+    public function salesDelete($id)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
 
-    //     SalesContract::where('id', $id)->delete();
-    //     SalesContractAmend::where('cm_sales_contract_id', $id)->delete();
-    //     SalesContractOrder::where('cm_sales_contract_id', $id)->delete();
+            $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id', $id)
+            ->get()->pluck('mr_order_entry_order_id');
 
-    //     $this->logFileWrite("Commercial-> Sales Contract Deleted", $id);
-    //     toastr()->error('Successfully delete record');
-    //     return back();
-    // }
+            for ($i = 0; $i < sizeof($cm_sales_contract_oreder_id); $i++) {
+
+            
+                MrOrderEntry::where([
+                    'order_id' => $cm_sales_contract_oreder_id[$i],
+                ])->update([
+                    'sales_contract_status' => 0,
+                ]);
+
+            }
+            
+            SalesContract::where('id', $id)->delete();
+            SalesContractAmend::where('cm_sales_contract_id', $id)->delete();
+            SalesContractOrder::where('cm_sales_contract_id', $id)->delete();
+
+            $this->logFileWrite("Commercial-> Sales Contract Deleted", $id);
+            DB::commit();
+            $data['status'] = 'success';
+            $data['message'] = 'Successfully delete record';
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }
+        
+    }
 
     //Amendment Form
     public function amendmentForm($id)
@@ -802,20 +825,19 @@ class SalesContractController extends Controller
             ])
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->where('cm_sales_contract_id',$id)
+            ->where('cm_sales_contract_id', $id)
             ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
             ->get()
             ->groupBy('cm_sales_contract_amend_id');
-            $valeus['subject_id'] = $id;
-            $valeus['subject_type'] = 'sales_contract';
-            $fileName = MrFile::files($valeus);
-            $amendData = collect($amend)->map(function($q, $k)use($sales_order){
-                $q->details = $sales_order[$q->id]??[];
-                return $q;
-            });
+        $valeus['subject_id'] = $id;
+        $valeus['subject_type'] = 'sales_contract';
+        $fileName = MrFile::files($valeus);
+        $amendData = collect($amend)->map(function ($q, $k) use ($sales_order) {
+            $q->details = $sales_order[$q->id] ?? [];
+            return $q;
+        });
 
-
-        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData','total_qty','total_value','fileName', 'brand'));
+        return view('merch.salescontract.salescontract_amend', compact('buyer', 'bank', 'unit', 'sales', 'amend', 'amendData', 'total_qty', 'total_value', 'fileName', 'brand'));
     }
 
     //amendment store
@@ -836,19 +858,19 @@ class SalesContractController extends Controller
             //  dd($request->all());
             DB::beginTransaction();
             try {
-                if(isset($request->order_id)){
-                    if(isset($request->total_amend_qty)){
+                if (isset($request->order_id)) {
+                    if (isset($request->total_amend_qty)) {
                         $contract_qty = $request->total_amend_qty;
                         $contract_value = $request->total_amend_value;
 
                     }
-                    if(isset($request->is_amend) && $request->is_amend == 1){
+                    if (isset($request->is_amend) && $request->is_amend == 1) {
                         $previous_amend_no = SalesContractAmend::where('cm_sales_contract_id', $request->con_id)
                             ->value(DB::raw('max(amend_no)'));
                         $amend = new SalesContractAmend();
 
                         $amend->amend_no = $previous_amend_no + 1;
-                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date: date('Y-m-d');
+                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date : date('Y-m-d');
                         $amend->contract_qty = $contract_qty;
                         $amend->contract_value = $contract_value;
                         $amend->cm_sales_contract_id = $request->con_id;
@@ -861,7 +883,7 @@ class SalesContractController extends Controller
 
                             for ($i = 0; $i < sizeof($request->order_id); $i++) {
 
-                                if($request->buyer == 68){
+                                if ($request->buyer == 68) {
                                     SalesContractOrder::insert([
                                         'cm_sales_contract_id' => $request->con_id,
                                         'mr_order_entry_order_id' => $request->order_id[$i],
@@ -872,7 +894,7 @@ class SalesContractController extends Controller
                                         'cm_sales_contract_amend_id' => $last_id,
                                     ]);
 
-                                }else{
+                                } else {
                                     SalesContractOrder::insert([
                                         'cm_sales_contract_id' => $request->con_id,
                                         'mr_order_entry_order_id' => $request->order_id[$i],
@@ -884,54 +906,51 @@ class SalesContractController extends Controller
                                 }
 
                                 MrOrderEntry::where([
-                                    'order_id'=>$request->order_id[$i]
+                                    'order_id' => $request->order_id[$i],
                                 ])->update([
-                                    'sales_contract_status' => 1
+                                    'sales_contract_status' => 1,
                                 ]);
 
                             }
                         }
 
-
                         $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
                         toastr()->success('Amendment Add Successfully');
 
-                    }else{
-                        $amend_qty =  $contract_qty;
+                    } else {
+                        $amend_qty = $contract_qty;
                         $amend_value = $contract_value;
-
 
                         $amend = SalesContractAmend::findOrFail($request->amendment_id);
                         $amend->contract_qty = $amend_qty;
                         $amend->contract_value = $amend_value;
-                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date: date('Y-m-d');
+                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date : date('Y-m-d');
                         $amend->updated_by = auth()->user()->id;
 
                         $amend->save();
 
-
-                        if($amend->save()){
-                            if(isset($request->upload_sales_contract)){
+                        if ($amend->save()) {
+                            if (isset($request->upload_sales_contract)) {
 
                                 if ($request->hasfile('upload_sales_contract')) {
                                     foreach ($request->file('upload_sales_contract') as $file) {
-                                        $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
-                                        $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
-                                            if(!is_dir($directory)){
-                                                    //Create our directory.
-                                                    mkdir($directory, 755, true);
-                                                }
-                                            $file->move(public_path($directory), $fileFullName);
-                                        $dataName[] = $directory.$fileFullName;
+                                        $fileFullName = uniqid() . '-' . $file->getClientOriginalName();
+                                        $directory = 'assets/files/salesContract/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                                        if (!is_dir($directory)) {
+                                            //Create our directory.
+                                            mkdir($directory, 755, true);
+                                        }
+                                        $file->move(public_path($directory), $fileFullName);
+                                        $dataName[] = $directory . $fileFullName;
                                     }
                                 }
 
-                                for($i=0; $i < count($dataName); $i++){
+                                for ($i = 0; $i < count($dataName); $i++) {
                                     DB::table('mr_file')->insert([
-                                        'subject_id'=>$request->con_id,
+                                        'subject_id' => $request->con_id,
                                         'subject_type' => 'sales_contract',
-                                        'file'=>$dataName[$i],
-                                        ]);
+                                        'file' => $dataName[$i],
+                                    ]);
                                 }
 
                             }
@@ -964,7 +983,6 @@ class SalesContractController extends Controller
                         //             ]);
                         //         }
 
-
                         //         MrOrderEntry::where([
                         //             'order_id'=>$request->order_id[$i]
                         //         ])->update([
@@ -973,9 +991,9 @@ class SalesContractController extends Controller
 
                         //     }
                         // }
-                        $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id',$request->con_id)
-                        ->where('cm_sales_contract_amend_id',$request->amendment_id)->get()->pluck('id','mr_order_entry_order_id');
-                        $deleted_id = array_diff($cm_sales_contract_oreder_id->toArray(),$request->sales_order_id);
+                        $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id', $request->con_id)
+                            ->where('cm_sales_contract_amend_id', $request->amendment_id)->get()->pluck('id', 'mr_order_entry_order_id');
+                        $deleted_id = array_diff($cm_sales_contract_oreder_id->toArray(), $request->sales_order_id);
                         SalesContractOrder::destroy($deleted_id);
 
                         $deleted_id_keys = collect($deleted_id)->keys();
@@ -983,124 +1001,115 @@ class SalesContractController extends Controller
                         for ($i = 0; $i < sizeof($deleted_id_keys); $i++) {
 
                             MrOrderEntry::where([
-                                'order_id'=>$deleted_id_keys[$i]
+                                'order_id' => $deleted_id_keys[$i],
                             ])->update([
-                                'sales_contract_status' => 0
+                                'sales_contract_status' => 0,
                             ]);
 
                         }
-                        
-                        
 
                         if (!empty($request->order_id)) {
                             //delete previous data
                             // SalesContractOrder::where('cm_sales_contract_amend_id',$request->amendment_id)->delete();
                             // insert new data
                             for ($i = 0; $i < sizeof($request->order_id); $i++) {
-                                if($request->buyer == 68){
+                                if ($request->buyer == 68) {
                                     SalesContractOrder::updateOrCreate([
                                         'id' => $request->sales_order_id[$i],
                                     ],
-                                    [
-                                        'cm_sales_contract_id' => $request->con_id,
-                                        'mr_order_entry_order_id' => $request->order_id[$i],
-                                        'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
-                                        'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
-                                        'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                                        'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                                        'cm_sales_contract_amend_id' => $request->amendment_id,
-                                    ]);
+                                        [
+                                            'cm_sales_contract_id' => $request->con_id,
+                                            'mr_order_entry_order_id' => $request->order_id[$i],
+                                            'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
+                                            'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
+                                            'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                            'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                            'cm_sales_contract_amend_id' => $request->amendment_id,
+                                        ]);
 
-                                }else{
+                                } else {
                                     SalesContractOrder::updateOrCreate([
                                         'id' => $request->sales_order_id[$i],
                                     ],
-                                    [
-                                        'cm_sales_contract_id' => $request->con_id,
-                                        'mr_order_entry_order_id' => $request->order_id[$i],
-                                        'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                                        'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                                        'cm_sales_contract_amend_id' => $request->amendment_id,
-                                    ]);
-
-
+                                        [
+                                            'cm_sales_contract_id' => $request->con_id,
+                                            'mr_order_entry_order_id' => $request->order_id[$i],
+                                            'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                            'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                            'cm_sales_contract_amend_id' => $request->amendment_id,
+                                        ]);
 
                                 }
 
-
                                 MrOrderEntry::where([
-                                    'order_id'=>$request->order_id[$i]
+                                    'order_id' => $request->order_id[$i],
                                 ])->update([
-                                    'sales_contract_status' => 1
+                                    'sales_contract_status' => 1,
                                 ]);
 
                             }
                         }
 
-
                         $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
-                        
-    
-                    }
-    
 
-                }else if(isset($request->upload_sales_contract)){
-    
+                    }
+
+                } else if (isset($request->upload_sales_contract)) {
+
                     if ($request->hasfile('upload_sales_contract')) {
                         foreach ($request->file('upload_sales_contract') as $file) {
-                            $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
-                            $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
-                                if(!is_dir($directory)){
+                            $fileFullName = uniqid() . '-' . $file->getClientOriginalName();
+                            $directory = 'assets/files/salesContract/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                            if (!is_dir($directory)) {
+                                //Create our directory.
+                                mkdir($directory, 755, true);
+                            }
+                            $file->move(public_path($directory), $fileFullName);
+                            $dataName[] = $directory . $fileFullName;
+                        }
+                    }
+
+                    for ($i = 0; $i < count($dataName); $i++) {
+                        DB::table('mr_file')->insert([
+                            'subject_id' => $request->con_id,
+                            'subject_type' => 'sales_contract',
+                            'file' => $dataName[$i],
+                        ]);
+                    }
+
+                } else {
+                    $amend = SalesContractAmend::findOrFail($request->amendment_id);
+                    $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date : date('Y-m-d');
+                    $amend->updated_by = auth()->user()->id;
+
+                    $amend->save();
+
+                    if ($amend->save()) {
+                        if (isset($request->upload_sales_contract)) {
+
+                            if ($request->hasfile('upload_sales_contract')) {
+                                foreach ($request->file('upload_sales_contract') as $file) {
+                                    $fileFullName = uniqid() . '-' . $file->getClientOriginalName();
+                                    $directory = 'assets/files/salesContract/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                                    if (!is_dir($directory)) {
                                         //Create our directory.
                                         mkdir($directory, 755, true);
                                     }
-                                $file->move(public_path($directory), $fileFullName);
-                            $dataName[] = $directory.$fileFullName;
-                        }
-                    }
-
-                    for($i=0; $i < count($dataName); $i++){
-                        DB::table('mr_file')->insert([
-                            'subject_id'=>$request->con_id,
-                            'subject_type' => 'sales_contract',
-                            'file'=>$dataName[$i],
-                            ]);
-                    }
-
-                }else{
-                        $amend = SalesContractAmend::findOrFail($request->amendment_id);
-                        $amend->elc_amend_date = !empty($request->elc_amend_date) ? $request->elc_amend_date: date('Y-m-d');
-                        $amend->updated_by = auth()->user()->id;
-
-                        $amend->save();
-                        
-
-                        if($amend->save()){
-                            if(isset($request->upload_sales_contract)){
-
-                                if ($request->hasfile('upload_sales_contract')) {
-                                    foreach ($request->file('upload_sales_contract') as $file) {
-                                        $fileFullName = uniqid() .'-' . $file->getClientOriginalName();
-                                        $directory = 'assets/files/salesContract/'.date("Y").'/'.date("m").'/'.date("d").'/';
-                                            if(!is_dir($directory)){
-                                                    //Create our directory.
-                                                    mkdir($directory, 755, true);
-                                                }
-                                            $file->move(public_path($directory), $fileFullName);
-                                        $dataName[] = $directory.$fileFullName;
-                                    }
+                                    $file->move(public_path($directory), $fileFullName);
+                                    $dataName[] = $directory . $fileFullName;
                                 }
-
-                                for($i=0; $i < count($dataName); $i++){
-                                    DB::table('mr_file')->insert([
-                                        'subject_id'=>$request->con_id,
-                                        'subject_type' => 'sales_contract',
-                                        'file'=>$dataName[$i],
-                                        ]);
-                                }
-
                             }
+
+                            for ($i = 0; $i < count($dataName); $i++) {
+                                DB::table('mr_file')->insert([
+                                    'subject_id' => $request->con_id,
+                                    'subject_type' => 'sales_contract',
+                                    'file' => $dataName[$i],
+                                ]);
+                            }
+
                         }
+                    }
                 }
                 toastr()->success('Amendment Updated');
                 DB::commit();
@@ -1109,9 +1118,9 @@ class SalesContractController extends Controller
             } catch (\Exception $e) {
 
                 DB::rollback();
-                if($e->getCode() == 23000){
+                if ($e->getCode() == 23000) {
                     $msg = 'Please check amendment checkbox before selecting orders';
-                }else{
+                } else {
                     $msg = $e->getMessage();
                 }
                 toastr()->error($msg);
@@ -1124,136 +1133,131 @@ class SalesContractController extends Controller
     public function salesContractReport(int $id)
     {
 
-        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+        $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->where('id', $id)->first();
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
 
-        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
-        if($sales->mr_buyer_b_id == 68)
-        {
+        if ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->where('cm_sales_contract_id',$id)
-            ->get();
-
+                ->select([
+                    "co.*",
+                    "m.order_code",
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
+                ])
+                ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                ->where('cm_sales_contract_id', $id)
+                ->get();
 
             $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
             $fabric_info = DB::table('mr_order_bom_costing_booking as a')
-            ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
-            ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
-            ->whereIn('order_id',$order_ids)
-            ->whereIn('mr_cat_item_id',[23,227])
-            ->select('a.order_id','b.sup_name','c.art_name')
-            ->get()->keyBy('order_id');
+                ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+                ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+                ->whereIn('order_id', $order_ids)
+                ->whereIn('mr_cat_item_id', [23, 227])
+                ->select('a.order_id', 'b.sup_name', 'c.art_name')
+                ->get()->keyBy('order_id');
 
-            $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
+            $sales_order = collect($sales_order)->map(function ($q) use ($fabric_info) {
 
-                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';
-                $q->fab_art =  $fabric_info[$q->mr_order_entry_order_id]->art_name??'';
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name ?? '';
+                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name ?? '';
 
                 return $q;
             });
 
-
-
-        }else{
+        } else {
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_description'
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->where('cm_sales_contract_id',$id)
-            ->get();
+                ->select([
+                    "co.*",
+                    "m.order_code",
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_description',
+                ])
+                ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                ->where('cm_sales_contract_id', $id)
+                ->get();
 
         }
 
         // dd(collect($sales_order)->sortByDesc('order_delivery_date')->pluck('order_delivery_date')->all());
-        if($sales->mr_buyer_b_id == 47)
-        {
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
+        if ($sales->mr_buyer_b_id == 47) {
+            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
 
-        }else{
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+        } else {
+            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
         }
-        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
 
         $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
 
-        if($sales->mr_buyer->b_id == 49 && count($amend) > 1){
+        if ($sales->mr_buyer->b_id == 49 && count($amend) > 1) {
 
             foreach ($amend as $key => $element) {
                 if ($element['amend_no'] == 0) {
                     unset($amend[$key]);
-                }else{
-                    $sales->amend_info =  $amend;
+                } else {
+                    $sales->amend_info = $amend;
                     $sales->amend_row_span = count($amend);
                 }
             }
-      }else{
-        
-      }
+        } else {
+
+        }
 
         $amendment_condition_levis = '';
-        
-      if($sales->mr_buyer_b_id == 68){
-        $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
-        $total_qty = $sales->total_qty;
-        $total_value = $sales->total_value;
-        // dd($amend->toArray());
-        $lastPopAmend = $amend->toArray();
-        array_pop($lastPopAmend);
-        
-        $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty')??0;
-        $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value')??0;
-        $qty_difference = $total_qty - $lastAmend_contract_qty;
-        $value_difference = $total_value - $lastAmend_contract_value ;
-        if($sales->last_amend_no != 0){
-            if($qty_difference >=0 && $value_difference>=0){
-                $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
-            }else if($qty_difference < 0 && $value_difference < 0){
-                $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
+
+        if ($sales->mr_buyer_b_id == 68) {
+            $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
+            $total_qty = $sales->total_qty;
+            $total_value = $sales->total_value;
+            // dd($amend->toArray());
+            $lastPopAmend = $amend->toArray();
+            array_pop($lastPopAmend);
+
+            $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty') ?? 0;
+            $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value') ?? 0;
+            $qty_difference = $total_qty - $lastAmend_contract_qty;
+            $value_difference = $total_value - $lastAmend_contract_value;
+            if ($sales->last_amend_no != 0) {
+                if ($qty_difference >= 0 && $value_difference >= 0) {
+                    $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
+                } else if ($qty_difference < 0 && $value_difference < 0) {
+                    $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
+                }
             }
+
+            // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
         }
-        
-        // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
-      }
 
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name,$amendment_condition_levis];
+        $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}', '{AMEND_CONDITION_LEVIS}'];
+        $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name, $amendment_condition_levis];
 
-        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
-        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
-        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_one) : '';
+        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_two) : '';
+        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_three) : '';
 
-        return view('merch.salescontract.report',compact('sales','sales_order'));
+        return view('merch.salescontract.report', compact('sales', 'sales_order'));
     }
 
     public function download_report_pdf(int $id)
     {
-        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+        $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->where('id', $id)->first();
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
@@ -1261,10 +1265,10 @@ class SalesContractController extends Controller
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
 
-        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
-        if($sales->mr_buyer_b_id == 47){
+        if ($sales->mr_buyer_b_id == 47) {
             // $sales_order = DB::table('cm_sales_contract_order AS co')
             // ->select([
             //     "co.*",
@@ -1286,302 +1290,279 @@ class SalesContractController extends Controller
             // ->get();
 
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.po_no as order_code",
-                "m.mr_order_entry_order_id as order_id",
-                "m.po_qty",
-                "m.po_ex_fty as order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description','scm.amend_no'
-            ])
-            ->leftJoin('cm_sales_contract_amend AS scm', 'scm.id', '=', 'co.cm_sales_contract_amend_id')
-            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
-            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('order_delivery_date', 'ASC')
-            ->where('co.cm_sales_contract_id',$id)
-            ->where('scm.amend_no', 0)
-            ->whereNotNull('m.po_no')
-            ->get();
+                ->select([
+                    "co.*",
+                    "m.po_no as order_code",
+                    "m.mr_order_entry_order_id as order_id",
+                    "m.po_qty",
+                    "m.po_ex_fty as order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description', 'scm.amend_no',
+                ])
+                ->leftJoin('cm_sales_contract_amend AS scm', 'scm.id', '=', 'co.cm_sales_contract_amend_id')
+                ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('order_delivery_date', 'ASC')
+                ->where('co.cm_sales_contract_id', $id)
+                ->where('scm.amend_no', 0)
+                ->whereNotNull('m.po_no')
+                ->get();
 
             $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
 
-            $latest_date_of_shipment =date('Y-m-d',strTotime($order_delivery_date->last())) ;
-            $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days',strTotime($latest_date_of_shipment)));
+            $latest_date_of_shipment = date('Y-m-d', strTotime($order_delivery_date->last()));
+            $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days', strTotime($latest_date_of_shipment)));
 
-            $sales_order =collect($sales_order)->groupBy('order_code', true)
-            ->map(function($q){
-                $p = (object)[];
-                $p = $q->first();
-                $p->order_qty = $q->sum('po_qty');
-                $p->contract_value = $p->order_qty * $p->contract_fob;
-                return $p;
-            })->sortBy('id');
+            $sales_order = collect($sales_order)->groupBy('order_code', true)
+                ->map(function ($q) {
+                    $p = (object) [];
+                    $p = $q->first();
+                    $p->order_qty = $q->sum('po_qty');
+                    $p->contract_value = $p->order_qty * $p->contract_fob;
+                    return $p;
+                })->sortBy('id');
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
 
-        }
-        elseif($sales->mr_buyer_b_id == 49)
-        {
+        } elseif ($sales->mr_buyer_b_id == 49) {
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.po_no as order_code",
-                "m.country_address as country_address",
-                "m.mr_order_entry_order_id as order_id",
-                DB::raw("SUM(m.po_qty) as order_qty"),
-                DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
-                "m.po_ex_fty as order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
-            ])
-            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
-            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->where('cm_sales_contract_id',$id)
-            ->whereNotNull('m.po_no')
-            ->groupBy('m.po_no')
-            ->get();
+                ->select([
+                    "co.*",
+                    "m.po_no as order_code",
+                    "m.country_address as country_address",
+                    "m.mr_order_entry_order_id as order_id",
+                    DB::raw("SUM(m.po_qty) as order_qty"),
+                    DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
+                    "m.po_ex_fty as order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
+                ])
+                ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                ->where('cm_sales_contract_id', $id)
+                ->whereNotNull('m.po_no')
+                ->groupBy('m.po_no')
+                ->get();
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
 
-        }
-        elseif($sales->mr_buyer_b_id == 68)
-        {
+        } elseif ($sales->mr_buyer_b_id == 68) {
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('order_delivery_date', 'ASC')
-            ->where('cm_sales_contract_id',$id)
-            ->get();
-
+                ->select([
+                    "co.*",
+                    "m.order_code",
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
+                ])
+                ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('order_delivery_date', 'ASC')
+                ->where('cm_sales_contract_id', $id)
+                ->get();
 
             $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
 
             $fabric_info = DB::table('mr_order_bom_costing_booking as a')
-            ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
-            ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
-            ->whereIn('order_id',$order_ids)
-            ->whereIn('mr_cat_item_id',[23,227])
-            ->select('a.order_id','b.sup_name','c.art_name')
-            ->get()->keyBy('order_id');
-            $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
+                ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+                ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+                ->whereIn('order_id', $order_ids)
+                ->whereIn('mr_cat_item_id', [23, 227])
+                ->select('a.order_id', 'b.sup_name', 'c.art_name')
+                ->get()->keyBy('order_id');
+            $sales_order = collect($sales_order)->map(function ($q) use ($fabric_info) {
 
-                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';
-                $q->fab_art =  $fabric_info[$q->mr_order_entry_order_id]->art_name??'';
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name ?? '';
+                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name ?? '';
 
                 return $q;
             });
 
-
-
-        }
-        else{
+        } else {
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.order_code",
-                "m.order_id",
-                "m.order_qty",
-                "m.order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_description'
-            ])
-            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->where('cm_sales_contract_id',$id)
-            ->get();
+                ->select([
+                    "co.*",
+                    "m.order_code",
+                    "m.order_id",
+                    "m.order_qty",
+                    "m.order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_description',
+                ])
+                ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                ->where('cm_sales_contract_id', $id)
+                ->get();
         }
 
-        if($sales->mr_buyer_b_id == 47)
-        {
+        if ($sales->mr_buyer_b_id == 47) {
             $sales->shipment_date = date('d/M/Y', strtotime($latest_date_of_shipment));
             $sales->last_order_delivery_date = date('d/M/Y', strtotime($expiry_date_of_shipment));
 
-
-        }else{
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
-            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+        } else {
+            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
         }
 
-        if($sales->mr_buyer->b_id == 49 && count($amend) > 1){
+        if ($sales->mr_buyer->b_id == 49 && count($amend) > 1) {
 
-                foreach ($amend as $key => $element) {
-                    if ($element['amend_no'] == 0) {
-                        unset($amend[$key]);
-                    }else{
-                        $sales->amend_info =  $amend;
-                        $sales->amend_row_span = count($amend);
-                    }
+            foreach ($amend as $key => $element) {
+                if ($element['amend_no'] == 0) {
+                    unset($amend[$key]);
+                } else {
+                    $sales->amend_info = $amend;
+                    $sales->amend_row_span = count($amend);
                 }
-          }else{
+            }
+        } else {
             $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
             $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
-          }
+        }
 
-          $amendment_condition_levis = '';
-          if($sales->mr_buyer_b_id == 68){
+        $amendment_condition_levis = '';
+        if ($sales->mr_buyer_b_id == 68) {
 
             $total_qty = $sales->total_qty;
             $total_value = $sales->total_value;
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
             array_pop($lastPopAmend);
-            
-            $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty')??0;
-            $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value')??0;
+
+            $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty') ?? 0;
+            $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value') ?? 0;
             $qty_difference = $total_qty - $lastAmend_contract_qty;
-            $value_difference = $total_value - $lastAmend_contract_value ;
-            if($sales->last_amend_no != 0){
-                if($qty_difference >=0 && $value_difference>=0){
-                    $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
-                }else if($qty_difference < 0 && $value_difference < 0){
-                    $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
+            $value_difference = $total_value - $lastAmend_contract_value;
+            if ($sales->last_amend_no != 0) {
+                if ($qty_difference >= 0 && $value_difference >= 0) {
+                    $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
+                } else if ($qty_difference < 0 && $value_difference < 0) {
+                    $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
                 }
             }
-            
+
             // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
-          }
+        }
         // dd($total_qty,$total_value,$sales->last_amend_no,$sales->elc_amend_date);
 
         // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name,$amendment_condition_levis];
+        $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}', '{AMEND_CONDITION_LEVIS}'];
+        $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name, $amendment_condition_levis];
 
-        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
-        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
-        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_one) : '';
+        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_two) : '';
+        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_three) : '';
 
+        if ($sales->mr_buyer->b_id == 47) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '.pdf');
+        } elseif ($sales->mr_buyer->b_id == 68) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales', 'sales_order'));
 
+            $pdf->output();
+            $dom_pdf = $pdf->getDomPDF();
 
+            $canvas = $dom_pdf->get_canvas();
+            $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
 
-      if($sales->mr_buyer->b_id==47){
-        $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
-        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
-      }
-      elseif($sales->mr_buyer->b_id==68){
-        $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '.pdf');
 
-        $pdf->output();
-        $dom_pdf = $pdf->getDomPDF();
+        } elseif ($sales->mr_buyer->b_id == 49) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '.pdf');
+        } elseif ($sales->mr_buyer->b_id == 44) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-jcp', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '.pdf');
+        } else {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '.pdf');
 
-        $canvas = $dom_pdf ->get_canvas();
-        $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
-
-        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
-
-
-
-      }
-      elseif($sales->mr_buyer->b_id==49){
-        $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales','sales_order'));
-        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
-      }
-      elseif($sales->mr_buyer->b_id==44){
-        $pdf = PDF::loadView('merch.salescontract.report-pdf-jcp', compact('sales','sales_order'));
-        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
-      }
-      else{
-        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
-        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
-
-      }
+        }
 
     }
 
     public function amendPdf(int $id)
     {
-        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+        $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->where('id', $id)->first();
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)->orderBy('id', 'asc')
             ->get()->keyBy('id');
         $lastPopAmend = $amend->toArray();
         array_pop($lastPopAmend);
         // dd($lastPopAmend);
-        $lastAmend['contract_qty'] = collect($lastPopAmend)->sum('contract_qty')??0;
-        $lastAmend['contract_value'] = collect($lastPopAmend)->sum('contract_value')??0;
+        $lastAmend['contract_qty'] = collect($lastPopAmend)->sum('contract_qty') ?? 0;
+        $lastAmend['contract_value'] = collect($lastPopAmend)->sum('contract_value') ?? 0;
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
-        $sales->last_amend_no = collect($amend)->last()->amend_no??'';
-        $sales->last_amend_date = collect($amend)->last()->elc_amend_date??'';
+        $sales->last_amend_no = collect($amend)->last()->amend_no ?? '';
+        $sales->last_amend_date = collect($amend)->last()->elc_amend_date ?? '';
 
-        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
-        if($sales->mr_buyer_b_id == 47){
+        if ($sales->mr_buyer_b_id == 47) {
 
             $sales_order = DB::table('cm_sales_contract_order AS co')
-            ->select([
-                "co.*",
-                "m.po_no as order_code",
-                "m.mr_order_entry_order_id as order_id",
-                "m.po_qty",
-                "m.po_ex_fty as order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description',
-                "o.mr_style_stl_id"
-            ])
-            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
-            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
-            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('order_delivery_date', 'ASC')
-            ->where('cm_sales_contract_id',$id)
-            ->whereNotNull('m.po_no')
-            ->get();
+                ->select([
+                    "co.*",
+                    "m.po_no as order_code",
+                    "m.mr_order_entry_order_id as order_id",
+                    "m.po_qty",
+                    "m.po_ex_fty as order_delivery_date",
+                    "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
+                    "o.mr_style_stl_id",
+                ])
+                ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->orderBy('order_delivery_date', 'ASC')
+                ->where('cm_sales_contract_id', $id)
+                ->whereNotNull('m.po_no')
+                ->get();
 
-
-            $description_with_po = collect($sales_order)->groupBy('stl_description')->map(function($q){
-                return implode(', ',collect($q)->map(function($p){
-                    $exploded_array = explode('-',$p->order_code);
+            $description_with_po = collect($sales_order)->groupBy('stl_description')->map(function ($q) {
+                return implode(', ', collect($q)->map(function ($p) {
+                    $exploded_array = explode('-', $p->order_code);
                     // return explode('-',$p->order_code)[0];
                     return reset($exploded_array);
                 })->unique()->all());
 
             })
-            ->all();
+                ->all();
 
             $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
-            $latest_date_of_shipment =date('Y-m-d',strTotime($order_delivery_date->last())) ;
-            $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days',strTotime($latest_date_of_shipment)));
+            $latest_date_of_shipment = date('Y-m-d', strTotime($order_delivery_date->last()));
+            $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days', strTotime($latest_date_of_shipment)));
 
-            $sales_order =collect($sales_order)->groupBy('order_code', true)
-            ->map(function($q){
-                $p = (object)[];
-                $p = $q->first();
-                $p->order_qty = $q->sum('po_qty');
-                $p->contract_value = $p->order_qty * $p->contract_fob;
-                return $p;
-            })->sortBy('id');
+            $sales_order = collect($sales_order)->groupBy('order_code', true)
+                ->map(function ($q) {
+                    $p = (object) [];
+                    $p = $q->first();
+                    $p->order_qty = $q->sum('po_qty');
+                    $p->contract_value = $p->order_qty * $p->contract_fob;
+                    return $p;
+                })->sortBy('id');
             // dd($sales_order);
-
-
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
 
         }
 
-        if($sales->mr_buyer_b_id == 47)
-        {
+        if ($sales->mr_buyer_b_id == 47) {
             $sales->shipment_date = $latest_date_of_shipment;
             $sales->last_order_delivery_date = $expiry_date_of_shipment;
         }
 
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+        $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}'];
+        $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name];
         $orderDept = array_keys($sales_order->toArray());
 
         $orders = [];
@@ -1589,7 +1570,7 @@ class SalesContractController extends Controller
         foreach ($orderDept as $value) {
             // foreach()
             $order_dep = explode('-', $value);
-            if(count($order_dep) > 0){
+            if (count($order_dep) > 0) {
                 $depts[] = $order_dep[1];
             }
             $orders[] = $order_dep[0];
@@ -1603,22 +1584,22 @@ class SalesContractController extends Controller
 
         // dd($sales, $sales_order, $details);
 
-        if($sales->mr_buyer->b_id==47){
-            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales','sales_order', 'details', 'lastAmend','description_with_po'));
-            return $pdf->stream('sales-contract-amendment'.$sales->lc_contract_no.'.pdf');
+        if ($sales->mr_buyer->b_id == 47) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales', 'sales_order', 'details', 'lastAmend', 'description_with_po'));
+            return $pdf->stream('sales-contract-amendment' . $sales->lc_contract_no . '.pdf');
         }
 
     }
 
-    public function amendment_report_pdf_download($sales_id,$amendment_id)
+    public function amendment_report_pdf_download($sales_id, $amendment_id)
     {
-        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $sales_id)->first();
+        $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->where('id', $sales_id)->first();
         $amend = SalesContractAmend::find($amendment_id);
         $sales->total_qty = $amend->contract_qty;
         $sales->total_value = $amend->contract_value;
 
-        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
         $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
@@ -1627,60 +1608,57 @@ class SalesContractController extends Controller
                 "m.order_id",
                 "m.order_qty",
                 "m.order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_description'
+                "b.agent_fob", 's.stl_no', 's.stl_description',
             ])
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
             ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
             ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-            ->where([['cm_sales_contract_id',$sales_id],['cm_sales_contract_amend_id',$amendment_id]])
+            ->where([['cm_sales_contract_id', $sales_id], ['cm_sales_contract_amend_id', $amendment_id]])
             ->get();
 
-        if($sales->mr_buyer_b_id == 47)
-        {
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
+        if ($sales->mr_buyer_b_id == 47) {
+            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
 
-        }else{
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+        } else {
+            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
         }
-        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
         $sales->last_amend_no = collect($sales_order)->count() > 0 ? $amend->amend_no : '';
 
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+        $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}'];
+        $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name];
 
-        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
-        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
-        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
-        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
-        if($sales->mr_buyer->b_id==47){
-            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
-            return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'-amendment.pdf');
-        }
-        elseif($sales->mr_buyer->b_id==68){
-            $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
-            return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'-amendment.pdf');
-        }
-        else{
-            $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
-            return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'-amendment.pdf');
+        $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_one) : '';
+        $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_two) : '';
+        $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_three) : '';
+        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales', 'sales_order'));
+        if ($sales->mr_buyer->b_id == 47) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '-amendment.pdf');
+        } elseif ($sales->mr_buyer->b_id == 68) {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '-amendment.pdf');
+        } else {
+            $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales', 'sales_order'));
+            return $pdf->stream('sales-contract-' . $sales->lc_contract_no . '-amendment.pdf');
 
         }
         //return $pdf->download('sales-contract-'.$sales->lc_contract_no.'-amendment-'.$amend->amend_no.'.pdf');
     }
 
-    public function send_report_via_mail(int $id,int $type)
+    public function send_report_via_mail(int $id, int $type)
     {
         $data['type'] = 'error';
         try {
-            $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+            $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->where('id', $id)->first();
             $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
                 ->get()->keyBy('id');
             $sales->total_qty = collect($amend)->sum('contract_qty');
             $sales->total_value = collect($amend)->sum('contract_value');
 
-            $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-            $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+            $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+            $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
             $sales_order = DB::table('cm_sales_contract_order AS co')
                 ->select([
@@ -1689,71 +1667,68 @@ class SalesContractController extends Controller
                     "m.order_id",
                     "m.order_qty",
                     "m.order_delivery_date",
-                    "b.agent_fob",'s.stl_no','s.stl_description'
+                    "b.agent_fob", 's.stl_no', 's.stl_description',
                 ])
                 ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
                 ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
                 ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
                 ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-                ->where('cm_sales_contract_id',$id)
+                ->where('cm_sales_contract_id', $id)
                 ->get();
-            if($sales->mr_buyer_b_id == 47)
-            {
-                $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
+            if ($sales->mr_buyer_b_id == 47) {
+                $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
 
-            }else{
-                $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+            } else {
+                $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
             }
-            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
 
             $sales->last_amend_no = collect($amend)->last()->amend_no;
 
-            $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-            $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+            $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}'];
+            $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name];
 
-            $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
-            $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
-            $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+            $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_one) : '';
+            $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_two) : '';
+            $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_three) : '';
 
-            $data['filename'] = str_replace('--','-',str_replace([' ','&'],['-'],strtolower($sales->mr_buyer->b_name))).'-sales-contract.pdf';
+            $data['filename'] = str_replace('--', '-', str_replace([' ', '&'], ['-'], strtolower($sales->mr_buyer->b_name))) . '-sales-contract.pdf';
             $data['folder_name'] = date('d-m-Y');
-            $old_file =  public_path('/assets/files/sales-contract-report/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
-            if(File::exists($old_file)) {
+            $old_file = public_path('/assets/files/sales-contract-report/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
+            if (File::exists($old_file)) {
                 File::deleteDirectory($old_file);
             }
             // dd($data);
-            $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
-            if(!File::exists($data['path'])) {
+            $data['path'] = public_path('/assets/files/sales-contract-report/' . $data['folder_name']);
+            if (!File::exists($data['path'])) {
 
-                File::makeDirectory($data['path'], 755,true);
+                File::makeDirectory($data['path'], 755, true);
             }
 
-            PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);
+            PDF::loadView('merch.salescontract.report-pdf', compact('sales', 'sales_order'))->save($data['path'] . '/' . $data['filename']);
 
-            if($type == 1)
-            {
-                $data['subject'] = $sales->mr_buyer->b_name.' Sales Contract '.$sales->lc_contract_no;
-                $data['body'] = 'This is to inform you that buyer <b>'.$sales->mr_buyer->b_name.'</b> new sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+            if ($type == 1) {
+                $data['subject'] = $sales->mr_buyer->b_name . ' Sales Contract ' . $sales->lc_contract_no;
+                $data['body'] = 'This is to inform you that buyer <b>' . $sales->mr_buyer->b_name . '</b> new sales contract <b>"' . $sales->lc_contract_no . '"</b> file is attached.';
 
                 $teams = collect(DB::table('mr_team_user')
-                ->join('mr_teams','mr_team_user.mr_team_id','=','mr_teams.id')
-                ->select('user_id')
-                ->where([['mr_teams.mr_buyer_id',$sales->mr_buyer->b_id],['team_lead',1]])
-                ->get())->pluck('user_id');
+                        ->join('mr_teams', 'mr_team_user.mr_team_id', '=', 'mr_teams.id')
+                        ->select('user_id')
+                        ->where([['mr_teams.mr_buyer_id', $sales->mr_buyer->b_id], ['team_lead', 1]])
+                        ->get())->pluck('user_id');
                 $management_users = collect(User::permission('Sales Contract Report')->get())->pluck('id');
                 $notified_users = collect($management_users)->merge($teams);
-                $users = User::whereIn('id',$notified_users)->get();
-                if(!$users->isEmpty())
-                {
+                $users = User::whereIn('id', $notified_users)->get();
+                if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify((new SendEmailWithAttachment($data))->delay(now()->addSeconds(2)));
                     }
                 }
-            }else{
+            } else {
                 $data['sales'] = $sales;
                 $data['sales_order'] = $sales_order;
-                $data['subject'] = 'Sales Contract '.$sales->lc_contract_no;
-                $data['body'] = 'This is to inform you that your new sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+                $data['subject'] = 'Sales Contract ' . $sales->lc_contract_no;
+                $data['body'] = 'This is to inform you that your new sales contract <b>"' . $sales->lc_contract_no . '"</b> file is attached.';
                 $buyer = Buyer::find($sales->mr_buyer->b_id);
                 $data['email'] = $buyer->buyer_email;
                 SendEmailToBuyerWithAttachment::dispatch($data)->delay(now()->addSeconds(2));
@@ -1769,22 +1744,20 @@ class SalesContractController extends Controller
     }
     public function transfer_to_commercial($id)
     {
-        $data['type']= 'error';
+        $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $sales = SalesContract::with('mr_buyer','mr_unit')->find($id);
-            $buyer_contact = DB::table('mr_buyer_contact')->where('b_id',$sales->mr_buyer->b_id)->first();
-            if($buyer_contact)
-            {
+            $sales = SalesContract::with('mr_buyer', 'mr_unit')->find($id);
+            $buyer_contact = DB::table('mr_buyer_contact')->where('b_id', $sales->mr_buyer->b_id)->first();
+            if ($buyer_contact) {
                 $sales->update([
                     'buyer_status' => 1,
                     'approved_by' => auth()->user()->id,
-                    'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null
+                    'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null,
                 ]);
                 DB::commit();
-                if($sales->buyer_status == 1)
-                {
-                    $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+                if ($sales->buyer_status == 1) {
+                    $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->where('id', $id)->first();
 
                     $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
                         ->get()->keyBy('id');
@@ -1792,259 +1765,235 @@ class SalesContractController extends Controller
                     $sales->total_qty = collect($amend)->sum('contract_qty');
                     $sales->total_value = collect($amend)->sum('contract_value');
 
-                    $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-                    $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+                    $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+                    $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
-                    if($sales->mr_buyer_b_id == 47){
-                        
+                    if ($sales->mr_buyer_b_id == 47) {
+
                         $sales_order = DB::table('cm_sales_contract_order AS co')
-                        ->select([
-                            "co.*",
-                            "m.po_no as order_code",
-                            "m.mr_order_entry_order_id as order_id",
-                            "m.po_qty",
-                            "m.po_ex_fty as order_delivery_date",
-                            "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description','scm.amend_no'
-                        ])
-                        ->leftJoin('cm_sales_contract_amend AS scm', 'scm.id', '=', 'co.cm_sales_contract_amend_id')
-                        ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
-                        ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
-                        ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
-                        ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-                        ->orderBy('order_delivery_date', 'ASC')
-                        ->where('co.cm_sales_contract_id',$id)
-                        ->where('scm.amend_no', 0)
-                        ->whereNotNull('m.po_no')
-                        ->get();
+                            ->select([
+                                "co.*",
+                                "m.po_no as order_code",
+                                "m.mr_order_entry_order_id as order_id",
+                                "m.po_qty",
+                                "m.po_ex_fty as order_delivery_date",
+                                "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description', 'scm.amend_no',
+                            ])
+                            ->leftJoin('cm_sales_contract_amend AS scm', 'scm.id', '=', 'co.cm_sales_contract_amend_id')
+                            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+                            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+                            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+                            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                            ->orderBy('order_delivery_date', 'ASC')
+                            ->where('co.cm_sales_contract_id', $id)
+                            ->where('scm.amend_no', 0)
+                            ->whereNotNull('m.po_no')
+                            ->get();
 
                         $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
 
-                        $latest_date_of_shipment =date('Y-m-d',strTotime($order_delivery_date->last())) ;
-                        $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days',strTotime($latest_date_of_shipment)));
+                        $latest_date_of_shipment = date('Y-m-d', strTotime($order_delivery_date->last()));
+                        $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days', strTotime($latest_date_of_shipment)));
 
-                        $sales_order =collect($sales_order)->groupBy('order_code', true)
-                        ->map(function($q){
-                            $p = (object)[];
-                            $p = $q->first();
-                            $p->order_qty = $q->sum('po_qty');
-                            $p->contract_value = $p->order_qty * $p->contract_fob;
-                            return $p;
-                        })->sortBy('id');
+                        $sales_order = collect($sales_order)->groupBy('order_code', true)
+                            ->map(function ($q) {
+                                $p = (object) [];
+                                $p = $q->first();
+                                $p->order_qty = $q->sum('po_qty');
+                                $p->contract_value = $p->order_qty * $p->contract_fob;
+                                return $p;
+                            })->sortBy('id');
 
                         $sales->total_qty = collect($sales_order)->sum('order_qty');
                         $sales->total_value = collect($sales_order)->sum('contract_value');
 
-                    }
-                    elseif($sales->mr_buyer_b_id == 49)
-                    {
+                    } elseif ($sales->mr_buyer_b_id == 49) {
                         $sales_order = DB::table('cm_sales_contract_order AS co')
-                        ->select([
-                            "co.*",
-                            "m.po_no as order_code",
-                            "m.country_address as country_address",
-                            "m.mr_order_entry_order_id as order_id",
-                            DB::raw("SUM(m.po_qty) as order_qty"),
-                            DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
-                            "m.po_ex_fty as order_delivery_date",
-                            "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
-                        ])
-                        ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
-                        ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
-                        ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
-                        ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-                        ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-                        ->where('cm_sales_contract_id',$id)
-                        ->whereNotNull('m.po_no')
-                        ->groupBy('m.po_no')
-                        ->get();
+                            ->select([
+                                "co.*",
+                                "m.po_no as order_code",
+                                "m.country_address as country_address",
+                                "m.mr_order_entry_order_id as order_id",
+                                DB::raw("SUM(m.po_qty) as order_qty"),
+                                DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
+                                "m.po_ex_fty as order_delivery_date",
+                                "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
+                            ])
+                            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+                            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+                            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+                            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                            ->where('cm_sales_contract_id', $id)
+                            ->whereNotNull('m.po_no')
+                            ->groupBy('m.po_no')
+                            ->get();
                         $sales->total_qty = collect($sales_order)->sum('order_qty');
                         $sales->total_value = collect($sales_order)->sum('contract_value');
 
-                    }
-                    elseif($sales->mr_buyer_b_id == 68)
-                    {
+                    } elseif ($sales->mr_buyer_b_id == 68) {
                         $sales_order = DB::table('cm_sales_contract_order AS co')
-                        ->select([
-                            "co.*",
-                            "m.order_code",
-                            "m.order_id",
-                            "m.order_qty",
-                            "m.order_delivery_date",
-                            "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
-                        ])
-                        ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-                        ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-                        ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-                        ->orderBy('order_delivery_date', 'ASC')
-                        ->where('cm_sales_contract_id',$id)
-                        ->get();
-
+                            ->select([
+                                "co.*",
+                                "m.order_code",
+                                "m.order_id",
+                                "m.order_qty",
+                                "m.order_delivery_date",
+                                "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
+                            ])
+                            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                            ->orderBy('order_delivery_date', 'ASC')
+                            ->where('cm_sales_contract_id', $id)
+                            ->get();
 
                         $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
 
                         $fabric_info = DB::table('mr_order_bom_costing_booking as a')
-                        ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
-                        ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
-                        ->whereIn('order_id',$order_ids)
-                        ->whereIn('mr_cat_item_id',[23,227])
-                        ->select('a.order_id','b.sup_name','c.art_name')
-                        ->get()->keyBy('order_id');
-                        $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
+                            ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+                            ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+                            ->whereIn('order_id', $order_ids)
+                            ->whereIn('mr_cat_item_id', [23, 227])
+                            ->select('a.order_id', 'b.sup_name', 'c.art_name')
+                            ->get()->keyBy('order_id');
+                        $sales_order = collect($sales_order)->map(function ($q) use ($fabric_info) {
 
-                            $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';
-                            $q->fab_art =  $fabric_info[$q->mr_order_entry_order_id]->art_name??'';
+                            $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name ?? '';
+                            $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name ?? '';
 
                             return $q;
                         });
 
-                    }
-                    else{
+                    } else {
                         $sales_order = DB::table('cm_sales_contract_order AS co')
-                        ->select([
-                            "co.*",
-                            "m.order_code",
-                            "m.order_id",
-                            "m.order_qty",
-                            "m.order_delivery_date",
-                            "b.agent_fob",'s.stl_no','s.stl_description'
-                        ])
-                        ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-                        ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-                        ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-                        ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-                        ->where('cm_sales_contract_id',$id)
-                        ->get();
+                            ->select([
+                                "co.*",
+                                "m.order_code",
+                                "m.order_id",
+                                "m.order_qty",
+                                "m.order_delivery_date",
+                                "b.agent_fob", 's.stl_no', 's.stl_description',
+                            ])
+                            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+                            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+                            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+                            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+                            ->where('cm_sales_contract_id', $id)
+                            ->get();
                     }
 
-                    if($sales->mr_buyer_b_id == 47)
-                    {
+                    if ($sales->mr_buyer_b_id == 47) {
                         $sales->shipment_date = date('d/M/Y', strtotime($latest_date_of_shipment));
                         $sales->last_order_delivery_date = date('d/M/Y', strtotime($expiry_date_of_shipment));
 
-
-                    }else{
-                        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
-                        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+                    } else {
+                        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+                        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
                     }
 
-                    if($sales->mr_buyer->b_id == 49 && count($amend) > 1){
+                    if ($sales->mr_buyer->b_id == 49 && count($amend) > 1) {
 
-                            foreach ($amend as $key => $element) {
-                                if ($element['amend_no'] == 0) {
-                                    unset($amend[$key]);
-                                }else{
-                                    $sales->amend_info =  $amend;
-                                    $sales->amend_row_span = count($amend);
-                                }
+                        foreach ($amend as $key => $element) {
+                            if ($element['amend_no'] == 0) {
+                                unset($amend[$key]);
+                            } else {
+                                $sales->amend_info = $amend;
+                                $sales->amend_row_span = count($amend);
                             }
-                    }else{
+                        }
+                    } else {
                         $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
                         $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
                     }
 
                     $amendment_condition_levis = '';
-                    if($sales->mr_buyer_b_id == 68){
+                    if ($sales->mr_buyer_b_id == 68) {
 
                         $total_qty = $sales->total_qty;
                         $total_value = $sales->total_value;
                         // dd($amend->toArray());
                         $lastPopAmend = $amend->toArray();
                         array_pop($lastPopAmend);
-                        
-                        $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty')??0;
-                        $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value')??0;
+
+                        $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty') ?? 0;
+                        $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value') ?? 0;
                         $qty_difference = $total_qty - $lastAmend_contract_qty;
-                        $value_difference = $total_value - $lastAmend_contract_value ;
-                        if($sales->last_amend_no != 0){
-                            if($qty_difference >=0 && $value_difference>=0){
-                                $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
-                            }else if($qty_difference < 0 && $value_difference < 0){
-                                $amendment_condition_levis = 'Amend on '. date('F j, Y',strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
+                        $value_difference = $total_value - $lastAmend_contract_value;
+                        if ($sales->last_amend_no != 0) {
+                            if ($qty_difference >= 0 && $value_difference >= 0) {
+                                $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
+                            } else if ($qty_difference < 0 && $value_difference < 0) {
+                                $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to reduced qty & value.';
                             }
                         }
-                        
+
                         // dd($total_qty,$total_value,$lastPopAmend,$lastAmend_contract_qty,$lastAmend_contract_value);
                     }
                     // dd($total_qty,$total_value,$sales->last_amend_no,$sales->elc_amend_date);
 
                     // $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-                    $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}','{AMEND_CONDITION_LEVIS}'];
-                    $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name,$amendment_condition_levis];
+                    $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}', '{AMEND_CONDITION_LEVIS}'];
+                    $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name, $amendment_condition_levis];
 
-                    $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
-                    $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
-                    $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+                    $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_one) : '';
+                    $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_two) : '';
+                    $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_three) : '';
 
-
-
-
-                
-
-                    $data['filename'] = str_replace('--','-',str_replace([' ','&'],['-'],strtolower($sales->mr_buyer->b_name))).'-sales-contract.pdf';
-                    $data['folder_name'] = date("Y").'/'.date("m").'/'.date("d").'/';
-                    $old_file =  public_path('/assets/files/sales-contract-report/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
-                    if(File::exists($old_file)) {
+                    $data['filename'] = str_replace('--', '-', str_replace([' ', '&'], ['-'], strtolower($sales->mr_buyer->b_name))) . '-sales-contract.pdf';
+                    $data['folder_name'] = date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                    $old_file = public_path('/assets/files/sales-contract-report/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
+                    if (File::exists($old_file)) {
                         File::deleteDirectory($old_file);
                     }
                     // dd($data);
-                    $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
-                    if(!File::exists($data['path'])) {
+                    $data['path'] = public_path('/assets/files/sales-contract-report/' . $data['folder_name']);
+                    if (!File::exists($data['path'])) {
 
-                        File::makeDirectory($data['path'], 755,true);
+                        File::makeDirectory($data['path'], 755, true);
                     }
-                    if($sales->mr_buyer->b_id==47){
-                        $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
-                        
-                    }
-                    elseif($sales->mr_buyer->b_id==68){
-                        $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
-    
+                    if ($sales->mr_buyer->b_id == 47) {
+                        $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales', 'sales_order'));
+
+                    } elseif ($sales->mr_buyer->b_id == 68) {
+                        $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales', 'sales_order'));
+
                         $pdf->output();
                         $dom_pdf = $pdf->getDomPDF();
-    
-                        $canvas = $dom_pdf ->get_canvas();
+
+                        $canvas = $dom_pdf->get_canvas();
                         $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
-    
-                        
-    
-    
-    
-                    }
-                    elseif($sales->mr_buyer->b_id==49){
-                        $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales','sales_order'));
-                        
-                    }
-                    elseif($sales->mr_buyer->b_id==44){
-                        $pdf = PDF::loadView('merch.salescontract.report-pdf-jcp', compact('sales','sales_order'));
-                        
-                    }
-                    else{
-                        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
-                        
-    
+
+                    } elseif ($sales->mr_buyer->b_id == 49) {
+                        $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales', 'sales_order'));
+
+                    } elseif ($sales->mr_buyer->b_id == 44) {
+                        $pdf = PDF::loadView('merch.salescontract.report-pdf-jcp', compact('sales', 'sales_order'));
+
+                    } else {
+                        $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales', 'sales_order'));
+
                     }
 
-                    $pdf->save($data['path'].'/'.$data['filename']);
+                    $pdf->save($data['path'] . '/' . $data['filename']);
                     $data['btn_link'] = url('merch/sales_contract/sales_contract_report/' . $sales->id);
-                    $data['subject'] = $sales->mr_buyer->b_name.' Approved Sales Contract '.$sales->lc_contract_no;
-                    $data['body'] = 'This is to inform you that buyer <b>'.$sales->mr_buyer->b_name.'</b> approved sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+                    $data['subject'] = $sales->mr_buyer->b_name . ' Approved Sales Contract ' . $sales->lc_contract_no;
+                    $data['body'] = 'This is to inform you that buyer <b>' . $sales->mr_buyer->b_name . '</b> approved sales contract <b>"' . $sales->lc_contract_no . '"</b> file is attached.';
                     $users = User::permission('Sales Contract Approval Notification')->get();
                     // dd($users);
-                    if(!$users->isEmpty())
-                    {
+                    if (!$users->isEmpty()) {
                         foreach ($users as $user) {
                             $user->notify((new NotifyEmailWithAttachment($data))->delay(now()->addSeconds(2)));
                         }
                     }
                     $data['type'] = 'success';
                     $data['message'] = 'Sales contract approved successfully';
-                }else{
+                } else {
                     $data['message'] = 'Failed to approve';
                 }
-            }else{
+            } else {
                 $data['message'] = 'Buyer has no contact person. Please create contact person first!';
             }
-
 
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -2055,29 +2004,27 @@ class SalesContractController extends Controller
 
     public function transfer_to_commercial_copy($id)
     {
-        $data['type']= 'error';
+        $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $sales = SalesContract::with('mr_buyer','mr_unit')->find($id);
-            $buyer_contact = DB::table('mr_buyer_contact')->where('b_id',$sales->mr_buyer->b_id)->first();
-            if($buyer_contact)
-            {
+            $sales = SalesContract::with('mr_buyer', 'mr_unit')->find($id);
+            $buyer_contact = DB::table('mr_buyer_contact')->where('b_id', $sales->mr_buyer->b_id)->first();
+            if ($buyer_contact) {
                 $sales->update([
                     'buyer_status' => 1,
                     'approved_by' => auth()->user()->id,
-                    'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null
+                    'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null,
                 ]);
                 DB::commit();
-                if($sales->buyer_status == 1)
-                {
-                    $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->find($id);
+                if ($sales->buyer_status == 1) {
+                    $sales = SalesContract::with('mr_buyer', 'mr_unit', 'approver', 'buyer_contact')->find($id);
                     $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
                         ->get()->keyBy('id');
                     $sales->total_qty = collect($amend)->sum('contract_qty');
                     $sales->total_value = collect($amend)->sum('contract_value');
                     //Buyer Bank and Address
-                    $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
-                    $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+                    $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
+                    $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
 
                     $sales_order = DB::table('cm_sales_contract_order AS co')
                         ->select([
@@ -2086,66 +2033,63 @@ class SalesContractController extends Controller
                             "m.order_id",
                             "m.order_qty",
                             "m.order_delivery_date",
-                            "b.agent_fob",'s.stl_no','s.stl_description'
+                            "b.agent_fob", 's.stl_no', 's.stl_description',
                         ])
                         ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
                         ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
                         ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
                         ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
-                        ->where('cm_sales_contract_id',$id)
+                        ->where('cm_sales_contract_id', $id)
                         ->get();
 
-                    if($sales->mr_buyer_b_id == 47)
-                    {
-                        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
+                    if ($sales->mr_buyer_b_id == 47) {
+                        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
 
-                    }else{
-                        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+                    } else {
+                        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
                     }
-                    $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+                    $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
 
                     $sales->last_amend_no = count($amend) > 0 ? collect($amend)->last()->amend_no : '';
 
-                    $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
-                    $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+                    $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}'];
+                    $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name];
 
-                    $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
-                    $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
-                    $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
+                    $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_one) : '';
+                    $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_two) : '';
+                    $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key, $replace_key_value, $sales->mr_buyer->terms_conditions_three) : '';
 
-                    $data['filename'] = str_replace('--','-',str_replace([' ','&'],['-'],strtolower($sales->mr_buyer->b_name))).'-sales-contract.pdf';
+                    $data['filename'] = str_replace('--', '-', str_replace([' ', '&'], ['-'], strtolower($sales->mr_buyer->b_name))) . '-sales-contract.pdf';
                     $data['folder_name'] = date('d/m/Y');
-                    $old_file =  public_path('/assets/files/sales-contract-report/'.date("d-m-Y",strtotime(date('Y-m-d')." -1 day")));
-                    if(File::exists($old_file)) {
+                    $old_file = public_path('/assets/files/sales-contract-report/' . date("d-m-Y", strtotime(date('Y-m-d') . " -1 day")));
+                    if (File::exists($old_file)) {
                         File::deleteDirectory($old_file);
                     }
                     // dd($data);
-                    $data['path'] = public_path('/assets/files/sales-contract-report/'.$data['folder_name']);
-                    if(!File::exists($data['path'])) {
+                    $data['path'] = public_path('/assets/files/sales-contract-report/' . $data['folder_name']);
+                    if (!File::exists($data['path'])) {
 
-                        File::makeDirectory($data['path'], 755,true);
+                        File::makeDirectory($data['path'], 755, true);
                     }
 
-                    PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'))->save($data['path'].'/'.$data['filename']);
+                    PDF::loadView('merch.salescontract.report-pdf', compact('sales', 'sales_order'))->save($data['path'] . '/' . $data['filename']);
                     $data['btn_link'] = url('merch/sales_contract/sales_contract_report/' . $sales->id);
-                    $data['subject'] = $sales->mr_buyer->b_name.' Approved Sales Contract '.$sales->lc_contract_no;
-                    $data['body'] = 'This is to inform you that buyer <b>'.$sales->mr_buyer->b_name.'</b> approved sales contract <b>"'.$sales->lc_contract_no.'"</b> file is attached.';
+                    $data['subject'] = $sales->mr_buyer->b_name . ' Approved Sales Contract ' . $sales->lc_contract_no;
+                    $data['body'] = 'This is to inform you that buyer <b>' . $sales->mr_buyer->b_name . '</b> approved sales contract <b>"' . $sales->lc_contract_no . '"</b> file is attached.';
                     $users = User::permission('Sales Contract Approval Notification')->get();
-                    if(!$users->isEmpty())
-                    {
+                    if (!$users->isEmpty()) {
                         foreach ($users as $user) {
                             $user->notify((new NotifyEmailWithAttachment($data))->delay(now()->addSeconds(2)));
                         }
                     }
                     $data['type'] = 'success';
                     $data['message'] = 'Sales contract approved successfully';
-                }else{
+                } else {
                     $data['message'] = 'Failed to approve';
                 }
-            }else{
+            } else {
                 $data['message'] = 'Buyer has no contact person. Please create contact person first!';
             }
-
 
         } catch (\Throwable $th) {
             DB::rollBack();

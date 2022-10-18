@@ -223,8 +223,8 @@ class OrderBookingController extends Controller
                         }else if($bookingdetail['depends_on'] == '3'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
 
-                                if($bookingdetail['item_name'] == 'Zipper'){
-                                   
+                                if($bookingdetail['item_name'] == 'Zipper' || $bookingdetail['item_name'] == 'Hidden Zipper'){
+                                  
                                         foreach ($po['poSize'] as $key => $value) {
 
                                             if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
@@ -1461,6 +1461,7 @@ class OrderBookingController extends Controller
                     }
                     
                     $bd_data->rowspan = $rowspan;
+
                     return $bd_data;
                 });
                 

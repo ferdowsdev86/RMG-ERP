@@ -18,6 +18,11 @@ $segment5 = request()->segment(5);
             <a href="{{ url('/production') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Production Dashboard</span></a>
         </li>
         @endif
+        @if($user->can('Manage Production Dashboard'))
+        <li class="@if($segment2 == 'reports' && $segment3=='builder') active @endif">
+             <a href="{{ url('production/reports/builder')}}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
+            </li>
+        @endif
         @if($user->can('Manage Export Invoice'))
         <li class="{{ $segment3 == 'export-invoice'?'active':'' }}">
             <a href="{{ url('/production/export-invoice') }}" class="iq-waves-effect"><i class="las la-file-export"></i><span>Export Invoice</span></a>

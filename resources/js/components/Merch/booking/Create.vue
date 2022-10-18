@@ -167,12 +167,12 @@
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
                                                 <td class="text-center">
-                                                    <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper'">
+                                                    <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                             <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
-                                                        <div v-if="item.item_name === 'Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                             <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
@@ -225,7 +225,7 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else-if="singleBom.item_name === 'Zipper'">
+                    <div v-else-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
@@ -423,7 +423,7 @@
                                                 <th class="vertical-align">Garment Qty </th>
                                                 <th class="vertical-align">Require Qty</th>
                                                 <th width="180" class="vertical-align">Booking Qty</th>
-                                                <th class="vertical-align" v-if="singleBom.item_name === 'Zipper'" width="80">Measurements</th>
+                                                <th class="vertical-align" v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'" width="80">Measurements</th>
                                             </tr>
                                             
                                         </thead>
@@ -452,7 +452,7 @@
                                                     <td> 
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="orderDeta.orderBom.booking_qty">
                                                     </td>
-                                                    <td v-if="singleBom.item_name === 'Zipper'">
+                                                    <td v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
                                                         <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
                                                     </td>
                                                 </tr>
@@ -478,7 +478,7 @@
                                                     <td> 
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="data.booking_qty">
                                                     </td>
-                                                    <td v-if="singleBom.item_name === 'Zipper'">
+                                                    <td v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
                                                         <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
                                                     </td>
                                                 </tr>
@@ -524,7 +524,7 @@
                                                 <th class="vertical-align">Garment Qty </th>
                                                 <th class="vertical-align">Require Qty</th>
                                                 <th width="100" class="vertical-align">Booking Qty</th>
-                                                <th class="vertical-align" v-if="singleBom.item_name === 'Zipper'" width="80">Measurements</th>
+                                                <th class="vertical-align" v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'" width="80">Measurements</th>
                                                 <th class="vertical-align">Total Value</th>
                                             </tr>
                                             
@@ -569,7 +569,7 @@
                                                             <input type="number" step="any" class="form-control cursor-pointer" v-model="data.booking_qty"  @input="zipperTotalValue(data,orderDeta,singleBom,2)">
                                                             
                                                         </td>
-                                                        <td v-if="singleBom.item_name === 'Zipper'">
+                                                        <td v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
                                                             <input type="text" step="any" class="form-control cursor-pointer" v-model="data.size_length" >
                                                         </td>
                                                         <td class="text-right">{{ data.total_value }}</td>
@@ -826,7 +826,7 @@
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
                                     this.singleBom = response.data.summary.item;
-                                }else if(response.data.summary.item.item_name === 'Zipper'){
+                                }else if(response.data.summary.item.item_name === 'Zipper' || response.data.summary.item.item_name === 'Hidden Zipper'){
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;

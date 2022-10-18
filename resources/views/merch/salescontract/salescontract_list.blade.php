@@ -1,101 +1,100 @@
-@extends('merch.layout')
-@section('title', 'Contract Sales List')
-@section('main-content')
-    @push('css')
-        <style>
-            a[href]:after {
-                content: none !important;
-            }
+@extends('merch.layout') @section('title', 'Contract Sales List') @section('main-content') @push('css')
+<style>
+    a[href]:after {
+        content: none !important;
+    }
 
-            thead {
-                display: table-header-group;
-            }
+    thead {
+        display: table-header-group;
+    }
 
-            th {
-                font-size: 12px;
-                font-weight: bold;
-            }
+    th {
+        font-size: 12px;
+        font-weight: bold;
+    }
 
-            #dataTables th:nth-child(2) input {
-                width: 100% !important;
-            }
+    #dataTables th:nth-child(2) input {
+        width: 100% !important;
+    }
 
-            #dataTables th:nth-child(3) input {
-                width: 100% !important;
-            }
+    #dataTables th:nth-child(3) input {
+        width: 100% !important;
+    }
 
-            #dataTables th:nth-child(4) input {
-                width: 100% !important;
-            }
-            #dataTables th:nth-child(5) input {
-                width: 100% !important;
-            }
+    #dataTables th:nth-child(4) input {
+        width: 100% !important;
+    }
+    #dataTables th:nth-child(5) input {
+        width: 100% !important;
+    }
 
-            #dataTables th:nth-child(6) input {
-                width: 100% !important;
-            }
-            #dataTables th:nth-child(7) input {
-                width: 100% !important;
-            }
+    #dataTables th:nth-child(6) input {
+        width: 100% !important;
+    }
+    #dataTables th:nth-child(7) input {
+        width: 100% !important;
+    }
 
-            #dataTables th:nth-child(8) input {
-                width: 100% !important;
-            }
+    #dataTables th:nth-child(8) input {
+        width: 100% !important;
+    }
 
-            .custom-label-warning{
-                background: orange !important;
-                color: #fff !important;
-            }
-            .custom-label-success{
-                background: #2fa360 !important;
-                color: #fff !important;
-            }
+    .custom-label-warning {
+        background: orange !important;
+        color: #fff !important;
+    }
+    .custom-label-success {
+        background: #2fa360 !important;
+        color: #fff !important;
+    }
 
-            .text-warning {
-                color: #c49090 !important;
-            }
+    .text-warning {
+        color: #c49090 !important;
+    }
 
-            table.dataTable thead > tr > td.sorting, table.dataTable thead > tr > td.sorting_asc, table.dataTable thead > tr > td.sorting_desc, table.dataTable thead > tr > th.sorting, table.dataTable thead > tr > th.sorting_asc, table.dataTable thead > tr > th.sorting_desc {
-                padding-right: 16px;
-            }
-            .dropdown-menu{
-            min-width: 60px !important;
-            }
+    table.dataTable thead > tr > td.sorting,
+    table.dataTable thead > tr > td.sorting_asc,
+    table.dataTable thead > tr > td.sorting_desc,
+    table.dataTable thead > tr > th.sorting,
+    table.dataTable thead > tr > th.sorting_asc,
+    table.dataTable thead > tr > th.sorting_desc {
+        padding-right: 16px;
+    }
+    .dropdown-menu {
+        min-width: 60px !important;
+    }
 
-        .dropdown-toggle::after{
-            display: none;
-            content: "none";
-        }
+    .dropdown-toggle::after {
+        display: none;
+        content: "none";
+    }
+</style>
+@endpush
 
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+                <li>
+                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <a href="#">Merchandising</a>
+                </li>
 
-        </style>
-    @endpush
+                <li class="active">Contract Sales List</li>
+            </ul>
+            <!-- /.breadcrumb -->
+        </div>
 
-    <div class="main-content">
-        <div class="main-content-inner">
-            <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-                <ul class="breadcrumb">
-                    <li>
-                        <i class="ace-icon fa fa-home home-icon"></i>
-                        <a href="#">Merchandising</a>
-                    </li>
-
-                    <li class="active">Contract Sales List</li>
-                </ul><!-- /.breadcrumb -->
-            </div>
-
-
-            <div class="page-content">
-                <div class="">
-                    <div class="panel panel-info">
-                        <div class="panel-body">
-                            @include('inc/message')
-                            <div class="row">
-                                <div class="col-xs-12 table-responsive">
-                                    <table id="dataTables" class="table table-striped table-bordered"
-                                           style="display: block; overflow-x: auto; width: 100%;">
-                                        <thead>
-                                        <tr> 
+        <div class="page-content">
+            <div class="">
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        @include('inc/message')
+                        <div class="row">
+                            <div class="col-xs-12 table-responsive">
+                                <table id="dataTables" class="table table-striped table-bordered" style="display: block; overflow-x: auto; width: 100%;">
+                                    <thead>
+                                        <tr>
                                             <th width="5%">SL</th>
                                             <th width="10%">Export LC / Contract No</th>
                                             <th width="10%">Buyer</th>
@@ -106,161 +105,218 @@
                                             <th width="15%">LC Type</th>
                                             <th width="15%">Status</th>
                                             <th width="10%">Action</th>
-                                        </thead>
-                                    </table>
-                                </div><!-- /.col -->
-                            </div><!-- /.row -->
-                        </div><!-- /.page-content -->
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                        <!-- /.row -->
                     </div>
+                    <!-- /.page-content -->
                 </div>
             </div>
         </div>
     </div>
-    @push('js')
-    <script type="text/javascript">
-        var table;
-        $(document).ready(function () {
+</div>
+<div class="modal fade apps-modal delete-contract-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area p-4">
+                <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
+                    @csrf
+                    <div class="col-md-12 text-center">
+                        <h5 class="font-weight-bold">Are you sure you to delete contract <span id="contract_no"></span>?</h5>
+                        <input type="hidden" id="delete_contract_id" name="contract_id" />
+                    </div>
+                    <hr />
+                    <div class="submit-invoice invoice-save-btn text-center">
+                        <button type="button" onclick="$('.delete-contract-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
+                        <button type="button" onclick="deleteContract()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@push('js')
+<script type="text/javascript">
+            var table;
+            $(document).ready(function () {
 
-            var searchable = [1,2, 4, 3,5, 6,7];
-            // var selectable = [2, 3, 7];
+                var searchable = [1,2, 4, 3,5, 6,7];
+                // var selectable = [2, 3, 7];
 
-            var dropdownList = {
+                var dropdownList = {
 
-                '2': [@foreach($buyer as $e) <?php echo "\"$e\"," ?> @endforeach],
-                '3': [@foreach($unit as $e) <?php echo "\"$e\"," ?> @endforeach],
-                '7': ['ELC', 'Contract'],
-            };
+                    '2': [@foreach($buyer as $e) <?php echo "\"$e\"," ?> @endforeach],
+                    '3': [@foreach($unit as $e) <?php echo "\"$e\"," ?> @endforeach],
+                    '7': ['ELC', 'Contract'],
+                };
 
-           table =  $('#dataTables').DataTable({
-                order: [], //reset auto order
-                processing: true,
-                responsive: false,
-                serverSide: true,
-                pagingType: "full_numbers",
-                language: {
-                    processing: '<i class="fa fa-spinner fa-spin f-60" style="font-size:60px;margin-top:50px;z-index:100;"></i>'
-                },
-                dom: "lBftrip",
-                ajax: '{!! url("merch/sales_contract/sales_contract_get_data") !!}',
-                columns: [
-                    
-                    {data: 'serial_no', name: 'serial_no' },
-                    {data: 'lc_contract_no', name: 'lc_contract_no'},
-                    {data: 'b_name', name: 'b_name'},
-                    {data: 'hr_unit_name', name: 'hr_unit_name'},
-                    {data: 'contract_no_by', name: 'contract_no_by'},
-                    {data: 'contract_qty', name: 'contract_qty'},
-                    {data: 'contract_issue_date', name: 'contract_issue_date'},
-                    {data: 'lc_contract_type', name: 'lc_contract_type'},
-                    {data: 'buyer_status', name: 'buyer_status'},
-                    {data: 'action', name: 'action', orderable: false, searchable: false},
-                ],
-                buttons: [
-                    {
-                        extend: 'copy',
-                        className: 'btn-sm btn-info',
-                        exportOptions: {
-                            columns: ':visible'
-                        },
-                        header: false,
-                        footer: true
+               table =  $('#dataTables').DataTable({
+                    order: [], //reset auto order
+                    processing: true,
+                    responsive: false,
+                    serverSide: true,
+                    pagingType: "full_numbers",
+                    language: {
+                        processing: '<i class="fa fa-spinner fa-spin f-60" style="font-size:60px;margin-top:50px;z-index:100;"></i>'
                     },
-                    {
-                        extend: 'csv',
-                        className: 'btn-sm btn-success',
-                        exportOptions: {
-                            columns: ':visible'
-                        },
-                        header: false,
-                        footer: true
-                    },
-                    {
-                        extend: 'excel',
-                        className: 'btn-sm btn-warning',
-                        exportOptions: {
-                            columns: ':visible'
-                        },
-                        header: false,
-                        footer: true
-                    },
-                    {
-                        extend: 'pdf',
-                        className: 'btn-sm btn-primary',
-                        exportOptions: {
-                            columns: ':visible'
-                        },
-                        header: false,
-                        footer: true
-                    },
-                    {
-                        extend: 'print',
-                        className: 'btn-sm btn-default',
-                        exportOptions: {
-                            columns: ':visible'
-                        },
-                        header: false,
-                        footer: true
-                    }
-                ],
-                initComplete: function () {
-                    var api = this.api();
+                    dom: "lBftrip",
+                    ajax: '{!! url("merch/sales_contract/sales_contract_get_data") !!}',
+                    columns: [
 
-                    // Apply the search
-                    api.columns(searchable).every(function () {
-                        var column = this;
-                        var input = document.createElement("input");
-                        input.setAttribute('placeholder', $(column.header()).text());
+                        {data: 'serial_no', name: 'serial_no' },
+                        {data: 'lc_contract_no', name: 'lc_contract_no'},
+                        {data: 'b_name', name: 'b_name'},
+                        {data: 'hr_unit_name', name: 'hr_unit_name'},
+                        {data: 'contract_no_by', name: 'contract_no_by'},
+                        {data: 'contract_qty', name: 'contract_qty'},
+                        {data: 'contract_issue_date', name: 'contract_issue_date'},
+                        {data: 'lc_contract_type', name: 'lc_contract_type'},
+                        {data: 'buyer_status', name: 'buyer_status'},
+                        {data: 'action', name: 'action', orderable: false, searchable: false},
+                    ],
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            className: 'btn-sm btn-info',
+                            exportOptions: {
+                                columns: ':visible'
+                            },
+                            header: false,
+                            footer: true
+                        },
+                        {
+                            extend: 'csv',
+                            className: 'btn-sm btn-success',
+                            exportOptions: {
+                                columns: ':visible'
+                            },
+                            header: false,
+                            footer: true
+                        },
+                        {
+                            extend: 'excel',
+                            className: 'btn-sm btn-warning',
+                            exportOptions: {
+                                columns: ':visible'
+                            },
+                            header: false,
+                            footer: true
+                        },
+                        {
+                            extend: 'pdf',
+                            className: 'btn-sm btn-primary',
+                            exportOptions: {
+                                columns: ':visible'
+                            },
+                            header: false,
+                            footer: true
+                        },
+                        {
+                            extend: 'print',
+                            className: 'btn-sm btn-default',
+                            exportOptions: {
+                                columns: ':visible'
+                            },
+                            header: false,
+                            footer: true
+                        }
+                    ],
+                    initComplete: function () {
+                        var api = this.api();
 
-                        $(input).appendTo($(column.header()).empty())
-                            .on('keyup', function () {
-                                column.search($(this).val(), false, false, true).draw();
+                        // Apply the search
+                        api.columns(searchable).every(function () {
+                            var column = this;
+                            var input = document.createElement("input");
+                            input.setAttribute('placeholder', $(column.header()).text());
+
+                            $(input).appendTo($(column.header()).empty())
+                                .on('keyup', function () {
+                                    column.search($(this).val(), false, false, true).draw();
+                                });
+
+                            $('input', this.column(column).header()).on('click', function (e) {
+                                e.stopPropagation();
                             });
-
-                        $('input', this.column(column).header()).on('click', function (e) {
-                            e.stopPropagation();
                         });
-                    });
 
-                    // each column select list
-                    // api.columns(selectable).every(function (i, x) {
-                    //     var column = this;
+                        // each column select list
+                        // api.columns(selectable).every(function (i, x) {
+                        //     var column = this;
 
-                    //     var select = $('<select><option value="">' + $(column.header()).text() + '</option></select>')
-                    //         .appendTo($(column.header()).empty())
-                    //         .on('change', function (e) {
-                    //             var val = $.fn.dataTable.util.escapeRegex(
-                    //                 $(this).val()
-                    //             );
-                    //             column.search(val ? val : '', true, false).draw();
-                    //             e.stopPropagation();
-                    //         });
+                        //     var select = $('<select><option value="">' + $(column.header()).text() + '</option></select>')
+                        //         .appendTo($(column.header()).empty())
+                        //         .on('change', function (e) {
+                        //             var val = $.fn.dataTable.util.escapeRegex(
+                        //                 $(this).val()
+                        //             );
+                        //             column.search(val ? val : '', true, false).draw();
+                        //             e.stopPropagation();
+                        //         });
 
-                    //     $.each(dropdownList[i], function (j, v) {
-                    //         select.append('<option value="' + v + '">' + v + '</option>')
-                    //     });
-                    // });
-                }
-            });
-        });
-
-        function sendToCommercial(id)
-        {
-
-            $.ajax({
-                url : "{{ url('merch/sales_contract/transfer_to_commercial') }}/"+id,
-                type: 'get',
-                success: function(data)
-                {   
-                    $.notify(data.message,data.type);
-                    if(data.type == 'success')
-                    {
-                        table.ajax.reload(null, false);
+                        //     $.each(dropdownList[i], function (j, v) {
+                        //         select.append('<option value="' + v + '">' + v + '</option>')
+                        //     });
+                        // });
                     }
-                }
+                });
             });
-            
-            
-        }
-    </script>
-    @endpush
-@endsection
+
+            function sendToCommercial(id)
+            {
+
+                $.ajax({
+                    url : "{{ url('merch/sales_contract/transfer_to_commercial') }}/"+id,
+                    type: 'get',
+                    success: function(data)
+                    {
+                        $.notify(data.message,data.type);
+                        if(data.type == 'success')
+                        {
+                            table.ajax.reload(null, false);
+                        }
+                    }
+                });
+
+
+            }
+
+    function rollBackSalesContract(contract_id)
+    {
+      $('#contract_no').text($("#delete_contract").data("contract_no"));
+      $('#delete_contract_id').val(contract_id);
+
+      $('.delete-contract-modal').modal({
+        keyboard: false,
+            backdrop: 'static',
+      });
+
+    }
+
+    function deleteContract()
+    {
+      if($('#delete_contract_id').val())
+      {
+        $.ajax({
+            url: "{{ url('merch/sales_contract/sales_contract_delete') }}/"+$('#delete_contract_id').val(),
+            type: "GET",
+            success: function(response){
+                if(response.status == 'success')
+                {
+                  $('#contract_no').text('');
+                  $('#delete_contract_id').val('');
+                  $('.delete-contract-modal').modal('hide');
+                  dt.ajax.reload(null, false);
+                }
+                $.notify(response.message,response.status);
+            }
+        });
+      }
+    }
+</script>
+@endpush @endsection

@@ -19487,7 +19487,7 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["item"],
   created: function created() {
-    this.image_src = window.location.origin + this.item.hr_unit_logo;
+    this.image_src = +this.item.hr_unit_logo;
   },
   methods: {
     printFunction: function printFunction() {
@@ -196983,28 +196983,46 @@ var render = function render() {
       id: "printarea"
     }
   }, [_c("table", {
-    staticClass: "table table-bordered custom-table"
+    staticClass: "table table-borderless"
   }, [_c("tbody", [_c("tr", [_c("td", {
+    attrs: {
+      width: "20%"
+    }
+  }, [_c("img", {
     staticStyle: {
-      height: "40px",
-      "verticle-align": "top",
-      "border-top": "1px solid white",
-      "border-left": "1px solid white",
-      "border-right": "1px solid white",
+      width: "70px",
+      "float": "left"
+    },
+    attrs: {
+      src: _vm.url + _vm.viewData.hr_unit_logo,
+      alt: "Checkmark"
+    }
+  })]), _vm._v(" "), _c("td", {
+    staticStyle: {
       "text-align": "center"
     },
     attrs: {
-      colspan: "4"
+      width: "60%"
     }
   }, [_c("b", {
     staticStyle: {
       "font-size": "16px"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.hr_unit_short_name))])])]), _vm._v(" "), _c("tr", [_vm._m(31), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inspection_date))]), _vm._v(" "), _vm._m(32), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(33), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.file_no))]), _vm._v(" "), _vm._m(34), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(35), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.buyer))]), _vm._v(" "), _vm._m(36), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(37), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.challan_no))]), _vm._v(" "), _vm._m(38), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inv_no))])]), _vm._v(" "), _c("tr", [_vm._m(39), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.import_child_pi_qty))]), _vm._v(" "), _vm._m(40), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(41), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(42), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(43), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.construction))]), _vm._v(" "), _vm._m(44), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.viewData.hr_unit_short_name))]), _c("br"), _vm._v(" "), _c("b", {
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_vm._v("Accessories Inspection Report")])]), _vm._v(" "), _c("td", {
+    attrs: {
+      width: "20%"
+    }
+  })])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-bordered custom-table"
+  }, [_c("tbody", [_c("tr", [_vm._m(31), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inspection_date))]), _vm._v(" "), _vm._m(32), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.item_name))])]), _vm._v(" "), _c("tr", [_vm._m(33), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.file_no))]), _vm._v(" "), _vm._m(34), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.supplier))])]), _vm._v(" "), _c("tr", [_vm._m(35), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.buyer))]), _vm._v(" "), _vm._m(36), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.order_code))])]), _vm._v(" "), _c("tr", [_vm._m(37), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.challan_no))]), _vm._v(" "), _vm._m(38), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.inv_no))])]), _vm._v(" "), _c("tr", [_vm._m(39), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.import_child_pi_qty))]), _vm._v(" "), _vm._m(40), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.receive_qty))])]), _vm._v(" "), _c("tr", [_vm._m(41), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.stl_no))]), _vm._v(" "), _vm._m(42), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.checked_qty))])]), _vm._v(" "), _c("tr", [_vm._m(43), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.viewData.construction))]), _vm._v(" "), _vm._m(44), _vm._v(" "), _c("td", {
     attrs: {
       colspan: "3"
     }
-  }, [_vm._v(_vm._s(_vm.viewData.stl_description))])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v(_vm._s(_vm.viewData.stl_description))])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
   }, [_c("tbody", [_c("tr", [_vm._m(45), _vm._v(" "), _c("td", {
     staticClass: "text-right"
@@ -197012,77 +197030,75 @@ var render = function render() {
     staticClass: "w-100",
     staticStyle: {
       display: "flex",
-      "justify-content": "end"
+      "justify-content": "end",
+      "align-items": "center"
     }
   }, [_vm._m(46), _vm._v(" "), _c("div", {
-    "class": parseInt(_vm.viewData.inspection_result) !== 2 ? _vm.viewData.inspection_result_bg : "",
     staticStyle: {
-      width: "40px",
+      width: "25px",
       height: "25px",
-      border: "1px solid #dee2e6",
+      border: "1px solid #000",
       "margin-left": "10px"
     }
-  })])]), _vm._v(" "), _c("td", {
+  }, [parseInt(_vm.viewData.inspection_result) == 1 ? _c("img", {
+    staticStyle: {
+      width: "25px"
+    },
+    attrs: {
+      src: _vm.url + "/assets/images/icons/check.png",
+      alt: "Checkmark"
+    }
+  }) : _vm._e()])])]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticClass: "w-100",
     staticStyle: {
       display: "flex",
-      "justify-content": "end"
+      "justify-content": "end",
+      "align-items": "center"
     }
   }, [_vm._m(47), _vm._v(" "), _c("div", {
-    "class": parseInt(_vm.viewData.inspection_result) !== 1 ? _vm.viewData.inspection_result_bg : "",
     staticStyle: {
-      width: "40px",
+      width: "25px",
       height: "25px",
-      border: "1px solid #dee2e6",
-      "margin-left": "10px"
+      border: "1px solid #000",
+      "margin-left": "10px",
+      "align-items": "center"
     }
-  })])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [parseInt(_vm.viewData.inspection_result) == 2 ? _c("img", {
+    staticStyle: {
+      width: "25px"
+    },
+    attrs: {
+      src: _vm.url + "/assets/images/icons/check.png",
+      alt: "Checkmark"
+    }
+  }) : _vm._e()])])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
   }, [_c("tbody", [_vm._m(48), _vm._v(" "), _vm._l(_vm.viewData.check_points, function (check_point, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticClass: "text-left"
-    }, [_c("label", {
-      staticClass: "chk_container"
-    }, [_vm._v("One\n                                                            "), _c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: check_point.checked,
-        expression: "check_point.checked"
-      }],
-      attrs: {
-        type: "checkbox"
-      },
-      domProps: {
-        checked: Array.isArray(check_point.checked) ? _vm._i(check_point.checked, null) > -1 : check_point.checked
-      },
-      on: {
-        change: function change($event) {
-          var $$a = check_point.checked,
-              $$el = $event.target,
-              $$c = $$el.checked ? true : false;
-
-          if (Array.isArray($$a)) {
-            var $$v = null,
-                $$i = _vm._i($$a, $$v);
-
-            if ($$el.checked) {
-              $$i < 0 && _vm.$set(check_point, "checked", $$a.concat([$$v]));
-            } else {
-              $$i > -1 && _vm.$set(check_point, "checked", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-            }
-          } else {
-            _vm.$set(check_point, "checked", $$c);
-          }
-        }
+    }, [_c("div", {
+      staticStyle: {
+        width: "15px",
+        height: "15px",
+        border: "1px solid #000",
+        margin: "0 auto",
+        display: "flex",
+        "justify-content": "center",
+        "align-items": "center"
       }
-    }), _vm._v(" "), _c("span", {
-      staticClass: "checkmark"
-    })])]), _vm._v(" "), _c("td", {
+    }, [check_point.checked ? _c("img", {
+      staticStyle: {
+        width: "15px"
+      },
+      attrs: {
+        src: _vm.url + "/assets/images/icons/check.png",
+        alt: "Checkmark"
+      }
+    }) : _vm._e()])]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
     }, [_vm._v("\n                                                        " + _vm._s(check_point.name) + "\n                                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-left"
@@ -197107,33 +197123,51 @@ var render = function render() {
     staticClass: "w-100",
     staticStyle: {
       display: "flex",
-      "justify-content": "end"
+      "justify-content": "end",
+      "align-items": "center"
     }
   }, [_vm._m(51), _vm._v(" "), _c("div", {
-    "class": parseInt(_vm.viewData.metal_detect_result) !== 2 ? _vm.viewData.metal_detect_result_bg : "",
     staticStyle: {
-      width: "40px",
+      width: "25px",
       height: "25px",
-      border: "1px solid #dee2e6",
-      "margin-left": "10px"
+      border: "1px solid #000",
+      "margin-left": "10px",
+      "align-items": "center"
     }
-  })])]), _vm._v(" "), _c("td", {
+  }, [parseInt(_vm.viewData.metal_detect_result) == 1 ? _c("img", {
+    staticStyle: {
+      width: "25px"
+    },
+    attrs: {
+      src: _vm.url + "/assets/images/icons/check.png",
+      alt: "Checkmark"
+    }
+  }) : _vm._e()])])]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_c("div", {
     staticClass: "w-100",
     staticStyle: {
       display: "flex",
-      "justify-content": "end"
+      "justify-content": "end",
+      "align-items": "center"
     }
   }, [_vm._m(52), _vm._v(" "), _c("div", {
-    "class": parseInt(_vm.viewData.metal_detect_result) !== 1 ? _vm.viewData.metal_detect_result_bg : "",
     staticStyle: {
-      width: "40px",
+      width: "25px",
       height: "25px",
-      border: "1px solid #dee2e6",
-      "margin-left": "10px"
+      border: "1px solid #000",
+      "margin-left": "10px",
+      "align-items": "center"
     }
-  })])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [parseInt(_vm.viewData.metal_detect_result) == 2 ? _c("img", {
+    staticStyle: {
+      width: "25px"
+    },
+    attrs: {
+      src: _vm.url + "/assets/images/icons/check.png",
+      alt: "Checkmark"
+    }
+  }) : _vm._e()])])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table"
   }, [_c("tbody", [_vm._m(53), _vm._v(" "), _vm._m(54), _vm._v(" "), _vm._l(_vm.sample_plan_list, function (spl, s) {
     return _c("tr", {

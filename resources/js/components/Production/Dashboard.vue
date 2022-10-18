@@ -6,14 +6,14 @@
               <div class="iq-card-header d-flex mb-0">
                  <div class="iq-header-title w-100">
                     <div class="row">
-                      <div style="width: 10%; float: left; margin-left: 5%;">
+                      <div style="width: 15%; float: left; margin-left: 2%;">
                         <div id="result-section-btn">
                           <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-top: 3px;"><i class="las la-print"></i> </button>
                           <button type="button" class="btn btn-sm btn-info hidden-print" @click="excelDownload" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Report" style="margin-top: 3px;"><i class="fa fa-file-excel-o"></i> </button>
                         </div>
                       </div>
-                      <div class="text-center" style="width: 65%; float: left">
-                        <div id="unitShow" class="sidepanel production-sidepa">  
+                      <div class="text-center" style="width: 20%; float: left">
+                          <div id="unitShow" class="sidepanel production-sidepa"> 
                             <div class="row">
                                 <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList">
                                   <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
@@ -23,10 +23,15 @@
                                 </div>
                             </div>
                         </div>
+                      </div>
+                      <div class="text-center" style="width: 34%; float: left">
+                        <h4 class="text-center">Group Production Status</h4>
+                        <h5 class="text-center">Report Date: {{ fields.report_date }}</h5>
                         <!-- <h4 class="text-center"> Group Production Status</h4> -->
                       </div>
-
-                      <div style="width: 15%; float: right; margin-right:5%">
+                      <div style="width: 10%;"></div>
+                      <div style="width: 15%; float: right;">
+                        
                         <div class="form-group has-float-label has-required ">
                           <input type="date" class="report_date form-control month-report" id="date" v-model="fields.report_date" placeholder=" Month-Year" required="required" :max="fields.current_date" autocomplete="off" @change="dateChange">
                           <label for="date">Report Date</label>
@@ -36,7 +41,7 @@
                     </div>
                  </div>
               </div>
-              <div class="iq-card-body">
+              <div class="iq-card-body ">
                 <div class="pageload" v-if="loader==true">
                     <div class="panel w-100">
                       <div class="panel-body">
@@ -45,8 +50,8 @@
                     </div>
                 </div>
                 <div v-else class="result-data" id="result-data">
-                    <h3 class="text-center">Group Production Status</h3>
-                    <h5 class="text-center">Report Date: {{ fields.report_date }}</h5>
+                    <h3 class="text-center hidden-act">Group Production Status</h3>
+                    <h5 class="text-center hidden-act">Report Date: {{ fields.report_date }}</h5>
                     <div class="section-content fixed_making">
                         <table class="table table-bordered table-hover table-fixed table-head item-table-head1 w-100" style="border:1;">
                             <thead class="">
@@ -76,7 +81,7 @@
                                 </tr>
                                 <tr>
                                     <td>Working Hour</td>
-                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].working_hour }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].working_hour }}, (Avg OT - {{ resultData[unit].avgOt }} )</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.working_hour }}</b></td>
                                 </tr>
                                 
@@ -227,7 +232,7 @@
                             </tbody>
                             <tbody class="cm-section">
                                 <tr>
-                                    <td rowspan="5"><h4 class="text-center">CM</h4></td>
+                                    <td rowspan="5"><h4 class="text-center">CM ($)</h4></td>
                                     <td>&nbsp; </td>
                                     <template v-for="(unit, unitKey) in unitColumn">
                                         <td class="text-center table-info"><b>Daily</b></td>
@@ -274,7 +279,7 @@
                             
                             <tbody class="ship-section">
                                 <tr>
-                                    <td rowspan="5"><h4 class="text-center">Shipment</h4></td>
+                                    <td rowspan="5"><h4 class="text-center">Shipment ($)</h4></td>
                                     <td>&nbsp; </td>
                                     <template v-for="(unit, unitKey) in unitColumn">
                                         <td class="text-center table-info"><b>Daily</b></td>
@@ -429,13 +434,21 @@
                                     </tr>
                                     <tr>
                                         <td>Total On Roll  </td>
-                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">
+                                            {{ resultData[unit].total_emp }}
+                                        </td>
+                                        <td colspan="2" class="text-center"><b>
+                                            {{ summary.total_emp }}
+                                        </b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation </td>
-                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">
+                                            {{ resultData[unit].total_vari }}
+                                        </td>
+                                        <td colspan="2" class="text-center"><b>
+                                            {{ summary.total_vari }}
+                                        </b></td>
                                     </tr>
                                     <tr>
                                         <td>MMR Budget </td>
@@ -476,10 +489,8 @@
                                     </tr>
                                     <tr>
                                         <td>Average Monthly Working Hour Actual  </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].avgWorkingHour }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.avgWorkingHour }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation </td>
@@ -600,35 +611,7 @@
                                         </template>
                                         
                                     </tr>
-                                    <tr>
-                                        <td>Planned CM </td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_plan }}</td>
-                                        </template>
-                                        <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
-                                        
-                                    </tr>
-                                    <tr>
-                                        <td>Actual CM  </td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_achive }}</td>
-                                        </template>
-                                        <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
-                                        
-                                    </tr>
-                                    <tr>
-                                        <td>Variation</td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cm_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_cm_divi }}</td>
-                                        </template>
-                                        <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
-                                        <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
-                                    </tr>
+                                    
                                 </tbody>
                                 
                                 <tbody class="sah-section">
@@ -761,7 +744,7 @@
                                 </tbody>
                                 <tbody class="ship-section">
                                     <tr>
-                                        <td rowspan="7"><h4 class="text-center">Shipment</h4></td>
+                                        <td rowspan="7"><h4 class="text-center">Shipment ($)</h4></td>
                                         <td class="auto_fixed_sec text-center table-info">Shipment Details </td>
                                         <template v-for="(unit, unitKey) in unitColumn">
                                             <td class="auto_fixed_sec text-center table-info"><b>Daily</b></td>
@@ -850,35 +833,7 @@
                                         </template>
                                         
                                     </tr>
-                                    <tr>
-                                        <td>Planned CM </td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_plan }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_plan }}</td>
-                                        </template>
-                                        <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
-                                        
-                                    </tr>
-                                    <tr>
-                                        <td>Actual CM  </td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center">{{ resultData.prodSta[unit].cm_achive }}</td>
-                                            <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_achive }}</td>
-                                        </template>
-                                        <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
-                                        <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
-                                        
-                                    </tr>
-                                    <tr>
-                                        <td>Variation</td>
-                                        <template v-for="(unit, unitKey) in unitColumn">
-                                            <td class="text-center" :class="resultData.prodSta[unit].cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cm_divi }}</td>
-                                            <td class="text-center" :class="resultData.prodSta[unit].cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_cm_divi }}</td>
-                                        </template>
-                                        <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
-                                        <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
-                                    </tr>
+                                    
                                 </tbody>
                             </template>
                         </table>
@@ -991,8 +946,13 @@ export default {
         let totalcol = parseInt(mbmcol)+parseInt(ceilcol)+parseInt(aqlcol);
         let data = this.resultData;
         this.summary.worker = parseInt(this.column.MBM?data.MBM.worker:0) + parseInt(this.column.CEIL?data.CEIL.worker:0) + parseInt(this.column.AQL?data.AQL.worker:0);
+        this.summary.total_emp = parseInt(this.column.MBM?data.MBM.total_emp:0) + parseInt(this.column.CEIL?data.CEIL.total_emp:0) + parseInt(this.column.AQL?data.AQL.total_emp:0);
+        this.summary.total_vari = parseInt(this.column.MBM?data.MBM.total_vari:0) + parseInt(this.column.CEIL?data.CEIL.total_vari:0) + parseInt(this.column.AQL?data.AQL.total_vari:0);
         this.summary.staff_mana = parseInt(this.column.MBM?data.MBM.staff_mana:0) + parseInt(this.column.CEIL?data.CEIL.staff_mana:0) + parseInt(this.column.AQL?data.AQL.staff_mana:0);
         this.summary.working_hour = parseInt(this.column.MBM?data.MBM.working_hour:0) + parseInt(this.column.CEIL?data.CEIL.working_hour:0) + parseInt(this.column.AQL?data.AQL.working_hour:0);
+        
+        let toWorkHour = parseInt(this.column.MBM?data.MBM.avgWorkingHour:0) + parseInt(this.column.CEIL?data.CEIL.avgWorkingHour:0) + parseInt(this.column.AQL?data.AQL.avgWorkingHour:0);
+        this.summary.avgWorkingHour = parseInt((toWorkHour === 0?1:toWorkHour)/totalcol);
         this.summary.total = parseInt(this.column.MBM?data.MBM.total:0) + parseInt(this.column.CEIL?data.CEIL.total:0) + parseInt(this.column.AQL?data.AQL.total:0);
         let avgOt = parseFloat(this.column.MBM?data.MBM.avgOtHour:0) + parseFloat(this.column.CEIL?data.CEIL.avgOtHour:0) + parseFloat(this.column.AQL?data.AQL.avgOtHour:0);
         this.summary.avgOtHour = parseFloat(avgOt/totalcol).toFixed(2);
@@ -1076,6 +1036,9 @@ export default {
 </script>
 
 <style scoped>
+    .hidden-act{
+        display: none;
+    }
     .fixed_making{
         height: calc(100vh - 305px);
         overflow: auto;

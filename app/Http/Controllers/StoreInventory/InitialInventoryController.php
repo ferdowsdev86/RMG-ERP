@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use DB;
 use Illuminate\Http\Request;
+use App\Support\Collection;
 
 class InitialInventoryController extends Controller
 {
@@ -43,6 +44,9 @@ class InitialInventoryController extends Controller
             ->orderBy('gi.id', 'DESC')
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width');
         return $this->commService->sortPaginate($query, $request);
+        // $data=$query->get();
+        // $perPage = $request->itemsPerPage??10;
+        // return (new Collection($data))->paginate($perPage);
     }
     /**
      * Show the form for creating a new resource.

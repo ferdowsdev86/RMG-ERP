@@ -1283,7 +1283,9 @@ class PoService
                     // country code
                     for ($i = 0; $i < $totalExFact; $i++) {
                         $value = $exFactDates[$i];
-                        $exDate = date('Y-m-d', strtotime($value));
+                        // $value = str_replace(str_split('\\/:,*?"<>|+-'), '', $value);
+                        $valueDate = str_replace(',', '', $value);
+                        $exDate = date('Y-m-d', strtotime($valueDate));
                         $dateExport = explode($value, $timeDelivery);
                         $length = $i + 1;
                         if ($length < $totalExFact) {

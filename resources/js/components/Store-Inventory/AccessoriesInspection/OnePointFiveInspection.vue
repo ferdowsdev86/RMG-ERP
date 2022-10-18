@@ -473,14 +473,24 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-12" id="printarea">
-                                            <table class="table table-bordered custom-table">
+                                            <table class="table table-borderless">
                                                 <tbody>
                                                     <tr>
-                                                        <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
-                                                        <b style="font-size:16px;">{{ viewData.hr_unit_short_name }}</b>
+                                                        <td width="20%">
+                                                            <img  :src="url+viewData.hr_unit_logo" alt="Checkmark" style="width:70px;float:left;">
+                                                        </td>
+                                                        <td  width="60%" style="text-align:center;">
+                                                            
+                                                            <b style="font-size:16px;">{{ viewData.hr_unit_short_name }}</b><br>
+                                                            <b style="font-size:12px;">Accessories Inspection Report</b>
                                                         
                                                         </td>
+                                                        <td width="20%"></td>
                                                     </tr>
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
                                                     <tr>
                                                         <td><b>Date</b></td>
                                                         <td>{{ viewData.inspection_date }}</td>
@@ -526,21 +536,24 @@
                                                     </tr>
                                                 </tbody>
                                             </table>
+                                            <br>
                                             <table class="table table-bordered custom-table">
                                                 <tbody>
                                                     <tr>
                                                         <td><b>Inspection Result</b></td>
                                                         <td class="text-right">
-                                                            <div class="w-100" style="display: flex;justify-content: end;">
-                                                                <div><b>Pass</b></div> <div style="width:40px;height:25px;border:1px solid #dee2e6;margin-left:10px;"
-                                                             :class="parseInt(viewData.inspection_result) !== 2 ? viewData.inspection_result_bg : ''"></div>
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Pass</b></div> <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;">
+                                                                <img v-if="parseInt(viewData.inspection_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                             </div>
                                                             </div>
                                                         </td>
                                                         <td class="text-right">
-                                                            <div class="w-100" style="display: flex;justify-content: end;">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
                                                                 <div><b>Fail</b></div> 
-                                                                <div style="width:40px;height:25px;border:1px solid #dee2e6;margin-left:10px;"
-                                                             :class="parseInt(viewData.inspection_result) !== 1 ? viewData.inspection_result_bg : ''"></div>
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
+                                                                <img v-if="parseInt(viewData.inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                             </div>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -561,10 +574,9 @@
 
                                                     <tr v-for="(check_point,i) in viewData.check_points" :key="i">
                                                         <td class="text-left">
-                                                            <label class="chk_container">One
-                                                                <input type="checkbox" v-model="check_point.checked">
-                                                                <span class="checkmark"></span>
-                                                            </label>
+                                                             <div style="width:15px;height:15px;border:1px solid #000;margin:0 auto;display:flex;justify-content:center;align-items:center;">
+                                                                <img v-if="check_point.checked" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:15px;">
+                                                             </div>
                                                         </td>
                                                         <td class="text-left">
                                                             {{ check_point.name }}
@@ -598,16 +610,19 @@
                                                     <tr>
                                                         <td><b>Metal Detection Scan</b></td>
                                                         <td class="text-right">
-                                                            <div class="w-100" style="display: flex;justify-content: end;">
-                                                                <div><b>Pass</b> </div> <div style="width:40px;height:25px;border:1px solid #dee2e6;margin-left:10px;"
-                                                             :class="parseInt(viewData.metal_detect_result) !== 2 ? viewData.metal_detect_result_bg : ''"></div>
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Pass</b> </div> 
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;" >
+                                                                    <img v-if="parseInt(viewData.metal_detect_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                                </div>
                                                             </div>
                                                         </td>
                                                         <td class="text-right">
-                                                            <div class="w-100" style="display: flex;justify-content: end;">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
                                                                 <div><b>Fail</b></div> 
-                                                                <div style="width:40px;height:25px;border:1px solid #dee2e6;margin-left:10px;"
-                                                             :class="parseInt(viewData.metal_detect_result) !== 1 ? viewData.metal_detect_result_bg : ''"></div>
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
+                                                                    <img v-if="parseInt(viewData.metal_detect_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                                </div>
                                                             </div>
                                                         </td>
                                                     </tr>

@@ -286,7 +286,7 @@
 
             }
 
-            function rollBackSalesContract(contract_id)
+    function rollBackSalesContract(contract_id)
     {
       $('#contract_no').text($("#delete_contract").data("contract_no"));
       $('#delete_contract_id').val(contract_id);

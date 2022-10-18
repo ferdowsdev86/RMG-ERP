@@ -10,7 +10,7 @@
                         <a href="#">Store Inventory</a>
                     </li>
                     <li>
-                        <a href="#">AQL 1.5 Normal Inspection</a>
+                        <a href="#">AQL 1.5 Inspection</a>
                     </li>
                     <li class="active">List</li>
                 </ul><!-- /.breadcrumb -->

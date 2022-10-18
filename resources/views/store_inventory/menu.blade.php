@@ -55,12 +55,18 @@
             <a href="#inspection" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="lab la-readme"></i><span>Inspection</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="inspection" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Fabric Inspection'))
-                <li class="@if($segment3 == 'incentive-bonus') active @endif">
+                <li class="@if($segment3 == 'fabric-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/fabric-inspection') }}"><i class="lab la-leanpub"></i>Fabric Inspection</a>
                 </li>
-                @endif @if($user->can('Store Inventory Four Point Inspection'))
-                <li class="@if($segment3 == 'incentive-bonus') active @endif">
+                @endif 
+                @if($user->can('Store Inventory Four Point Inspection'))
+                <li class="@if($segment3 == 'four-point-inspection') active @endif">
                     <a href="{{ url('store_inventory/inspection/four-point-inspection') }}"><i class="lab la-leanpub"></i>Four Point Inspection</a>
+                </li>
+                @endif
+                @if($user->can('AQL One Point Five Inspection'))
+                <li class="@if($segment3 == 'aql-one-point-five-inspection') active @endif">
+                    <a href="{{ url('store_inventory/inspection/aql-one-point-five-inspection') }}"><i class="lab la-leanpub"></i>AQL 1.5 Inspection</a>
                 </li>
                 @endif
             </ul>

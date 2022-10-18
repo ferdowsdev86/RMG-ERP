@@ -9,7 +9,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     // search
     Route::get('get-roll/{id}', 'Inspection\FabricInspectionController@getRoll');
-    
+
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
@@ -26,7 +26,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/list', 'InitialInventoryController@list');
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
         Route::get('/get_roll_info/{id}/{gate_id}', 'InitialInventoryController@get_roll_info');
+        Route::get('/get_acc_info/{id}/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
     });
 
@@ -56,7 +58,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* End :: Four Point Inspection */
     });
 
-    
+
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/', FinalInventoryController::class);
         Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');

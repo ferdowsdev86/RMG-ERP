@@ -50,6 +50,7 @@ require('./resources/production');
 require('./resources/billBooking');
 require('./resources/machineInventory');
 require('./resources/store_inventory');
+require('./resources/indentTracking');
 
 const app = new Vue({
     el: '#app',

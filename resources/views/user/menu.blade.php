@@ -92,6 +92,15 @@
                </ul>
         </li>
 
+
+         @if(auth()->user()->module_permission('Indent Tracking'))
+         <li>
+            <a href="{{ url('/indent_tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
+            data-placement="top" title="Indent Tracking"
+            data-original-title="Indent Tracking"><i class="las la-stream"></i><span>Indent Tracking</span></a>
+         </li>
+         @endif
+
       {{--start administrator --}}
         @if(auth()->user()->canany(['Manage Role','Manage User','Add User','View User','Role Hierarchy','Assign Permission', 'Approval Process']))
       <li class="@if($segment2 == 'adminstrator') active @endif">

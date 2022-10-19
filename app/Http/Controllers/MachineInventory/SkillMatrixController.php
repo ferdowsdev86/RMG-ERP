@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Models\MachineInventory\SkillMatrixDetail;
 use App\Models\MachineInventory\SkillMatrixMaster;
-
+use File;
 class SkillMatrixController extends Controller
 {
     protected $commService;
@@ -226,6 +226,10 @@ class SkillMatrixController extends Controller
                     ->first();
             if($master)
             {
+                if(!File::exists(public_path($master->as_pic))) {
+                    $master->as_pic = $master->as_gender == 'Male' ?  '/assets/images/user/01.jpg' : '/assets/images/user/02.jpg';
+                }
+                // dd($master->as_pic);
                 $master->details = DB::table('mbm_ie.skill_matrix_details as d')
                     ->leftJoin('mbm_ie.machine_library as m','d.machine_id','m.id')
                     ->leftJoin('mbm_ie.operation_list as o','d.operation_id','o.id')

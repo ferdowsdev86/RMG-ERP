@@ -221,7 +221,7 @@ export default {
     },
     props: ["item"],
     created() {
-        this.image_src = window.location.origin + this.item.hr_unit_logo;
+        this.image_src =  + this.item.hr_unit_logo;
     },
     methods: {
         printFunction() {

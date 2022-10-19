@@ -1,7 +1,4 @@
-@extends('merch.layout')
-@section('title', 'Order Booking')
-
-@push('css')
+@extends('merch.layout') @section('title', 'Order Booking') @push('css')
 <style type="text/css">
     {
             {
@@ -37,16 +34,23 @@
         width: 130px !important;
     } */
     #dataTables th:nth-child(2) input{
-      width: 70px !important;
+      width: 100% !important;
+    }
+    #dataTables th:nth-child(3) input{
+      width: 100% !important;
+    }
+    
+    #dataTables th:nth-child(4) input{
+      width: 100% !important;
+    }
+    #dataTables th:nth-child(5) input{
+      width: 100% !important;
     }
     #dataTables th:nth-child(6) input{
-      width: 70px !important;
-    }
-    #dataTables th:nth-child(4) input{
-      width: 90px !important;
+      width: 100% !important;
     }
     #dataTables th:nth-child(7) input{
-      width: 120px !important;
+      width: 100% !important;
     }
     /*.input-group .select2-container--default{
         width: 135px !important;
@@ -70,64 +74,57 @@
         content: "none";
     }
 </style>
-@endpush
-
-@section('main-content')
+@endpush @section('main-content')
 
 <div class="main-content">
     <div class="main-content-inner">
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-            <ul class="breadcrumb" style="padding-bottom:10px;">
+            <ul class="breadcrumb" style="padding-bottom: 10px;">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Order Booking</a>
                 </li>
                 <li class="active">Order Booking List</li>
-                {{-- <li class="top-nav-btn"><a type="button" class="btn btn-primary las la-plus"
-                    href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
-                    data-placement="bottom" title="Create Booking" style="font-size:17px; "></a></li> --}}
+                {{--
+                <li class="top-nav-btn">
+                    <a type="button" class="btn btn-primary las la-plus" href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip" data-placement="bottom" title="Create Booking" style="font-size: 17px;"></a>
+                </li>
+                --}}
                 <li class="top-nav-btn">
                     <div class="input-group">
-                        {{-- {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number',
-                        'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }} --}}
+                        {{-- {{ Form::select('bookin_no', $bookingList, null, ['placeholder'=>'Booking Number', 'id'=>'booking_no', 'class'=> 'select2-selection-custom', 'id'=>'booking_no']) }} --}}
 
                         <div class="input-group-append">
-                            {{-- <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size:14px;"
-                                data-toggle="tooltip" data-placement="bottom" title="View"></button>
-                            <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size:14px;"
-                                data-toggle="tooltip" data-placement="bottom" title="Edit"></button> --}}
-                            <a type="button" class="btn btn-primary las la-plus"
-                                href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip"
-                                data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
+                            {{-- <button class="btn btn-info fa fa-eye" id="booking_view" type="button" style="font-size: 14px;" data-toggle="tooltip" data-placement="bottom" title="View"></button>
+                            <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size: 14px;" data-toggle="tooltip" data-placement="bottom" title="Edit"></button> --}}
+                            <a type="button" class="btn btn-primary las la-plus" href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip" data-placement="bottom" title="Create Booking" style="font-size: 17px;"></a>
                         </div>
                     </div>
                 </li>
-
-
-
-            </ul><!-- /.breadcrumb -->
-
+            </ul>
+            <!-- /.breadcrumb -->
         </div>
 
         @include('inc/message')
         <div class="panel">
             <!-- Widget Body -->
             <div class="panel-body">
-
                 <div class="worker-list table-responsive">
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive"
-                        style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
+                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
                                 <th>SL</th>
                                 <th>Category</th>
                                 <th>Booking Reference</th>
-                                {{-- <th>Style</th> --}}
+                                {{--
+                                <th>Style</th>
+                                --}}
                                 <th>Order</th>
                                 <th>Items</th>
                                 <th>Buyer</th>
                                 <th>Supplier</th>
-                                <th>Quantity</th>
+                                <th>Booking Quantity</th>
+                                <th>Garment Quantity</th>
                                 <th>Assort Date</th>
                                 <th>Delivery Date</th>
                                 <th>Action</th>
@@ -136,23 +133,25 @@
                         <tbody></tbody>
                     </table>
                 </div>
-            </div><!-- /.Widget Body -->
-        </div><!-- /.row -->
+            </div>
+            <!-- /.Widget Body -->
+        </div>
+        <!-- /.row -->
     </div>
 </div>
 
-@endsection
-
-@push('js')
+@endsection @push('js')
 <script type="text/javascript">
-    $(document).ready(function() {
+    $(document).ready(function () {
         $(function () {
-            $('[data-toggle="tooltip"]').tooltip()
-        })
-        var searchable = [1,2,3,4,5,6,8];
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+        var searchable = [1, 2, 3, 4, 5, 6, 9];
         // var selectable = [2];
+        var exportColName = ["Sl.","Category", "Booking Ref No", "Order", "Items", "Buyer", "Supplier", "Booking Quantity","Garment Quantity", "Assort Date", "Delivery Date"];
+        var exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8,9,10];
 
-        $('#dataTables').DataTable({
+        $("#dataTables").DataTable({
             order: [], //reset auto order
             processing: true,
             responsive: false,
@@ -161,98 +160,131 @@
             ajax: '{!! url("merch/order_po_booking/getPoOrderListData") !!}',
             dom: "lBftrip",
             buttons: [
+                // {
+                //     extend: "copy",
+                //     className: "btn-sm btn-info",
+                //     title: "Booking List",
+                //     header: true,
+                //     footer: false,
+                //     exportOptions: {
+                //         columns: exportCol,
+                //         format: {
+                //             header: function (data, columnIdx) {
+                //                 return exportColName[columnIdx];
+                //             },
+                //         },
+                //     },
+                //     action: allExport,
+                //     messageTop: "",
+                // },
                 {
-                    extend: 'copy',
-                    className: 'btn-sm btn-info',
-                    title: 'Reservation List',
+                    extend: "csv",
+                    className: "btn-sm btn-success",
+                    title: "Booking List",
+                    header: true,
+                    footer: false,
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5]
+                        columns: exportCol,
+                        format: {
+                            header: function (data, columnIdx) {
+                                return exportColName[columnIdx];
+                            },
+                        },
                     },
-                    footer:true,
-                    header:false
+                    action: allExport,
+                    messageTop: "",
                 },
                 {
-                    extend: 'csv',
-                    className: 'btn-sm btn-success',
-                    title: 'Reservation List',
+                    extend: "excel",
+                    className: "btn btn-sm btn-warning",
+                    title: "Booking list",
+                    header: true,
+                    footer: false,
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5]
+                        columns: exportCol,
+                        format: {
+                            header: function (data, columnIdx) {
+                                return exportColName[columnIdx];
+                            },
+                        },
                     },
-                    footer: true,
-                    header:false
+                    action: allExport,
+                    messageTop: "",
                 },
+                // {
+                //     extend: "pdf",
+                //     className: "btn-sm btn-primary",
+                //     title: "Booking List",
+                //     header: true,
+                //     footer: false,
+                //     exportOptions: {
+                //         columns: exportCol,
+                //         format: {
+                //             header: function (data, columnIdx) {
+                //                 return exportColName[columnIdx];
+                //             },
+                //         },
+                //     },
+                //     action: allExport,
+                //     messageTop: "",
+                // },
+
                 {
-                    extend: 'excel',
-                    className: 'btn-sm btn-warning',
-                    title: 'Reservation List',
+                    extend: "print",
+                    className: "btn-sm btn-default",
+                    title: "Booking List",
+                    header: true,
+                    footer: false,
                     exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5]
+                        columns: exportCol,
+                        format: {
+                            header: function (data, columnIdx) {
+                                return exportColName[columnIdx];
+                            },
+                        },
                     },
-                    footer: true,
-                    header:false
+                    action: allExport,
+                    messageTop: "",
                 },
-                {
-                    extend: 'pdf',
-                    className: 'btn-sm btn-primary',
-                    title: 'Reservation List',
-                    exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5]
-                    },
-                    footer: true,
-                    header:false
-                },
-                {
-                    extend: 'print',
-                    className: 'btn-sm btn-default',
-                    title: 'Reservation List',
-                    exportOptions: {
-                        // columns: ':visible'
-                        columns: [0,1,2,3,4,5],
-                        stripHtml: false
-                    },
-                    footer: false
-                }
             ],
             columns: [
-                { data: 'DT_RowIndex', name: 'DT_RowIndex' },
-                { data: 'category', name: 'category' },
-                { data: 'mr_booking_id', name: 'mr_booking_id' },
+                { data: "DT_RowIndex", name: "DT_RowIndex" },
+                { data: "category", name: "category" },
+                { data: "mr_booking_id", name: "mr_booking_id" },
                 // { data: 'style_no', name: 'style_no' },
-                { data: 'order_no', name: 'order_no' },
-                { data: 'item_name', name: 'item_name' },
-                { data: 'b_name', name: 'b_name' },
-                { data: 'sup_name', name: 'sup_name' },
-                { data: 'booking_qty', name: 'booking_qty' },
+                { data: "order_no", name: "order_no" },
+                { data: "item_name", name: "item_name" },
+                { data: "b_name", name: "b_name" },
+                { data: "sup_name", name: "sup_name" },
+                { data: "booking_qty", name: "booking_qty" },
+                { data: "garment_qty", name: "garment_qty" },
                 // { data: 'booking_date', name: 'booking_date' },
-                { data: 'ref_date', name: 'ref_date' },
-                { data: 'order_delivery_date', name: 'order_delivery_date' },
+                { data: "ref_date", name: "ref_date" },
+                { data: "order_delivery_date", name: "order_delivery_date" },
                 {
-                    data: 'action',
-                    name: 'action',
+                    data: "action",
+                    name: "action",
                     orderable: false,
-                    searchable: false
-                }
+                    searchable: false,
+                },
             ],
             initComplete: function () {
-                var api =  this.api();
+                var api = this.api();
 
                 // Apply the search
                 api.columns(searchable).every(function () {
                     var column = this;
                     var input = document.createElement("input");
-                    input.setAttribute('placeholder', $(column.header()).text());
-                    input.setAttribute('style', 'width: 110px; height:40px; border:1px solid whitesmoke;');
+                    input.setAttribute("placeholder", $(column.header()).text());
+                    input.setAttribute("style", "width: 110px; height:40px; border:1px solid whitesmoke;");
 
-                    $(input).appendTo($(column.header()).empty())
-                    .on('keyup', function () {
-                        column.search($(this).val(), false, false, true).draw();
-                    });
+                    $(input)
+                        .appendTo($(column.header()).empty())
+                        .on("keyup", function () {
+                            column.search($(this).val(), false, false, true).draw();
+                        });
 
-                    $('input', this.column(column).header()).on('click', function(e) {
+                    $("input", this.column(column).header()).on("click", function (e) {
                         e.stopPropagation();
                     });
                 });
@@ -271,28 +303,25 @@
                 //         e.stopPropagation();
                 //     });
                 // });
-            }
+            },
         });
 
-        $("#booking_view").click(function(){
+        $("#booking_view").click(function () {
             if (!$("#booking_no").val()) {
-                alert('Please select any booking no');
-            }else{
+                alert("Please select any booking no");
+            } else {
                 var booking_no = $("#booking_no").val();
-                window.location.href = "{{ url('merch/order_po_booking/booking_report/')}}"+'/'+booking_no;
+                window.location.href = "{{ url('merch/order_po_booking/booking_report/')}}" + "/" + booking_no;
             }
-
         });
-        $("#booking_edit").click(function(){
+        $("#booking_edit").click(function () {
             if (!$("#booking_no").val()) {
-                alert('please enter booking no');
-            }else{
+                alert("please enter booking no");
+            } else {
                 var booking_no = $("#booking_no").val();
-                window.location.href = "{{ url('merch/order_po_booking/edit/')}}"+'/'+booking_no;
+                window.location.href = "{{ url('merch/order_po_booking/edit/')}}" + "/" + booking_no;
             }
         });
-
-
     });
-    </script>
+</script>
 @endpush

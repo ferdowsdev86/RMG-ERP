@@ -58,7 +58,7 @@ class OrderPoBookingController extends Controller
         $buyer = buyer_by_id();
         $item = item_by_id();
         $bookingDetails = DB::table('mr_booking as b')
-            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code','o.order_qty')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'b.order_id')
             ->get()
             ->groupBy('mr_booking_id', true);
@@ -73,7 +73,17 @@ class OrderPoBookingController extends Controller
         }
         $data = $data->orderBy('id', 'DESC')->get();
         $data = collect($data)->map(function($q)use($bookingDetails, $item){
+            
             $getItems = $bookingDetails[$q->mr_booking_id]??'';
+            $garment_qty = collect($getItems)->unique('order_id')->sum('order_qty');
+            
+            $q->garment_qty = $garment_qty;
+            
+            $addition = '';
+            if(count($getItems) > 4){
+                $addition = '...';
+            }
+            $getItems = collect($getItems)->take(4);
             $orderCode = [];
             $items = '';
             if($getItems != ''){
@@ -81,17 +91,19 @@ class OrderPoBookingController extends Controller
                     $getItem = $item[$value->mr_cat_item_id]->item_name??'';
                     // $orderCode = $orderCode == ''?$value->order_code:$orderCode.'<br>'.$value->order_code;
                     $orderCode[] = $value->order_code;
-                    $items = $items == ''?$getItem:$items.'<br>'.$getItem;
+                    $items = $items == ''?Str::of($getItem)->limit(30):$items.'<br>'.Str::of($getItem)->limit(30);
                 }
-                $q->item_name = $items;
+                $q->item_name = $items.$addition;
                 $q->order_no = '';
                 if(count($orderCode) > 0){
                     $orderCode = array_unique($orderCode);
-                    $q->order_no = implode("<br>",$orderCode);
+                    // if
+                    $q->order_no = implode("<br>",$orderCode).$addition;
                 }
                 return $q;
             }
         })->filter();
+        // dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn('b_name', function($data)use($buyer){

@@ -24,4 +24,5 @@ Vue.component('store-inventory-accessories-check-point', require('./../component
 Vue.component('store-inventory-report', require('../components/Store-Inventory/reports/Index.vue').default);
 
 Vue.component("one-point-five-inspection",require("../components/Store-Inventory/AccessoriesInspection/OnePointFiveInspection.vue").default);
+Vue.component("non-count-inspection",require("../components/Store-Inventory/AccessoriesInspection/NonCountInspection.vue").default);
 

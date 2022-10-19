@@ -21,4 +21,5 @@ class AccessoriesInspection extends Model
         ->withPivot('id','inspection_id', 'critical', 'major', 'minor', 'description', 'created_by','updated_by')
         ->withTimestamps(); 
     }
+
 }

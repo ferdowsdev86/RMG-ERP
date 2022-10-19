@@ -274,13 +274,13 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button
+                    <!-- <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         tabindex="0"
                     >
                         <i class="fa fa-print"></i> Print
-                    </button>
+                    </button> -->
                 </div>
             </div>
         </div>

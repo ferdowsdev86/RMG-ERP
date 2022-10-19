@@ -613,7 +613,7 @@ class SalesContractController extends Controller
 											</a>
                                             ";
                 if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Sales Contract Delete')) {
-                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_contract\" title=\"Delete Contract\" data-contract_no=\"$data->lc_contract_no\" onClick='rollBackSalesContract($data->id)'>
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_contract_$data->id\" title=\"Delete Contract\" data-contract_no=\"$data->lc_contract_no\" onClick='rollBackSalesContract($data->id)'>
             <center>
             <i class=\"ace-icon fa fa-trash bigger-120 icon-color-delete\"></i>
             </center>

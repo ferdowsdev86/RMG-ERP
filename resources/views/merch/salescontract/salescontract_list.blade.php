@@ -288,7 +288,7 @@
 
     function rollBackSalesContract(contract_id)
     {
-      $('#contract_no').text($("#delete_contract").data("contract_no"));
+      $('#contract_no').text($("#delete_contract_"+contract_id).data("contract_no"));
       $('#delete_contract_id').val(contract_id);
 
       $('.delete-contract-modal').modal({
@@ -311,7 +311,7 @@
                   $('#contract_no').text('');
                   $('#delete_contract_id').val('');
                   $('.delete-contract-modal').modal('hide');
-                  dt.ajax.reload(null, false);
+                  window.location.reload();
                 }
                 $.notify(response.message,response.status);
             }

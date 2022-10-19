@@ -1673,13 +1673,14 @@ class StyleController extends Controller
                 $added_operation = array_diff($request->opr_id,$operation_id);
                 $deleted_operation = array_diff($operation_id,$request->opr_id);
                 $operationList = operation_by_id();
+                // dd($operation);
                 // dd($operationList[$operation[$k]->mr_operation_opr_id]->opr_name);
                 // dd($operation,$added_operation,$deleted_operation,$request->opr_id,$operation_id);
                 // delete previous operations then insert new
                 // OperationCost::where('mr_style_stl_id', $request->style_id)->delete();
                 if (!empty($deleted_operation)) {
                     foreach ($deleted_operation as $k => $style_op_id) {
-                        if($operation[$k]->unit_price != null){
+                        if((float)$operation[$k]->unit_price > 0){
                             toastr()->error($operationList[$operation[$k]->mr_operation_opr_id]->opr_name.'cost is not empty to remove them contact with IT');
                             DB::rollback();
                             return redirect()->back();
@@ -1688,7 +1689,9 @@ class StyleController extends Controller
                         }
                         
                     }
+                    
                 }
+                
                 if (!empty($added_operation)) {
                     foreach ($added_operation as $k => $opr) {
                         if (!empty($opr)) {

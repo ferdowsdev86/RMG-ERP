@@ -152868,7 +152868,8 @@ var render = function render() {
       height: "70px",
       width: "70px",
       "border-radius": "50%",
-      overflow: "hidden"
+      overflow: "hidden",
+      "text-align": "center"
     }
   }, [_c("img", {
     attrs: {

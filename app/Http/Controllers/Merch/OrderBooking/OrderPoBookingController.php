@@ -10,17 +10,14 @@ use App\Helpers\Custom;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
-use App\Models\Merch\PoBooking;
-use App\Jobs\EmailBookingReport;
-use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\ProductType;
 use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Merch\PoBookingDetail;
 use App\Repository\Merch\PoBomRepository;
-use App\Models\Merch\OrderBomCostingBooking;
 use App\Exports\Merch\OrderPOBookingReportExcel;
+use App\Models\Merch\MrBooking;
+use App\Models\Merch\MrBookingDetail;
+use App\Models\Merch\MrBookingMaster;
 
 class OrderPoBookingController extends Controller
 {
@@ -136,7 +133,15 @@ class OrderPoBookingController extends Controller
                     </a>";
                 }
                 $action_buttons .= "<a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-                    <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center></a></div></div></center>";
+                    <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center></a>";
+                if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Sales Contract Delete')) {
+                    $action_buttons .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_booking_$data->mr_booking_id\" title=\"Delete Booking\" data-booking_no=\"$data->mr_booking_id\" onClick='rollBackBooking($data->mr_booking_id)'>
+            <center>
+            <i class=\"ace-icon fa fa-trash bigger-120 icon-color-delete\"></i>
+            </center>
+                </a></div></div></center>";
+                
+                }
                 return $action_buttons;
             })
             ->rawColumns(['category', 'mr_booking_id', 'order_no', 'item_name', 'b_name', 'sup_name', 'booking_qty', 'ref_date', 'order_delivery_date', 'action'])
@@ -645,6 +650,89 @@ class OrderPoBookingController extends Controller
 
         return $data;
 
+    }
+
+    
+    public function deleteBooking($mr_booking_id)
+    {
+
+        
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $booking_info = MrBooking::select([
+                'id',
+                'booking_type',
+                'mr_order_bom_costing_booking_id',
+
+            ])->where('mr_booking_id', $mr_booking_id)
+            ->get();
+
+            $order_costing_booking_id = collect($booking_info)->where('booking_type','order_costing')->pluck('mr_order_bom_costing_booking_id')->unique()->values();
+            $po_costing_booking_id = collect($booking_info)->where('booking_type','po_costing')->pluck('mr_order_bom_costing_booking_id')->unique()->values();
+
+            $booking_id = collect($booking_info)->pluck('id')->values();
+            if(count($order_costing_booking_id) > 0){
+                for ($i = 0; $i < sizeof($order_costing_booking_id); $i++) {
+
+                    DB::table('mr_order_bom_costing_booking')->where([
+                        'id' => $order_costing_booking_id[$i],
+                    ])->update([
+                        'booking_status' => 0,
+                    ]);
+
+                }
+
+            }
+            if(count($po_costing_booking_id) > 0){
+                for ($i = 0; $i < sizeof($po_costing_booking_id); $i++) {
+
+                    DB::table('mr_po_bom_costing_booking')->where([
+                        'id' => $po_costing_booking_id[$i],
+                    ])->update([
+                        'booking_status' => 0,
+                    ]);
+
+                }
+            }
+    
+            
+            MrBookingMaster::where('mr_booking_id', $mr_booking_id)->delete();
+            MrBooking::where('mr_booking_id', $mr_booking_id)->delete();
+
+            if(count($booking_id) > 0){
+                for ($i = 0; $i < sizeof($booking_id); $i++) {
+
+                    DB::table('mr_booking_details')->where([
+                        'booking_id' => $booking_id[$i],
+                    ])->delete();
+
+                }
+
+                for ($i = 0; $i < sizeof($booking_id); $i++) {
+
+                    DB::table('mr_booking_size_details')->where([
+                        'booking_id' => $booking_id[$i],
+                    ])->delete();
+
+                }
+
+            }
+
+            $this->logFileWrite("Merch-> Booking Deleted", $mr_booking_id);
+            DB::commit();
+            $data['status'] = 'success';
+            $data['message'] = 'Successfully delete record';
+            return response()->json($data);
+
+        } catch (\Exception $e) {
+
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }
+        
     }
 
 

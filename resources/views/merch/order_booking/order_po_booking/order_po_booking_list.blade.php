@@ -139,6 +139,27 @@
         <!-- /.row -->
     </div>
 </div>
+<div class="modal fade apps-modal delete-booking-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area p-4">
+                <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
+                    @csrf
+                    <div class="col-md-12 text-center">
+                        <h5 class="font-weight-bold">Are you sure you to delete contract <span id="booking_ref_no"></span>?</h5>
+                        <input type="hidden" id="delete_booking_id" name="mr_booking_id" />
+                    </div>
+                    <hr />
+                    <div class="submit-invoice invoice-save-btn text-center">
+                        <button type="button" onclick="$('.delete-booking-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
+                        <button type="button" onclick="deleteBooking()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 @endsection @push('js')
 <script type="text/javascript">
@@ -322,6 +343,42 @@
                 window.location.href = "{{ url('merch/order_po_booking/edit/')}}" + "/" + booking_no;
             }
         });
+
+        
     });
+
+    function rollBackBooking(mrbooking_id)
+        {
+            $('#booking_ref_no').text(mrbooking_id);
+            $('#delete_booking_id').val(mrbooking_id);
+
+            $('.delete-booking-modal').modal({
+                keyboard: false,
+                    backdrop: 'static',
+            });
+
+        }
+
+        function deleteBooking()
+        {
+            if($('#delete_booking_id').val())
+            {
+                $.ajax({
+                    url: "{{ url('merch/order_po_booking/delete') }}/"+$('#delete_booking_id').val(),
+                    type: "GET",
+                    success: function(response){
+                        if(response.status == 'success')
+                        {
+                        $('#booking_ref_no').text('');
+                        $('#delete_booking_id').val('');
+                        $('.delete-booking-modal').modal('hide');
+                       
+                        }
+                        $.notify(response.message,response.status);
+                        window.location.reload();
+                    }
+                });
+            }
+        }
 </script>
 @endpush

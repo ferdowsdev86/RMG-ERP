@@ -170,7 +170,7 @@
                             </thead>
                             <tbody>
                                 <template v-if="!tableData.length">
-                                    <tr><td colspan="13" class="text-center">No Records</td></tr>
+                                    <tr><td colspan="14" class="text-center">No Records</td></tr>
                                 </template>
                                 <template v-if="tableData.length">
                                     <tr v-for="(item,i) in tableData" :key="i">
@@ -290,9 +290,7 @@
                                                         
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Fabric Construction</b></td>
-                                                        <td>{{ fields.construction }}</td>
-                                                        <td><b>Fabric Content</b></td>
+                                                        <td><b>Description</b></td>
                                                         <td colspan="3">{{ fields.stl_description }}</td>
                                                     </tr>
                                                 </tbody>
@@ -529,9 +527,7 @@
                                                         
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Fabric Construction</b></td>
-                                                        <td>{{ viewData.construction }}</td>
-                                                        <td><b>Fabric Content</b></td>
+                                                        <td><b>Description</b></td>
                                                         <td colspan="3">{{ viewData.stl_description }}</td>
                                                     </tr>
                                                 </tbody>
@@ -1138,48 +1134,4 @@ export default {
   width: 0;
 }
 
-/* Create a custom checkbox */
-.checkmark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 25px;
-  width: 25px;
-  background-color: #eee;
-}
-
-/* On mouse-over, add a grey background color */
-.chk_container:hover input ~ .checkmark {
-  background-color: #ccc;
-}
-
-/* When the checkbox is checked, add a blue background */
-.chk_container input:checked ~ .checkmark {
-  background-color: #2196F3;
-}
-
-/* Create the checkmark/indicator (hidden when not checked) */
-.checkmark:after {
-  content: "";
-  position: absolute;
-  display: none;
-}
-
-/* Show the checkmark when checked */
-.chk_container input:checked ~ .checkmark:after {
-  display: block;
-}
-
-/* Style the checkmark/indicator */
-.chk_container .checkmark:after {
-  left: 9px;
-  top: 5px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 3px 3px 0;
-  -webkit-transform: rotate(45deg);
-  -ms-transform: rotate(45deg);
-  transform: rotate(45deg);
-}
 </style>

@@ -1,0 +1,1111 @@
+<template>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-body pb-0">
+                    <div class="row">
+
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="query.challan_no"
+                                    id="challan_no"
+                                    :filterable="false"
+                                    @search="onSearchInvoice"
+                                    :options="challans"
+                                    label="challan_no"
+                                    :reduce="(challan) => challan.id"
+                                    placeholder="Choose Challan No. ..."
+                                ></v-select>
+                                <label for="challan_no">Challan No.</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-3 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                 <input class="form-control float-right" type="text"
+                                v-model="query.acc_code" />
+                                <label for="buyer">Accessories Code</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label">
+                                <input
+                                    type="date"
+                                    v-model="query.from_date"
+                                    @change="setFromDate"
+                                    class="report_date datepicker form-control"
+                                    id="from_date"
+                                    placeholder="Y-m-d"
+                                    autocomplete="off"
+                                />
+                                <label for="from_date">From Date</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label">
+                                <input
+                                    type="date"
+                                    v-model="query.to_date"
+                                    @change="setToDate"
+                                    class="report_date datepicker form-control"
+                                    id="to_date"
+                                    placeholder="Y-m-d"
+                                    autocomplete="off"
+                                />
+                                <label for="to_date">To Date</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 col-md-3">
+                            <div class="form-group m-0 text-center pull-right">
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm mr-3" title="Search"
+                                    @click="getData()"
+                                >
+                                    <i class="fa fa-search"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-danger btn-sm" title="Reset"
+                                    @click="reload()"
+                                >
+                                    <i class="fa fa-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                    
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="col-sm-12">
+            <div class="panel panel-info px-1">
+                <div class="row">
+                    <div class="col-md-2 pb-0 pl-4" v-if="!loader">
+                        <div class="form-group m-0 has-float-label select-search-group">
+                            <v-select
+                                v-model="limit"
+                                :options="per_page_data" @input="getData()"
+                            ></v-select>
+                            <label for="po_id">Show</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 pb-0" v-if="!loader">
+                        <!-- <button
+                            type="button"
+                            class="btn btn-md btn-primary hidden-print mr-3"
+                            @click="printReport"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Print Report"
+                            style="font-size: 14px;"
+                        >
+                            <i class="las la-print"></i>
+                        </button>
+
+                        <a
+                            :href="urldata"
+                            target="_blank"
+                            class="btn btn-md btn-info hidden-print mr-3"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Excel Download"
+                            ><i class="fa fa-file-excel-o"></i
+                        ></a> -->
+                    </div>
+                    <div class="col-md-4 pb-0 pr-4" v-if="!loader">
+                        <div class="icon-input col-md-4 p-0">
+                            <input class="form-control float-right" style="width: 250px" type="text"
+                                v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
+                            <i class="fa fa-barcode"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row mx-1" style="overflow-x:scroll;">
+                    <div class="col-md-12 px-0">
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="sticky_head text-center">SL</th>
+                                    <td class="sticky_head text-center">Challan No.</td>
+                                    <td class="sticky_head text-center">Unit</td>
+                                    <td class="sticky_head text-center">Acc Code</td>
+                                    <td class="sticky_head text-center">Buyer</td>
+                                    <td class="sticky_head text-center">Supplier</td>
+                                    <td class="sticky_head text-center">Item</td>
+                                    <td class="sticky_head text-center">Received Qty</td>
+                                    <td class="sticky_head text-center">Checked Qty</td>
+                                    <td class="sticky_head text-center">Status</td>
+                                    <td class="sticky_head text-center">Defect Qty</td>
+                                    <td class="sticky_head text-center">Defect Percentage</td>
+                                    <td class="sticky_head text-center">Result</td>
+                                    <td class="sticky_head text-center">Ispection Date</td>
+                                    <td class="sticky_head text-center">Ispected By</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template v-if="!tableData.length">
+                                    <tr><td colspan="15" class="text-center">No Records</td></tr>
+                                </template>
+                                <template v-if="tableData.length">
+                                    <tr v-for="(item,i) in tableData" :key="i">
+                                        <td class="text-center">{{ i+1 }}</td>
+                                        <td class="text-center">{{ item.challan_no }}</td>
+                                        <td class="text-center">{{ item.unit_name }}</td>
+                                        <td class="text-center"><a class="text-prumary" @click="showInspectionDetails(item)">{{ item.acc_code }}</a></td>
+                                        <td class="text-center">{{ item.buyer }}</td>
+                                        <td class="text-center">{{ item.supplier }}</td>
+                                        <td class="text-center">{{ item.item_name }}</td>
+                                        <td class="text-center">{{ item.receive_qty }}</td>
+                                        <td class="text-center">{{ item.checked_qty }}</td>
+                                        <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : '' }}</td>
+                                        <td class="text-center">{{ item.total_defect_qty }}</td>
+                                        <td class="text-center">{{ item.total_defect_percentage }}<span v-if="item.total_defect_percentage">%</span></td>
+                                        <td class="text-center" :class="item.result_bg">{{ item.result }}</td>
+                                        <td class="text-center">{{ item.inspection_date }}</td>
+                                        <td class="text-center">{{ item.name }}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div> 
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        @paginate="getData()"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Start :: Inspection Modal -->
+        <div id="right_modal_item" v-if="inspectionEditModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999;">
+            <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="inspectionEditModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Accessroies Non Countable Inspection Form</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row" v-if="formLoading">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-12">
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
+                                                        <b style="font-size:16px;">{{ fields.hr_unit_short_name }}</b>
+                                                        
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Buyer</b></td>
+                                                        <td>{{ fields.buyer }}</td>
+                                                        <td><b>Style Name</b></td>
+                                                        <td>{{ fields.stl_no }}</td>
+                                                        <td><b>Ispection Date</b></td>
+                                                        <td>{{ fields.inspection_date }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Order No.</b></td>
+                                                        <td>{{ fields.order_code }}</td>
+                                                        <td><b>Received Qty</b></td>
+                                                        <td>{{ fields.receive_qty }}</td>
+                                                        <td><b>Received Date</b></td>
+                                                        <td>{{ fields.receive_date }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Supplier</b></td>
+                                                        <td>{{ fields.supplier }}</td>
+                                                        <td><b>Item</b></td>
+                                                        <td>{{ fields.item_name }}</td>
+                                                        <td><b>Lot No</b></td>
+                                                        <td></td>
+                                                    </tr>
+
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                       <td width="30%">
+                                                            <div style="width:90%;margin:0 auto;border:1px solid #dee2e6; ">
+                                                                <div style="width:100%;font-size:14px;font-weight:bold;border-bottom:1 px solid #dee2e6;">{{ fields.nc_inspection_stage }}% AQL</div>
+                                                                <div style="width:100%;">
+                                                                    <div style="width:100%;">
+                                                                        <p><b style="border-bottom:1px solid black;">1st Inspection: Check 10% Accessories</b></p>
+                                                                    </div>
+                                                                    <div style="width:100%;">
+                                                                        <div style="width:10%;float:left;"></div>
+                                                                        <div  style="width:90%;float:left;">
+                                                                            A) Accept: 0% to 2%<br> B) Reject: 2.01% to above
+                                                                        </div>
+                                                                    </div>
+                                                                    <div style="width:100%;">
+                                                                        <div style="width:10%;float:left;"><b>Note: </b></div>
+                                                                        <div  style="width:90%;float:left;">
+                                                                           If fault rate is above 2% then 2nd inspection has to be carried out as below.
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div style="width:100%;">
+                                                                    <div style="width:100%;">
+                                                                        <p><b style="border-bottom:1px solid black;">2nd Inspection: Check 15% Accessories</b></p>
+                                                                    </div>
+                                                                    <div style="width:100%;">
+                                                                        <div style="width:10%;float:left;"></div>
+                                                                        <div  style="width:90%;float:left;">
+                                                                            A) Accept: 0% to 2%<br> B) Reject: 2.01% to above
+                                                                        </div>
+                                                                    </div>
+                                                                    <div style="width:100%;">
+                                                                        <div style="width:10%;float:left;"><b>Note: </b></div>
+                                                                        <div  style="width:90%;float:left;">
+                                                                           If fault rate is above 2% then 3rd inspection has to be carried out as below.
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div style="width:100%;">
+                                                                    <div style="width:100%;">
+                                                                        <p><b style="border-bottom:1px solid black;">3rd Inspection: Check 100% Accessories</b></p>
+                                                                    </div>
+                                                                    <div style="width:100%;">
+                                                                        <div style="width:10%;float:left;"></div>
+                                                                        <div  style="width:90%;float:left;">
+                                                                            A) Accept: 0% to 2%<br> B) Reject: 2.01% to above
+                                                                        </div>
+                                                                    </div>
+                                                                    <div style="width:100%;">
+                                                                        <div style="width:10%;float:left;"><b>Note: </b></div>
+                                                                        <div  style="width:90%;float:left;">
+                                                                           If found any problem out of AQL range then S/B contact with merchandiser, QM, RQSM.
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                       </td>
+                                                       <td width="40%"></td>
+                                                       <td width="30%">
+                                                        
+                                                       </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Inspection Summary</b></td>
+                                                        <td><b>Lot Qty: </b>{{ fields.receive_qty }} {{ fields.uom }}</td>
+                                                        <td><b>Check Qty: </b>{{ fields.nc_checked_qty }} {{ fields.uom }}</td>
+                                                        <td><b>Defect Qty: </b>{{ fields.nc_defect_qty }} {{ fields.uom }}</td>
+                                                        <td><b>Defects (%): </b>{{ fields.nc_defect_percentage }} <span v-if="fields.nc_defect_percentage">%</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <table class="table table-bordered">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="sticky_head text-left bg-primary text-white font-weight-bold" width="46%" style="padding:3px 0 !important;">Finding / Comments</td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="18%" style="padding:3px 0 !important;">Critical</td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="18%" style="padding:3px 0 !important;">Major</td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="18%" style="padding:3px 0 !important;">Minor</td>
+                                                    </tr>
+
+                                                    <tr v-for="(check_point,i) in fields.check_points" :key="i">
+
+                                                        <td class="text-left" style="padding: 20px 10px;">
+                                                            <input type="text" :id="`description_${i}`" @change="setPointDefaultValue(check_point)" class="form-control" v-model="check_point.description">
+                                                        </td>
+                                                        <td class="text-center" :class="parseInt(check_point.critical) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="check_point.critical--;calculate_critical_point()" :disabled="!check_point.description ? true : ((parseInt(check_point.critical) === 0 || !check_point.critical) ? true : false)"><i class="fa fa-chevron-down"></i></button>
+                                                                <span>{{ check_point.critical }}</span>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="check_point.critical++;calculate_critical_point()" :disabled="!check_point.description ? true : false"><i class="fa fa-chevron-up"></i></button>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center" :class="parseInt(check_point.major) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="check_point.major--;calculate_major_point()" :disabled="!check_point.description ? true : ((parseInt(check_point.major) === 0 || !check_point.major) ? true : false)"><i class="fa fa-chevron-down"></i></button>
+                                                                <span>{{ check_point.major }}</span>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="check_point.major++;calculate_major_point()" :disabled="!check_point.description ? true : false"><i class="fa fa-chevron-up"></i></button>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-center" :class="parseInt(check_point.minor) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
+                                                            <div class="w-100 btn-gp">
+                                                                <button type="button" class="btn btn-danger btn-sm" @click="check_point.minor--;calculate_minor_point()" :disabled="!check_point.description ? true : ((parseInt(check_point.minor) === 0 || !check_point.minor) ? true : false)"><i class="fa fa-chevron-down"></i></button>
+                                                                <span>{{ check_point.minor }}</span>
+                                                                <button type="button" class="btn btn-success btn-sm" @click="check_point.minor++;calculate_minor_point()" :disabled="!check_point.description ? true : false"><i class="fa fa-chevron-up"></i></button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Total Defect(s)</b></td>
+                                                        <td class="text-center">{{ fields.total_critical_pt }}</td>
+                                                        <td class="text-center">{{ fields.total_major_pt }}</td>
+                                                        <td class="text-center">{{ fields.total_minor_pt }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            
+
+                                        </div>
+                                        <!-- End :: Fabric Roll List -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="inspectionEditModal = false"><i class="fa fa-times-circle-o"></i> Close</button>
+                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="save()">
+                                <i class="fa fa-check-circle"></i> Confirm &amp; Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Inspection Modal -->
+
+         <!-- Start :: View Modal -->
+        <div id="right_modal_item" v-if="viewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);z-index:999;">
+            <div class="modal-dialog modal-lg right-modal-width-100" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ fields.roll }} Fabric Defect Form</h5>
+                       <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-primary hidden-print"
+                                                    @click="printFunction()"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title=""
+                                                    data-original-title="Print Report"
+                                                    style="font-size: 14px"
+                                                >
+                                                    <i class="las la-print"></i>
+                                                </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row">
+                                        <div class="col-md-12" id="printarea">
+                                            <table class="table table-borderless">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="20%">
+                                                            <img  :src="url+viewData.hr_unit_logo" alt="Checkmark" style="width:70px;float:left;">
+                                                        </td>
+                                                        <td  width="60%" style="text-align:center;">
+                                                            
+                                                            <b style="font-size:16px;">{{ viewData.hr_unit_short_name }}</b><br>
+                                                            <b style="font-size:12px;">Accessories Inspection Report</b>
+                                                        
+                                                        </td>
+                                                        <td width="20%"></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Date</b></td>
+                                                        <td>{{ viewData.inspection_date }}</td>
+                                                        <td><b>Item</b></td>
+                                                        <td>{{ viewData.item_name }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>File No.</b></td>
+                                                        <td>{{ viewData.file_no }}</td>
+                                                        <td><b>Supplier</b></td>
+                                                        <td>{{ viewData.supplier }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Buyer</b></td>
+                                                        <td>{{ viewData.buyer }}</td>
+                                                        <td><b>Order No.</b></td>
+                                                        <td>{{ viewData.order_code }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Challan No.</b></td>
+                                                        <td>{{ viewData.challan_no }}</td>
+                                                        <td><b>Invoice No.</b></td>
+                                                        <td>{{ viewData.inv_no }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Invoice Qty</b></td>
+                                                        <td>{{ viewData.import_child_pi_qty }}</td>
+                                                        <td><b>Received Qty</b></td>
+                                                        <td>{{ viewData.receive_qty }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Style No.</b></td>
+                                                        <td>{{ viewData.stl_no }}</td>
+                                                        <td><b>Checked Qty</b></td>
+                                                        <td>{{ viewData.checked_qty }}</td>
+                                                        
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Fabric Construction</b></td>
+                                                        <td>{{ viewData.construction }}</td>
+                                                        <td><b>Fabric Content</b></td>
+                                                        <td colspan="3">{{ viewData.stl_description }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Inspection Result</b></td>
+                                                        <td class="text-right">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Pass</b></div> <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;">
+                                                                <img v-if="parseInt(viewData.inspection_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                             </div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Fail</b></div> 
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
+                                                                <img v-if="parseInt(viewData.inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                             </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-left font-weight-bold" width="6%"></td>
+                                                        <td class="text-left font-weight-bold" width="20%">Check Points</td>
+                                                        <td class="text-center font-weight-bold" width="20%" style="padding:3px 0 !important;">Description</td>
+                                                        <td class="text-center font-weight-bold" width="18%" style="padding:3px 0 !important;">Critical</td>
+                                                        <td class="text-center font-weight-bold" width="18%" style="padding:3px 0 !important;">Major</td>
+                                                        <td class="text-center font-weight-bold" width="18%" style="padding:3px 0 !important;">Minor</td>
+                                                    </tr>
+
+                                                    <tr v-for="(check_point,i) in viewData.check_points" :key="i">
+                                                        <td class="text-left">
+                                                             <div style="width:15px;height:15px;border:1px solid #000;margin:0 auto;display:flex;justify-content:center;align-items:center;">
+                                                                <img v-if="check_point.checked" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:15px;">
+                                                             </div>
+                                                        </td>
+                                                        <td class="text-left">
+                                                            {{ check_point.name }}
+                                                        </td>
+                                                        <td class="text-left">
+                                                            {{check_point.description}}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {{ check_point.critical }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                           {{ check_point.major }}
+                                                        </td>
+                                                        <td class="text-center">
+                                                            {{ check_point.minor }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td><b>Total Defect(s)</b></td>
+                                                        <td></td>
+                                                        <td class="text-center">{{ viewData.total_critical_pt }}</td>
+                                                        <td class="text-center">{{ viewData.total_major_pt }}</td>
+                                                        <td class="text-center">{{ viewData.total_minor_pt }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Metal Detection Scan</b></td>
+                                                        <td class="text-right">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Pass</b> </div> 
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;" >
+                                                                    <img v-if="parseInt(viewData.metal_detect_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Fail</b></div> 
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
+                                                                    <img v-if="parseInt(viewData.metal_detect_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="70%" class="text-center" colspan="4"><b>AQL 1.5 Normal Inspection <br> (Sample Sampling Plan)</b></td>
+                                                        <td width="30%" rowspan="11"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-center"><b>Lot Quantity</b></td>
+                                                        <td class="text-center"><b>Sample Level - l</b></td>
+                                                        <td class="text-center"><b>Accept</b></td>
+                                                        <td class="text-center"><b>Reject</b></td>
+                                                    </tr>
+                                                    <tr v-for="(spl,s) in sample_plan_list" :key="s">
+                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.lot_qty }}</b></td>
+                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.checked_qty }}</b></td>
+                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.accept_point}}</b></td>
+                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.reject}}</b></td>
+                                                    </tr>
+                                                    <tr><td colspan="4" class="text-center"><b>Consider 2 Minor defects = 1 Major defect</b></td></tr>
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-borderless custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="10%"><b>Note:</b></td>
+                                                        <td width="80%">
+                                                           {{ viewData.note }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-borderless custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td width="50%">
+                                                            <div style="width:200px;text-align:center;">
+                                                                <p style="margin:0;">{{ viewData.name }}</p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">Inspected By</p>
+                                                            </div>
+                                                        </td>
+                                                        <td width="50%">
+                                                           <div style="width:200px;text-align:center;float:right;">
+                                                                <p style="margin:0;"></p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">Reviewed By (QCM)</p>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <!-- End :: Fabric Roll List -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="fa fa-times-circle-o"></i> Close</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: View Modal -->
+
+    </div>
+</template>
+<script>
+import Pagination from '../../Pagination.vue';
+export default {
+    name: "NonCountInspectionList",
+    components:{
+      Pagination
+    },
+    data() {
+        return {
+            url: window.location.origin,
+            loader:true,
+            formLoading:true,
+            tableData:[],
+            urldata:"",
+            query: {
+                challan_no: "",
+                acc_code: "",
+                from_date: "",
+                to_date: "",
+            },
+            pagination: {
+                current_page: 1
+            },
+            limit:25,
+            per_page_data:[5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
+
+            inspectionEditModal:false,
+            viewModal:false,
+            fields: {},
+            errors: {},
+            editIndex:'',
+            barcode:'',
+            challans:[],
+            lots:[],
+            rolls:[],
+            viewData:{},
+            sample_plan_list:[],
+        };
+    },
+    created() {
+        this.getData();
+    },
+
+    methods: {
+        getData() {
+            this.loader = true;
+            const query = $.param(this.query);
+            const limit = this.limit ? this.limit : "All"
+            axios
+                .get("/store_inventory/inspection/non-countable-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
+                .then(res => {
+                    this.tableData = res.data.data;
+                    if(res.data.meta)
+                    {
+                        this.pagination = res.data.meta;
+                        this.urldata = "/store_inventory/inspection/non-countable-inspection-table-data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query+'&excel=download';
+                    }else{
+                        this.urldata = "/store_inventory/inspection/non-countable-inspection-table-data?limit="+limit+"&"+ query+'&excel=download';
+                        this.pagination = {};
+                    }
+                    
+                    this.loader = false;
+
+                })
+                .catch(e => {
+                    console.log(e);
+                });
+        },
+        reload() {
+            this.query = {
+                challan_no: "",
+                acc_code: "",
+                from_date: "",
+                to_date: "",
+            };
+            this.pagination = {
+                current_page: 1
+            },
+            this.limit = 25;
+            this.getData();
+        },
+        setFromDate() {
+            if (this.query.from_date) {
+                this.query.to_date = this.query.from_date;
+            }
+        },
+        setToDate() {
+            if (this.query.from_date === "") {
+                $.notify("From date is required", "error");
+            } else if (this.query.from_date && this.query.to_date) {
+                if (
+                    Date.parse(this.query.to_date) <
+                    Date.parse(this.query.from_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+            }
+        },
+        printReport(){
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/shipment-schedule.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
+
+
+        getInspectionData()
+        {
+            this.formLoading = true;
+            this.fields = {};
+            if(this.barcode.length >= 9)
+            {
+                axios
+                .get(`/store_inventory/inspection/non-countable-inspection/${this.barcode}`)
+                .then(res => {
+                    if(res.data.type == 'success')
+                    {
+                        this.fields = res.data.inspection_data;
+                        if(!this.fields.check_points.length)
+                        {
+                            this.fields.check_points.push({
+                                id:'',
+                                inspection_id: this.fields.inspection_id,
+                                ins_acc_id: this.fields.id,
+                                description:'',
+                                critical:'',
+                                major:'',
+                                minor:'',
+                            });
+                        }
+                        this.inspectionEditModal = true;
+                        this.formLoading = false;
+                    }else{
+                        $.notify(res.data.message,res.data.type);
+                    }
+
+                })
+                .catch(e => {
+                    console.log(e);
+                });
+            }
+            
+
+        },
+        save(){
+            let flag = true;
+            let total_checked = 0;
+            Object.values(this.fields.check_points).forEach((acc) => {
+                if(acc.checked === true)
+                {
+                    total_checked++;
+                }
+            });
+            if(total_checked == 0){
+                flag = false;
+                $.notify('Please check at least one check point!','error');
+            }
+            if(flag){
+                axios
+                .post(`/store_inventory/inspection/non-countable-inspection/store`,this.fields)
+                .then(res => {
+                    if(res.data.type == 'success')
+                    {
+                        this.getData();
+                        this.barcode = '';
+                        this.inspectionEditModal = false;
+                    }
+                    $.notify(res.data.message,res.data.type);
+                })
+                .catch(e => {
+                    console.log(e);
+                });
+            }
+        },
+        showInspectionDetails(data)
+        {
+            this.viewData = {};
+            this.sample_plan_list = [];
+            axios
+                .get(`/store_inventory/inspection/non-countable-inspection/${data.acc_code}`)
+                .then((response) => {
+                    this.viewData = response.data.inspection_data;
+                    this.sample_plan_list = response.data.sample_plan_list;
+                    this.viewModal = true;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+
+        },
+        setPointDefaultValue(check_point)
+        {
+            if(check_point.checked === true)
+            {
+                check_point.critical = check_point.critical ? check_point.critical : 0;
+                check_point.major = check_point.major ? check_point.major : 0;
+                check_point.minor = check_point.minor ? check_point.minor : 0;
+            }else{
+                check_point.critical = '';
+                check_point.major = '';
+                check_point.minor = '';
+            }
+            
+            this.calculate_critical_point();
+            this.calculate_major_point();
+            this.calculate_minor_point();
+        },
+
+        calculate_critical_point()
+        {
+            let total_critical_pt = 0;
+            let total_checked = 0;
+            Object.values(this.fields.check_points).forEach((acc) => {
+                if(acc.checked === true)
+                {
+                    total_critical_pt += acc.critical ? parseInt(acc.critical) : 0;
+                    total_checked++;
+                }
+                
+            });
+            this.fields.total_critical_pt = total_checked > 0 ? total_critical_pt : '';
+            this.calculate_total_point();
+        },
+        calculate_major_point()
+        {
+            let total_major_pt = 0;
+            let total_checked = 0;
+            Object.values(this.fields.check_points).forEach((acc) => {
+                if(acc.checked === true)
+                {
+                    total_major_pt += acc.major ? parseInt(acc.major) : 0;
+                    total_checked++;
+                }
+            });
+            this.fields.total_major_pt = total_checked > 0 ?  total_major_pt : '';
+            this.calculate_total_point();
+        },
+        calculate_minor_point()
+        {
+            let total_minor_pt = 0;
+            let total_checked = 0;
+            Object.values(this.fields.check_points).forEach((acc) => {
+                if(acc.checked === true)
+                {
+                    total_minor_pt += acc.minor ? parseInt(acc.minor) : 0;
+                    total_checked++;
+                }
+            });
+            this.fields.total_minor_pt = total_checked > 0 ?  total_minor_pt : '';
+            this.calculate_total_point();
+        },
+
+        calculate_total_point()
+        {
+            let total_checked = 0;
+            Object.values(this.fields.check_points).forEach((acc) => {
+                if(acc.checked === true)
+                {
+                    total_checked++;
+                }
+            });
+            if(total_checked > 0)
+            {
+                let critical_point  = this.fields.total_critical_pt ? parseInt(this.fields.total_critical_pt) : 0;
+                let major_point     = this.fields.total_major_pt ? parseInt(this.fields.total_major_pt) : 0;
+                let minor_point     = this.fields.total_minor_pt ? parseInt(this.fields.total_minor_pt) : 0;
+                // minor_point         = minor_point > 0 ? Math.ceil(minor_point) : 0;
+                if(critical_point > 0)
+                {
+                    this.fields.inspection_result = 2;
+                    this.fields.inspection_result_bg = 'bg-danger';
+                    this.fields.metal_detect_result = 2;
+                    this.fields.metal_detect_result_bg = 'bg-danger';
+                }else{
+                    this.fields.total_one_pt_five  = major_point + minor_point;
+                    if(parseInt(this.fields.total_one_pt_five) > parseInt(this.fields.accept_point))
+                    {
+                        this.fields.inspection_result = 2;
+                        this.fields.inspection_result_bg = 'bg-danger';
+                        this.fields.metal_detect_result = 2;
+                        this.fields.metal_detect_result_bg = 'bg-danger';
+                    }else{
+                        this.fields.inspection_result = 1;
+                        this.fields.inspection_result_bg = 'bg-success';
+                        this.fields.metal_detect_result = 1;
+                        this.fields.metal_detect_result_bg = 'bg-success';
+                    }
+                }
+                
+            }else{
+                this.fields.inspection_result = 0;
+                this.fields.inspection_result_bg = '';
+                this.fields.metal_detect_result = 0;
+                this.fields.metal_detect_result_bg = '';
+            }
+            
+        },
+
+        onSearchInvoice(search, loading) {
+            loading(true);
+            axios
+                .get(
+                    `/store_inventory/reports/invoices?search_text=${search}`
+                )
+                .then((response) => {
+                    this.challans = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+        },
+        printFunction()
+        {
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/store_inventory/one-point-five.css",
+                ],
+            });
+            print.render(document.getElementById("printarea"));
+        },
+
+    },
+};
+</script>
+<style scoped>
+.sticky_head{
+    position: sticky;
+    top: 0;
+    background: #0796a5;
+    color: white;
+    z-index: 99;
+}
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 999;
+}
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: calc(0.3rem - 1px);
+  border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width:100%;
+  background-color: inherit;
+  z-index: 1055;
+  background: #fff;
+}
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom-right-radius: calc(0.3rem - 1px);
+  border-bottom-left-radius: calc(0.3rem - 1px);
+  z-index: 999;
+}
+.heading-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+.heading-list li:first-child {
+    border-bottom:1px solid #dee2e6;
+    color:white;
+    font-weight:bold;
+}
+.heading-list li{
+    color:white;
+    font-weight:bold;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.right-modal-width-100{
+    width:83% !important;
+}
+@media screen 
+  and (max-width: 1080px)  { 
+    .right-modal-width-100{
+        width:100% !important;
+    }
+
+}
+.btn-gp{
+    display:flex;
+    justify-content: center;
+    align-items: center;
+}
+.btn-gp span{width:40px;}
+
+</style>

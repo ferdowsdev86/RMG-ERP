@@ -144,7 +144,7 @@ class OnePointFiveInspectionController extends Controller
             ->select('a.id','a.acc_code','a.inspection_id','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname as buyer','sp.sup_name as supplier', 'a.inspection_result',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
-            'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no',
+            'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no',
             'a.one_pt_five_status','i.item_name','gd.receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
             'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo')
             ->first();

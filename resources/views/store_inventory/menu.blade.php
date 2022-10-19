@@ -69,6 +69,11 @@
                     <a href="{{ url('store_inventory/inspection/aql-one-point-five-inspection') }}"><i class="lab la-leanpub"></i>AQL 1.5 Inspection</a>
                 </li>
                 @endif
+                @if($user->can('Non Countable Inspection'))
+                <li class="@if($segment3 == 'non-countable-inspection') active @endif">
+                    <a href="{{ url('store_inventory/inspection/non-countable-inspection') }}"><i class="lab la-leanpub"></i>Non Countable Inspection</a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif 

@@ -178,13 +178,13 @@ class ReportBuilderController extends Controller
                 $comment = "As per four point inspection system fail. ".$roll_comment;
                 DB::table('mbm_store_inventory.st_inspection_fabric')
                 ->where([['inspection_id',$inspection_master->id],['inspection_status',0]])
-                ->update(['result'=>0]);
+                ->update(['result'=>0,'status'=>2]);
             }else{
                 $inspection_result = 1;
                 $comment = "As per four point inspection system pass. ".$roll_comment;
                 DB::table('mbm_store_inventory.st_inspection_fabric')
                 ->where([['inspection_id',$inspection_master->id],['inspection_status',0]])
-                ->update(['result'=>1]);
+                ->update(['result'=>1,'status'=>1]);
             }   
            
             $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)

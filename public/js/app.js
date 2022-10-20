@@ -207911,6 +207911,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.challans,
+      multiple: _vm.fields.report_type !== "four_point_inspection",
       filterable: false,
       label: "challan_no",
       reduce: function reduce(challan) {

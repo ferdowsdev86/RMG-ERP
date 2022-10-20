@@ -245,7 +245,7 @@
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="entryModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                        <a class="view prev_btn-job" @click="closeModal" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalType }} Skill Matrix</h5>
@@ -508,7 +508,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="entryModal = false"><i class="las la-times"></i> Close</button>
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="closeModal"><i class="las la-times"></i> Close</button>
                                 <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
                                 <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
                             </button>
@@ -561,7 +561,39 @@ data() {
         hr_units:[],
         viewData:{},
         loader:false,
-        fields:{},
+        fields:{
+            employee_id:'',
+            hr_unit_short_name:'',
+            designation:'',
+            hr_section_name:'',
+            hr_subsec_name:'',
+            employee_type:false,
+            doj:'',
+            total_experience:'',
+            last_update_date:this.attributes.current_date,
+            noom:'',
+            noop:'',
+            line_no:'',
+            present_salary:'',
+            proposed_increment:'',
+            proposed_grade_id:'',
+            proposed_gross_salary:'',
+            average_efficiency:'',
+            skills:[{
+                machine_id:'',
+                operation_id:'',
+                assemble:'',
+                cycle1:'',
+                cycle2:'',
+                cycle3:'',
+                cycle4:'',
+                cycle5:'',
+                average_cycle:'',
+                efficiency_level:'',
+                earn_point:'',
+                remarks:'',
+            }]
+        },
         errors:{}
     };
 },
@@ -650,8 +682,9 @@ methods: {
 
     onSearch(search, loading){
         if(search.length >= 3) {
+            this.employees = [];
             loading(true);
-            axios.get(`/skill-matrix-employee-list/${this.fields.employee_type}/${search}`)
+            axios.post(`/skill-matrix-employee-list`,{search:search,type:this.fields.employee_type})
             .then(response => {
                 this.employees = response.data;
             })
@@ -829,6 +862,7 @@ methods: {
                         this.getDataLoad();
                         $.notify(res.data.message,res.data.type);
                         this.entryModal = false;
+                        this.employees = [];
                         this.fields.employee_type = false;
                     } else {
                         this.errors = res.data.errors;
@@ -977,6 +1011,10 @@ methods: {
     },
     toggleCheckbox() {
       this.fields.employee_type = !this.fields.employee_type
+    },
+    closeModal(){
+        this.entryModal = false;
+        this.employees = [];
     }
 
 }

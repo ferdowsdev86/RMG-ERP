@@ -37509,7 +37509,39 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       hr_units: [],
       viewData: {},
       loader: false,
-      fields: {},
+      fields: {
+        employee_id: '',
+        hr_unit_short_name: '',
+        designation: '',
+        hr_section_name: '',
+        hr_subsec_name: '',
+        employee_type: false,
+        doj: '',
+        total_experience: '',
+        last_update_date: this.attributes.current_date,
+        noom: '',
+        noop: '',
+        line_no: '',
+        present_salary: '',
+        proposed_increment: '',
+        proposed_grade_id: '',
+        proposed_gross_salary: '',
+        average_efficiency: '',
+        skills: [{
+          machine_id: '',
+          operation_id: '',
+          assemble: '',
+          cycle1: '',
+          cycle2: '',
+          cycle3: '',
+          cycle4: '',
+          cycle5: '',
+          average_cycle: '',
+          efficiency_level: '',
+          earn_point: '',
+          remarks: ''
+        }]
+      },
       errors: {}
     };
   },
@@ -37580,8 +37612,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var _this2 = this;
 
       if (search.length >= 3) {
+        this.employees = [];
         loading(true);
-        axios.get("/skill-matrix-employee-list/".concat(this.fields.employee_type, "/").concat(search)).then(function (response) {
+        axios.post("/skill-matrix-employee-list", {
+          search: search,
+          type: this.fields.employee_type
+        }).then(function (response) {
           _this2.employees = response.data;
         })["catch"](function (error) {
           console.log(error);
@@ -37745,6 +37781,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 
               $.notify(res.data.message, res.data.type);
               _this4.entryModal = false;
+              _this4.employees = [];
               _this4.fields.employee_type = false;
             } else {
               _this4.errors = res.data.errors;
@@ -37875,6 +37912,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     },
     toggleCheckbox: function toggleCheckbox() {
       this.fields.employee_type = !this.fields.employee_type;
+    },
+    closeModal: function closeModal() {
+      this.entryModal = false;
+      this.employees = [];
     }
   }
 });
@@ -154052,9 +154093,7 @@ var render = function render() {
       "data-original-title": "Back to BTB List"
     },
     on: {
-      click: function click($event) {
-        _vm.entryModal = false;
-      }
+      click: _vm.closeModal
     }
   }, [_c("i", {
     staticClass: "las la-chevron-left"
@@ -155046,9 +155085,7 @@ var render = function render() {
       "data-dismiss": "modal"
     },
     on: {
-      click: function click($event) {
-        _vm.entryModal = false;
-      }
+      click: _vm.closeModal
     }
   }, [_c("i", {
     staticClass: "las la-times"
@@ -428959,8 +428996,8 @@ Vue.component("non-count-inspection", __webpack_require__(/*! ../components/Stor
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -74,8 +74,8 @@ class SkillMatrixController extends Controller
 
             $query = $query->paginate($limit);
             // dd($query);
-            $query = tap($query, function ($q) use ($name,$contact_no,$unit_id,$from_date,$to_date){
-                return $q->getCollection()->transform(function ($value) use ($name,$contact_no,$unit_id,$from_date,$to_date){
+            $query = tap($query, function ($q) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
+                return $q->getCollection()->transform(function ($value) use ($name,$contact_no,$unit_id,$designation_id,$from_date,$to_date){
                     if($value->employee_id)
                     {
                         $data = DB::table('hr_as_basic_info as h')
@@ -95,6 +95,9 @@ class SkillMatrixController extends Controller
                         })
                         ->when($unit_id, function($q) use ($unit_id){
                             $q->where('h.as_unit_id',$unit_id);
+                        })
+                        ->when($designation_id, function($q) use ($designation_id){
+                            $q->where('h.as_designation_id',$designation_id);
                         })
                         ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                             $q->whereBetween('h.as_doj',[$from_date,$to_date]);
@@ -119,6 +122,9 @@ class SkillMatrixController extends Controller
                         })
                         ->when($unit_id, function($q) use ($unit_id){
                             $q->where('h.worker_unit_id',$unit_id);
+                        })
+                        ->when($designation_id, function($q) use ($designation_id){
+                            $q->where('h.worker_designation_id',$designation_id);
                         })
                         ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                             $q->whereBetween('h.worker_doj',[$from_date,$to_date]);
@@ -152,9 +158,11 @@ class SkillMatrixController extends Controller
 
 
 
-    public function employee_list(bool $type,string $search_text)
+    public function employee_list(Request $request)
     {
-        if($type == true)
+
+        $search_text = $request->search;
+        if($request->type == true)
         {
             $employees = DB::table('hr_worker_recruitment as h')
             ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
@@ -175,7 +183,8 @@ class SkillMatrixController extends Controller
             ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
             ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
             ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
-            ->select('h.associate_id','h.as_name','b.ben_current_salary',DB::raw('CONCAT(h.associate_id," - ",h.as_name) as employee_name'),'d.hr_designation_name','a.emp_adv_info_work_exp','h.as_doj','u.hr_unit_short_name')
+            ->select('h.associate_id','h.as_name','b.ben_current_salary',DB::raw('CONCAT(h.associate_id," - ",h.as_name) as employee_name'),'d.hr_designation_name',
+            'a.emp_adv_info_work_exp','h.as_doj','u.hr_unit_short_name')
             ->where(function($q) use ($search_text){
                 $q->where('h.as_name','LIKE',"%{$search_text}%")
                 ->orWhere('h.associate_id','LIKE',"%{$search_text}%");

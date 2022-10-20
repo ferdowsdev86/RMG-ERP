@@ -1,5 +1,5 @@
 @extends('store_inventory.layout')
-@section('title', 'Four Point Inspection List')
+@section('title', 'AQL 1.5 Inspection List')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">

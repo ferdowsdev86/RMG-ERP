@@ -226,7 +226,7 @@ class SkillMatrixController extends Controller
                     ->first();
             if($master)
             {
-                if(!File::exists(url('/').$master->as_pic)) {
+                if(!File::exists(public_path($master->as_pic))) {
                     $master->as_pic = $master->as_gender == 'Male' ?  '/assets/images/user/01.jpg' : '/assets/images/user/02.jpg';
                 }
                 // dd($master->as_pic);

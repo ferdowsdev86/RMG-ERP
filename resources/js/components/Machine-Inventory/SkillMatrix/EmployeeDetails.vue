@@ -14,7 +14,7 @@
                                     <h5 class="modal-title right-modal-title text-center capitalize font-weight-bold" id="modal-title-right">Employee Details</h5>
                                 </div>
                             
-                                <div style="box-shadow: 0px 1px 1px rgba(0,0,0,0.5);height: 70px; width: 70px;border-radius: 50%;overflow: hidden;">
+                                <div style="box-shadow: 0px 1px 1px rgba(0,0,0,0.5);height: 70px; width: 70px;border-radius: 50%;overflow: hidden;text-align: center;">
                                     <img :src="`${url}${item.as_pic}`" :alt="item.as_name" height="70px;">
                                 </div>
                             </div>

@@ -9,7 +9,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     // search
     Route::get('get-roll/{id}', 'Inspection\FabricInspectionController@getRoll');
-    
+
     Route::group(['prefix' => 'gate_in'], function () {
         Route::resource('/', GateInController::class);
         Route::get('/slip_data/{master_id}', 'GateInController@slip_data');
@@ -26,7 +26,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/list', 'InitialInventoryController@list');
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
         Route::get('/get_roll_info/{id}/{gate_id}', 'InitialInventoryController@get_roll_info');
+        Route::get('/get_acc_info/{id}/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
     });
 
@@ -44,7 +46,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('four-point-inspection-table-data', 'FourPointInspectionController@list');
         Route::get('four-point-inspection/fabric-roll/{barcode}', 'FourPointInspectionController@fabric_roll_data');
         Route::post('four-point-inspection/store', 'FourPointInspectionController@store');
-
         /* End :: Four Point Inspection */
 
         /* Start :: AQL 1.5 Normal Inspection */
@@ -52,11 +53,17 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('aql-one-point-five-inspection-table-data', 'OnePointFiveInspectionController@list');
         Route::get('aql-one-point-five-inspection/{barcode}', 'OnePointFiveInspectionController@inspection_data');
         Route::post('aql-one-point-five-inspection/store', 'OnePointFiveInspectionController@store');
+        /* End :: AQL 1.5 Normal Inspection */
 
-        /* End :: Four Point Inspection */
+        /* Start :: AQL 10% Inspection */
+        Route::get('non-countable-inspection', 'NonCountableInspectionController@index');
+        Route::get('non-countable-inspection-table-data', 'NonCountableInspectionController@list');
+        Route::get('non-countable-inspection/{barcode}', 'NonCountableInspectionController@inspection_data');
+        Route::post('non-countable-inspection/store', 'NonCountableInspectionController@store');
+        /* End :: AQL 10% Inspection */
     });
 
-    
+
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/', FinalInventoryController::class);
         Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');

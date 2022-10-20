@@ -74,7 +74,7 @@
          </li>
          @endif
 
-         @if(auth()->user()->module_permission('Skill Matrix'))
+         @if(auth()->user()->module_permission('Skill-Matrix'))
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Skill Matrix"

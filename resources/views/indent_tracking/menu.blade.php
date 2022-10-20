@@ -12,7 +12,7 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Indent Tracking Dashboard</span></a>
         </li>
 
-        @if(auth()->user()->canany(['Indent']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Indent Tracking']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'indent_tracking'?'active':'' }}">
             <a href="{{ url('/indent_tracking/indent') }}" class="iq-waves-effect"><i class="las la-stream"></i><span>Indent</span></a>
         </li>

@@ -36575,7 +36575,10 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       dialogDelete: false,
       itemListView: false,
+      enableReport: false,
+      loading: false,
       search: "",
+      indentNo: "",
       headers: [{
         text: "SL",
         align: "center",
@@ -36607,7 +36610,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Status",
-        value: "indent_status",
+        value: "item_status",
         align: "center",
         //   width: "25%",
         filterable: true,
@@ -36615,13 +36618,36 @@ __webpack_require__.r(__webpack_exports__);
       }],
       statusList: [{
         key: 1,
-        value: "PO"
+        value: "Complete"
       }, {
         key: 2,
-        value: "Cash"
+        value: "Partial Complete"
+      }, {
+        key: null,
+        value: "Pendding"
       }],
+      unitList: [{
+        value: "CEG"
+      }, {
+        value: "CEW"
+      }, {
+        value: "MBM"
+      }, {
+        value: "MBW"
+      }, {
+        value: "AQL"
+      }],
+      inputField: {
+        from_date: "",
+        to_date: "",
+        unit: [],
+        status: ""
+      },
       tableData: [],
-      itemList: []
+      itemList: [],
+      selectItemList: {
+        listData: []
+      }
     };
   },
   props: ["attributes"],
@@ -36644,10 +36670,71 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    itemListViewMethod: function itemListViewMethod(data, k) {
+    dataChange: function dataChange() {
+      this.enableReport = false;
+      this.inputField.to_date = null;
+      this.inputField.from_date = null;
+    },
+    setToDate: function setToDate() {
+      var self = this;
+
+      if (this.inputField.from_date === "") {
+        $.notify("From date is required", "error");
+        this.inputField.to_date = null;
+        this.inputField.unit = null;
+        this.inputField.status = null;
+      } else if (this.inputField.from_date && this.inputField.to_date) {
+        if (Date.parse(this.inputField.to_date) < Date.parse(this.inputField.from_date)) {
+          $.notify("To date must be greater than or equal from date", "error");
+          self.enableReport = false;
+        } else {
+          this.reportDataLoad();
+          var query = $.param(self.inputField);
+          self.enableReport = true;
+          self.urldata = this.url + "/indent_tracking/indent/excel?" + query;
+          self.urldata2 = this.url + "/indent_tracking/indent/pdf?" + query;
+        }
+      }
+    },
+    getDataLoad: function getDataLoad() {
       var _this = this;
 
+      this.loading = true;
+      var self = this;
+      axios.get(this.url + "/indent_tracking/indent/list").then(function (response) {
+        _this.tableData = response.data.indent;
+        _this.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    reportDataLoad: function reportDataLoad() {
+      var _this2 = this;
+
+      this.loading = true;
+      axios.get(this.url + "/indent_tracking/indent/report", {
+        params: {
+          unit: this.inputField.unit,
+          status: this.inputField.status,
+          from_date: this.inputField.from_date,
+          to_date: this.inputField.to_date
+        }
+      }).then(function (response) {
+        _this2.tableData = response.data.indent;
+        _this2.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    itemListViewMethod: function itemListViewMethod(data, k) {
+      var _this3 = this;
+
       console.log(data.indent_no);
+      this.indentNo = data.indent_no;
       this.itemList = [];
       axios.get(this.url + "/indent_tracking/indent/indent_no", {
         params: {
@@ -36655,7 +36742,9 @@ __webpack_require__.r(__webpack_exports__);
         }
       }).then(function (response) {
         console.log(response.data.indent_item_list);
-        _this.itemList = response.data.indent_item_list;
+        _this3.itemList = response.data.indent_item_list;
+
+        _this3.selectItemList.listData.push(response.data.indent_item_list);
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
@@ -36665,6 +36754,44 @@ __webpack_require__.r(__webpack_exports__);
     },
     closeAction: function closeAction() {
       this.itemListView = false;
+      this.selectItemList.listData = [];
+    },
+    checBoxData: function checBoxData(item_name, item, element, status) {
+      if (element.target.checked) {
+        if (status == 1) {
+          item.cash_status = 1;
+        }
+
+        if (status == 2) {
+          item.po_status = 1;
+        }
+      } else {
+        if (status == 1) {
+          item.cash_status = null;
+        }
+
+        if (status == 2) {
+          item.po_status = null;
+        }
+      }
+    },
+    update: function update() {
+      var _this4 = this;
+
+      try {
+        axios.patch(this.url + "/indent_tracking/indent/indent_status_update/" + this.indentNo, this.selectItemList).then(function (response) {
+          _this4.itemListView = false;
+          _this4.selectItemList.listData = [];
+
+          if (_this4.inputField.to_date) {
+            _this4.reportDataLoad();
+          } else {
+            _this4.getDataLoad();
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
     }
   }
 });
@@ -151935,8 +152062,162 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "panel panel-info"
   }, [_c("div", {
-    staticClass: "col-md-12 text-right"
-  }), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+    staticClass: "row p-2"
+  }, [_c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.unitList,
+      label: "value",
+      reduce: function reduce(unit) {
+        return unit.value;
+      },
+      multiple: "",
+      placeholder: "Choose Unit..."
+    },
+    on: {
+      input: function input($event) {
+        return _vm.dataChange();
+      }
+    },
+    model: {
+      value: _vm.inputField.unit,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "unit", $$v);
+      },
+      expression: "inputField.unit"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.statusList,
+      label: "value",
+      reduce: function reduce(status) {
+        return status.key;
+      },
+      placeholder: "Choose Status..."
+    },
+    on: {
+      input: function input($event) {
+        return _vm.dataChange();
+      }
+    },
+    model: {
+      value: _vm.inputField.status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "status", $$v);
+      },
+      expression: "inputField.status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("Status")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.from_date,
+      expression: "inputField.from_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "from_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.from_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "from_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("From Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.to_date,
+      expression: "inputField.to_date"
+    }],
+    staticClass: "report_date datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "to_date",
+      placeholder: "Y-m-d",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.to_date
+    },
+    on: {
+      change: _vm.setToDate,
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "to_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_date"
+    }
+  }, [_vm._v("To Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_vm.enableReport ? _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]) : _vm._e(), _vm._v(" "), _vm.enableReport ? _c("a", {
+    staticClass: "btn btn-sm btn-danger hidden-print",
+    attrs: {
+      href: _vm.urldata2,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "PDF Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
+  })]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 text-right"
+  })]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
@@ -151963,7 +152244,8 @@ var render = function render() {
       headers: _vm.headers,
       items: _vm.filteredData,
       "items-per-page": 15,
-      search: _vm.search
+      search: _vm.search,
+      loading: _vm.loading
     },
     scopedSlots: _vm._u([{
       key: "item.indent_no",
@@ -151982,7 +152264,55 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref2) {
         var item = _ref2.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n\n                                    ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+      }
+    }, {
+      key: "item.priority",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [item.priority == "N" ? _c("p", {
+          staticStyle: {
+            "margin-bottom": "0px !important",
+            "font-size": "15px"
+          }
+        }, [_vm._v("Normal")]) : _vm._e(), _vm._v(" "), item.priority == "U" ? _c("p", {
+          staticStyle: {
+            "margin-bottom": "0px !important",
+            "font-size": "15px"
+          }
+        }, [_vm._v("Urgent")]) : _vm._e(), _vm._v(" "), item.priority == "V" ? _c("p", {
+          staticStyle: {
+            "margin-bottom": "0px !important",
+            "font-size": "15px"
+          }
+        }, [_vm._v("Very important")]) : _vm._e()];
+      }
+    }, {
+      key: "item.item_status",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
+        return [item.item_status == "1" ? _c("p", {
+          staticStyle: {
+            color: "green",
+            "margin-bottom": "0px !important",
+            "font-size": "15px",
+            "font-weight": "bold"
+          }
+        }, [_vm._v("Complete")]) : _vm._e(), _vm._v(" "), item.item_status == "2" ? _c("p", {
+          staticStyle: {
+            color: "orange",
+            "margin-bottom": "0px !important",
+            "font-size": "15px",
+            "font-weight": "bold"
+          }
+        }, [_vm._v("Partial Complete")]) : _vm._e(), _vm._v(" "), item.item_status == null ? _c("p", {
+          staticStyle: {
+            color: "red",
+            "margin-bottom": "0px !important",
+            "font-size": "15px",
+            "font-weight": "bold"
+          }
+        }, [_vm._v("Pending")]) : _vm._e()];
       }
     }])
   })], 1)])], 1), _vm._v(" "), _c("v-row", {
@@ -152005,7 +152335,7 @@ var render = function render() {
     staticClass: "modal-card-title"
   }, [_c("h6", {
     staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("Indent Item List")])]), _vm._v(" "), _c("v-card-text", {
+  }, [_vm._v("Indent No : " + _vm._s(_vm.indentNo))])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("div", {
     staticClass: "row"
@@ -152038,7 +152368,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Item Name")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "background-color": "#e5faff"
     },
@@ -152052,23 +152382,69 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("PO")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.itemList, function (item, i) {
+  }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.itemList, function (item, i) {
     return _c("tr", {
       key: i
     }, [_c("td", [_vm._v(_vm._s(i = i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name != null ? item.item_name : ""))]), _vm._v(" "), _c("td", [_c("input", {
       attrs: {
         type: "checkbox",
-        id: "passCheckbox"
+        id: "passCheckbox1",
+        disabled: item.po_status == 1 ? true : false
+      },
+      domProps: {
+        checked: item.cash_status == 1 ? true : false
+      },
+      on: {
+        input: function input($event) {
+          return _vm.checBoxData(item.item_name, item, $event, 1);
+        }
       }
     })]), _vm._v(" "), _c("td", [_c("input", {
       attrs: {
         type: "checkbox",
-        id: "passCheckbox"
+        id: "passCheckbox2",
+        disabled: item.cash_status == 1 ? true : false
+      },
+      domProps: {
+        checked: item.po_status == 1 ? true : false
+      },
+      on: {
+        input: function input($event) {
+          return _vm.checBoxData(item.item_name, item, $event, 2);
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("textarea", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.remarks,
+        expression: "item.remarks"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        rows: "1"
+      },
+      domProps: {
+        value: item.remarks
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "remarks", $event.target.value);
+        }
       }
     })])]);
   }), _vm._v(" "), _vm.itemList.length == 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "4"
+      colspan: "5"
     }
   }, [_vm._v("No Record Found")])]) : _vm._e()], 2)])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
@@ -428583,8 +428959,8 @@ Vue.component("non-count-inspection", __webpack_require__(/*! ../components/Stor
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

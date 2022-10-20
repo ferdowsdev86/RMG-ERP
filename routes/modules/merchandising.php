@@ -781,6 +781,7 @@ Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBo
 Route::get("merch/order_po_booking/booking_report/{bookingId}", "Merch\OrderBooking\OrderPoBookingController@bookingReport");
 Route::get("merch/order_po_booking/booking_pdf_excel_report/{bookingId}/{type}", "Merch\OrderBooking\OrderPoBookingController@bookingPdfExcelReport")->name('order-po-booking-report');
 Route::get("merch/order_po_booking/test-pdf", "Merch\OrderBooking\OrderPoBookingController@testPdf");
+Route::get("merch/order_po_booking/delete/{mr_booking_id}", "Merch\OrderBooking\OrderPoBookingController@deleteBooking");
 
 Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');
 // Route::get('merch/orders/order_profile_data','Merch\OrderProfile\ProfileController@orderProfileData');

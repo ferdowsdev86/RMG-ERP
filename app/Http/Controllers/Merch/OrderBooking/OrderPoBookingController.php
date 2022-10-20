@@ -135,7 +135,7 @@ class OrderPoBookingController extends Controller
                 $action_buttons .= "<a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                     <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center></a>";
                 if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Sales Contract Delete')) {
-                    $action_buttons .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_booking_$data->mr_booking_id\" title=\"Delete Booking\" data-booking_no=\"$data->mr_booking_id\" onClick='rollBackBooking($data->mr_booking_id)'>
+                    $action_buttons .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_booking_$data->mr_booking_id\" title=\"Delete Booking\" data-booking_no=\"$data->mr_booking_id\" onClick='rollBackBooking(\"$data->mr_booking_id\")'>
             <center>
             <i class=\"ace-icon fa fa-trash bigger-120 icon-color-delete\"></i>
             </center>

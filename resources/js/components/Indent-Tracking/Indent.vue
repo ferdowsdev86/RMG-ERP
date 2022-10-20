@@ -17,7 +17,7 @@
                     </div>
                     <div class="col-2">
                         <div class="form-group has-required has-float-label">
-                            <input type="date" v-model="inputField.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
+                            <input type="date" v-model="inputField.from_date" @change="setFromDate" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
                             <label for="from_date">From Date</label>
                         </div>
                     </div>
@@ -67,6 +67,12 @@
                                             <p v-if="item.priority=='U'" style="margin-bottom: 0px !important; font-size: 15px;">Urgent</p>
                                             <p v-if="item.priority=='V'" style="margin-bottom: 0px !important; font-size: 15px;">Very important</p>
                                         </template>
+
+                                        <template #item.indent_date="{ item }">
+                                            {{ dateFormat(item.indent_date) }}
+                                        </template>
+
+                                        
 
                                         <template #item.item_status="{ item }">
                                             <p v-if="item.item_status=='1'" style="color: green; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Complete</p>
@@ -204,6 +210,14 @@
                         divider: true,
                     },
                     {
+                        text: "Indent Date",
+                        value: "indent_date",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Priority",
                         value: "priority",
                         align: "center",
@@ -264,6 +278,21 @@
                 this.enableReport = false;
                 this.inputField.to_date = null;
                 this.inputField.from_date = null;
+            },
+            setFromDate(){
+                this.inputField.to_date = null;
+                this.enableReport = false;
+            },
+            dateFormat(date = null) {
+            let formatedDate = "";
+            if (date) {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = datePart[1],
+                    day = datePart[2];
+                formatedDate = day + "-" + month + "-" + year;
+            }
+            return formatedDate;
             },
 
             setToDate() {

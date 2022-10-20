@@ -22,13 +22,15 @@
 
                                                     <div class="panel-body ">
 
-                                                        <v-data-table
-                                                        :headers="headers"
-                                                        :items="filteredData"
-                                                        :items-per-page="5"
+                                                        <v-data-table 
+                                                        :headers="headers" 
+                                                        :items="filteredData" 
+                                                        :options.sync="options" 
+                                                        :items-per-page="10" 
                                                         :search="search"
-                                                        class="elevation-2"
-                                                        >
+                                                        :server-items-length="totalDesserts" 
+                                                        :loading="loading" 
+                                                        class="elevation-2">
 
                                                         <template v-slot:header.unit.hr_unit_name="{ header }">
                                                             {{ header.text }}
@@ -287,6 +289,10 @@ export default {
     name: "StoreReceiveList",
     data() {
         return {
+            url: window.location.origin,
+            loading: true,
+            totalDesserts: 0,
+            options: {},
             filterUnitInput: '',
             filterSupplierInput: '',
             filterInvoiceInput: '',
@@ -332,6 +338,19 @@ export default {
             // console.log(this.tableData);
 
         },
+
+        watch: {
+	options: {
+		handler() {
+			this.getDataLoad();
+		},
+		deep: true,
+	},
+	search() {
+		this.getDataLoad();
+	},
+          },
+
     computed: {
         filteredData() {
 
@@ -361,6 +380,32 @@ export default {
         }
     },
     methods: {
+        getDataLoad() {
+	this.loading = true;
+	let self = this;
+	const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+	axios.get(this.url + "/store/list", {
+			params: {
+				search: self.search,
+				columns: self.headers,
+				sortBy: sortBy[0],
+				sortDesc: sortDesc[0],
+				page: page,
+				itemsPerPage: itemsPerPage,
+			},
+		})
+		.then((response) => {
+			// console.log(response.data);
+			self.tableData = response.data.data;
+			self.totalDesserts = response.data.total;
+			self.loading = false;
+		})
+		.catch((error) => {
+			$(".app-loader").hide();
+			$.notify("Something wrong, please try again!", "error");
+			console.log(error);
+		});
+       },
         filterUnit(item) {
             return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
         },

@@ -36602,6 +36602,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Indent Date",
+        value: "indent_date",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Priority",
         value: "priority",
         align: "center",
@@ -36674,6 +36681,24 @@ __webpack_require__.r(__webpack_exports__);
       this.enableReport = false;
       this.inputField.to_date = null;
       this.inputField.from_date = null;
+    },
+    setFromDate: function setFromDate() {
+      this.inputField.to_date = null;
+      this.enableReport = false;
+    },
+    dateFormat: function dateFormat() {
+      var date = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
+      var formatedDate = "";
+
+      if (date) {
+        var datePart = date.match(/\d+/g),
+            year = datePart[0],
+            month = datePart[1],
+            day = datePart[2];
+        formatedDate = day + "-" + month + "-" + year;
+      }
+
+      return formatedDate;
     },
     setToDate: function setToDate() {
       var self = this;
@@ -63155,6 +63180,10 @@ __webpack_require__.r(__webpack_exports__);
   name: "StoreReceiveList",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       filterUnitInput: '',
       filterSupplierInput: '',
       filterInvoiceInput: '',
@@ -63242,6 +63271,17 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.dbdata; // console.log(this.tableData);
   },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
+  },
   computed: {
     filteredData: function filteredData() {
       var conditions = [];
@@ -63270,6 +63310,34 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/store/list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
     filterUnit: function filterUnit(item) {
       return item.unit.hr_unit_name.toLowerCase().includes(this.filterUnitInput.toLowerCase());
     },
@@ -152188,6 +152256,7 @@ var render = function render() {
       value: _vm.inputField.from_date
     },
     on: {
+      change: _vm.setFromDate,
       input: function input($event) {
         if ($event.target.composing) return;
 
@@ -152332,9 +152401,15 @@ var render = function render() {
         }, [_vm._v("Very important")]) : _vm._e()];
       }
     }, {
-      key: "item.item_status",
+      key: "item.indent_date",
       fn: function fn(_ref4) {
         var item = _ref4.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.dateFormat(item.indent_date)) + "\n                                    ")];
+      }
+    }, {
+      key: "item.item_status",
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [item.item_status == "1" ? _c("p", {
           staticStyle: {
             color: "green",
@@ -218262,8 +218337,16 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 5,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "header.unit.hr_unit_name",

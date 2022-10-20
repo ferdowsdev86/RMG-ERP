@@ -1205,7 +1205,7 @@ Route::post('hr/reports/filetag/search', 'Hr\Reports\FileTagController@fileTagSe
 Route::get('hr/operation/job_card', 'Hr\Reports\JobCardController@jobCard')->middleware(['permission:Job Card']);
 Route::get('hr/reports/job-card-report', 'Hr\Reports\JobCardController@jobCardByMonth')->middleware(['permission:Job Card']);
 Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobCardData')->middleware(['permission:Job Card']);
-Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Attendance Operation']);
+Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Job Card Edit']);
 Route::get('hr/operation/partial_job_card', 'Hr\Reports\JobCardController@jobCardPartial');
 // operation
 Route::get('hr/operation/job-card-unit-shift', 'Hr\Operation\JobCardController@unitWiseShift')->middleware(['permission:Attendance Operation']);

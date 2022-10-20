@@ -22,7 +22,7 @@
             <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR</span></a>
          </li>
          @endif   --}}
-         @if(in_array(auth()->user()->id,[183,12,84,175,191,85,41,18]))
+         @if(auth()->user()->module_permission('HR'))
          <li>
             <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR</span></a>
          </li>

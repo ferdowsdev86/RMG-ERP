@@ -847,6 +847,18 @@ if(!function_exists('cache_daily_operation')){
     }
 }
 
+if(!function_exists('cache_att_all_mbm')){
+    function cache_att_all_mbm()
+    {
+        return DB::table('hr_attendance_mbm as m')
+        ->select('m.as_id', 'm.in_date')
+        ->whereMonth('m.in_date',date('m'))
+        ->whereYear('m.in_date',date('Y'))
+        ->get()
+        ->groupBy('in_date')->toArray();
+    }
+}
+
 if(!function_exists('cache_att_mbm')){
     function cache_att_mbm()
     {
@@ -925,7 +937,21 @@ if(!function_exists('cache_att_cew')){
     }
 }
 
+if(!function_exists('cache_monthly_ot_salary')){
+    function cache_monthly_ot_salary()
+    {
+        return Cache::remember('monthly_ot', 10000, function  (){
 
+            return DB::table('hr_monthly_salary')->selectRaw(
+                'as_id, salary_payable, (ot_hour*ot_rate) as ot, ot_hour, CONCAT(year,"-",month) as ym'
+            )
+            ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime('- 5 months')), date('Y-m')])
+            ->get()
+            ->groupBy('ym')
+            ->toArray();
+        });
+    }
+}
 
 if(!function_exists('cache_monthly_ot')){
     function cache_monthly_ot()
@@ -935,6 +961,7 @@ if(!function_exists('cache_monthly_ot')){
             return DB::table('hr_monthly_salary')->selectRaw(
                 'as_id, ot_hour, CONCAT(year,"-",month) as ym'
             )
+            ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime('- 5 months')), date('Y-m')])
             ->get()
             ->groupBy('ym')
             ->toArray();
@@ -950,6 +977,7 @@ if(!function_exists('cache_monthly_salary')){
             return DB::table('hr_monthly_salary')->selectRaw(
                 'as_id, salary_payable, (ot_hour*ot_rate) as ot, CONCAT(year,"-",month) as ym'
             )
+            ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [date('Y-m', strtotime('- 5 months')), date('Y-m')])
             ->get()
             ->groupBy('ym')
             ->toArray();

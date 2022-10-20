@@ -48,6 +48,12 @@ input::placeholder, ::placeholder{
 .icon-28{
     font-size: 28px;
 }
+.d-block {
+    display: block !important;
+}
+.mauto{
+    margin: 5px auto !important;
+}
 .pricing-box:hover{
     cursor: pointer;
 }

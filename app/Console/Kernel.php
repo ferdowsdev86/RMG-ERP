@@ -4,6 +4,7 @@ namespace App\Console;
 
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\OrderChangeLog;
+use App\Jobs\ProcessDailyActivity;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -48,7 +49,8 @@ class Kernel extends ConsoleKernel
 
 
         // // dispatch daily activity job
-        // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
+        $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
+        
         // $schedule->command('oracle:import-production-infos')
         // ->everyThreeHours();
 

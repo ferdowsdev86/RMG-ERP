@@ -93,7 +93,7 @@
         </li>
 
 
-         @if(auth()->user()->module_permission('Indent Tracking'))
+         @if(auth()->user()->module_permission('Indent'))
          <li>
             <a href="{{ url('/indent_tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Indent Tracking"

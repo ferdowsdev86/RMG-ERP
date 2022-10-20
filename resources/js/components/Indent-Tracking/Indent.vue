@@ -2,7 +2,43 @@
     <div class="row">
         <div class="col-sm-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right"></div>
+                <div class="row p-2">
+                    <div class="col-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="inputField.unit" :options="unitList" label="value" :reduce="(unit) => unit.value" multiple @input="dataChange()" placeholder="Choose Unit..."></v-select>
+                            <label for="from_date">Unit</label>
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="inputField.status" :options="statusList" label="value" :reduce="(status) => status.key" @input="dataChange()" placeholder="Choose Status..."></v-select>
+                            <label for="from_date">Status</label>
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <div class="form-group has-required has-float-label">
+                            <input type="date" v-model="inputField.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
+                            <label for="from_date">From Date</label>
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <div class="form-group has-required has-float-label">
+                            <input type="date" v-model="inputField.to_date" @change="setToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
+                            <label for="to_date">To Date</label>
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" v-if="enableReport">
+                            <i class="fa fa-file-excel-o"></i>
+                        </a>
+
+                        <a :href="urldata2" target="_blank" class="btn btn-sm btn-danger hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="PDF Download" v-if="enableReport">
+                            <i class="fa fa-file-pdf-o"></i>
+                        </a>
+                    </div>
+
+                    <div class="col-md-2 text-right"></div>
+                </div>
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
@@ -17,17 +53,26 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
+                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" :loading="loading" class="elevation-2">
                                         <template v-slot:item.indent_no="{ item }">
                                             <a class="btn btn-xs btn-link" @click="itemListViewMethod(item, tableData.indexOf(item))">{{item.indent_no}}</a>
                                         </template>
 
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
-
                                         </template>
 
-                                      
+                                        <template #item.priority="{ item }">
+                                            <p v-if="item.priority=='N'" style="margin-bottom: 0px !important; font-size: 15px;">Normal</p>
+                                            <p v-if="item.priority=='U'" style="margin-bottom: 0px !important; font-size: 15px;">Urgent</p>
+                                            <p v-if="item.priority=='V'" style="margin-bottom: 0px !important; font-size: 15px;">Very important</p>
+                                        </template>
+
+                                        <template #item.item_status="{ item }">
+                                            <p v-if="item.item_status=='1'" style="color: green; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Complete</p>
+                                            <p v-if="item.item_status=='2'" style="color: orange; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Partial Complete</p>
+                                            <p v-if="item.item_status==null" style="color: red; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Pending</p>
+                                        </template>
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -38,7 +83,7 @@
                             <v-dialog v-model="itemListView" persistent max-width="600px">
                                 <v-card>
                                     <v-card-title class="modal-card-title">
-                                        <h6 class="font-weight-bold modal-h4 text-center">Indent Item List</h6>
+                                        <h6 class="font-weight-bold modal-h4 text-center">Indent No : {{indentNo}}</h6>
                                     </v-card-title>
 
                                     <v-card-text class="card-padding">
@@ -53,9 +98,10 @@
                                                                         <thead>
                                                                             <tr>
                                                                                 <th scope="col" style="background-color: #e5faff;">Sl.</th>
-                                                                                <th scope="col" style="background-color: #e5faff;">Item</th>
+                                                                                <th scope="col" style="background-color: #e5faff;">Item Name</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Cash</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">PO</th>
+                                                                                <th scope="col" style="background-color: #e5faff;">Remarks</th>
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
@@ -64,14 +110,29 @@
                                                                                 <td>{{item.item_name !=null ? item.item_name:''}}</td>
 
                                                                                 <td>
-                                                                                    <input type="checkbox" id="passCheckbox" />
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                        @input="checBoxData(item.item_name,item,$event,1)"
+                                                                                        id="passCheckbox1"
+                                                                                        :checked="item.cash_status == 1 ? true : false"
+                                                                                        :disabled="item.po_status == 1 ? true : false"
+                                                                                    />
                                                                                 </td>
                                                                                 <td>
-                                                                                    <input type="checkbox" id="passCheckbox" />
+                                                                                    <input
+                                                                                        type="checkbox"
+                                                                                        @input="checBoxData(item.item_name,item,$event,2)"
+                                                                                        id="passCheckbox2"
+                                                                                        :checked="item.po_status == 1 ? true : false"
+                                                                                        :disabled="item.cash_status == 1 ? true : false"
+                                                                                    />
+                                                                                </td>
+                                                                                <td>
+                                                                                    <textarea class="form-control" rows="1" v-model="item.remarks"></textarea>
                                                                                 </td>
                                                                             </tr>
                                                                             <tr v-if="itemList.length == 0">
-                                                                            <td colspan="4" >No Record Found</td>
+                                                                                <td colspan="5">No Record Found</td>
                                                                             </tr>
                                                                         </tbody>
                                                                     </table>
@@ -111,7 +172,10 @@
                 url: window.location.origin,
                 dialogDelete: false,
                 itemListView: false,
+                enableReport: false,
+                loading: false,
                 search: "",
+                indentNo: "",
                 headers: [
                     {
                         text: "SL",
@@ -150,7 +214,7 @@
 
                     {
                         text: "Status",
-                        value: "indent_status",
+                        value: "item_status",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
@@ -158,13 +222,23 @@
                     },
                 ],
                 statusList: [
-                    { key: 1, value: "PO" },
-                    { key: 2, value: "Cash" },
+                    { key: 1, value: "Complete" },
+                    { key: 2, value: "Partial Complete" },
+                    { key: null, value: "Pendding" },
                 ],
-
+                unitList: [{ value: "CEG" }, { value: "CEW" }, { value: "MBM" }, { value: "MBW" }, { value: "AQL" }],
+                inputField: {
+                    from_date: "",
+                    to_date: "",
+                    unit: [],
+                    status: "",
+                },
                 tableData: [],
-              
+
                 itemList: [],
+                selectItemList: {
+                    listData: [],
+                },
             };
         },
         props: ["attributes"],
@@ -186,12 +260,82 @@
             },
         },
         methods: {
+            dataChange() {
+                this.enableReport = false;
+                this.inputField.to_date = null;
+                this.inputField.from_date = null;
+            },
+
+            setToDate() {
+                let self = this;
+                if (this.inputField.from_date === "") {
+                    $.notify("From date is required", "error");
+                    this.inputField.to_date = null;
+                    this.inputField.unit = null;
+                    this.inputField.status = null;
+                } else if (this.inputField.from_date && this.inputField.to_date) {
+                    if (Date.parse(this.inputField.to_date) < Date.parse(this.inputField.from_date)) {
+                        $.notify("To date must be greater than or equal from date", "error");
+                        self.enableReport = false;
+                    } else {
+                        this.reportDataLoad();
+
+                        var query = $.param(self.inputField);
+                        self.enableReport = true;
+                        self.urldata = this.url + "/indent_tracking/indent/excel?" + query;
+                        self.urldata2 = this.url + "/indent_tracking/indent/pdf?" + query;
+                    }
+                }
+            },
+
+            getDataLoad() {
+                this.loading = true;
+                let self = this;
+
+                axios
+                    .get(this.url + "/indent_tracking/indent/list")
+                    .then((response) => {
+                        this.tableData = response.data.indent;
+                        this.loading = false;
+                    })
+                    .catch((error) => {
+                        $(".app-loader").hide();
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
+
+            reportDataLoad() {
+                this.loading = true;
+
+                axios
+                    .get(this.url + "/indent_tracking/indent/report", {
+                        params: {
+                            unit: this.inputField.unit,
+                            status: this.inputField.status,
+                            from_date: this.inputField.from_date,
+                            to_date: this.inputField.to_date,
+                        },
+                    })
+                    .then((response) => {
+                        this.tableData = response.data.indent;
+                        this.loading = false;
+                    })
+                    .catch((error) => {
+                        $(".app-loader").hide();
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
+
             itemListViewMethod(data, k) {
                 console.log(data.indent_no);
 
+                this.indentNo = data.indent_no;
+
                 this.itemList = [];
                 axios
-                    .get(this.url +"/indent_tracking/indent/indent_no", {
+                    .get(this.url + "/indent_tracking/indent/indent_no", {
                         params: {
                             indentNo: data.indent_no,
                         },
@@ -199,6 +343,7 @@
                     .then((response) => {
                         console.log(response.data.indent_item_list);
                         this.itemList = response.data.indent_item_list;
+                        this.selectItemList.listData.push(response.data.indent_item_list);
                     })
                     .catch((error) => {
                         $(".app-loader").hide();
@@ -207,9 +352,46 @@
                     });
                 this.itemListView = true;
             },
-            closeAction(){
+            closeAction() {
                 this.itemListView = false;
-            }
+                this.selectItemList.listData = [];
+            },
+
+            checBoxData(item_name, item, element, status) {
+                if (element.target.checked) {
+                    if (status == 1) {
+                        item.cash_status = 1;
+                    }
+
+                    if (status == 2) {
+                        item.po_status = 1;
+                    }
+                } else {
+                    if (status == 1) {
+                        item.cash_status = null;
+                    }
+
+                    if (status == 2) {
+                        item.po_status = null;
+                    }
+                }
+            },
+
+            update() {
+                try {
+                    axios.patch(this.url + "/indent_tracking/indent/indent_status_update/" + this.indentNo, this.selectItemList).then((response) => {
+                        this.itemListView = false;
+                        this.selectItemList.listData = [];
+                        if (this.inputField.to_date) {
+                            this.reportDataLoad();
+                        } else {
+                            this.getDataLoad();
+                        }
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            },
         },
     };
 </script>

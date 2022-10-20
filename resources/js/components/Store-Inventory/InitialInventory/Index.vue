@@ -59,7 +59,7 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
-                                            <button
+                                            <button v-if="item.mr_cat_id.split(',').includes('1')"
                                                 :disabled="
                                                     item.gate_in_status < 2
                                                         ? true
@@ -73,8 +73,27 @@
                                                         ? 'btn-secondary'
                                                         : 'btn-info'
                                                 "
+                                                data-toggle="tooltip" data-placement="top" title="Fabric Roll Entry"
                                             >
                                                 <i class="las la-list-ul"></i>
+                                            </button>
+                                            <button v-if="item.mr_cat_id.split(',').includes('2')||item.mr_cat_id.split(',').includes('3')"
+                                                :disabled="
+                                                    item.gate_in_status < 2
+                                                        ? true
+                                                        : false
+                                                "
+                                                @click="acc_entry_modal(item)"
+                                                type="button"
+                                                class="btn btn-sm"
+                                                :class="
+                                                    item.gate_in_status < 2
+                                                        ? 'btn-secondary'
+                                                        : 'btn-info'
+                                                "
+                                                data-toggle="tooltip" data-placement="top" title="Accessories Entry"
+                                            >
+                                                <i class="fa fa-tasks" aria-hidden="true"></i>
                                             </button>
                                         </template>
                                     </v-data-table>
@@ -221,7 +240,7 @@
                                                 padding-bottom: 0px !important;
                                             "
                                         >
-                                            <div
+                                            <div v-if="inputField.mr_cat_id.split(',').includes('1')"
                                                 class="form-group has-float-label has-required"
                                             >
                                                 <input
@@ -256,8 +275,14 @@
                                                                 background: aliceblue;
                                                             "
                                                         >
+                                                            <th scope="col" v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
+                                                                Item
+                                                            </th>
                                                             <th scope="col">
                                                                 Color
+                                                            </th>
+                                                            <th scope="col" v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
+                                                                Article
                                                             </th>
                                                             <th scope="col">
                                                                 Challan Qty
@@ -273,7 +298,7 @@
                                                             >
                                                                 Qty
                                                             </th>
-                                                            <th
+                                                            <th v-if="inputField.mr_cat_id.split(',').includes('1')"
                                                                 scope="col"
                                                                 style="
                                                                     width: 105px;
@@ -286,7 +311,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td
-                                                                colspan="5"
+                                                                colspan="6"
                                                                 style="
                                                                     text-align: center;
                                                                 "
@@ -304,9 +329,19 @@
                                                             ) in inputField.pi_data"
                                                             :key="index"
                                                         >
+                                                            <td v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
+                                                                {{
+                                                                    pi.item_name
+                                                                }}
+                                                            </td>
                                                             <td>
                                                                 {{
                                                                     pi.clr_name
+                                                                }}
+                                                            </td>
+                                                            <td v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
+                                                                {{
+                                                                    pi.art_name
                                                                 }}
                                                             </td>
                                                             <td>
@@ -332,7 +367,7 @@
                                                                     "
                                                                 />
                                                             </td>
-                                                            <td>
+                                                            <td v-if="inputField.mr_cat_id.split(',').includes('1')">
                                                                 <input
                                                                     type="number"
                                                                     v-model="
@@ -530,15 +565,23 @@
             :item="rollEntrySelectedItem"
             @hideModal="rollEntryModal = false"
         />
+        <AccEntryModal
+            v-if="accEntryModal"
+            :data="accEntryData"
+            :item="accEntrySelectedItem"
+            @hideModal="accEntryModal = false"
+        />
     </div>
 </template>
 <script>
 import RollEntryModal from "./RollEntryModal";
+import AccEntryModal from "./AccEntryModal";
 
 export default {
     name: "Initial_inventory_List",
     components: {
         RollEntryModal,
+        AccEntryModal,
     },
     data() {
         return {
@@ -557,6 +600,9 @@ export default {
             rollEntryModal: false,
             rollEntryData: {},
             rollEntrySelectedItem: null,
+            accEntryModal: false,
+            accEntryData: {},
+            accEntrySelectedItem: null,
             search: "",
             headers: [
                 {
@@ -719,7 +765,7 @@ export default {
                 pi_data: [],
                 file_data: [],
                 selected_index: null,
-                mr_cat_id: null,
+                mr_cat_id: "",
                 import_master_id: null,
                 package: null,
                 pkg_uom_id: null,
@@ -893,6 +939,23 @@ export default {
                         this.rollEntryModal = true;
                         this.rollEntryData = response.data;
                         this.rollEntrySelectedItem = item;
+                    }
+                });
+        },
+        acc_entry_modal(item){
+            axios
+                .get(
+                    this.url +
+                        "/store_inventory/initial_inventory/get_acc_info/" +
+                        item.id +
+                        "/" +
+                        item.gate_in_id
+                )
+                .then((response) => {
+                    if (response.data.type == "success") {
+                        this.accEntryModal = true;
+                        this.accEntryData = response.data;
+                        this.accEntrySelectedItem = item;
                     }
                 });
         },

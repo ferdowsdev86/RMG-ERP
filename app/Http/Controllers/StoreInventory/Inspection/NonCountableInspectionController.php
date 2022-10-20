@@ -5,6 +5,7 @@ namespace App\Http\Controllers\StoreInventory\Inspection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\StoreInventory\NoneCountDefectPoint;
 use App\Models\StoreInventory\AccessoriesInspection;
 use App\Http\Resources\StoreInventory\AccNonCountableResource;
 
@@ -108,8 +109,12 @@ class NonCountableInspectionController extends Controller
             {
                 $inspection_data->nc_inspection_date = $inspection_data->nc_inspection_date ?? date('Y-m-d');
                 $inspection_data->nc_inspection_stage = $inspection_data->nc_inspection_stage ?? 10;
-                
-                
+                $nc_checked_qty = 0;
+                if(!$inspection_data->nc_checked_qty)
+                {
+                    $inspection_data->nc_checked_qty = ceil($inspection_data->receive_qty * ($inspection_data->nc_inspection_stage/100));
+                }
+
                 $defect_points = DB::table('mbm_store_inventory.st_nc_defect_points')
                 ->selectRaw('id, inspection_id, ins_acc_id, critical, major, minor,description')
                 ->where('ins_acc_id',$inspection_data->id)
@@ -144,23 +149,22 @@ class NonCountableInspectionController extends Controller
             
             if($inspected_data)
             {
-                // dd($request->all());
                 $inspected_data->update(
                     collect($request->all())->only([
-                        'checked_qty','total_one_pt_five','inspection_result','inspection_date','note','metal_detect_result',
-                        'total_critical_pt','total_major_pt','total_minor_pt'
-                    ])->merge(['one_pt_five_status'=>1,'inspected_by'=>auth()->user()->id])->all());
+                        'nc_checked_qty','nc_defect_qty','nc_defect_percentage','nc_inspection_result','nc_inspection_date','nc_inspection_stage','sample_test_status',
+                        'trim_card_test_status','light_box_test_status','metal_detector_test_status','nickel_test_status',
+                        'nc_total_critical_pt','nc_total_major_pt','nc_total_minor_pt'
+                    ])->merge(['nc_status'=>1,'nc_inspected_by'=>auth()->user()->id])->all());
                 // dd($inspected_data);
                 $check_points = [];
                 foreach ($request->check_points as $key => $value) {
-                    if($value['checked'] == true){
-                        $check_points[$value['check_point_id']] = collect($value)->except(['id','name','ins_acc_id','check_point_id','checked'])->all();
-                    }
+                    $check_points[] = collect($value)->except(['id'])->merge(['created_at'=>date('Y-m-d H:i:s')])->all();
                 }
 
                 if(count($check_points) > 0)
                 {
-                    $inspected_data->check_points()->sync($check_points);
+                    NoneCountDefectPoint::where('ins_acc_id',$request->id)->delete();
+                    NoneCountDefectPoint::insert($check_points);
                 }
                 $data['type'] = 'success';
                 $data['message'] = 'Data has been saved successfully';

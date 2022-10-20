@@ -43,26 +43,31 @@
                                         <td><b>Last Update: </b>{{ item.last_update_date }}</td>
                                     </tr>
                                     <tr>
-                                        <td><b>ID: </b>{{ item.associate_id }}</td>
-                                        <td><b>No. Of Operating M/C: </b>{{ item.noom }}</td>
+                                        <td><b>ID: </b>{{ item.employee_id }}</td>
+                                        <td><b>Designation: </b>{{ item.hr_designation_name }}</td>
+                                    </tr>
+                                    <tr v-if="!item.employee_id">
+                                        <td><b>Section: </b>{{ item.hr_section_name }}</td>
+                                        <td><b>Sub Section: </b>{{ item.hr_subsec_name }}</td>
                                     </tr>
                                     <tr>
-                                        <td><b>Designation: </b>{{ item.hr_designation_name }}</td>
+                                        <td><b>No. Of Operating M/C: </b>{{ item.noom }}</td>
                                         <td><b>No. Of Operation: </b>{{ item.noop }}</td>
                                     </tr>
                                     <tr>
+                                        <td><b>Joining Date: </b>{{ item.as_doj }}</td>
                                         <td><b>Line No.: </b>{{ item.line_no }}</td>
-                                        <td><b>Present Salary: </b>{{ item.ben_current_salary }}</td>
+                                        
                                     </tr>
-                                    <tr>
-                                        <td><b>Joining Date: </b>{{ item.doj }}</td>
+                                    <tr v-if="item.employee_id">
+                                        <td><b>Present Salary: </b>{{ item.ben_current_salary }}</td>
                                         <td><b>Proposed Increment: </b>{{ item.proposed_increment }}</td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if=" item.employee_id">
                                         <td><b>Total Year Of Experience: </b>{{ item.emp_adv_info_work_exp }}</td>
                                         <td><b>Proposed Grade: </b>{{ item.proposed_designation }}</td>
                                     </tr>
-                                    <tr>
+                                    <tr v-if=" item.employee_id">
                                         <td><b>Proposed Gross Salary: </b>{{ item.proposed_gross_salary }}</td>
                                         <td></td>
                                     </tr>

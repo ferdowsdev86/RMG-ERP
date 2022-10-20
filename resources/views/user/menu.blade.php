@@ -74,7 +74,7 @@
          </li>
          @endif
 
-         @if(auth()->user()->module_permission('Skill Matrix'))
+         @if(auth()->user()->module_permission('Skill-Matrix'))
          <li>
             <a href="{{ url('/machine-inventory') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Skill Matrix"
@@ -93,7 +93,7 @@
         </li>
 
 
-         @if(auth()->user()->module_permission('Indent Tracking'))
+         @if(auth()->user()->module_permission('Indent'))
          <li>
             <a href="{{ url('/indent_tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
             data-placement="top" title="Indent Tracking"

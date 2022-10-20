@@ -45,7 +45,7 @@
 
                             <div class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.challans"
-                                    :options="challans"
+                                    :options="challans" :multiple="fields.report_type !== 'four_point_inspection'"
                                     :filterable="false"
                                     @search="onSearchInvoice"
                                     label="challan_no"

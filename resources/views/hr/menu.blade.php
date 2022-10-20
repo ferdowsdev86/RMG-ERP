@@ -18,7 +18,7 @@
       <li>
          <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
       </li>
-      @if(in_array(auth()->user()->id,[183,12,84,175,191,85,41,18]))
+      
       <li class="{{ $segment2 == ''?'active':'' }}">
          <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR Dashboard</span></a>
       </li>
@@ -115,7 +115,7 @@
                <a href="{{ url('hr/employee/incomplete-list') }}"><i class="las la-list-ul"></i>Missing Info</a>
             </li>
             @endif
-            @if($user->can('New Recruit'))
+            @if($user->can('Manage Employee'))
             <li class="@if($segment2 == 'employee' && $segment3=='files') active @endif">
                <a  href="{{ url('/hr/employee/files') }}"><i class="las la-user-plus"></i> Employee Files</a>
             </li>
@@ -651,6 +651,6 @@
          </ul>
       </li>
       @endif
-      @endif
+      
    </ul>
 </nav>

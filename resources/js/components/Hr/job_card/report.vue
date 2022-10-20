@@ -47,7 +47,7 @@
                                       <i class="las la-chevron-right"></i>
                                     </a>
                                 </h4>
-                                <h4 class="card-title capitalize inline" v-if="jobcard.lock === 0 && jobcard.info.as_status === '1'">
+                                <h4 class="card-title capitalize inline" v-if="jobcard.edit_permission === 1 && jobcard.lock === 0 && jobcard.info.as_status === '1'">
                                     <router-link :to="{ name: 'job-card-edit', params: { id: jobcard.info.associate_id, month:jobcard.info.yearMonth } }">
                                         <a v-if="viewtype === 'show'" class="btn view list_view no-padding" id="jobcard-edit" @click="generate()">
                                           <i class="fa fa-edit bigger-120"></i>
@@ -71,7 +71,7 @@
                         
                         <div class="result-data-section" id="result-data-section">
                             <div id="html-2-pdfwrapper" class="col-sm-12" style="margin:0px auto;">
-                                <div class="page-header mb-0" id="brand-head" style="text-align: center;border-bottom:1px double #666;">
+                                <div class="page-head mb-0" id="brand-head" style="text-align: center;border-bottom:1px double #666;">
                                     <h4 style="margin:4px 10px;" class="mb-0">
                                       {{ jobcard.unit[jobcard.info.as_unit_id].hr_unit_name }}
                                     </h4>
@@ -186,6 +186,10 @@
                     $.notify('This monthly activity close', 'error');
                     this.$router.push({ name: 'jobcard', params: { id: this.jobcard.info.associate_id, month: this.jobcard.info.yearMonth } });
                     // this.viewtype = 'show';
+                    this.$emit('viewtype', 'show');
+                  }else if(response.data.edit_permission === 0 && this.viewtype === 'edit'){
+                    $.notify("You do not have access to edit permissions", 'error');
+                    this.$router.push({ name: 'jobcard', params: { id: this.jobcard.info.associate_id, month: this.jobcard.info.yearMonth } });
                     this.$emit('viewtype', 'show');
                   }
                   setTimeout(() => this.loader = false, 200);

@@ -451,7 +451,7 @@
                         <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ fields.roll }} Fabric Defect Form</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.acc_code }} AQL 1.5 Normal Inpection</h5>
                        <button
                                                     type="button"
                                                     class="btn btn-sm btn-primary hidden-print"

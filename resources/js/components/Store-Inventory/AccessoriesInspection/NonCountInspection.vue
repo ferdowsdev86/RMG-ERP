@@ -246,21 +246,25 @@
                                     </div>
                                     <div class="row" v-else>
                                         <div class="col-md-12">
-                                            <table class="table table-bordered">
+                                            <table class="table table-borderless">
                                                 <tbody>
                                                     <tr>
                                                         <td style="height:40px;verticle-align:top;border-top: 1px solid white;border-left: 1px solid white;border-right: 1px solid white;text-align:center;" colspan="4">
-                                                        <b style="font-size:16px;">{{ fields.hr_unit_short_name }}</b>
-                                                        
+                                                            <b style="font-size:16px;">{{ fields.hr_unit_short_name }}</b>
                                                         </td>
                                                     </tr>
+                                                </tbody>
+                                            </table>
+                                           
+                                            <table class="table table-bordered">
+                                                <tbody>
                                                     <tr>
                                                         <td><b>Buyer</b></td>
                                                         <td>{{ fields.buyer }}</td>
                                                         <td><b>Style Name</b></td>
                                                         <td>{{ fields.stl_no }}</td>
                                                         <td><b>Ispection Date</b></td>
-                                                        <td>{{ fields.inspection_date }}</td>
+                                                        <td>{{ fields.nc_inspection_date }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Order No.</b></td>
@@ -281,13 +285,36 @@
 
                                                 </tbody>
                                             </table>
+                                             <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td><b>Inspection Result</b></td>
+                                                        <td class="text-right">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Pass</b></div> <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;">
+                                                                <img v-if="parseInt(fields.nc_inspection_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                             </div>
+                                                            </div>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
+                                                                <div><b>Fail</b></div> 
+                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
+                                                                <img v-if="parseInt(fields.nc_inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                             </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    
+                                                </tbody>
+                                            </table>
                                             <table class="table table-bordered">
                                                 <tbody>
                                                     <tr>
-                                                       <td width="30%">
-                                                            <div style="width:90%;margin:0 auto;border:1px solid #dee2e6; ">
-                                                                <div style="width:100%;font-size:14px;font-weight:bold;border-bottom:1 px solid #dee2e6;">{{ fields.nc_inspection_stage }}% AQL</div>
-                                                                <div style="width:100%;">
+                                                       <td width="30%" style="padding:0;verticle-align:top;">
+                                                            <div style="width:100%;margin:0 auto; ">
+                                                                <div style="width:100%;text-align:center;font-size:14px;font-weight:bold;border-bottom:1 px solid #dee2e6;padding:5px;border-bottom:1px solid #dee2e6;">{{ fields.nc_inspection_stage }}% AQL</div>
+                                                                <div style="width:100%;display: flex;flex-direction: column;padding:5px;">
                                                                     <div style="width:100%;">
                                                                         <p><b style="border-bottom:1px solid black;">1st Inspection: Check 10% Accessories</b></p>
                                                                     </div>
@@ -298,14 +325,15 @@
                                                                         </div>
                                                                     </div>
                                                                     <div style="width:100%;">
-                                                                        <div style="width:10%;float:left;"><b>Note: </b></div>
-                                                                        <div  style="width:90%;float:left;">
+                                                                        <div style="width:15%;float:left;"><b>Note: </b></div>
+                                                                        <div  style="width:85%;float:left;">
                                                                            If fault rate is above 2% then 2nd inspection has to be carried out as below.
                                                                         </div>
                                                                     </div>
+                                                                    <div style="clear:both;"></div>
                                                                 </div>
 
-                                                                <div style="width:100%;">
+                                                                <div style="width:100%;display: flex;flex-direction: column;padding:5px;">
                                                                     <div style="width:100%;">
                                                                         <p><b style="border-bottom:1px solid black;">2nd Inspection: Check 15% Accessories</b></p>
                                                                     </div>
@@ -316,14 +344,15 @@
                                                                         </div>
                                                                     </div>
                                                                     <div style="width:100%;">
-                                                                        <div style="width:10%;float:left;"><b>Note: </b></div>
-                                                                        <div  style="width:90%;float:left;">
+                                                                        <div style="width:15%;float:left;"><b>Note: </b></div>
+                                                                        <div  style="width:85%;float:left;">
                                                                            If fault rate is above 2% then 3rd inspection has to be carried out as below.
                                                                         </div>
                                                                     </div>
+                                                                    <div style="clear:both;"></div>
                                                                 </div>
 
-                                                                <div style="width:100%;">
+                                                                <div style="width:100%;display: flex;flex-direction: column;padding:5px;">
                                                                     <div style="width:100%;">
                                                                         <p><b style="border-bottom:1px solid black;">3rd Inspection: Check 100% Accessories</b></p>
                                                                     </div>
@@ -334,17 +363,117 @@
                                                                         </div>
                                                                     </div>
                                                                     <div style="width:100%;">
-                                                                        <div style="width:10%;float:left;"><b>Note: </b></div>
-                                                                        <div  style="width:90%;float:left;">
+                                                                        <div style="width:15%;float:left;"><b>Note: </b></div>
+                                                                        <div  style="width:85%;float:left;">
                                                                            If found any problem out of AQL range then S/B contact with merchandiser, QM, RQSM.
                                                                         </div>
                                                                     </div>
+                                                                    <div style="clear:both;"></div>
                                                                 </div>
+                                                                <div style="clear:both;"></div>
                                                             </div>
                                                        </td>
-                                                       <td width="40%"></td>
-                                                       <td width="30%">
-                                                        
+                                                       <td width="40%" style="border-top:1px solid white;border-left:1px solid white;border-bottom:1px solid white;padding-top: 0;">
+                                                            <table class="table table-bordered">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">1) Compare with the Counter Sample</td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setSampleTestValue(1)" :class="parseInt(fields.sample_test_status) == 1 ? 'btn-success' : 'btn-secondary'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setSampleTestValue(2)" :class="parseInt(fields.sample_test_status) == 2 ? 'btn-danger' : 'btn-secondary'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setSampleTestValue(3)" :class="parseInt(fields.sample_test_status) == 3 ? 'btn-warning' : 'btn-secondary'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">2) Check with approval trims card</td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setTrimsCardTestValue(1)" :class="parseInt(fields.trim_card_test_status) == 1 ? 'btn-success' : 'btn-secondary'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setTrimsCardTestValue(2)" :class="parseInt(fields.trim_card_test_status) == 2 ? 'btn-danger' : 'btn-secondary'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setTrimsCardTestValue(3)" :class="parseInt(fields.trim_card_test_status) == 3 ? 'btn-warning' : 'btn-secondary'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">3) 2 person check in light box (D65, TL83, A Light, UV Light)</td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setLightBoxTestValue(1)" :class="parseInt(fields.light_box_test_status) == 1 ? 'btn-success' : 'btn-secondary'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setLightBoxTestValue(2)" :class="parseInt(fields.light_box_test_status) == 2 ? 'btn-danger' : 'btn-secondary'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setLightBoxTestValue(3)" :class="parseInt(fields.light_box_test_status) == 3 ? 'btn-warning' : 'btn-secondary'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            4) Matel Detector Pass
+                                                                            <div style="width:100%;display:flex;justify-content:space-between;">
+                                                                                <div style="width:30%;height:25px;text-align:center;border:1px solid #dee2e6;">1.0</div>
+                                                                                <div style="width:65%;height:25px;text-align:center;border:1px solid #dee2e6;">{{ fields.buyer }} :1.2</div>
+                                                                            </div>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setMetalDetectorTestValue(1)" :class="parseInt(fields.metal_detector_test_status) == 1 ? 'btn-success' : 'btn-secondary'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setMetalDetectorTestValue(2)" :class="parseInt(fields.metal_detector_test_status) == 2 ? 'btn-danger' : 'btn-secondary'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="setMetalDetectorTestValue(3)" :class="parseInt(fields.metal_detector_test_status) == 3 ? 'btn-warning' : 'btn-secondary'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            5) Nickel Test
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="seNickelDetectorTestValue(1)" :class="parseInt(fields.nickel_test_status) == 1 ? 'btn-success' : 'btn-secondary'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="seNickelDetectorTestValue(2)" :class="parseInt(fields.nickel_test_status) == 2 ? 'btn-danger' : 'btn-secondary'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" @click="seNickelDetectorTestValue(3)" :class="parseInt(fields.nickel_test_status) == 3 ? 'btn-warning' : 'btn-secondary'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+
+                                                             <table class="table table-bordered">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>10% AQL Inspection</td>
+                                                                        <td>
+                                                                            <input type="radio" class="form-control" style="height:20px;" @change="setInspectionStage(10)" :checked="parseInt(fields.nc_inspection_stage) == 10 ? true : false">
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>15% AQL Inspection</td>
+                                                                        <td>
+                                                                            <input type="radio" class="form-control" style="height:20px;" @change="setInspectionStage(15)" :checked="parseInt(fields.nc_inspection_stage) == 15 ? true : false">
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>100% AQL Inspection</td>
+                                                                        <td>
+                                                                            <input type="radio" class="form-control" style="height:20px;" @change="setInspectionStage(100)" :checked="parseInt(fields.nc_inspection_stage) == 100 ? true : false">
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                       </td>
+                                                       <td width="30%" style="vertical-align: top;padding: 0;">
+                                                            <div style="width:100%;margin:0 auto; ">
+                                                                <div style="width:100%;text-align:center;font-size:14px;font-weight:bold;border-bottom:1 px solid #dee2e6;padding:5px;border-bottom:1px solid #dee2e6;">Accessories Swatch</div>
+                                                            </div>
                                                        </td>
                                                     </tr>
                                                 </tbody>
@@ -365,16 +494,29 @@
                                             <table class="table table-bordered">
                                                 <tbody>
                                                     <tr>
-                                                        <td class="sticky_head text-left bg-primary text-white font-weight-bold" width="46%" style="padding:3px 0 !important;">Finding / Comments</td>
+                                                        <td class="text-center sticky_head bg-primary text-white font-weight-bold">Action</td>
+                                                        <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="40%" style="padding:3px 0 !important;">Finding / Comments</td>
                                                         <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="18%" style="padding:3px 0 !important;">Critical</td>
                                                         <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="18%" style="padding:3px 0 !important;">Major</td>
                                                         <td class="sticky_head text-center bg-primary text-white font-weight-bold" width="18%" style="padding:3px 0 !important;">Minor</td>
                                                     </tr>
 
                                                     <tr v-for="(check_point,i) in fields.check_points" :key="i">
-
+                                                        <td class="text-center">
+                                                            <button v-if="parseInt(i) !== 0" type="button" data-toggle="tooltip"
+                                                                data-placement="top" title="Remove"
+                                                                data-original-title="Remove"
+                                                                class="btn btn-xs btn-danger text-white" @click="
+                                                                    removeRow(
+                                                                        i
+                                                                    )
+                                                                ">
+                                                                <i class="ace-icon fa fa-trash">
+                                                                </i>
+                                                            </button>
+                                                        </td>
                                                         <td class="text-left" style="padding: 20px 10px;">
-                                                            <input type="text" :id="`description_${i}`" @change="setPointDefaultValue(check_point)" class="form-control" v-model="check_point.description">
+                                                            <input type="text" :id="`description_${i}`" @input="setPointDefaultValue(check_point)" class="form-control" v-model="check_point.description">
                                                         </td>
                                                         <td class="text-center" :class="parseInt(check_point.critical) > 0 ? 'table-warning' : ''" style="padding: 20px 10px;">
                                                             <div class="w-100 btn-gp">
@@ -399,10 +541,21 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Total Defect(s)</b></td>
-                                                        <td class="text-center">{{ fields.total_critical_pt }}</td>
-                                                        <td class="text-center">{{ fields.total_major_pt }}</td>
-                                                        <td class="text-center">{{ fields.total_minor_pt }}</td>
+                                                        <td class="text-center"><button type="button" data-toggle="tooltip"
+                                                                data-placement="top" title="Add More"
+                                                                data-original-title="Add More"
+                                                                class="btn btn-xs btn-success text-white" @click="
+                                                                    addRow()
+                                                                ">
+                                                                <i class="ace-icon fa fa-plus-circle">
+                                                                </i>
+                                                            </button></td>
+                                                        <td>
+                                                            <b>Total Defect(s)</b>
+                                                        </td>
+                                                        <td class="text-center">{{ fields.nc_total_critical_pt }}</td>
+                                                        <td class="text-center">{{ fields.nc_total_major_pt }}</td>
+                                                        <td class="text-center">{{ fields.nc_total_minor_pt }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -434,7 +587,7 @@
                         <a class="view prev_btn-job" @click="viewModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ fields.roll }} Fabric Defect Form</h5>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.acc_code }} Non Countable Inspection</h5>
                        <button
                                                     type="button"
                                                     class="btn btn-sm btn-primary hidden-print"
@@ -473,59 +626,40 @@
                                             <table class="table table-bordered custom-table">
                                                 <tbody>
                                                     <tr>
-                                                        <td><b>Date</b></td>
-                                                        <td>{{ viewData.inspection_date }}</td>
-                                                        <td><b>Item</b></td>
-                                                        <td>{{ viewData.item_name }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>File No.</b></td>
-                                                        <td>{{ viewData.file_no }}</td>
-                                                        <td><b>Supplier</b></td>
-                                                        <td>{{ viewData.supplier }}</td>
-                                                    </tr>
-                                                    <tr>
                                                         <td><b>Buyer</b></td>
                                                         <td>{{ viewData.buyer }}</td>
+                                                        <td><b>Style Name</b></td>
+                                                        <td>{{ viewData.stl_no }}</td>
+                                                        <td><b>Ispection Date</b></td>
+                                                        <td>{{ viewData.nc_inspection_date }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>Order No.</b></td>
                                                         <td>{{ viewData.order_code }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Challan No.</b></td>
-                                                        <td>{{ viewData.challan_no }}</td>
-                                                        <td><b>Invoice No.</b></td>
-                                                        <td>{{ viewData.inv_no }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Invoice Qty</b></td>
-                                                        <td>{{ viewData.import_child_pi_qty }}</td>
                                                         <td><b>Received Qty</b></td>
                                                         <td>{{ viewData.receive_qty }}</td>
+                                                        <td><b>Received Date</b></td>
+                                                        <td>{{ viewData.receive_date }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td><b>Style No.</b></td>
-                                                        <td>{{ viewData.stl_no }}</td>
-                                                        <td><b>Checked Qty</b></td>
-                                                        <td>{{ viewData.checked_qty }}</td>
-                                                        
-                                                    </tr>
-                                                    <tr>
-                                                        <td><b>Fabric Construction</b></td>
-                                                        <td>{{ viewData.construction }}</td>
-                                                        <td><b>Fabric Content</b></td>
-                                                        <td colspan="3">{{ viewData.stl_description }}</td>
+                                                        <td><b>Supplier</b></td>
+                                                        <td>{{ viewData.supplier }}</td>
+                                                        <td><b>Item</b></td>
+                                                        <td>{{ viewData.item_name }}</td>
+                                                        <td><b>Lot No</b></td>
+                                                        <td></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
                                             <br>
-                                            <table class="table table-bordered custom-table">
+                                             <table class="table table-bordered custom-table">
                                                 <tbody>
                                                     <tr>
                                                         <td><b>Inspection Result</b></td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
                                                                 <div><b>Pass</b></div> <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;">
-                                                                <img v-if="parseInt(viewData.inspection_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                                <img v-if="parseInt(viewData.nc_inspection_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                              </div>
                                                             </div>
                                                         </td>
@@ -533,129 +667,250 @@
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
                                                                 <div><b>Fail</b></div> 
                                                                 <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
-                                                                <img v-if="parseInt(viewData.inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
+                                                                <img v-if="parseInt(viewData.nc_inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                              </div>
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                             <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                       <td width="30%" style="padding:0;verticle-align:top;">
+                                                            <table class="table table-borderless" border="0">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td colspan="2" class="border-bottom-black border-bootom-grey" style="text-align:center;font-size:14px;font-weight:bold;">{{ fields.nc_inspection_stage }}% AQL</td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2" style="border:1px solid white;"><b style="border-bottom:1px solid black;">1st Inspection: Check 10% Accessories</b></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="border:1px solid white;"></td>
+                                                                        <td style="border:1px solid white;">
+                                                                            A) Accept: 0% to 2%<br> B) Reject: 2.01% to above
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="verticle-align:top;border:1px solid white;"><b>Note: </b></td>
+                                                                        <td style="border:1px solid white;">If fault rate is above 2% then 2nd inspection has to be carried out as below.</td>
+                                                                    </tr>
+
+                                                                    <tr>
+                                                                        <td colspan="2" style="border:1px solid white;"><b style="border-bottom:1px solid black;">2nd Inspection: Check 15% Accessories</b></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="border:1px solid white;"></td>
+                                                                        <td style="border:1px solid white;">
+                                                                            A) Accept: 0% to 2%<br> B) Reject: 2.01% to above
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="verticle-align:top;border:1px solid white;"><b>Note: </b></td>
+                                                                        <td style="border:1px solid white;">If fault rate is above 2% then 3rd inspection has to be carried out as below.</td>
+
+                                                                    <tr>
+                                                                        <td colspan="2" style="border:1px solid white;"><b style="border-bottom:1px solid black;">3rd Inspection: Check 100% Accessories</b></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="border:1px solid white;"></td>
+                                                                        <td style="border:1px solid white;">
+                                                                            A) Accept: 0% to 2%<br> B) Reject: 2.01% to above
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="verticle-align:top;border:1px solid white;"><b>Note: </b></td>
+                                                                        <td style="border:1px solid white;"> If found any problem out of AQL range then S/B contact with merchandiser, QM, RQSM.</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                       </td>
+                                                       <td width="40%" style="border-top:1px solid white;border-left:1px solid white;border-bottom:1px solid white;padding-top: 0; padding-left:10px;padding-right:10px;">
+                                                            <table class="table table-bordered">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">1) Compare with the Counter Sample</td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.sample_test_status) == 1 ? 'btn-success black-bg' : 'btn-secondary bg-white text-black'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.sample_test_status) == 2 ? 'btn-danger black-bg' : 'btn-secondary bg-white text-black'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.sample_test_status) == 3 ? 'btn-warning black-bg' : 'btn-secondary bg-white text-black'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">2) Check with approval trims card</td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.trim_card_test_status) == 1 ? 'btn-success black-bg' : 'btn-secondary bg-white text-black'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.trim_card_test_status) == 2 ? 'btn-dange black-bg' : 'btn-secondary bg-white text-black'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.trim_card_test_status) == 3 ? 'btn-warning black-bg' : 'btn-secondary bg-white text-black'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">3) 2 person check in light box (D65, TL83, A Light, UV Light)</td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.light_box_test_status) == 1 ? 'btn-success black-bg' : 'btn-secondary bg-white text-black'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.light_box_test_status) == 2 ? 'btn-danger black-bg' : 'btn-secondary bg-white text-black'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.light_box_test_status) == 3 ? 'btn-warning black-bg' : 'btn-secondary bg-white text-black'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            4) Matel Detector Pass
+                                                                            <div style="width:100%;display:flex;justify-content:space-between;">
+                                                                                <div class="border-black border-grey" style="width:30%;height:25px;text-align:center;display: flex;justify-content: center; align-items: center;">1.0</div>
+                                                                                <div class="border-black border-grey" style="width:65%;height:25px;text-align:center;display: flex;justify-content: center; align-items: center;">{{ viewData.buyer }} :1.2</div>
+                                                                            </div>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.metal_detector_test_status) == 1 ? 'btn-success black-bg' : 'btn-secondary bg-white text-black'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.metal_detector_test_status) == 2 ? 'btn-danger black-bg' : 'btn-secondary bg-white text-black'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.metal_detector_test_status) == 3 ? 'btn-warning black-bg' : 'btn-secondary bg-white text-black'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            5) Nickel Test
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.nickel_test_status) == 1 ? 'btn-success black-bg' : 'btn-secondary bg-white text-black'">OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.nickel_test_status) == 2 ? 'btn-danger black-bg' : 'btn-secondary bg-white text-black'">NOT OK</button>
+                                                                        </td>
+                                                                        <td style="padding-top:10px;padding-bottom:10px;">
+                                                                            <button type="button" style="font-size:10px;height: 40px;width: 40px;" class="btn btn-sm" :class="parseInt(viewData.nickel_test_status) == 3 ? 'btn-warning black-bg' : 'btn-secondary bg-white text-black'">N/A</button>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                            <br>
+                                                             <table class="table table-bordered">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>10% AQL Inspection</td>
+                                                                        <td class="text-center">
+                                                                            <div style="width:15px;height:15px;border:1px solid #000;margin: 0 auto;display: flex;justify-content: center; align-items: center;">
+                                                                                <img v-if="parseInt(viewData.nc_inspection_stage) == 10" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:13px;">
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>15% AQL Inspection</td>
+                                                                        <td class="text-center">
+                                                                            <div style="width:15px;height:15px;border:1px solid #000;margin: 0 auto;display: flex;justify-content: center; align-items: center;">
+                                                                                <img v-if="parseInt(viewData.nc_inspection_stage) == 15" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:13px;">
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>100% AQL Inspection</td>
+                                                                        <td class="text-center">
+                                                                            <div style="width:15px;height:15px;border:1px solid #000;margin: 0 auto;display: flex;justify-content: center; align-items: center;">
+                                                                                <img v-if="parseInt(viewData.nc_inspection_stage) == 100" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:13px;">
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                       </td>
+                                                       <td width="30%" style="vertical-align: top;padding: 0;">
+                                                            <table class="table tabler-borderless">
+                                                                <tr>
+                                                                    <td  class="border-bottom-black border-bootom-grey" style="width:100%;text-align:center;font-size:14px;font-weight:bold;">Accessories Swatch</td>
+                                                                </tr>
+                                                            </table>
+                                                       </td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                             <br>
                                             <table class="table table-bordered custom-table">
                                                 <tbody>
                                                     <tr>
-                                                        <td class="text-left font-weight-bold" width="6%"></td>
-                                                        <td class="text-left font-weight-bold" width="20%">Check Points</td>
-                                                        <td class="text-center font-weight-bold" width="20%" style="padding:3px 0 !important;">Description</td>
+                                                        <td><b>Inspection Summary</b></td>
+                                                        <td><b>Lot Qty: </b>{{ viewData.receive_qty }} {{ viewData.uom }}</td>
+                                                        <td><b>Check Qty: </b>{{ viewData.nc_checked_qty }} {{ viewData.uom }}</td>
+                                                        <td><b>Defect Qty: </b>{{ viewData.nc_defect_qty }} {{ viewData.uom }}</td>
+                                                        <td><b>Defects (%): </b>{{ viewData.nc_defect_percentage }} <span v-if="viewData.nc_defect_percentage">%</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <br>
+                                            <table class="table table-bordered custom-table">
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="text-center font-weight-bold" width="46%" style="padding:3px 0 !important;">Finding / Comments</td>
                                                         <td class="text-center font-weight-bold" width="18%" style="padding:3px 0 !important;">Critical</td>
                                                         <td class="text-center font-weight-bold" width="18%" style="padding:3px 0 !important;">Major</td>
                                                         <td class="text-center font-weight-bold" width="18%" style="padding:3px 0 !important;">Minor</td>
                                                     </tr>
 
                                                     <tr v-for="(check_point,i) in viewData.check_points" :key="i">
-                                                        <td class="text-left">
-                                                             <div style="width:15px;height:15px;border:1px solid #000;margin:0 auto;display:flex;justify-content:center;align-items:center;">
-                                                                <img v-if="check_point.checked" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:15px;">
-                                                             </div>
-                                                        </td>
-                                                        <td class="text-left">
-                                                            {{ check_point.name }}
-                                                        </td>
-                                                        <td class="text-left">
-                                                            {{check_point.description}}
-                                                        </td>
-                                                        <td class="text-center">
-                                                            {{ check_point.critical }}
-                                                        </td>
-                                                        <td class="text-center">
-                                                           {{ check_point.major }}
-                                                        </td>
-                                                        <td class="text-center">
-                                                            {{ check_point.minor }}
-                                                        </td>
+
+                                                        <td class="text-left" >{{ check_point.description }}</td>
+                                                        <td class="text-center">{{ check_point.critical }}</td>
+                                                        <td class="text-center" >{{ check_point.major }}</td>
+                                                        <td class="text-center" >{{ check_point.minor }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td></td>
-                                                        <td><b>Total Defect(s)</b></td>
-                                                        <td></td>
-                                                        <td class="text-center">{{ viewData.total_critical_pt }}</td>
-                                                        <td class="text-center">{{ viewData.total_major_pt }}</td>
-                                                        <td class="text-center">{{ viewData.total_minor_pt }}</td>
+                                                        <td> <b>Total Defect(s)</b></td>
+                                                        <td class="text-center">{{ viewData.nc_total_critical_pt }}</td>
+                                                        <td class="text-center">{{ viewData.nc_total_major_pt }}</td>
+                                                        <td class="text-center">{{ viewData.nc_total_minor_pt }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
                                             <br>
-                                            <table class="table table-bordered custom-table">
-                                                <tbody>
-                                                    <tr>
-                                                        <td><b>Metal Detection Scan</b></td>
-                                                        <td class="text-right">
-                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Pass</b> </div> 
-                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;" >
-                                                                    <img v-if="parseInt(viewData.metal_detect_result) == 1" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="text-right">
-                                                            <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Fail</b></div> 
-                                                                <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
-                                                                    <img v-if="parseInt(viewData.metal_detect_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
                                             <br>
-                                            <table class="table table-bordered custom-table">
-                                                <tbody>
-                                                    <tr>
-                                                        <td width="70%" class="text-center" colspan="4"><b>AQL 1.5 Normal Inspection <br> (Sample Sampling Plan)</b></td>
-                                                        <td width="30%" rowspan="11"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td class="text-center"><b>Lot Quantity</b></td>
-                                                        <td class="text-center"><b>Sample Level - l</b></td>
-                                                        <td class="text-center"><b>Accept</b></td>
-                                                        <td class="text-center"><b>Reject</b></td>
-                                                    </tr>
-                                                    <tr v-for="(spl,s) in sample_plan_list" :key="s">
-                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.lot_qty }}</b></td>
-                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.checked_qty }}</b></td>
-                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.accept_point}}</b></td>
-                                                        <td class="text-center" :class="parseInt(viewData.checked_qty) == parseInt(spl.checked_qty) ? 'table-warning' : ''"><b>{{ spl.reject}}</b></td>
-                                                    </tr>
-                                                    <tr><td colspan="4" class="text-center"><b>Consider 2 Minor defects = 1 Major defect</b></td></tr>
-                                                </tbody>
-                                            </table>
                                             <br>
                                             <table class="table table-borderless custom-table">
                                                 <tbody>
                                                     <tr>
-                                                        <td width="10%"><b>Note:</b></td>
-                                                        <td width="80%">
-                                                           {{ viewData.note }}
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                            <br>
-                                            <table class="table table-borderless custom-table">
-                                                <tbody>
-                                                    <tr>
-                                                        <td width="50%">
-                                                            <div style="width:200px;text-align:center;">
-                                                                <p style="margin:0;">{{ viewData.name }}</p>
-                                                                <p style="border-top:1px solid #000;font-weight:bold;">Inspected By</p>
-                                                            </div>
-                                                        </td>
-                                                        <td width="50%">
-                                                           <div style="width:200px;text-align:center;float:right;">
+                                                        <td width="20%" class="text-center">
+                                                            <div style="width:70%;text-align:center;margin:0 auto;">
                                                                 <p style="margin:0;"></p>
-                                                                <p style="border-top:1px solid #000;font-weight:bold;">Reviewed By (QCM)</p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">Store QS</p>
+                                                            </div>
+                                                        </td>
+                                                        <td width="20%" class="text-center">
+                                                            <div style="width:70%;text-align:center;margin:0 auto;">
+                                                                <p style="margin:0;"></p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">Store Manager</p>
+                                                            </div>
+                                                        </td>
+                                                        <td width="20%" class="text-center">
+                                                            <div style="width:70%;text-align:center;margin:0 auto;">
+                                                                <p style="margin:0;"></p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">Merchandise</p>
+                                                            </div>
+                                                        </td>
+                                                        <td width="20%" class="text-center">
+                                                            <div style="width:70%;text-align:center;margin:0 auto;">
+                                                                <p style="margin:0;"></p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">QS/NOC Manager</p>
+                                                            </div>
+                                                        </td>
+                                                        <td width="20%" class="text-center">
+                                                            <div style="width:70%;text-align:center;margin:0 auto;">
+                                                                <p style="margin:0;"></p>
+                                                                <p style="border-top:1px solid #000;font-weight:bold;">GM (QA)</p>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -830,18 +1085,37 @@ export default {
             
 
         },
+        addRow()
+        {
+            this.fields.check_points.push({
+                id:'',
+                inspection_id: this.fields.inspection_id,
+                ins_acc_id: this.fields.id,
+                description:'',
+                critical:'',
+                major:'',
+                minor:'',
+            });
+        },
+        removeRow(index) {
+            if (this.fields.check_points.length > 1) {
+                this.fields.check_points.splice(index, 1);
+                this.calculate_critical_point();
+                this.calculate_major_point();
+                this.calculate_minor_point();
+            }
+        },
         save(){
             let flag = true;
-            let total_checked = 0;
-            Object.values(this.fields.check_points).forEach((acc) => {
-                if(acc.checked === true)
-                {
-                    total_checked++;
-                }
-            });
-            if(total_checked == 0){
+            if(!this.fields.sample_test_status && !this.fields.trim_card_test_status && !this.fields.light_box_test_status && 
+                !this.fields.metal_detector_test_status && !this.fields.nickel_test_status
+            ){
                 flag = false;
-                $.notify('Please check at least one check point!','error');
+                $.notify('Please check all the test!','error');
+            }
+            if(!this.fields.check_points[0].description){
+                flag = false;
+                $.notify('Please enter at least one comments!','error');
             }
             if(flag){
                 axios
@@ -877,111 +1151,115 @@ export default {
                 });
 
         },
+        
+        setSampleTestValue(status)
+        {
+            this.fields.sample_test_status = status;
+            this.setInspectionResult();
+        },
+        setTrimsCardTestValue(status)
+        {
+            this.fields.trim_card_test_status = status;
+            this.setInspectionResult();
+        },
+        setLightBoxTestValue(status)
+        {
+            this.fields.light_box_test_status = status;
+            this.setInspectionResult();
+        },
+        setMetalDetectorTestValue(status)
+        {
+            this.fields.metal_detector_test_status = status;
+            this.setInspectionResult();
+        },
+        seNickelDetectorTestValue(status)
+        {
+            this.fields.nickel_test_status = status;
+            this.setInspectionResult();
+        },
+        setInspectionResult()
+        {
+             if(this.fields.sample_test_status && this.fields.trim_card_test_status && this.fields.light_box_test_status && 
+                this.fields.metal_detector_test_status && this.fields.nickel_test_status
+            ){
+                if(this.fields.sample_test_status !== 2 && this.fields.trim_card_test_status !== 2 && this.fields.light_box_test_status !== 2 && 
+                    this.fields.metal_detector_test_status !== 2 && this.fields.nickel_test_status !== 2
+                ){
+                    this.fields.nc_inspection_result = 1;
+                }else{
+                    this.fields.nc_inspection_result = 2;
+                }
+            }else{
+                this.fields.nc_inspection_result = '';
+            }
+        },
+        setInspectionStage(stage)
+        {
+            this.fields.nc_inspection_stage = stage;
+            this.fields.nc_checked_qty = Math.ceil(this.fields.receive_qty * (this.fields.nc_inspection_stage/100));
+            this.fields.sample_test_status = '';
+            this.fields.trim_card_test_status = '';
+            this.fields.light_box_test_status = '';
+            this.fields.metal_detector_test_status = '';
+            this.fields.nickel_test_status = '';
+        },
         setPointDefaultValue(check_point)
         {
-            if(check_point.checked === true)
+            if(check_point.description)
             {
                 check_point.critical = check_point.critical ? check_point.critical : 0;
                 check_point.major = check_point.major ? check_point.major : 0;
                 check_point.minor = check_point.minor ? check_point.minor : 0;
             }else{
-                check_point.critical = '';
-                check_point.major = '';
-                check_point.minor = '';
+                check_point.critical = 0;
+                check_point.major = 0;
+                check_point.minor = 0;
+                this.calculate_critical_point();
+                this.calculate_major_point();
+                this.calculate_minor_point();
             }
-            
-            this.calculate_critical_point();
-            this.calculate_major_point();
-            this.calculate_minor_point();
-        },
 
+           
+        },
         calculate_critical_point()
         {
             let total_critical_pt = 0;
-            let total_checked = 0;
             Object.values(this.fields.check_points).forEach((acc) => {
-                if(acc.checked === true)
-                {
-                    total_critical_pt += acc.critical ? parseInt(acc.critical) : 0;
-                    total_checked++;
-                }
-                
+                total_critical_pt += acc.critical ? parseInt(acc.critical) : 0;
+                 
             });
-            this.fields.total_critical_pt = total_checked > 0 ? total_critical_pt : '';
+            this.fields.nc_total_critical_pt = total_critical_pt;
             this.calculate_total_point();
         },
         calculate_major_point()
         {
             let total_major_pt = 0;
-            let total_checked = 0;
             Object.values(this.fields.check_points).forEach((acc) => {
-                if(acc.checked === true)
-                {
-                    total_major_pt += acc.major ? parseInt(acc.major) : 0;
-                    total_checked++;
-                }
+                total_major_pt += acc.major ? parseInt(acc.major) : 0;
+                
             });
-            this.fields.total_major_pt = total_checked > 0 ?  total_major_pt : '';
+            this.fields.nc_total_major_pt = total_major_pt;
             this.calculate_total_point();
         },
         calculate_minor_point()
         {
             let total_minor_pt = 0;
-            let total_checked = 0;
             Object.values(this.fields.check_points).forEach((acc) => {
-                if(acc.checked === true)
-                {
-                    total_minor_pt += acc.minor ? parseInt(acc.minor) : 0;
-                    total_checked++;
-                }
+                total_minor_pt += acc.minor ? parseInt(acc.minor) : 0;
+                
             });
-            this.fields.total_minor_pt = total_checked > 0 ?  total_minor_pt : '';
+            this.fields.nc_total_minor_pt = total_minor_pt;
             this.calculate_total_point();
         },
 
         calculate_total_point()
         {
-            let total_checked = 0;
-            Object.values(this.fields.check_points).forEach((acc) => {
-                if(acc.checked === true)
-                {
-                    total_checked++;
-                }
-            });
-            if(total_checked > 0)
-            {
-                let critical_point  = this.fields.total_critical_pt ? parseInt(this.fields.total_critical_pt) : 0;
-                let major_point     = this.fields.total_major_pt ? parseInt(this.fields.total_major_pt) : 0;
-                let minor_point     = this.fields.total_minor_pt ? parseInt(this.fields.total_minor_pt) : 0;
-                // minor_point         = minor_point > 0 ? Math.ceil(minor_point) : 0;
-                if(critical_point > 0)
-                {
-                    this.fields.inspection_result = 2;
-                    this.fields.inspection_result_bg = 'bg-danger';
-                    this.fields.metal_detect_result = 2;
-                    this.fields.metal_detect_result_bg = 'bg-danger';
-                }else{
-                    this.fields.total_one_pt_five  = major_point + minor_point;
-                    if(parseInt(this.fields.total_one_pt_five) > parseInt(this.fields.accept_point))
-                    {
-                        this.fields.inspection_result = 2;
-                        this.fields.inspection_result_bg = 'bg-danger';
-                        this.fields.metal_detect_result = 2;
-                        this.fields.metal_detect_result_bg = 'bg-danger';
-                    }else{
-                        this.fields.inspection_result = 1;
-                        this.fields.inspection_result_bg = 'bg-success';
-                        this.fields.metal_detect_result = 1;
-                        this.fields.metal_detect_result_bg = 'bg-success';
-                    }
-                }
-                
-            }else{
-                this.fields.inspection_result = 0;
-                this.fields.inspection_result_bg = '';
-                this.fields.metal_detect_result = 0;
-                this.fields.metal_detect_result_bg = '';
-            }
+            let critical_point  = this.fields.nc_total_critical_pt ? parseInt(this.fields.nc_total_critical_pt) : 0;
+            let major_point     = this.fields.nc_total_major_pt ? parseInt(this.fields.nc_total_major_pt) : 0;
+            let minor_point     = this.fields.nc_total_minor_pt ? parseInt(this.fields.nc_total_minor_pt) : 0;
+            let total_piece     = critical_point + major_point + minor_point;
+            this.fields.nc_defect_qty = total_piece;
+            this.fields.nc_defect_percentage = total_piece > 0 ? parseFloat((total_piece / this.fields.nc_checked_qty) * 100).toFixed(2) : 0;
             
         },
 
@@ -1009,7 +1287,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/store_inventory/one-point-five.css",
+                    base_url + "/assets/css/print/store_inventory/non-countable.css",
                 ],
             });
             print.render(document.getElementById("printarea"));
@@ -1107,5 +1385,10 @@ export default {
     align-items: center;
 }
 .btn-gp span{width:40px;}
-
+.border-bootom-grey{
+    border-bottom:1px solid #dee2e6;
+}
+.border-grey{
+    border:1px solid #dee2e6;
+}
 </style>

@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->manualAbsentProcess();
+        return $this->getBiostarData();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -5066,6 +5066,16 @@ class TestXYZController extends Controller
             ->delay(Carbon::now()->addSeconds(2));
             dispatch($queue);
         return 'success';
+    }
+
+    public function getBiostarData()
+    {
+        return $this->attSyn->deviceToDataSyn();
+    }
+
+    public function processBiostarData()
+    {
+        return $this->attSyn->attSynToProcessing();
     }
 } 
 

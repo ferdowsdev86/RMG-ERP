@@ -74,10 +74,11 @@ class AttendanceRepository
 		353	- FINISHING OPERATOR
 		356	- SAMPLE OPERATOR
 		378 - LABEL JOIN OPERATOR
+		373 - POCKET SETTER
 	*/
 	protected function getOperator()
 	{
-		return [138,214,219,229,231,306,343,349,351,353,356,378];
+		return [138,214,219,229,231,306,343,349,351,353,356,378,373];
 	}
 
 

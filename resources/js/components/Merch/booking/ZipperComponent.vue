@@ -405,7 +405,7 @@
                 // }
 
                 if (flag === 0) {
-                     this.singleBom.zipper_uom = this.fields.zipper_uom;
+                    this.singleBom.zipper_uom = this.fields.zipper_uom;
                     this.$emit("submitForm", this.singleBom);
                 }
             },

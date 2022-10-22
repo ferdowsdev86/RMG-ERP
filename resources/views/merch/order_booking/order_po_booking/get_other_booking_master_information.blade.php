@@ -39,11 +39,16 @@
                 <td>{{ $product_no }}</td> 
             </tr>
             @endif
-            <tr>
-                <td><b>Wash:</b></td>
-                <td><b>{{ $styleWash }}</b></td>
-                <td><b>Order Ref No:</b></td>
+            <tr><td><b>Order Ref No:</b></td>
                 <td>{{ $order_ref_no }}</td>
+                <td><b>Garment Exfactory:</b></td>
+                <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>
+                
+            </tr>
+            <tr>
+                <td ><b>Wash:</b></td>
+                <td colspan="3"><b>{{ $styleWash }}</b></td>
+                
             </tr>
             
             

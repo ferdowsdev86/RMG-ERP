@@ -377,7 +377,7 @@ class OrderPoBookingController extends Controller
         $orderQty = $data['orderQty'];
         $export = $request->export;
         
-                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no'))->render();
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date'))->render();
 
             switch ($reportType) {
                 case 'Fabric':
@@ -568,7 +568,7 @@ class OrderPoBookingController extends Controller
         $bookingDetails = $query->get();
         // dd($bookingDetails);
         
-         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
+        //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 

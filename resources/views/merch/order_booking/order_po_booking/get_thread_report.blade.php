@@ -111,7 +111,7 @@
 
             <tr class="font-bold text-center">
                 <td colspan="12" class="text-right">Total</td>
-                <td>{{ $totalBooking }}</td>
+                <td>{{ $total_booking_qty_master }}</td>
                 <td></td>
                 <td></td>
                 

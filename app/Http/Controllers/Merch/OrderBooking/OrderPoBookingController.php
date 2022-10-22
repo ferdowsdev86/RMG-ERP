@@ -55,10 +55,12 @@ class OrderPoBookingController extends Controller
         $buyer = buyer_by_id();
         $item = item_by_id();
         $bookingDetails = DB::table('mr_booking as b')
-            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code','o.order_qty')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code','o.order_qty','s.stl_no')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'b.order_id')
+            ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
             ->get()
             ->groupBy('mr_booking_id', true);
+            // dd($bookingDetails);
         $data = DB::table('mr_booking_masters')
             ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id', 'mr_buyer_b_id', 'booking_supplier_id', 'created_at')
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
@@ -73,8 +75,10 @@ class OrderPoBookingController extends Controller
             
             $getItems = $bookingDetails[$q->mr_booking_id]??'';
             $garment_qty = collect($getItems)->unique('order_id')->sum('order_qty');
+            $stl_no = collect($getItems)->pluck('stl_no');
             
             $q->garment_qty = $garment_qty;
+            $q->style_no = $stl_no->first();
             
             $addition = '';
             if(count($getItems) > 4){
@@ -377,7 +381,7 @@ class OrderPoBookingController extends Controller
         $orderQty = $data['orderQty'];
         $export = $request->export;
         
-                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no'))->render();
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date'))->render();
 
             switch ($reportType) {
                 case 'Fabric':
@@ -568,7 +572,7 @@ class OrderPoBookingController extends Controller
         $bookingDetails = $query->get();
         // dd($bookingDetails);
         
-         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
+        //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 

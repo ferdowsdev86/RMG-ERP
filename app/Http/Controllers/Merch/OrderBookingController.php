@@ -2252,7 +2252,7 @@ class OrderBookingController extends Controller
     public function globalUpdate(Request $request)
     {
         $input = $request->all();
-
+        // dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -2477,60 +2477,60 @@ class OrderBookingController extends Controller
                             $updated_details_id = [];
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 
-                                if($bookingdetail['item_name'] == 'Zipper' || $bookingdetail['item_name'] == 'Zipper'){
+                                if($bookingdetail['item_name'] == 'Zipper' || $bookingdetail['item_name'] == 'Hidden Zipper'){
 
-                                    // if(!empty($po['tape_id']))
-                                    // {
-                                        
-                                        foreach ($po['poSize'] as $key => $value) {
-                                           
-                                            if($value['details_id'])
+                                    foreach ($po['poSize'] as $key => $value) {
+
+                                        if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                        {
+
+                                            if(!empty($value['id']))
                                             {
-                                                if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
-                                                {
-                                                    $updated_details_id[] = $value['details_id'];
-                                                    MrBookingDetail::findOrFail($value['details_id'])->update([
-                                                        'booking_id' => $id,
-                                                        'po_id' => $po['po_id'],
-                                                        'crl_id' => $po['clr_id'],
-                                                        'tape_id' => $po['tape_id'],
-                                                        'size_id' => $value['mr_product_size_id'],
-                                                        'size_length' => $value['size_length'],
-                                                        'unit_consumption' => $value['unit_consumption'],
-                                                        'qty' => $value['booking_qty'],
-                                                        'garment_qty' => $value['qty'],
-                                                        'price' => $value['booking_price'],
-                                                        'description' => $item_description,
-                                                        'teeth_color' => $value['teeth_color'],
-                                                        'puller_color' => $value['puller_color'],
-                                                        'description' => $item_description
-                                                    ]);
-                                                }
+                                                DB::table('mr_booking_size_details')->where('id',$value['id'])
+                                                ->update([
+                                                    'tape_id' => $po['tape_id'],
+                                                    'unit_consumption' => $value['unit_consumption'], 
+                                                    'booking_price' => $value['booking_price'], 
+                                                    'price_variation' => $value['price_variation'], 
+                                                    'booking_qty' => $value['booking_qty'], 
+                                                    'booking_max_qty' => $value['booking_max_qty'], 
+                                                    'total_booking_price' => $value['total_booking_price'], 
+                                                    'req_value' => $value['req_value'], 
+                                                    'booking_value' => $value['booking_value'], 
+                                                    'teeth_color' => $value['teeth_color'], 
+                                                    'puller_color' => $value['puller_color'], 
+                                                    'description' => $request->description,
+                                                ]);
                                             }else{
-                                                if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
-                                                {
-                                                    MrBookingDetail::create([
-                                                        'booking_id' => $id,
-                                                        'po_id' => $po['po_id'],
-                                                        'crl_id' => $po['clr_id'],
-                                                        'tape_id' => $po['tape_id'],
-                                                        'size_id' => $value['mr_product_size_id'],
-                                                        'size_length' => $value['size_length'],
-                                                        'unit_consumption' => $value['unit_consumption'],
-                                                        'qty' => $value['booking_qty'],
-                                                        'garment_qty' => $value['qty'],
-                                                        'price' => $value['booking_price'],
-                                                        'description' => $item_description,
-                                                        'teeth_color' => $value['teeth_color'],
-                                                        'puller_color' => $value['puller_color'],
-                                                        'description' => $item_description
-                                                    ]);
-                                                }
+                                                DB::table('mr_booking_size_details')
+                                                ->insert([
+                                                    'booking_id' => $id,
+                                                    'po_id' => $po['po_id'],
+                                                    'clr_id' => $po['clr_id'],
+                                                    'tape_id' => $po['tape_id'],
+                                                    'size_name' => $value['size_name'], 
+                                                    'qty' => $value['qty'], 
+                                                    'mr_product_size_name' => $value['mr_product_size_name'], 
+                                                    'mr_product_size_id' => $value['mr_product_size_id'], 
+                                                    'mr_product_size_qty' => $value['mr_product_size_qty'], 
+                                                    'unit_consumption' => $value['unit_consumption'], 
+                                                    'extra_qty' => $value['extra_qty'], 
+                                                    'booking_price' => $value['booking_price'], 
+                                                    'price_variation' => $value['price_variation'], 
+                                                    'booking_qty' => $value['booking_qty'], 
+                                                    'booking_max_qty' => $value['booking_max_qty'], 
+                                                    'total_booking_price' => $value['total_booking_price'], 
+                                                    'req_value' => $value['req_value'], 
+                                                    'booking_value' => $value['booking_value'], 
+                                                    'teeth_color' => $value['teeth_color'], 
+                                                    'puller_color' => $value['puller_color'], 
+                                                    'description' => $request->description,
+                                                    'size_length' => $value['size_length'],
+                                                ]);
                                             }
                                             
                                         }
-                                        
-                                    // }
+                                    }
                                 }else{
                                     $updated_details_id = [];
                                     foreach ($bookItemdetails['poSize'] as $key => $value) {

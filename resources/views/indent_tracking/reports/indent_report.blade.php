@@ -32,23 +32,13 @@
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->unit}} </td>
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->indent_no}} </td>
                                     <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->indent_date !=null ? date('F j, Y',strtotime($item->indent_date)):''  }} </td>
-                                   
-                                    
-                                   
-                                    @if($item->priority=='N')
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> Normal </td>
-                                    @elseif($item->priority=='V')
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> Very Important </td>
-                                    @elseif($item->priority=='U')
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> Urgent </td>
-                                    @endif
-
-                                    @if($item->item_status=='1')
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> Complete </td>
-                                    @elseif($item->item_status=='2')
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> Partial Complete </td>
-                                    @elseif($item->item_status==null)
-                                    <td  style="border:1px solid #ccc !important;text-align:center;"> Pendding </td>
+                                    <td  style="border:1px solid #ccc !important;text-align:center;"> {{ $item->priorityStatus}}  </td>
+                                    @if($item->status=='Complete')
+                                    <td  style="border:1px solid #ccc !important;text-align:center;  color: green; font-weight: bold;"> Complete </td>
+                                    @elseif($item->status=='Partial Complete')
+                                    <td  style="border:1px solid #ccc !important;text-align:center; color: orange; font-weight: bold;"> Partial Complete </td>
+                                    @elseif($item->status=='Pending')
+                                    <td  style="border:1px solid #ccc !important;text-align:center; color: red; font-weight: bold;"> Pendding </td>
                                     @endif
                                  
 

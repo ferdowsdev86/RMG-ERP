@@ -15,4 +15,14 @@ class IndentChild extends Model
     // protected $dates = [
     //     'created_at', 'updated_at'
     // ];
+
+    public function department()
+    {
+        return $this->hasOne(IndentDepartment::class,'code','department_code');
+    }
+
+    public function indent_library()
+    {
+        return $this->hasOne(IndentLibrary::class,'item_code','item_code');
+    }
 }

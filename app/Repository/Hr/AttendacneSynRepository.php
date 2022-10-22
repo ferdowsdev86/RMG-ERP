@@ -27,6 +27,7 @@ class AttendacneSynRepository
     public function deviceToDataSyn()
     {
         try {
+            
             $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('syn_time')->first()??'';
 
             $query = DB::connection('biostar')

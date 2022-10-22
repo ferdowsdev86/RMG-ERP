@@ -709,6 +709,7 @@ methods: {
         this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
         this.fields.hr_section_name = employee_data.hr_section_name;
         this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+        this.fields.line_no = employee_data.hr_line_name;
     },
     addItem()
     {

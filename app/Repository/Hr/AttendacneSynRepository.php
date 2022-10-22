@@ -27,7 +27,7 @@ class AttendacneSynRepository
     public function deviceToDataSyn()
     {
         try {
-            
+
             $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('syn_time')->first()??'';
 
             $query = DB::connection('biostar')
@@ -57,7 +57,7 @@ class AttendacneSynRepository
                         $flag = 1;
                     }
                 }
-
+                //dd("HI");
                 if($lastSynTime != ''){
                     if($getlastSynTime != ''){
                         DB::table('hr_attsyn_setup')->update(['syn_time' => $lastSynTime]);
@@ -69,6 +69,7 @@ class AttendacneSynRepository
             }
             return 'success';
         } catch (\Exception $e) {
+            
             DB::table('error')->insert(['msg' => 'Att syn from device - '.$getlastSynTime.' - '.$e->getMessage()]);
         }
         
@@ -80,6 +81,7 @@ class AttendacneSynRepository
         $rowData = [];
         $unit = 1; // device id place unit
         $empIds = collect($att)->unique('user_id')->pluck('user_id')->all();
+        
         $getEmployees = Employee::
             select('as_id', 'associate_id', 'as_unit_id', 'as_status', 'shift_roaster_status')
             ->whereIn('associate_id', $empIds)
@@ -88,6 +90,7 @@ class AttendacneSynRepository
             ->keyBy('associate_id');
         // dd($getEmployees);
         try {
+
             foreach ($att as $key => $value) {
                 $userId = $value->user_id;
                 $checktime = Carbon::createFromFormat('Y-m-d H:i:s', $value->devdt)->addHours(6); // check time means punch time 
@@ -103,11 +106,12 @@ class AttendacneSynRepository
                         $attHis['unit'] = $unit;
                         $attHis['device_id'] = $value->devid;
                         $rowData[] = $attHis;
-                        // if($totalRow == $key && count($rowData) > 0){
-                        //     $queueH = (new ProcessAttendanceHistory($rowData))
-                        //     ->delay(Carbon::now()->addSeconds(15));
-                        //     dispatch($queueH);
-                        // }
+                        // dd($rowData);
+                        if($totalRow == $key && count($rowData) > 0){
+                            // $queueH = (new ProcessAttendanceHistory($rowData))
+                            // ->delay(Carbon::now()->addSeconds(15));
+                            // dispatch($queueH);
+                        }
                     }
                     
                     if($as_info !='' && $checktime != null && $as_info->as_status == 1){
@@ -117,8 +121,9 @@ class AttendacneSynRepository
                         $queue['checktime'] = $checktime;
                         $queue['as_info'] = $as_info;
                         $queue['unit'] = $unit;
+                        
                         $queueAtt = $this->attAutoSynProcess($queue);
-                        dd($queueAtt);
+                        
                         // $queueAtt = (new ProcessAttendanceAutoSynData($queue))
                         // ->onQueue('attautosyn')
                         // ->delay(Carbon::now()->addSeconds(2));
@@ -143,21 +148,59 @@ class AttendacneSynRepository
         // get shift section
         $getShiftDate = $this->shiftRepository->getRangeWiseShiftPropertiesByEmployee($as_info->associate_id, $yesterday, $today);
         $getShift = $getShiftDate[$today];
-        $shift = $getShift->time;
-        if((int)$shift->intime_range < 1){
-            $shift->intime_range = 4;
-        }
-
-        dd($shift);
-
+        // $shift = $getShift->time;
+        
+        
+        $this->attendanceCrud($rawData, $getShift);
     }
 
-    public function attendanceCrud($checktime, $getShift, $tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag)
+    // public function attendanceCrud($checktime, $getShift, $tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag)
+    // {
+    public function attendanceCrud($rawData, $getShift)
     {
-
+        $checktime = $rawData['checktime'];
+        $as_info = $rawData['as_info'];
+        $unit = $rawData['unit'];
+        $unitId = $as_info['as_unit_id'];
+        $month = date('m', strtotime($checktime));
+        $year = date('Y', strtotime($checktime));
+        $today = date("Y-m-d", strtotime($checktime));
+        $day_of_date = date('j', strtotime($checktime));
+        $tableName = get_att_table($unitId);
+        
         try {
+            $checkHolidayFlag = 0;
+            // check holiday individual
+            $getHoliday = HolidayRoaster::getHolidayYearMonthAsIdDateWise($year, $month, $as_info->associate_id, $today);
+             //dd($getHoliday);exit;
+            if($getHoliday != null && $getHoliday->remarks == 'Holiday'){
+                $checkHolidayFlag = 1;
+            }else if($getHoliday == null){
+                if($as_info->shift_roaster_status == 0){
+                    $getYearlyHoliday = YearlyHolyDay::getCheckUnitDayWiseHoliday($as_info->as_unit_id, $today);
+                    if($getYearlyHoliday != null && $getYearlyHoliday->hr_yhp_open_status == 0){
+                        $checkHolidayFlag = 1;
+                    }
+                }
+            }
+
+            $checkLeaveFlag = 0;
+            $getLeave = DB::table('hr_leave')
+                ->where('leave_ass_id', $as_info->associate_id)
+                ->where('leave_from', '<=', $today)
+                ->where('leave_to', '>=', $today)
+                ->where('leave_status',1)
+                ->exists();
+            
+            if($getLeave){
+                $checkLeaveFlag = 1;
+            }
+            // $getShift = (object)$getShift;
 
             $shift = $getShift->time;
+            if((int)$shift->intime_range < 1){
+                $shift->intime_range = 4;
+            }
             $shift_name         = $shift->hr_shift_name;
             $shift_code         = $shift->hr_shift_code;
             $shift_start_time   = $shift->hr_shift_start_time;
@@ -177,7 +220,7 @@ class AttendacneSynRepository
             }
             $data = [];
             $punch_date = date('Y-m-d', strtotime($checktime));
-
+            
             $shift_start = $punch_date." ".$shift_start_time;
             $shift_end = $punch_date." ".$shift_end_time;
             $shift_in_time = Carbon::createFromFormat('Y-m-d H:i:s', $shift_start);
@@ -204,7 +247,7 @@ class AttendacneSynRepository
  
             //check time
             $check_time = Carbon::createFromFormat('Y-m-d H:i:s', $checktime);
-
+            
             //get existing punch
             $last_punch= DB::table($tableName)
             ->where('as_id', $as_info->as_id)
@@ -220,6 +263,8 @@ class AttendacneSynRepository
                         DB::table($tableName)->where('id', $last_punch->id)->delete();
                     }
                     $last_punch = DB::table($tableName)->where('id', $last_punch->id)->first();
+
+
                 }
                 if(($shift_end_begin >= $last_punch->out_time || $last_punch->out_time >= $shift_end_end ) && $last_punch->out_time != null){
                     $checkDay = EmployeeHelper::employeeDateWiseStatus(date('Y-m-d', strtotime($last_punch->out_time)), $as_info->associate_id, $as_info->as_unit_id, $as_info->shift_roaster_status);
@@ -232,6 +277,7 @@ class AttendacneSynRepository
                         }
                     }
                     $last_punch = DB::table($tableName)->where('id', $last_punch->id)->first();
+
                 }
             }
 
@@ -267,8 +313,11 @@ class AttendacneSynRepository
                         
                         // $checkInTimeFlag = 2;
                     }
+
                 }
-            }       
+
+            }
+                    
             else if(($shift_end_begin <= $check_time) && ($check_time <= $shift_end_end)  && $checkHolidayFlag == 0 && $checkLeaveFlag == 0){
 
                 if(!empty($last_punch)){
@@ -332,13 +381,6 @@ class AttendacneSynRepository
                         if($sot == 1) return 'success';
                     }
                 }
-                /*if($shift_name == 'Friday Night' && $as_info->as_ot == 1 && $as_info->as_unit_id == 8){
-                    $sot = $this->extractSpecialOT($punch_date, $check_time, $as_info);
-                    return $sot;
-                    if($sot == 1){
-                        return 'success';
-                    }
-                }*/
 
                 $shift_code_new=null;
                 if($day_of_date == 1){
@@ -437,6 +479,8 @@ class AttendacneSynRepository
                         }
 
                         $last_punch = DB::table($tableName)->where('id', $last_punch->id)->first();
+
+
                     }
                     // eliminate out time if out of range
                     if(($shift_end_begin_new >= $last_punch->out_time || $last_punch->out_time >= $shift_end_end_new ) && $last_punch->out_time != null){
@@ -466,8 +510,6 @@ class AttendacneSynRepository
                                 'out_unit' => $unit
                             ]);
 
-                            
-
                             // $checkOutTimeFlag = 1;
                         }else{
                             $lastOutTime = $last_punch->out_time;
@@ -495,9 +537,9 @@ class AttendacneSynRepository
                         ->where('leave_from', '<=', $today)
                         ->where('leave_to', '>=', $today)
                         ->where('leave_status',1)
-                        ->first();
+                        ->exists();
                         
-                        if($getLeave != null){
+                        if($getLeave){
                             $checkLeaveFlag = 1;
                         }
                         $checkHolidayFlag = 0;
@@ -604,11 +646,7 @@ class AttendacneSynRepository
                     if($getPunch != null){
                         $punch = (object)$getPunch;
 
-                        $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
-
-                        // $otHour = EmployeeHelper::daliyOTCalculation($getPunch->in_time, $getPunch->out_time, $shift_start_time, $shift_end_time, $shift_break_time, $shift_night_flag, $as_info->associate_id, $as_info->shift_roaster_status, $as_info->as_unit_id);
-
-                        
+                        $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);                        
                     }
                     
                     DB::table($tableName)
@@ -626,6 +664,7 @@ class AttendacneSynRepository
                 return 'duplicate';
             }*/
             // return $e->getMessage();
+            //dd($e->getMessage());
             return 'error';
         }
     }

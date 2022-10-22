@@ -21,6 +21,16 @@ class Indent extends Model
         return $this->hasMany(IndentChild::class,'indent_no','indent_no');
     }
 
+    public function forGetDepartmentName()
+    {
+        return $this->hasOne(IndentChild::class,'indent_no','indent_no');
+    }
+
+    public function indent_grn()
+    {
+        return $this->hasMany(IndentGRN::class,'indent_no','indent_no');
+    }
+
 
 
     

@@ -12,9 +12,16 @@ use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Validator, DB;
+use App\Services\Common\CommonService;
 
 class StoreRecieveController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -22,10 +29,17 @@ class StoreRecieveController extends Controller
      */
     public function index()
     {
-        $recieve_data = StoreReceive::with(['unit', 'supplier'])->where('type', 0)->orderBy('id', 'desc')->get();
-        $type = '';
+       // $recieve_data = StoreReceive::with(['unit', 'supplier'])->where('type', 0)->orderBy('id', 'desc')->get();
+       $recieve_data =[];
+       $type = '';
         return view('store.store_recieve.list',compact('recieve_data', 'type'));
     }
+
+    public function list(Request $request)
+   {
+      $query =  StoreReceive::with(['unit', 'supplier'])->where('type', 0);
+	  return $this->commService->sortPaginate($query, $request);
+   }
 
     /**
      * Show the form for creating a new resource.

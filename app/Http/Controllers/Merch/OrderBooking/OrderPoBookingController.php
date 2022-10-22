@@ -15,6 +15,7 @@ use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
 use App\Repository\Merch\PoBomRepository;
 use App\Exports\Merch\OrderPOBookingReportExcel;
+use App\Exports\Merch\OrderPOBookingReportThreadExcel;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
@@ -446,6 +447,40 @@ class OrderPoBookingController extends Controller
             $excel_data['greige_order_qty'] = $greige_order_qty;
             $filename = 'order-po-booking-Report.xlsx';
             return Excel::download(new OrderPOBookingReportExcel($excel_data), $filename);
+        }
+
+        
+        if ($request->export == 'excel')
+         {
+            $excel_data['bookingMaster'] = $bookingMaster;
+            $excel_data['bookingMasterInformation'] = $bookingMasterInformation;
+            $excel_data['styleWash'] = $styleWash;
+            $excel_data['userName'] = $userName;
+            $excel_data['item_name'] = $item_name;
+            $excel_data['product_no'] = $product_no;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['booking_id'] = $booking_id;
+            $excel_data['zipper_uom'] = $zipper_uom;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['order_ref_no'] = $order_ref_no;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['reportDetails'] = $reportDetails;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['orderQty'] = $orderQty;
+            $excel_data['getDetails'] = $getDetails;
+            $excel_data['size'] = $size;
+            $excel_data['getTex'] = $getTex;
+            $excel_data['getShade'] = $getShade;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['brandList'] = $brandList;
+            $excel_data['getSeason'] = $getSeason;
+            $excel_data['color'] = $color;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['article'] = $article;
+            $excel_data['greige_order_qty'] = $greige_order_qty;
+            $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$greige_order_qty.'.xlsx';
+            return Excel::download(new OrderPOBookingReportThreadExcel($excel_data), $filename);
         }
      
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','booking_id','reportType'));

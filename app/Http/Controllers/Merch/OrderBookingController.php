@@ -1549,10 +1549,10 @@ class OrderBookingController extends Controller
                     if($style_reference)
                     {
                         $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';
-                        // if($size == 35)
+                        // if($size == '3XL')
                         // {
-                        //     dd($style_reference,$size_measurements);
-                        // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first()); 
+                        //     dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference','A3627'),$size_measurements);
+                        // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first()); 
                         // }
                         if(!$measurement)
                         {

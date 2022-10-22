@@ -174,6 +174,8 @@ class OrderPoBookingController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
+        $total_booking_qty_master = $bookingMaster->first()->total_booking_qty;
+        // dd($total_booking_qty_master);
         
         $zipper_uom = '';
         if($bookingMaster->first()->zipper_uom != 0){
@@ -391,7 +393,7 @@ class OrderPoBookingController extends Controller
                     break;
                 case 'Thread':
                     
-                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master'))->render();
                     break;
                 default:
                      //Others 

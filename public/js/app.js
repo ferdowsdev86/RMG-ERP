@@ -36595,6 +36595,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Department",
+        value: "department",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Indent No",
         value: "indent_no",
         align: "center",
@@ -36603,26 +36610,34 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Indent Date",
-        value: "indent_date",
+        value: "indentData",
         align: "center",
         //   width: "25%",
         filterable: true,
         divider: true
       }, {
         text: "Priority",
-        value: "priority",
+        value: "priorityStatus",
         align: "center",
         //   width: "25%",
         filterable: true,
         divider: true
       }, {
         text: "Status",
-        value: "item_status",
+        value: "status",
         align: "center",
         //   width: "25%",
         filterable: true,
         divider: true
-      }],
+      } // {
+      //     text: "Result",
+      //     value: "result",
+      //     align: "center",
+      //     //   width: "25%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      ],
       statusList: [{
         key: 1,
         value: "Complete"
@@ -36631,7 +36646,7 @@ __webpack_require__.r(__webpack_exports__);
         value: "Partial Complete"
       }, {
         key: null,
-        value: "Pendding"
+        value: "Pending"
       }],
       unitList: [{
         value: "CEG"
@@ -36648,18 +36663,21 @@ __webpack_require__.r(__webpack_exports__);
         from_date: "",
         to_date: "",
         unit: [],
-        status: ""
+        status: "",
+        department: ""
       },
       tableData: [],
       itemList: [],
       selectItemList: {
-        listData: []
+        listData: [],
+        departmentData: []
       }
     };
   },
   props: ["attributes"],
   created: function created() {
     this.tableData = this.attributes.indent;
+    this.departmentData = Object.values(this.attributes.department);
   },
   computed: {
     filteredData: function filteredData() {
@@ -36686,20 +36704,17 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.to_date = null;
       this.enableReport = false;
     },
-    dateFormat: function dateFormat() {
-      var date = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
-      var formatedDate = "";
-
-      if (date) {
-        var datePart = date.match(/\d+/g),
-            year = datePart[0],
-            month = datePart[1],
-            day = datePart[2];
-        formatedDate = day + "-" + month + "-" + year;
-      }
-
-      return formatedDate;
-    },
+    // dateFormat(date = null) {
+    // let formatedDate = "";
+    // if (date) {
+    //     var datePart = date.match(/\d+/g),
+    //         year = datePart[0],
+    //         month = datePart[1],
+    //         day = datePart[2];
+    //     formatedDate = day + "-" + month + "-" + year;
+    // }
+    // return formatedDate;
+    // },
     setToDate: function setToDate() {
       var self = this;
 
@@ -36744,10 +36759,11 @@ __webpack_require__.r(__webpack_exports__);
           unit: this.inputField.unit,
           status: this.inputField.status,
           from_date: this.inputField.from_date,
-          to_date: this.inputField.to_date
+          to_date: this.inputField.to_date,
+          department: this.inputField.department
         }
       }).then(function (response) {
-        _this2.tableData = response.data.indent;
+        _this2.tableData = Object.values(response.data.indent);
         _this2.loading = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
@@ -53928,6 +53944,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       align: "center",
       // width: "105px",
       filterable: true,
+      divider: true
+    }, {
+      text: 'Actions',
+      value: 'actions',
+      //  width: '5%',
+      align: 'center',
+      sortable: false,
       divider: true
     }]), _defineProperty(_ref, "tableData", []), _ref;
   },
@@ -152208,10 +152231,39 @@ var render = function render() {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
+      options: _vm.departmentData,
+      label: "name",
+      reduce: function reduce(department) {
+        return department.name;
+      },
+      placeholder: "Choose Department..."
+    },
+    on: {
+      input: function input($event) {
+        return _vm.dataChange();
+      }
+    },
+    model: {
+      value: _vm.inputField.department,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "department", $$v);
+      },
+      expression: "inputField.department"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_date"
+    }
+  }, [_vm._v("Department")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
       options: _vm.statusList,
       label: "value",
       reduce: function reduce(status) {
-        return status.key;
+        return status.value;
       },
       placeholder: "Choose Status..."
     },
@@ -152377,51 +152429,24 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
-      key: "item.priority",
+      key: "item.status",
       fn: function fn(_ref3) {
         var item = _ref3.item;
-        return [item.priority == "N" ? _c("p", {
-          staticStyle: {
-            "margin-bottom": "0px !important",
-            "font-size": "15px"
-          }
-        }, [_vm._v("Normal")]) : _vm._e(), _vm._v(" "), item.priority == "U" ? _c("p", {
-          staticStyle: {
-            "margin-bottom": "0px !important",
-            "font-size": "15px"
-          }
-        }, [_vm._v("Urgent")]) : _vm._e(), _vm._v(" "), item.priority == "V" ? _c("p", {
-          staticStyle: {
-            "margin-bottom": "0px !important",
-            "font-size": "15px"
-          }
-        }, [_vm._v("Very important")]) : _vm._e()];
-      }
-    }, {
-      key: "item.indent_date",
-      fn: function fn(_ref4) {
-        var item = _ref4.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.dateFormat(item.indent_date)) + "\n                                    ")];
-      }
-    }, {
-      key: "item.item_status",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
-        return [item.item_status == "1" ? _c("p", {
+        return [item.status == "Complete" ? _c("p", {
           staticStyle: {
             color: "green",
             "margin-bottom": "0px !important",
             "font-size": "15px",
             "font-weight": "bold"
           }
-        }, [_vm._v("Complete")]) : _vm._e(), _vm._v(" "), item.item_status == "2" ? _c("p", {
+        }, [_vm._v("Complete")]) : _vm._e(), _vm._v(" "), item.status == "Partial Complete" ? _c("p", {
           staticStyle: {
             color: "orange",
             "margin-bottom": "0px !important",
             "font-size": "15px",
             "font-weight": "bold"
           }
-        }, [_vm._v("Partial Complete")]) : _vm._e(), _vm._v(" "), item.item_status == null ? _c("p", {
+        }, [_vm._v("Partial Complete")]) : _vm._e(), _vm._v(" "), item.status == "Pending" ? _c("p", {
           staticStyle: {
             color: "red",
             "margin-bottom": "0px !important",
@@ -152429,6 +152454,12 @@ var render = function render() {
             "font-weight": "bold"
           }
         }, [_vm._v("Pending")]) : _vm._e()];
+      }
+    }, {
+      key: "item.result",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
+        return [_vm._v("\n                                        " + _vm._s(item.result) + "\n                                    ")];
       }
     }])
   })], 1)])], 1), _vm._v(" "), _c("v-row", {
@@ -152491,88 +152522,36 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Cash")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "background-color": "#e5faff"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("PO")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "background-color": "#e5faff"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.itemList, function (item, i) {
+  }, [_vm._v("Status")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.itemList, function (item, i) {
     return _c("tr", {
       key: i
-    }, [_c("td", [_vm._v(_vm._s(i = i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name != null ? item.item_name : ""))]), _vm._v(" "), _c("td", [_c("input", {
-      attrs: {
-        type: "checkbox",
-        id: "passCheckbox1",
-        disabled: item.po_status == 1 ? true : false
-      },
-      domProps: {
-        checked: item.cash_status == 1 ? true : false
-      },
-      on: {
-        input: function input($event) {
-          return _vm.checBoxData(item.item_name, item, $event, 1);
-        }
+    }, [_c("td", [_vm._v(_vm._s(i = i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.indent_library.item_name != null ? item.indent_library.item_name : ""))]), _vm._v(" "), _c("td", [item.status == "Complete" ? _c("p", {
+      staticStyle: {
+        color: "green",
+        "margin-bottom": "0px !important",
+        "font-size": "15px",
+        "font-weight": "bold"
       }
-    })]), _vm._v(" "), _c("td", [_c("input", {
-      attrs: {
-        type: "checkbox",
-        id: "passCheckbox2",
-        disabled: item.cash_status == 1 ? true : false
-      },
-      domProps: {
-        checked: item.po_status == 1 ? true : false
-      },
-      on: {
-        input: function input($event) {
-          return _vm.checBoxData(item.item_name, item, $event, 2);
-        }
+    }, [_vm._v("Complete")]) : _vm._e(), _vm._v(" "), item.status == "Partial Complete" ? _c("p", {
+      staticStyle: {
+        color: "orange",
+        "margin-bottom": "0px !important",
+        "font-size": "15px",
+        "font-weight": "bold"
       }
-    })]), _vm._v(" "), _c("td", [_c("textarea", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: item.remarks,
-        expression: "item.remarks"
-      }],
-      staticClass: "form-control",
-      attrs: {
-        rows: "1"
-      },
-      domProps: {
-        value: item.remarks
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(item, "remarks", $event.target.value);
-        }
+    }, [_vm._v("Partial Complete")]) : _vm._e(), _vm._v(" "), item.status == "Pending" ? _c("p", {
+      staticStyle: {
+        color: "red",
+        "margin-bottom": "0px !important",
+        "font-size": "15px",
+        "font-weight": "bold"
       }
-    })])]);
+    }, [_vm._v("Pending")]) : _vm._e()])]);
   }), _vm._v(" "), _vm.itemList.length == 0 ? _c("tr", [_c("td", {
     attrs: {
       colspan: "5"
     }
   }, [_vm._v("No Record Found")])]) : _vm._e()], 2)])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        return _vm.update();
-      }
-    }
-  }, [_vm._v("\n                                        Update\n                                    ")]), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""

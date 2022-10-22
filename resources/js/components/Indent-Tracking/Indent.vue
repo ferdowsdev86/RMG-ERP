@@ -11,7 +11,13 @@
                     </div>
                     <div class="col-2">
                         <div class="form-group has-float-label">
-                            <v-select v-model="inputField.status" :options="statusList" label="value" :reduce="(status) => status.key" @input="dataChange()" placeholder="Choose Status..."></v-select>
+                            <v-select v-model="inputField.department" :options="departmentData" label="name" :reduce="(department) => department.name" @input="dataChange()" placeholder="Choose Department..."></v-select>
+                            <label for="from_date">Department</label>
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="inputField.status" :options="statusList" label="value" :reduce="(status) => status.value" @input="dataChange()" placeholder="Choose Status..."></v-select>
                             <label for="from_date">Status</label>
                         </div>
                     </div>
@@ -61,23 +67,20 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
-
-                                        <template #item.priority="{ item }">
-                                            <p v-if="item.priority=='N'" style="margin-bottom: 0px !important; font-size: 15px;">Normal</p>
-                                            <p v-if="item.priority=='U'" style="margin-bottom: 0px !important; font-size: 15px;">Urgent</p>
-                                            <p v-if="item.priority=='V'" style="margin-bottom: 0px !important; font-size: 15px;">Very important</p>
-                                        </template>
-
-                                        <template #item.indent_date="{ item }">
+                                        <!-- <template #item.indent_date="{ item }">
                                             {{ dateFormat(item.indent_date) }}
+                                        </template> -->
+
+                                        <!-- <template #item.department="{ item }">
+                                            {{ item.for_get_department_name.department_code !=null? departmentData[parseInt(item.for_get_department_name.department_code)]:'' }}
+                                       </template> -->
+                                        <template #item.status="{ item }">
+                                            <p v-if="item.status=='Complete'" style="color: green; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Complete</p>
+                                            <p v-if="item.status=='Partial Complete'" style="color: orange; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Partial Complete</p>
+                                            <p v-if="item.status=='Pending'" style="color: red; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Pending</p>
                                         </template>
-
-                                        
-
-                                        <template #item.item_status="{ item }">
-                                            <p v-if="item.item_status=='1'" style="color: green; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Complete</p>
-                                            <p v-if="item.item_status=='2'" style="color: orange; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Partial Complete</p>
-                                            <p v-if="item.item_status==null" style="color: red; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Pending</p>
+                                        <template #item.result="{ item }">
+                                            {{ item.result }}
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -105,36 +108,18 @@
                                                                             <tr>
                                                                                 <th scope="col" style="background-color: #e5faff;">Sl.</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Item Name</th>
-                                                                                <th scope="col" style="background-color: #e5faff;">Cash</th>
-                                                                                <th scope="col" style="background-color: #e5faff;">PO</th>
-                                                                                <th scope="col" style="background-color: #e5faff;">Remarks</th>
+                                                                                <th scope="col" style="background-color: #e5faff;">Status</th>
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
                                                                             <tr v-for="(item,i) in itemList" :key="i">
                                                                                 <td>{{i=i+1}}</td>
-                                                                                <td>{{item.item_name !=null ? item.item_name:''}}</td>
+                                                                                <td>{{item.indent_library.item_name !=null ? item.indent_library.item_name:''}}</td>
 
                                                                                 <td>
-                                                                                    <input
-                                                                                        type="checkbox"
-                                                                                        @input="checBoxData(item.item_name,item,$event,1)"
-                                                                                        id="passCheckbox1"
-                                                                                        :checked="item.cash_status == 1 ? true : false"
-                                                                                        :disabled="item.po_status == 1 ? true : false"
-                                                                                    />
-                                                                                </td>
-                                                                                <td>
-                                                                                    <input
-                                                                                        type="checkbox"
-                                                                                        @input="checBoxData(item.item_name,item,$event,2)"
-                                                                                        id="passCheckbox2"
-                                                                                        :checked="item.po_status == 1 ? true : false"
-                                                                                        :disabled="item.cash_status == 1 ? true : false"
-                                                                                    />
-                                                                                </td>
-                                                                                <td>
-                                                                                    <textarea class="form-control" rows="1" v-model="item.remarks"></textarea>
+                                                                                    <p v-if="item.status=='Complete'" style="color: green; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Complete</p>
+                                                                                    <p v-if="item.status=='Partial Complete'" style="color: orange; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Partial Complete</p>
+                                                                                    <p v-if="item.status=='Pending'" style="color: red; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Pending</p>
                                                                                 </td>
                                                                             </tr>
                                                                             <tr v-if="itemList.length == 0">
@@ -152,9 +137,9 @@
                                     </v-card-text>
                                     <v-card-actions>
                                         <v-spacer></v-spacer>
-                                        <v-btn color="blue darken-1" text @click="update()">
+                                        <!-- <v-btn color="blue darken-1" text @click="update()">
                                             Update
-                                        </v-btn>
+                                        </v-btn> -->
                                         <v-btn color="blue darken-1" text @click="closeAction()">
                                             Close
                                         </v-btn>
@@ -200,6 +185,14 @@
                         filterable: true,
                         divider: true,
                     },
+                    {
+                        text: "Department",
+                        value: "department",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
 
                     {
                         text: "Indent No",
@@ -211,7 +204,7 @@
                     },
                     {
                         text: "Indent Date",
-                        value: "indent_date",
+                        value: "indentData",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
@@ -219,7 +212,7 @@
                     },
                     {
                         text: "Priority",
-                        value: "priority",
+                        value: "priorityStatus",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
@@ -228,17 +221,25 @@
 
                     {
                         text: "Status",
-                        value: "item_status",
+                        value: "status",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
                         divider: true,
                     },
+                    // {
+                    //     text: "Result",
+                    //     value: "result",
+                    //     align: "center",
+                    //     //   width: "25%",
+                    //     filterable: true,
+                    //     divider: true,
+                    // },
                 ],
                 statusList: [
                     { key: 1, value: "Complete" },
                     { key: 2, value: "Partial Complete" },
-                    { key: null, value: "Pendding" },
+                    { key: null, value: "Pending" },
                 ],
                 unitList: [{ value: "CEG" }, { value: "CEW" }, { value: "MBM" }, { value: "MBW" }, { value: "AQL" }],
                 inputField: {
@@ -246,18 +247,21 @@
                     to_date: "",
                     unit: [],
                     status: "",
+                    department: "",
                 },
                 tableData: [],
 
                 itemList: [],
                 selectItemList: {
                     listData: [],
+                    departmentData: [],
                 },
             };
         },
         props: ["attributes"],
         created() {
             this.tableData = this.attributes.indent;
+            this.departmentData = Object.values(this.attributes.department);
         },
         computed: {
             filteredData() {
@@ -273,27 +277,28 @@
                 return this.tableData;
             },
         },
+
         methods: {
             dataChange() {
                 this.enableReport = false;
                 this.inputField.to_date = null;
                 this.inputField.from_date = null;
             },
-            setFromDate(){
+            setFromDate() {
                 this.inputField.to_date = null;
                 this.enableReport = false;
             },
-            dateFormat(date = null) {
-            let formatedDate = "";
-            if (date) {
-                var datePart = date.match(/\d+/g),
-                    year = datePart[0],
-                    month = datePart[1],
-                    day = datePart[2];
-                formatedDate = day + "-" + month + "-" + year;
-            }
-            return formatedDate;
-            },
+            // dateFormat(date = null) {
+            // let formatedDate = "";
+            // if (date) {
+            //     var datePart = date.match(/\d+/g),
+            //         year = datePart[0],
+            //         month = datePart[1],
+            //         day = datePart[2];
+            //     formatedDate = day + "-" + month + "-" + year;
+            // }
+            // return formatedDate;
+            // },
 
             setToDate() {
                 let self = this;
@@ -344,10 +349,11 @@
                             status: this.inputField.status,
                             from_date: this.inputField.from_date,
                             to_date: this.inputField.to_date,
+                            department: this.inputField.department,
                         },
                     })
                     .then((response) => {
-                        this.tableData = response.data.indent;
+                        this.tableData = Object.values(response.data.indent);
                         this.loading = false;
                     })
                     .catch((error) => {

@@ -155,6 +155,7 @@
                         <i class="fa fa-file-pdf-o"></i>
                     </a>
                     @if ($reportType == 'Zipper')
+
                         <a class="inline btn btn-primary btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementPdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Size Mesurement Pdf" target="_blank">
@@ -167,11 +168,18 @@
                         <i class="fa fa-file-excel-o"></i>
                         </a>
                     @else
-                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
+
+                    <a class="inline btn btn-info btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=excel" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
+                        <i class="fa fa-file-excel-o"></i>
+                        </a>
+
+                    <!-- <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
                     data-toggle="tooltip"
                     data-placement="top" title="" data-original-title="Regular Excel" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
-                    </button>
+                    </button> -->
                     @endif
                     
                     
@@ -283,7 +291,7 @@ function excelDownload() {
                 encodeURIComponent($("#printArea").html());
             var link = document.createElement("a");
             document.body.appendChild(link);
-            link.download = "download.xls"; //You need to change file_name here.
+            link.download = "thread.xls"; //You need to change file_name here.
             link.href = result;
             link.click();
           

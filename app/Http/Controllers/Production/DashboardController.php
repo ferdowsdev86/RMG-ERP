@@ -42,16 +42,14 @@ class DashboardController extends Controller
             $endDate = $date;
             $getWeeks = $this->getWeekByDateRange([],$startDate, $endDate);
             
-            // $getEmployee = DB::connection('hrm')
-            //     ->table("hr_as_basic_info")
+            // $getEmployee = DB::table("hr_as_basic_info")
             //     ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
             //     //->whereIn('as_unit_id', [1,2,3,4,5])
             //     ->whereNotIn('as_status', [0])
             //     ->get()
             //     ->keyBy('as_id');
 
-            $getEmployee = DB::connection('hrm')
-                ->table('hr_as_basic_info')
+            $getEmployee = DB::table('hr_as_basic_info')
                 ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
                 ->where('as_doj' , '<=', $date)
                 ->where(function($q) use ($date){
@@ -75,8 +73,7 @@ class DashboardController extends Controller
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, $getEmployee); 
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, $getEmployee);
             // absent 
-            $absent = DB::connection('hrm')
-                ->table("hr_absent")
+            $absent = DB::table("hr_absent")
                 ->select('associate_id', DB::raw("CASE WHEN hr_unit IN (1,4,5) then 1 ELSE hr_unit END AS hr_unit"))
                 ->where('date', $date)
                 ->get();
@@ -477,22 +474,19 @@ class DashboardController extends Controller
 
     public function getAttendanceData($tableName, $startDate, $date, $employee)
     {
-        $cumulativeOt = DB::connection('hrm')
-            ->table($tableName)
+        $cumulativeOt = DB::table($tableName)
             ->select('ot_hour')
             ->whereBetween('in_date', [$startDate,$date])
             ->where('ot_hour', '>', 0)
             ->sum('ot_hour');
 
-        $cumulativeWorking = DB::connection('hrm')
-            ->table($tableName)
+        $cumulativeWorking = DB::table($tableName)
             ->selectRaw('round(sum((TIMESTAMPDIFF(MINUTE,in_time, out_time ) - 30)/60),2) as hours')
             ->whereBetween('in_date', [$startDate,$date])
             ->pluck('hours')
             ->first();
 
-        $data = DB::connection('hrm')
-            ->table($tableName)
+        $data = DB::table($tableName)
             ->select('as_id', 'ot_hour', 'in_time', 'out_time')
             ->where('in_date', $date)
             ->get();

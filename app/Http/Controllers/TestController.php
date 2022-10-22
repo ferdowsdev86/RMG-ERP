@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        return $this->testMail();
+        return $this->makeHoliday();
         return '';
 
     }
@@ -186,34 +186,34 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-12-31');
+        $first_day = date('Y-10-31');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
-
+        
         $month = date('m', strtotime($first_day));
         $day_count = 31;
         $date_by_day = [];
-        for ($i = 1; $i <= $day_count; $i++) {
+        for ($i = 21; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
-
+            
             $date = date('Y-m-d', strtotime($date));
             $day = date('D', strtotime($date));
             $date_by_day[$day][] = $date;
             //$date_by_day[] = $date;
         }
-
-
+        //return $date_by_day;
+           
         $holiday = DB::table('hr_roaster_holiday as r')
             ->select('r.*','b.associate_id')
             ->where('b.shift_roaster_status', 1)
-            //->whereIn('b.as_unit_id', [2])
+            ->whereIn('b.as_unit_id', [8])
             ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
             ->get();
 
         $holidays = collect($holiday)
                         ->groupBy('day');
-
-
+       
+                        
         //return $holidays;
         $exists = DB::table('holiday_roaster')
             ->select(
@@ -228,10 +228,10 @@ class TestController extends Controller
         foreach ($holidays as $key => $emp) {
             $ins = [];
             foreach ($emp as $k1 => $h) {
-                if(isset($date_by_day[$key])){
-
+                if(isset($date_by_day[$key])){ 
+                    
                     foreach ($date_by_day[$key] as $k => $v) {
-
+                        
                         if(!isset($exists[$v.$h->associate_id])){
 
                             $ins[$v.$h->associate_id] = array(
@@ -242,7 +242,7 @@ class TestController extends Controller
                                 'remarks'   => 'Holiday',
                                 'status' => 1
                             );
-
+                            
                             DB::table('hr_absent')->where('associate_id',$h->associate_id)->where('date', $v)->delete();
                         }
                     }

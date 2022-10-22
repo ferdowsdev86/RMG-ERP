@@ -170,7 +170,8 @@ class SkillMatrixController extends Controller
             ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
             ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
             ->select('h.worker_id as associate_id','h.worker_name as as_name','h.worker_contact',DB::raw('CONCAT(h.worker_name," - ",h.worker_contact) as employee_name'),'h.worker_nid',
-            'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_short_name','h.worker_doj AS as_doj',DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'))
+            'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_short_name','h.worker_doj AS as_doj',
+            DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'),DB::raw('null as hr_line_name'))
             ->where(function($q) use ($search_text){
                 $q->where('h.worker_name','LIKE',"%{$search_text}%")
                 ->orWhere('h.worker_contact','LIKE',"%{$search_text}%");
@@ -183,8 +184,9 @@ class SkillMatrixController extends Controller
             ->leftJoin('hr_as_adv_info as a','h.associate_id','a.emp_adv_info_as_id')
             ->leftJoin('hr_benefits as b','h.associate_id','b.ben_as_id')
             ->leftJoin('hr_unit as u','h.as_unit_id','u.hr_unit_id')
+            ->leftJoin('hr_line as l','h.as_line_id','l.hr_line_id')
             ->select('h.associate_id','h.as_name','b.ben_current_salary',DB::raw('CONCAT(h.associate_id," - ",h.as_name) as employee_name'),'d.hr_designation_name',
-            'a.emp_adv_info_work_exp','h.as_doj','u.hr_unit_short_name')
+            'a.emp_adv_info_work_exp','h.as_doj','u.hr_unit_short_name','l.hr_line_name')
             ->where(function($q) use ($search_text){
                 $q->where('h.as_name','LIKE',"%{$search_text}%")
                 ->orWhere('h.associate_id','LIKE',"%{$search_text}%");
@@ -397,7 +399,7 @@ class SkillMatrixController extends Controller
             ->first();
         }
         $master = collect($master)->merge($info);
-        $master->details = DB::table('mbm_ie.skill_matrix_details as d')
+        $master['details'] = DB::table('mbm_ie.skill_matrix_details as d')
         ->leftJoin('mbm_ie.machine_library as m','d.machine_id','m.id')
         ->leftJoin('mbm_ie.operation_list as o','d.operation_id','o.id')
         ->select('d.*','m.machine_short_name','o.operation_name')
@@ -405,7 +407,6 @@ class SkillMatrixController extends Controller
         ->get();
 
         // dd($master);
-
         return response()->json($master);
     }
 

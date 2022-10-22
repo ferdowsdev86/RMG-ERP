@@ -311,6 +311,15 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+                {
+                     text: 'Actions', 
+                     value: 'actions',
+                    //  width: '5%',
+                     align: 'center', 
+                     sortable: false ,
+                     divider: true
+                },
+            
                
             ],
             tableData: [],

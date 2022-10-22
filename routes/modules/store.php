@@ -22,8 +22,11 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('issue-pending', 'IssuePendingController');
 	Route::get('issue-pending-list', 'IssuePendingController@list');
 	Route::get('update-delivery-status','IssuePendingController@deliveryStatusUpdate');
+	
 	// receive
 	Route::resource('receive', 'StoreRecieveController');
+	Route::get('list', 'StoreRecieveController@list');
+
 	// autocomplete section
 	Route::get('supplier-autocomplete', 'AutocompleteController@getSupplier');
 	Route::get('item-autocomplete', 'AutocompleteController@getItem');
@@ -52,6 +55,7 @@ Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 
 Route::group(['prefix' => 'store','namespace' => 'Store'], function(){
 	Route::resource('stock', 'StockController');
+	Route::get('stock/list', 'StockController@list');
 	// Route::get('stock-pdf', 'StockController@pdf');
 	Route::get('loan-stock', 'StockController@loan');
 });

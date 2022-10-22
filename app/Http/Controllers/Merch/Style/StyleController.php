@@ -1498,7 +1498,6 @@ class StyleController extends Controller
     public function styleUpdate(Request $request)
     {
        
-       // dd($request->clr_id);
         //  dd($request->all());
         $request->merge([
             'mr_buyer_b_id' => $request->b_id,
@@ -1618,6 +1617,7 @@ class StyleController extends Controller
                 'updated_by' => (!empty(Auth::id()) ? (Auth::id()) : null),
                 'updated_at' => null,
                 'techpack' => $techpackimage,
+                'stl_year' => $request->stl_year
             ]);
 
 

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\MrSupplierShade;
-use Validator,DB;
+use Validator,DB,Cache;
 
 class SupplierShadeController extends Controller
 {

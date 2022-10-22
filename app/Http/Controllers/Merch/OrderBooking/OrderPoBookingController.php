@@ -15,6 +15,7 @@ use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
 use App\Repository\Merch\PoBomRepository;
 use App\Exports\Merch\OrderPOBookingReportExcel;
+use App\Exports\Merch\OrderPOBookingReportThreadExcel;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
@@ -55,10 +56,12 @@ class OrderPoBookingController extends Controller
         $buyer = buyer_by_id();
         $item = item_by_id();
         $bookingDetails = DB::table('mr_booking as b')
-            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code','o.order_qty')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code','o.order_qty','s.stl_no')
             ->leftJoin('mr_order_entry as o', 'o.order_id', 'b.order_id')
+            ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
             ->get()
             ->groupBy('mr_booking_id', true);
+            // dd($bookingDetails);
         $data = DB::table('mr_booking_masters')
             ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id', 'mr_buyer_b_id', 'booking_supplier_id', 'created_at')
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
@@ -73,8 +76,10 @@ class OrderPoBookingController extends Controller
             
             $getItems = $bookingDetails[$q->mr_booking_id]??'';
             $garment_qty = collect($getItems)->unique('order_id')->sum('order_qty');
+            $stl_no = collect($getItems)->pluck('stl_no');
             
             $q->garment_qty = $garment_qty;
+            $q->style_no = $stl_no->first();
             
             $addition = '';
             if(count($getItems) > 4){
@@ -135,7 +140,7 @@ class OrderPoBookingController extends Controller
                 $action_buttons .= "<a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                     <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center></a>";
                 if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Sales Contract Delete')) {
-                    $action_buttons .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_booking_$data->mr_booking_id\" title=\"Delete Booking\" data-booking_no=\"$data->mr_booking_id\" onClick='rollBackBooking($data->mr_booking_id)'>
+                    $action_buttons .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" id=\"delete_booking_$data->mr_booking_id\" title=\"Delete Booking\" data-booking_no=\"$data->mr_booking_id\" onClick='rollBackBooking(\"$data->mr_booking_id\")'>
             <center>
             <i class=\"ace-icon fa fa-trash bigger-120 icon-color-delete\"></i>
             </center>
@@ -174,6 +179,8 @@ class OrderPoBookingController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
+        $total_booking_qty_master = $bookingMaster->first()->total_booking_qty;
+        // dd($total_booking_qty_master);
         
         $zipper_uom = '';
         if($bookingMaster->first()->zipper_uom != 0){
@@ -375,7 +382,7 @@ class OrderPoBookingController extends Controller
         $orderQty = $data['orderQty'];
         $export = $request->export;
         
-                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no'))->render();
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date'))->render();
 
             switch ($reportType) {
                 case 'Fabric':
@@ -391,7 +398,7 @@ class OrderPoBookingController extends Controller
                     break;
                 case 'Thread':
                     
-                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master'))->render();
                     break;
                 default:
                      //Others 
@@ -440,6 +447,40 @@ class OrderPoBookingController extends Controller
             $excel_data['greige_order_qty'] = $greige_order_qty;
             $filename = 'order-po-booking-Report.xlsx';
             return Excel::download(new OrderPOBookingReportExcel($excel_data), $filename);
+        }
+
+        
+        if ($request->export == 'excel')
+         {
+            $excel_data['bookingMaster'] = $bookingMaster;
+            $excel_data['bookingMasterInformation'] = $bookingMasterInformation;
+            $excel_data['styleWash'] = $styleWash;
+            $excel_data['userName'] = $userName;
+            $excel_data['item_name'] = $item_name;
+            $excel_data['product_no'] = $product_no;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['booking_id'] = $booking_id;
+            $excel_data['zipper_uom'] = $zipper_uom;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['order_ref_no'] = $order_ref_no;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['reportDetails'] = $reportDetails;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['orderQty'] = $orderQty;
+            $excel_data['getDetails'] = $getDetails;
+            $excel_data['size'] = $size;
+            $excel_data['getTex'] = $getTex;
+            $excel_data['getShade'] = $getShade;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['brandList'] = $brandList;
+            $excel_data['getSeason'] = $getSeason;
+            $excel_data['color'] = $color;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['article'] = $article;
+            $excel_data['greige_order_qty'] = $greige_order_qty;
+            $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$greige_order_qty.'.xlsx';
+            return Excel::download(new OrderPOBookingReportThreadExcel($excel_data), $filename);
         }
      
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','booking_id','reportType'));
@@ -566,7 +607,7 @@ class OrderPoBookingController extends Controller
         $bookingDetails = $query->get();
         // dd($bookingDetails);
         
-         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
+        //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 

@@ -20,8 +20,6 @@
             @foreach ($bookingDetails as $key => $booking )
                 @if($key == 0)
                         <tr class="text-left">
-                            <td><b>Order Ref No:</b></td>
-                            <td>{{ $booking->order_code??'' }}</td>
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td><b>Season:</b></td>
@@ -111,7 +109,7 @@
 
             <tr class="font-bold text-center">
                 <td colspan="12" class="text-right">Total</td>
-                <td>{{ $totalBooking }}</td>
+                <td>{{ $total_booking_qty_master }}</td>
                 <td></td>
                 <td></td>
                 

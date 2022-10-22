@@ -30,19 +30,22 @@ class InitialInventoryController extends Controller
     function list(Request $request) {
 
         $query = DB::table('mbmcomm.import_master AS a')
-            ->join('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
-            ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
+            ->leftJoin('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+            ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
             ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
-            ->join('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-            ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
-            ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
+            ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+            ->leftJoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
             ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', 's.sup_id')
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->where('gi.status', '>', 0)
             ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width');
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 
+            'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 
+            'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width');
+
         return $this->commService->sortPaginate($query, $request);
         // $data=$query->get();
         // $perPage = $request->itemsPerPage??10;
@@ -254,15 +257,15 @@ class InitialInventoryController extends Controller
             DB::statement(DB::raw('set @type_two=2'));
             DB::statement(DB::raw('set @default=null'));
             $data2 = DB::table('mbm_store_inventory.gate_in_details as a')
-                ->join('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
-                ->join('mr_booking_size_details as c', 'b.booking_id', 'c.booking_id')
+                ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
+                ->leftJoin('mr_booking_size_details as c', 'b.booking_id', 'c.booking_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 ->leftJoin('mr_tape_color as e', 'c.tape_id', 'e.id')
                 ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
                 ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
                 ->leftJoin('mr_article as k', 'a.art_id', 'k.id')
                 ->where('a.gate_in_id', $gate_id)
-                ->select('a.*', 'b.booking_id', 'c.id as booking_details_id', DB::raw('@type_two := @type_two AS type'), 'c.tape_id', DB::raw('@default := @default AS shade_id'), DB::raw('@default := @default AS tex_id'), 'c.size', 'c.qty', 'd.clr_name', 'e.tape_color', DB::raw('@default := @default AS tex_name'), DB::raw('@default := @default AS shade_name'), 'i.measurement_short_name', 'j.item_name', 'k.art_name')
+                ->select('a.*', 'b.booking_id', 'c.id as booking_details_id', DB::raw('@type_two := @type_two AS type'), 'c.tape_id', DB::raw('@default := @default AS shade_id'), DB::raw('@default := @default AS tex_id'), 'c.size_name as size', 'c.qty', 'd.clr_name', 'e.tape_color', DB::raw('@default := @default AS tex_name'), DB::raw('@default := @default AS shade_name'), 'i.measurement_short_name', 'j.item_name', 'k.art_name')
                 ->get()->toArray();
 
             $data['value'] = collect(array_merge($data1, $data2));
@@ -295,6 +298,7 @@ class InitialInventoryController extends Controller
         DB::beginTransaction();
         try {
             $st_inspection_master = $request->master_data;
+            
             $rollData = [
                 'inspection_id' => $st_inspection_master['id'],
                 'sup_roll_no' => $request->roll_no,

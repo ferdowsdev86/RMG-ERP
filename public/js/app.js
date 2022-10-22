@@ -37831,12 +37831,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         } else {
           axios.post("/skill-matrix", this.fields).then(function (res) {
             if (res.data.type === 'success') {
-              _this4.getDataLoad();
-
               $.notify(res.data.message, res.data.type);
               _this4.entryModal = false;
               _this4.employees = [];
               _this4.fields.employee_type = false;
+
+              _this4.getData();
             } else {
               _this4.errors = res.data.errors;
             }
@@ -429140,8 +429140,8 @@ Vue.component("non-count-inspection", __webpack_require__(/*! ../components/Stor
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

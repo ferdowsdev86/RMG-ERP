@@ -132,7 +132,10 @@
                                                                             </td>
                                                                             <td class="text-right">{{ t.price }}</td>
                                                                             <!-- <td class="text-right">{{ t.booking_price }}</td> -->
-                                                                            <td class="text-right">{{ t.req_qty }}</td>
+                                                                            <td class="text-right">
+                                                                                {{ t.req_qty }}
+                                                                                <input type="text" :id="`req_qty-${sIndx+tIndx}`" v-model="t.req_qty" @input="coneConsumption(t,d.qty)" class="form-control text-right bg-white">
+                                                                            </td>
                                                                             <td class="text-right">{{ t.total_value }}</td>
                                                                         </tr>
                                                                     </tbody>
@@ -337,20 +340,21 @@ export default {
             let texData = tex;
 
             let first_po_shade_tex = this.singleBom.orderDetails[0].orderPo[0].shades[0].tex;
-
-            Object.values(texData).forEach((txData) => {
-                Object.values(first_po_shade_tex).forEach((tex) => {
-                    if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
-                        txData.brand = tex.brand;
-                        txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-                        let len = parseInt(txData.length);
-                        let bk_qty = len > 0 ? Math.round((this.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption) / len) : 0;
-                        txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                        txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
-                    }
+            if(d.clr_id)
+            {
+                Object.values(texData).forEach((txData) => {
+                    Object.values(first_po_shade_tex).forEach((tex) => {
+                        if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
+                            txData.brand = tex.brand;
+                            txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
+                            let len = parseInt(txData.length);
+                            let bk_qty = len > 0 ? Math.round((this.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption) / len) : 0;
+                            txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                            txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
+                        }
+                    });
                 });
-            });
-
+            }
             d.shades.push({
                 shade_id:'',
                 remarks:'',
@@ -513,6 +517,24 @@ export default {
             }
             
         },
+        coneConsumption(t,qty)
+        {
+            if(isNaN(t.req_qty) || parseFloat(t.req_qty) < 0)
+            {
+                t.unit_consumption = '';
+                $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
+                
+            }else{
+                let len = parseInt(t.length);
+                let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                let bk_qty = Math.round((qty * cons) / len);
+                // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4);
+                // console.log(t);
+            }
+            
+        },
         closeTexModal(t,s,orderDeta)
         {
             
@@ -567,7 +589,7 @@ export default {
         {
             if(t.brand)
             {
-                if(t.unit_consumption)
+                if(t.unit_consumption  || parseFloat(t.unit_consumption) == 0)
                 {
                     let shade_booking_price = 0;
                     let shade_total_value = 0;
@@ -603,7 +625,10 @@ export default {
                     
                     s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
                     s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-                    this.setSameTexValue(t,orderDeta);
+                    if(parseFloat(t.unit_consumption) !== 0)
+                    {
+                        this.setSameTexValue(t,orderDeta);
+                    }
                     // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
                     // Object.values(orderDeta.orderPo).forEach((po) => {
                     //     Object.values(po.shades).forEach((shade) => {
@@ -714,18 +739,21 @@ export default {
                     return parseInt(tex.id) === parseInt(t.id);
                 })[0];
                 Object.values(orderDeta.orderPo).forEach((po) => {
-                    Object.values(po.shades).forEach((shade) => {
-                        Object.values(shade.tex).forEach((tex) => {
-                            if(parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0){
-                                tex.brand = first_po_shade_tex.brand;
-                                tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
-                                let len = parseInt(tex.length);
-                                let bk_qty = len > 0 ? Math.round((po.qty * tex.unit_consumption) / len) : 0;
-                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
-                            }
+                    if(po.clr_id)
+                    {
+                        Object.values(po.shades).forEach((shade) => {
+                            Object.values(shade.tex).forEach((tex) => {
+                                if(parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0){
+                                    tex.brand = first_po_shade_tex.brand;
+                                    tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
+                                    let len = parseInt(tex.length);
+                                    let bk_qty = len > 0 ? Math.round((po.qty * tex.unit_consumption) / len) : 0;
+                                    tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                    tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+                                }
+                            });
                         });
-                    });
+                    }
                 });
             }else{
                 console.log('Not Matched');

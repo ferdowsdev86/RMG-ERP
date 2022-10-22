@@ -32,7 +32,7 @@ class WarehouseInventoryController extends Controller
     public function list(Request $request)
     {
         $query = DB::table("mbm_store_inventory.st_inventory as sti")
-            ->Join(
+            ->leftJoin(
                 "mbm_store_inventory.gate_in aS gi",
                 "sti.gate_in_id",
                 "gi.id"

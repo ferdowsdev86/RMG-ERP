@@ -5,6 +5,8 @@ namespace App\Http\Controllers\IndentTracking;
 use App\Http\Controllers\Controller;
 use App\Models\Indent\Indent;
 use App\Models\Indent\IndentChild;
+use App\Models\Indent\IndentGRN;
+use App\Models\Indent\IndentDepartment;
 use Illuminate\Http\Request;
 use DB;
 use Carbon\Carbon;
@@ -20,10 +22,11 @@ class IndentController extends Controller
      */
     public function index()
     {
-        $data["indent"] = Indent::whereHas("indent_child", function ($q) {
+        $data["department"] = IndentDepartment::get();
+        $collection = Indent::whereHas("indent_child", function ($q) {
             $q->whereBetween("input_date", [
                 (new Carbon())
-                    ->subDays(90)
+                    ->subDays(30)
                     ->startOfDay()
                     ->toDateString(),
                 (new Carbon())
@@ -32,10 +35,56 @@ class IndentController extends Controller
                     ->toDateString(),
             ]);
         })
-            ->with("indent_child")
+            ->with("forGetDepartmentName", "indent_child", "indent_grn")
             ->orderBy("input_date", "desc")
             ->get();
 
+        $data["indent"] = $collection->map(function ($item, $key) {
+            if (!empty($item->indent_grn)) {
+                $totalIndentQuantity = $item->indent_grn->sum(
+                    "indent_quantity"
+                );
+                $totalReceiveQuantity = $item->indent_grn->sum(
+                    "receive_quantity"
+                );
+                $totalReceiveQuantity == 0
+                    ? ($result = 0)
+                    : ($result =
+                        ($totalReceiveQuantity / $totalIndentQuantity) * 100);
+            } else {
+                $result = 0;
+            }
+            if ($result == 0) {
+                $status = "Pending";
+            } elseif ($result >= 90) {
+                $status = "Complete";
+            } else {
+                $status = "Partial Complete";
+            }
+
+            if ($item->priority == "V") {
+                $priorityStatus = "Very important";
+            } elseif ($item->priority == "U") {
+                $priorityStatus = "Urgent";
+            } else {
+                $priorityStatus = "Normal";
+            }
+            $department = IndentDepartment::pluck("name", "code");
+            $item->department = $item->forGetDepartmentName->department_code
+                ? $department[
+                    (int) $item->forGetDepartmentName->department_code
+                ]
+                : "";
+            $item->result = $result;
+            $item->status = $status;
+            $item->priorityStatus = $priorityStatus;
+            $item->indentData = date_format(
+                date_create($item->indent_date),
+                "d-m-Y"
+            );
+
+            return $item;
+        });
         return view("indent_tracking.indent", compact("data"));
     }
     public function list(Request $request)
@@ -65,27 +114,88 @@ class IndentController extends Controller
         $toDate = Carbon::create($request->to_date)->toDateTimeString();
         $unit = $request->unit;
         $status = $request->status;
+        $department = $request->department;
 
-        $data["indent"] = Indent::whereHas("indent_child", function ($q) use (
+        $collection = Indent::whereHas("indent_child", function ($q) use (
             $fromDate,
             $toDate,
-            $unit,
-            $status
+            $unit
         ) {
             $q->whereBetween("input_date", [$fromDate, $toDate]);
 
             if (!empty($unit)) {
                 $q->whereIn("unit", $unit);
             }
-            if ($status) {
-                $q->where("item_status", $status);
-            } else {
-                $q->whereNull("item_status");
-            }
         })
-            ->with("indent_child")
+            ->with("forGetDepartmentName", "indent_child", "indent_grn")
             ->orderBy("input_date", "desc")
             ->get();
+
+        $data["indent"] = $collection->map(function ($item, $key) {
+            if (!empty($item->indent_grn)) {
+                $totalIndentQuantity = $item->indent_grn->sum(
+                    "indent_quantity"
+                );
+                $totalReceiveQuantity = $item->indent_grn->sum(
+                    "receive_quantity"
+                );
+                $totalReceiveQuantity == 0
+                    ? ($result = 0)
+                    : ($result =
+                        ($totalReceiveQuantity / $totalIndentQuantity) * 100);
+            } else {
+                $result = 0;
+            }
+
+            if ($result == 0) {
+                $status = "Pending";
+            } elseif ($result >= 90) {
+                $status = "Complete";
+            } else {
+                $status = "Partial Complete";
+            }
+
+            if ($item->priority == "V") {
+                $priorityStatus = "Very important";
+            } elseif ($item->priority == "U") {
+                $priorityStatus = "Urgent";
+            } else {
+                $priorityStatus = "Normal";
+            }
+
+            $department = IndentDepartment::pluck("name", "code");
+            $item->department = $item->forGetDepartmentName->department_code
+                ? $department[
+                    (int) $item->forGetDepartmentName->department_code
+                ]
+                : "";
+            $item->result = $result;
+            $item->status = $status;
+            $item->priorityStatus = $priorityStatus;
+            $item->indentData = date_format(
+                date_create($item->indent_date),
+                "d-m-Y"
+            );
+
+            return $item;
+        });
+
+        if ($department && $status) {
+            $data["indent"] = collect($data["indent"])
+                ->where("department", $department)
+                ->where("status", $status);
+        } elseif ($department) {
+            $data["indent"] = collect($data["indent"])->where(
+                "department",
+                $department
+            );
+        } elseif ($status) {
+            $data["indent"] = collect($data["indent"])->where(
+                "status",
+                $status
+            );
+        } else {
+        }
 
         return response()->json($data);
     }
@@ -127,32 +237,52 @@ class IndentController extends Controller
         //
 
         $indent_no = $request->indentNo;
-        $data["indent_item_list"] = DB::connection("oracle")->select(
-            "SELECT C.INDENT_NO,
-        C.INDENT_DATE,
-        C.DEPARTMENT_CODE,
-        C.MACHINE_OTH,
-        C.ITEM_CODE,
-        C.QUANTITY,
-        C.QTY_UNIT,
-        C.APPROVE_QTY,
-        C.STATUS,
-        C.PURCHASE_STATUS,
-        C.UNIT,
-        C.PURCHASE_STATUS,
-        C.CASH_STATUS,
-        C.PO_STATUS,
-        C.REMARKS,
-       N.ITEM_NAME,
-       N.ITEM_CODE
-       FROM INDENT_CHILD C
-       INNER JOIN INDENT_LIBRARY N ON
-        N.ITEM_CODE = C.ITEM_CODE
-       WHERE C.INDENT_NO = ?
 
-       ",
-            [$indent_no]
-        );
+        $collection = IndentChild::whereHas("indent_library", function (
+            $q
+        ) use ($indent_no) {
+            $q->where("indent_no", $indent_no);
+        })
+            ->with("indent_library")
+            ->orderBy("input_date", "desc")
+            ->get();
+
+        $data["indent_item_list"] = $collection->map(function (
+            $item,
+            $key
+        ) use ($indent_no) {
+            $indentGRN = IndentGRN::where("indent_no", $indent_no)
+                ->where("item_code", $item->item_code)
+                ->first();
+
+            if (!empty($indentGRN)) {
+                $totalIndentQuantity = $indentGRN->indent_quantity;
+                $totalReceiveQuantity = $indentGRN->receive_quantity;
+                $totalReceiveQuantity == 0
+                    ? ($result = 0)
+                    : ($result =
+                        ($totalReceiveQuantity / $totalIndentQuantity) * 100);
+                $item->totalReceiveQuantity = $totalReceiveQuantity;
+                $item->totalIndentQuantity = $totalIndentQuantity;
+            } else {
+                $result = 0;
+                $item->totalReceiveQuantity = 0;
+                $item->totalIndentQuantity = 0;
+            }
+
+            if ($result == 0) {
+                $status = "Pending";
+            } elseif ($result >= 90) {
+                $status = "Complete";
+            } else {
+                $status = "Partial Complete";
+            }
+
+            $item->result = $result;
+            $item->status = $status;
+
+            return $item;
+        });
 
         return response()->json($data);
     }
@@ -230,57 +360,176 @@ class IndentController extends Controller
         $toDate = Carbon::create($request->to_date)->toDateTimeString();
         $unit = $request->unit;
         $status = $request->status;
+        $department = $request->department;
 
         if ($type == "excel") {
-            $data["indent"] = Indent::whereHas("indent_child", function (
-                $q
-            ) use ($fromDate, $toDate, $unit, $status) {
-                $q->whereBetween("input_date", [$fromDate, $toDate]);
-
-                if (!empty($unit)) {
-                    $q->whereIn("unit", $unit);
-                }
-                if ($status) {
-                    $q->where("item_status", $status);
-                }
-                else {
-                    $q->whereNull("item_status");
-                }
-            })
-                ->with("indent_child")
-                ->orderBy("input_date", "desc")
-                ->get();
-            $filename = "IndentReport.xlsx";
-            return Excel::download(new IndentReportExport($data), $filename);
-        }
-
-        if ($type == "pdf") {
-            $indent = Indent::whereHas("indent_child", function ($q) use (
+            $collection = Indent::whereHas("indent_child", function ($q) use (
                 $fromDate,
                 $toDate,
-                $unit,
-                $status
+                $unit
             ) {
                 $q->whereBetween("input_date", [$fromDate, $toDate]);
 
                 if (!empty($unit)) {
                     $q->whereIn("unit", $unit);
                 }
-                if ($status) {
-                    $q->where("item_status", $status);
+            })
+                ->with("forGetDepartmentName", "indent_child", "indent_grn")
+                ->orderBy("input_date", "desc")
+                ->get();
+
+            $data["indent"] = $collection->map(function ($item, $key) {
+                if (!empty($item->indent_grn)) {
+                    $totalIndentQuantity = $item->indent_grn->sum(
+                        "indent_quantity"
+                    );
+                    $totalReceiveQuantity = $item->indent_grn->sum(
+                        "receive_quantity"
+                    );
+                    $totalReceiveQuantity == 0
+                        ? ($result = 0)
+                        : ($result =
+                            ($totalReceiveQuantity / $totalIndentQuantity) *
+                            100);
+                } else {
+                    $result = 0;
                 }
-                else {
-                    $q->whereNull("item_status");
+
+                if ($result == 0) {
+                    $status = "Pending";
+                } elseif ($result >= 90) {
+                    $status = "Complete";
+                } else {
+                    $status = "Partial Complete";
+                }
+
+                if ($item->priority == "V") {
+                    $priorityStatus = "Very important";
+                } elseif ($item->priority == "U") {
+                    $priorityStatus = "Urgent";
+                } else {
+                    $priorityStatus = "Normal";
+                }
+
+                $department = IndentDepartment::pluck("name", "code");
+                $item->department = $item->forGetDepartmentName->department_code
+                    ? $department[
+                        (int) $item->forGetDepartmentName->department_code
+                    ]
+                    : "";
+                $item->result = $result;
+                $item->status = $status;
+                $item->priorityStatus = $priorityStatus;
+                $item->indentData = date_format(
+                    date_create($item->indent_date),
+                    "d-m-Y"
+                );
+
+                return $item;
+            });
+
+            if ($department && $status) {
+                $data["indent"] = collect($data["indent"])
+                    ->where("department", $department)
+                    ->where("status", $status);
+            } elseif ($department) {
+                $data["indent"] = collect($data["indent"])->where(
+                    "department",
+                    $department
+                );
+            } elseif ($status) {
+                $data["indent"] = collect($data["indent"])->where(
+                    "status",
+                    $status
+                );
+            } else {
+            }
+
+            $filename = "indentReport.xlsx";
+            return Excel::download(new IndentReportExport($data), $filename);
+        }
+
+        if ($type == "pdf") {
+            $collection = Indent::whereHas("indent_child", function ($q) use (
+                $fromDate,
+                $toDate,
+                $unit
+            ) {
+                $q->whereBetween("input_date", [$fromDate, $toDate]);
+
+                if (!empty($unit)) {
+                    $q->whereIn("unit", $unit);
                 }
             })
-                ->with("indent_child")
-                ->orderBy("indent_date", "desc")
+                ->with("forGetDepartmentName", "indent_child", "indent_grn")
+                ->orderBy("input_date", "desc")
                 ->get();
+
+            $indent = $collection->map(function ($item, $key) {
+                if (!empty($item->indent_grn)) {
+                    $totalIndentQuantity = $item->indent_grn->sum(
+                        "indent_quantity"
+                    );
+                    $totalReceiveQuantity = $item->indent_grn->sum(
+                        "receive_quantity"
+                    );
+                    $totalReceiveQuantity == 0
+                        ? ($result = 0)
+                        : ($result =
+                            ($totalReceiveQuantity / $totalIndentQuantity) *
+                            100);
+                } else {
+                    $result = 0;
+                }
+
+                if ($result == 0) {
+                    $status = "Pending";
+                } elseif ($result >= 90) {
+                    $status = "Complete";
+                } else {
+                    $status = "Partial Complete";
+                }
+
+                if ($item->priority == "V") {
+                    $priorityStatus = "Very important";
+                } elseif ($item->priority == "U") {
+                    $priorityStatus = "Urgent";
+                } else {
+                    $priorityStatus = "Normal";
+                }
+
+                $department = IndentDepartment::pluck("name", "code");
+                $item->department = $item->forGetDepartmentName->department_code
+                    ? $department[
+                        (int) $item->forGetDepartmentName->department_code
+                    ]
+                    : "";
+                $item->result = $result;
+                $item->status = $status;
+                $item->priorityStatus = $priorityStatus;
+                $item->indentData = date_format(
+                    date_create($item->indent_date),
+                    "d-m-Y"
+                );
+
+                return $item;
+            });
+
+            if ($department && $status) {
+                $indent = collect($indent)
+                    ->where("department", $department)
+                    ->where("status", $status);
+            } elseif ($department) {
+                $indent = collect($indent)->where("department", $department);
+            } elseif ($status) {
+                $indent = collect($indent)->where("status", $status);
+            } else {
+            }
             $pdf = PDF::loadView(
                 "indent_tracking.reports.indent_report_pdf",
                 compact("indent")
             );
-            return $pdf->stream("BillReceiveReport.pdf");
+            return $pdf->stream("indentReport.pdf");
         }
     }
 }

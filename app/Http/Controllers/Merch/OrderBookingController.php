@@ -2407,6 +2407,7 @@ class OrderBookingController extends Controller
                                                         'qty' => $value['req_qty'],
                                                         'garment_qty' => $po['qty'],
                                                         'price' => $value['price'],
+                                                        'remarks' => $shade['remarks'],
                                                         'description' => $item_description
                                                     ]);
                                                 }

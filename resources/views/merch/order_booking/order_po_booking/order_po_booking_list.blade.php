@@ -116,9 +116,9 @@
                                 <th>SL</th>
                                 <th>Category</th>
                                 <th>Booking Reference</th>
-                                {{--
+                                
                                 <th>Style</th>
-                                --}}
+                               
                                 <th>Order</th>
                                 <th>Items</th>
                                 <th>Buyer</th>
@@ -169,8 +169,8 @@
         });
         var searchable = [1, 2, 3, 4, 5, 6, 9];
         // var selectable = [2];
-        var exportColName = ["Sl.","Category", "Booking Ref No", "Order", "Items", "Buyer", "Supplier", "Booking Quantity","Garment Quantity", "Assort Date", "Delivery Date"];
-        var exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8,9,10];
+        var exportColName = ["Sl.","Category", "Booking Ref No","Style", "Order", "Items", "Buyer", "Supplier", "Booking Quantity","Garment Quantity", "Assort Date", "Delivery Date"];
+        var exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11];
 
         $("#dataTables").DataTable({
             order: [], //reset auto order
@@ -272,7 +272,7 @@
                 { data: "DT_RowIndex", name: "DT_RowIndex" },
                 { data: "category", name: "category" },
                 { data: "mr_booking_id", name: "mr_booking_id" },
-                // { data: 'style_no', name: 'style_no' },
+                { data: 'style_no', name: 'style_no' },
                 { data: "order_no", name: "order_no" },
                 { data: "item_name", name: "item_name" },
                 { data: "b_name", name: "b_name" },

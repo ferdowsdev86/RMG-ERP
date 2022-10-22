@@ -35655,6 +35655,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
 
 
           _this.$emit('viewtype', 'show');
+        } else if (response.data.edit_permission === 0 && _this.viewtype === 'edit') {
+          $.notify("You do not have access to edit permissions", 'error');
+
+          _this.$router.push({
+            name: 'jobcard',
+            params: {
+              id: _this.jobcard.info.associate_id,
+              month: _this.jobcard.info.yearMonth
+            }
+          });
+
+          _this.$emit('viewtype', 'show');
         }
 
         setTimeout(function () {
@@ -149359,7 +149371,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-chevron-right"
-  })]) : _vm._e()]), _vm._v(" "), _vm.jobcard.lock === 0 && _vm.jobcard.info.as_status === "1" ? _c("h4", {
+  })]) : _vm._e()]), _vm._v(" "), _vm.jobcard.edit_permission === 1 && _vm.jobcard.lock === 0 && _vm.jobcard.info.as_status === "1" ? _c("h4", {
     staticClass: "card-title capitalize inline"
   }, [_c("router-link", {
     attrs: {
@@ -149423,7 +149435,7 @@ var render = function render() {
       id: "html-2-pdfwrapper"
     }
   }, [_c("div", {
-    staticClass: "page-header mb-0",
+    staticClass: "page-head mb-0",
     staticStyle: {
       "text-align": "center",
       "border-bottom": "1px double #666"

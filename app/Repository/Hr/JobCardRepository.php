@@ -104,6 +104,7 @@ class JobCardRepository
         $lock['month']  = $value['month'];
         $lock['year']  = $value['year'];
         $data['lock'] = monthly_activity_close($lock);
+        $data['edit_permission'] = auth()->user()->can('Job Card Edit')?1:0;
         $data['as_status_name'] = emp_status_name($value['as_status']);
         $data['info'] = $value;
         $data['leaveDate'] = $leaveDate;

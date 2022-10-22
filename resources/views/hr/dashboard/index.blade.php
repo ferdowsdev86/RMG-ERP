@@ -375,20 +375,7 @@
                    color: '#089bab'
                },
                @endif 
-               @if(in_array(5, auth()->user()->unit_permissions()))
-               {
-                   name: 'MBM2',
-                   data: @php echo json_encode(array_values($att_chart['mbm2'])); @endphp,
-                   color: '#5834eb'
-               }, 
-               @endif
-               @if(in_array(4, auth()->user()->unit_permissions()))
-               {
-                   name: 'MFW',
-                   data: @php echo json_encode(array_values($att_chart['mfw'])); @endphp,
-                   color: '#242036'
-               }, 
-               @endif
+               
                @if(in_array(2, auth()->user()->unit_permissions()))
                {
                    name: 'CEIL',

@@ -40265,19 +40265,23 @@ __webpack_require__.r(__webpack_exports__);
       });
       var texCount = d.texCount;
       var tex = JSON.parse(JSON.stringify(texCount));
-      var texData = tex; // let first_po_shade_tex = this.singleBom.orderDetails[0].orderPo[0].shades[0].tex;
-      // Object.values(texData).forEach((txData) => {
-      //     Object.values(first_po_shade_tex).forEach((tex) => {
-      //         if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
-      //             txData.brand = tex.brand;
-      //             txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-      //             let len = parseInt(txData.length);
-      //             let bk_qty = len > 0 ? Math.round((this.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption) / len) : 0;
-      //             txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-      //             txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
-      //         }
-      //     });
-      // });
+      var texData = tex;
+      var first_po_shade_tex = this.singleBom.orderDetails[0].orderPo[0].shades[0].tex;
+
+      if (d.clr_id) {
+        Object.values(texData).forEach(function (txData) {
+          Object.values(first_po_shade_tex).forEach(function (tex) {
+            if (parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0) {
+              txData.brand = tex.brand;
+              txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
+              var len = parseInt(txData.length);
+              var bk_qty = len > 0 ? Math.round(_this3.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption / len) : 0;
+              txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+              txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
+            }
+          });
+        });
+      }
 
       d.shades.push({
         shade_id: '',
@@ -40610,18 +40614,20 @@ __webpack_require__.r(__webpack_exports__);
           return parseInt(tex.id) === parseInt(t.id);
         })[0];
         Object.values(orderDeta.orderPo).forEach(function (po) {
-          Object.values(po.shades).forEach(function (shade) {
-            Object.values(shade.tex).forEach(function (tex) {
-              if (parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0) {
-                tex.brand = first_po_shade_tex.brand;
-                tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
-                var len = parseInt(tex.length);
-                var bk_qty = len > 0 ? Math.round(po.qty * tex.unit_consumption / len) : 0;
-                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
-              }
+          if (po.clr_id) {
+            Object.values(po.shades).forEach(function (shade) {
+              Object.values(shade.tex).forEach(function (tex) {
+                if (parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0) {
+                  tex.brand = first_po_shade_tex.brand;
+                  tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
+                  var len = parseInt(tex.length);
+                  var bk_qty = len > 0 ? Math.round(po.qty * tex.unit_consumption / len) : 0;
+                  tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                  tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+                }
+              });
             });
-          });
+          }
         });
       } else {
         console.log('Not Matched');
@@ -40759,18 +40765,22 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     var tex = JSON.parse(JSON.stringify(texCount));
     var texData = tex;
     var first_po_shade_tex = this.singleBom.orderDetails[0].orderPo[0].shades[0].tex;
-    Object.values(texData).forEach(function (txData) {
-      Object.values(first_po_shade_tex).forEach(function (tex) {
-        if (parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0) {
-          txData.brand = tex.brand;
-          txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-          var len = parseInt(txData.length);
-          var bk_qty = len > 0 ? Math.round(_this4.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption / len) : 0;
-          txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-          txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
-        }
+
+    if (d.clr_id) {
+      Object.values(texData).forEach(function (txData) {
+        Object.values(first_po_shade_tex).forEach(function (tex) {
+          if (parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0) {
+            txData.brand = tex.brand;
+            txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
+            var len = parseInt(txData.length);
+            var bk_qty = len > 0 ? Math.round(_this4.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption / len) : 0;
+            txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+            txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
+          }
+        });
       });
-    });
+    }
+
     d.shades.push({
       shade_id: '',
       remarks: '',
@@ -40910,6 +40920,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
     }
+  }), _defineProperty(_methods, "coneConsumption", function coneConsumption(t, qty) {
+    if (isNaN(t.req_qty) || parseFloat(t.req_qty) < 0) {
+      t.unit_consumption = '';
+      $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
+    } else {
+      var len = parseInt(t.length);
+      var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+      var bk_qty = Math.round(qty * cons / len); // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+      // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+
+      t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
+    }
   }), _defineProperty(_methods, "closeTexModal", function closeTexModal(t, s, orderDeta) {
     var _this5 = this;
 
@@ -40960,7 +40982,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     var _this6 = this;
 
     if (t.brand) {
-      if (t.unit_consumption) {
+      if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
         var shade_booking_price = 0;
         var shade_total_value = 0;
         var shade_booking_qty = 0;
@@ -40992,7 +41014,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         });
         s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
         s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-        this.setSameTexValue(t, orderDeta); // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
+
+        if (parseFloat(t.unit_consumption) !== 0) {
+          this.setSameTexValue(t, orderDeta);
+        } // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
         // Object.values(orderDeta.orderPo).forEach((po) => {
         //     Object.values(po.shades).forEach((shade) => {
         //         Object.values(shade.tex).forEach((tex) => {
@@ -41022,6 +41047,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
         // }else{
         //     this.priceFlag = false;
+
 
         setTimeout(function () {
           _this6.onLoadTotalCalculation();
@@ -41093,18 +41119,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return parseInt(tex.id) === parseInt(t.id);
       })[0];
       Object.values(orderDeta.orderPo).forEach(function (po) {
-        Object.values(po.shades).forEach(function (shade) {
-          Object.values(shade.tex).forEach(function (tex) {
-            if (parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0) {
-              tex.brand = first_po_shade_tex.brand;
-              tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
-              var len = parseInt(tex.length);
-              var bk_qty = len > 0 ? Math.round(po.qty * tex.unit_consumption / len) : 0;
-              tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-              tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
-            }
+        if (po.clr_id) {
+          Object.values(po.shades).forEach(function (shade) {
+            Object.values(shade.tex).forEach(function (tex) {
+              if (parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0) {
+                tex.brand = first_po_shade_tex.brand;
+                tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
+                var len = parseInt(tex.length);
+                var bk_qty = len > 0 ? Math.round(po.qty * tex.unit_consumption / len) : 0;
+                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+              }
+            });
           });
-        });
+        }
       });
     } else {
       console.log('Not Matched');
@@ -162070,7 +162098,31 @@ var render = function render() {
               staticClass: "text-right"
             }, [_vm._v(_vm._s(t.price))]), _vm._v(" "), _c("td", {
               staticClass: "text-right"
-            }, [_vm._v(_vm._s(t.req_qty))]), _vm._v(" "), _c("td", {
+            }, [_vm._v("\n                                                                            " + _vm._s(t.req_qty) + "\n                                                                            "), _c("input", {
+              directives: [{
+                name: "model",
+                rawName: "v-model",
+                value: t.req_qty,
+                expression: "t.req_qty"
+              }],
+              staticClass: "form-control text-right bg-white",
+              attrs: {
+                type: "text",
+                id: "req_qty-".concat(sIndx + tIndx)
+              },
+              domProps: {
+                value: t.req_qty
+              },
+              on: {
+                input: [function ($event) {
+                  if ($event.target.composing) return;
+
+                  _vm.$set(t, "req_qty", $event.target.value);
+                }, function ($event) {
+                  return _vm.coneConsumption(t, d.qty);
+                }]
+              }
+            })]), _vm._v(" "), _c("td", {
               staticClass: "text-right"
             }, [_vm._v(_vm._s(t.total_value))])])])])]), _vm._v(" "), _c("div", {
               staticClass: "col-md-12"

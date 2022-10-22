@@ -22,6 +22,21 @@
     .feature-effect-box .feature-icon { display: inline-block; }
     .title-box { margin-bottom: 30px;}
     .speciality-list{height: 280px; overflow: auto;}
+    .feature-i-small{
+      border-radius: 44%;
+      padding: 10px;
+      width: 60px;
+    }
+    .feature-i-small i{
+      font-size: 26px;
+    }
+    .feature-icon-small{
+        display: inline-block;
+        font-size: 11px;
+    }
+    .col-sm-25{
+      min-width: 110px;
+    }
   </style>
 @endpush
    @php $user = auth()->user(); @endphp
@@ -88,7 +103,7 @@
                </div>
             </div>
          </div>
-         @if($user->hasRole('Super Admin') || $user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
+         @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
          <div class="col-sm-12 mbm-erp">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
@@ -145,12 +160,12 @@
          @endif
       </div>
       <div class="col-lg-8 pl-0">
-        @if(in_array(auth()->user()->id,[183,12,84,175,191,85,41,18]))
+        
          <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp">
             <div class="iq-card-body pb-0">
                <div class="row"> 
                     <div class="col-sm-12">
-                        <div class="iq-card">
+                        <div class="iq-card m-0">
                             <div class="iq-card-body bg-primary rounded pt-2 pb-2 pr-2">
                                <div class="d-flex align-items-center justify-content-between">
                                   <p class="mb-0">Welcome to MBM ERP, Stay connected!</p>
@@ -164,11 +179,11 @@
                     @if($user->canany(['Salary Report', 'Manage Search Report', 'Commercial Reports', 'Store Search Reports', 'Manage Production Dashboard', 'Manage Document Report', 'Bill Tracking Reports', 'Skill Matrix Search Report']))  
                     <div class="col-lg-12">
                      <div class="iq-card m-0">
-                        <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
+                        {{-- <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
                            <div class="iq-header-title">
                               <h4 class="card-title text-primary border-left-heading">Search Shortcut Link </h4>
                            </div>
-                        </div>
+                        </div> --}}
                         <div class="iq-card-body p-0">
                           <div class="hr-section">
                             <section id="features">
@@ -310,10 +325,10 @@
                     </div>
                     
                     @endif
-                    @if($user->hasRole('Super Admin') || $user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))  
+                    @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))  
                     <div class="col-lg-12">
                      <div class="iq-card m-0">
-                        <div class="iq-card-header d-flex justify-content-between p-0 bg-white">
+                        <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
                            <div class="iq-header-title">
                               <h4 class="card-title text-primary border-left-heading">HR Shortcut Link </h4>
                            </div>
@@ -321,16 +336,30 @@
                         <div class="iq-card-body p-0">
                           <div class="hr-section">
                             <section id="features">
-                              <div class="container-fluid p-0">
+                              <div class="container-fluid p-0 text-center">
                                   <div class="row">
+                                    @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
+                                      <div class="col-sm-25 mr-3">
+                                        <a href="{{ url('hr/payroll/increment-approval') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i-small iq-bg-success d-block mauto">
+                                              <i class="las la-dollar-sign"></i>
+                                            </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Increment</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endcan
                                     @if($user->can('Job Card'))
-                                      <div class="col-md-4 pr-0">
+                                      <div class="col-sm-25 ml-3 mr-3 pr-0">
                                         <a href="{{ url('hr/operation/job_card') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                            <div class="feature-i iq-bg-info">
+                                            <div class="feature-i-small iq-bg-danger d-block mauto">
                                               <i class="las la-id-card"></i>
                                             </div>
-                                            <div class="feature-icon">
+                                            <div class="feature-icon-small">
                                                 <h5>Job Card</h5>
                                             </div>
                                           </div>
@@ -338,14 +367,14 @@
                                       </div>
                                       @endif
                                       @if($user->can('Attendance Summary Report'))
-                                      <div class="col-md-4 pr-0">
+                                      <div class="col-sm-25 mr-3 pr-0">
                                         <a href="{{ url('hr/reports/attendance-summary-head-report') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                              <div class="feature-i iq-bg-warning">
-                                                <i class="lab la-buffer"></i>
+                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                                <i class="las la-fingerprint"></i>
                                               </div>
-                                              <div class="feature-icon">
-                                                  <h5>Summary Report</h5>
+                                              <div class="feature-icon-small">
+                                                  <h5>Attendance</h5>
                                               </div>
                                           </div>
                                         </a>
@@ -353,34 +382,155 @@
                                       @endif
                                       
                                       @if($user->can('Salary Report'))
-                                      <div class="col-md-4 pr-0">
+                                      <div class="col-sm-25 mr-3 pr-0">
                                         <a href="{{ url('hr/reports/salary') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                            <div class="feature-i iq-bg-primary">
+                                            <div class="feature-i-small iq-bg-primary d-block mauto">
                                               <i class="las la-file-invoice-dollar"></i>
                                             </div>
-                                              <div class="feature-icon">
+                                              <div class="feature-icon-small">
                                                   <h5>Salary</h5>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
                                       @endif
-                                      @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
-                                      <div class="col-md-4">
-                                        <a href="{{ url('hr/payroll/increment-approval') }}">
+                                      
+
+                                      @if($user->can('Attendance Summary Report'))
+                                      <div class="col-sm-25 mr-3 pr-0">
+                                        <a href="{{ url('hr/reports/summary') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                <i class="lab la-buffer"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Summary Report</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      @if($user->can('Salary Report'))
+                                      <div class="col-sm-25 mr-3 pr-0">
+                                        <a href="{{ url('hr/employee/list') }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                            <div class="feature-i iq-bg-success">
-                                              <i class="las la-dollar-sign"></i>
+                                            <div class="feature-i-small iq-bg-secondary d-block mauto">
+                                              <i class="las la-user-friends"></i>
                                             </div>
-                                              <div class="feature-icon">
-                                                  <h5>Increment</h5>
+                                              <div class="feature-icon-small">
+                                                  <h5>Employee</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                  </div>
+                                </div>
+                            </section>
+                          </div>
+                        </div>
+                     </div>
+                    </div>
+                    @endif
+                    @if($user->can(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))  
+                    <div class="col-lg-12">
+                     <div class="iq-card m-0">
+                        <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
+                           <div class="iq-header-title">
+                              <h4 class="card-title text-primary border-left-heading">Merchandising Shortcut Link </h4>
+                           </div>
+                        </div>
+                        <div class="iq-card-body p-0">
+                          <div class="hr-section">
+                            <section id="features">
+                              <div class="container-fluid p-0 text-center">
+                                  <div class="row">
+                                    @if($user->can('Style List'))
+                                      <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                        <a href="{{ url('merch/reports/builder?report_type=capacity_utilization') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i-small iq-bg-info d-block mauto">
+                                              <i class="las la-balance-scale"></i>
+                                            </div>
+                                            <div class="feature-icon-small">
+                                                <h5>Capacity Report</h5>
+                                            </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      @if($user->can('Order List'))
+                                      <div class="col-sm-25 mr-3 pr-0">
+                                        <a href="{{ url('merch/orders') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                <i class="las la-cart-plus"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Order</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      
+                                      @if($user->can('Po List'))
+                                      <div class="col-sm-25 mr-3 pr-0">
+                                        <a href="{{ url('merch/po') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i-small iq-bg-primary d-block mauto">
+                                              <i class="las la-money-check-alt"></i>
+                                            </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>PO</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endif
+                                      @canany(['Booking List'])
+                                      <div class="col-sm-25 mr-3">
+                                        <a href="{{ url('merch/order_po_booking') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i-small iq-bg-success d-block mauto">
+                                              <i class="las la-book"></i>
+                                            </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Booking</h5>
                                               </div>
                                           </div>
                                         </a>
                                       </div>
                                       @endcan
-                                      
+                                      @canany(['PI List'])
+                                      <div class="col-sm-25 mr-3">
+                                        <a href="{{ url('merch/proforma_invoice') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i-small iq-bg-secondary d-block mauto">
+                                              <i class="las la-file-invoice-dollar"></i>
+                                            </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>PI</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endcan
+                                      @canany(['Sales Contract List'])
+                                      <div class="col-sm-25 mr-3">
+                                        <a href="{{ url('merch/sales_contract/sales_contract_list') }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                            <div class="feature-i-small iq-bg-danger d-block mauto">
+                                              <i class="las la-file-alt"></i>
+                                            </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Sales Contract</h5>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endcan
                                   </div>
                                 </div>
                             </section>
@@ -392,7 +542,7 @@
                </div>
             </div>
          </div>
-         @endif
+         
       </div>
    </div>
    

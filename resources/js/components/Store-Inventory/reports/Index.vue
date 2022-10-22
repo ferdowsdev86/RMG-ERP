@@ -283,18 +283,18 @@ export default {
             let data = $.param(this.fields);
             let flag = true;
             let message = '';
-            if(this.fields.report_type == 'four_point_inspection')
-            {
+            // if(this.fields.report_type == 'four_point_inspection')
+            // {
                 if(!this.fields.challans){
                     flag = false;
                     message = "Challan No required!";
                 }
-            }else{
-                if(!this.fields.challans.length){
-                    flag = false;
-                    message = "Challan No required!";
-                }
-            }
+            // }else{
+            //     if(!this.fields.challans.length){
+            //         flag = false;
+            //         message = "Challan No required!";
+            //     }
+            // }
             
             if (flag) {
                 this.reportShow = true;

@@ -900,12 +900,13 @@ export default {
                 });
         },
         save() {
-            if (
-                this.inputField.width == null ||
-                this.inputField.width.trim().length == 0
-            ) {
-                $.notify("Width is Required!", "error");
-            } else {
+            // if (
+            //     this.inputField.width == null ||
+            //     this.inputField.width.trim().length == 0
+            // ) {
+            //     alert('ok');
+            //     $.notify("Width is Required!", "error");
+            // } else {
                 axios
                     .post("/store_inventory/initial_inventory", this.inputField)
                     .then((response) => {
@@ -923,7 +924,7 @@ export default {
                     .catch((err) => {
                         console.log(err);
                     });
-            }
+            // }
         },
         roll_entry_modal(item) {
             axios

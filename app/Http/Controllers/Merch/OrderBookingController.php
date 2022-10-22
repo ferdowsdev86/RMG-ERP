@@ -58,7 +58,7 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        // dd($input);
+        // dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -110,8 +110,15 @@ class OrderBookingController extends Controller
                         $order_booking_qty = 0;
                         if($bookingdetail['item_name'] == 'Thread' || $bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper'){
                             $order_booking_qty += $bookingdetail['total_booking_qty']??0;
+                            if($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper')
+                            {
+                                $booking_unit_price = $bookingdetail['booking_unit_price'];
+                            }else{
+                                $booking_unit_price = $bookingdetail['total_booking_price'];
+                            }
                         }else{
                             $order_booking_qty += $bookingdetail['booking_qty']??0;
+                            $booking_unit_price = $bookingdetail['precost_unit_price'];
                         }
            
                         $id = DB::table('mr_booking')
@@ -127,7 +134,7 @@ class OrderBookingController extends Controller
                             'booking_qty' => $order_booking_qty,
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'booking_consumption' => ($bookingdetail['item_name'] != 'Thread' && $bookingdetail['item_name'] != 'Zipper' && $bookingdetail['item_name'] != 'Hidden Zipper') ? $bookingdetail['unit_consumption'] : $bookingdetail['total_booking_consumption'],
-                            'booking_unit_price' => ($bookingdetail['item_name'] != 'Thread' && $bookingdetail['item_name'] != 'Zipper' && $bookingdetail['item_name'] != 'Hidden Zipper') ? $bookingdetail['precost_unit_price'] : $bookingdetail['total_booking_price'],
+                            'booking_unit_price' => $booking_unit_price,
                             'mr_supplier_sup_id' => $request->booking_supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
@@ -2300,8 +2307,15 @@ class OrderBookingController extends Controller
                         $order_booking_qty = 0;
                         if($bookingdetail['item_name'] == 'Thread' || $bookingdetail['item_name'] == 'Zipper' || $bookingdetail['item_name'] == 'Hidden Zipper'){
                             $order_booking_qty += $bookingdetail['total_booking_qty']??0;
+                            if($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper')
+                            {
+                                $booking_unit_price = $bookingdetail['booking_unit_price'];
+                            }else{
+                                $booking_unit_price = $bookingdetail['total_booking_price'];
+                            }
                         }else{
                             $order_booking_qty += $bookingdetail['booking_qty']??0;
+                            $booking_unit_price = $bookingdetail['precost_unit_price'];
                         }
                         $mr_booking = MrBooking::findOrFail($bookingdetail['booking_id']);
                    
@@ -2316,7 +2330,7 @@ class OrderBookingController extends Controller
                                 // 'booking_consumption' => $bookingdetail['total_booking_consumption'],
                                 // 'booking_unit_price' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['booking_unit_price'] : $bookingdetail['total_booking_price'],
                                 'booking_consumption' => ($bookingdetail['item_name'] != 'Thread' && $bookingdetail['item_name'] != 'Zipper' && $bookingdetail['item_name'] != 'Hidden Zipper') ? $bookingdetail['unit_consumption'] : $bookingdetail['total_booking_consumption'],
-                                'booking_unit_price' => ($bookingdetail['item_name'] != 'Thread' && $bookingdetail['item_name'] != 'Zipper' && $bookingdetail['item_name'] != 'Hidden Zipper') ? $bookingdetail['precost_unit_price'] : $bookingdetail['total_booking_price'],
+                                'booking_unit_price' => $booking_unit_price,
                                 'delivery_date' => $request->shipment_date,
                                 'updated_by' => auth()->user()->id,
                                 'description' => $item_description

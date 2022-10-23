@@ -1034,9 +1034,9 @@ class PoService
 
         $multiPo = [];
         $summeryValue = [];
-        $sheetFlag = 0;
         $totalPoQty = 0;
         foreach ($pages as $key => $sheets) {
+            $sheetFlag = 0;
             $colorWise = [];
             $multiSheets = array_filter($sheets);
             $rowKey = 0;
@@ -1202,7 +1202,7 @@ class PoService
                         }
                     }
 
-                } else {
+                } else if(count($summeryValue) == 0){
                     $sheetFlag = 1;
                     $sheetErMes = $request->style . ' Style Size Group Not Found!';
                 }

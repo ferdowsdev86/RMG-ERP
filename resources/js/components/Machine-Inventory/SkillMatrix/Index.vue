@@ -860,11 +860,13 @@ methods: {
                 .post("/skill-matrix", this.fields)
                 .then((res) => {
                     if (res.data.type === 'success') {
-                        this.getDataLoad();
+                       
                         $.notify(res.data.message,res.data.type);
                         this.entryModal = false;
                         this.employees = [];
                         this.fields.employee_type = false;
+                        this.getData();
+                        
                     } else {
                         this.errors = res.data.errors;
                     }

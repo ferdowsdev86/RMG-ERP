@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\OrderChangeLog;
 use App\Jobs\ProcessDailyActivity;
@@ -28,6 +29,7 @@ class Kernel extends ConsoleKernel
         // Commands\EmailTnaReport::class,
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
+        Commands\AttDeviceToDataSyn::class,
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
  ];
@@ -50,7 +52,11 @@ class Kernel extends ConsoleKernel
 
         // // dispatch daily activity job
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
-        
+        // device syn
+        $schedule->command('attendance:device_syn')
+                 ->everyMinute();
+
+
         // $schedule->command('oracle:import-production-infos')
         // ->everyThreeHours();
 

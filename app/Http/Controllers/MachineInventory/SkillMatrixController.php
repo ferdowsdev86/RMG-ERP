@@ -399,7 +399,7 @@ class SkillMatrixController extends Controller
             ->first();
         }
         $master = collect($master)->merge($info);
-        $master->details = DB::table('mbm_ie.skill_matrix_details as d')
+        $master['details'] = DB::table('mbm_ie.skill_matrix_details as d')
         ->leftJoin('mbm_ie.machine_library as m','d.machine_id','m.id')
         ->leftJoin('mbm_ie.operation_list as o','d.operation_id','o.id')
         ->select('d.*','m.machine_short_name','o.operation_name')
@@ -407,7 +407,6 @@ class SkillMatrixController extends Controller
         ->get();
 
         // dd($master);
-
         return response()->json($master);
     }
 

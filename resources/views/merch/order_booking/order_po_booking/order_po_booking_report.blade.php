@@ -167,19 +167,18 @@
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
                         </a>
-                    @else
-
+                    @elseif ($reportType == 'Thread')
                     <a class="inline btn btn-info btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=excel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
                         </a>
-
-                    <!-- <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
+                    @else
+                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
                     data-toggle="tooltip"
-                    data-placement="top" title="" data-original-title="Regular Excel" target="_blank">
+                    data-placement="top" title="" data-original-title="Order Po Booking" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
-                    </button> -->
+                    </button>
                     @endif
                     
                     
@@ -291,7 +290,7 @@ function excelDownload() {
                 encodeURIComponent($("#printArea").html());
             var link = document.createElement("a");
             document.body.appendChild(link);
-            link.download = "thread.xls"; //You need to change file_name here.
+            link.download = "order_po_booking.xlsx"; //You need to change file_name here.
             link.href = result;
             link.click();
           

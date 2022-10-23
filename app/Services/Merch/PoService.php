@@ -1157,6 +1157,7 @@ class PoService
                                     $totalPoQty += $value[$qtyKey];
                                     $sizeQty[$key] = $qty;
                                 }
+
                                 $po = $value[$poKey];
                                 $countryName = $value[$plantKey];
                                 $countryId = $getCountry[$countryName] ?? '';
@@ -1166,8 +1167,13 @@ class PoService
                                 }
 
                                 $variantDate = $value[$exFacKey];
-                                $UNIX_DATE = ($variantDate - 25569) * 86400;
-                                $exFactory = date("Y-m-d", $UNIX_DATE);
+                                if(is_numeric($variantDate)){
+                                    $UNIX_DATE = (($variantDate - 25569) * 86400);
+                                    $exFactory = date("Y-m-d", $UNIX_DATE);
+                                }else{
+                                    $exFactory = date("Y-m-d", strtotime($variantDate));
+                                }
+                                
                                 $color = $value[$colorKey];
                                 $colorId = $getColor[$color] ?? '';
                                 if ($colorId == '') {
@@ -1203,6 +1209,7 @@ class PoService
             }
 
         }
+        
         if ($sheetFlag == 1) {
             $resultData['type'] = 'error';
             $resultData['message'] = $sheetErMes;

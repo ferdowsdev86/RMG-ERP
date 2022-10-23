@@ -44,6 +44,13 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+
+        @if(auth()->user()->canany(['Operation Library']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'operation-library'?'active':'' }}">
+            <a href="{{ url('/operation-library') }}" class="iq-waves-effect"><i class="lab la-centos"></i><span>Operation Library
+                </span></a>
+        </li>
+        @endif
     </ul>
 </nav>    
    </ul>

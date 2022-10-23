@@ -11,3 +11,6 @@ Route::get('employee-qrcode-scan-data/{employee_id}', 'MachineInventory\SkillMat
 // report builder summery
 Route::get('ie/reports/builder', 'Ie\Reports\ReportBuilderController@index');
 Route::get('ie/reports/builder-data', 'Ie\Reports\ReportBuilderController@reports');
+
+Route::resource('operation-library', 'MachineInventory\OperationListController');
+Route::get('operation-library-list', 'MachineInventory\OperationListController@list');

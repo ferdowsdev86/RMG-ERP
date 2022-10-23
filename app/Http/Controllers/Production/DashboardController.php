@@ -439,8 +439,8 @@ class DashboardController extends Controller
         $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function($q){
             return $q->count();
         });
-        //$opr = [138,214,219,229,231,306,343,349,351,353,356,378,373];
-        $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
+        //$opr = [138,214,216,219,229,231,306,343,349,351,353,356,378,373];
+        $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
         
         $present = $proData->count();
         $ot = collect($data)->sum('ot_hour');

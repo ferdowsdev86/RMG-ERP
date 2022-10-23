@@ -12,7 +12,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :booking_master="attributes.booking_master" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :booking_master="attributes.booking_master" :thread_brands="thread_brands" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -77,6 +77,7 @@
                 selectedItems:[],
                 errors: {},
                 shades:[], 
+                thread_brands:[],
                 tapes:[], 
                 editIndex:'',
 
@@ -108,6 +109,7 @@
                 if(this.attributes.summary.item.item_name === 'Thread'){
                     this.editIndex = this.attributes.summary.item_key;
                     this.shades = this.attributes.shades;
+                    this.thread_brands = this.attributes.thread_brands;
                     this.singleBom = this.attributes.summary.item;
                 }else if(this.attributes.summary.item.item_name === 'Zipper' || this.attributes.summary.item.item_name === 'Hidden Zipper'){
                     this.editIndex = this.attributes.summary.item_key;

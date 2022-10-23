@@ -3,9 +3,13 @@
 namespace App\Exports\Merch;
 
 use Illuminate\Contracts\View\View;
-use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromView;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 
 class ReportBuilderExport implements FromView, WithHeadingRow
 {
@@ -14,6 +18,7 @@ class ReportBuilderExport implements FromView, WithHeadingRow
     public function __construct($data, $page_type)
     {
         $this->data = $data;
+        // dd($data);
         $this->page_type = $page_type;
     }
 
@@ -64,6 +69,24 @@ class ReportBuilderExport implements FromView, WithHeadingRow
             return view('merch.reports.builder-excel', $fields);
         }
     }
+
+
+
+    // public function columnFormats(): array
+    // {
+    //     $fields = $this->data;
+
+    //     if($fields['input']['report_type'] == "order_po_details" || $fields['input']['report_type'] == "order_details"){
+    //         return [
+    //             'K' => NumberFormat::FORMAT_DATE_YYYYMMDD,
+    //             'L' => NumberFormat::FORMAT_DATE_YYYYMMDD,
+    
+    //         ];
+
+    //     }
+
+        
+    // }
     public function headingRow(): int
     {
         return 3;

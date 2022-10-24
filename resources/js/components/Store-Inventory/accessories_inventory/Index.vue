@@ -147,7 +147,7 @@
 </template>
 <script>
     export default {
-        name: "FinalInventory",
+        name: "accessoriesInventory",
         data() {
             return {
                 url: window.location.origin,

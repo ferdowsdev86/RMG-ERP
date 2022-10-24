@@ -36589,6 +36589,7 @@ __webpack_require__.r(__webpack_exports__);
       itemListView: false,
       enableReport: false,
       loading: false,
+      itemListLoader: true,
       search: "",
       indentNo: "",
       headers: [{
@@ -36787,6 +36788,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this3 = this;
 
       console.log(data.indent_no);
+      this.itemListLoader = true;
       this.indentNo = data.indent_no;
       this.itemList = [];
       axios.get(this.url + "/indent_tracking/indent/indent_no", {
@@ -36798,6 +36800,8 @@ __webpack_require__.r(__webpack_exports__);
         _this3.itemList = response.data.indent_item_list;
 
         _this3.selectItemList.listData.push(response.data.indent_item_list);
+
+        _this3.itemListLoader = false;
       })["catch"](function (error) {
         $(".app-loader").hide();
         $.notify("Something wrong, please try again!", "error");
@@ -58283,7 +58287,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "FinalInventory",
+  name: "accessoriesInventory",
   data: function data() {
     return {
       url: window.location.origin,
@@ -58909,7 +58913,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "FinalInventory",
+  name: "finalInventory",
   data: function data() {
     return {
       url: window.location.origin,
@@ -153063,7 +153067,47 @@ var render = function render() {
     staticClass: "font-weight-bold modal-h4 text-center"
   }, [_vm._v("Indent No : " + _vm._s(_vm.indentNo))])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
-  }, [_c("v-container", [_c("div", {
+  }, [_c("v-container", [_vm.itemListLoader ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"

@@ -167,7 +167,7 @@
         $(function () {
             $('[data-toggle="tooltip"]').tooltip();
         });
-        var searchable = [1, 2, 3, 4, 5, 6, 9];
+        var searchable = [1, 2, 3,4, 5, 6, 7, 10];
         // var selectable = [2];
         var exportColName = ["Sl.","Category", "Booking Ref No","Style", "Order", "Items", "Buyer", "Supplier", "Booking Quantity","Garment Quantity", "Assort Date", "Delivery Date"];
         var exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11];

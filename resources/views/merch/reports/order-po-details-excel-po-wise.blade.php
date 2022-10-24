@@ -60,8 +60,8 @@
             <td style="font-size:11px;border:1px solid black;"> {{ $item->style ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '' }}</td>
-            <td style="font-size:11px;border:1px solid black;"> {{ $item->ex_factory_date ?? '' }}</td>
-            <td style="font-size:11px;border:1px solid black;"> {{ $item->pcd_date ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;"> {{ $item->ex_factory_date ??''}}</td>
+            <td style="font-size:11px;border:1px solid black;"> {{ $item->pcd_date??''}}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->cm ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->wash_cm ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->total_fob ?? '' }}</td>
@@ -92,8 +92,8 @@
             <td style="font-size:11px;border:1px solid black;"> {{ $item->style ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '' }}</td>
-            <td style="font-size:11px;border:1px solid black;"> {{ $item->ex_factory_date ?? '' }}</td>
-            <td style="font-size:11px;border:1px solid black;"> {{ $item->pcd_date ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;"> {{ $item->ex_factory_date ?? ''}}</td>
+            <td style="font-size:11px;border:1px solid black;"> {{ $item->pcd_date??''}}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->cm ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->wash_cm ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->total_fob ?? '' }}</td>

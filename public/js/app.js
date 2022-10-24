@@ -39563,6 +39563,7 @@ __webpack_require__.r(__webpack_exports__);
       selectedItems: [],
       errors: {},
       shades: [],
+      thread_brands: [],
       tapes: [],
       editIndex: '',
       bookingGreigeFlag: false,
@@ -39689,6 +39690,7 @@ __webpack_require__.r(__webpack_exports__);
                 _this3.editIndex = response.data.summary.item_key;
                 _this3.fields.description = response.data.summary.item_description;
                 _this3.shades = response.data.shades;
+                _this3.thread_brands = response.data.thread_brands;
                 _this3.singleBom = response.data.summary.item;
               } else if (response.data.summary.item.item_name === 'Zipper' || response.data.summary.item.item_name === 'Hidden Zipper') {
                 _this3.editIndex = response.data.summary.item_key;
@@ -40071,6 +40073,7 @@ __webpack_require__.r(__webpack_exports__);
       selectedItems: [],
       errors: {},
       shades: [],
+      thread_brands: [],
       tapes: [],
       editIndex: '',
       bookingGreigeFlag: false,
@@ -40099,6 +40102,7 @@ __webpack_require__.r(__webpack_exports__);
       if (this.attributes.summary.item.item_name === 'Thread') {
         this.editIndex = this.attributes.summary.item_key;
         this.shades = this.attributes.shades;
+        this.thread_brands = this.attributes.thread_brands;
         this.singleBom = this.attributes.summary.item;
       } else if (this.attributes.summary.item.item_name === 'Zipper' || this.attributes.summary.item.item_name === 'Hidden Zipper') {
         this.editIndex = this.attributes.summary.item_key;
@@ -40405,7 +40409,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
-  props: ['singleBom', 'shades', 'threadBrands', 'fields'],
+  props: ['singleBom', 'shades', 'thread_brands', 'fields'],
   data: function data() {
     return {
       brand: '',
@@ -40425,6 +40429,7 @@ __webpack_require__.r(__webpack_exports__);
     this.singleBom.description = this.fields.description;
     this.singleBom.remarks = this.fields.remarks;
     this.totalGarmentsQty();
+    this.onLoadTotalCalculation();
   },
   mounted: function mounted() {// console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
   },
@@ -40455,6 +40460,9 @@ __webpack_require__.r(__webpack_exports__);
       var texData = JSON.parse(JSON.stringify(texCount));
       Object.values(texData).forEach(function (t) {
         t.brand = _this2.brand;
+        t.unit_consumption = 0;
+        t.req_qty = 0;
+        t.total_value = 0;
       });
       var tex_list = JSON.parse(JSON.stringify(texData));
       var new_row = {
@@ -40485,9 +40493,9 @@ __webpack_require__.r(__webpack_exports__);
         booking_unit_price: 0,
         variation_unit_price: 0,
         booking_value: 0,
-        total_booking_price: 0
+        total_booking_price: 0,
+        checked: true
       };
-      console.log(new_row);
       this.singleBom.orderDetails[0].orderPo.push(new_row);
       setTimeout(function () {
         return $('[data-toggle="tooltip"]').tooltip();
@@ -40625,38 +40633,7 @@ __webpack_require__.r(__webpack_exports__);
           s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
           s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
         });
-        this.onLoadTotalCalculation(); // Object.values(orderDeta.orderPo).forEach((po) => {
-        //     Object.values(po.shades).forEach((shade) => {
-        //         Object.values(shade.tex).forEach((tex) => {
-        //             if(parseFloat(tex.unit_consumption) > 0 && parseFloat(po.qty) > 0){
-        //                 if(parseFloat(tex.booking_price) > 0)
-        //                 {
-        //                     total_booking_price += parseFloat(tex.booking_price);
-        //                 }else{
-        //                     total_booking_price += 0;
-        //                 }
-        //             }else{
-        //                 total_booking_price += 0;
-        //             }
-        //             if(parseFloat(tex.req_qty) > 0)
-        //             {
-        //                 total_booking_qty += parseFloat(tex.req_qty);
-        //             }else{
-        //                 total_booking_qty += 0;
-        //             }
-        //         });
-        //     });
-        // });
-        // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-        // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-        // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-        // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-        // {
-        //     this.priceFlag = true;
-        //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-        // }else{
-        //     this.priceFlag = false;
-        // }
+        this.onLoadTotalCalculation();
       }
     },
     unitConsumption: function unitConsumption(t, qty) {
@@ -40800,38 +40777,40 @@ __webpack_require__.r(__webpack_exports__);
       var total_booking_qty = 0;
       var total_booking_value = 0;
       Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
-        Object.values(po.shades).forEach(function (shade) {
-          var shade_total_value = 0;
-          Object.values(shade.tex).forEach(function (tex) {
-            // if(parseFloat(tex.unit_consumption) > 0){
-            //     if(parseFloat(tex.booking_price) > 0)
-            //     {
-            //         total_booking_price += parseFloat(tex.booking_price);
-            //     }else{
-            //         total_booking_price += 0;
-            //     }
-            // }
-            if (parseFloat(tex.req_qty) > 0) {
-              total_booking_qty += parseFloat(tex.req_qty);
-            } else {
-              total_booking_qty += 0;
-            }
+        if (po.checked) {
+          Object.values(po.shades).forEach(function (shade) {
+            var shade_total_value = 0;
+            Object.values(shade.tex).forEach(function (tex) {
+              // if(parseFloat(tex.unit_consumption) > 0){
+              //     if(parseFloat(tex.booking_price) > 0)
+              //     {
+              //         total_booking_price += parseFloat(tex.booking_price);
+              //     }else{
+              //         total_booking_price += 0;
+              //     }
+              // }
+              if (parseFloat(tex.req_qty) > 0) {
+                total_booking_qty += parseFloat(tex.req_qty);
+              } else {
+                total_booking_qty += 0;
+              }
 
-            if (parseFloat(tex.total_value) > 0) {
-              shade_total_value += parseFloat(tex.total_value);
+              if (parseFloat(tex.total_value) > 0) {
+                shade_total_value += parseFloat(tex.total_value);
+              } else {
+                shade_total_value += 0;
+              }
+            });
+
+            if (parseFloat(shade_total_value) > 0) {
+              shade.total_value = parseFloat(shade_total_value).toFixed(4);
+              total_booking_value += parseFloat(shade_total_value);
             } else {
-              shade_total_value += 0;
+              shade.total_value = 0;
+              total_booking_value += 0;
             }
           });
-
-          if (parseFloat(shade_total_value) > 0) {
-            shade.total_value = parseFloat(shade_total_value).toFixed(4);
-            total_booking_value += parseFloat(shade_total_value);
-          } else {
-            shade.total_value = 0;
-            total_booking_value += 0;
-          }
-        });
+        }
       }); // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
 
       this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
@@ -40855,7 +40834,7 @@ __webpack_require__.r(__webpack_exports__);
           return parseInt(tex.id) === parseInt(t.id);
         })[0];
         Object.values(orderDeta.orderPo).forEach(function (po) {
-          if (po.clr_id) {
+          if (po.clr_id && po.checked) {
             Object.values(po.shades).forEach(function (shade) {
               Object.values(shade.tex).forEach(function (tex) {
                 if (parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0) {
@@ -40872,6 +40851,46 @@ __webpack_require__.r(__webpack_exports__);
         });
       } else {
         console.log('Not Matched');
+      }
+    },
+    getShadeTexPreviousConsumption: function getShadeTexPreviousConsumption(d, s) {
+      var _this6 = this;
+
+      if (d.clr_id) {
+        var texes = [];
+        axios.post('/merch/thread-consumption-data', {
+          clr_id: d.clr_id,
+          shade_id: s.shade_id,
+          tex: s.tex
+        }).then(function (response) {
+          // console.log(response.data)
+          if (response.data.type === 'success') {
+            texes = response.data.shades;
+            Object.values(s.tex).forEach(function (tex) {
+              if (texes.filter(function (t) {
+                return parseInt(t.tex_id) == parseInt(tex.id);
+              })[0]) {
+                tex.unit_consumption = parseFloat(texes.filter(function (t) {
+                  return parseInt(t.tex_id) == parseInt(tex.id);
+                })[0].unit_consumption);
+                tex.brand = parseInt(texes.filter(function (t) {
+                  return parseInt(t.tex_id) == parseInt(tex.id);
+                })[0].brand);
+                var len = parseInt(tex.length);
+                var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
+                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+              }
+            });
+
+            _this6.onLoadTotalCalculation();
+          } else {
+            $.notify(response.data.message, response.data.type);
+          }
+        })["catch"](function (error) {
+          console.log(error);
+          _this6.errors = true;
+        });
       }
     }
   }
@@ -40894,7 +40913,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponentEdit",
-  props: ['singleBom', 'shades', 'threadBrands', 'fields', 'booking_master'],
+  props: ['singleBom', 'shades', 'thread_brands', 'fields', 'booking_master'],
   data: function data() {
     return {
       brand: '',
@@ -40955,6 +40974,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     var texData = JSON.parse(JSON.stringify(texCount));
     Object.values(texData).forEach(function (t) {
       t.brand = _this3.brand;
+      t.unit_consumption = 0;
+      t.req_qty = 0;
+      t.total_value = 0;
     });
     var tex_list = JSON.parse(JSON.stringify(texData));
     var new_row = {
@@ -40985,9 +41007,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       booking_unit_price: 0,
       variation_unit_price: 0,
       booking_value: 0,
-      total_booking_price: 0
+      total_booking_price: 0,
+      checked: true
     };
-    console.log(new_row);
     this.singleBom.orderDetails[0].orderPo.push(new_row);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -41116,38 +41138,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
         s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
       });
-      this.onLoadTotalCalculation(); // Object.values(orderDeta.orderPo).forEach((po) => {
-      //     Object.values(po.shades).forEach((shade) => {
-      //         Object.values(shade.tex).forEach((tex) => {
-      //             if(parseFloat(tex.unit_consumption) > 0 && parseFloat(po.qty) > 0){
-      //                 if(parseFloat(tex.booking_price) > 0)
-      //                 {
-      //                     total_booking_price += parseFloat(tex.booking_price);
-      //                 }else{
-      //                     total_booking_price += 0;
-      //                 }
-      //             }else{
-      //                 total_booking_price += 0;
-      //             }
-      //             if(parseFloat(tex.req_qty) > 0)
-      //             {
-      //                 total_booking_qty += parseFloat(tex.req_qty);
-      //             }else{
-      //                 total_booking_qty += 0;
-      //             }
-      //         });
-      //     });
-      // });
-      // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-      // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-      // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-      // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-      // {
-      //     this.priceFlag = true;
-      //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-      // }else{
-      //     this.priceFlag = false;
-      // }
+      this.onLoadTotalCalculation();
     }
   }), _defineProperty(_methods, "unitConsumption", function unitConsumption(t, qty) {
     if (isNaN(t.unit_consumption) || parseFloat(t.unit_consumption) < 0) {
@@ -41306,38 +41297,40 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     var total_booking_qty = 0;
     var total_booking_value = 0;
     Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
-      Object.values(po.shades).forEach(function (shade) {
-        var shade_total_value = 0;
-        Object.values(shade.tex).forEach(function (tex) {
-          // if(parseFloat(tex.unit_consumption) > 0){
-          //     if(parseFloat(tex.booking_price) > 0)
-          //     {
-          //         total_booking_price += parseFloat(tex.booking_price);
-          //     }else{
-          //         total_booking_price += 0;
-          //     }
-          // }
-          if (parseFloat(tex.req_qty) > 0) {
-            total_booking_qty += parseFloat(tex.req_qty);
-          } else {
-            total_booking_qty += 0;
-          }
+      if (po.checked) {
+        Object.values(po.shades).forEach(function (shade) {
+          var shade_total_value = 0;
+          Object.values(shade.tex).forEach(function (tex) {
+            // if(parseFloat(tex.unit_consumption) > 0){
+            //     if(parseFloat(tex.booking_price) > 0)
+            //     {
+            //         total_booking_price += parseFloat(tex.booking_price);
+            //     }else{
+            //         total_booking_price += 0;
+            //     }
+            // }
+            if (parseFloat(tex.req_qty) > 0) {
+              total_booking_qty += parseFloat(tex.req_qty);
+            } else {
+              total_booking_qty += 0;
+            }
 
-          if (parseFloat(tex.total_value) > 0) {
-            shade_total_value += parseFloat(tex.total_value);
+            if (parseFloat(tex.total_value) > 0) {
+              shade_total_value += parseFloat(tex.total_value);
+            } else {
+              shade_total_value += 0;
+            }
+          });
+
+          if (parseFloat(shade_total_value) > 0) {
+            shade.total_value = parseFloat(shade_total_value).toFixed(4);
+            total_booking_value += parseFloat(shade_total_value);
           } else {
-            shade_total_value += 0;
+            shade.total_value = 0;
+            total_booking_value += 0;
           }
         });
-
-        if (parseFloat(shade_total_value) > 0) {
-          shade.total_value = parseFloat(shade_total_value).toFixed(4);
-          total_booking_value += parseFloat(shade_total_value);
-        } else {
-          shade.total_value = 0;
-          total_booking_value += 0;
-        }
-      });
+      }
     }); // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
 
     this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
@@ -41360,7 +41353,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return parseInt(tex.id) === parseInt(t.id);
       })[0];
       Object.values(orderDeta.orderPo).forEach(function (po) {
-        if (po.clr_id) {
+        if (po.clr_id && po.checked) {
           Object.values(po.shades).forEach(function (shade) {
             Object.values(shade.tex).forEach(function (tex) {
               if (parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0) {
@@ -41377,6 +41370,45 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     } else {
       console.log('Not Matched');
+    }
+  }), _defineProperty(_methods, "getShadeTexPreviousConsumption", function getShadeTexPreviousConsumption(d, s) {
+    var _this7 = this;
+
+    if (d.clr_id) {
+      var texes = [];
+      axios.post('/merch/thread-consumption-data', {
+        clr_id: d.clr_id,
+        shade_id: s.shade_id,
+        tex: s.tex
+      }).then(function (response) {
+        // console.log(response.data)
+        if (response.data.type === 'success') {
+          texes = response.data.shades;
+          Object.values(s.tex).forEach(function (tex) {
+            if (texes.filter(function (t) {
+              return parseInt(t.tex_id) == parseInt(tex.id);
+            })[0]) {
+              tex.unit_consumption = parseFloat(texes.filter(function (t) {
+                return parseInt(t.tex_id) == parseInt(tex.id);
+              })[0].unit_consumption);
+              tex.brand = parseInt(texes.filter(function (t) {
+                return parseInt(t.tex_id) == parseInt(tex.id);
+              })[0].brand);
+              var len = parseInt(tex.length);
+              var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
+              tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+              tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+            }
+          });
+
+          _this7.onLoadTotalCalculation();
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        console.log(error);
+        _this7.errors = true;
+      });
     }
   }), _methods)
 });
@@ -160909,7 +160941,7 @@ var render = function render() {
     attrs: {
       singleBom: _vm.singleBom,
       shades: _vm.shades,
-      threadBrands: _vm.getThreadBrand,
+      thread_brands: _vm.thread_brands,
       fields: _vm.fields
     },
     on: {
@@ -161821,7 +161853,7 @@ var render = function render() {
       singleBom: _vm.singleBom,
       shades: _vm.shades,
       booking_master: _vm.attributes.booking_master,
-      threadBrands: _vm.getThreadBrand,
+      thread_brands: _vm.thread_brands,
       fields: _vm.fields
     },
     on: {
@@ -161937,7 +161969,55 @@ var render = function render() {
     attrs: {
       "for": "article"
     }
-  }, [_vm._v("Article ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Article ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 color-panel"
+  }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                        Color")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(_vm.singleBom.orderDetails[0].orderPo, function (color) {
+    return _c("div", {
+      key: color.clr_id,
+      staticClass: "custom-control custom-checkbox custom-checkbox-color-check pl-5"
+    }, [color.clr_id ? [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: color.checked,
+        expression: "color.checked"
+      }],
+      staticClass: "custom-control-input bg-primary sta",
+      attrs: {
+        type: "checkbox",
+        id: "top-" + color.clr_id,
+        checked: "checked"
+      },
+      domProps: {
+        checked: Array.isArray(color.checked) ? _vm._i(color.checked, null) > -1 : color.checked
+      },
+      on: {
+        change: [function ($event) {
+          var $$a = color.checked,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = null,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && _vm.$set(color, "checked", $$a.concat([$$v]));
+            } else {
+              $$i > -1 && _vm.$set(color, "checked", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.$set(color, "checked", $$c);
+          }
+        }, _vm.onLoadTotalCalculation]
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label capitalize",
+      attrs: {
+        "for": "top-" + color.clr_id
+      }
+    }, [_vm._v(_vm._s(color.color_name) + " | " + _vm._s(color.remarks) + " | " + _vm._s(color.additional_color))])] : _vm._e()], 2);
+  }), 0)], 1)], 1)], 1)]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("table", {
     staticClass: "table table-bordered table-fixed table-head table-quick",
@@ -161963,7 +162043,11 @@ var render = function render() {
         background: "white"
       },
       attrs: {
-        options: _vm.threadBrands,
+        options: _vm.thread_brands,
+        label: "name",
+        reduce: function reduce(brand) {
+          return brand.id;
+        },
         placeholder: "Choose Brand...",
         id: "item-thread-brand"
       },
@@ -162028,7 +162112,7 @@ var render = function render() {
     }, [_vm._v("Tex")]), _vm._v(" "), _c("td", {
       staticClass: "text-center font-weight-bold sticky-heading"
     }, [_vm._v("Total Value")])]), _vm._v(" "), _vm._l(orderDeta.orderPo, function (d, dIndx) {
-      return [_vm._l(d.shades, function (s, sIndx) {
+      return [d.checked ? [_vm._l(d.shades, function (s, sIndx) {
         return _vm._l(_vm.texCountArray, function (m, mIndx) {
           return _c("tr", {
             key: dIndx + "_" + sIndx + "_" + mIndx
@@ -162140,6 +162224,11 @@ var render = function render() {
               placeholder: "Choose Shade...",
               id: "item-thread-shade-".concat(k)
             },
+            on: {
+              input: function input($event) {
+                return _vm.getShadeTexPreviousConsumption(d, s);
+              }
+            },
             model: {
               value: s.shade_id,
               callback: function callback($$v) {
@@ -162223,7 +162312,11 @@ var render = function render() {
             }, [_c("v-select", {
               staticClass: "bg-white",
               attrs: {
-                options: _vm.threadBrands,
+                options: _vm.thread_brands,
+                label: "name",
+                reduce: function reduce(brand) {
+                  return brand.id;
+                },
                 placeholder: "Choose Brand...",
                 id: "item-thread-brand"
               },
@@ -162325,7 +162418,7 @@ var render = function render() {
             }
           }, [_vm._v("\n                                    " + _vm._s(parseFloat(s.total_value).toFixed(4)) + "\n                                ")]) : _vm._e()], 2);
         });
-      })];
+      })] : _vm._e()];
     }), _vm._v(" "), _c("tr", {
       staticClass: "text-center active"
     }, [_c("td", [_c("a", {
@@ -162613,7 +162706,55 @@ var render = function render() {
     attrs: {
       "for": "article"
     }
-  }, [_vm._v("Article ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Article ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 color-panel"
+  }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                        Color")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(_vm.singleBom.orderDetails[0].orderPo, function (color) {
+    return _c("div", {
+      key: color.clr_id,
+      staticClass: "custom-control custom-checkbox custom-checkbox-color-check pl-5"
+    }, [color.clr_id ? [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: color.checked,
+        expression: "color.checked"
+      }],
+      staticClass: "custom-control-input bg-primary sta",
+      attrs: {
+        type: "checkbox",
+        id: "top-" + color.clr_id,
+        checked: "checked"
+      },
+      domProps: {
+        checked: Array.isArray(color.checked) ? _vm._i(color.checked, null) > -1 : color.checked
+      },
+      on: {
+        change: [function ($event) {
+          var $$a = color.checked,
+              $$el = $event.target,
+              $$c = $$el.checked ? true : false;
+
+          if (Array.isArray($$a)) {
+            var $$v = null,
+                $$i = _vm._i($$a, $$v);
+
+            if ($$el.checked) {
+              $$i < 0 && _vm.$set(color, "checked", $$a.concat([$$v]));
+            } else {
+              $$i > -1 && _vm.$set(color, "checked", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+            }
+          } else {
+            _vm.$set(color, "checked", $$c);
+          }
+        }, _vm.onLoadTotalCalculation]
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label capitalize",
+      attrs: {
+        "for": "top-" + color.clr_id
+      }
+    }, [_vm._v(_vm._s(color.color_name) + " | " + _vm._s(color.remarks) + " | " + _vm._s(color.additional_color))])] : _vm._e()], 2);
+  }), 0)], 1)], 1)], 1)]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("table", {
     staticClass: "table table-bordered table-fixed table-head table-quick",
@@ -162639,7 +162780,11 @@ var render = function render() {
         background: "white"
       },
       attrs: {
-        options: _vm.threadBrands,
+        options: _vm.thread_brands,
+        label: "name",
+        reduce: function reduce(brand) {
+          return brand.id;
+        },
         placeholder: "Choose Brand...",
         id: "item-thread-brand"
       },
@@ -162704,7 +162849,7 @@ var render = function render() {
     }, [_vm._v("Tex")]), _vm._v(" "), _c("td", {
       staticClass: "text-center font-weight-bold sticky-heading"
     }, [_vm._v("Total Value")])]), _vm._v(" "), _vm._l(orderDeta.orderPo, function (d, dIndx) {
-      return [_vm._l(d.shades, function (s, sIndx) {
+      return [d.checked ? [_vm._l(d.shades, function (s, sIndx) {
         return _vm._l(_vm.texCountArray, function (m, mIndx) {
           return _c("tr", {
             key: dIndx + "_" + sIndx + "_" + mIndx
@@ -162816,6 +162961,11 @@ var render = function render() {
               placeholder: "Choose Shade...",
               id: "item-thread-shade-".concat(k)
             },
+            on: {
+              input: function input($event) {
+                return _vm.getShadeTexPreviousConsumption(d, s);
+              }
+            },
             model: {
               value: s.shade_id,
               callback: function callback($$v) {
@@ -162899,7 +163049,11 @@ var render = function render() {
             }, [_c("v-select", {
               staticClass: "bg-white",
               attrs: {
-                options: _vm.threadBrands,
+                options: _vm.thread_brands,
+                label: "name",
+                reduce: function reduce(brand) {
+                  return brand.id;
+                },
                 placeholder: "Choose Brand...",
                 id: "item-thread-brand"
               },
@@ -162943,7 +163097,7 @@ var render = function render() {
               staticClass: "text-right"
             }, [_vm._v(_vm._s(t.price))]), _vm._v(" "), _c("td", {
               staticClass: "text-right"
-            }, [_vm._v("\n                                                                            " + _vm._s(t.req_qty) + "\n                                                                            "), _c("input", {
+            }, [_c("input", {
               directives: [{
                 name: "model",
                 rawName: "v-model",
@@ -163001,7 +163155,7 @@ var render = function render() {
             }
           }, [_vm._v("\n                                    " + _vm._s(parseFloat(s.total_value).toFixed(4)) + "\n                                ")]) : _vm._e()], 2);
         });
-      })];
+      })] : _vm._e()];
     }), _vm._v(" "), _c("tr", {
       staticClass: "text-center active"
     }, [_c("td", [_c("a", {
@@ -245051,7 +245205,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-15e4f912]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-15e4f912] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-15e4f912] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-15e4f912] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-15e4f912]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-15e4f912]{\r\n    background-color:yellow;\n}\r\n", ""]);
 
 // exports
 
@@ -245070,7 +245224,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-798e2d88]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-798e2d88]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-798e2d88]{\r\n    background-color:yellow;\n}\r\n", ""]);
 
 // exports
 
@@ -430439,8 +430593,8 @@ Vue.component("non-count-inspection", __webpack_require__(/*! ../components/Stor
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

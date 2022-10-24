@@ -431,6 +431,7 @@ export default {
         setSizeWiseIncreasePrice() {
             if (parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size) {
                 let increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(4) : 0;
+               let price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
                 if (increment_value > 0) {
                     Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
                         Object.values(po.poSize).forEach((size) => {
@@ -438,10 +439,10 @@ export default {
                                 if (parseFloat(size.unit_consumption) > 0) {
                                     if (parseFloat(size.size_length) !== parseFloat(this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(this.singleBom.standard_size)) {
                                         let size_difference = (parseFloat(size.size_length) - parseFloat(this.singleBom.standard_size)).toFixed(4);
-                                        console.log('size_length = '+size_difference);
-                                        console.log('booking_price = '+size.booking_price);
-                                        console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
-                                        size.booking_price = (parseFloat(size.booking_price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(4);
+                                        // console.log('size_length = '+size_difference);
+                                        // console.log('booking_price = '+size.booking_price);
+                                        // console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
+                                        size.booking_price = (parseFloat(price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(4);
                                         size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
                                     }
                                 }

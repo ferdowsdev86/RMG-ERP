@@ -41644,10 +41644,10 @@ __webpack_require__.r(__webpack_exports__);
               if (size.size_length) {
                 if (parseFloat(size.unit_consumption) > 0) {
                   if (parseFloat(size.size_length) !== parseFloat(_this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this.singleBom.standard_size)) {
-                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this.singleBom.standard_size)).toFixed(4);
-                    console.log(size.size_length + ' size_length = ' + size_difference);
-                    console.log('booking_price = ' + size.booking_price);
-                    console.log('increment = ' + parseFloat(size_difference) * parseFloat(increment_value));
+                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this.singleBom.standard_size)).toFixed(4); // console.log(size.size_length +' size_length = '+size_difference);
+                    // console.log('booking_price = '+size.booking_price);
+                    // console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
+
                     size.booking_price = (parseFloat(price) + parseFloat(size_difference) * parseFloat(increment_value)).toFixed(4);
                     size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
                   }
@@ -42050,6 +42050,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size) {
         var increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(4) : 0;
+        var price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
 
         if (increment_value > 0) {
           Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
@@ -42057,11 +42058,11 @@ __webpack_require__.r(__webpack_exports__);
               if (size.size_length) {
                 if (parseFloat(size.unit_consumption) > 0) {
                   if (parseFloat(size.size_length) !== parseFloat(_this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this.singleBom.standard_size)) {
-                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this.singleBom.standard_size)).toFixed(4);
-                    console.log('size_length = ' + size_difference);
-                    console.log('booking_price = ' + size.booking_price);
-                    console.log('increment = ' + parseFloat(size_difference) * parseFloat(increment_value));
-                    size.booking_price = (parseFloat(size.booking_price) + parseFloat(size_difference) * parseFloat(increment_value)).toFixed(4);
+                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this.singleBom.standard_size)).toFixed(4); // console.log('size_length = '+size_difference);
+                    // console.log('booking_price = '+size.booking_price);
+                    // console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
+
+                    size.booking_price = (parseFloat(price) + parseFloat(size_difference) * parseFloat(increment_value)).toFixed(4);
                     size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
                   }
                 }

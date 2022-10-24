@@ -570,9 +570,9 @@
                                     if (parseFloat(size.unit_consumption) > 0) {
                                         if (parseFloat(size.size_length) !== parseFloat(this.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(this.singleBom.standard_size)) {
                                             let size_difference = (parseFloat(size.size_length) - parseFloat(this.singleBom.standard_size)).toFixed(4);
-                                            console.log(size.size_length +' size_length = '+size_difference);
-                                            console.log('booking_price = '+size.booking_price);
-                                            console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
+                                            // console.log(size.size_length +' size_length = '+size_difference);
+                                            // console.log('booking_price = '+size.booking_price);
+                                            // console.log('increment = '+parseFloat(size_difference) * parseFloat(increment_value));
                                             size.booking_price = (parseFloat(price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(4);
                                             size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
                                         }

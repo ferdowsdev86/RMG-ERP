@@ -121,7 +121,7 @@
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0">
-                            <input class="form-control float-right" style="width: 250px" type="text"
+                            <input autofocus class="form-control float-right" style="width: 250px" type="text"
                                 v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>

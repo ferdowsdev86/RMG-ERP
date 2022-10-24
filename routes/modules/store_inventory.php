@@ -65,14 +65,31 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
 
     Route::group(['prefix' => 'final_inventory'], function () {
-        Route::resource('/', FinalInventoryController::class);
-        Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
-        Route::get('/get_ware_house_list', 'FinalInventoryController@getWareHouse');
-        Route::get('/get_bin_list_id_wise/{warehouse_id}', 'FinalInventoryController@getBinListIdWise');
-        Route::get('/get_bin_list', 'FinalInventoryController@getBinList');
-        Route::get('/get_warehouse_id_bin_wise/{bin_id}', 'FinalInventoryController@getWareHouseBinWise');
+        Route::resource('/fabric', FinalInventoryController::class);
+        Route::get('/fabric/final_inventory-roll', 'FinalInventoryController@rollList');
+        Route::get('/fabric/get_ware_house_list', 'FinalInventoryController@getWareHouse');
+        Route::get('/fabric/get_bin_list_id_wise/{warehouse_id}', 'FinalInventoryController@getBinListIdWise');
+        Route::get('/fabric/get_bin_list', 'FinalInventoryController@getBinList');
+        Route::get('/fabric/get_warehouse_id_bin_wise/{bin_id}', 'FinalInventoryController@getWareHouseBinWise');
         // Route::post('/', 'FinalInventoryController@store');
+
+        Route::resource('/accessories', AccessoriesController::class);
+        Route::get('/accessories/final_inventory-roll', 'AccessoriesController@rollList');
+        Route::get('/accessories/get_ware_house_list', 'AccessoriesController@getWareHouse');
+        Route::get('/accessories/get_bin_list_id_wise/{warehouse_id}', 'AccessoriesController@getBinListIdWise');
+        Route::get('/accessories/get_bin_list', 'AccessoriesController@getBinList');
+        Route::get('/accessories/get_warehouse_id_bin_wise/{bin_id}', 'AccessoriesController@getWareHouseBinWise');
+       
     });
+
+    // Route::group(['prefix' => 'final_inventory'], function () {
+    //     Route::resource('/', FinalInventoryController::class);
+    //     Route::get('/final_inventory-roll', 'FinalInventoryController@rollList');
+    //     Route::get('/get_ware_house_list', 'FinalInventoryController@getWareHouse');
+    //     Route::get('/get_bin_list_id_wise/{warehouse_id}', 'FinalInventoryController@getBinListIdWise');
+    //     Route::get('/get_bin_list', 'FinalInventoryController@getBinList');
+    //     Route::get('/get_warehouse_id_bin_wise/{bin_id}', 'FinalInventoryController@getWareHouseBinWise');
+    // });
 
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);

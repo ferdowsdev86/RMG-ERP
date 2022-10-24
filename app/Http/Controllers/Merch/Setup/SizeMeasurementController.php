@@ -357,10 +357,10 @@ class SizeMeasurementController extends Controller
 
                     $sizeMeasurement['style_id'] = Style::where(DB::raw('lower(stl_no)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('stl_id');
                     $sizeMeasurement['supplier_id'] = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[1])?$getData[1]:null)))->value('sup_id');
-                    $sizeMeasurement['style_reference'] = $getData[2];
-                    $sizeMeasurement['size'] = $getData[3];
-                    $sizeMeasurement['measurement'] = $getData[4];
-                    $sizeMeasurement['additional_measurement'] = $getData[5];
+                    $sizeMeasurement['style_reference'] =trim($getData[2]);
+                    $sizeMeasurement['size'] = trim($getData[3]);
+                    $sizeMeasurement['measurement'] = trim($getData[4]);
+                    $sizeMeasurement['additional_measurement'] = trim($getData[5]);
                     $sizeMeasurement['created_by'] = auth()->user()->id;
                     $sizeMeasurement['created_at'] = date('Y-m-d H:i:s');
  

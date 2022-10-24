@@ -997,9 +997,9 @@
                 let total_consumption_item = 0;
                 let total_booking_qty = 0;
                 let total_booking_max_qty = 0;
-
-                let size_measurements = [];
-                let actual_qty = 0;
+                let total_booking_value = 0;
+                // let size_measurements = [];
+                // let actual_qty = 0;
                 Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
                     
                     Object.values(po.poSize).forEach((size) => {
@@ -1012,6 +1012,7 @@
                                 {
                                     total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
                                     total_unit_price += parseFloat(size.booking_price);
+                                    total_booking_value += parseFloat(size.booking_value);
                                     total_item++;
                                 }else{
                                     total_booking_price += 0;
@@ -1142,13 +1143,13 @@
                 const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption/total_consumption_item : 0;
                 
                 this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
-                this.singleBom.orderDetails[0].orderBom.booking_unit_price = parseFloat(total_u_price).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.booking_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0)/parseInt(Math.round(total_booking_qty))).toFixed(4) : 0;
                 this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 // this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));
-                this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-               this.singleBom.orderDetails[0].size_details = size_measurements;
+                this.singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value).toFixed(4);
+            //    this.singleBom.orderDetails[0].size_details = size_measurements;
                 // this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 

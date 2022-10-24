@@ -77,14 +77,23 @@
             </ul>
         </li>
         @endif 
+    
         @if (auth()->user()->canany(['Store Final Inventory']))
-        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'final_inventory' ? 'active' : '' }}">
-            <a href="{{ url('/store_inventory/final_inventory') }}" class="iq-waves-effect">
-                <i class="las la-truck-loading"></i>
-                <span>
-                    Final Inventory
-                </span>
-            </a>
+        <li class="@if($segment2 == 'final_inventory') active @endif">
+            <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="final_inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Fabric Inventory'))
+                <li class="@if($segment3 == 'fabric') active @endif">
+                    <a href="{{ url('/store_inventory/final_inventory/fabric') }}"><i class="las la-boxes"></i> Fabric Inventory</a>
+                </li>
+                @endif 
+                @if($user->can('Accessories Inventory'))
+                <li class="@if($segment3 == 'accessories') active @endif">
+                    <a href="{{ url('/store_inventory/final_inventory/accessories') }}"><i class="las la-boxes"></i> Accessories Inventory</a>
+                </li>
+                @endif
+              
+            </ul>
         </li>
         @endif 
 

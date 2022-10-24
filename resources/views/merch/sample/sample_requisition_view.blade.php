@@ -569,7 +569,7 @@
                                                         <th style="width:50%;">
                                                             <p style="margin:0;padding:4px 20px"><strong
                                                                     class="hrad-space">Atten </strong>:
-                                                                {{ $spl_man->as_name }}</p>
+                                                                {{ $spl_man ? $spl_man->as_name : '' }}</p>
                                                             <p style="margin:0;padding:4px 20px"><strong
                                                                     class="hrad-space">Merchandiser </strong>:
                                                                 {{ isset($req_merchandiser->as_name) ? $req_merchandiser->as_name : null }}

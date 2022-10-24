@@ -97,7 +97,29 @@
 
                                     <v-card-text class="card-padding">
                                         <v-container>
-                                            <div class="row">
+                                            <div class="row" v-if="itemListLoader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+
+                                          
                                                 <div class="col">
                                                     <div class="row" id="address">
                                                         <div class="col-sm-12">
@@ -165,6 +187,7 @@
                 itemListView: false,
                 enableReport: false,
                 loading: false,
+                itemListLoader: true,
                 search: "",
                 indentNo: "",
                 headers: [
@@ -365,9 +388,9 @@
 
             itemListViewMethod(data, k) {
                 console.log(data.indent_no);
-
+                this.itemListLoader= true;
                 this.indentNo = data.indent_no;
-
+                
                 this.itemList = [];
                 axios
                     .get(this.url + "/indent_tracking/indent/indent_no", {
@@ -379,6 +402,7 @@
                         console.log(response.data.indent_item_list);
                         this.itemList = response.data.indent_item_list;
                         this.selectItemList.listData.push(response.data.indent_item_list);
+                        this.itemListLoader= false;
                     })
                     .catch((error) => {
                         $(".app-loader").hide();

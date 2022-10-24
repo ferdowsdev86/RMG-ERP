@@ -22,8 +22,7 @@ class FinalInventoryController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        
+    {  
         $data['buyer_list'] = buyer_by_id();
         $data['sup_list'] = supplier_by_id();
         $data['color_list'] = material_color_by_id();

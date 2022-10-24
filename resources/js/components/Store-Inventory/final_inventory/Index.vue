@@ -12,7 +12,7 @@
                                     <v-card-title class="custom-header">
                                         Final Inventory List
                                         <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
+                                        <v-text-field autofocus class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
@@ -403,10 +403,12 @@
                         self.totalPages = response.data.total;
                         self.loading = false;
                         if(self.search.length === 9 && self.tableData.length === 1){
-                        let item = self.tableData[0];
-                        // console.log(self.tableData)
-                        this.addFinalInventory(item, 0)
-                    }
+                            let item = self.tableData[0];
+                            if(parseInt(item.roll_no) === parseInt(self.search)){
+                                this.addFinalInventory(item, 0)
+                            }
+                            
+                        }
                     })
                     .catch((error) => {
                         $(".app-loader").hide();

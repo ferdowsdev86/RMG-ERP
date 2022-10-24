@@ -4,6 +4,7 @@ namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\InspectionMaster;
 use App\Services\Common\CommonService;
 use DB;
 use Illuminate\Http\Request;
@@ -71,11 +72,22 @@ class InitialInventoryController extends Controller
     {
         DB::beginTransaction();
         try {
-            $total_receive_qty = 0;
-            $total_roll_qty = 0;
+            $total_roll_qty = collect($request->pi_data)->sum('roll_qty')??0;
+            $total_receive_qty = collect($request->pi_data)->sum('qty')??0;
+            $inspection = InspectionMaster::updateOrCreate(
+                ['gi_id' => $request->gate_in_id],
+                [
+                    'inspection_date' => date('Y-m-d'),
+                    'type' => $request->mr_cat_id,
+                    'qty' => $total_receive_qty,
+                    'uom' => $request->pkg_uom_id,
+                    'package_qty' => $total_roll_qty,
+                    'width' => $request->width,
+                ]);
+            $insId = $inspection->id;
             foreach ($request->pi_data as $item) {
-                $total_receive_qty += $item['qty'] ?? 0;
-                $total_roll_qty += $item['roll_qty'] ?? 0;
+                // $total_receive_qty += $item['qty'] ?? 0;
+                // $total_roll_qty += $item['roll_qty'] ?? 0;
 
                 $st_child_data = GateInDetails::updateOrCreate(
                     ['gate_in_id' => $request->gate_in_id, 'import_child_pi_id' => $item['import_child_pi_id']],
@@ -95,22 +107,14 @@ class InitialInventoryController extends Controller
                     DB::table('mbm_store_inventory.st_accessories_inspection')->updateOrInsert(
                         ['gi_child_id' => $st_child_data->id],
                         [
+                            'inspection_id' => $insId,
                             'received_qty' => $item['qty'] ?? 0,
                             'acc_code' => substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd'),
                         ]);
                 }
             }
             DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)->update(['width' => $request->width, 'total_roll_qty' => $total_roll_qty, 'total_receive_qty' => $total_receive_qty, 'status' => 2]);
-            DB::table('mbm_store_inventory.st_inspection_master')->updateOrInsert(
-                ['gi_id' => $request->gate_in_id],
-                [
-                    'inspection_date' => date('Y-m-d'),
-                    'type' => $request->mr_cat_id,
-                    'qty' => $total_receive_qty,
-                    'uom' => $request->pkg_uom_id,
-                    'package_qty' => $total_roll_qty,
-                    'width' => $request->width,
-                ]);
+            
             $total_receive_qty = DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $request->import_master_id)->sum('total_receive_qty');
             if ($total_receive_qty < $request->package) {
                 DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['store_receive_status' => 2]);
@@ -284,7 +288,14 @@ class InitialInventoryController extends Controller
                 }
                 return $q;
             });
-
+            $gateChildId = null;
+            if(count($data['value']) > 0){
+                $gateChildId = $data['value'][0]->id;
+            }
+            $data['acc_inspection'] = DB::table('mbm_store_inventory.st_accessories_inspection')
+                ->select('id','acc_code', 'inspection_id')
+                ->where('gi_child_id', $gateChildId)
+                ->first();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -298,9 +309,9 @@ class InitialInventoryController extends Controller
         DB::beginTransaction();
         try {
             $st_inspection_master = $request->master_data;
-            
             $rollData = [
                 'inspection_id' => $st_inspection_master['id'],
+                'gi_child_id' => $st_inspection_master['gi_id'],
                 'sup_roll_no' => $request->roll_no,
                 'roll_no' => date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
                 'inv_width' => $st_inspection_master['width'],

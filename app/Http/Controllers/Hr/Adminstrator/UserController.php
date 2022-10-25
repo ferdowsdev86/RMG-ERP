@@ -11,8 +11,9 @@ use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cache;
-use DB,DataTables,Hash,Validator,Auth;
+use DB,DataTables,Hash,Validator,Auth,Excel;
 use Spatie\Permission\Models\Permission;
+use App\Imports\HR\addPermissionImport;
 
 class UserController extends Controller
 {
@@ -724,4 +725,168 @@ class UserController extends Controller
             return $d->grade_sequence;
         })->toArray();
     }
+
+    public function addPermissionList(Request $request)
+    {
+       $data['permissions'] = Permission::orderBy('module','asc')->get();
+       return view('hr.adminstrator.add-permission', compact('data'));
+    }
+    public function excelDataUpload(Request $request)
+    {
+        
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            $getId = array();
+		    if ($request->hasFile('excelDataFile')) {
+                $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
+                if($extension!='xlsx' && $extension!='xls')
+                {
+                    $data["message"] = "Only .xls or .xlsx file supported!";
+                    return $data;
+                }
+              
+               }
+             
+
+               if ($extension=='xlsx' || $extension=='xls')
+               { 
+
+                $TC = Excel::toArray(new addPermissionImport, request()->file('excelDataFile'));
+
+                    foreach ($TC[0] as $x =>$getData) {
+                        if(DB::table('permissions')->where('name',$getData[0])->where('module',$getData[1])->where('groups',$getData[2])->exists())
+                        {
+                            $data["message"] = "This record already used!";
+                            continue;
+                        }
+                        elseif($x==0)
+                        {
+                         continue;
+                        }
+                        else{
+                            $permission= new Permission();
+                            $permission->name = trim($getData[0]);
+                            $permission->module = trim($getData[1]);
+                            $permission->groups = trim($getData[2]);
+                            $permission->created_at = date('Y-m-d H:i:s');
+                            $permission->save();
+                            $getId[] = $permission->id;
+
+                        }
+                        } 
+			            }
+                else
+                {
+                    $data["message"] = "File not Found!";
+                    return $data;
+                }
+                $data["id"]= $getId;
+                $data["value"] = Permission::whereIn('id',$getId)
+                ->get();
+                $data['status'] = true;
+                $data["message"] = "Excel upload successfully.";
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollback();
+                $data["message"] = $e->getMessage();
+                return response($data);
+            }
+            return response()->json($data);
+
+        }
+
+        public function addPermission(Request $request)
+        {
+            //
+                $data['status'] = false;
+        
+                $validator = Validator::make($request->all(), [
+                    "name" => "required",
+                    "module" => "required",
+                    "groups" => "required"
+                ]);
+        
+                if ($validator->fails()) {
+                    foreach ($validator->errors()->all() as $message) {
+                        $data["message"][] = $message;
+                    }
+                    return $data;
+                }
+    
+                if(DB::table('permissions')->where([['name',$request->name],['module',$request->module],['groups',$request->groups]])->exists())
+                {
+                    $data["message"] = "This record already used!";
+                    return $data;
+                }
+        
+                DB::beginTransaction();
+                try {
+                        $permission = new Permission();
+                        $permission->name = $request->name;
+                        $permission->groups = $request->groups;
+                        $permission->module = $request->module;
+                        $permission->save();
+        
+                    $data['status'] = true;
+                    $data['message'] = 'Data Saved Successfully';
+        
+                  
+                    $data["value"] = $permission;
+        
+                    DB::commit();
+                } catch (\Throwable $th) {
+                    DB::rollback();
+                    $data['message'] = $th->getMessage();
+                }
+                return response()->json($data);
+        }
+
+        public function updatePermission(Request $request, $id)
+        {
+              //
+              $input = $request->all();
+              $data['status'] = false;
+      
+              $validator = Validator::make($request->all(), [
+                "name" => "required",
+                "module" => "required",
+                "groups" => "required"
+               
+              ]);
+      
+              if ($validator->fails()) {
+                  foreach ($validator->errors()->all() as $message) {
+                      $data["message"][] = $message;
+                  }
+                  return $data;
+              }
+              else{
+                  if(DB::table('permissions')->where([['name',$request->name],['module',$request->module],['groups',$request->groups],['id','<>',$request->id]])->exists())
+                  {
+                      $data["message"] = "This record already used!";
+                      return $data;
+                  }
+              }
+      
+            
+              DB::beginTransaction();
+              try {
+      
+                  $permission = Permission::find($id);
+                  $permission->update(collect($request->all())->except(['id','index'])->merge([
+                      'updated_by'=>auth()->user()->id
+                  ])->all());
+      
+                  $data['status'] = true;
+                  $data['message'] = 'Data Update Successfully';
+                  
+                  $data["value"] = Permission::findOrFail($id);
+                  DB::commit();
+              } catch (\Throwable $th) {
+                  DB::rollback();
+                  $data['message'] = $th->getMessage();
+              }
+              return response()->json($data);
+        }
 }

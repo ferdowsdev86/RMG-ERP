@@ -410,9 +410,9 @@ Route::get('hr/shift_roaster/roaster_updated_changes', 'Hr\ShiftRoaster\ShiftRoa
 
 
 //Leave approval for worker
-Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance','middleware' => ['permission:Manage Leave']], function(){
+Route::group(['prefix' => 'hr/timeattendance/','namespace' => 'Hr\TimeAttendance'], function(){
 
-	Route::get('leave-entry',  'LeaveWorkerController@showForm');
+	Route::get('leave-entry',  'LeaveWorkerController@showForm')->middleware(['permission:Manage Leave']);
 	Route::post('get-leave-balance',  'LeaveWorkerController@getLeaveBalance');
 	Route::get('get-leave-balance-by-year',  'LeaveWorkerController@yearLeaveBalance');
 	Route::post('split-leave-days',  'LeaveWorkerController@splitDays');

@@ -366,7 +366,9 @@
                     self.loading = false;
                     if(self.search.length === 9 && self.tableData.length === 1){
                         let item = self.tableData[0];
-                        this.inspectionAction(item, 1)
+                        if(parseInt(item.roll_no) === parseInt(self.search)){
+                            this.inspectionAction(item, 1)
+                        }
                     }
                 })
                 .catch((error) => {

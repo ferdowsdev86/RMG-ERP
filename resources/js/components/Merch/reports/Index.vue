@@ -1340,11 +1340,12 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
-            // this.filter();
+            this.filter();
             // console.log(this.fields);
         } else {
             this.fields.report_type = this.getType[0]["value"];
             this.reportChange();
+            this.filter();
         }
     },
 };

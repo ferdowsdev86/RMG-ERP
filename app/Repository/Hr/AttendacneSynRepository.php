@@ -50,14 +50,14 @@ class AttendacneSynRepository
                     // $data= json_decode( json_encode($n), true);
                     $data= $n;
                     $s = $this->attDataProcess($data);
-                    return $s;
                     if($s == 'success' && $flag == 0){
-                        $lastSynTime = end($data)['entry_at']??'';
+                        $lastArray = collect($n)->last();
+                        $lastSynTime = $lastArray->entry_at??'';
                     }else{
                         $flag = 1;
                     }
                 }
-                //dd("HI");
+                
                 if($lastSynTime != ''){
                     if($getlastSynTime != ''){
                         DB::table('hr_attsyn_setup')->update(['syn_time' => $lastSynTime]);

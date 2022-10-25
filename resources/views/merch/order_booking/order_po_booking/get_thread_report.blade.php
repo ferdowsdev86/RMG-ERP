@@ -19,6 +19,7 @@
         <table class="table table-bordered" style="width: 100%;">
             @foreach ($bookingDetails as $key => $booking )
                 @if($key == 0)
+                @if ($buyer_id != 47)
                         <tr class="text-left">
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>
@@ -30,6 +31,7 @@
                             @endif
                         </tr>
                        
+                 @endif      
                  @endif      
             @endforeach
         </table>

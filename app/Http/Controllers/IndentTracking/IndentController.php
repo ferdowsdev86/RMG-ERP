@@ -26,7 +26,7 @@ class IndentController extends Controller
         $collection = Indent::whereHas("indent_child", function ($q) {
             $q->whereBetween("input_date", [
                 (new Carbon())
-                    ->subDays(30)
+                    ->subDays(3)
                     ->startOfDay()
                     ->toDateString(),
                 (new Carbon())
@@ -35,32 +35,56 @@ class IndentController extends Controller
                     ->toDateString(),
             ]);
         })
-            ->with("forGetDepartmentName", "indent_child", "indent_grn")
+            ->with("forGetDepartmentName", "indent_child")
             ->orderBy("input_date", "desc")
             ->get();
 
         $data["indent"] = $collection->map(function ($item, $key) {
-            if (!empty($item->indent_grn)) {
-                $totalIndentQuantity = $item->indent_grn->sum(
-                    "indent_quantity"
-                );
-                $totalReceiveQuantity = $item->indent_grn->sum(
-                    "receive_quantity"
-                );
-                $totalReceiveQuantity == 0
-                    ? ($result = 0)
-                    : ($result =
-                        ($totalReceiveQuantity / $totalIndentQuantity) * 100);
-            } else {
-                $result = 0;
+            $c = 0;
+            $p = 0;
+            foreach ($item->indent_child as $indentChild) {
+                $check = $indentChild->indent_no;
+
+                $indentGRN = IndentGRN::where(
+                    "indent_no",
+                    $indentChild->indent_no
+                )
+                    ->where("item_code", $indentChild->item_code)
+                    ->first();
+
+                if (!empty($indentGRN)) {
+                    $totalIndentQuantity = $indentGRN->indent_quantity;
+                    $totalReceiveQuantity = $indentGRN->receive_quantity;
+                    $totalReceiveQuantity == 0
+                        ? ($result = 0)
+                        : ($result =
+                            ($totalReceiveQuantity / $totalIndentQuantity) *
+                            100);
+                } else {
+                    $result = 0;
+                }
+
+                if ($result == 0) {
+                    $status = "Pending";
+                    $p++;
+                }
+                if ($result >= 90) {
+                    $status = "Complete";
+                    $c++;
+                }
             }
-            if ($result == 0) {
-                $status = "Pending";
-            } elseif ($result >= 90) {
+
+            if (count($item->indent_child) == $c) {
                 $status = "Complete";
+            } elseif (count($item->indent_child) == $p) {
+                $status = "Pending";
             } else {
                 $status = "Partial Complete";
             }
+
+            //   if($check == '22CEG1014'){
+            //     dd($item->indent_child , $c ,$p ,$status,$result);
+            //   }
 
             if ($item->priority == "V") {
                 $priorityStatus = "Very important";
@@ -92,7 +116,7 @@ class IndentController extends Controller
         $data["indent"] = Indent::whereHas("indent_child", function ($q) {
             $q->whereBetween("input_date", [
                 (new Carbon())
-                    ->subDays(90)
+                    ->subDays(3)
                     ->startOfDay()
                     ->toDateString(),
                 (new Carbon())
@@ -127,33 +151,56 @@ class IndentController extends Controller
                 $q->whereIn("unit", $unit);
             }
         })
-            ->with("forGetDepartmentName", "indent_child", "indent_grn")
+            ->with("forGetDepartmentName", "indent_child")
             ->orderBy("input_date", "desc")
             ->get();
 
         $data["indent"] = $collection->map(function ($item, $key) {
-            if (!empty($item->indent_grn)) {
-                $totalIndentQuantity = $item->indent_grn->sum(
-                    "indent_quantity"
-                );
-                $totalReceiveQuantity = $item->indent_grn->sum(
-                    "receive_quantity"
-                );
-                $totalReceiveQuantity == 0
-                    ? ($result = 0)
-                    : ($result =
-                        ($totalReceiveQuantity / $totalIndentQuantity) * 100);
-            } else {
-                $result = 0;
+            $c = 0;
+            $p = 0;
+            foreach ($item->indent_child as $indentChild) {
+                $check = $indentChild->indent_no;
+
+                $indentGRN = IndentGRN::where(
+                    "indent_no",
+                    $indentChild->indent_no
+                )
+                    ->where("item_code", $indentChild->item_code)
+                    ->first();
+
+                if (!empty($indentGRN)) {
+                    $totalIndentQuantity = $indentGRN->indent_quantity;
+                    $totalReceiveQuantity = $indentGRN->receive_quantity;
+                    $totalReceiveQuantity == 0
+                        ? ($result = 0)
+                        : ($result =
+                            ($totalReceiveQuantity / $totalIndentQuantity) *
+                            100);
+                } else {
+                    $result = 0;
+                }
+
+                if ($result == 0) {
+                    $status = "Pending";
+                    $p++;
+                }
+                if ($result >= 90) {
+                    $status = "Complete";
+                    $c++;
+                }
             }
 
-            if ($result == 0) {
-                $status = "Pending";
-            } elseif ($result >= 90) {
+            if (count($item->indent_child) == $c) {
                 $status = "Complete";
+            } elseif (count($item->indent_child) == $p) {
+                $status = "Pending";
             } else {
                 $status = "Partial Complete";
             }
+
+            //   if($check == '22CEG1014'){
+            //     dd($item->indent_child , $c ,$p ,$status,$result);
+            //   }
 
             if ($item->priority == "V") {
                 $priorityStatus = "Very important";
@@ -162,7 +209,6 @@ class IndentController extends Controller
             } else {
                 $priorityStatus = "Normal";
             }
-
             $department = IndentDepartment::pluck("name", "code");
             $item->department = $item->forGetDepartmentName->department_code
                 ? $department[
@@ -379,26 +425,44 @@ class IndentController extends Controller
                 ->get();
 
             $data["indent"] = $collection->map(function ($item, $key) {
-                if (!empty($item->indent_grn)) {
-                    $totalIndentQuantity = $item->indent_grn->sum(
-                        "indent_quantity"
-                    );
-                    $totalReceiveQuantity = $item->indent_grn->sum(
-                        "receive_quantity"
-                    );
-                    $totalReceiveQuantity == 0
-                        ? ($result = 0)
-                        : ($result =
-                            ($totalReceiveQuantity / $totalIndentQuantity) *
-                            100);
-                } else {
-                    $result = 0;
+                $c = 0;
+                $p = 0;
+                foreach ($item->indent_child as $indentChild) {
+                    $check = $indentChild->indent_no;
+
+                    $indentGRN = IndentGRN::where(
+                        "indent_no",
+                        $indentChild->indent_no
+                    )
+                        ->where("item_code", $indentChild->item_code)
+                        ->first();
+
+                    if (!empty($indentGRN)) {
+                        $totalIndentQuantity = $indentGRN->indent_quantity;
+                        $totalReceiveQuantity = $indentGRN->receive_quantity;
+                        $totalReceiveQuantity == 0
+                            ? ($result = 0)
+                            : ($result =
+                                ($totalReceiveQuantity / $totalIndentQuantity) *
+                                100);
+                    } else {
+                        $result = 0;
+                    }
+
+                    if ($result == 0) {
+                        $status = "Pending";
+                        $p++;
+                    }
+                    if ($result >= 90) {
+                        $status = "Complete";
+                        $c++;
+                    }
                 }
 
-                if ($result == 0) {
-                    $status = "Pending";
-                } elseif ($result >= 90) {
+                if (count($item->indent_child) == $c) {
                     $status = "Complete";
+                } elseif (count($item->indent_child) == $p) {
+                    $status = "Pending";
                 } else {
                     $status = "Partial Complete";
                 }
@@ -461,31 +525,49 @@ class IndentController extends Controller
                     $q->whereIn("unit", $unit);
                 }
             })
-                ->with("forGetDepartmentName", "indent_child", "indent_grn")
+                ->with("forGetDepartmentName", "indent_child")
                 ->orderBy("input_date", "desc")
                 ->get();
 
             $indent = $collection->map(function ($item, $key) {
-                if (!empty($item->indent_grn)) {
-                    $totalIndentQuantity = $item->indent_grn->sum(
-                        "indent_quantity"
-                    );
-                    $totalReceiveQuantity = $item->indent_grn->sum(
-                        "receive_quantity"
-                    );
-                    $totalReceiveQuantity == 0
-                        ? ($result = 0)
-                        : ($result =
-                            ($totalReceiveQuantity / $totalIndentQuantity) *
-                            100);
-                } else {
-                    $result = 0;
+                $c = 0;
+                $p = 0;
+                foreach ($item->indent_child as $indentChild) {
+                    $check = $indentChild->indent_no;
+
+                    $indentGRN = IndentGRN::where(
+                        "indent_no",
+                        $indentChild->indent_no
+                    )
+                        ->where("item_code", $indentChild->item_code)
+                        ->first();
+
+                    if (!empty($indentGRN)) {
+                        $totalIndentQuantity = $indentGRN->indent_quantity;
+                        $totalReceiveQuantity = $indentGRN->receive_quantity;
+                        $totalReceiveQuantity == 0
+                            ? ($result = 0)
+                            : ($result =
+                                ($totalReceiveQuantity / $totalIndentQuantity) *
+                                100);
+                    } else {
+                        $result = 0;
+                    }
+
+                    if ($result == 0) {
+                        $status = "Pending";
+                        $p++;
+                    }
+                    if ($result >= 90) {
+                        $status = "Complete";
+                        $c++;
+                    }
                 }
 
-                if ($result == 0) {
-                    $status = "Pending";
-                } elseif ($result >= 90) {
+                if (count($item->indent_child) == $c) {
                     $status = "Complete";
+                } elseif (count($item->indent_child) == $p) {
+                    $status = "Pending";
                 } else {
                     $status = "Partial Complete";
                 }

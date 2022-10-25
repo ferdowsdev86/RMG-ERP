@@ -128,6 +128,8 @@
                                                                             <tr>
                                                                                 <th scope="col" style="background-color: #e5faff;">Sl.</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Item Name</th>
+                                                                                <th scope="col" style="background-color: #e5faff;">Indent Qty</th>
+                                                                                <th scope="col" style="background-color: #e5faff;">Receive Qty</th>
                                                                                 <th scope="col" style="background-color: #e5faff;">Status</th>
                                                                             </tr>
                                                                         </thead>
@@ -135,7 +137,8 @@
                                                                             <tr v-for="(item,i) in itemList" :key="i">
                                                                                 <td>{{i=i+1}}</td>
                                                                                 <td>{{item.indent_library.item_name !=null ? item.indent_library.item_name:''}}</td>
-
+                                                                                <td>{{item.totalIndentQuantity !=null ? item.totalIndentQuantity:''}}</td>
+                                                                                <td>{{item.totalReceiveQuantity !=null ? item.totalReceiveQuantity:''}}</td>
                                                                                 <td>
                                                                                     <p v-if="item.status=='Complete'" style="color: green; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Complete</p>
                                                                                     <p v-if="item.status=='Partial Complete'" style="color: orange; margin-bottom: 0px !important; font-size: 15px; font-weight: bold;">Partial Complete</p>

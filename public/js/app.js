@@ -40523,20 +40523,28 @@ __webpack_require__.r(__webpack_exports__);
       var texCount = d.texCount;
       var tex = JSON.parse(JSON.stringify(texCount));
       var texData = tex;
-      var first_po_shade_tex = this.singleBom.orderDetails[0].orderPo[0].shades[0].tex;
+      var first_po_shade_tex = d.shades[0].tex;
 
       if (d.clr_id) {
         Object.values(texData).forEach(function (txData) {
-          Object.values(first_po_shade_tex).forEach(function (tex) {
-            if (parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0) {
-              txData.brand = tex.brand;
-              txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-              var len = parseInt(txData.length);
-              var bk_qty = len > 0 ? Math.round(_this3.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption / len) : 0;
-              txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-              txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
-            }
-          });
+          // Object.values(first_po_shade_tex).forEach((tex) => {
+          //     if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
+          //         console.log('A');
+          //         txData.brand = tex.brand;
+          //         txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
+          //         let len = parseInt(txData.length);
+          //         let bk_qty = len > 0 ? Math.round((d.qty * txData.unit_consumption) / len) : 0;
+          //         txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+          //         txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
+          //     }else{
+          //          console.log('B');
+          txData.brand = tex.brand;
+          txData.unit_consumption = 0;
+          var len = parseInt(txData.length);
+          var bk_qty = 0;
+          txData.req_qty = 0;
+          txData.total_value = 0; //     }
+          // });
         });
       }
 
@@ -40615,7 +40623,9 @@ __webpack_require__.r(__webpack_exports__);
 
         Object.values(d.shades).forEach(function (s) {
           Object.values(s.tex).forEach(function (t) {
-            if (parseFloat(t.unit_consumption) > 0) {
+            console.log("Shade = ".concat(s.shade_id, " and text ").concat(t.tex_name, " unit consumption ").concat(t.unit_consumption));
+
+            if (parseFloat(t.unit_consumption) > 0 && s.shade_id) {
               var qty = d.qty > 0 ? d.qty : 0;
               var len = parseInt(t.length);
               var bk_qty = Math.round(d.qty * t.unit_consumption / len);
@@ -40657,9 +40667,26 @@ __webpack_require__.r(__webpack_exports__);
         t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
       }
     },
+    conePrice: function conePrice(t, qty) {
+      if (isNaN(t.price) || parseFloat(t.price) < 0) {
+        t.price = '';
+        $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
+      } else {
+        var len = parseInt(t.length);
+        var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+
+        if (!t.req_qty) {
+          var bk_qty = Math.round(qty * cons / len);
+          t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+        } // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+
+
+        t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
+      }
+    },
     coneConsumption: function coneConsumption(t, qty) {
       if (isNaN(t.req_qty) || parseFloat(t.req_qty) < 0) {
-        t.unit_consumption = '';
+        t.req_qty = '';
         $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
       } else {
         var len = parseInt(t.length);
@@ -40752,11 +40779,11 @@ __webpack_require__.r(__webpack_exports__);
             }
           });
           s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
-          s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-
-          if (parseFloat(t.unit_consumption) !== 0) {
-            this.setSameTexValue(t, orderDeta);
-          } // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
+          s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0; // if(parseFloat(t.unit_consumption) !== 0)
+          // {
+          //     this.setSameTexValue(t,d,orderDeta);
+          // }
+          // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
           // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
           // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
           // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
@@ -40766,7 +40793,6 @@ __webpack_require__.r(__webpack_exports__);
           //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
           // }else{
           //     this.priceFlag = false;
-
 
           setTimeout(function () {
             _this5.onLoadTotalCalculation();
@@ -40831,9 +40857,9 @@ __webpack_require__.r(__webpack_exports__);
       //     this.priceFlag = false;
       // }
     },
-    setSameTexValue: function setSameTexValue(t, orderDeta) {
+    setSameTexValue: function setSameTexValue(t, d, orderDeta) {
       var first_po_shade_tex = {};
-      var shade_tex = orderDeta.orderPo[0].shades[0].tex;
+      var shade_tex = d.shades[0].tex;
 
       if (Object.values(shade_tex).filter(function (tex) {
         return parseInt(tex.id) === parseInt(t.id);
@@ -40888,13 +40914,30 @@ __webpack_require__.r(__webpack_exports__);
                 var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
                 tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
                 tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+              } else {
+                tex.unit_consumption = 0;
+                tex.brand = _this6.brand;
+
+                var _len = parseInt(tex.length);
+
+                var _bk_qty = 0;
+                tex.req_qty = 0;
+                tex.total_value = 0;
               }
             });
-
-            _this6.onLoadTotalCalculation();
           } else {
+            Object.values(s.tex).forEach(function (tex) {
+              tex.unit_consumption = 0;
+              tex.brand = _this6.brand;
+              var len = parseInt(tex.length);
+              var bk_qty = 0;
+              tex.req_qty = 0;
+              tex.total_value = 0;
+            });
             $.notify(response.data.message, response.data.type);
           }
+
+          _this6.onLoadTotalCalculation();
         })["catch"](function (error) {
           console.log(error);
           _this6.errors = true;
@@ -41039,16 +41082,22 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
     if (d.clr_id) {
       Object.values(texData).forEach(function (txData) {
-        Object.values(first_po_shade_tex).forEach(function (tex) {
-          if (parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0) {
-            txData.brand = tex.brand;
-            txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-            var len = parseInt(txData.length);
-            var bk_qty = len > 0 ? Math.round(_this4.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption / len) : 0;
-            txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-            txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
-          }
-        });
+        // Object.values(first_po_shade_tex).forEach((tex) => {
+        //     if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
+        //         txData.brand = tex.brand;
+        //         txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
+        //         let len = parseInt(txData.length);
+        //         let bk_qty = len > 0 ? Math.round((this.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption) / len) : 0;
+        //         txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+        //         txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
+        //     }
+        // });
+        txData.brand = tex.brand;
+        txData.unit_consumption = 0;
+        var len = parseInt(txData.length);
+        var bk_qty = 0;
+        txData.req_qty = 0;
+        txData.total_value = 0;
       });
     }
 
@@ -41079,7 +41128,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   }), _defineProperty(_methods, "totalGarmentsQty", function totalGarmentsQty() {
     var total_garments_qty = 0;
     Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
-      if (parseFloat(po.qty) > 0 && po.color_name) {
+      if (parseFloat(po.qty) > 0 && po.color_name && po.checked) {
         total_garments_qty += parseFloat(po.qty);
       } else {
         total_garments_qty += 0;
@@ -41120,7 +41169,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       Object.values(d.shades).forEach(function (s) {
         Object.values(s.tex).forEach(function (t) {
-          if (parseFloat(t.unit_consumption) > 0) {
+          if (parseFloat(t.unit_consumption) > 0 && s.shade_id) {
             var qty = d.qty > 0 ? d.qty : 0;
             var len = parseInt(t.length);
             var bk_qty = Math.round(d.qty * t.unit_consumption / len);
@@ -41157,6 +41206,22 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
       var bk_qty = Math.round(qty * cons / len);
       t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty; // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+
+      t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
+    }
+  }), _defineProperty(_methods, "conePrice", function conePrice(t, qty) {
+    if (isNaN(t.price) || parseFloat(t.price) < 0) {
+      t.price = '';
+      $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
+    } else {
+      var len = parseInt(t.length);
+      var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+
+      if (!t.req_qty) {
+        var bk_qty = Math.round(qty * cons / len);
+        t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+      } // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+
 
       t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
     }
@@ -41253,11 +41318,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         });
         s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
-        s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-
-        if (parseFloat(t.unit_consumption) !== 0) {
-          this.setSameTexValue(t, orderDeta);
-        } // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
+        s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0; // if(parseFloat(t.unit_consumption) !== 0)
+        // {
+        //     this.setSameTexValue(t,orderDeta);
+        // }
+        // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
         // Object.values(orderDeta.orderPo).forEach((po) => {
         //     Object.values(po.shades).forEach((shade) => {
         //         Object.values(shade.tex).forEach((tex) => {
@@ -41287,7 +41352,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
         // }else{
         //     this.priceFlag = false;
-
 
         setTimeout(function () {
           _this6.onLoadTotalCalculation();
@@ -41350,9 +41414,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     // }else{
     //     this.priceFlag = false;
     // }
-  }), _defineProperty(_methods, "setSameTexValue", function setSameTexValue(t, orderDeta) {
+  }), _defineProperty(_methods, "setSameTexValue", function setSameTexValue(t, d, orderDeta) {
     var first_po_shade_tex = {};
-    var shade_tex = orderDeta.orderPo[0].shades[0].tex;
+    var shade_tex = d.shades[0].tex;
 
     if (Object.values(shade_tex).filter(function (tex) {
       return parseInt(tex.id) === parseInt(t.id);
@@ -41406,13 +41470,30 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
               var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
               tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
               tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+            } else {
+              tex.unit_consumption = 0;
+              tex.brand = _this7.brand;
+
+              var _len = parseInt(tex.length);
+
+              var _bk_qty = 0;
+              tex.req_qty = 0;
+              tex.total_value = 0;
             }
           });
-
-          _this7.onLoadTotalCalculation();
         } else {
+          Object.values(s.tex).forEach(function (tex) {
+            tex.unit_consumption = 0;
+            tex.brand = _this7.brand;
+            var len = parseInt(tex.length);
+            var bk_qty = 0;
+            tex.req_qty = 0;
+            tex.total_value = 0;
+          });
           $.notify(response.data.message, response.data.type);
         }
+
+        _this7.onLoadTotalCalculation();
       })["catch"](function (error) {
         console.log(error);
         _this7.errors = true;
@@ -162349,9 +162430,35 @@ var render = function render() {
                 }]
               }
             })]), _vm._v(" "), _c("td", {
-              staticClass: "text-right"
-            }, [_vm._v(_vm._s(t.price))]), _vm._v(" "), _c("td", {
-              staticClass: "text-right"
+              staticClass: "text-right",
+              "class": t.price ? "table-warning" : "table-danger"
+            }, [_c("input", {
+              directives: [{
+                name: "model",
+                rawName: "v-model",
+                value: t.price,
+                expression: "t.price"
+              }],
+              staticClass: "form-control text-right bg-white",
+              attrs: {
+                type: "text",
+                id: "price-".concat(sIndx + tIndx)
+              },
+              domProps: {
+                value: t.price
+              },
+              on: {
+                input: [function ($event) {
+                  if ($event.target.composing) return;
+
+                  _vm.$set(t, "price", $event.target.value);
+                }, function ($event) {
+                  return _vm.conePrice(t, d.qty);
+                }]
+              }
+            })]), _vm._v(" "), _c("td", {
+              staticClass: "text-right",
+              "class": t.req_qty ? "table-warning" : "table-danger"
             }, [_c("input", {
               directives: [{
                 name: "model",
@@ -163086,9 +163193,35 @@ var render = function render() {
                 }]
               }
             })]), _vm._v(" "), _c("td", {
-              staticClass: "text-right"
-            }, [_vm._v(_vm._s(t.price))]), _vm._v(" "), _c("td", {
-              staticClass: "text-right"
+              staticClass: "text-right",
+              "class": t.price ? "table-warning" : "table-danger"
+            }, [_c("input", {
+              directives: [{
+                name: "model",
+                rawName: "v-model",
+                value: t.price,
+                expression: "t.price"
+              }],
+              staticClass: "form-control text-right bg-white",
+              attrs: {
+                type: "text",
+                id: "price-".concat(sIndx + tIndx)
+              },
+              domProps: {
+                value: t.price
+              },
+              on: {
+                input: [function ($event) {
+                  if ($event.target.composing) return;
+
+                  _vm.$set(t, "price", $event.target.value);
+                }, function ($event) {
+                  return _vm.conePrice(t, d.qty);
+                }]
+              }
+            })]), _vm._v(" "), _c("td", {
+              staticClass: "text-right",
+              "class": t.req_qty ? "table-warning" : "table-danger"
             }, [_c("input", {
               directives: [{
                 name: "model",
@@ -163187,7 +163320,7 @@ var render = function render() {
     }, [_vm._v(" " + _vm._s(parseFloat(_vm.garments_qty).toFixed(4)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       attrs: {
-        colspan: orderDeta.orderPo[0].texCount.length
+        colspan: _vm.singleBom.orderDetails[0].orderPo[0].totalTexCount
       }
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -245238,7 +245371,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-798e2d88]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88]{\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88]{\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88]{\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88]{\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index:999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88]{\n  top: 100px;\n  width: 900px;\n    margin: 0 auto;\n  background: white;\n  border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88]{\n    z-index:9999;\n}\n.bg-yellow[data-v-798e2d88]{\n    background-color:yellow;\n}\n", ""]);
 
 // exports
 
@@ -245523,7 +245656,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\n  margin-bottom: 10px;\n  position: relative;\n  top: 0px;\n  /* left: 574px; */\n}\n.icon-input i[data-v-3c4701c4] {\n  position: absolute;\n  top: 0;\n  right: 0px;\n  width: 30px;\n  height: 35px;\n  background: #0796a5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 0 6px 6px 0;\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\n    position: absolute;\n  left: 0px;\n  top: 69px;\n  z-index: 999;\n  border: 1px solid #dee2e6;\n  background: white;\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\n    position: -webkit-sticky;\n    position: sticky;\n    top:0;\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\n    page-break-inside:avoid;\n    -moz-column-break-inside: avoid;\n         break-inside: avoid;\n    overflow-wrap: break-word;\n    word-wrap: break-word;\n    -ms-word-break: keep-all;\n    word-break: keep-all;\n    -webkit-hyphens: auto;\n    hyphens: auto;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  /* left: 574px; */\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.keeptogether[data-v-3c4701c4] {\r\n    page-break-inside:avoid;\r\n    -moz-column-break-inside: avoid;\r\n         break-inside: avoid;\r\n    overflow-wrap: break-word;\r\n    word-wrap: break-word;\r\n    -ms-word-break: keep-all;\r\n    word-break: keep-all;\r\n    -webkit-hyphens: auto;\r\n    hyphens: auto;\n}\r\n", ""]);
 
 // exports
 

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class IndentLibrary extends Model
 {
     protected $connection = 'oracle';
-	protected $table = 'indent_library';
+	protected $table = 'indent_item_library_view';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

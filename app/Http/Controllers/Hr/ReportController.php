@@ -63,8 +63,8 @@ class ReportController extends Controller
 
             $unit[$u]['present'] = array_sum($present[$u]);
             $unit[$u]['name'] = $all_unit[$u]['hr_unit_name'];
-            // 138,214,219,229,231,306,343,349,353,351,356,378
-            $op = ($present[$u][138]??0)+($present[$u][214]??0)+($present[$u][219]??0)+($present[$u][229]??0)+($present[$u][231]??0)+($present[$u][306]??0)+($present[$u][343]??0)+($present[$u][349]??0)+($present[$u][351]??0)+($present[$u][353]??0)+($present[$u][356]??0)+($present[$u][378]??0);
+            // 138,214,219,229,231,306,343,349,353,351,356,378,373
+            $op = ($present[$u][138]??0)+($present[$u][214]??0)+($present[$u][219]??0)+($present[$u][229]??0)+($present[$u][231]??0)+($present[$u][306]??0)+($present[$u][343]??0)+($present[$u][349]??0)+($present[$u][351]??0)+($present[$u][353]??0)+($present[$u][356]??0)+($present[$u][378]??0)+($present[$u][373]??0);
             $unit[$u]['operator'] = $op;
 
             $mmr = round(($unit[$u]['present']/($op < 1?1:$op)),2);

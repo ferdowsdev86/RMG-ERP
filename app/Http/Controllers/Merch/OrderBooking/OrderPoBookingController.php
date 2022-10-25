@@ -478,8 +478,9 @@ class OrderPoBookingController extends Controller
             $excel_data['color'] = $color;
             $excel_data['buyer_id'] = $buyer_id;
             $excel_data['article'] = $article;
+            $excel_data['total_booking_qty_master'] = $total_booking_qty_master;
             $excel_data['greige_order_qty'] = $greige_order_qty;
-            $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$greige_order_qty.'.xlsx';
+            $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$total_booking_qty_master.'.xlsx';
             return Excel::download(new OrderPOBookingReportThreadExcel($excel_data), $filename);
         }
      

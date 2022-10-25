@@ -36,10 +36,25 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="row justify-content-center">
+                        <div class="col">
+                            <a @click="printSlip(data.acc_inspection !==null?data.acc_inspection.acc_code:'')">
+                                <barcode
+                                    :value="
+                                        data.acc_inspection !==null?data.acc_inspection.acc_code:''
+                                    "
+                                    tag="svg"
+                                    :options="{
+                                        height: 25,
+                                        width: 0.8,
+                                        displayValue: false,
+                                    }"
+                                ></barcode>
+                            </a>
+                        </div>
+                    </div>      
+                    <div class="modal-content-result content-result"
+                        id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div
@@ -130,9 +145,7 @@
                                                             acc_item.receive_qty
                                                         "
                                                         class="form-control p-0"
-                                                        style="
-                                                            text-align: center;
-                                                        "
+                                                        style=" text-align: center;"
                                                         autocomplete="off"
                                                     />
                                                 </td>

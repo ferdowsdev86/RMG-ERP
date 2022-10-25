@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\AccessoriesInspection;
-use App\Http\Resources\Storeinventory\AccessoriesListResource;
+use App\Http\Resources\StoreInventory\AccessoriesListResource;
 
 class OnePointFiveInspectionController extends Controller
 {

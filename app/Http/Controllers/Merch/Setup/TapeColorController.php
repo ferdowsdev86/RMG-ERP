@@ -244,7 +244,7 @@ class TapeColorController extends Controller
                         else{
                             $tapeColor= new MrTapeColor();
                             $tapeColor->supplier_id = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id');
-                            $tapeColor->tape_color = $getData[1];
+                            $tapeColor->tape_color = trim($getData[1]);
                             $tapeColor->created_by = auth()->user()->id;
                             $tapeColor->created_at = date('Y-m-d H:i:s');
                             $tapeColor->save();

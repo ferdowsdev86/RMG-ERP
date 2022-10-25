@@ -10,9 +10,9 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Final Inventory List
+                                        Fabric Inventory List
                                         <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
+                                        <v-text-field autofocus class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
@@ -196,7 +196,7 @@
 </template>
 <script>
     export default {
-        name: "FinalInventory",
+        name: "finalInventory",
         data() {
             return {
                 url: window.location.origin,
@@ -388,7 +388,7 @@
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/final_inventory-roll", {
+                    .get(this.url + "/store_inventory/final_inventory/fabric/final_inventory-roll", {
                         params: {
                             search: self.search,
                             columns: self.headers,
@@ -403,10 +403,12 @@
                         self.totalPages = response.data.total;
                         self.loading = false;
                         if(self.search.length === 9 && self.tableData.length === 1){
-                        let item = self.tableData[0];
-                        // console.log(self.tableData)
-                        this.addFinalInventory(item, 0)
-                    }
+                            let item = self.tableData[0];
+                            if(parseInt(item.roll_no) === parseInt(self.search)){
+                                this.addFinalInventory(item, 0)
+                            }
+                            
+                        }
                     })
                     .catch((error) => {
                         $(".app-loader").hide();
@@ -431,7 +433,7 @@
                 this.fields.clr_id = data.clr_id;
                 console.log(this.fields.sup_id)
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/get_ware_house_list")
+                    .get(this.url + "/store_inventory/final_inventory/fabric/get_ware_house_list")
                     .then((response) => {
                         this.wareHouseList = response.data;
                     })
@@ -444,7 +446,7 @@
             },
             getBinInfo() {
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/get_bin_list")
+                    .get(this.url + "/store_inventory/final_inventory/fabric/get_bin_list")
                     .then((response) => {
                         this.binList = response.data;
                     })
@@ -457,7 +459,7 @@
                 // console.log(this.fields.ware_house_id);
                 let wareHouseId = this.fields.ware_house_id;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/get_bin_list_id_wise/" + wareHouseId)
+                    .get(this.url + "/store_inventory/final_inventory/fabric/get_bin_list_id_wise/" + wareHouseId)
                     .then((response) => {
                         this.binList = response.data;
                         this.fields.bin_id = "";
@@ -471,7 +473,7 @@
                 // console.log(this.fields.ware_house_id);
                 let binId = this.fields.bin_id;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/get_warehouse_id_bin_wise/" + binId)
+                    .get(this.url + "/store_inventory/final_inventory/fabric/get_warehouse_id_bin_wise/" + binId)
                     .then((response) => {
                         // console.log(response.data);
                         this.fields.ware_house_id = response.data.warehouse_id;
@@ -484,7 +486,7 @@
             addtoFinalInventory() {
                 // console.log(this.fields.ware_house_id);
                 axios
-                    .post(this.url + "/store_inventory/final_inventory", this.fields)
+                    .post(this.url + "/store_inventory/fabric/final_inventory", this.fields)
                     .then((response) => {
                         console.log(response.data.value);
 

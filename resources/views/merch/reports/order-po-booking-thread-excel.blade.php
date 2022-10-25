@@ -9,42 +9,42 @@
     <body>
         <table class="table table-bordered" style="width: 100%;">
             <tr>
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>To:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ $bookingMaster[0]->sup_name??'' }}</td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Booking Date:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ date('d-M-y') }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;" ><b>To:</b></td>
+                <td  colspan="3" style="font-size: 11px; border: 1px solid black;" >{{ $bookingMaster[0]->sup_name??'' }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;" ><b>Booking Date:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;" >{{ date('d-M-y') }}</td>
             </tr>
             <tr>
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Attn:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ $bookingMaster[0]->scp_details??'' }}</td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Ex-Mil Date:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
+                <td  colspan="2" style="font-size: 11px; border: 1px solid black;" ><b>Attn:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->scp_details??'' }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Ex-Mil Date:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
             </tr>
             <tr>
-                <td><b>From:</b></td>
-                <td>{{ ucfirst($userName) }}</td>
-                <td><b>Ref No:</b></td>
-                <td>{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>From:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ ucfirst($userName) }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Ref No:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
             </tr>
             <tr>
-                <td><b>Subject:</b></td>
-                <td>{{ $item_name.' booking information'}}</td>
-                <td><b>Buyer:</b></td>
-                <td>{{ $bookingMaster[0]->b_name??'' }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Subject:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $item_name.' booking information'}}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Buyer:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->b_name??'' }}</td>
             </tr>
             @if ($buyer_id == 47)
             <tr>
-                <td><b>Order No:</b></td>
-                <td>{{ $poNo }}</td>
-                <td><b>Product No:</b></td>
-                <td>{{ $product_no }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Order No:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $poNo }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"> <b>Product No:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $product_no }}</td>
             </tr>
             @endif
             <tr>
-                <td><b>Wash:</b></td>
-                <td><b>{{ $styleWash }}</b></td>
-                <td><b>Order Ref No:</b></td>
-                <td>{{ $order_ref_no }}</td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Wash:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;"><b>{{ $styleWash }}</b></td>
+                <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Order Ref No:</b></td>
+                <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ $order_ref_no }}</td>
             </tr>
         </table>
 
@@ -54,15 +54,15 @@
         <table class="table table-bordered" style="width: 100%;">
             @foreach ($bookingDetails as $key => $booking ) @if($key == 0)
             <tr class="text-left">
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Order Ref No:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ $booking->order_code??'' }}</td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Style:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ $booking->stl_no??'' }}</td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Season:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Order Ref No:</b></td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2">{{ $booking->order_code??'' }}</td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Style:</b></td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2">{{ $booking->stl_no??'' }}</td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Season:</b></td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2">{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                 @if ($buyer_id == 68)
-                <td style="font-size: 11px; border: 1px solid black;" width="20"><b>Total Garment Qty:</b></td>
-                <td style="font-size: 11px; border: 1px solid black;" width="20">{{ $greige_order_qty }}</td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Total Garment Qty:</b></td>
+                <td style="font-size: 11px; border: 1px solid black;" colspan="1">{{ $greige_order_qty }}</td>
                 @endif
             </tr>
 
@@ -70,26 +70,23 @@
         </table>
         <table class="table table-bordered" style="width: 100% !important;">
             <tr class="text-center">
-                <th style="font-weight: bold; font-size: 11px; border: 1px solid black; height: 50px !important;" width="5">SL</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black; height: 60px !important;" width="5">SL</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Item</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Article</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Description</th>
-                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Construction</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Construction</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">UOM</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Color</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Shade</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Remarks</th>
-                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Thread Brand</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Thread Brand</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Tex</th>
-                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Consumption</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Consumption</th>
                 {{--
                 <th width="10">Price</th>
                 --}}
-                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">
-                    Booking qty<br />
-                    (in Cone)
-                </th>
-                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Garment qty</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="15">Booking qty <br> (in Cone)</th>
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Garment qty</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Trade Term</th>
             </tr>
 
@@ -121,6 +118,14 @@
                 <td style="font-size: 11px; border: 1px solid black;">{{ $booking->bom_term??'' }}</td>
             </tr>
             @php $totalBooking += $details->qty @endphp @endforeach @endforeach @endforeach @endif @endforeach
+        
+            <tr class="font-bold text-center"> 
+                <td colspan="12" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
+                <td style="font-size: 11px; border: 1px solid black;">{{ $total_booking_qty_master }}</td>
+                <td></td>
+                <td></td>
+                
+            </tr>
         </table>
     </body>
 </html>

@@ -1556,6 +1556,7 @@ class OrderBookingController extends Controller
                                 }
                                 return $cs;
                             })->sortBy('size_name')->values();
+
                             // dd($bd_data->orderPo[3]);
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;

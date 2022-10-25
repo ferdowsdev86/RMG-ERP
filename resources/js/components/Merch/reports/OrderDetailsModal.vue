@@ -28,7 +28,7 @@
                 class="modal-title right-modal-title text-center">
                 Order Details Report
               </h5>
-              
+
             </div>
             <div class="col-md-4">
               <!-- <div class="icon-input">
@@ -145,7 +145,7 @@
                           data-placement="top"
                           title=""
                           data-original-title="Excel Download"
-                          
+
                           ><i class="fa fa-file-excel-o"></i
                         ></a>
 
@@ -180,18 +180,18 @@
                               Total Qty: {{ getData.total_qty }}
                             </td>
                             <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                              Total SAH: {{ getData.total_sah }} 
+                              Total SAH: {{ getData.total_sah }}
                             </td>
                             <td style="text-align: center; font-size: 14px; font-weight: 600;">
                               Total Fob: {{ getData.total_fob }}
                             </td>
                             <td style="text-align: center; font-size: 14px; font-weight: 600;">
-                              Total CM: {{ getData.total_cm }} 
+                              Total CM: {{ getData.total_cm }}
                             </td>
                             <td style="text-align: center; font-size: 14px; font-weight: 600;">
                               Total Wash: {{ getData.total_wash }}
                             </td>
-                            
+
                             <!-- <td style="text-align: right;">
                               <b>Year: </b> {{ getData.month_year }}
                             </td> -->
@@ -206,7 +206,7 @@
                               <table  class="table table-bordered table-hover table-head"
                                   style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
                                   <thead>
-                                      <tr class="sticky-heading" style="top: 50px;">
+                                      <tr class="sticky-heading">
                                           <th
                                               v-for="(
                                                   col, key
@@ -246,7 +246,7 @@
                                                 <p v-else>
                                                     {{ d[col.name] }}
                                                 </p>
-                                              
+
                                           </td>
                                       </tr>
                                       <tr>
@@ -257,7 +257,7 @@
                                           <p v-else class="fwb">
                                               {{ resultda.summary[col.name] }}
                                           </p>
-                                          
+
                                         </td>
                                       </tr>
                                   </tbody>
@@ -266,7 +266,7 @@
                       </div>
                     </div>
                   </div>
-                 
+
                 </div>
               </div>
             </div>
@@ -485,7 +485,7 @@ export default {
           } else {
               this.sort.format = "text";
           }
-        
+
         if (field == this.sort.field) {
             this.sort.desc = !this.sort.desc;
         } else {
@@ -649,7 +649,7 @@ export default {
 
 }
 .keeptogether {
-    page-break-inside:avoid; 
+    page-break-inside:avoid;
     break-inside: avoid;
     overflow-wrap: break-word;
     word-wrap: break-word;

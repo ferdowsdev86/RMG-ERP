@@ -109,7 +109,8 @@ class FinalInventoryController extends Controller
                     'buyer_id' => $input['buyer_id'],
                     'challan_no' => $input['challan_no'],
                     'inspection_type' => 'Fabric',
-                ]);
+                ]
+            );
 
             $lastId = $storeData->id;
             // $lastId = DB::getPdo()->lastInsertId();
@@ -225,8 +226,9 @@ class FinalInventoryController extends Controller
 
     public function getWareHouse()
     {
-        $data = DB::table('mbm_store_inventory.st_warehouse')
-        ->get();
+
+        $data = DB::table('mbm_store_inventory.st_warehouse')->get();
+        
         return response()->json($data);
         
     }

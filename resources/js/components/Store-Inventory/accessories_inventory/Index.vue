@@ -16,7 +16,14 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="tableData" :options.sync="options" :items-per-page="25" :search="search" :server-items-length="totalPages" :loading="loading" class="elevation-2">
+                                    <v-data-table
+                                    :headers="headers"
+                                    :items="filteredData"
+                                    :items-per-page="15"
+                                    :search="search"
+                                    class="elevation-2"
+                                    >
+                                        
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
@@ -65,7 +72,7 @@
                                                 </div>
                                             </div> -->
                                             <a @click="addFinalInventory(item, tableData.indexOf(item))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory">
-                                                <i class="las la-plus-square text-yellow f-25"></i>
+                                               <i class="las la-plus-square text-yellow f-25"></i>
                                             </a>
                                         </template>
                                     </v-data-table>
@@ -113,13 +120,13 @@
                                         <div class="row">
                                             <div class="col">
                                                 <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.ware_house_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse" @input="getBinInfoIdWise"> </v-select>
+                                                    <v-select v-model="fields.ware_house_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse"> </v-select>
                                                     <label for="sub_category">Ware House Name</label>
                                                 </div>
                                             </div>
                                             <div class="col">
                                                 <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" @input="getWareHouseInfoIdWise"> </v-select>
+                                                    <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" > </v-select>
                                                     <label for="sub_category">Bin Name </label>
                                                 </div>
                                             </div>
@@ -157,18 +164,7 @@
                 search: "",
                 dialog: false,
                 fields: {
-                    roll_no: "",
-                    ware_house_id: "",
-                    bin_id: "",
-                    inspection_id: "",
-                    item_inspection_id: "",
-                    gate_in_id: "",
-                    style_id: "",
-                    buyer_id: "",
-                    sup_id: "",
-                    challan_no: "",
-                    stl_no: "",
-                    clr_id: "",
+                    roll_no: ""
                 },
                 tableIndex: "",
                 headers: [
@@ -179,17 +175,17 @@
                         value: "index",
                         divider: true,
                     },
-                    // {
-                    //     text: "Invoice Roll",
-                    //     value: "supplier.sup_name",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    //     sortable: false
-                    // },
                     {
-                        text: "Factory Roll",
-                        value: "roll_no",
+                        text: "Accessories No",
+                        value: "acc_code",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false
+                    },
+                    {
+                        text: "Unit Name",
+                        value: "hr_unit_short_name",
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -202,101 +198,79 @@
                         divider: true,
                     },
                     {
-                        text: "Bin",
-                        value: "bin_name",
-                        align: "center",
-                        filterable: false,
-                        divider: true,
-                    },
-                    {
-                        text: "Color",
-                        value: "clr_id",
-                        align: "center",
-                        filterable: false,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Invoice Yds",
-                        value: "inv_yds",
+                        text: "Buyer Name",
+                        value: "b_shortname",
                         align: "center",
                         filterable: true,
                         divider: true,
                         sortable: false,
                     },
                     {
-                        text: "LOT",
-                        value: "lot_no",
+                        text: "Supplier",
+                        value: "sup_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Challan No",
+                        value: "challan_no",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Order Code",
+                        value: "order_code",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                    },
+                    {
+                        text: "Inspection Result",
+                        value: "inspection_result",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                   
+                    {
+                        text: "Inspection Date",
+                        value: "inspection_date",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    
+                    {
+                        text: "One PT Five Status",
+                        value: "one_five_status",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
 
                     {
-                        text: "Actual Width",
-                        value: "act_width",
+                        text: "Item Name",
+                        value: "item_name",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
                     {
-                        text: "Before Wash Length",
-                        value: "before_wash_length",
+                        text: "Receive Qty",
+                        value: "receive_qty",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
                     {
-                        text: "Before Wash width",
-                        value: "before_wash_width",
+                        text: "Checked Qty",
+                        value: "checked_qty",
                         align: "center",
                         filterable: true,
                         divider: true,
-                    },
-                    {
-                        text: "Average Length",
-                        value: "avg_length",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Average width",
-                        value: "avg_width",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Shrinkage Length",
-                        value: "shrinkage_length",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Shrinkage Width",
-                        value: "shrinkage_width",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    // {
-                    //     text: "Shrinkage Group",
-                    //     value: "shrinkage_group",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    // },
-                    // {
-                    //     text: "Shade",
-                    //     value: "shade",
-                    //     align: "center",
-                    //     filterable: true,
-                    //     divider: true,
-                    // },
-
+                    }, 
                     {
                         text: "Actions",
                         value: "actions",
@@ -306,6 +280,7 @@
                     },
                 ],
                 tableData: [],
+                accessoriers: [],
                 wareHouseList: [],
                 binList: [],
                 buyerList: [],
@@ -318,73 +293,44 @@
             this.buyerList = this.data.buyer_list;
             this.sup_list = this.data.sup_list;
             this.color_list = this.data.color_list;
+            this.tableData = this.data.accessoriers;
         },
-        watch: {
-            options: {
-                handler() {
-                    this.getDataLoad();
-                },
-                deep: true,
-            },
-            search() {
-                this.getDataLoad();
-            },
-        },
+       
         computed: {
             //
+            filteredData() {
+
+let conditions = [];
+if (conditions.length > 0) {
+    return this.tableData.filter((data) => {
+        return conditions.every((condition) => {
+            return condition(data);
+        })
+    })
+}
+return this.tableData;
+}
         },
         methods: {
-            getDataLoad() {
-                this.loading = true;
-                let self = this;
-                const { sortBy, sortDesc, page, itemsPerPage } = this.options;
-                axios
-                    .get(this.url + "/store_inventory/final_inventory/accessories/final_inventory-roll", {
-                        params: {
-                            search: self.search,
-                            columns: self.headers,
-                            sortBy: sortBy[0],
-                            sortDesc: sortDesc[0],
-                            page: page,
-                            itemsPerPage: itemsPerPage,
-                        },
-                    })
-                    .then((response) => {
-                        self.tableData = response.data.data;
-                        self.totalPages = response.data.total;
-                        self.loading = false;
-                        if(self.search.length === 9 && self.tableData.length === 1){
-                        let item = self.tableData[0];
-                        // console.log(self.tableData)
-                        this.addFinalInventory(item, 0)
-                    }
-                    })
-                    .catch((error) => {
-                        $(".app-loader").hide();
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
-            },
-            addFinalInventory(data, k) {
-                console.log(k);
+           
+            addFinalInventory (data, k) 
+            {
+              
                 this.tableIndex = k;
-                this.fields.roll_no = data.roll_no;
+                this.item_inspection_id = data.item_inspection_id;
                 this.fields.inspection_id = data.inspection_id;
-                this.fields.item_inspection_id = data.id;
                 this.fields.ware_house_id = data.ware_house_id;
                 this.fields.bin_id = data.bin_id;
                 this.fields.gate_in_id = data.gate_in_id;
-                this.fields.style_id = data.mr_style_stl_id;
-                this.fields.buyer_id = data.mr_buyer_b_id;
-                this.fields.sup_id = data.mr_supplier_id;
+                this.fields.style_id = data.style_id;
+                this.fields.buyer_id = data.buyer_id;
+                this.fields.sup_id = data.sup_id;
                 this.fields.challan_no = data.challan_no;
                 this.fields.stl_no = data.stl_no;
                 this.fields.clr_id = data.clr_id;
-                console.log(this.fields.sup_id)
-                axios
-                    .get(this.url + "/store_inventory/final_inventory/accessories/get_ware_house_list")
+                axios.get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
                     .then((response) => {
-                        this.wareHouseList = response.data;
+                        this.wareHouseList = Object.values(response.data);
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
@@ -395,9 +341,9 @@
             },
             getBinInfo() {
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/accessories/get_bin_list")
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list")
                     .then((response) => {
-                        this.binList = response.data;
+                        this.binList =  Object.values(response.data);
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
@@ -408,7 +354,7 @@
                 // console.log(this.fields.ware_house_id);
                 let wareHouseId = this.fields.ware_house_id;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/accessories/get_bin_list_id_wise/" + wareHouseId)
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId)
                     .then((response) => {
                         this.binList = response.data;
                         this.fields.bin_id = "";
@@ -422,7 +368,7 @@
                 // console.log(this.fields.ware_house_id);
                 let binId = this.fields.bin_id;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/accessories/get_warehouse_id_bin_wise/" + binId)
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId)
                     .then((response) => {
                         // console.log(response.data);
                         this.fields.ware_house_id = response.data.warehouse_id;
@@ -435,7 +381,7 @@
             addtoFinalInventory() {
                 // console.log(this.fields.ware_house_id);
                 axios
-                    .post(this.url + "/store_inventory/accessories/final_inventory", this.fields)
+                    .post(this.url + "/store_inventory/final_inventory/accessories", this.fields)
                     .then((response) => {
                         console.log(response.data.value);
 
@@ -443,10 +389,8 @@
                             var k = this.tableIndex;
 
                             // console.log(this.tableData[k])
-                            this.tableData[k].warehouse_name = response.data.value.warehouse_name;
-                            this.tableData[k].ware_house_id = response.data.value.ware_house_id;
-                            this.tableData[k].bin_name = response.data.value.bin_name;
-                            this.tableData[k].bin_id = response.data.value.bin_id;
+                            this.tableData[k] = response.data.value;
+                            
                             this.dialog= false
                             this.search= ''
                             this.fields = {

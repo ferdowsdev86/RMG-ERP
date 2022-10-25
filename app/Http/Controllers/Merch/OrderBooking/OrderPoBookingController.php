@@ -79,7 +79,9 @@ class OrderPoBookingController extends Controller
             $stl_no = collect($getItems)->pluck('stl_no');
             
             $q->garment_qty = $garment_qty;
-            $q->style_no = $stl_no->first();
+            $style =  $stl_no->first();
+            $q->style_no =  $style;
+            // $q->style_no =  Str::of($style)->limit(30);
             
             $addition = '';
             if(count($getItems) > 4){
@@ -287,6 +289,7 @@ class OrderPoBookingController extends Controller
                 ->where('booking_id', $booking_info->id)
                 ->orderBy('id','asc')
                 ->get();
+                // dd($getDetails);
                 $getDetails = collect($getDetails)->map(function($q){
                     $product_size = explode(',',$q->mr_product_size_name);
                     
@@ -294,17 +297,23 @@ class OrderPoBookingController extends Controller
                     if(count($product_size) > 0){
                        
                         foreach ($product_size as $key => $value) {
-                            $size = preg_split("/(\/| \?|=|X|x|-)/", $value);
-                            if(count($size) > 1)
+                            $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
+                            $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
+                            $check_size_integer = end($check_size);
+                            if(!(int) $check_size_integer)
                             {
-                                $sizes[] = collect($size)->last();
+                                $size_name = $value;
                             }
+                            $sizes[] = $size_name;
                         }
                     }
                     
                     $q->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+                    
                     return $q;
                 });
+                $getDetails->rowSpan = collect($getDetails)->count();
+                
             
             }else{
                 $query = DB::table('mr_booking_details as mbd')
@@ -370,7 +379,7 @@ class OrderPoBookingController extends Controller
 
         //  dd($suppliers,$getSupContact);
         
-        
+        // dd($season,$stl_no);
         $styleWash = $data['styleWash'];
         $poNo = $data['poNo'];
         $garment_exfactory_date = $data['garment_exfactory_date'];
@@ -382,7 +391,7 @@ class OrderPoBookingController extends Controller
         $orderQty = $data['orderQty'];
         $export = $request->export;
         
-                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date'))->render();
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date','season','stl_no'))->render();
 
             switch ($reportType) {
                 case 'Fabric':

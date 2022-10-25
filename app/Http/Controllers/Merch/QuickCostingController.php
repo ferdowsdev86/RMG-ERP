@@ -177,7 +177,17 @@ class QuickCostingController extends Controller
             return $result;
         } catch (\Exception $e) {
             DB::rollback();
-            $result['message'][] = $e->getMessage();
+            if(isset($e->errorInfo)){
+                $duplicate = $e->errorInfo[1];
+                if($duplicate == 1062){
+                    $msg = $e->errorInfo[2];
+                }else{
+                    $msg = 'Something wrong, please try again!';
+                }
+                $result['message'][] = $msg;
+            }else{
+                $result['message'][] = $e->getMessage();
+            }
             return $result;
         }
     }

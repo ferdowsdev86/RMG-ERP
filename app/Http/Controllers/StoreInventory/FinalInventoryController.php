@@ -218,7 +218,7 @@ class FinalInventoryController extends Controller
         ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
         ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
         ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.gate_in.mr_style_stl_id')
-        ->where('mbm_store_inventory.st_inspection_fabric.status',1);
+        ->where('mbm_store_inventory.st_inspection_fabric.result',1);
 
         return $this->commService->sortPaginate($query, $request);
         

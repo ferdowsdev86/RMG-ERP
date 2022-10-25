@@ -149,7 +149,19 @@
                           ><i class="fa fa-file-excel-o"></i
                         ></a>
 
-                        <pdf-btn
+                        <a data-html2canvas-ignore="true"
+                          :href="urldata+'&pdf=download'"
+                          target="_blank"
+                          class="btn btn-sm btn-danger hidden-print mr-3"
+                          id="excel"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="PDF Download"
+                          
+                          ><i class="fa fa-file-pdf-o"></i
+                        ></a>
+                        <!-- <pdf-btn
                           data-html2canvas-ignore="true"
                           class="btn btn-primary"
                           dom="#printArea"
@@ -157,7 +169,7 @@
                           avoid="tr"
                           type="button"
                           target="_blank"
-                          orientation="landscape" />
+                          orientation="landscape" /> -->
                       </div>
                       <div class="col-md-4 text-center">
                         <h5 class="font-weight-bold">Order Details Report - {{ getData.month_year }}</h5>

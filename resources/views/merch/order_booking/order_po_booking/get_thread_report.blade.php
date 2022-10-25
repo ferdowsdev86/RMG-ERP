@@ -19,6 +19,7 @@
         <table class="table table-bordered" style="width: 100%;">
             @foreach ($bookingDetails as $key => $booking )
                 @if($key == 0)
+                @if ($buyer_id != 47)
                         <tr class="text-left">
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>
@@ -31,6 +32,7 @@
                         </tr>
                        
                  @endif      
+                 @endif      
             @endforeach
         </table>
                             
@@ -42,19 +44,26 @@
             <tr class="text-center">
                 <th width="2%">SL</th>
                 <th width="5%">Item</th>
-                <th width="13%">Article</th>
+                {{-- <th width="13%">Article</th> --}}
                 <th width="15%">Description</th>
-                <th width="5%">Construction</th>
-                <th width="5%">UOM</th>
+                {{-- <th width="5%">Construction</th> --}}
+                
+                @if ($buyer_id == 47)
+                <th width="10%">Garment Color</th>
+                @else
                 <th width="10%">Color</th>
+                @endif
                 <th width="5%">Shade</th>
                 <th width="5%">Remarks</th>
                 <th width="5%">Thread Brand</th>
                 <th width="10%">Tex</th>
-                <th width="5%">Consumption</th>
+                <th width="5%">Booking qty</th>
+                <th width="5%">UOM</th>
                 {{-- <th width="10">Price</th> --}}
-                <th width="5%">Booking qty<br> (in Cone)</th>
+                {{-- <th width="5%">Consumption</th> --}}
+                @if ($buyer_id == 68)
                 <th width="5%">Garment qty</th>
+                @endif
                 <th width="5%">Trade Term</th>
             </tr>
            
@@ -64,13 +73,15 @@
                         @foreach($colorWise->colors as $colors)
                             @foreach ($colors->shades as $details)
                             <tr class="text-center">
-                                <td>{{ $i++ }}</td>
-                                <td>{{ $booking->item_name??''}}</td>
-                                <td>{{ isset($booking->art_id)? $article[$booking->art_id]->art_name: ''}}</td>
-                                <td>{{ $details->description??'' }}</td>
-                                <td>{{ $booking->construction??'' }}</td>
-                                <td>{{ $booking->uom??'' }}</td>
+                                
+                                
+                                
                                 @if ($loop->parent->index == 0 && $loop->index == 0)
+                                <td rowspan="{{$colorWise->colorRowSpan}}">{{ $i++ }}</td>
+                                <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->item_name??''}}</td>
+                                {{-- <td>{{ isset($booking->art_id)? $article[$booking->art_id]->art_name: ''}}</td> --}}
+                                <td rowspan="{{$colorWise->colorRowSpan}}">{{ $details->description??'' }}</td>
+                                {{-- <td>{{ $booking->construction??'' }}</td> --}}
                                 <td rowspan="{{$colorWise->colorRowSpan}}">
                                     @if ($buyer_id == 68)
                                         {{$details->pc_nine}} <br>
@@ -89,12 +100,18 @@
                                 <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
                                 @endif
                                 <td>{{ $details->remarks??'' }}</td>
-                                <td>{{ $details->brand??'' }}</td>
+                                <td>{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>
                                 <td>{{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}</td>
-                                <td>{{ $details->unit_consumption??0 }}</td>
+                                {{-- <td>{{ $details->unit_consumption??0 }}</td> --}}
                                 {{-- <td>{{ $details->price??0 }}</td>                   --}}
-                                <td>{{ $details->qty??0 }}</td>                                            
-                                <td>{{ $details->garment_qty??0 }}</td>                                            
+                                <td>{{ $details->qty??0 }}</td> 
+                                @if ($loop->parent->index == 0 && $loop->index == 0) 
+                                <td rowspan="{{$colorWise->colorRowSpan}}">{{ $booking->uom??'' }}</td>   
+                                @endif
+                                @if ($buyer_id == 68)
+                                <td>{{ $details->garment_qty??0 }}</td> 
+                                @endif                                       
+                                {{-- <td>{{ $details->garment_qty??0 }}</td>                                             --}}
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
                             @php
@@ -108,7 +125,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="12" class="text-right">Total</td>
+                <td colspan="8" class="text-right">Total</td>
                 <td>{{ $total_booking_qty_master }}</td>
                 <td></td>
                 <td></td>

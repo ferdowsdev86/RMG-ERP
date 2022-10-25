@@ -181,6 +181,8 @@ class OrderPoBookingController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
+        $thread_brand = DB::table('mr_thread_brand')->get()->keyBy('id');
+        // dd($thread_brand);
         $total_booking_qty_master = $bookingMaster->first()->total_booking_qty;
         // dd($total_booking_qty_master);
         
@@ -300,11 +302,7 @@ class OrderPoBookingController extends Controller
                             $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
                             $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
                             $check_size_integer = end($check_size);
-                            if(!(int) $check_size_integer)
-                            {
-                                $size_name = $value;
-                            }
-                            $sizes[] = $size_name;
+                            $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
                         }
                     }
                     
@@ -407,7 +405,7 @@ class OrderPoBookingController extends Controller
                     break;
                 case 'Thread':
                     
-                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master','thread_brand'))->render();
                     break;
                 default:
                      //Others 

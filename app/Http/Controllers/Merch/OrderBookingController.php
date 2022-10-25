@@ -1481,7 +1481,7 @@ class OrderBookingController extends Controller
                                     {
                                         $shades = DB::table('mr_booking_details as bd')->leftJoin('mr_supplier_shades as ss','bd.shade_id','ss.id')
                                         ->where([['bd.crl_id',$cs->clr_id],['bd.booking_id',$color_booking_id],['ss.supplier_id',$supplier_id]])
-                                        ->orderBy('bd.id','asc')->pluck('bd.shade_id');
+                                        ->orderBy('bd.id','asc')->pluck('bd.shade_id')->unique();
                                     }
                                     if(count($shades) > 0)
                                     {
@@ -2746,13 +2746,8 @@ class OrderBookingController extends Controller
                 }
             }
 
-            if(count($shades_data) > 0)
-            {
-                $data['shades'] = $shades_data;
-                $data['type'] ='success';
-            }else{
-                $data['type'] ='error';
-            }
+            $data['shades'] = $shades_data;
+            $data['type'] ='success';
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }

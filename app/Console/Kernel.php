@@ -54,7 +54,7 @@ class Kernel extends ConsoleKernel
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
         // device syn
         $schedule->command('attendance:device_syn')
-                 ->everyMinute();
+                 ->everyTwoMinutes();
 
 
         // $schedule->command('oracle:import-production-infos')

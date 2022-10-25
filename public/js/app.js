@@ -178069,18 +178069,21 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
-  })]), _vm._v(" "), _c("pdf-btn", {
-    staticClass: "btn btn-primary",
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-danger hidden-print mr-3",
     attrs: {
       "data-html2canvas-ignore": "true",
-      dom: "#printArea",
-      name: "Order Details Report - " + _vm.getData.month_year + ".pdf",
-      avoid: "tr",
-      type: "button",
+      href: _vm.urldata + "&pdf=download",
       target: "_blank",
-      orientation: "landscape"
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "PDF Download"
     }
-  })], 1), _vm._v(" "), _c("div", {
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o"
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4 text-center"
   }, [_c("h5", {
     staticClass: "font-weight-bold"

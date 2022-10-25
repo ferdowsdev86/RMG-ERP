@@ -2835,6 +2835,22 @@ class ReportBuilderController extends Controller
             
             
             $data->input = $input;
+            if (isset($request->pdf) && $request->pdf == 'download') {
+                $wash_types = collect($data->report)->pluck('wash_type')->filter()->unique()->values()->all();
+                if (count($wash_types) > 0) {
+                    foreach ($wash_types as $item) {
+                        $items = explode(',', $item);
+                        foreach ($items as $value) {
+                            $wash_columns[] = trim($value);
+                        }
+                    }
+                }
+                $data->wash_columns = collect($wash_columns)->unique()->values()->all();
+                $data->total_order_qty = collect($data->report)->sum('order_qty')??0;
+                // dd($data);
+                $pdf = PDF::loadView('merch.reports.order-details-pdf', compact('data'));
+                return $pdf->stream('Order-Details-Report.pdf');
+            }
             if ($request->excel == 'download') {
                 $filename = 'Order-Details-Report.xlsx';
                 return Excel::download(new OrderDetailsReportExport($data), $filename);

@@ -14,9 +14,16 @@ use Illuminate\Support\Facades\Cache;
 use DB,DataTables,Hash,Validator,Auth,Excel;
 use Spatie\Permission\Models\Permission;
 use App\Imports\HR\addPermissionImport;
+use App\Services\Common\CommonService;
 
 class UserController extends Controller
 {
+    protected $commService;
+
+    public function __construct(CommonService $commService)
+    {
+        $this->commService = $commService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -728,7 +735,8 @@ class UserController extends Controller
 
     public function addPermissionList(Request $request)
     {
-       $data['permissions'] = Permission::orderBy('module','asc')->get();
+      // $data['permissions'] = Permission::orderBy('module','asc')->get();
+       $data['permissions'] = [];
        return view('hr.adminstrator.add-permission', compact('data'));
     }
     public function excelDataUpload(Request $request)
@@ -888,5 +896,13 @@ class UserController extends Controller
                   $data['message'] = $th->getMessage();
               }
               return response()->json($data);
+        }
+
+        public function list(Request $request)
+        {
+            
+            $query = Permission::select('id','name','guard_name','module','groups','created_at','updated_at');
+            
+            return $this->commService->sortPaginate($query, $request);
         }
 }

@@ -20,7 +20,7 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
@@ -125,6 +125,10 @@
         name: "tapeColor",
         data() {
             return {
+                url: window.location.origin,
+                loading: true,
+                totalDesserts: 0,
+                options: {},
                 dialogDelete: false,
                 dialogExcel: false,
                 dialog: false,
@@ -142,6 +146,7 @@
                     groups: "",
                 },
                 search: "",
+
                 headers: [
                     {
                         text: "SL",
@@ -183,8 +188,9 @@
                         value: "actions",
                         align: "center",
                         //   width: "25%",
-                        filterable: true,
+                        sortable: false,
                         divider: true,
+                        class: "custom-header",
                     },
                 ],
                 tableData: [],
@@ -193,6 +199,17 @@
         props: ["attributes"],
         created() {
             this.tableData = this.attributes.permissions;
+        },
+        watch: {
+            options: {
+                handler() {
+                    this.getDataLoad();
+                },
+                deep: true,
+            },
+            search() {
+                this.getDataLoad();
+            },
         },
         computed: {
             filteredData() {
@@ -208,6 +225,35 @@
             },
         },
         methods: {
+            getDataLoad() {
+                this.loading = true;
+                let self = this;
+
+                const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+                axios
+                    .get(this.url + "/hr/adminstrator/user/add-permission/list", {
+                        params: {
+                            search: self.search,
+
+                            columns: self.headers,
+                            sortBy: sortBy[0],
+                            sortDesc: sortDesc[0],
+                            page: page,
+                            itemsPerPage: itemsPerPage,
+                        },
+                    })
+                    .then((response) => {
+                        // console.log(response.data);
+                        self.tableData = response.data.data;
+                        self.totalDesserts = response.data.total;
+                        self.loading = false;
+                    })
+                    .catch((error) => {
+                        $(".app-loader").hide();
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
             excelDataUpload() {
                 this.dialogExcel = true;
             },
@@ -223,7 +269,7 @@
                 };
                 this.dialog = true;
                 this.modalType = "Add";
-                this.modalTitle = `Add Permission`;
+                this.modalTitle = "Add Permission";
             },
 
             excelDataSave() {
@@ -239,9 +285,7 @@
                     console.log(response.data.id);
 
                     if (response.data.status === true) {
-                        for (let i = 0; i < Object.values(response.data.value).length; i++) {
-                            this.filteredData.unshift(response.data.value[i]);
-                        }
+                        this.getDataLoad();
                         this.dialogExcel = false;
                     }
 
@@ -256,7 +300,7 @@
                 this.fields.index = k;
                 this.dialog = true;
                 this.modalType = "Update";
-                this.modalTitle = `Edit`;
+                this.modalTitle = "Edit";
             },
 
             update() {
@@ -287,8 +331,8 @@
                 axios.post("/hr/adminstrator/user/add-permission/add", this.fields).then((response) => {
                     console.log(this.filteredData);
                     if (response.data.status === true) {
-                        this.filteredData.unshift(response.data.value);
-
+                        // this.filteredData.unshift(response.data.value);
+                        this.getDataLoad();
                         this.dialog = false;
                     }
                     this.fields = {
@@ -326,3 +370,4 @@
         height: 20px;
     }
 </style>
+

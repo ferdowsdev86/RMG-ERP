@@ -390,7 +390,7 @@
                               <section id="features">
                                 <div class="container-fluid p-0">
                                     <div class="row">
-                                      @if($user->can('Salary Report'))
+                                      @if($user->can('Employee List'))
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('hr/employee-search') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">

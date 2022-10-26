@@ -65,7 +65,7 @@ if(!function_exists('get_att_table')){
         }
         else if($unit==8){
             $tableName= "hr_attendance_cew";
-        }else if($unit==9){
+        }else {
             $tableName= "hr_attendance";
         }
 
@@ -90,7 +90,7 @@ if(!function_exists('get_att_model')){
         }
         else if($unit==8){
             $modelName= "\App\Models\Hr\AttCEW";
-        }else if($unit==9){
+        }else {
             $modelName= "\App\Models\Hr\Attendace";
         }
 

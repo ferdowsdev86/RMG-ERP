@@ -59,7 +59,7 @@
          </ul>
       </li>
       @endif
-      @if(auth()->user()->canany(['Salary Report']))
+      @if(auth()->user()->canany(['Employee List']))
       <li class="@if($segment2 == 'employee-search') active @endif"><a href="{{ url('hr/employee-search') }}"><i class="las la-users-cog"></i> &nbsp; Employee Search</a></li>
       @endif
       <!-- Recruitment Sub menu start -->

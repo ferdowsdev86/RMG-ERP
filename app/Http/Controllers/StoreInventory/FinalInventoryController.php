@@ -11,7 +11,7 @@ use App\Models\StoreInventory\StInventory;
 class FinalInventoryController extends Controller
 {
     protected $commService;
-    
+
     public function __construct(CommonService $commService)
     {
         $this->commService = $commService;
@@ -22,7 +22,7 @@ class FinalInventoryController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {  
+    {
         $data['buyer_list'] = buyer_by_id();
         $data['sup_list'] = supplier_by_id();
         $data['color_list'] = material_color_by_id();
@@ -50,12 +50,12 @@ class FinalInventoryController extends Controller
         //
         $input = $request->all();
         $data['type'] = 'error';
-    
+
          $validator = Validator::make($request->all(), [
              "ware_house_id" => "required",
              "bin_id" => "required",
          ]);
- 
+
          if ($validator->fails()) {
              foreach ($validator->errors()->all() as $message) {
                  $data["message"][] = $message;
@@ -63,8 +63,8 @@ class FinalInventoryController extends Controller
              return $data;
          }
 
-         
- 
+
+
          DB::beginTransaction();
          try {
             // $store_final_inventory = DB::table('mbm_store_inventory.st_fabric_final_inventory')->insert([
@@ -95,6 +95,7 @@ class FinalInventoryController extends Controller
             $storeData = StInventory::updateOrCreate(
                 [
                     'item_inspection_id' => $input['item_inspection_id'],
+                    'inspection_type' => 'Fabric',
                 ],
                 [
                     'inspection_id' => $input['inspection_id'],
@@ -114,13 +115,13 @@ class FinalInventoryController extends Controller
 
             $lastId = $storeData->id;
             // $lastId = DB::getPdo()->lastInsertId();
-            
+
              $data['lastId'] = $lastId;
              $data['type'] = 'success';
              $data['message'] = 'Data Saved Successfully';
- 
-           
-             $data["value"] = $query = DB::table('mbm_store_inventory.st_inspection_fabric')
+
+
+             $data["value"] = DB::table('mbm_store_inventory.st_inspection_fabric')
              ->select(
                  'mbm_store_inventory.st_inspection_fabric.*',
                  'mbm_store_inventory.st_inventory.item_inspection_id',
@@ -128,23 +129,23 @@ class FinalInventoryController extends Controller
                  'mbm_store_inventory.st_inventory.bin_id',
                  'mbm_store_inventory.st_warehouse.name as warehouse_name',
                  'mbm_store_inventory.st_bin.name as bin_name',
-     
+
              )
              ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
              ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
              ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
              ->where('mbm_store_inventory.st_inspection_fabric.id',$input['item_inspection_id'])
-             ->where('status',1)->first();
- 
+             ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
+             ->where('mbm_store_inventory.st_inspection_fabric.result',1)->first();
+
              DB::commit();
-             return response()->json($data);
+
 
          } catch(\Exception $e) {
             $data['message'] =  $e->getMessage();
-            return response()->json($data);
         }
+        return response()->json($data);
 
-    
     }
 
     /**
@@ -218,45 +219,46 @@ class FinalInventoryController extends Controller
         ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
         ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
         ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.gate_in.mr_style_stl_id')
+        ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
         ->where('mbm_store_inventory.st_inspection_fabric.result',1);
 
         return $this->commService->sortPaginate($query, $request);
-        
+
     }
 
     public function getWareHouse()
     {
 
         $data = DB::table('mbm_store_inventory.st_warehouse')->get();
-        
+
         return response()->json($data);
-        
+
     }
     public function getBinList()
     {
-        
+
         $data = DB::table('mbm_store_inventory.st_bin')
         ->get();
         return response()->json($data);
-        
+
     }
     public function getBinListIdWise($warehouse_id)
     {
-        
+
         $data = DB::table('mbm_store_inventory.st_bin')
         ->where('warehouse_id',$warehouse_id)
         ->get();
         return response()->json($data);
-        
+
     }
     public function getWareHouseBinWise($bin_id)
     {
-        
+
         $data = DB::table('mbm_store_inventory.st_bin')
         ->select('warehouse_id')
         ->where('id',$bin_id)
         ->first();
         return response()->json($data);
-        
+
     }
 }

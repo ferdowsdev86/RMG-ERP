@@ -114,7 +114,7 @@
     .terms_conditions{
         font-size: 14px;
     }
-    
+
 
 
 
@@ -140,28 +140,34 @@
                     <a type="button" class="btn btn-primary las la-plus"
                         href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip"
                         data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
-                    <button type="button" onclick="location.href='/merch/order_po_booking'"
+
+                    <a type="button" class="btn las la-exchange-alt"
+                        href="{{ url('merch/pi/create?booking_no='.$booking_id) }}" data-toggle="tooltip"
+                        data-placement="bottom" title="Convert To PI" style="font-size:17px;background:#607d8b;color:white; "></a>
+
+                        <button type="button" onclick="location.href='/merch/order_po_booking'"
                         class="inline btn btn-success btn-sm" title="Booking List">
                         <i class="fa fa-list"></i>
                     </button>
                     <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
                         title="Print">
                         <i class="fa fa-print"></i>
-                    </button>                                       
+                    </button>
                     {{-- <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a> --}}
+                    {{-- <a class="inline btn btn-danger btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
+                        <i class="fa fa-file-pdf-o"></i>
+                    </a> --}}
                     <a class="inline btn btn-danger btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
-                    </a>
+                        </a>
                     @if ($reportType == 'Zipper')
 
-                        <a class="inline btn btn-primary btn-sm"
-                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementPdf" data-toggle="tooltip"
-                        data-placement="top" title="" data-original-title="Size Mesurement Pdf" target="_blank">
-                        <i class="fa fa-file-pdf-o"></i>
-                        </a>
-                        
+
+
                         <a class="inline btn btn-info btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementExcel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
@@ -180,12 +186,12 @@
                         <i class="fa fa-file-excel-o"></i>
                     </button>
                     @endif
-                    
-                    
-                    {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}    
-                 
-                     
-                    
+
+
+                    {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}
+
+
+
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}
                 </li>
@@ -214,18 +220,18 @@
 
                             </div>
                         </div>
-                      
+
 						 <div class="row" id="printArea">
                         <div class="col-12">{!! $bookingMasterInformation !!}</div>
                         <div class="col-12">{!! $reportDetails !!}</div>
                         </div>
-                      
+
                         @if ($bookingMaster[0]->remarks != '')
                         <div class="row">
                             <h6 class="p-3" style="font-size: 14px !important; font-weight:700 !important;">Remarks: {{$bookingMaster[0]->remarks}}</h6>
                         </div>
                         @endif
-                        
+
                         <div class="row fs-10 terms_conditions">
                             @if (!empty($bookingTerms))
                                 <div class="col-sm-12 pl-custom px-3">
@@ -244,7 +250,7 @@
                                 </table>
                             </div>
                             @endif
-                            
+
                         </div>
                         <br>
                         <div class="row fs-10">
@@ -293,7 +299,7 @@ function excelDownload() {
             link.download = "order_po_booking.xlsx"; //You need to change file_name here.
             link.href = result;
             link.click();
-          
+
         }
 
 </script>

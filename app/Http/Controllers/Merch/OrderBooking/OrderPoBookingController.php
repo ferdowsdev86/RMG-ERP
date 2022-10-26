@@ -11,7 +11,6 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\ProductType;
-use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
 use App\Repository\Merch\PoBomRepository;
 use App\Exports\Merch\OrderPOBookingReportExcel;
@@ -19,6 +18,7 @@ use App\Exports\Merch\OrderPOBookingReportThreadExcel;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
+use Barryvdh\DomPDF\Facade as PDF;
 
 class OrderPoBookingController extends Controller
 {
@@ -289,33 +289,50 @@ class OrderPoBookingController extends Controller
         }else{
             if($reportType == 'Zipper' || $reportType == 'Hidden Zipper')
             {
-                $getDetails = DB::table('mr_booking_size_details as mbd')
+                $getItems = DB::table('mr_booking_size_details as mbd')
                 ->select('mbd.*','mpo.remarks as pc_nine')
                 ->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
                 ->where('mbd.booking_id', $booking_info->id)
                 ->orderBy('mbd.id','asc')
                 ->get();
                 // dd($getDetails);
-                $getDetails = collect($getDetails)->map(function($q){
-                    $product_size = explode(',',$q->mr_product_size_name);
+                $getDetails = (object)[];
+                $getDetails->items = collect($getItems)->groupBy('clr_id')->map(function($q){
+                    $color = (object)[];
+                    $color->clr_id = collect($q)->first()->clr_id;
+                    $color->pc_nine = collect($q)->first()->pc_nine;
+                    $color->description = collect($q)->first()->description;
+                    $color->teeth_color = collect($q)->first()->teeth_color;
+                    $color->puller_color = collect($q)->first()->puller_color;
+                    $color->tape = collect($q)->groupBy('tape_id')->map(function($t){
+                        $tape = (object)[];
+                        $tape->tape_id = collect($t)->first()->tape_id;
+                        $tape->sizes = collect($t)->map(function($s){
+                            $product_size = explode(',',$s->mr_product_size_name);
+                            $sizes =  [];
+                            if(count($product_size) > 0){
 
-                    $sizes =  [];
-                    if(count($product_size) > 0){
+                                foreach ($product_size as $key => $value) {
+                                    $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
+                                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
+                                    $check_size_integer = end($check_size);
+                                    $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
+                                }
+                            }
 
-                        foreach ($product_size as $key => $value) {
-                            $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
-                            $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
-                            $check_size_integer = end($check_size);
-                            $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
-                        }
-                    }
+                            $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
 
-                    $q->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+                            return $s;
+                        });
+                        $tape->rowSpan = count($t);
+                        return $tape;
+                    })->values();
+                    $color->rowSpan = count($q);
+                    return $color;
+                })->values();
 
-                    return $q;
-                });
-                $getDetails->rowSpan = collect($getDetails)->count();
-
+                $getDetails->rowSpan = collect($getDetails->items)->sum('rowSpan');
+                // dd($getDetails);
 
             }else{
                 $query = DB::table('mr_booking_details as mbd')

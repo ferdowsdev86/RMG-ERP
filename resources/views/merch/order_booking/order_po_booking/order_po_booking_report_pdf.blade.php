@@ -69,9 +69,7 @@
         .print-thread{
             margin-bottom:1%;
         }
-        .page-break {
-page-break-before: always;
-}
+
   </style>
 <body>
 
@@ -94,7 +92,7 @@ page-break-before: always;
           {!! $bookingMasterInformation !!}
       </div>
 
-      <div style=" margin-bottom:1%;">
+      <div style=" margin-bottom:1%;width:100%;">
           {!! $reportDetails !!}
       </div>
 

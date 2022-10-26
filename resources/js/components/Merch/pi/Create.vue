@@ -229,8 +229,66 @@
                             </div>
                         </div>
 
+
+
                         <div class="item_section fixed_making">
-                            <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                            <table class="table table-bordered table-hover table-sm  table-fixed table-head table-quick" v-if="this.getdata.item_name == 'Zipper' || this.getdata.item_name == 'Hidden Zipper'">
+                                <thead>
+                                    <tr class="text-center active">
+                                        <th class="vertical-align">Tape Color</th>
+                                        <th class="vertical-align">Size</th>
+                                        <th class="vertical-align">Measurements</th>
+                                        <th class="vertical-align">Teeth Color</th>
+                                        <th class="vertical-align">Puller Color</th>
+                                        <th class="vertical-align">Unit Consumption</th>
+                                        <th class="vertical-align">Currency</th>
+                                        <th class="vertical-align" style="width:80px;">PI Unit Price</th>
+                                        <th class="vertical-align" style="width:80px;">PI Qty</th>
+                                        <th class="vertical-align" style="width:80px;">PI Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="getdata.booking_details.length">
+                                        <template v-for="(d, i) in getdata.booking_details">
+                                            <tr :key="i">
+                                                <td colspan="10" class="sticky-heading" style="vertical-align: top !important;background:#eff7f8;">
+                                                    <span v-if="getdata.booking.buyer_id === '68'">{{ d.name }} | {{ d.pc_nine }}</span>
+                                                    <span v-else>{{ d.name }}</span>
+                                                </td>
+                                            </tr>
+                                            <template v-for="(t, j) in d.tape">
+                                                <template v-for="(s, k) in t.sizes">
+                                                    <tr :key="i+'_'+j">
+                                                        <td v-if="k == 0" :rowspan="t.total_size">{{t.name}}</td>
+                                                        <td class="text-center">{{s.size_name}}</td>
+                                                        <td class="text-center">{{s.size_length}}</td>
+                                                        <td>{{s.teeth_color}}</td>
+                                                        <td>{{s.puller_color}}</td>
+                                                        <td class="text-center">{{s.unit_consumption}}</td>
+                                                        <td class="text-center">{{s.unit_consumption}}</td>
+                                                        <td :class="s.booking_price ? 'table-warning' : 'table-danger'">
+                                                            <input type="text" v-model="s.booking_price" :id="`booking_price_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
+                                                        </td>
+                                                        <td :class="s.booking_qty ? 'table-warning' : 'table-danger'">
+                                                            <input type="text" v-model="s.booking_qty" :id="`booking_qty_${i}_${j}_${k}`" class="form-control text-center bg-white" style="width:80px;">
+                                                        </td>
+                                                        <td :class="s.booking_value ? 'table-warning' : 'table-danger'">
+                                                            <input type="text" v-model="s.booking_value" :id="`booking_value_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </template>
+                                    </template>
+                                    <tr v-show="!this.getdata.booking_details.length">
+                                        <td colspan="10">No Data Found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered table-hover table-sm" v-else-if="this.getdata.item_name == 'Thread'">
+
+                            </table>
+                            <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" v-else>
                                 <thead>
                                     <tr class="text-center active">
                                         <th width="70" class="vertical-align">Booking Ref</th>
@@ -276,7 +334,7 @@
                                         </td>
                                         <td> {{ item.currency }}</td>
                                         <td> {{ item.booking_unit_price }}</td>
-                                        <td> {{ item.pi_qty }}</td>
+                                        <td><input type="number" class="form-control" v-model="item.pi_qty"  @input="changeQty(category, f)"></td>
                                         <td><input type="number" class="form-control" v-model="item.pi_price"  @input="changePrice(category, f)"></td>
                                         <td>
                                             <!-- <p v-html="pivalue(item.pi_qty, item.pi_price)"></p> -->
@@ -343,12 +401,15 @@
                 },
                 getdata:{
                     booking: {},
-                    details: {}
+                    details: {},
+                    item_name:"",
+                    booking_details:{},
                 },
                 chooseItem: {},
                 selectedItems:[],
                 pi_categories: ['Foreign', 'Local'],
                 errors: {},
+                items:['Zipper','Hidden Zipper','Thread']
             }
         },
         props:['attributes'],
@@ -378,6 +439,11 @@
                                 this.fields.buyer_id = this.getdata.booking.mr_buyer_b_id;
                                 this.fields.supplier_id = this.getdata.booking.mr_supplier_sup_id;
                                 this.getdata.details = response.data.details;
+                                this.getdata.item_name = response.data.item_name;
+                                if(this.items.includes(response.data.item_name))
+                                {
+                                    this.getdata.booking_details = response.data.booking_details;
+                                }
                                 setTimeout(() => {
                                     this.totoalCalculate();
                                 }, 500);
@@ -477,11 +543,17 @@
                 }
 
             },
+            changeQty(category, key){
+                let qty = this.getdata.details[category][key].pi_qty??0;
+                let price = this.getdata.details[category][key].pi_price??0;
+                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
+                this.totoalCalculate();
+            },
             changePrice(category, key){
                 let qty = this.getdata.details[category][key].pi_qty??0;
                 let price = this.getdata.details[category][key].pi_price??0;
                 this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
-                this.totoalCalculate()
+                this.totoalCalculate();
             },
             totoalCalculate(){
                 let totalQty = 0;
@@ -598,5 +670,11 @@
         width: 100%;
         z-index: 999999;
         background: white;
+    }
+    .sticky-heading {
+        position: sticky;
+        top: 30px;
+        z-index: 9999;
+        background: #eff7f8;
     }
 </style>

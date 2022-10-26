@@ -23,9 +23,10 @@ use App\Models\Hr\SalaryStructure;
 use App\Models\Hr\Unit;
 use App\Models\Hr\YearlyHolyDay;
 use App\Repository\Hr\AttDataProcessRepository;
+use App\Imports\HR\addMFSAccountImport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Validator,DB, DataTables, ACL,Auth;
+use Validator,DB,DataTables,ACL,Auth,Excel;
 class BenefitController extends Controller
 {
     protected $attDataProcessRepository;
@@ -1059,5 +1060,55 @@ class BenefitController extends Controller
             return $data;
         }
     }
+
+    public function excelDataUpload(Request $request)
+    {
+        return "controller access";
+       
+        DB::beginTransaction();
+        try {
+		    if ($request->hasFile('excelDataFile')) {
+                $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
+                if($extension!='xlsx' && $extension!='xls')
+                {
+                    $data["message"] = "Only .xls or .xlsx file supported!";
+                    return $data;
+                }
+              
+               }
+               if ($extension=='xlsx' || $extension=='xls')
+               { 
+                $MFS = Excel::toArray(new addMFSAccountImport, request()->file('excelDataFile'));
+
+                    foreach ($MFS[0] as $x =>$getData) {
+                        if(DB::table('')->where('account_no',$getData[0])->where('associate_id',$getData[1])->exists())
+                        {
+                            $data["message"] = "This record already used!";
+                            continue;
+                        }
+                        elseif($x==0)
+                        {
+                         continue;
+                        }
+                        else{
+                           //SAVE
+                        }
+                        } 
+			            }
+                else
+                {
+                   //file not find
+                }
+              
+              return 'Excel upload successfully';
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollback();
+               
+                return response($data);
+            }
+            return response()->json($data);
+
+        }
 
 }

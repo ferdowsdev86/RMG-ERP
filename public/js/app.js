@@ -58664,6 +58664,12 @@ __webpack_require__.r(__webpack_exports__);
         filterable: false,
         divider: true
       }, {
+        text: "Bin",
+        value: "bin_name",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
         text: "Buyer Name",
         value: "b_shortname",
         align: "center",

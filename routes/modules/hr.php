@@ -33,9 +33,9 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::get('role/sync-permission', 'RolesController@syncPermission');
 		Route::get('user/add-permission', 'UserController@addPermissionList');
 		Route::Post('user/add-permission/add', 'UserController@addPermission');
+		Route::get('user/add-permission/list', 'UserController@list');
 		Route::patch('user/add-permission/{id}', 'UserController@updatePermission');
 		Route::post('user/add-permission/excel_data_upload', 'UserController@excelDataUpload');
-	
 		
 	});
 

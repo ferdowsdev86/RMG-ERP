@@ -35,21 +35,28 @@ class PIController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $booking_no = '';
+        if($request->has('booking_no'))
+        {
+            $booking_no = $request->booking_no;
+        }
+
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-        
+
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
+        $data['booking_no'] = $booking_no;
 
         return view('merch.pi.create', compact('data'));
     }
 
-   
+
 
 
     /**
@@ -61,7 +68,7 @@ class PIController extends Controller
     public function store(Request $request)
     {
         $input = json_decode($request->inputs);
-        
+
         $result['type'] = 'error';
         $validator = Validator::make(collect($input)->all(), [
             'pi_no' => 'required',
@@ -107,7 +114,7 @@ class PIController extends Controller
             ->get();
         // dd($piDetails);
         $piDetails = $this->bookingPiService->getItemInfos($piDetails);
-        
+
         return $piDetails;
     }
 
@@ -136,6 +143,7 @@ class PIController extends Controller
 
     public function bookingInfo(Request $request)
     {
+        // dd($this->bookingPiService->bookingInfo($request));
         return $this->bookingPiService->bookingInfo($request);
     }
 
@@ -167,10 +175,10 @@ class PIController extends Controller
             ]);
 
             if($request->TotalFiles > 0)
-            {  
-                for ($x = 0; $x < $request->TotalFiles; $x++) 
+            {
+                for ($x = 0; $x < $request->TotalFiles; $x++)
                 {
-                    if ($request->hasFile('files'.$x)) 
+                    if ($request->hasFile('files'.$x))
                     {
                         $file = $request->file('files'.$x);
                         $filePath = $this->bookingPiService->fileProcess($file);
@@ -200,7 +208,7 @@ class PIController extends Controller
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-        
+
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->values();
         $supItems = DB::table('mr_supplier_item_type')->get();
@@ -236,7 +244,7 @@ class PIController extends Controller
 
     public function manual_pi_store(Request $request)
     {
-        
+
         $input = json_decode($request->inputs);
 
         $result['type'] = 'error';
@@ -245,20 +253,20 @@ class PIController extends Controller
             $randOrder = rand(0, 10000);
             $total_booking_qty = 0;
             $total_booking_value = 0;
-           
+
             foreach ($input->data as $bookData) {
-                
+
                 foreach ($bookData->orderDetails as $details) {
                     if($details->orderBom->item_name == 'Thread' || $details->orderBom->item_name == 'Zipper'){
                         $total_booking_qty += $details->orderBom->total_booking_qty??0;
                     }else{
                         $total_booking_qty += $details->orderBom->booking_qty??0;
                     }
-                    
+
                     $total_booking_value += $details->orderBom->total_booking_value??0;
                 }
             }
-          
+
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
                 'mr_booking_id' => $randOrder . $input->supplier_id,
@@ -276,7 +284,7 @@ class PIController extends Controller
 
             ]);
 
-   
+
             $pi_master = CmPiMaster::create([
                 'pi_no' => $input->pi_no,
                 'unit_id' => $input->unit_id,
@@ -289,23 +297,23 @@ class PIController extends Controller
                 'total_pi_qty' => $total_booking_qty,
                 'ship_mode' => $input->ship_mode,
                'created_by' => auth()->user()->id,
-                
+
             ]);
 
             if ($request->hasFile("files")) {
                 $filePath = $this->fileProcess($request->file('files'));
                 $this->bookingPiRepository->piFileSore($pi_master->id, $filePath, 'PI');
             }
-            
+
             foreach ($input->data as $bookingdetails) {
                 $bookingdetails = collect($bookingdetails)->all();
                 $item_description = $bookingdetails['item_description'];
                 $bookData = collect($bookData)->all();
-               
+
                 foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookItemdetails = collect($bookItemdetails)->all();
                     $bookingdetail = collect($bookItemdetails['orderBom'])->all();
-                    
+
                     if($bookingdetail['booking_qty'] > 0){
                         $bookingID = $randOrder . $input->supplier_id;
                         $order_booking_qty = 0;
@@ -359,7 +367,7 @@ class PIController extends Controller
                             'pi_unit_price'=>$bookingdetail['total_booking_price'],
                             'pi_value'=> $bookingdetail['total_booking_value']
                         ]);
-                        
+
                         if($bookingdetail['item_name'] == 'Zipper'){
                             $booking_status = 2;
                             if($bookingdetail['total_booking_require_qty'] == $order_booking_qty)
@@ -373,7 +381,7 @@ class PIController extends Controller
                                 DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
                             }
                         }
-                       
+
                         if($bookingdetail['item_name'] == 'Thread'){
                             if($bookingdetail['booking_type'] == 'po_costing')
                             {
@@ -406,12 +414,12 @@ class PIController extends Controller
                                                     'description' => $item_description
                                                 ]);
                                             }
-                                            
+
                                         }
                                     }
-                                    
+
                                 }
-                                    
+
                             }
                         }else if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
@@ -491,7 +499,7 @@ class PIController extends Controller
                                         }
                                     }
                                 }
-                                
+
                             }
                         }
                         if(isset($bookItemdetails['orderPo'])){
@@ -499,7 +507,7 @@ class PIController extends Controller
                             DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
                         }
                     }
-                    
+
                 }
             }
             $result['type'] = 'success';
@@ -526,7 +534,7 @@ class PIController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return response()->json($data);
-        }   
+        }
     }
     public function seletedGroupItem(Request $request)
     {
@@ -549,12 +557,12 @@ class PIController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return response()->json($data);
-        }   
+        }
     }
 
     public function selectedOrdGroupItemBook($request)
     {
-        
+
         $itemDetails = json_decode(json_encode($request->all()), FALSE);
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         $data = collect($itemDetails)->groupBy('item_group', true)
@@ -601,7 +609,7 @@ class PIController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return response()->json($data);
-        }   
+        }
     }
 
     public function selectedOrdItemBook($request)
@@ -616,7 +624,7 @@ class PIController extends Controller
             ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'remarks')
             ->get()
             ->groupBy('mr_order_entry_order_id', true);
-        
+
         $poSizes = DB::table('mr_po_size_qty')
             ->select('id', 'po_id', 'mr_product_size_id', 'qty')
             ->get();
@@ -629,8 +637,8 @@ class PIController extends Controller
             ->get()
             ->groupBy('supplier_id', true);
         $size_measurements = DB::table('mr_size_measurements')->get();
-   
-        
+
+
         $itemDetails = json_decode(json_encode($request->all()), FALSE);
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         // dd(collect($itemDetails)->groupBy('item_group', true));
@@ -645,11 +653,11 @@ class PIController extends Controller
             $b->booking_qty = $b->precost_req_qty;
             $b->total_booking_value = 0;//Arman
             $b->total_booking_qty = 0;//Arman
-            
+
             unset($b->item_group);
             // $b->details = $s;
             $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b){
-                
+
                 $bd_data = (object)[];
                 $rowspan = 1;
                 $bd->booking_qty = round($bd->precost_req_qty);
@@ -667,7 +675,7 @@ class PIController extends Controller
 
                 $bd_data->orderBom = $bd;
                 if($bd->depends_on != '0' && $bd->depends_on != ''){
-                    
+
                     $orderPo = $purchaseOrder[$bd->order_id]??[];
                     $orderPo = collect($orderPo)->map(function($op)use($getColor){
                         $op->color_name = $getColor[$op->clr_id]->clr_name;
@@ -695,7 +703,7 @@ class PIController extends Controller
                                 }else{
                                     $ps->size_length = '';
                                 }
-                                
+
                                 $ps->tex_count = '';
                                 $ps->thread_brand = '';
                                 $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
@@ -770,39 +778,39 @@ class PIController extends Controller
                             }
                             return $cs;
                         })->sortBy('size_name')->values();
-                    // $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');   
-                    // $bd_data->total_book_consum =  number_format((float)(collect($bd_data->orderPo)->sum('booking_consumption')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    // $bd_data->total_book_unit_price =  number_format((float)(collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    // $bd_data->total_book_price =  number_format((float)(collect($bd_data->orderPo)->sum('total_booking_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    // $bd_data->total_price_varia =  number_format((float)(collect($bd_data->orderPo)->sum('variation_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    // $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');   
-                    // $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;   
-                    // $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');   
-                    // $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
-                    // $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', ''); 
+                    // $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
+                    // $bd_data->total_book_consum =  number_format((float)(collect($bd_data->orderPo)->sum('booking_consumption')/collect($bd_data->orderPo)->count())??0, 4, '.', '');
+                    // $bd_data->total_book_unit_price =  number_format((float)(collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');
+                    // $bd_data->total_book_price =  number_format((float)(collect($bd_data->orderPo)->sum('total_booking_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');
+                    // $bd_data->total_price_varia =  number_format((float)(collect($bd_data->orderPo)->sum('variation_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');
+                    // $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
+                    // $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;
+                    // $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
+                    // $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');
+                    // $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', '');
 
                     $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                     $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                     $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                     $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
                     $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
-                    $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0; 
+                    $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0;
                     $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                     $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
-                    $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;   
-                    $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');   
-                    $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;   
-                    $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');   
-                    $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
-                    $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', ''); 
+                    $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                    $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
+                    $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;
+                    $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
+                    $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');
+                    $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', '');
                 }else{
-                    $bd_data->total_req_qty =  $bd->booking_qty;   
+                    $bd_data->total_req_qty =  $bd->booking_qty;
                     $bd_data->total_req_value =  number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
                 }
                 $bd_data->rowspan = $rowspan;
                 return $bd_data;
             });
-            
+
             return $b;
         });
 
@@ -819,7 +827,7 @@ class PIController extends Controller
     //         $total_booking_qty = 0.00;
     //         foreach ($request->data as $details) {
     //             $total_booking_qty += $details['booking_qty']??0;
-                
+
     //         }
     //         if($total_booking_qty == 0){
     //             $result['message'] = "Booking Quantity can't be 0";
@@ -922,7 +930,7 @@ class PIController extends Controller
                 'total_pi_qty' => $total_booking_qty,
                 'ship_mode' => $input->ship_mode,
                'created_by' => auth()->user()->id,
-                
+
             ]);
             if ($request->hasFile("files")) {
                 $filePath = $this->fileProcess($request->file('files'));
@@ -932,7 +940,7 @@ class PIController extends Controller
                 $bookingdetails = collect($bookingdetails)->all();
                 $item_description = $bookingdetails['item_description'];
                 $bookData = collect($bookData)->all();
-           
+
                 foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookItemdetails = collect($bookItemdetails)->all();
                     $bookingdetail = collect($bookItemdetails['orderBom'])->all();
@@ -1044,7 +1052,7 @@ class PIController extends Controller
                                         ]);
                                     }
                                 }
-                                    
+
                             }
                         }
                     }
@@ -1052,7 +1060,7 @@ class PIController extends Controller
                         $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
                         DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
                     }
-                    
+
                 }
             }
             $result['type'] = 'success';

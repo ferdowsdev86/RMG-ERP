@@ -74,7 +74,7 @@
         </div>
         <!-- load modal -->
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-          <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
@@ -112,7 +112,7 @@
                                                 <th class="vertical-align">Booking Qty</th>
                                             </tr>
                                         </thead>
-                                        
+
                                         <tbody class="xyz-body" v-for="(itemBoms, booking_no) in chooseItem">
                                             <tr class="active">
                                                 <td colspan="13">
@@ -156,7 +156,7 @@
                                     </table>
                                 </div>
                             </div>
-                        </div>  
+                        </div>
                       </div>
                     </div>
                 </div>
@@ -166,7 +166,7 @@
                      <i class="las la-check"></i> Done
                     </button>
                     <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
-                   
+
                   </div>
                 </div>
             </div>
@@ -211,7 +211,7 @@
                                             <label for="ship-mode">Ship Mode </label>
                                         </div>
                                     </div>
-                                    
+
                                     <div class='col-xs-12 col-sm-2 pl-0'>
                                         <div class="form-group has-float-label mb-0">
                                             <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
@@ -224,10 +224,10 @@
                                             <label for="hs_code">HS Code</label>
                                         </div>
                                     </div>
-                                    
+
                                 </div>
                             </div>
-                        </div> 
+                        </div>
 
                         <div class="item_section fixed_making">
                             <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
@@ -283,10 +283,10 @@
                                             <p>{{ item.pi_value }}</p>
                                         </td>
                                     </tr>
-                                    
+
                                 </tbody>
                             </table>
-                        </div>  
+                        </div>
                         <div class="panel panel-info border-panel">
                             <div class="panel-body">
                                 <div class='row'>
@@ -295,28 +295,28 @@
                                             <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                             <label for="remarks">Remarks</label>
                                         </div>
-                                    </div> 
+                                    </div>
                                     <div class="col-xs-12 col-sm-2"></div>
                                     <div class='col-xs-12 col-sm-2 pr0'>
-                                        
+
                                         <div class="submit-invoice invoice-save-btn pull-right">
-                                            <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                                            <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        
+
     </div>
 </template>
 <script>
     import moment from 'moment'
     // import Report from './Report';
-    
+
     export default {
         name: "PI-Create",
         data() {
@@ -324,11 +324,12 @@
                 url: window.location.origin,
                 dataLoading: false,
                 itemLoading: false,
-                attachments:null, 
+                attachments:null,
                 fields: {
                     unit_id: '',
                     buyer_id: '',
-                    supplier_id: ''
+                    supplier_id: '',
+                    booking_no:''
                 },
                 inputs: {
                     pi_no: '',
@@ -352,7 +353,8 @@
         },
         props:['attributes'],
         created() {
-            
+            this.fields.booking_no = this.attributes.booking_no;
+            this.bookingSearch();
         },
         methods:{
             bookingSearch(){
@@ -381,16 +383,16 @@
                                 }, 500);
                             }
                         }
-                        
+
                         setTimeout(() => this.dataLoading = false, 500);
-                        
+
                     })
                     .catch(error => {
                         console.log(error)
                         this.errors = true;
                     })
                 }
-            }, 
+            },
             bookingFilter(){
                 let flag = 0;
                 let message = 'Something wrong, please try again!';
@@ -425,13 +427,13 @@
                         this.chooseItem = '';
                     }else{
                         this.chooseItem = response.data.getItems;
-                        
+
                     }
                     setTimeout(() => this.itemLoading = false, 500);
                     setTimeout(() => {
                         this.totoalCalculate();
                     }, 500);
-                    
+
                 })
                 .catch(error => {
                     console.log(error)
@@ -447,7 +449,7 @@
                         if(response.data.type === 'success'){
                             this.getdata.booking = '';
                             this.getdata.details = response.data.details;
-                            
+
                             $('.close').click();
                         }else{
                             $.notify(response.data.message, response.data.type);
@@ -520,7 +522,7 @@
                                 $.notify(val, response.data.type);
                             });
                         }
-                        
+
                     })
                     .catch(error => {
                         $('.app-loader').hide();
@@ -531,7 +533,7 @@
                     $.notify('No Items Choose!', 'error');
                 }
 
-                    
+
             },
             fileChange(e){
                 this.attachments = e.target.files[0];

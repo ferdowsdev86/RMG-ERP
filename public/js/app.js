@@ -43290,7 +43290,8 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         unit_id: '',
         buyer_id: '',
-        supplier_id: ''
+        supplier_id: '',
+        booking_no: ''
       },
       inputs: {
         pi_no: '',
@@ -43313,7 +43314,10 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   props: ['attributes'],
-  created: function created() {},
+  created: function created() {
+    this.fields.booking_no = this.attributes.booking_no;
+    this.bookingSearch();
+  },
   methods: {
     bookingSearch: function bookingSearch() {
       var _this = this;

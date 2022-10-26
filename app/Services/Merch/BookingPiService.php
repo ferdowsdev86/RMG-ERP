@@ -40,19 +40,20 @@ class BookingPiService
         $item = item_by_id();
         $color = material_color_by_id();
         $article = article_by_id();
-        
+
         $booking = $this->bookingPiRepository->bookingIdWiseMasterInfo($id);
         $details = $this->bookingPiRepository->bookingIdWiseDetailsInfo($id);
-        // pi details 
+        // pi details
         $piDetails = $this->bookingPiRepository->bookingIdWisePiDetailsInfo($id);
+
         $piDetails = collect($piDetails)->groupBy(function($item){
             return $item->booking_id."-".$item->mr_order_bom_costing_booking_id;
         })->map(function($q){
             return $q->first();
         });
 
-        
-        
+
+
         if($booking != null && count($details) > 0){
             $booking->buyer_name = $buyer[$booking->mr_buyer_b_id]->b_name??'';
             $booking->supplier_name = $supplier[$booking->mr_supplier_sup_id]->sup_name??'';
@@ -63,12 +64,20 @@ class BookingPiService
             });
             // dd($details);
             $details = array_filter($details->toArray());
-            $detailsCatGroup = $this->getItemInfos($details);
-            
+            $details = $this->getItemInfos($details);
+            $detailsCatGroup = $this->itemCategoryGroupDetails($details);
+            $item_name = $details[0]->item_name;
+            if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
+            {
+                $data['booking_details'] = $this->zipperBookingDetails($details[0]->id);
+            }elseif ($item_name == 'Thread') {
+
+            }
+            $data['item_name'] = $item_name;
             $data['details'] = $detailsCatGroup;
             $data['booking'] = $booking;
         }
-        
+
         return $data;
     }
     public function bookingFilterWise($request)
@@ -83,7 +92,7 @@ class BookingPiService
         if(count($getItems) == 0){
             return $items;
         }
-        // pi details 
+        // pi details
         $piDetails = $this->bookingPiRepository->bookingMultiIdsWisePiDetailsInfo($getBookingId);
         $piDetails = collect($piDetails)->groupBy(function($item){
             return $item->booking_id."-".$item->mr_order_bom_costing_booking_id;
@@ -97,8 +106,8 @@ class BookingPiService
         $article = article_by_id();
         $season = season_by_id();
         $getItems = collect($getItems)->map(function($q)use($supplier, $item, $color, $article, $season, $piDetails){
-            
-            if(!isset($piDetails[$q->mr_booking_id.'-'.$q->mr_order_bom_costing_booking_id])){ 
+
+            if(!isset($piDetails[$q->mr_booking_id.'-'.$q->mr_order_bom_costing_booking_id])){
                 $q->item_name = $item[$q->mr_cat_item_id]->item_name;
                 $q->article_name = $article[$q->art_id]->art_name??'';
                 $q->composition = $article[$q->art_id]->composition??'';
@@ -153,16 +162,22 @@ class BookingPiService
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
             return $q;
         });
-        
+
+
+        return $details;
+    }
+
+    public function itemCategoryGroupDetails($details)
+    {
         return collect($details)->groupBy('category_name', true)
             ->map(function($q){
                 return collect($q)->groupBy('item_group', true)->map(function($s){
                     $b = (object)[];
                     $x = array_values($s->toArray());
                     $b = clone $x[0];
-                    
+
                     $b->pi_price = $b->booking_unit_price ? $b->booking_unit_price : 0;
-                    
+
                     $b->pi_qty = (int) $s->sum('booking_qty');
                     $b->pi_value = number_format((float)($b->pi_price * $b->pi_qty)??0, 4, '.', '');
                     unset($b->item_group);
@@ -170,13 +185,41 @@ class BookingPiService
                     return $b;
                 });
             });
-        return $data;
+    }
+
+    public function zipperBookingDetails($booking_id)
+    {
+        $booking_details = $this->bookingPiRepository->zipperBookingDetails($booking_id);
+
+        if(!$booking_details->isEmpty())
+        {
+            $booking_details = collect($booking_details)->groupBy('clr_id')->map(function($q){
+                $color = (object)[];
+                $color->name = collect($q)->first()->clr_name;
+                $color->pc_nine = collect($q)->first()->pc_nine;
+                $color->tape = collect($q)->groupBy('tape_id')->map(function($t){
+                    $tape = (object)[];
+                    $tape->name = collect($t)->first()->tape_color;
+                    $tape->sizes = clone $t;
+                    $tape->total_size = count($t);
+                    return $tape;
+                })->values();
+                $color->total_tape = count($color->tape);
+                return $color;
+            })->values();
+        }
+        return $booking_details;
+    }
+
+    public function itemBreakdownDetails()
+    {
+
     }
 
     public function selectedItemBookingInfo($request)
     {
         $getItems = collect($request->all());
-        
+
         try {
             $getItems = json_decode(json_encode($getItems), FALSE);
             $data['details'] = $this->getItemInfos($getItems);
@@ -195,7 +238,7 @@ class BookingPiService
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            
+
             $input = json_decode($request->inputs);
 
             $itemDetail = $input->pi_details;
@@ -216,11 +259,11 @@ class BookingPiService
             // details
             // dd($itemDetail);
             foreach ($itemDetail as $cat => $itemBoms) {
-                
+
                 foreach ($itemBoms as $catename => $items) {
                     DB::table('mr_booking_masters')->where('mr_booking_id',$items->mr_booking_id)->update(['status' => 1]);
                     if($items->pi_price > 0){
-                        
+
                         foreach ($items->details as $key => $item) {
                             DB::table('cm_pi_details')->insert([
                                 'pi_id'=>$id,
@@ -247,7 +290,7 @@ class BookingPiService
                     }
                 }
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
@@ -324,7 +367,7 @@ class BookingPiService
         if($input['booking_category'] == 'Greige'){
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
-            $items = $this->bookingPiRepository->getOrderPoCostingList($input);  
+            $items = $this->bookingPiRepository->getOrderPoCostingList($input);
         }
 
         $getItems = $this->bomItemData($items);

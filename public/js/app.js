@@ -34454,6 +34454,10 @@ __webpack_require__.r(__webpack_exports__);
   name: "tapeColor",
   data: function data() {
     return {
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0,
+      options: {},
       dialogDelete: false,
       dialogExcel: false,
       dialog: false,
@@ -34505,8 +34509,9 @@ __webpack_require__.r(__webpack_exports__);
         value: "actions",
         align: "center",
         //   width: "25%",
-        filterable: true,
-        divider: true
+        sortable: false,
+        divider: true,
+        "class": "custom-header"
       }],
       tableData: []
     };
@@ -34514,6 +34519,17 @@ __webpack_require__.r(__webpack_exports__);
   props: ["attributes"],
   created: function created() {
     this.tableData = this.attributes.permissions;
+  },
+  watch: {
+    options: {
+      handler: function handler() {
+        this.getDataLoad();
+      },
+      deep: true
+    },
+    search: function search() {
+      this.getDataLoad();
+    }
   },
   computed: {
     filteredData: function filteredData() {
@@ -34531,6 +34547,34 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    getDataLoad: function getDataLoad() {
+      this.loading = true;
+      var self = this;
+      var _this$options = this.options,
+          sortBy = _this$options.sortBy,
+          sortDesc = _this$options.sortDesc,
+          page = _this$options.page,
+          itemsPerPage = _this$options.itemsPerPage;
+      axios.get(this.url + "/hr/adminstrator/user/add-permission/list", {
+        params: {
+          search: self.search,
+          columns: self.headers,
+          sortBy: sortBy[0],
+          sortDesc: sortDesc[0],
+          page: page,
+          itemsPerPage: itemsPerPage
+        }
+      }).then(function (response) {
+        // console.log(response.data);
+        self.tableData = response.data.data;
+        self.totalDesserts = response.data.total;
+        self.loading = false;
+      })["catch"](function (error) {
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
     excelDataUpload: function excelDataUpload() {
       this.dialogExcel = true;
     },
@@ -34562,9 +34606,7 @@ __webpack_require__.r(__webpack_exports__);
         console.log(response.data.id);
 
         if (response.data.status === true) {
-          for (var i = 0; i < Object.values(response.data.value).length; i++) {
-            _this.filteredData.unshift(response.data.value[i]);
-          }
+          _this.getDataLoad();
 
           _this.dialogExcel = false;
         }
@@ -34616,7 +34658,8 @@ __webpack_require__.r(__webpack_exports__);
         console.log(_this3.filteredData);
 
         if (response.data.status === true) {
-          _this3.filteredData.unshift(response.data.value);
+          // this.filteredData.unshift(response.data.value);
+          _this3.getDataLoad();
 
           _this3.dialog = false;
         }
@@ -147558,8 +147601,16 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 15,
-      search: _vm.search
+      options: _vm.options,
+      "items-per-page": 10,
+      search: _vm.search,
+      "server-items-length": _vm.totalDesserts,
+      loading: _vm.loading
+    },
+    on: {
+      "update:options": function updateOptions($event) {
+        _vm.options = $event;
+      }
     },
     scopedSlots: _vm._u([{
       key: "item.index",

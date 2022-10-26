@@ -8,7 +8,7 @@
 
     <style>
     @page { margin: 60px 40px; border:1px solid black;}
-   
+
     #footer { position: fixed; left: 0px; bottom: -60px; right: 0px; height: 60px;}
     #footer .page:after { content: counter(page, upper-roman); }
 
@@ -16,7 +16,7 @@
             font-family: Poppins, sans-serif;
         }
         td ,tr{
-         
+
          font-size: 9px;
          }
          td p{
@@ -69,7 +69,9 @@
         .print-thread{
             margin-bottom:1%;
         }
-        
+        .page-break {
+page-break-before: always;
+}
   </style>
 <body>
 
@@ -128,9 +130,9 @@
       <div>
           <h6 style="border-top: 1px solid black; width:18%;  margin-bootton:0px;  font-size: 12px; margin-top:80px;" >Authorized Signature
         <br>
-        <span >{{ ucfirst($userName) }}</span> 
+        <span >{{ ucfirst($userName) }}</span>
         </h6>
-         
+
       </div>
 
   </div>

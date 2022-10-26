@@ -102,7 +102,7 @@
                                 <td>{{ $details->remarks??'' }}</td>
                                 <td>{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>
                                 <td>
-                                    {{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }} {{ isset($details->tex_id) ? $getTex[$details->tex_id]->length.'M' : '' }}
+                                    {{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }} ({{ isset($details->tex_id) ? $getTex[$details->tex_id]->length.'M' : '' }})
                                 </td>
                                 {{-- <td>{{ $details->unit_consumption??0 }}</td> --}}
                                 {{-- <td>{{ $details->price??0 }}</td>                   --}}

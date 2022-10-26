@@ -10,6 +10,7 @@ use App\Models\Employee;
 use App\Models\Hr\AttendanceUndeclared;
 use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\YearlyHolyDay;
+use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
 use DB, Cache;
@@ -18,10 +19,12 @@ use Illuminate\Support\Collection;
 class AttendacneSynRepository
 {
     protected $shiftRepository;
-    public function __construct()
+    protected $overtimeRepository;
+    public function __construct(ShiftRepository $shiftRepository, OvertimeRepository $overtimeRepository)
     {
         ini_set('zlib.output_compression', 1);
-        $this->shiftRepository = new ShiftRepository;
+        $this->shiftRepository = $shiftRepository;
+        $this->overtimeRepository = $overtimeRepository;
     }
 
     public function deviceToDataSyn()
@@ -37,8 +40,8 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('createdAt', '>=', $getlastSynTime);
                 }
-            $getData = $query->orderBy('createdAt', 'asc')->limit(300)->get();
-            // dd($getData);
+            $getData = $query->groupby('user_id')->distinct()->orderBy('createdAt', 'asc')->limit(150)->get();
+            
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
                 $lastSynTime = '';
@@ -50,14 +53,14 @@ class AttendacneSynRepository
                     // $data= json_decode( json_encode($n), true);
                     $data= $n;
                     $s = $this->attDataProcess($data);
-                    return $s;
                     if($s == 'success' && $flag == 0){
-                        $lastSynTime = end($data)['entry_at']??'';
+                        $lastArray = collect($n)->last();
+                        $lastSynTime = $lastArray->entry_at??'';
                     }else{
                         $flag = 1;
                     }
                 }
-                //dd("HI");
+                
                 if($lastSynTime != ''){
                     if($getlastSynTime != ''){
                         DB::table('hr_attsyn_setup')->update(['syn_time' => $lastSynTime]);
@@ -83,7 +86,7 @@ class AttendacneSynRepository
         $empIds = collect($att)->unique('user_id')->pluck('user_id')->all();
         
         $getEmployees = Employee::
-            select('as_id', 'associate_id', 'as_unit_id', 'as_status', 'shift_roaster_status')
+            select('as_id', 'associate_id', 'as_unit_id', 'as_status', 'shift_roaster_status', 'as_ot', 'as_designation_id')
             ->whereIn('associate_id', $empIds)
             ->where('as_status', '!=', 0)
             ->get()
@@ -123,7 +126,6 @@ class AttendacneSynRepository
                         $queue['unit'] = $unit;
                         
                         $queueAtt = $this->attAutoSynProcess($queue);
-                        
                         // $queueAtt = (new ProcessAttendanceAutoSynData($queue))
                         // ->onQueue('attautosyn')
                         // ->delay(Carbon::now()->addSeconds(2));
@@ -150,12 +152,9 @@ class AttendacneSynRepository
         $getShift = $getShiftDate[$today];
         // $shift = $getShift->time;
         
-        
         $this->attendanceCrud($rawData, $getShift);
     }
 
-    // public function attendanceCrud($checktime, $getShift, $tableName, $as_info, $checkHolidayFlag, $unit, $day_of_date, $month, $year, $unitId, $checkLeaveFlag)
-    // {
     public function attendanceCrud($rawData, $getShift)
     {
         $checktime = $rawData['checktime'];
@@ -167,7 +166,6 @@ class AttendacneSynRepository
         $today = date("Y-m-d", strtotime($checktime));
         $day_of_date = date('j', strtotime($checktime));
         $tableName = get_att_table($unitId);
-        
         try {
             $checkHolidayFlag = 0;
             // check holiday individual
@@ -253,7 +251,7 @@ class AttendacneSynRepository
             ->where('as_id', $as_info->as_id)
             ->where('in_date', '=', $check_time->format('Y-m-d'))
             ->first();
-
+            
             if($last_punch){
                 if((($shift_start_begin >= $last_punch->in_time || $last_punch->in_time >= $shift_start_end)  && $last_punch->in_time != null) || $last_punch->remarks == 'DSI'){
                     if($last_punch->out_time != null){   
@@ -631,6 +629,7 @@ class AttendacneSynRepository
                 }
 
             }
+            
             // extra calculation
             if($last_punch != null){
                 // OT hour 
@@ -645,10 +644,8 @@ class AttendacneSynRepository
                     $otHour = 0;
                     if($getPunch != null){
                         $punch = (object)$getPunch;
-
                         $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);                        
                     }
-                    
                     DB::table($tableName)
                     ->where('id', $last_punch->id)
                     ->update(['ot_hour' => $otHour]);
@@ -664,7 +661,6 @@ class AttendacneSynRepository
                 return 'duplicate';
             }*/
             // return $e->getMessage();
-            //dd($e->getMessage());
             return 'error';
         }
     }
@@ -761,6 +757,94 @@ class AttendacneSynRepository
                 cache_daily_operation($unit);
             }
         }
+    }
+
+    public function extractSpecialOT($date, $time, $emp, $shift)
+    {
+        $start = $date." ".$shift->hr_shift_start_time;
+
+        $in_time = Carbon::createFromFormat('Y-m-d H:i:s', $start);
+        $in_time_begin = $in_time->copy()->subHours(2);
+        $in_time_end   = $in_time->copy()->addHours(1);
+
+
+
+        $end   = $date." ".$shift->hr_shift_end_time;
+        $out_time = Carbon::createFromFormat('Y-m-d H:i:s', $end);
+        $out_time_begin = $in_time_end->copy()->addSecond();
+        $out_time_end   = $out_time->copy()->addHours(5);
+
+        $last_punch = DB::table('hr_att_special')
+                        ->where([
+                            'in_date' => $date,
+                            'as_id' => $emp->as_id
+                        ])
+                        ->first();
+        $dt = [];
+
+        if($last_punch){
+            // check in
+            if(($in_time_begin <= $time &&  $in_time_end >= $time) && ($time <= $last_punch->in_time  || $last_punch->in_time == null)){
+                $dt['in_time'] = $time;
+                $last_punch->in_time = $time;
+            }else if(($out_time_begin <= $time &&  $out_time_end >= $time) && ($time >= $last_punch->out_time || $last_punch->out_time == null )){
+                $dt['out_time'] = $time;
+                $last_punch->out_time = $time;
+            }
+
+            // update ot
+            if($last_punch->in_time != null && $last_punch->out_time != null){
+                $dt['ot_hour'] = $this->fullot($last_punch->in_time, $start, $last_punch->out_time,  $shift->hr_shift_break_time);
+
+            }
+            DB::table('hr_att_special')
+                ->where('id',$last_punch->id)
+                ->where('as_id',$emp->as_id)
+                ->update($dt);
+
+        }else{
+            $dt = array(
+                'in_date' => $date,
+                'as_id' => $emp->as_id,
+                'hr_shift_code' => $shift->hr_shift_code
+            );
+            if($in_time_begin <= $time &&  $in_time_end >= $time){
+                $dt['in_time'] = $time;
+            }else if($out_time_begin <= $time &&  $out_time_end >= $time){
+                $dt['out_time'] = $time;
+            }else{
+                return 0;
+            }
+            DB::table('hr_att_special')
+                ->insert($dt);
+        }
+        return 1;
+    }
+
+    public function fullot($start, $shift_start, $end, $break)
+    {
+        $start = $start < $shift_start? $shift_start:$start;
+        $diff = (strtotime($end) - (strtotime($start) + ($break*60)))/3600;
+        $diff = $diff < 0 ? 0:$diff;
+
+        $part    = explode('.', $diff);
+        $minutes = (isset($part[1]) ? $part[1] : 0);
+        $minutes = floatval('0.'.$minutes);
+        // return $minutes;
+        if($minutes > 0.16667 && $minutes <= 0.75) $minutes = $minutes;
+        else if($minutes >= 0.75) $minutes = 1;
+        else $minutes = 0;
+        
+        if($minutes > 0 && $minutes != 1){
+            $min = (int)round($minutes*60);
+            $minOT = min_to_ot();
+            $minutes = $minOT[$min]??0;
+        }
+
+        $overtimes = $part[0] + $minutes;
+        $overtimes = number_format((float)$overtimes, 3, '.', '');
+
+        return  $overtimes;
     }
 	
 }

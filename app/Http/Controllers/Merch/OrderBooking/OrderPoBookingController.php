@@ -79,8 +79,15 @@ class OrderPoBookingController extends Controller
             $stl_no = collect($getItems)->pluck('stl_no');
 
             $q->garment_qty = $garment_qty;
+<<<<<<< HEAD
             $q->style_no = $stl_no->first();
 
+=======
+            $style =  $stl_no->first();
+            $q->style_no =  $style;
+            // $q->style_no =  Str::of($style)->limit(30);
+            
+>>>>>>> df788115b7928f36884d82d5309a79fc5343782e
             $addition = '';
             if(count($getItems) > 4){
                 $addition = '...';
@@ -182,6 +189,8 @@ class OrderPoBookingController extends Controller
         $tape_color = tape_color_by_id();
         $article = article_by_id();
         $uom = uom_by_id();
+        $thread_brand = DB::table('mr_thread_brand')->get()->keyBy('id');
+        // dd($thread_brand);
         $total_booking_qty_master = $bookingMaster->first()->total_booking_qty;
         // dd($total_booking_qty_master);
 
@@ -290,6 +299,7 @@ class OrderPoBookingController extends Controller
                 ->where('mbd.booking_id', $booking_info->id)
                 ->orderBy('mbd.id','asc')
                 ->get();
+                // dd($getDetails);
                 $getDetails = collect($getDetails)->map(function($q){
                     $product_size = explode(',',$q->mr_product_size_name);
 
@@ -297,18 +307,24 @@ class OrderPoBookingController extends Controller
                     if(count($product_size) > 0){
 
                         foreach ($product_size as $key => $value) {
-                            $size = preg_split("/(\/| \?|=|X|x|-)/", $value);
-                            if(count($size) > 1)
-                            {
-                                $sizes[] = collect($size)->last();
-                            }
+                            $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
+                            $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
+                            $check_size_integer = end($check_size);
+                            $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
                         }
                     }
 
                     $q->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+                    
                     return $q;
                 });
+<<<<<<< HEAD
 
+=======
+                $getDetails->rowSpan = collect($getDetails)->count();
+                
+            
+>>>>>>> df788115b7928f36884d82d5309a79fc5343782e
             }else{
                 $query = DB::table('mr_booking_details as mbd')
                 ->where('mbd.booking_id', $booking_info->id)
@@ -372,8 +388,13 @@ class OrderPoBookingController extends Controller
         //     ->keyBy('scp_id');
 
         //  dd($suppliers,$getSupContact);
+<<<<<<< HEAD
 
 
+=======
+        
+        // dd($season,$stl_no);
+>>>>>>> df788115b7928f36884d82d5309a79fc5343782e
         $styleWash = $data['styleWash'];
         $poNo = $data['poNo'];
         $garment_exfactory_date = $data['garment_exfactory_date'];
@@ -384,8 +405,13 @@ class OrderPoBookingController extends Controller
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
         $export = $request->export;
+<<<<<<< HEAD
 
                     $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date'))->render();
+=======
+        
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','product_no','buyer_id','booking_id','poNo','order_ref_no','garment_exfactory_date','season','stl_no'))->render();
+>>>>>>> df788115b7928f36884d82d5309a79fc5343782e
 
             switch ($reportType) {
                 case 'Fabric':
@@ -400,8 +426,13 @@ class OrderPoBookingController extends Controller
                     // }
                     break;
                 case 'Thread':
+<<<<<<< HEAD
 
                     $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master'))->render();
+=======
+                    
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master','thread_brand'))->render();
+>>>>>>> df788115b7928f36884d82d5309a79fc5343782e
                     break;
                 default:
                      //Others

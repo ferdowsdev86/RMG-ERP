@@ -129,6 +129,11 @@
                <a href="{{ url('/hr/adminstrator/roles') }}"><i class="las la-list"></i>All Role</a>
             </li>
             @endif
+            @if($user->can('Add Permission'))
+            <li class="@if($segment3 == 'user' && $segment4 == 'add-permission') active @endif">
+               <a href="{{ url('/hr/adminstrator/user/add-permission') }}"><i class="las la-user-check"></i>Add Permission</a>
+            </li>
+            @endif
             @if($user->hasRole('Super Admin'))
             <li class="@if($segment4 == '') active @endif">
                <a href="{{ url('/hr/administrator/approval-process') }}"><i class="las la-user-shield"></i>Approval Process</a>

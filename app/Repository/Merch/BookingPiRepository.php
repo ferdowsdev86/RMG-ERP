@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 
 class BookingPiRepository
 {
-    
+
     public function bookingIdWiseMasterInfo($id)
     {
         return DB::table('mr_booking_masters AS b')
@@ -26,7 +26,7 @@ class BookingPiRepository
         $booking_data = collect([]);
         if(!$mr_bookings->isEmpty())
         {
-           
+
             $mr_bookings = collect($mr_bookings)->groupBy('booking_type')->map(function($q){
                 return $q->pluck('mr_order_bom_costing_booking_id')->all();
             });
@@ -52,7 +52,7 @@ class BookingPiRepository
                 ->orderBy('b.mr_cat_item_mcat_id', 'asc')
                 ->get();
             }
-            
+
             $booking_data = $po_costing->merge($order_costing);
         }
 
@@ -61,7 +61,7 @@ class BookingPiRepository
 
     public function getBookingInfoFilter($value)
     {
-       
+
         return DB::table('mr_booking_masters AS b')
             ->where('unit_id', $value['unit_id'])
             ->where('mr_buyer_b_id', $value['buyer_id'])
@@ -73,7 +73,7 @@ class BookingPiRepository
 
     public function bookingMultiIdsWiseDetailsInfo($ids)
     {
-       
+
         $mr_bookings = DB::table('mr_booking AS b')
             ->whereIn('b.mr_booking_id', $ids)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
@@ -81,7 +81,7 @@ class BookingPiRepository
 
         $booking_data = collect([]);
         if(!$mr_bookings->isEmpty())
-        {   
+        {
             foreach ($mr_bookings as $key => $value) {
                 $costing = collect([]);
                 if($value->booking_type == 'order_costing')
@@ -109,7 +109,7 @@ class BookingPiRepository
 
                 $booking_data[] = $costing;
             }
-            
+
         }
 
         return $booking_data;
@@ -140,9 +140,21 @@ class BookingPiRepository
             ->get();
     }
 
+    public function zipperBookingDetails($bookingId)
+    {
+        return  DB::table('mr_booking_size_details as mbd')
+        ->select('mbd.*','mpo.remarks as pc_nine','tc.tape_color','mc.clr_name')
+        ->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+        ->leftJoin('mr_tape_color as tc', 'mbd.tape_id', '=','tc.id')
+        ->leftJoin('mr_material_color as mc', 'mbd.clr_id', '=','mc.clr_id')
+        ->where('mbd.booking_id', $bookingId)
+        ->orderBy('mbd.id','asc')
+        ->get();
+    }
+
     public function storePiMaster($value)
     {
-  
+
         $id = CmPiMaster::insertGetId($value);
         return $id;
     }
@@ -198,7 +210,7 @@ class BookingPiRepository
         ->groupBy('c.order_id', 'c.mr_material_category_mcat_id', 'c.mr_article_id')
         ->orderBy('c.mr_material_category_mcat_id', 'asc')
         ->get();
-        
+
 
         $order_ids = collect($po_wise_orders)->pluck('order_id')->all();
 
@@ -215,10 +227,10 @@ class BookingPiRepository
         ->orderBy('c.mr_material_category_mcat_id', 'asc')
         ->get();
 
-        
+
 
         $items = collect($po_wise_orders)->merge($orders)->sortBy('mr_material_category_mcat_id');
-       
+
         return $po_wise_orders;
     }
 
@@ -252,7 +264,7 @@ class BookingPiRepository
         }else{
             $queryPo->where('c.mr_supplier_sup_id', $input['supplier_id']);
         }
-            
+
         $po_wise_orders = $queryPo->groupBy('c.order_id', 'c.mr_material_category_mcat_id', 'c.mr_article_id')
             ->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
 
@@ -262,7 +274,7 @@ class BookingPiRepository
 
     public function getPoWiseOrderList($input) //Arman
     {
-        
+
         $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
         ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no')
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')

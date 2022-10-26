@@ -39,7 +39,7 @@
                                                     ></i>
                                                 </a>
                                                 <div class="dropdown-menu">
-                                                    
+
                                                     <a
                                                     @click="addFinalInventory(item, tableData.indexOf(item))"
                                                     data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory"
@@ -61,7 +61,7 @@
                                                         >
                                                     </a>
 
-                                                    
+
                                                 </div>
                                             </div> -->
                                             <a @click="addFinalInventory(item, tableData.indexOf(item))" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add To Final Inventory">
@@ -84,7 +84,7 @@
                                 </v-card-title>
 
                                 <v-card-text class="card-padding" style="padding:0 !important;">
-                                    
+
                                     <!-- <v-container>
                                         <table class="table table-striped table-bordered m-0" style="width:100%; ">
                                             <tbody>
@@ -138,21 +138,21 @@
                                             <tbody>
                                                 <tr>
                                                     <td width="70%" ><b>Style: </b>{{fields.stl_no}}</td>
-                                                    
+
                                                     <td width="30%"><b>Supplier:</b> {{ fields.sup_id ? sup_list[fields.sup_id].sup_name: ''}}</td>
-                                                    
+
                                                 </tr>
                                                 <tr>
                                                     <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id].clr_name: ''}}</td>
-                                                    
+
                                                     <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
 
                                                 </tr>
                                                 <tr>
                                                     <td width="70%"><b>Buyer:</b> {{fields.buyer_id ?buyerList[fields.buyer_id].b_name: ''}}</td>
-                                                    
+
                                                     <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
-                                                    
+
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -388,7 +388,7 @@
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric/final_inventory-roll", {
+                    .get(this.url + "/store_inventory/final_inventory/fabric_final_inventory-roll", {
                         params: {
                             search: self.search,
                             columns: self.headers,
@@ -407,7 +407,7 @@
                             if(parseInt(item.roll_no) === parseInt(self.search)){
                                 this.addFinalInventory(item, 0)
                             }
-                            
+
                         }
                     })
                     .catch((error) => {
@@ -433,7 +433,7 @@
                 this.fields.clr_id = data.clr_id;
                 console.log(this.fields.sup_id)
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric/get_ware_house_list")
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
                     .then((response) => {
                         this.wareHouseList = response.data;
                     })
@@ -446,7 +446,7 @@
             },
             getBinInfo() {
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric/get_bin_list")
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list")
                     .then((response) => {
                         this.binList = response.data;
                     })
@@ -459,7 +459,7 @@
                 // console.log(this.fields.ware_house_id);
                 let wareHouseId = this.fields.ware_house_id;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric/get_bin_list_id_wise/" + wareHouseId)
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId)
                     .then((response) => {
                         this.binList = response.data;
                         this.fields.bin_id = "";
@@ -473,7 +473,7 @@
                 // console.log(this.fields.ware_house_id);
                 let binId = this.fields.bin_id;
                 axios
-                    .get(this.url + "/store_inventory/final_inventory/fabric/get_warehouse_id_bin_wise/" + binId)
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId)
                     .then((response) => {
                         // console.log(response.data);
                         this.fields.ware_house_id = response.data.warehouse_id;
@@ -486,9 +486,9 @@
             addtoFinalInventory() {
                 // console.log(this.fields.ware_house_id);
                 axios
-                    .post(this.url + "/store_inventory/fabric/final_inventory", this.fields)
+                    .post(this.url + "/store_inventory/final_inventory/fabric", this.fields)
                     .then((response) => {
-                        console.log(response.data.value);
+                        console.log(response.data);
 
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
@@ -498,8 +498,8 @@
                             this.tableData[k].ware_house_id = response.data.value.ware_house_id;
                             this.tableData[k].bin_name = response.data.value.bin_name;
                             this.tableData[k].bin_id = response.data.value.bin_id;
-                            this.dialog= false
-                            this.search= ''
+                            this.dialog= false;
+                            this.search= '';
                             this.fields = {
                                 roll_no: "",
                                 ware_house_id: "",

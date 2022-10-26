@@ -70,72 +70,74 @@
                 @endphp
 
 
-                @foreach ($getDetails as $details)
-                    {{-- @foreach ($masterDetails as $details) --}}
-                    <tr class="text-center">
-
-                        @if ($loop->first)
-                        <td rowspan="{{$getDetails->rowSpan}}">{{ $i++ }}</td>
-                        <td rowspan="{{$getDetails->rowSpan}}">{{ $booking->item_name??''}}</td>
-                        <td rowspan="{{$getDetails->rowSpan}}">{{ $article[$booking->art_id]->art_name??''}}</td>
-                        <td rowspan="{{$getDetails->rowSpan}}">{{ $details->description??'' }}</td>
-
-                        <td rowspan="{{$getDetails->rowSpan}}">
-                            @if ($buyer_id == 68)
-                                {{$details->pc_nine}} <br>
+                @foreach ($getDetails->items as $key => $clr)
+                    @foreach ($clr->tape as $tkey => $tape)
+                        @foreach ($tape->sizes as $index => $details)
+                        <tr class="text-center">
+                            @if($key == 0 && $tkey == 0 && $index == 0)
+                            <td rowspan="{{$getDetails->rowSpan}}">{{ $key+1 }}</td>
+                            <td rowspan="{{$getDetails->rowSpan}}">{{ $booking->item_name??''}}</td>
+                            <td rowspan="{{$getDetails->rowSpan}}">{{ $article[$booking->art_id]->art_name??''}}</td>
+                            <td rowspan="{{$getDetails->rowSpan}}">{{ $clr->description??'' }}</td>
                             @endif
-                            @if ($buyer_id == 47)
-                                @if (isset($details->clr_id))
-                                    {{$details->teeth_color??''}} <br>
-                                @endif
-                            @else
 
-                                @if (isset($details->clr_id))
-                                    @if ($color[$details->clr_id]->clr_addt_name != '')
-                                        {{$color[$details->clr_id]->clr_addt_name??''}} <br>
-                                        {{$details->teeth_color??''}} <br>
-                                        {{$details->puller_color??''}}
-                                    @else
-                                        {{ $color[$details->clr_id]->clr_name??'' }}<br>
-                                        {{$details->teeth_color??''}} <br>
-                                        {{$details->puller_color??''}}
+                            @if ($index == 0)
+                                <td rowspan="{{$clr->rowSpan}}">
+                                    @if ($buyer_id == 68)
+                                        {{$clr->pc_nine}} <br>
                                     @endif
-                                @endif
+                                    @if ($buyer_id == 47)
+                                        @if (isset($clr->clr_id))
+                                            {{$clr->teeth_color??''}} <br>
+                                        @endif
+                                    @else
 
+                                        @if ($clr->clr_id)
+                                            @if ($color[$clr->clr_id]->clr_addt_name != '')
+                                                {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
+                                                {{$clr->teeth_color??''}} <br>
+                                                {{$clr->puller_color??''}}
+                                            @else
+                                                {{$color[$clr->clr_id]->clr_name??'' }}<br>
+                                                {{$clr->teeth_color??''}} <br>
+                                                {{$clr->puller_color??''}}
+                                            @endif
+                                        @endif
+
+                                    @endif
+
+                                </td>
+                                <td rowspan="{{$tape->rowSpan}}">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
                             @endif
 
-                        </td>
-                        <td rowspan="{{$getDetails->rowSpan}}">{{ isset($details->tape_id) ? $tape_color[$details->tape_id]->tape_color : '' }}</td>
-                        @endif
+                            @if ($buyer_id == 47)
+                            <td>{{ $details->mr_product_size_name??'' }}</td>
+                            @else
+                            <td>{{ $details->size_name }} @if(($export != 'mesaurementPdf' || $export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif</td>
+                            @endif
+                            <td>{{ $details->size_length??'' }}</td>
+                            <td>{{ $details->booking_qty??0 }}</td>
 
+                            @if ($buyer_id != 47)
+                                <td>{{ $booking->construction??'' }}</td>
+                            @endif
+                            {{-- <td>{{ $booking->uom??'' }}</td> --}}
 
+                            @if ($buyer_id != 47)
+                                <td>{{ $details->unit_consumption??0 }}</td>
+                                <td>{{ $details->qty??0 }}</td>
+                            @endif
 
-
-                        @if ($buyer_id == 47)
-                        <td>{{ $details->mr_product_size_name??'' }}</td>
-                        @else
-                        <td>{{ $details->size_name }} @if(($export != 'mesaurementPdf' || $export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif</td>
-                        @endif
-                        <td>{{ $details->size_length??'' }}</td>
-                        <td>{{ $details->booking_qty??0 }}</td>
-
-                        @if ($buyer_id != 47)
-                            <td>{{ $booking->construction??'' }}</td>
-                        @endif
-                        {{-- <td>{{ $booking->uom??'' }}</td> --}}
-
-                        @if ($buyer_id != 47)
-                            <td>{{ $details->unit_consumption??0 }}</td>
-                            <td>{{ $details->qty??0 }}</td>
-                        @endif
-
-                        <td>{{ $booking->bom_term??'' }}</td>
-                    </tr>
-                    @php
-                    $totalBooking += $details->booking_qty;
-                    @endphp
-                    {{-- @endforeach --}}
+                            <td>{{ $booking->bom_term??'' }}</td>
+                        </tr>
+                        @php
+                        $totalBooking += $details->booking_qty;
+                        @endphp
+                        @endforeach
+                    @endforeach
                 @endforeach
+
+
 
                 <tr class="font-bold text-center">
 

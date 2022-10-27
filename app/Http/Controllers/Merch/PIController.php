@@ -68,7 +68,6 @@ class PIController extends Controller
     public function store(Request $request)
     {
         $input = json_decode($request->inputs);
-
         $result['type'] = 'error';
         $validator = Validator::make(collect($input)->all(), [
             'pi_no' => 'required',

@@ -652,7 +652,6 @@ class OrderPoBookingController extends Controller
 
         $poNo = implode(',', $poNo);
 
-
         $styleWash = DB::table('mr_stl_wash_type as a')
             ->select([
                 'b.wash_name',

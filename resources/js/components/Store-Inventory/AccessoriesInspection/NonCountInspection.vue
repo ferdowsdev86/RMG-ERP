@@ -27,7 +27,7 @@
                                 <label for="buyer">Accessories Code</label>
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label">
                                 <input
@@ -75,7 +75,7 @@
                                 </button>
                             </div>
                         </div>
-                    
+
                     </div>
                 </div>
             </div>
@@ -194,11 +194,11 @@
                                 </template>
                             </tbody>
                         </table>
-                    </div> 
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
-                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5"
                         @paginate="getData()"
                         />
                     </div>
@@ -255,7 +255,7 @@
                                                     </tr>
                                                 </tbody>
                                             </table>
-                                           
+
                                             <table class="table table-bordered">
                                                 <tbody>
                                                     <tr>
@@ -298,14 +298,14 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Fail</b></div> 
+                                                                <div><b>Fail</b></div>
                                                                 <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
                                                                 <img v-if="parseInt(fields.nc_inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                              </div>
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                    
+
                                                 </tbody>
                                             </table>
                                             <table class="table table-bordered">
@@ -560,7 +560,7 @@
                                                 </tbody>
                                             </table>
 
-                                            
+
 
                                         </div>
                                         <!-- End :: Fabric Roll List -->
@@ -614,10 +614,10 @@
                                                             <img  :src="url+viewData.hr_unit_logo" alt="Checkmark" style="width:70px;float:left;">
                                                         </td>
                                                         <td  width="60%" style="text-align:center;">
-                                                            
+
                                                             <b style="font-size:16px;">{{ viewData.hr_unit_short_name }}</b><br>
                                                             <b style="font-size:12px;">Accessories Inspection Report</b>
-                                                        
+
                                                         </td>
                                                         <td width="20%"></td>
                                                     </tr>
@@ -665,7 +665,7 @@
                                                         </td>
                                                         <td class="text-right">
                                                             <div class="w-100" style="display: flex;justify-content: end;align-items:center;">
-                                                                <div><b>Fail</b></div> 
+                                                                <div><b>Fail</b></div>
                                                                 <div style="width:25px;height:25px;border:1px solid #000;margin-left:10px;align-items:center;">
                                                                 <img v-if="parseInt(viewData.nc_inspection_result) == 2" :src="url+'/assets/images/icons/check.png'" alt="Checkmark" style="width:25px;">
                                                              </div>
@@ -993,7 +993,7 @@ export default {
                         this.urldata = "/store_inventory/inspection/non-countable-inspection-table-data?limit="+limit+"&"+ query+'&excel=download';
                         this.pagination = {};
                     }
-                    
+
                     this.loader = false;
 
                 })
@@ -1082,7 +1082,7 @@ export default {
                     console.log(e);
                 });
             }
-            
+
 
         },
         addRow()
@@ -1107,7 +1107,7 @@ export default {
         },
         save(){
             let flag = true;
-            if(!this.fields.sample_test_status && !this.fields.trim_card_test_status && !this.fields.light_box_test_status && 
+            if(!this.fields.sample_test_status && !this.fields.trim_card_test_status && !this.fields.light_box_test_status &&
                 !this.fields.metal_detector_test_status && !this.fields.nickel_test_status
             ){
                 flag = false;
@@ -1151,7 +1151,7 @@ export default {
                 });
 
         },
-        
+
         setSampleTestValue(status)
         {
             this.fields.sample_test_status = status;
@@ -1179,10 +1179,10 @@ export default {
         },
         setInspectionResult()
         {
-             if(this.fields.sample_test_status && this.fields.trim_card_test_status && this.fields.light_box_test_status && 
+             if(this.fields.sample_test_status && this.fields.trim_card_test_status && this.fields.light_box_test_status &&
                 this.fields.metal_detector_test_status && this.fields.nickel_test_status
             ){
-                if(this.fields.sample_test_status !== 2 && this.fields.trim_card_test_status !== 2 && this.fields.light_box_test_status !== 2 && 
+                if(this.fields.sample_test_status !== 2 && this.fields.trim_card_test_status !== 2 && this.fields.light_box_test_status !== 2 &&
                     this.fields.metal_detector_test_status !== 2 && this.fields.nickel_test_status !== 2
                 ){
                     this.fields.nc_inspection_result = 1;
@@ -1219,14 +1219,14 @@ export default {
                 this.calculate_minor_point();
             }
 
-           
+
         },
         calculate_critical_point()
         {
             let total_critical_pt = 0;
             Object.values(this.fields.check_points).forEach((acc) => {
                 total_critical_pt += acc.critical ? parseInt(acc.critical) : 0;
-                 
+
             });
             this.fields.nc_total_critical_pt = total_critical_pt;
             this.calculate_total_point();
@@ -1236,7 +1236,7 @@ export default {
             let total_major_pt = 0;
             Object.values(this.fields.check_points).forEach((acc) => {
                 total_major_pt += acc.major ? parseInt(acc.major) : 0;
-                
+
             });
             this.fields.nc_total_major_pt = total_major_pt;
             this.calculate_total_point();
@@ -1246,7 +1246,7 @@ export default {
             let total_minor_pt = 0;
             Object.values(this.fields.check_points).forEach((acc) => {
                 total_minor_pt += acc.minor ? parseInt(acc.minor) : 0;
-                
+
             });
             this.fields.nc_total_minor_pt = total_minor_pt;
             this.calculate_total_point();
@@ -1260,7 +1260,7 @@ export default {
             let total_piece     = critical_point + major_point + minor_point;
             this.fields.nc_defect_qty = total_piece;
             this.fields.nc_defect_percentage = total_piece > 0 ? parseFloat((total_piece / this.fields.nc_checked_qty) * 100).toFixed(2) : 0;
-            
+
         },
 
         onSearchInvoice(search, loading) {
@@ -1372,8 +1372,8 @@ export default {
 .right-modal-width-100{
     width:83% !important;
 }
-@media screen 
-  and (max-width: 1080px)  { 
+@media screen
+  and (max-width: 1080px)  {
     .right-modal-width-100{
         width:100% !important;
     }

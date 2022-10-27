@@ -43548,7 +43548,8 @@ __webpack_require__.r(__webpack_exports__);
         hs_code: '',
         // remarks: '',
         total_pi_qty: 0,
-        total_pi_value: 0
+        total_pi_value: 0,
+        pi_per_unit_price: 0
       },
       getdata: {
         booking: {},
@@ -43594,6 +43595,8 @@ __webpack_require__.r(__webpack_exports__);
               _this.getdata.details = response.data.details;
               _this.getdata.item_name = response.data.item_name;
               _this.getdata.item_currency = response.data.item_currency;
+              _this.getdata.order_code = response.data.order_code;
+              _this.getdata.article_name = response.data.article_name;
 
               if (_this.items.includes(response.data.item_name)) {
                 _this.getdata.booking_details = response.data.booking_details;
@@ -43707,6 +43710,35 @@ __webpack_require__.r(__webpack_exports__);
         console.log('no-checked');
       }
     },
+    totoalCalculate: function totoalCalculate() {
+      var totalQty = 0;
+      var totalValue = 0;
+      $.each(this.getdata.details, function (cat, items) {
+        $.each(items, function (index, val) {
+          if (parseFloat(val.pi_price) > 0) {
+            totalQty += parseFloat(val.pi_qty);
+            totalValue += parseFloat(val.pi_value);
+          }
+        });
+      });
+      this.inputs.total_pi_qty = parseFloat(totalQty);
+      this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+    },
+    calculateRowValue: function calculateRowValue(s) {
+      if (!isNaN(s.booking_qty) && parseInt(s.booking_qty) < 0) {
+        s.booking_qty = 0;
+        $.notify('Quantity must be numeric value and greater than 0', 'error');
+      }
+
+      if (!isNaN(s.booking_price) && parseInt(s.booking_price) < 0) {
+        s.booking_price = 0;
+        $.notify('Price must be numeric value and greater than 0', 'error');
+      }
+
+      s.booking_value = parseFloat(parseInt(s.booking_qty) * parseFloat(s.booking_price)).toFixed(4);
+      this.zipperTotalCalculation();
+    },
+    //Start :: Zipper
     changeQty: function changeQty(category, key) {
       var _this$getdata$details, _this$getdata$details2;
 
@@ -43723,35 +43755,6 @@ __webpack_require__.r(__webpack_exports__);
       this.getdata.details[category][key].pi_value = parseFloat(qty * price).toFixed(4);
       this.totoalCalculate();
     },
-    totoalCalculate: function totoalCalculate() {
-      var totalQty = 0;
-      var totalValue = 0;
-      $.each(this.getdata.details, function (cat, items) {
-        $.each(items, function (index, val) {
-          if (parseFloat(val.pi_price) > 0) {
-            totalQty += parseFloat(val.pi_qty);
-            totalValue += parseFloat(val.pi_value);
-          }
-        });
-      });
-      this.inputs.total_pi_qty = parseFloat(totalQty);
-      this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
-      console.log(this.inputs.total_pi_qty);
-    },
-    calculateRowValue: function calculateRowValue(s) {
-      if (!isNaN(s.booking_qty) && parseInt(s.booking_qty) < 0) {
-        s.booking_qty = 0;
-        $.notify('Quantity must be numeric value and greater than 0', 'error');
-      }
-
-      if (!isNaN(s.booking_price) && parseInt(s.booking_price) < 0) {
-        s.booking_price = 0;
-        $.notify('Price must be numeric value and greater than 0', 'error');
-      }
-
-      s.booking_value = parseFloat(parseInt(s.booking_qty) * parseFloat(s.booking_price)).toFixed(4);
-      this.zipperTotalCalculation();
-    },
     zipperTotalCalculation: function zipperTotalCalculation() {
       var total_pi_qty = 0;
       var total_pi_value = 0;
@@ -43765,7 +43768,9 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.inputs.total_pi_qty = total_pi_qty;
       this.inputs.total_pi_value = parseFloat(total_pi_value).toFixed(4);
+      this.inputs.pi_per_unit_price = total_pi_qty > 0 ? parseFloat(total_pi_value / total_pi_qty).toFixed(4) : 0;
     },
+    //End :: Zipper
     pivalue: function pivalue(qty, price) {
       return parseFloat(qty * price).toFixed(4);
     },
@@ -170313,7 +170318,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required mb-0"
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -170346,7 +170351,7 @@ var render = function render() {
   }, [_vm._v("PI No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required mb-0"
+    staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -170376,9 +170381,9 @@ var render = function render() {
       "for": "piDate"
     }
   }, [_vm._v("PI Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2 pr0"
+    staticClass: "col-sm-2"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required mb-0"
+    staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     attrs: {
       options: _vm.pi_categories,
@@ -170397,9 +170402,9 @@ var render = function render() {
       "for": "pi-category"
     }
   }, [_vm._v("PI Category ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2 pr0"
+    staticClass: "col-sm-2"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required mb-0"
+    staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     attrs: {
       options: _vm.attributes.ship_mode,
@@ -170433,9 +170438,9 @@ var render = function render() {
       "for": "ship-mode"
     }
   }, [_vm._v("Ship Mode ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2 pl-0"
+    staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
-    staticClass: "form-group has-float-label mb-0"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     staticClass: "form-control",
     attrs: {
@@ -170451,9 +170456,9 @@ var render = function render() {
       "for": "pi-file"
     }
   }, [_vm._v("PI Upload")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2 pl-0"
+    staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
-    staticClass: "form-group has-float-label mb-0"
+    staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -170480,9 +170485,195 @@ var render = function render() {
     attrs: {
       "for": "hs_code"
     }
-  }, [_vm._v("HS Code")])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("HS Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.getdata.booking.unit_name,
+      expression: "getdata.booking.unit_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "unit_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.getdata.booking.unit_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.getdata.booking, "unit_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit_name"
+    }
+  }, [_vm._v("Unit")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.getdata.booking.buyer_name,
+      expression: "getdata.booking.buyer_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "buyer_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.getdata.booking.buyer_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.getdata.booking, "buyer_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "buyer_name"
+    }
+  }, [_vm._v("Buyer")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.getdata.booking.supplier_name,
+      expression: "getdata.booking.supplier_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "supplier_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.getdata.booking.supplier_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.getdata.booking, "supplier_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier_name"
+    }
+  }, [_vm._v("Supplier")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.getdata.order_code,
+      expression: "getdata.order_code"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "order_code",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.getdata.order_code
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.getdata, "order_code", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order_code"
+    }
+  }, [_vm._v("Order No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.getdata.item_name,
+      expression: "getdata.item_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "item_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.getdata.item_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.getdata, "item_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "item_name"
+    }
+  }, [_vm._v("Item")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.getdata.article_name,
+      expression: "getdata.article_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "article_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.getdata.article_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.getdata, "article_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "article_name"
+    }
+  }, [_vm._v("Article")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "item_section fixed_making"
-  }, [this.getdata.item_name == "Zipper" || this.getdata.item_name == "Hidden Zipper" ? _c("table", {
+  }, [_vm.getdata.item_name == "Zipper" || _vm.getdata.item_name == "Hidden Zipper" ? _c("table", {
     staticClass: "table table-bordered table-hover table-sm table-fixed table-head table-quick"
   }, [_vm._m(5), _vm._v(" "), _c("tbody", [_vm.getdata.booking_details.length ? [_vm._l(_vm.getdata.booking_details, function (d, i) {
     return [_c("tr", {
@@ -170570,13 +170761,17 @@ var render = function render() {
               return _vm.calculateRowValue(s);
             }]
           }
-        })]), _vm._v(" "), _c("td", [_vm._v("\n                                                       " + _vm._s(parseFloat(s.booking_value).toFixed(4)) + "\n                                                    ")])])];
+        })]), _vm._v(" "), _c("td", {
+          staticClass: "text-right"
+        }, [_vm._v("\n                                                       " + _vm._s(parseFloat(s.booking_value).toFixed(4)) + "\n                                                    ")])])];
       })];
     })];
   }), _vm._v(" "), _c("tr", [_vm._m(6), _vm._v(" "), _c("td", {
+    staticClass: "text-right tsticky-bottom"
+  }, [_vm._v("\n                                            " + _vm._s(_vm.inputs.pi_per_unit_price) + "\n                                        ")]), _vm._v(" "), _c("td", {
     staticClass: "text-center tsticky-bottom"
   }, [_vm._v("\n                                            " + _vm._s(_vm.inputs.total_pi_qty) + "\n                                        ")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center tsticky-bottom"
+    staticClass: "text-right tsticky-bottom"
   }, [_vm._v("\n                                             " + _vm._s(_vm.inputs.total_pi_value) + "\n                                        ")])])] : _vm._e(), _vm._v(" "), _c("tr", {
     directives: [{
       name: "show",
@@ -170588,7 +170783,7 @@ var render = function render() {
     attrs: {
       colspan: "10"
     }
-  }, [_vm._v("No Data Found")])])], 2)]) : this.getdata.item_name == "Thread" ? _c("table", {
+  }, [_vm._v("No Data Found")])])], 2)]) : _vm.getdata.item_name == "Thread" ? _c("table", {
     staticClass: "table table-bordered table-hover table-sm"
   }) : _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
@@ -170891,7 +171086,7 @@ var staticRenderFns = [function () {
   return _c("td", {
     staticClass: "tsticky-bottom",
     attrs: {
-      colspan: "8"
+      colspan: "7"
     }
   }, [_c("b", [_vm._v("Total")])]);
 }, function () {

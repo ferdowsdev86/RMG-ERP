@@ -258,27 +258,38 @@
                                             </tr>
                                             <template v-for="(t, j) in d.tape">
                                                 <template v-for="(s, k) in t.sizes">
-                                                    <tr :key="i+'_'+j">
+                                                    <tr :key="i+'_'+j+'_'+k">
                                                         <td v-if="k == 0" :rowspan="t.total_size">{{t.name}}</td>
                                                         <td class="text-center">{{s.size_name}}</td>
                                                         <td class="text-center">{{s.size_length}}</td>
                                                         <td>{{s.teeth_color}}</td>
                                                         <td>{{s.puller_color}}</td>
                                                         <td class="text-center">{{s.unit_consumption}}</td>
-                                                        <td class="text-center">{{s.unit_consumption}}</td>
+                                                        <td class="text-center">{{getdata.item_currency}}</td>
                                                         <td :class="s.booking_price ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="s.booking_price" :id="`booking_price_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
+                                                            <input type="text" v-model="s.booking_price" @input="calculateRowValue(s)" :id="`booking_price_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
                                                         </td>
                                                         <td :class="s.booking_qty ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="s.booking_qty" :id="`booking_qty_${i}_${j}_${k}`" class="form-control text-center bg-white" style="width:80px;">
+                                                            <input type="text" v-model="s.booking_qty" @input="calculateRowValue(s)"  :id="`booking_qty_${i}_${j}_${k}`" class="form-control text-center bg-white" style="width:80px;">
                                                         </td>
-                                                        <td :class="s.booking_value ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="s.booking_value" :id="`booking_value_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
+                                                        <td>
+                                                           {{ parseFloat(s.booking_value).toFixed(4) }}
                                                         </td>
                                                     </tr>
                                                 </template>
                                             </template>
                                         </template>
+                                        <tr>
+                                            <td colspan="8" class="tsticky-bottom"><b>Total</b></td>
+
+
+                                            <td class="text-center tsticky-bottom">
+                                                {{inputs.total_pi_qty}}
+                                            </td>
+                                            <td class="text-center tsticky-bottom">
+                                                 {{inputs.total_pi_value}}
+                                            </td>
+                                        </tr>
                                     </template>
                                     <tr v-show="!this.getdata.booking_details.length">
                                         <td colspan="10">No Data Found</td>
@@ -403,6 +414,7 @@
                     booking: {},
                     details: {},
                     item_name:"",
+                    item_currency:"",
                     booking_details:{},
                 },
                 chooseItem: {},
@@ -440,13 +452,24 @@
                                 this.fields.supplier_id = this.getdata.booking.mr_supplier_sup_id;
                                 this.getdata.details = response.data.details;
                                 this.getdata.item_name = response.data.item_name;
+                                this.getdata.item_currency = response.data.item_currency;
                                 if(this.items.includes(response.data.item_name))
                                 {
                                     this.getdata.booking_details = response.data.booking_details;
+                                    if(response.data.item_name == 'Zipper' || response.data.item_name == 'Hidden Zipper')
+                                    {
+                                        setTimeout(() => {
+                                        this.zipperTotalCalculation();
+                                        }, 500);
+
+                                    }
+
+                                }else{
+                                    setTimeout(() => {
+                                        this.totoalCalculate();
+                                    }, 500);
                                 }
-                                setTimeout(() => {
-                                    this.totoalCalculate();
-                                }, 500);
+
                             }
                         }
 
@@ -570,6 +593,39 @@
                 this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
               console.log(this.inputs.total_pi_qty);
             },
+            calculateRowValue(s)
+            {
+                if(!isNaN(s.booking_qty) && parseInt(s.booking_qty) < 0)
+                {
+                    s.booking_qty = 0;
+                    $.notify('Quantity must be numeric value and greater than 0','error');
+                }
+                if(!isNaN(s.booking_price) && parseInt(s.booking_price) < 0)
+                {
+                    s.booking_price = 0;
+                    $.notify('Price must be numeric value and greater than 0','error');
+                }
+
+                s.booking_value = parseFloat(parseInt(s.booking_qty) * parseFloat(s.booking_price)).toFixed(4);
+                this.zipperTotalCalculation();
+
+            },
+            zipperTotalCalculation()
+            {
+                let total_pi_qty = 0;
+                let total_pi_value = 0;
+                Object.values(this.getdata.booking_details).forEach((color) => {
+                    Object.values(color.tape).forEach((tape) => {
+                        Object.values(tape.sizes).forEach((size) => {
+                           total_pi_qty += size.booking_qty > 0 ? parseInt(size.booking_qty) : 0;
+                           total_pi_value += size.booking_value > 0 ? parseFloat(size.booking_value) : 0;
+                        });
+                    });
+                });
+
+                this.inputs.total_pi_qty = total_pi_qty;
+                this.inputs.total_pi_value = parseFloat(total_pi_value).toFixed(4);
+            },
             pivalue: function (qty, price) {
                 return parseFloat(qty*price).toFixed(4);
             },
@@ -581,6 +637,13 @@
                     const config = { headers: { "Content-Type": "multipart/form-data" } };
                     this.inputs.pi_details = this.getdata.details;
                     this.inputs.fields = this.fields;
+                    this.inputs.item_name = this.getdata.item_name;
+                    if(this.items.includes(this.inputs.item_name))
+                    {
+                        this.inputs.booking_details = this.getdata.booking_details;
+                        this.inputs.booking = this.getdata.booking;
+                    }
+
                     formData.append("inputs", JSON.stringify(this.inputs));
 
                     $('.app-loader').show();
@@ -676,5 +739,13 @@
         top: 30px;
         z-index: 9999;
         background: #eff7f8;
+    }
+    .tsticky-bottom {
+        background: #eff7f8;
+        position: sticky;
+        bottom: 0;
+        box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 9999;
     }
 </style>

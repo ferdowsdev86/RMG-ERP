@@ -67,6 +67,7 @@ class BookingPiService
             $details = $this->getItemInfos($details);
             $detailsCatGroup = $this->itemCategoryGroupDetails($details);
             $item_name = $details[0]->item_name;
+            $item_currency = $details[0]->currency;
             if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
             {
                 $data['booking_details'] = $this->zipperBookingDetails($details[0]->id);
@@ -74,6 +75,7 @@ class BookingPiService
 
             }
             $data['item_name'] = $item_name;
+            $data['item_currency'] = $item_currency;
             $data['details'] = $detailsCatGroup;
             $data['booking'] = $booking;
         }

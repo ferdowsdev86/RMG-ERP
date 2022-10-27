@@ -33,7 +33,11 @@
                 <div class="panel-heading">
                     <h6>
                         Benefits 
-                        <a class="btn btn-primary pull-right" href="{{url('hr/payroll/benefit_list')}}"><i class="fa fa-list"></i> Benefit List</a>
+                        <div class="pull-right">
+                        <button class="btn btn-info btn-sm" id="excelDataUpload"><i class="fa fa-file-excel-o"></i>Excel</button>
+                        <a class="btn btn-primary btn-sm" href="{{url('hr/payroll/benefit_list')}}"><i class="fa fa-list"></i> Benefit List</a>
+                        </div>
+
                     </h6>
                 </div> 
                 
@@ -170,6 +174,46 @@
                             </div>
                        </div> 
                     </form> 
+
+                        <!-- excel modal -->
+        <div id="dialogExcel" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Excel File Upload</h4>
+                        <a data-toggle="tooltip" aria-label="Close" data-placement="top"
+                        data-dismiss="modal"
+                         title="" data-original-title="Back" class="close btn btn-link btn-sm" >
+                         <i class="fa fa-window-close text-drak"></i></a>
+                    </div>
+                    <form method="post" id="upload_form" enctype="multipart/form-data">
+                               {{ csrf_field() }}
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                           
+                                <div class="row">
+                                    <div class="col-8">
+                                        <div class="form-group has-float-label has-required" style="margin-top: 17px; margin-bottom: 17px;">
+                                            <input type="file" class="form-control" style="line-height: 16px;" id="file_upload" name="onExcelFile" />
+                                            <label for="file_upload" style="margin: -8px;">File Upload</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-4 mt-4">
+                                        <a href="/assets/excel/hr/sampleAddAccount.xlsx" download>
+                                            Sample Download
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-outline-success btn-sm" ><i class="fa fa-save"></i> Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- excel modal -->
                 </div>
             </div>
 		</div><!-- /.page-content -->
@@ -474,6 +518,8 @@ $(document).ready(function(){
            
     } 
 
+   
+
   // If Fixed check box click then Full Salary Amount Enable
     
     $("#fixed_check").change(function() {
@@ -484,6 +530,33 @@ $(document).ready(function(){
      $(".fixed-salary").prop("disabled", !is_checked);
 
    });
+
+   $("#excelDataUpload").click(function(){
+       $('#dialogExcel').modal('show');
+   });
+
+ $('#upload_form').on('submit', function(event){
+  event.preventDefault();
+
+  console.log();
+
+  $.ajax({
+    url:"{{ route('exceldataupload') }}",
+   method:"POST",
+   data:new FormData(this),
+   dataType:'JSON',
+   contentType: false,
+   cache: false,
+   processData: false,
+   success:function(data)
+   {
+    $('#dialogExcel').modal('hide');
+   },
+   error: function(XMLHttpRequest, textStatus, errorThrown) { 
+        alert("Status: " + textStatus); alert("Error: " + errorThrown); 
+    }    
+  })
+ });
 
 });
 </script>

@@ -30,9 +30,7 @@ class AttendacneSynRepository
     public function deviceToDataSyn()
     {
         try {
-
             $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('syn_time')->first()??'';
-
             $query = DB::connection('biostar')
                 ->table('punchlog')
                 ->select('devdt', 'devid', 'user_id', 'createdAt As entry_at')
@@ -40,7 +38,7 @@ class AttendacneSynRepository
                 if($getlastSynTime != ''){
                     $query->where('createdAt', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupby('user_id')->distinct()->orderBy('createdAt', 'asc')->limit(150)->get();
+            $getData = $query->groupBy('user_id', DB::raw("DATE_FORMAT(devdt, '%Y-%m-%d %H')"))->distinct()->orderBy('createdAt', 'asc')->limit(150)->get();
             
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];

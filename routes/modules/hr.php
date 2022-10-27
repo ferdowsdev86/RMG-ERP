@@ -763,6 +763,8 @@ Route::group(['middleware' => 'permission:Manage Employee|Assign Benifit'], func
 	Route::get('hr/payroll/employee-benefit','Hr\Recruitment\BenefitController@benefits');
 	Route::post('hr/recruitment/operation/benefits','Hr\Recruitment\BenefitController@benefitStore');
 	Route::get('hr/recruitment/get_benefit_by_id','Hr\Recruitment\BenefitController@getBenefitByID');
+	Route::post('hr/payroll/employee-benefit/excel_data_upload','BenefitController@excelDataUpload')->name('exceldataupload');
+
 });
 // production bonus section
 Route::get('hr/operation/production-bonus','Hr\Operation\VoucherController@productionBonus');

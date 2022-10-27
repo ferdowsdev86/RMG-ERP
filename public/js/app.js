@@ -36299,103 +36299,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
       },
       getSection: [],
       getDesignation: [],
-      availableColumn: [{
-        'sl': 1,
-        'name': 'unit'
-      }, {
-        'sl': 2,
-        'name': 'location'
-      }, {
-        'sl': 3,
-        'name': 'id'
-      }, {
-        'sl': 4,
-        'name': 'name'
-      }, {
-        'sl': 5,
-        'name': 'employee_type'
-      }, {
-        'sl': 6,
-        'name': 'gender'
-      }, {
-        'sl': 7,
-        'name': 'phone'
-      }, {
-        'sl': 8,
-        'name': 'designation'
-      }, {
-        'sl': 9,
-        'name': 'department'
-      }, {
-        'sl': 10,
-        'name': 'section'
-      }, {
-        'sl': 11,
-        'name': 'sub_section'
-      }, {
-        'sl': 12,
-        'name': 'doj'
-      }, {
-        'sl': 13,
-        'name': 'ot_nonot'
-      }, {
-        'sl': 14,
-        'name': 'service_length'
-      }, {
-        'sl': 15,
-        'name': 'grade_name'
-      }, {
-        'sl': 16,
-        'name': 'salary'
-      }, {
-        'sl': 17,
-        'name': 'floor'
-      }, {
-        'sl': 18,
-        'name': 'line'
-      }, {
-        'sl': 19,
-        'name': 'nid'
-      }, {
-        'sl': 20,
-        'name': 'blood_group'
-      }, {
-        'sl': 21,
-        'name': 'shift'
-      }, {
-        'sl': 22,
-        'name': 'last_education'
-      }, {
-        'sl': 23,
-        'name': 'father_name'
-      }, {
-        'sl': 24,
-        'name': 'mother_name'
-      }, {
-        'sl': 25,
-        'name': 'present_address'
-      }, {
-        'sl': 26,
-        'name': 'permanent_address'
-      }, {
-        'sl': 27,
-        'name': 'permanent_district'
-      }, {
-        'sl': 28,
-        'name': 'permanent_upazila'
-      }, {
-        'sl': 29,
-        'name': 'spouse_name'
-      }, {
-        'sl': 30,
-        'name': 'religion'
-      }, {
-        'sl': 31,
-        'name': 'rfid'
-      }, {
-        'sl': 32,
-        'name': 'as_status_date'
-      }],
+      availableColumn: [],
+      // availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'salary'},{'sl':17,'name':'floor'},{'sl':18,'name':'line'},{'sl':19,'name':'nid'},{'sl':20,'name':'blood_group'},{'sl':21,'name':'shift'},{'sl':22,'name':'last_education'},{'sl':23,'name':'father_name'},{'sl':24,'name':'mother_name'},{'sl':25,'name':'present_address'},{'sl':26,'name':'permanent_address'},{'sl':27,'name':'permanent_district'},{'sl':28,'name':'permanent_upazila'},{'sl':29,'name':'spouse_name'},{'sl':30,'name':'religion'},{'sl':31,'name':'rfid'},{'sl':32,'name':'as_status_date'}],
       desigCondition: [{
         'label': '=',
         'name': '='
@@ -36420,9 +36325,115 @@ vue_router__WEBPACK_IMPORTED_MODULE_1__["default"].prototype.push = function pus
   },
   props: ['attributes'],
   router: router,
+  created: function created() {
+    this.availableColumn = [{
+      'sl': 1,
+      'name': 'unit'
+    }, {
+      'sl': 2,
+      'name': 'location'
+    }, {
+      'sl': 3,
+      'name': 'id'
+    }, {
+      'sl': 4,
+      'name': 'name'
+    }, {
+      'sl': 5,
+      'name': 'employee_type'
+    }, {
+      'sl': 6,
+      'name': 'gender'
+    }, {
+      'sl': 7,
+      'name': 'phone'
+    }, {
+      'sl': 8,
+      'name': 'designation'
+    }, {
+      'sl': 9,
+      'name': 'department'
+    }, {
+      'sl': 10,
+      'name': 'section'
+    }, {
+      'sl': 11,
+      'name': 'sub_section'
+    }, {
+      'sl': 12,
+      'name': 'doj'
+    }, {
+      'sl': 13,
+      'name': 'ot_nonot'
+    }, {
+      'sl': 14,
+      'name': 'service_length'
+    }, {
+      'sl': 15,
+      'name': 'grade_name'
+    }, {
+      'sl': 17,
+      'name': 'floor'
+    }, {
+      'sl': 18,
+      'name': 'line'
+    }, {
+      'sl': 19,
+      'name': 'nid'
+    }, {
+      'sl': 20,
+      'name': 'blood_group'
+    }, {
+      'sl': 21,
+      'name': 'shift'
+    }, {
+      'sl': 22,
+      'name': 'last_education'
+    }, {
+      'sl': 23,
+      'name': 'father_name'
+    }, {
+      'sl': 24,
+      'name': 'mother_name'
+    }, {
+      'sl': 25,
+      'name': 'present_address'
+    }, {
+      'sl': 26,
+      'name': 'permanent_address'
+    }, {
+      'sl': 27,
+      'name': 'permanent_district'
+    }, {
+      'sl': 28,
+      'name': 'permanent_upazila'
+    }, {
+      'sl': 29,
+      'name': 'spouse_name'
+    }, {
+      'sl': 30,
+      'name': 'religion'
+    }, {
+      'sl': 31,
+      'name': 'rfid'
+    }, {
+      'sl': 32,
+      'name': 'as_status_date'
+    }];
+
+    if (this.attributes['salary_show_flag']) {
+      this.availableColumn.push({
+        'sl': 16,
+        'name': 'salary'
+      });
+    }
+  },
   computed: {
     columnSequence: function columnSequence() {
       return _.orderBy(this.fields.columns, 'sl', 'asc');
+    },
+    columnSlSequence: function columnSlSequence() {
+      return _.orderBy(this.availableColumn, 'sl', 'asc');
     },
     yearYear: function yearYear() {
       var current = new Date();
@@ -58724,6 +58735,12 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Ware house",
         value: "warehouse_name",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
+        text: "Bin",
+        value: "bin_name",
         align: "center",
         filterable: false,
         divider: true
@@ -152956,7 +152973,7 @@ var render = function render() {
     attrs: {
       id: "column-section"
     }
-  }, _vm._l(_vm.availableColumn, function (column) {
+  }, _vm._l(_vm.columnSlSequence, function (column) {
     return _c("div", {
       staticClass: "custom-control custom-checkbox custom-checkbox-color-check"
     }, [_c("input", {
@@ -246244,7 +246261,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-15e4f912] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-15e4f912] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-15e4f912] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-15e4f912]{\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-15e4f912]{\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912]{\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index:999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912]{\n  top: 100px;\n  width: 900px;\n    margin: 0 auto;\n  background: white;\n  border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912]{\n    z-index:9999;\n}\n.bg-yellow[data-v-15e4f912]{\n    background-color:yellow;\n}\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-15e4f912] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-15e4f912] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-15e4f912] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-15e4f912]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-15e4f912]{\r\n    background-color:yellow;\n}\r\n", ""]);
 
 // exports
 
@@ -246263,7 +246280,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88]{\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88]{\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88]{\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88]{\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index:999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88]{\n  top: 100px;\n  width: 900px;\n    margin: 0 auto;\n  background: white;\n  border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88]{\n    z-index:9999;\n}\n.bg-yellow[data-v-798e2d88]{\n    background-color:yellow;\n}\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-798e2d88] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-798e2d88] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-798e2d88] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-798e2d88]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-798e2d88]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-798e2d88]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-798e2d88]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-798e2d88]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-798e2d88]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-798e2d88]{\r\n    background-color:yellow;\n}\r\n", ""]);
 
 // exports
 

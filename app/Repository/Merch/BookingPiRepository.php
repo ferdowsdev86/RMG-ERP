@@ -35,8 +35,9 @@ class BookingPiRepository
             if(isset($mr_bookings['order_costing']))
             {
                 $order_costing = DB::table('mr_booking AS b')
-                ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+                ->select('b.*', 'o.order_code','c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
                 ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                ->leftJoin('mr_order_entry as o', 'b.order_id', 'o.order_id')
                 ->where('b.mr_booking_id', $id)
                 ->whereIn('b.mr_order_bom_costing_booking_id',$mr_bookings['order_costing'])
                 ->orderBy('b.mr_cat_item_mcat_id', 'asc')
@@ -45,8 +46,9 @@ class BookingPiRepository
             if(isset($mr_bookings['po_costing']))
             {
                 $po_costing = DB::table('mr_booking AS b')
-                ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+                ->select('b.*', 'o.order_code','c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
                 ->leftJoin('mr_po_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                ->leftJoin('mr_order_entry as o', 'b.order_id', 'o.order_id')
                 ->where('b.mr_booking_id', $id)
                 ->whereIn('b.mr_order_bom_costing_booking_id',$mr_bookings['po_costing'])
                 ->orderBy('b.mr_cat_item_mcat_id', 'asc')

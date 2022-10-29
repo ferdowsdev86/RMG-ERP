@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Document</title>
-    
+
 <body>
     <table class="table table-bordered" style="width:100%;">
         <tbody>
@@ -20,27 +20,27 @@
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ $bookingMaster[0]->scp_details??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ex-Mil Date:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
-                
-                
+
+
             </tr>
             <tr>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>From:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ ucfirst($userName) }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Ref No:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
-                
+
             </tr>
             <tr>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Subject:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ $item_name.' booking information'}}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Buyer:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $bookingMaster[0]->b_name??'' }}</td>
-                
+
             </tr>
             @if ($buyer_id == 47)
             <tr>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3"><b>Product No:</b></td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ $product_no }}</td> 
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="3">{{ $product_no }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4"><b>Wash:</b></td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;" colspan="4">{{ $styleWash }}</td>
             </tr>
@@ -51,7 +51,7 @@
             </tr>
             @endif
         </tbody>
-            
+
     </table>
     <table class="table table-bordered" style="width: 100%;">
         <tbody>
@@ -68,10 +68,10 @@
                         <td style="font-weight: bold; font-size:11px;border:1px solid black;"><b>Total Garment Qty:</b></td>
                         <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $greige_order_qty }}</td>
                         @endif
-                        
+
                     </tr>
-                   
-             @endif      
+
+             @endif
         @endforeach
         </tbody>
     </table>
@@ -95,13 +95,15 @@
         @php
         $i =1;
         $totalBooking = 0;
-        
-        @endphp
-        
 
-        @foreach ($getDetails as $details)
+        @endphp
+
+
+        @foreach ($getDetails->items as $key => $clr)
+            @foreach ($clr->tape as $tkey => $tape)
+                @foreach ($tape->sizes as $index => $details)
             {{-- @foreach ($masterDetails as $details) --}}
-            
+
             <tr class="text-center">
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $i++ }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->item_name??''}}</td>
@@ -110,27 +112,27 @@
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">
                     @if ($buyer_id == 68)
                             {{$details->pc_nine}} <br>
-                        @endif 
-                        @if (isset($details->clr_id))
-                            @if ($color[$details->clr_id]->clr_addt_name != '')
-                                {{$color[$details->clr_id]->clr_addt_name??''}} <br>
-                                {{$details->teeth_color??''}} <br>
-                                {{$details->puller_color??''}} 
+                        @endif
+                        @if (isset($clr->clr_id))
+                            @if ($color[$clr->clr_id]->clr_addt_name != '')
+                                {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
+                                {{$clr->teeth_color??''}} <br>
+                                {{$clr->puller_color??''}}
                             @else
-                                {{ $color[$details->clr_id]->clr_name??'' }}<br>
-                                {{$details->teeth_color??''}} <br>
-                                {{$details->puller_color??''}} 
+                                {{ $color[$clr->clr_id]->clr_name??'' }}<br>
+                                {{$clr->teeth_color??''}} <br>
+                                {{$clr->puller_color??''}}
                             @endif
-                        @endif                                     
+                        @endif
                 </td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ isset($details->tape_id) ? $tape_color[$details->tape_id]->tape_color : '' }}</td>
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_name }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->size_length??'' }}</td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->booking_qty??0 }}</td> 
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->booking_qty??0 }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->construction??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->uom??'' }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->unit_consumption??0 }}</td>
-                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->qty??0 }}</td>                                          
+                <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $details->qty??0 }}</td>
                 <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $booking->bom_term??'' }}</td>
             </tr>
             @php
@@ -138,7 +140,9 @@
                     @endphp
             {{-- @endforeach --}}
         @endforeach
-        
+        @endforeach
+        @endforeach
+
         <tr class="font-bold text-center">
             <td colspan="8" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $totalBooking }}</td>
@@ -147,11 +151,11 @@
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
             <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
-            
+
         </tr>
 
     </table>
-    
+
 </body>
 </html>
 

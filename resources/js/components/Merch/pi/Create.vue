@@ -181,26 +181,26 @@
                             <div class="panel-body">
                                 <div class='row'>
                                     <div class='col-xs-12 col-sm-2'>
-                                        <div class="form-group has-float-label has-required mb-0">
+                                        <div class="form-group has-float-label has-required">
                                             <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="inputs.pi_no" required autocomplete="off">
                                             <label for="pi-no">PI No.</label>
                                         </div>
                                     </div>
                                     <div class='col-xs-12 col-sm-2'>
-                                        <div class="form-group has-float-label has-required mb-0">
+                                        <div class="form-group has-float-label has-required">
                                             <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="inputs.pi_date" required>
                                             <label for="piDate">PI Date</label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-2 pr0'>
-                                        <div class="form-group has-float-label has-required mb-0">
+                                    <div class='col-sm-2'>
+                                        <div class="form-group has-float-label has-required">
                                             <v-select v-model="inputs.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
                                             </v-select>
                                             <label for="pi-category">PI Category </label>
                                         </div>
                                     </div>
-                                    <div class='col-sm-2 pr0'>
-                                        <div class="form-group has-float-label has-required mb-0">
+                                    <div class='col-sm-2'>
+                                        <div class="form-group has-float-label has-required">
                                             <v-select v-model="inputs.ship_mode" :options="attributes.ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
                                                 <template slot="option.id" slot-scope="option">
                                                   <div style="display: flex; align-items: baseline">
@@ -212,16 +212,53 @@
                                         </div>
                                     </div>
 
-                                    <div class='col-xs-12 col-sm-2 pl-0'>
-                                        <div class="form-group has-float-label mb-0">
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label">
                                             <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
                                             <label for="pi-file">PI Upload</label>
                                         </div>
                                     </div>
-                                    <div class='col-xs-12 col-sm-2 pl-0'>
-                                        <div class="form-group has-float-label mb-0">
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label">
                                             <input type="text" class="form-control" id="hs_code" v-model="inputs.hs_code">
                                             <label for="hs_code">HS Code</label>
+                                        </div>
+                                    </div>
+
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="unit_name" v-model="getdata.booking.unit_name" readonly>
+                                            <label for="unit_name">Unit</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="buyer_name" v-model="getdata.booking.buyer_name" readonly>
+                                            <label for="buyer_name">Buyer</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="supplier_name" v-model="getdata.booking.supplier_name" readonly>
+                                            <label for="supplier_name">Supplier</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="order_code" v-model="getdata.order_code" readonly>
+                                            <label for="order_code">Order No.</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="item_name" v-model="getdata.item_name" readonly>
+                                            <label for="item_name">Item</label>
+                                        </div>
+                                    </div>
+                                    <div class='col-xs-12 col-sm-2'>
+                                        <div class="form-group has-float-label mb-0">
+                                            <input type="text" class="form-control" id="article_name" v-model="getdata.article_name" readonly>
+                                            <label for="article_name">Article</label>
                                         </div>
                                     </div>
 
@@ -232,7 +269,7 @@
 
 
                         <div class="item_section fixed_making">
-                            <table class="table table-bordered table-hover table-sm  table-fixed table-head table-quick" v-if="this.getdata.item_name == 'Zipper' || this.getdata.item_name == 'Hidden Zipper'">
+                            <table class="table table-bordered table-hover table-sm  table-fixed table-head table-quick" v-if="getdata.item_name == 'Zipper' || getdata.item_name == 'Hidden Zipper'">
                                 <thead>
                                     <tr class="text-center active">
                                         <th class="vertical-align">Tape Color</th>
@@ -258,34 +295,46 @@
                                             </tr>
                                             <template v-for="(t, j) in d.tape">
                                                 <template v-for="(s, k) in t.sizes">
-                                                    <tr :key="i+'_'+j">
+                                                    <tr :key="i+'_'+j+'_'+k">
                                                         <td v-if="k == 0" :rowspan="t.total_size">{{t.name}}</td>
                                                         <td class="text-center">{{s.size_name}}</td>
                                                         <td class="text-center">{{s.size_length}}</td>
                                                         <td>{{s.teeth_color}}</td>
                                                         <td>{{s.puller_color}}</td>
                                                         <td class="text-center">{{s.unit_consumption}}</td>
-                                                        <td class="text-center">{{s.unit_consumption}}</td>
+                                                        <td class="text-center">{{getdata.item_currency}}</td>
                                                         <td :class="s.booking_price ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="s.booking_price" :id="`booking_price_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
+                                                            <input type="text" v-model="s.booking_price" @input="calculateRowValue(s)" :id="`booking_price_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
                                                         </td>
                                                         <td :class="s.booking_qty ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="s.booking_qty" :id="`booking_qty_${i}_${j}_${k}`" class="form-control text-center bg-white" style="width:80px;">
+                                                            <input type="text" v-model="s.booking_qty" @input="calculateRowValue(s)"  :id="`booking_qty_${i}_${j}_${k}`" class="form-control text-center bg-white" style="width:80px;">
                                                         </td>
-                                                        <td :class="s.booking_value ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="s.booking_value" :id="`booking_value_${i}_${j}_${k}`" class="form-control text-right bg-white" style="width:80px;">
+                                                        <td class="text-right">
+                                                           {{ parseFloat(s.booking_value).toFixed(4) }}
                                                         </td>
                                                     </tr>
                                                 </template>
                                             </template>
                                         </template>
+                                        <tr>
+                                            <td colspan="7" class="tsticky-bottom"><b>Total</b></td>
+                                            <td class="text-right tsticky-bottom">
+                                                {{inputs.pi_per_unit_price}}
+                                            </td>
+                                            <td class="text-center tsticky-bottom">
+                                                {{inputs.total_pi_qty}}
+                                            </td>
+                                            <td class="text-right tsticky-bottom">
+                                                 {{inputs.total_pi_value}}
+                                            </td>
+                                        </tr>
                                     </template>
                                     <tr v-show="!this.getdata.booking_details.length">
                                         <td colspan="10">No Data Found</td>
                                     </tr>
                                 </tbody>
                             </table>
-                            <table class="table table-bordered table-hover table-sm" v-else-if="this.getdata.item_name == 'Thread'">
+                            <table class="table table-bordered table-hover table-sm" v-else-if="getdata.item_name == 'Thread'">
 
                             </table>
                             <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" v-else>
@@ -398,11 +447,13 @@
                     // remarks: '',
                     total_pi_qty: 0,
                     total_pi_value: 0,
+                    pi_per_unit_price: 0,
                 },
                 getdata:{
                     booking: {},
                     details: {},
                     item_name:"",
+                    item_currency:"",
                     booking_details:{},
                 },
                 chooseItem: {},
@@ -440,13 +491,26 @@
                                 this.fields.supplier_id = this.getdata.booking.mr_supplier_sup_id;
                                 this.getdata.details = response.data.details;
                                 this.getdata.item_name = response.data.item_name;
+                                this.getdata.item_currency = response.data.item_currency;
+                                this.getdata.order_code = response.data.order_code;
+                                this.getdata.article_name = response.data.article_name;
                                 if(this.items.includes(response.data.item_name))
                                 {
                                     this.getdata.booking_details = response.data.booking_details;
+                                    if(response.data.item_name == 'Zipper' || response.data.item_name == 'Hidden Zipper')
+                                    {
+                                        setTimeout(() => {
+                                        this.zipperTotalCalculation();
+                                        }, 500);
+
+                                    }
+
+                                }else{
+                                    setTimeout(() => {
+                                        this.totoalCalculate();
+                                    }, 500);
                                 }
-                                setTimeout(() => {
-                                    this.totoalCalculate();
-                                }, 500);
+
                             }
                         }
 
@@ -543,18 +607,7 @@
                 }
 
             },
-            changeQty(category, key){
-                let qty = this.getdata.details[category][key].pi_qty??0;
-                let price = this.getdata.details[category][key].pi_price??0;
-                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
-                this.totoalCalculate();
-            },
-            changePrice(category, key){
-                let qty = this.getdata.details[category][key].pi_qty??0;
-                let price = this.getdata.details[category][key].pi_price??0;
-                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
-                this.totoalCalculate();
-            },
+
             totoalCalculate(){
                 let totalQty = 0;
                 let totalValue = 0;
@@ -568,8 +621,56 @@
                 });
                 this.inputs.total_pi_qty = parseFloat(totalQty);
                 this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
-              console.log(this.inputs.total_pi_qty);
+
             },
+            calculateRowValue(s)
+            {
+                if(!isNaN(s.booking_qty) && parseInt(s.booking_qty) < 0)
+                {
+                    s.booking_qty = 0;
+                    $.notify('Quantity must be numeric value and greater than 0','error');
+                }
+                if(!isNaN(s.booking_price) && parseInt(s.booking_price) < 0)
+                {
+                    s.booking_price = 0;
+                    $.notify('Price must be numeric value and greater than 0','error');
+                }
+
+                s.booking_value = parseFloat(parseInt(s.booking_qty) * parseFloat(s.booking_price)).toFixed(4);
+                this.zipperTotalCalculation();
+
+            },
+            //Start :: Zipper
+            changeQty(category, key){
+                let qty = this.getdata.details[category][key].pi_qty??0;
+                let price = this.getdata.details[category][key].pi_price??0;
+                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
+                this.totoalCalculate();
+            },
+            changePrice(category, key){
+                let qty = this.getdata.details[category][key].pi_qty??0;
+                let price = this.getdata.details[category][key].pi_price??0;
+                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
+                this.totoalCalculate();
+            },
+            zipperTotalCalculation()
+            {
+                let total_pi_qty = 0;
+                let total_pi_value = 0;
+                Object.values(this.getdata.booking_details).forEach((color) => {
+                    Object.values(color.tape).forEach((tape) => {
+                        Object.values(tape.sizes).forEach((size) => {
+                           total_pi_qty += size.booking_qty > 0 ? parseInt(size.booking_qty) : 0;
+                           total_pi_value += size.booking_value > 0 ? parseFloat(size.booking_value) : 0;
+                        });
+                    });
+                });
+
+                this.inputs.total_pi_qty = total_pi_qty;
+                this.inputs.total_pi_value = parseFloat(total_pi_value).toFixed(4);
+                this.inputs.pi_per_unit_price = total_pi_qty > 0 ? parseFloat(total_pi_value/total_pi_qty).toFixed(4) : 0;
+            },
+            //End :: Zipper
             pivalue: function (qty, price) {
                 return parseFloat(qty*price).toFixed(4);
             },
@@ -581,6 +682,13 @@
                     const config = { headers: { "Content-Type": "multipart/form-data" } };
                     this.inputs.pi_details = this.getdata.details;
                     this.inputs.fields = this.fields;
+                    this.inputs.item_name = this.getdata.item_name;
+                    if(this.items.includes(this.inputs.item_name))
+                    {
+                        this.inputs.booking_details = this.getdata.booking_details;
+                        this.inputs.booking = this.getdata.booking;
+                    }
+
                     formData.append("inputs", JSON.stringify(this.inputs));
 
                     $('.app-loader').show();
@@ -676,5 +784,13 @@
         top: 30px;
         z-index: 9999;
         background: #eff7f8;
+    }
+    .tsticky-bottom {
+        background: #eff7f8;
+        position: sticky;
+        bottom: 0;
+        box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 9999;
     }
 </style>

@@ -2,9 +2,10 @@
 
 namespace App\Services\Merch;
 
-use App\Repository\Merch\BookingPiRepository;
 use DB, Validator;
 use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\CmPiZipperDetail;
+use App\Repository\Merch\BookingPiRepository;
 
 class BookingPiService
 {
@@ -37,6 +38,7 @@ class BookingPiService
         $data['booking'] = '';
         $buyer = buyer_by_id();
         $supplier = supplier_by_id();
+        $unit = unit_by_id();
         $item = item_by_id();
         $color = material_color_by_id();
         $article = article_by_id();
@@ -53,10 +55,10 @@ class BookingPiService
         });
 
 
-
         if($booking != null && count($details) > 0){
             $booking->buyer_name = $buyer[$booking->mr_buyer_b_id]->b_name??'';
             $booking->supplier_name = $supplier[$booking->mr_supplier_sup_id]->sup_name??'';
+            $booking->unit_name = isset($unit[$booking->unit_id]) ? $unit[$booking->unit_id]['hr_unit_short_name'] : '';
             $details = collect($details)->map(function($q)use($piDetails){
                 if(!isset($piDetails[$q->mr_booking_id.'-'.$q->mr_order_bom_costing_booking_id])){
                     return $q;
@@ -67,13 +69,20 @@ class BookingPiService
             $details = $this->getItemInfos($details);
             $detailsCatGroup = $this->itemCategoryGroupDetails($details);
             $item_name = $details[0]->item_name;
+            $item_currency = $details[0]->currency;
+            $order_code = $details[0]->order_code;
+            $article_name = $details[0]->article_name;
             if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
             {
                 $data['booking_details'] = $this->zipperBookingDetails($details[0]->id);
             }elseif ($item_name == 'Thread') {
 
             }
+
             $data['item_name'] = $item_name;
+            $data['item_currency'] = $item_currency;
+            $data['order_code'] = $order_code;
+            $data['article_name'] = $article_name;
             $data['details'] = $detailsCatGroup;
             $data['booking'] = $booking;
         }
@@ -247,8 +256,13 @@ class BookingPiService
             $input->mr_supplier_sup_id = $input->fields->supplier_id;
             $input->pi_status = 'Active';
             $input->created_by = auth()->user()->id;
-            unset($input->pi_details, $input->fields);
 
+            $total_pi_qty = $input->total_pi_qty;
+            $total_pi_value = $input->total_pi_value;
+            $item_name = $input->item_name;
+            $pi_per_unit_price = $input->pi_per_unit_price;
+            unset($input->pi_details,$input->booking_details,$input->booking, $input->fields,$input->pi_per_unit_price,$input->item_name,$input->item_currency);
+            // dd($input);
             // process pi master
             $id = $this->bookingPiRepository->storePiMaster((array)$input);
             // file upload
@@ -256,6 +270,7 @@ class BookingPiService
                 $filePath = $this->fileProcess($request->file('files'));
                 $this->bookingPiRepository->piFileSore($id, $filePath, 'PI');
             }
+            $item_names = ['Zipper','Hidden Zipper','Thread'];
             // details
             // dd($itemDetail);
             foreach ($itemDetail as $cat => $itemBoms) {
@@ -263,9 +278,8 @@ class BookingPiService
                 foreach ($itemBoms as $catename => $items) {
                     DB::table('mr_booking_masters')->where('mr_booking_id',$items->mr_booking_id)->update(['status' => 1]);
                     if($items->pi_price > 0){
-
                         foreach ($items->details as $key => $item) {
-                            DB::table('cm_pi_details')->insert([
+                            $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                                 'pi_id'=>$id,
                                 'booking_id'=>$item->id,
                                 'order_id'=>$item->order_id,
@@ -282,15 +296,49 @@ class BookingPiService
                                 'booking_qty'=>$item->booking_qty,
                                 'currency'=>$item->currency,
                                 'delivery_date'=>$item->delivery_date,
-                                'pi_qty'=>$item->booking_qty,
-                                'pi_unit_price'=>$items->pi_price,
-                                'pi_value'=>($item->booking_qty * $items->pi_price)
+                                'pi_qty'=> in_array($item_name,$item_names)  ? $total_pi_qty : $item->booking_qty,
+                                'pi_unit_price'=> in_array($item_name,$item_names)  ? $pi_per_unit_price : $items->pi_price,
+                                'pi_value'=> in_array($item_name,$item_names)  ?  $total_pi_value : ($item->booking_qty * $items->pi_price)
                             ]);
+
+                            if(in_array($item_name,$item_names))
+                            {
+                                if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
+                                {
+                                    $size_array = [];
+                                    foreach (json_decode($request->inputs)->booking_details as $color) {
+                                        foreach ($color->tape as $tape) {
+                                            foreach ($tape->sizes as $size) {
+                                                $size_array[] = collect($size)->only([
+                                                     'size_name', 'qty', 'po_id', 'clr_id', 'tape_id', 'size_length', 'mr_product_size_name',
+                                                     'mr_product_size_id', 'unit_consumption',  'teeth_color', 'puller_color'
+                                                ])->merge([
+                                                    'cm_pi_master_id'=>$id,
+                                                    'cm_pi_details_id' => $pi_details_id,
+                                                    'pi_price' => $size->booking_price,
+                                                    'pi_qty' => $size->booking_qty,
+                                                    'pi_value' => $size->booking_value,
+                                                    'created_at' => date('Y-m-d H:m:i')
+                                                ])->all();
+                                            }
+                                        }
+                                    }
+                                    if(count($size_array) > 0)
+                                    {
+                                        CmPiZipperDetail::insert($size_array);
+                                    }
+
+                                }
+                                if($item_name == 'Thread')
+                                {
+
+                                }
+                            }
                         }
                     }
                 }
             }
-
+            // dd('ok');
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';

@@ -21,9 +21,9 @@ class OrderPOBookingReportThreadExcel implements FromView, WithHeadingRow
     public function view(): View
     {
         $fields = $this->data;
-        // dd($fields);
+
         return view('merch.reports.order-po-booking-thread-excel',$fields);
-        
+
     }
     public function headingRow(): int
     {

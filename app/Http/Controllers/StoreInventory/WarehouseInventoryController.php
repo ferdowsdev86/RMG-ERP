@@ -54,6 +54,7 @@ class WarehouseInventoryController extends Controller
             ->select(
                 "gi.*",
                 "st.stl_no",
+                "sti.inspection_type",
                 "s.sup_id",
                 "s.sup_name",
                 "w.name as warehouse_name",

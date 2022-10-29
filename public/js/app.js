@@ -58513,8 +58513,8 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Item",
-        value: "item",
+        text: "Type",
+        value: "inspection_type",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -58648,7 +58648,7 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         item_inspection_id: "",
         inspection_id: "",
-        ware_house_id: "",
+        warehouse_id: "",
         bin_id: "",
         gate_in_id: "",
         style_id: "",
@@ -58793,9 +58793,9 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     addFinalInventory: function addFinalInventory(data, k) {
       this.tableIndex = k;
-      this.fields.item_inspection_id = data.id;
+      this.fields.item_inspection_id = data.item_inspection_id;
       this.fields.inspection_id = data.id;
-      this.fields.ware_house_id = data.ware_house_id;
+      this.fields.warehouse_id = data.warehouse_id;
       this.fields.bin_id = data.bin_id;
       this.fields.gate_in_id = data.gate_in_id;
       this.fields.style_id = data.style_id;
@@ -58804,6 +58804,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.challan_no = data.challan_no;
       this.fields.stl_no = data.stl_no;
       this.fields.clr_id = data.clr_id;
+      this.fields.acc_code = data.acc_code;
       this.getWarehouseInfo();
       this.getBinInfo();
       this.dialog = true;
@@ -58828,23 +58829,52 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    addtoFinalInventory: function addtoFinalInventory() {
+    getBinInfoIdWise: function getBinInfoIdWise() {
       var _this3 = this;
 
-      // console.log(this.fields.ware_house_id);
+      // console.log(this.fields.warehouse_id);
+      var wareHouseId = this.fields.warehouse_id;
+      axios.get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId).then(function (response) {
+        _this3.binList = response.data;
+        _this3.fields.bin_id = "";
+      })["catch"](function (error) {
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    getWareHouseInfoIdWise: function getWareHouseInfoIdWise() {
+      var _this4 = this;
+
+      // console.log(this.fields.warehouse_id);
+      var binId = this.fields.bin_id;
+      axios.get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId).then(function (response) {
+        // console.log(response.data);
+        _this4.fields.warehouse_id = response.data.warehouse_id;
+      })["catch"](function (error) {
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    addtoFinalInventory: function addtoFinalInventory() {
+      var _this5 = this;
+
+      // console.log(this.fields.warehouse_id);
       axios.post(this.url + "/store_inventory/final_inventory/accessories", this.fields).then(function (response) {
         console.log(response.data.value);
 
         if (response.data.type === "success") {
-          var k = _this3.tableIndex; // console.log(this.tableData[k])
-
-          _this3.tableData[k] = response.data.value;
-          _this3.dialog = false;
-          _this3.search = "";
-          _this3.fields = {
+          var k = _this5.tableIndex;
+          console.log(response.data.value);
+          _this5.tableData[k].warehouse_name = response.data.value.warehouse_name;
+          _this5.tableData[k].bin_name = response.data.value.bin_name;
+          _this5.tableData[k].warehouse_id = response.data.value.warehouse_id;
+          _this5.tableData[k].bin_id = response.data.value.bin_id;
+          _this5.dialog = false;
+          _this5.search = "";
+          _this5.fields = {
             item_inspection_id: "",
             inspection_id: "",
-            ware_house_id: "",
+            warehouse_id: "",
             bin_id: "",
             gate_in_id: "",
             style_id: "",
@@ -208448,7 +208478,7 @@ var render = function render() {
     attrs: {
       width: "30%"
     }
-  }, [_c("b", [_vm._v("Roll No:")]), _vm._v(" " + _vm._s(_vm.fields.roll_no))])])])])]), _vm._v(" "), _c("v-container", [_c("div", {
+  }, [_c("b", [_vm._v("Accessories Code:")]), _vm._v(" " + _vm._s(_vm.fields.acc_code))])])])])]), _vm._v(" "), _c("v-container", [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -208463,12 +208493,15 @@ var render = function render() {
       },
       placeholder: "Select Warehouse"
     },
+    on: {
+      input: _vm.getBinInfoIdWise
+    },
     model: {
-      value: _vm.fields.ware_house_id,
+      value: _vm.fields.warehouse_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "ware_house_id", $$v);
+        _vm.$set(_vm.fields, "warehouse_id", $$v);
       },
-      expression: "fields.ware_house_id"
+      expression: "fields.warehouse_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -208486,6 +208519,9 @@ var render = function render() {
         return sub_category.id;
       },
       placeholder: "Select Bin"
+    },
+    on: {
+      input: _vm.getWareHouseInfoIdWise
     },
     model: {
       value: _vm.fields.bin_id,

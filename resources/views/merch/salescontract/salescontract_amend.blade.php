@@ -146,6 +146,7 @@
                                             <input type="checkbox" name="is_amend" class="form-check-input is_amend" value="1" id="is_amend">
                                             <input type="hidden" name="amendment_id" value="0" id="amendment_id" >
                                             <input type="hidden" name="sales_contract_id" value="{{$contract_id}}" id="sales_contract_id" >
+                                            <input type="hidden" name="last_amend_lock_status" value="{{$last_amend_lock_status}}" id="last_amend_lock_status" >
                                             
                                         </div>
                                       </div>
@@ -243,7 +244,7 @@
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                     @foreach ($amendValue as $key => $info)
                                     <li class="nav-item" >
-                                      <a data-toggle="tab" data-amendment-no="{{$info['amend_no']}}" data-amend_id="{{$info['id']}}" data-amend_date="{{$info['elc_amend_date']}}"  class="amend-active-tav nav-link {{ $key == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info['amend_no']}}">
+                                      <a data-toggle="tab" data-amendment-no="{{$info['amend_no']}}" data-amend_id="{{$last_amend_id}}" data-amend_date="{{$info['elc_amend_date']}}"  class="amend-active-tav nav-link {{ $key == array_key_last($amendValue) ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info['amend_no']}}">
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                       Amend No: <span style="font-weight: 600">{{ $info['amend_no']}}</span>
                                       </a>
@@ -260,7 +261,7 @@
                                     
                                     @foreach ($amendDataValue as $key1 => $order)
                                    
-                                      <div id="tab_{{$order['amend_no']}}" class="tab-pane{{ $key1 == 0 ? ' in active' : '' }}">
+                                      <div id="tab_{{$order['amend_no']}}" class="tab-pane{{ $key1 == array_key_last($amendDataValue) ? ' in active' : '' }}">
                                         <div class="col-sm-12 table-responsive p-0">
                                           <table class="table table-bordered table-striped">
                                               <thead>
@@ -462,6 +463,8 @@
 <script type="text/javascript">
 var b_id = $('#buyer').val();
 var sales_contract_id = $('#sales_contract_id').val();
+var last_amend_lock_status = $('#last_amend_lock_status').val();
+
 function deleteFile(id) {
 		if (confirm("Are you sure you want to delete?")) {
 			var id = id;
@@ -654,7 +657,7 @@ function check_all() {
     $("#add_order_button").on("click", function(e){
 
         var selected_option= $("#c_number_by option:selected").text();
-
+        var unit  = $("#unit").val();
         if($('#is_amend').prop('checked') && b_id == 68){
                 var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
@@ -669,12 +672,8 @@ function check_all() {
                 var common_cost = 0;
             }
 
+        if($('#is_amend').prop('checked')){
             $("#order_list_des").html("");
-
-            
-            var unit  = $("#unit").val();
-
-            
             $("#body_result_section").html(loaderContent)
             if(b_id != '' && unit!=''){
                 // Action Element list
@@ -707,6 +706,50 @@ function check_all() {
                 $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
                 $("#order_list_des").html("");
             }
+
+        }else{
+          if(last_amend_lock_status === 1){
+            alert("Amendment Already Locked!");
+            e.stopPropagation();
+          }else{
+            $("#order_list_des").html("");
+            $("#body_result_section").html(loaderContent)
+            if(b_id != '' && unit!=''){
+                // Action Element list
+                $.ajax({
+                    url : "{{ url('merch/sales_contract/getorderlist_for_amend') }}",
+                    type: 'get',
+                    data: {
+                      buyer_id:b_id,
+                      unit_id:unit,
+                      is_amend:is_amend,
+                      amendment_id:amendment_id,
+                      contract_id:sales_contract_id
+                    },
+                    success: function(data)
+                    {
+                        if(data!=""){
+                            $("#body_result_section").html(data);
+                        }
+
+                    },
+                    error: function()
+                    {
+                        $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
+                        // $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
+                    }
+                });
+            }
+            else{
+                // $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#order_list_des").html("");
+            }
+
+          }
+        }
+
+            
     });
 
     $("#generateFilter").on("click", function(e){
@@ -890,8 +933,18 @@ function check_all() {
                     var qty= $(this).next().next('.qty').val();
                     var order_del_date= $(this).next().next().next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
-                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    
                     var style= $(this).next().next().next().next().next().next().next().next('.ord_style').val();
+
+                    var order_code= $(this).next().next().next().next().next().next().next().next().next('.ord_code').val();
+                    var style_id= $(this).next().next().next().next().next().next().next().next().next().next('.ord_style_id').val();
+                    var style_gmt_desc= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
+                   
+                    var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
+                    var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
+                    var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
+                    var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
+
                     console.log(order_del_date);
                   }
 
@@ -920,9 +973,19 @@ function check_all() {
                     var fob= $(this).next().next().next().next().next('.fob').val();
                     var rfid= common_additional_cost;
                     var qty= $(this).next().next('.qty').val();
-                    var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var order_del_date= $(this).next().next().next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
-                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+
+                    var style= $(this).next().next().next().next().next().next().next().next('.ord_style').val();
+
+                    var order_code= $(this).next().next().next().next().next().next().next().next().next('.ord_code').val();
+                    var style_id= $(this).next().next().next().next().next().next().next().next().next().next('.ord_style_id').val();
+                    var style_gmt_desc= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
+                   
+                    var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
+                    var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
+                    var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
+                    var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
 
                   }
                   
@@ -932,6 +995,7 @@ function check_all() {
                 
                 var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
 
+                console.log('sales_order_id:'+sales_order_id);
                 console.log('item_name:'+item_name);
                     console.log('qty:'+qty);
                     console.log('destination:'+destination);
@@ -984,14 +1048,25 @@ function check_all() {
 
                       }else{
                         data+='<tr>\
-                              <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                              <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
-                              <td class="text-center" width="10%">'+style+'</td>\
+                              <td class="text-center" width="10%">\
+                                <input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
+                                <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>\
+                                <input type="hidden" name="order_code[]" placeholder="" value="'+order_code+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_sup_id[]" placeholder="" value="'+ord_fabric_sup_id+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_sup_name[]" placeholder="" value="'+ord_fabric_sup_name+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_art_id[]" placeholder="" value="'+ord_fabric_art_id+'" readonly/>\
+                                <input type="hidden" name="fabric_art_name[]" placeholder="" value="'+ord_fabric_art_name+'" readonly/>\
+                                '+item_name+'</td>\
+                              <td class="text-center" width="10%">\
+                              <input type="hidden" name="stl_no[]" placeholder="" value="'+style+'" readonly/>\
+                              <input type="hidden" name="style_gmt_desc[]" placeholder="" value="'+style_gmt_desc+'" readonly/>\
+                              <input type="hidden" name="style_id[]" placeholder="" value="'+style_id+'" readonly/>\
+                              '+style+'</td>\
                               <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td class="text-center" width="10%">'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                              <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'</td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'\
                               <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
                               <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                               <td width="10%">\
@@ -1017,7 +1092,8 @@ function check_all() {
                                 <input type="hidden" name="style_id[]" placeholder="" value="'+style_id+'" readonly/>\
                                 '+style+'</td>\
                                 <td class="text-center" width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
-                            <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'</td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'\
+                              <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\

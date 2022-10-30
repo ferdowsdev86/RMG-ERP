@@ -708,8 +708,8 @@ function check_all() {
             }
 
         }else{
-          if(last_amend_lock_status === 1){
-            alert("Amendment Already Locked!");
+          if(last_amend_lock_status == 1){
+            $.notify("Amendment Already Locked!", "error");
             e.stopPropagation();
           }else{
             $("#order_list_des").html("");

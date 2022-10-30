@@ -1263,42 +1263,18 @@ class SalesContractController extends Controller
                             //delete previous data
                             // SalesContractOrder::where('cm_sales_contract_amend_id',$request->amendment_id)->delete();
                             // insert new data
-                            for ($i = 0; $i < sizeof($request->order_id); $i++) {
-                                $po_info =  DB::table('mr_purchase_order')
-                                    ->where('mr_order_entry_order_id',$request->order_id[$i])
-                                    ->select('po_id','po_no','po_qty','po_delivery_country','remarks','port_id','clr_id','mr_order_entry_order_id')
-                                    ->get()->groupBy('mr_order_entry_order_id',true);
-
-                                $po_info = json_encode($po_info);
-
-                                if ($request->buyer == 68) {
-                                    SalesContractOrder::updateOrCreate([
-                                        'id' => $request->sales_order_id[$i],
-                                    ],
-                                    [
-                                        'cm_sales_contract_id' => $request->con_id,
-                                        'mr_order_entry_order_id' => $request->order_id[$i],
-                                        'order_no' => $request->order_code[$i],
-                                        'fabric_supplier_id' => $request->ord_fabric_sup_id[$i],
-                                        'fabric_supplier' => $request->ord_fabric_sup_name[$i],
-                                        'fabric_article_id' => $request->ord_fabric_art_id[$i],
-                                        'fabric_art_name' => $request->fabric_art_name[$i],
-                                        'stl_id' => $request->style_id[$i],
-                                        'stl_no' => $request->stl_no[$i],
-                                        'stl_garment_description' => $request->style_gmt_desc[$i],
-                                        'order_qty' => $request->qty[$i],
-                                        'po_info' => $po_info,
-                                        'order_exfactory_date' => $request->order_delivery_date[$i],
-                                        'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
-                                        'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
-                                        'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                                        'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                                        'cm_sales_contract_amend_id' => $request->amendment_id,
-                                    ]);
-
-                                } else {
-                                    SalesContractOrder::updateOrCreate([
-                                        'id' => $request->sales_order_id[$i],
+                            if($request->last_amend_lock_status != 1){
+                                for ($i = 0; $i < sizeof($request->order_id); $i++) {
+                                    $po_info =  DB::table('mr_purchase_order')
+                                        ->where('mr_order_entry_order_id',$request->order_id[$i])
+                                        ->select('po_id','po_no','po_qty','po_delivery_country','remarks','port_id','clr_id','mr_order_entry_order_id')
+                                        ->get()->groupBy('mr_order_entry_order_id',true);
+    
+                                    $po_info = json_encode($po_info);
+    
+                                    if ($request->buyer == 68) {
+                                        SalesContractOrder::updateOrCreate([
+                                            'id' => $request->sales_order_id[$i],
                                         ],
                                         [
                                             'cm_sales_contract_id' => $request->con_id,
@@ -1313,20 +1289,52 @@ class SalesContractController extends Controller
                                             'stl_garment_description' => $request->style_gmt_desc[$i],
                                             'order_qty' => $request->qty[$i],
                                             'po_info' => $po_info,
+                                            'order_exfactory_date' => $request->order_delivery_date[$i],
+                                            'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
+                                            'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
                                             'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
                                             'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
                                             'cm_sales_contract_amend_id' => $request->amendment_id,
                                         ]);
-
+    
+                                    } else {
+                                        SalesContractOrder::updateOrCreate([
+                                            'id' => $request->sales_order_id[$i],
+                                            ],
+                                            [
+                                                'cm_sales_contract_id' => $request->con_id,
+                                                'mr_order_entry_order_id' => $request->order_id[$i],
+                                                'order_no' => $request->order_code[$i],
+                                                'fabric_supplier_id' => $request->ord_fabric_sup_id[$i],
+                                                'fabric_supplier' => $request->ord_fabric_sup_name[$i],
+                                                'fabric_article_id' => $request->ord_fabric_art_id[$i],
+                                                'fabric_art_name' => $request->fabric_art_name[$i],
+                                                'stl_id' => $request->style_id[$i],
+                                                'stl_no' => $request->stl_no[$i],
+                                                'stl_garment_description' => $request->style_gmt_desc[$i],
+                                                'order_qty' => $request->qty[$i],
+                                                'po_info' => $po_info,
+                                                'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                                'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                                'cm_sales_contract_amend_id' => $request->amendment_id,
+                                            ]);
+    
+                                    }
+    
+                                    MrOrderEntry::where([
+                                        'order_id' => $request->order_id[$i],
+                                    ])->update([
+                                        'sales_contract_status' => 1,
+                                    ]);
+    
                                 }
 
-                                MrOrderEntry::where([
-                                    'order_id' => $request->order_id[$i],
-                                ])->update([
-                                    'sales_contract_status' => 1,
-                                ]);
+                                toastr()->success('Amendment Updated');
 
+                            }else{
+                                toastr()->error('Amendment Already Locked!'); 
                             }
+                            
                         }
 
                         $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
@@ -1355,6 +1363,7 @@ class SalesContractController extends Controller
                             'file' => $dataName[$i],
                         ]);
                     }
+                    toastr()->success('Amendment Updated');
 
                 } else {
                     $amend = SalesContractAmend::findOrFail($request->amendment_id);
@@ -1389,9 +1398,10 @@ class SalesContractController extends Controller
 
                         }
                     }
+                    toastr()->success('Amendment Updated');
                 }
                 
-                toastr()->success('Amendment Updated');
+                
                 // dd('last');
                 DB::commit();
                 return redirect()->back();

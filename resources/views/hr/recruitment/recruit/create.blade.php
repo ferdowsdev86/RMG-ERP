@@ -438,16 +438,20 @@
                                              <div class="card-body row pb-15">
                                                 <div class="col-md-6">
                                                    <div class="custom-control custom-switch">
+                                                      <input name="ie_status" value="{{ old('ie_status')?old('ie_status'):'1' }}" type="checkbox" class="custom-control-input @error('ie_status') is-invalid @enderror" id="ie_status">
+                                                      <label class="custom-control-label" for="ie_status">IE Acceptance</label>
+                                                   </div>
+                                                   {{-- <div class="custom-control custom-switch">
                                                       <input name="worker_pigboard_test" value="{{ old('worker_pigboard_test')?old('worker_pigboard_test'):'1' }}" type="checkbox" class="custom-control-input @error('worker_pigboard_test') is-invalid @enderror" id="pegboard">
                                                       <label class="custom-control-label" for="pegboard">Pegboard Test</label>
-                                                   </div>
+                                                   </div> --}}
                                                    @error('worker_pigboard_test')
                                                      <span class="invalid-feedback" role="alert">
                                                          <strong>{{ $message }}</strong>
                                                      </span>
                                                    @enderror
                                                 </div>
-                                                <div class="col-md-6">
+                                                {{-- <div class="col-md-6">
                                                    <div class="custom-control custom-switch">
                                                       <input name="worker_finger_test" value="{{ old('worker_finger_test')?old('worker_finger_test'):'1' }}" type="checkbox" class="custom-control-input @error('worker_finger_test') is-invalid @enderror" id="finger">
                                                       <label class="custom-control-label" for="finger">Finger Test</label>
@@ -457,13 +461,13 @@
                                                          <strong>{{ $message }}</strong>
                                                      </span>
                                                    @enderror
-                                                </div>
+                                                </div> --}}
                                              </div>
                                           </div>
                                           <div class="card mb-2">
                                              
                                              <div class="card-body row pb-15">
-                                                <div class="col-md-6">
+                                                {{-- <div class="col-md-6">
                                                    <div class="custom-control custom-switch">
                                                       <input name="worker_color_join" value="{{ old('worker_color_join')?old('worker_color_join'):'1' }}" type="checkbox" class="custom-control-input @error('worker_color_join') is-invalid @enderror" id="colorJoin">
                                                       <label class="custom-control-label" for="colorJoin">Color Join</label>
@@ -528,7 +532,7 @@
                                                          <strong>{{ $message }}</strong>
                                                      </span>
                                                    @enderror
-                                                </div>
+                                                </div> --}}
                                              </div>
                                           </div>
                                        </div>

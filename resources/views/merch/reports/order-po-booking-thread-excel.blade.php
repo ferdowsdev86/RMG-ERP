@@ -124,7 +124,14 @@
                 <td style="font-size: 11px; border: 1px solid black;">{{ $total_booking_qty_master }}</td>
                 <td></td>
                 <td></td>
-                
+              
+            </tr>
+            <tr></tr>
+            <tr class="font-bold text-center"> 
+               
+                <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
+                <td  colspan="13" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
+               
             </tr>
         </table>
     </body>

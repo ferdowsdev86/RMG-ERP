@@ -596,12 +596,14 @@
 
                 table_head='<tr>\
                       <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="20%">Style No</th>\
                       <th class="text-center" width="10%">FOB</th>\
+                      <th class="text-center" width="10%">Ex-Factory</th>\
                       <th class="text-center" width="10%">Qty</th>\
                       <th class="text-center" width="10%">Value</th>\
                     <tr>';
 
-                table_foot='<th width="20%" class="text-right" colspan="2"><b>Total :</b></th>\
+                table_foot='<th width="20%" class="text-right" colspan="4"><b>Total :</b></th>\
                             <th >\
                               <input type="text" name="total_qty" readonly="readonly" id="total_qty">\
                             </th>\
@@ -631,15 +633,48 @@
                     var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
                     var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
                     var style= $(this).next().next().next().next().next('.ord_style').val();
-                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    var order_code= $(this).next().next().next().next().next().next('.ord_code').val();
+                    var style_id= $(this).next().next().next().next().next().next().next('.ord_style_id').val();
+                    var style_gmt_desc= $(this).next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
+                   
+                    var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
+                    var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
+                    var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
+                    var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
                     // var cvalue=(qty*fob).toFixed(4);
+                    console.log('item_name:'+item_name);
+                    console.log('qty:'+qty);
+                    console.log('destination:'+destination);
+                    console.log('fob:'+fob);
+                    console.log('rfid:'+rfid);
+                    console.log('final_fob:'+final_fob);
+                    console.log('order_del_date:'+order_del_date);
+                    console.log('style:'+style);
+                    console.log('order_code:'+order_code);
+                    console.log('style_id:'+style_id);
+                    console.log('style_gmt_desc:'+style_gmt_desc);
+                    console.log('ord_fabric_sup_id:'+ord_fabric_sup_id);
+                    console.log('ord_fabric_sup_name:'+ord_fabric_sup_name);
+                    console.log('ord_fabric_art_id:'+ord_fabric_art_id);
+                    console.log('fabric_art_name:'+ord_fabric_art_name);
                     var cvalue=parseFloat(qty*final_fob).toFixed(4);
                     // var cvalue=qty*fob;
                     if(buyer == 68){
                         data+='<tr>\
-                            <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                            <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
-                            <td class="text-center" width="10%">'+style+'</td>\
+                            <td class="text-center" width="10%">\
+                                <input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
+                                <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>\
+                                <input type="hidden" name="order_code[]" placeholder="" value="'+order_code+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_sup_id[]" placeholder="" value="'+ord_fabric_sup_id+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_sup_name[]" placeholder="" value="'+ord_fabric_sup_name+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_art_id[]" placeholder="" value="'+ord_fabric_art_id+'" readonly/>\
+                                <input type="hidden" name="fabric_art_name[]" placeholder="" value="'+ord_fabric_art_name+'" readonly/>\
+                                '+item_name+'</td>\
+                            <td class="text-center" width="10%">\
+                                <input type="hidden" name="stl_no[]" placeholder="" value="'+style+'" readonly/>\
+                                <input type="hidden" name="style_gmt_desc[]" placeholder="" value="'+style_gmt_desc+'" readonly/>\
+                                <input type="hidden" name="style_id[]" placeholder="" value="'+style_id+'" readonly/>\
+                                '+style+'</td>\
                             <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                             <td class="text-center" width="10%">'+fob+'</td>\
                             <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
@@ -651,14 +686,27 @@
                             </tr>';
 
                     }else{
-                        data+='<tr>\
-                            <td class="text-center" width="20%"><input type="hidden" name="order_id[]" class="text-center" value="'+id+'" readonly/>\
-                            <input type="hidden" name="order_no[]" id="items[]" placeholder="" class="text-center" value="'+item_name+'" readonly/>'+item_name+'</td>\
-                            <td class="text-center" width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
-                            <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
-                            <td class="text-center" width="20%"><input type="hidden" name="qty[]" class="qty text-center" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
-                            <td class="text-center" width="20%">\
-                            <input type="hidden" name="order_value[]" class="order_value text-center" value="'+cvalue+'"  readonly/>'+cvalue+'</td>\
+
+                            data+='<tr>\
+                            <td class="text-center" width="10%">\
+                                <input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
+                                <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>\
+                                <input type="hidden" name="order_code[]" placeholder="" value="'+order_code+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_sup_id[]" placeholder="" value="'+ord_fabric_sup_id+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_sup_name[]" placeholder="" value="'+ord_fabric_sup_name+'" readonly/>\
+                                <input type="hidden" name="ord_fabric_art_id[]" placeholder="" value="'+ord_fabric_art_id+'" readonly/>\
+                                <input type="hidden" name="fabric_art_name[]" placeholder="" value="'+ord_fabric_art_name+'" readonly/>\
+                                '+item_name+'</td>\
+                            <td class="text-center" width="10%">\
+                                <input type="hidden" name="stl_no[]" placeholder="" value="'+style+'" readonly/>\
+                                <input type="hidden" name="style_gmt_desc[]" placeholder="" value="'+style_gmt_desc+'" readonly/>\
+                                <input type="hidden" name="style_id[]" placeholder="" value="'+style_id+'" readonly/>\
+                                '+style+'</td>\
+                                <td class="text-center" width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'</td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                            <td width="10%">\
+                            <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
                             </tr>';
 
                     }

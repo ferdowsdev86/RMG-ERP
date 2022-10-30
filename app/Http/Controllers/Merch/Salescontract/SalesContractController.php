@@ -70,6 +70,7 @@ class SalesContractController extends Controller
                 "m.mr_style_stl_id",
                 "m.order_delivery_date",
                 "st.stl_no as style_no",
+                "st.stl_garment_description",
                 "ms.se_name",
                 "st.stl_year",
                 "mb.br_name",
@@ -89,6 +90,30 @@ class SalesContractController extends Controller
         }
         $orderList = $query->get();
 
+        $order_ids = collect($orderList)->pluck('order_id')->unique();
+        // dd($orderList);
+        $fabric_info = DB::table('mr_order_bom_costing_booking as a')
+                ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+                ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+                ->whereIn('order_id',$order_ids)
+                ->whereIn('mr_cat_item_id', [23, 227])
+                ->select('a.order_id','a.mr_supplier_sup_id', 'a.mr_article_id','b.sup_name', 'c.art_name')
+                ->get()->keyBy('order_id');
+
+        
+        
+        
+        $orderList = collect($orderList)->map(function($q) use($fabric_info){
+
+            $q->fabric_sup_id = isset($fabric_info[$q->order_id]->mr_supplier_sup_id) ? $fabric_info[$q->order_id]->mr_supplier_sup_id:'';
+            $q->fabric_sup_name = isset($fabric_info[$q->order_id]->sup_name) ? $fabric_info[$q->order_id]->sup_name:'';
+            $q->fabric_art_id = isset($fabric_info[$q->order_id]->mr_article_id) ? $fabric_info[$q->order_id]->mr_article_id:'';
+            $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name) ? $fabric_info[$q->order_id]->art_name:'';
+            
+            return $q;
+        });
+
+        // dd($orderList);
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
     }
@@ -227,6 +252,7 @@ class SalesContractController extends Controller
                 "m.mr_style_stl_id",
                 "m.order_delivery_date",
                 "st.stl_no as style_no",
+                "st.stl_garment_description",
                 "ms.se_name",
                 "st.stl_year",
                 "mb.br_name",
@@ -251,13 +277,36 @@ class SalesContractController extends Controller
         }
         $orderList = $query->get();
 
+        $order_ids = collect($orderList)->pluck('order_id')->unique();
+        // dd($orderList);
+        $fabric_info = DB::table('mr_order_bom_costing_booking as a')
+                ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+                ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+                ->whereIn('order_id',$order_ids)
+                ->whereIn('mr_cat_item_id', [23, 227])
+                ->select('a.order_id','a.mr_supplier_sup_id', 'a.mr_article_id','b.sup_name', 'c.art_name')
+                ->get()->keyBy('order_id');
+
+        
+        
+        
+        $orderList = collect($orderList)->map(function($q) use($fabric_info){
+
+            $q->fabric_sup_id = isset($fabric_info[$q->order_id]->mr_supplier_sup_id) ? $fabric_info[$q->order_id]->mr_supplier_sup_id:'';
+            $q->fabric_sup_name = isset($fabric_info[$q->order_id]->sup_name) ? $fabric_info[$q->order_id]->sup_name:'';
+            $q->fabric_art_id = isset($fabric_info[$q->order_id]->mr_article_id) ? $fabric_info[$q->order_id]->mr_article_id:'';
+            $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name) ? $fabric_info[$q->order_id]->art_name:'';
+            
+            return $q;
+        });
+
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
     }
 
     public function filterOrderListDateWiseForAmend(Request $request)
     {
-        // dd($request->all());
+
         $list = "";
         $amendmentId = $request->amendment_id;
         $amendOderInfo = DB::table('cm_sales_contract_order')
@@ -350,6 +399,7 @@ class SalesContractController extends Controller
     # Sales Store
     public function salesStore(Request $request)
     {
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',
             'unit' => 'required|max:11',
@@ -375,6 +425,7 @@ class SalesContractController extends Controller
             if ($checkExisting == false) {
                 DB::beginTransaction();
                 try {
+
                     $newsales = new SalesContract();
                     $newsales->mr_buyer_b_id = $request->buyer;
                     $newsales->hr_unit_id = $request->unit;
@@ -428,10 +479,29 @@ class SalesContractController extends Controller
                     if (!empty($request->order_id)) {
 
                         for ($i = 0; $i < sizeof($request->order_id); $i++) {
+
+                            $po_info = $po = DB::table('mr_purchase_order')
+                            ->where('mr_order_entry_order_id',$request->order_id[$i])
+                            ->select('po_id','po_no','po_qty','po_delivery_country','remarks','port_id','clr_id','mr_order_entry_order_id')
+                            ->get()->groupBy('mr_order_entry_order_id',true);
+
+                            $po_info = json_encode($po_info);
+
                             if ($request->buyer == 68) {
                                 SalesContractOrder::insert([
                                     'cm_sales_contract_id' => $last_sales_id,
                                     'mr_order_entry_order_id' => $request->order_id[$i],
+                                    'order_no' => $request->order_code[$i],
+                                    'fabric_supplier_id' => $request->ord_fabric_sup_id[$i],
+                                    'fabric_supplier' => $request->ord_fabric_sup_name[$i],
+                                    'fabric_article_id' => $request->ord_fabric_art_id[$i],
+                                    'fabric_art_name' => $request->fabric_art_name[$i],
+                                    'stl_id' => $request->style_id[$i],
+                                    'stl_no' => $request->stl_no[$i],
+                                    'stl_garment_description' => $request->style_gmt_desc[$i],
+                                    'order_qty' => $request->qty[$i],
+                                    'po_info' => $po_info,
+                                    'order_exfactory_date' => $request->order_delivery_date[$i],
                                     'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
                                     'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
                                     'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
@@ -442,6 +512,17 @@ class SalesContractController extends Controller
                                 SalesContractOrder::insert([
                                     'cm_sales_contract_id' => $last_sales_id,
                                     'mr_order_entry_order_id' => $request->order_id[$i],
+                                    'order_no' => $request->order_code[$i],
+                                    'fabric_supplier_id' => $request->ord_fabric_sup_id[$i],
+                                    'fabric_supplier' => $request->ord_fabric_sup_name[$i],
+                                    'fabric_article_id' => $request->ord_fabric_art_id[$i],
+                                    'fabric_art_name' => $request->fabric_art_name[$i],
+                                    'stl_id' => $request->style_id[$i],
+                                    'stl_no' => $request->stl_no[$i],
+                                    'stl_garment_description' => $request->style_gmt_desc[$i],
+                                    'order_qty' => $request->qty[$i],
+                                    'po_info' => $po_info,
+                                    'order_exfactory_date' => $request->order_delivery_date[$i],
                                     'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
                                     'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
                                     'cm_sales_contract_amend_id' => $last_id,
@@ -462,6 +543,7 @@ class SalesContractController extends Controller
                                 'updated_by' => auth()->user()->id,
                                 'updated_at' => date('Y-m-d H:i:s'),
                             ]);
+                            
                         }
                     }
                     DB::commit();

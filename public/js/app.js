@@ -53917,6 +53917,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         transport_name: null,
         tracking_id: null,
         challan_date_time: null,
+        challan_date: null,
         ship_mode: "",
         challan_type: 0,
         order: []
@@ -53962,7 +53963,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         this.inputField.challan_no = this.resultData.unit[this.inputField.unit].hr_unit_short_name;
         this.inputField.challan_no += this.resultData.challan_no;
         var d = new Date();
-        this.inputField.challan_date = d.toISOString().slice(0, 10);
+        this.inputField.challan_date = d;
+        this.inputField.challan_date_time = new Date().toLocaleString();
         axios.get("/production/challan/getTransport/" + this.inputField.unit + "/" + this.inputField.challan_date).then(function (response) {
           if (response.data.type === "success") {
             _this2.transports = response.data.value;
@@ -193164,24 +193166,24 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.challan_date,
-      expression: "inputField.challan_date"
+      value: _vm.inputField.challan_date_time,
+      expression: "inputField.challan_date_time"
     }],
     staticClass: "datepicker form-control",
     attrs: {
-      type: "date",
+      type: "text",
       id: "challan_date",
       autocomplete: "off",
       readonly: "readonly"
     },
     domProps: {
-      value: _vm.inputField.challan_date
+      value: _vm.inputField.challan_date_time
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "challan_date", $event.target.value);
+        _vm.$set(_vm.inputField, "challan_date_time", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -194680,24 +194682,24 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.challan_date,
-      expression: "inputField.challan_date"
+      value: _vm.inputField.challan_date_time,
+      expression: "inputField.challan_date_time"
     }],
     staticClass: "datepicker form-control",
     attrs: {
-      type: "date",
+      type: "text",
       id: "challan_date",
       autocomplete: "off",
       readonly: "readonly"
     },
     domProps: {
-      value: _vm.inputField.challan_date
+      value: _vm.inputField.challan_date_time
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "challan_date", $event.target.value);
+        _vm.$set(_vm.inputField, "challan_date_time", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {

@@ -539,7 +539,7 @@
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
                                       @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
-                                        <div class="col-sm-25 mr-3">
+                                        <div class="col-sm-25 ml-3 mr-3">
                                           <a href="{{ url('hr/payroll/increment-approval') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-success d-block mauto">
@@ -553,7 +553,7 @@
                                         </div>
                                         @endcan
                                       @if($user->can('Job Card'))
-                                        <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                        <div class="col-sm-25 mr-3 pr-0">
                                           <a href="{{ url('hr/operation/job_card') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-danger d-block mauto">

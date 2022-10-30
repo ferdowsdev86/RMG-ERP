@@ -32,7 +32,9 @@ class FileController extends Controller
 	            'performance_appraisal_form'=> 'Performance Appraisal'
 	        ];
         $data['files'] = $type;
-        $data['files']['increment'] = 'Increment';
+        if(auth()->user()->can('Increment List')){
+        	$data['files']['increment'] = 'Increment';
+        }
 
         $data['singleFiles'] = $type;
         return view('hr.employee.files.index', $data);

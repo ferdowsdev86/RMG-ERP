@@ -7458,10 +7458,6 @@ __webpack_require__.r(__webpack_exports__);
       loading: true,
       totalDesserts: 0,
       options: {},
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
       filterTypeInput: "",
       enableExcel: false,
       billReceiveDialog: false,
@@ -7478,13 +7474,13 @@ __webpack_require__.r(__webpack_exports__);
       urldata: "",
       urldata2: "",
       billReceiveHistoryData: "",
-      selectedBill: '',
+      selectedBill: "",
       inputField: {
         from_date: "",
         to_date: ""
       },
       fields: {
-        id: '',
+        id: "",
         invoice: "",
         bill_receive_type: "",
         amount: "",
@@ -7513,32 +7509,6 @@ __webpack_require__.r(__webpack_exports__);
         unit: [],
         items: []
       },
-      bill_type: [{
-        key: 1,
-        value: "Doc Collection"
-      }, {
-        key: 2,
-        value: "Custom"
-      }, {
-        key: 3,
-        value: "Transport"
-      }, {
-        key: 4,
-        value: "Courier"
-      }],
-      bill_receive: [{
-        key: 1,
-        value: "Ship bill"
-      }, {
-        key: 2,
-        value: "Commercial Invoice"
-      }, {
-        key: 3,
-        value: "Air Way Bill"
-      }, {
-        key: 4,
-        value: "Truck Invoice"
-      }],
       search: "",
       headers: [{
         text: "SL",
@@ -7687,9 +7657,8 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    uploadFile: function uploadFile(e) {
-      this.file1 = e.target.files[0];
-      console.log(this.file1);
+    onFileChange: function onFileChange(event) {
+      this.inputField.files = event.target.files;
     },
     billReceiveHistory: function billReceiveHistory(data, k) {
       this.billReceiveHistoryDialog = true;
@@ -7728,7 +7697,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     addTrackingBooking: function addTrackingBooking() {
       this.fields = {
-        id: '',
+        id: "",
         invoice: "",
         bill_receive_type: "",
         amount: "",
@@ -7740,7 +7709,7 @@ __webpack_require__.r(__webpack_exports__);
       };
       this.tags = [];
       this.billReceiveDialog = true;
-      $("#billReceiveDialog").modal('show');
+      $("#billReceiveDialog").modal("show");
       this.modalType = "Add";
       this.modalTitle = "Bill Receive";
     },
@@ -7802,9 +7771,10 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.remarks = data.remarks;
       this.fields.commercial_invoice = data.commercial_invoice;
       this.fields.supplier_id = data.supplier_id;
+      this.fields.bill_receive_file = data.bill_receive_file;
       this.fields.index = k;
       this.billReceiveDialog = true;
-      $("#billReceiveDialog").modal('show');
+      $("#billReceiveDialog").modal("show");
       this.modalType = "Update";
       this.modalTitle = "Edit Tracking Booking";
     },
@@ -7820,8 +7790,14 @@ __webpack_require__.r(__webpack_exports__);
           }
         };
         var formData = new FormData();
+
+        for (var i = 0; i < this.inputField.files.length; i++) {
+          var file = this.inputField.files[i];
+          formData.append("files[" + i + "]", file);
+        }
+
+        formData.append("fields", JSON.stringify(this.fields));
         formData.append("_method", "PATCH");
-        formData.append("file1", this.file1);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("/bill-receive/" + this.fields.id, formData, config).then(function (response) {
           if (response.data.status === true) {
@@ -7836,8 +7812,9 @@ __webpack_require__.r(__webpack_exports__);
             _this3.filteredData[k].supplier_id = response.data.value.supplier_id;
             _this3.filteredData[k].supplier = response.data.value.supplier;
             _this3.filteredData[k].bill = response.data.value.bill;
+            _this3.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
             _this3.fields = {
-              id: '',
+              id: "",
               invoice: "",
               bill_receive_type: "",
               amount: "",
@@ -7845,10 +7822,14 @@ __webpack_require__.r(__webpack_exports__);
               truck_no: "",
               commercial_invoice: "",
               supplier_id: "",
-              truck: []
+              truck: [],
+              files: []
+            };
+            _this3.inputField = {
+              files: []
             };
             _this3.billReceiveDialog = false;
-            $('.close').click();
+            $(".close").click();
           }
 
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -7857,39 +7838,52 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    save: function save() {
+    save: function save(e) {
       var _this4 = this;
 
-      this.fields.truck_no = this.tags;
-      var config = {
-        headers: {
-          "content-type": "multipart/form-data"
-        }
-      };
-      var formData = new FormData();
-      formData.append("file1", this.file1);
-      formData.append("fields", JSON.stringify(this.fields));
-      axios.post("bill-receive", formData, config).then(function (response) {
-        if (response.data.status === true) {
-          _this4.filteredData.unshift(response.data.value);
-
-          _this4.billReceiveDialog = false;
-          $('.close').click();
-        }
-
-        _this4.fields = {
-          id: '',
-          invoice: "",
-          bill_receive_type: "",
-          amount: "",
-          remarks: "",
-          truck_no: "",
-          commercial_invoice: "",
-          supplier_id: "",
-          truck: []
+      if (this.inputField.files == null) {
+        $.notify("insert file first!", "error");
+      } else {
+        this.fields.truck_no = this.tags;
+        var config = {
+          headers: {
+            "content-type": "multipart/form-data"
+          }
         };
-        $.notify(response.data.message, response.data.status === true ? "success" : "error");
-      });
+        var formData = new FormData();
+
+        for (var i = 0; i < this.inputField.files.length; i++) {
+          var file = this.inputField.files[i];
+          formData.append("files[" + i + "]", file);
+        }
+
+        formData.append("fields", JSON.stringify(this.fields));
+        axios.post("bill-receive", formData, config).then(function (response) {
+          if (response.data.status === true) {
+            _this4.filteredData.unshift(response.data.value);
+
+            _this4.billReceiveDialog = false;
+            $(".close").click();
+          }
+
+          _this4.fields = {
+            id: "",
+            invoice: "",
+            bill_receive_type: "",
+            amount: "",
+            remarks: "",
+            truck_no: "",
+            commercial_invoice: "",
+            supplier_id: "",
+            files: [],
+            truck: []
+          };
+          _this4.inputField = {
+            files: []
+          };
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
+        });
+      }
     }
   }
 });
@@ -34467,7 +34461,9 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         name: "",
         module: "",
-        groups: ""
+        groupList: [{
+          groups: ""
+        }]
       },
       fieldsEdit: {
         name: "",
@@ -34513,12 +34509,14 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }],
-      tableData: []
+      tableData: [],
+      moduleList: []
     };
   },
   props: ["attributes"],
   created: function created() {
     this.tableData = this.attributes.permissions;
+    this.moduleList = this.attributes.module;
   },
   watch: {
     options: {
@@ -34578,6 +34576,16 @@ __webpack_require__.r(__webpack_exports__);
     excelDataUpload: function excelDataUpload() {
       this.dialogExcel = true;
     },
+    addShippingDocumentRow: function addShippingDocumentRow() {
+      this.fields.groupList.push({
+        groups: ""
+      });
+    },
+    removeShippingDocumentRow: function removeShippingDocumentRow(index) {
+      if (this.fields.groupList.length !== 1) {
+        this.fields.groupList.splice(index, 1);
+      }
+    },
     onExcelFile: function onExcelFile(e) {
       this.file_upload = e.target.files[0];
       console.log(this.file_upload);
@@ -34586,7 +34594,9 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         name: "",
         module: "",
-        groups: ""
+        groupList: [{
+          groups: ""
+        }]
       };
       this.dialog = true;
       this.modalType = "Add";
@@ -34667,7 +34677,9 @@ __webpack_require__.r(__webpack_exports__);
         _this3.fields = {
           name: "",
           module: "",
-          groups: ""
+          groupList: [{
+            groups: ""
+          }]
         };
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
@@ -58572,8 +58584,8 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Item",
-        value: "item",
+        text: "Type",
+        value: "inspection_type",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -58707,7 +58719,7 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         item_inspection_id: "",
         inspection_id: "",
-        ware_house_id: "",
+        warehouse_id: "",
         bin_id: "",
         gate_in_id: "",
         style_id: "",
@@ -58852,9 +58864,9 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     addFinalInventory: function addFinalInventory(data, k) {
       this.tableIndex = k;
-      this.fields.item_inspection_id = data.id;
+      this.fields.item_inspection_id = data.item_inspection_id;
       this.fields.inspection_id = data.id;
-      this.fields.ware_house_id = data.ware_house_id;
+      this.fields.warehouse_id = data.warehouse_id;
       this.fields.bin_id = data.bin_id;
       this.fields.gate_in_id = data.gate_in_id;
       this.fields.style_id = data.style_id;
@@ -58863,6 +58875,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.challan_no = data.challan_no;
       this.fields.stl_no = data.stl_no;
       this.fields.clr_id = data.clr_id;
+      this.fields.acc_code = data.acc_code;
       this.getWarehouseInfo();
       this.getBinInfo();
       this.dialog = true;
@@ -58887,23 +58900,52 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    addtoFinalInventory: function addtoFinalInventory() {
+    getBinInfoIdWise: function getBinInfoIdWise() {
       var _this3 = this;
 
-      // console.log(this.fields.ware_house_id);
+      // console.log(this.fields.warehouse_id);
+      var wareHouseId = this.fields.warehouse_id;
+      axios.get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId).then(function (response) {
+        _this3.binList = response.data;
+        _this3.fields.bin_id = "";
+      })["catch"](function (error) {
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    getWareHouseInfoIdWise: function getWareHouseInfoIdWise() {
+      var _this4 = this;
+
+      // console.log(this.fields.warehouse_id);
+      var binId = this.fields.bin_id;
+      axios.get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId).then(function (response) {
+        // console.log(response.data);
+        _this4.fields.warehouse_id = response.data.warehouse_id;
+      })["catch"](function (error) {
+        $.notify("Something wrong, please try again!", "error");
+        console.log(error);
+      });
+    },
+    addtoFinalInventory: function addtoFinalInventory() {
+      var _this5 = this;
+
+      // console.log(this.fields.warehouse_id);
       axios.post(this.url + "/store_inventory/final_inventory/accessories", this.fields).then(function (response) {
         console.log(response.data.value);
 
         if (response.data.type === "success") {
-          var k = _this3.tableIndex; // console.log(this.tableData[k])
-
-          _this3.tableData[k] = response.data.value;
-          _this3.dialog = false;
-          _this3.search = "";
-          _this3.fields = {
+          var k = _this5.tableIndex;
+          console.log(response.data.value);
+          _this5.tableData[k].warehouse_name = response.data.value.warehouse_name;
+          _this5.tableData[k].bin_name = response.data.value.bin_name;
+          _this5.tableData[k].warehouse_id = response.data.value.warehouse_id;
+          _this5.tableData[k].bin_id = response.data.value.bin_id;
+          _this5.dialog = false;
+          _this5.search = "";
+          _this5.fields = {
             item_inspection_id: "",
             inspection_id: "",
-            ware_house_id: "",
+            warehouse_id: "",
             bin_id: "",
             gate_in_id: "",
             style_id: "",
@@ -67815,251 +67857,15 @@ var render = function render() {
       }
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bill Receive name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.status",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [item.status == 0 ? _c("a", {
           attrs: {
             "data-toggle": "tooltip",
@@ -68162,8 +67968,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref11) {
-        var item = _ref11.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 ? _c("a", {
           staticClass: "btn btn-xs btn-primary text-white",
           on: {
@@ -68195,8 +68001,8 @@ var render = function render() {
           staticClass: "btn btn-xs text-white article-update btn-success hidden-print",
           attrs: {
             type: "button",
-            href: item.file_path,
-            download: ""
+            target: "_blank",
+            href: item.file_path ? "/billReceive/zipDownload/" + item.id : "#"
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-download bigger-120"
@@ -68472,7 +68278,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
-    ref: "file",
+    ref: "files",
     staticClass: "form-control",
     staticStyle: {
       "line-height": "17px",
@@ -68480,12 +68286,13 @@ var render = function render() {
     },
     attrs: {
       type: "file",
-      id: "file_path",
-      autocomplete: "off",
-      required: ""
+      id: "files",
+      multiple: "multiple"
     },
     on: {
-      change: _vm.uploadFile
+      change: function change($event) {
+        return _vm.onFileChange($event);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -68532,7 +68339,22 @@ var render = function render() {
     attrs: {
       "for": "remarks"
     }
-  }, [_vm._v("Remarks")])])])])])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
+  }, [_vm._v("Remarks")])])])]), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
+    staticClass: "col-6 border border-dark mb-2",
+    staticStyle: {
+      "margin-top": "0px"
+    }
+  }, _vm._l(_vm.fields.bill_receive_file, function (file, i) {
+    return _c("li", {
+      key: i
+    }, [_c("a", {
+      staticClass: "link-success",
+      attrs: {
+        href: file.file_path,
+        target: "_blank"
+      }
+    }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
+  }), 0) : _vm._e()])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-6"
@@ -68554,7 +68376,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "   ")])])])])])])])]), _vm._v(" "), _vm.confirmDialog ? _c("div", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "  ")])])])])])])])]), _vm._v(" "), _vm.confirmDialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -147909,35 +147731,91 @@ var render = function render() {
     staticStyle: {
       "margin-bottom": "0px"
     }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.module,
-      expression: "fields.module"
-    }],
-    staticClass: "form-control",
+  }, [_c("v-select", {
     attrs: {
-      type: "text",
-      id: "module",
-      placeholder: "module",
-      autocomplete: "off"
+      options: _vm.moduleList,
+      label: "module",
+      reduce: function reduce(module) {
+        return module.module;
+      },
+      placeholder: "Choose module..."
     },
-    domProps: {
-      value: _vm.fields.module
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "module", $event.target.value);
-      }
+    model: {
+      value: _vm.fields.module,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "module", $$v);
+      },
+      expression: "fields.module"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "module"
     }
-  }, [_vm._v("Module")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Module")])], 1)]), _vm._v(" "), _vm.modalType == "Add" ? _c("div", {
+    staticClass: "col-12"
+  }, _vm._l(_vm.fields.groupList, function (group, i) {
+    return _c("div", {
+      key: i,
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col-11"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label has-required",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: group.groups,
+        expression: "group.groups"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        id: "documents_address",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: group.groups
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(group, "groups", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "documents_address"
+      }
+    }, [_vm._v("Groups")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col-1"
+    }, [i !== 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-danger text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeShippingDocumentRow(i);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })]) : _vm._e(), _vm._v(" "), i == 0 ? _c("button", {
+      staticClass: "btn btn-xs btn-success text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: _vm.addShippingDocumentRow
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-plus"
+    })]) : _vm._e()])]);
+  }), 0) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -147972,7 +147850,7 @@ var render = function render() {
     attrs: {
       "for": "groups"
     }
-  }, [_vm._v("Groups")])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Groups")])])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -208688,7 +208566,7 @@ var render = function render() {
     attrs: {
       width: "30%"
     }
-  }, [_c("b", [_vm._v("Roll No:")]), _vm._v(" " + _vm._s(_vm.fields.roll_no))])])])])]), _vm._v(" "), _c("v-container", [_c("div", {
+  }, [_c("b", [_vm._v("Accessories Code:")]), _vm._v(" " + _vm._s(_vm.fields.acc_code))])])])])]), _vm._v(" "), _c("v-container", [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -208703,12 +208581,15 @@ var render = function render() {
       },
       placeholder: "Select Warehouse"
     },
+    on: {
+      input: _vm.getBinInfoIdWise
+    },
     model: {
-      value: _vm.fields.ware_house_id,
+      value: _vm.fields.warehouse_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "ware_house_id", $$v);
+        _vm.$set(_vm.fields, "warehouse_id", $$v);
       },
-      expression: "fields.ware_house_id"
+      expression: "fields.warehouse_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -208726,6 +208607,9 @@ var render = function render() {
         return sub_category.id;
       },
       placeholder: "Select Bin"
+    },
+    on: {
+      input: _vm.getWareHouseInfoIdWise
     },
     model: {
       value: _vm.fields.bin_id,
@@ -243815,7 +243699,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers{\n    height:238px;\n    overflow:auto;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers {\n    height: 238px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 
@@ -431962,8 +431846,8 @@ Vue.component("non-count-inspection", __webpack_require__(/*! ../components/Stor
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\backup\27-10-22\New folder\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\backup\27-10-22\New folder\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

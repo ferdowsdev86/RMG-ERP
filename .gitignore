@@ -22,4 +22,5 @@ yarn-error.log
 /storage
 /public/upload
 /public/assets/images/gate_in
-
+/config/database.php
+/public/assets/images/demo

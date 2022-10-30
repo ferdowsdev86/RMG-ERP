@@ -126,7 +126,7 @@
                 @endforeach
 
                 <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
-                <td class="text-center" style="text-align: center;">{{ $data['byrTotal'][$u][$b]->bTotal }}</td>
+                <td class="text-center" style="text-align: center;">{{ $data['byrTotal'][$u][$b]->bTotal??0 }}</td>
             </tr>
         @endforeach
         <tr>
@@ -427,7 +427,7 @@
                 @endforeach
 
                 <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
-                <td class="text-center" style="text-align: center;">{{ $data['byrTotal'][$u][$b]->bTotal }}</td>
+                <td class="text-center" style="text-align: center;">{{ $data['byrTotal'][$u][$b]->bTotal??0 }}</td>
             </tr>
         @endforeach
         <tr>

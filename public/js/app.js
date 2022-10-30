@@ -47203,11 +47203,14 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange();
-      this.filter(); // console.log(this.fields);
+
+      if (this.fields.report_type === 'capacity_utilization') {
+        this.filter();
+      } // console.log(this.fields);
+
     } else {
       this.fields.report_type = this.getType[0]["value"];
       this.reportChange();
-      this.filter();
     }
   }
 });
@@ -180375,7 +180378,7 @@ var render = function render() {
             return _vm.showOrderDetailsReportModal(u, [d[0].b_id]);
           }
         }
-      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b].bTotal) + "\n                                    ")])], 2);
+      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b] ? _vm.resultData.byrTotal[u][b].bTotal : 0) + "\n                                    ")])], 2);
     }), _vm._v(" "), _c("tr", {
       staticClass: "table-success text-center"
     }, [_c("td", {
@@ -180714,7 +180717,7 @@ var render = function render() {
             return _vm.showOrderDetailsReportModal(u, [d[0].b_id]);
           }
         }
-      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b].bTotal) + "\n                                    ")])], 2);
+      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.byrTotal[u][b] ? _vm.resultData.byrTotal[u][b].bTotal : 0) + "\n                                    ")])], 2);
     }), _vm._v(" "), _c("tr", {
       staticClass: "table-success text-center"
     }, [_c("td", {

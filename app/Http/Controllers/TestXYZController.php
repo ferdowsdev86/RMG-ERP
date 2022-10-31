@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->getBiostarData();
+        return $this->addRocket();
         return "";
         $data = array();
         $getBasic = DB::table('hr_as_basic_info')
@@ -1918,12 +1918,97 @@ class TestXYZController extends Controller
     public function addRocket()
     {
 
-        $data = [];
+        $data = array(
+            '22E119076N' => array('Account' => '013103466836'),
+            '22H120410N' => array('Account' => '018736839740'),
+            '22J502606O' => array('Account' => '013189523563'),
+            '22J000754A' => array('Account' => '017771608762'),
+            '22J120839N' => array('Account' => '017425593692'),
+            '22J000759A' => array('Account' => '017522095946'),
+            '22J700905P' => array('Account' => '017174193702'),
+            '22K502689O' => array('Account' => '017380179143'),
+            '22K121568N' => array('Account' => '017227494376'),
+            '22K121569N' => array('Account' => '017486099531'),
+            '22K502692O' => array('Account' => '013095465585'),
+            '22K121570N' => array('Account' => '018618945047'),
+            '22K121572N' => array('Account' => '016087590921'),
+            '22K121574N' => array('Account' => '019743305090'),
+            '22K121575N' => array('Account' => '016025969979'),
+            '22K121581N' => array('Account' => '019302131625'),
+            '22K121582N' => array('Account' => '016196588573'),
+            '22K121584N' => array('Account' => '016186174865'),
+            '22K502693O' => array('Account' => '019302129185'),
+            '22K700906P' => array('Account' => '013152745720'),
+            '22K121590N' => array('Account' => '019105227073'),
+            '22K121592N' => array('Account' => '018776800023'),
+            '22K121593N' => array('Account' => '016343334289'),
+            '22K121594N' => array('Account' => '017911926858'),
+            '22K121595N' => array('Account' => '019890311071'),
+            '22K121596N' => array('Account' => '013002780562'),
+            '22K121597N' => array('Account' => '017968905327'),
+            '22K121607N' => array('Account' => '019882913056'),
+            '22K121608N' => array('Account' => '018280492479'),
+            '22K121609N' => array('Account' => '013208617211'),
+            '22K121611N' => array('Account' => '017073273958'),
+            '22K121614N' => array('Account' => '014093239140'),
+            '22K502694O' => array('Account' => '016260694631'),
+            '22K502695O' => array('Account' => '017388447662'),
+            '22K502696O' => array('Account' => '019501081808'),
+            '22K121699N' => array('Account' => '017143360304'),
+            '22K502707O' => array('Account' => '019571883274'),
+            '22K121703N' => array('Account' => '019616632864'),
+            '22K121705N' => array('Account' => '019733370896'),
+            '22K502711O' => array('Account' => '017091498540'),
+            '22K502712O' => array('Account' => '015810376261'),
+            '22K502713O' => array('Account' => '018588683729'),
+            '22K121706N' => array('Account' => '019145289346'),
+            '22K121778N' => array('Account' => '017509510699'),
+            '22K121779N' => array('Account' => '015688001542'),
+            '22K121781N' => array('Account' => '019222384699'),
+            '22K502721O' => array('Account' => '017666435966'),
+            '22K502723O' => array('Account' => '017670373140'),
+            '22K502724O' => array('Account' => '018524603987'),
+            '22K121791N' => array('Account' => '016123397142'),
+            '22K121793N' => array('Account' => '018676363874'),
+            '22K121795N' => array('Account' => '017357098039'),
+            '22K121797N' => array('Account' => '019303705192'),
+            '22K121799N' => array('Account' => '019500679219'),
+            '22K121800N' => array('Account' => '019572247094'),
+            '22K121801N' => array('Account' => '017236004353'),
+            '22K700907P' => array('Account' => '017462391336'),
+            '22K502727O' => array('Account' => '018666457529'),
+            '22K121851N' => array('Account' => '017363954202'),
+            '22K121853N' => array('Account' => '019875515760'),
+            '22K121854N' => array('Account' => '019262873420'),
+            '22K121855N' => array('Account' => '018896557807'),
+            '22K121856N' => array('Account' => '016090880049'),
+            '22K502728O' => array('Account' => '017629776211'),
+            '22K121858N' => array('Account' => '018898016047'),
+            '22K502729O' => array('Account' => '017705985303'),
+            '22K121934N' => array('Account' => '016278576284'),
+            '22K121935N' => array('Account' => '017587971769'),
+            '22K121939N' => array('Account' => '019557211707'),
+            '22K121940N' => array('Account' => '019382151810'),
+            '22K121987N' => array('Account' => '017717472600'),
+            '22K121989N' => array('Account' => '017167756446'),
+            '22K121994N' => array('Account' => '019105262458'),
+            '22K121995N' => array('Account' => '017514247967'),
+            '22K121996N' => array('Account' => '013155824319'),
+            '22K121999N' => array('Account' => '019785245908'),
+            '22K122025N' => array('Account' => '017557111371'),
+            '22K122026N' => array('Account' => '019254374309'),
+            '22K122027N' => array('Account' => '017625841748'),
+            '22K122041N' => array('Account' => '017708615704'),
+            '22K122042N' => array('Account' => '017764129043'),
+            '22K122043N' => array('Account' => '017912939682'),
+            '22K000780A' => array('Account' => '017788312062'),
+            '19L106167N' => array('Account' => '019612840353'),
+        );
         $emp = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'b.as_oracle_code', 'ben.bank_no')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
-            ->whereIn('b.as_unit_id', [2])
-            ->where('b.as_location', 7)
+            ->whereIn('b.as_unit_id', [1,4,5])
+            //->where('b.as_location', 7)
             ->where('b.as_status', 1)
             ->whereIn('b.associate_id', array_keys($data))
             ->get()->keyBy('associate_id');
@@ -1940,7 +2025,7 @@ class TestXYZController extends Controller
                         'bank_no' => $d['Account'],
                     ]);
 
-                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '11', 2021, $emp[$key]->as_id, 30))
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_mbm', '10', 2022, $emp[$key]->as_id, 31))
                     ->onQueue('salarygenerate')
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
@@ -1951,7 +2036,7 @@ class TestXYZController extends Controller
                 );
             }
         }
-        //return $dp;
+        return $dp;
         return (new FastExcel(collect($dp)))->download('Rocket account issue.xlsx');
     }
 

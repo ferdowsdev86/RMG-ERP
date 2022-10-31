@@ -465,7 +465,7 @@
                                             "
                                         >
                                             {{
-                                                resultData.byrTotal[u][b].bTotal
+                                                resultData.byrTotal[u][b]?resultData.byrTotal[u][b].bTotal:0
                                             }}
                                         </td>
                                     </tr>
@@ -994,7 +994,7 @@
                                             "
                                         >
                                             {{
-                                                resultData.byrTotal[u][b].bTotal
+                                                resultData.byrTotal[u][b]?resultData.byrTotal[u][b].bTotal:0
                                             }}
                                         </td>
                                     </tr>

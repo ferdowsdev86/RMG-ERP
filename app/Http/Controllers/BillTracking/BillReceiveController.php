@@ -7,12 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\BillTrackingTruck;
+use App\Models\BillTracking\BillReceiveFile;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\Merch\Supplier;
 use App\Services\Common\CommonService;
+use Illuminate\Support\Facades\File;
 use App\User;
 use Barryvdh\DomPDF\Facade as PDF;
-use DB,Validator,Excel;
+use DB,Validator,Excel,ZipArchive;
 use Illuminate\Http\Request;
 
 class BillReceiveController extends Controller
@@ -46,7 +48,7 @@ class BillReceiveController extends Controller
     {
         
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
-        $query = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill');
+        $query = BillReceive::with('truck_no','bill_receive_history','supplier','bill','bill_receive_file');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $query->where('department_id', $departmentId);
         }
@@ -76,8 +78,9 @@ class BillReceiveController extends Controller
      */
     public function store(Request $request)
     {
+
+       
         $input = json_decode($request->fields);
-         
         $data['status'] = false;
         $validator = Validator::make(collect($input)->all(), [
             "invoice" => 'required',
@@ -111,23 +114,8 @@ class BillReceiveController extends Controller
             $billReceive->remarks = $input->remarks; 
             $billReceive->commercial_invoice = $input->commercial_invoice;
             $billReceive->supplier_id = $input->supplier_id;
+            $billReceive->file_path = $request->hasFile("files")?1:null;
 
-            if ($request->hasFile("file1")) {
-                $filename = pathinfo(
-                    $request->file1->getClientOriginalName(),
-                    PATHINFO_FILENAME
-                );
-
-                $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
-          
-                $request->file1->storeAs(
-                    "BillTracking/BillReceive",
-                    $fileNameToStore,
-                    "public"
-                );
-                $billReceive->file_path = 'storage/BillTracking/BillReceive/'.$fileNameToStore;
-            }
             $billReceive->bill_of_date = date('Y-m-d');
             $billReceive->status = 0;
             $billReceive->created_by = auth()->user()->id;
@@ -156,11 +144,49 @@ class BillReceiveController extends Controller
                  }
             }
 
-            $data['status'] = true;
-            $data['message'] = 'Data Saved Successfully';
+            
+            if ($request->hasFile("files")) 
+            {
+                foreach ($request->files as $files) {
+              
+                    $bill_receive_file = [];
+    
+                    foreach ($files as $file) {
+                     
+                        $filename = time() . "-" . $file->getClientOriginalName();
+    
+                        $directory = 'assets/files/BillTracking/BillReceive/'.date('ymdHis').'/';
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
+                        }
+                       
+                        $file->move(public_path($directory), $filename);
+    
+                        $dir = $directory . $filename;
+                     
+    
+                        $bill_receive_file[] = [
+                            'bill_receive_id' =>$billReceive->id,
+                            'file_path' => $dir,
+                            'file_name' => $file->getClientOriginalName(),
+                            'extension' => $file->getClientOriginalExtension()
+                        ];
+    
+                    }
+                  
+                    DB::table('bill_receive_file')->insert($bill_receive_file);
+                }
+    
+            }
+             
+            
+                 $data['status'] = true;
+           
+           
+                 $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill')->findOrFail($billReceive->id);
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill','bill_receive_file')->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -254,22 +280,6 @@ class BillReceiveController extends Controller
             $billReceive->department_id = $billType->department_id;
             $billReceive->remarks = $input->remarks;
 
-            if ($request->hasFile("file1")) {
-                $filename = pathinfo(
-                    $request->file1->getClientOriginalName(),
-                    PATHINFO_FILENAME
-                );
-
-                $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
-          
-                $request->file1->storeAs(
-                    "BillTracking/BillReceive",
-                    $fileNameToStore,
-                    "public"
-                );
-                $billReceive->file_path = 'storage/BillTracking/BillReceive/'.$fileNameToStore;
-            }
             $billReceive->updated_by = auth()->user()->id;
            
             $billReceive->save();
@@ -293,13 +303,46 @@ class BillReceiveController extends Controller
                 }
             }
 
+            if ($request->hasFile("files")) 
+            {
+                foreach ($request->files as $files) {
+              
+                    $bill_receive_file = [];
+    
+                    foreach ($files as $file) {
+                     
+                        $filename = time() . "-" . $file->getClientOriginalName();
+    
+                        $directory = 'assets/files/BillTracking/BillReceive/'.date('ymdHis').'/';
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
+                        }
+                       
+                        $file->move(public_path($directory), $filename);
+    
+                        $dir = $directory . $filename;
+                     
+    
+                        $bill_receive_file[] = [
+                            'bill_receive_id' =>$billReceive->id,
+                            'file_path' => $dir,
+                            'file_name' => $file->getClientOriginalName(),
+                            'extension' => $file->getClientOriginalExtension()
+                        ];
+    
+                    }
+                  
+                    DB::table('bill_receive_file')->insert($bill_receive_file);
+                }
+    
+            }
          
            
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
 
        
-            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill')->findOrFail($id);
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier','bill','bill_receive_file')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -322,6 +365,9 @@ class BillReceiveController extends Controller
         try {
             $billReceive = BillReceive::findOrFail($id);
             $billReceive->delete();
+            $billReceiveFile = BillReceiveFile::where('bill_receive_id',$id);
+            $billReceiveFile->delete();
+          
             $billReceive["type"] = "success";
             $billReceive["message"] = "Successfully Deleted";
             return response($billReceive);
@@ -348,6 +394,33 @@ class BillReceiveController extends Controller
             $pdf = PDF::loadView('bill-tracking.reports.bill-recieve-report_pdf', compact('billReceive'));
             return $pdf->stream('BillReceiveReport.pdf');
         }
+    }
+
+    public function downloadZipFile($id){
+        
+        $billReceiveFiles=DB::table('bill_receive_file')->where('bill_receive_id',$id)->get();
+
+        $fileName = 'assets/files/billReceiveZip/'.$id.'.zip';
+        if (File::exists(public_path($fileName))) {
+            File::delete(public_path($fileName));
+        }
+       
+        $zip = new ZipArchive;
+
+        if ($zip->open(public_path($fileName), ZipArchive::CREATE) == true) {
+            foreach($billReceiveFiles as $key => $billReceiveFile){
+                $filepath = public_path($billReceiveFile->file_path);
+                if(File::exists($filepath)){
+                    $zip->addFile($filepath, $billReceiveFile->file_name);
+                }
+            }
+            $zip->close();
+        }
+       if(File::exists(public_path($fileName))){
+            return response()->download(public_path($fileName));
+       }
+
+       return response()->json(['messages'=>'No File Found!']);
     }
     
 }

@@ -14,6 +14,7 @@ Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController
 
 Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingController@vechileSl');
 Route::get('billReceive/{type}', 'BillTracking\BillReceiveController@downloadFile');
+Route::get('billReceive/zipDownload/{id}', 'BillTracking\BillReceiveController@downloadZipFile');
 
 //setup
 Route::resource('bill_tracking/setup/bill_type', 'BillTracking\Setup\TransportNameController');

@@ -1,57 +1,6 @@
 <template>
-    <div class="col-md-12" v-if="singleBom.orderDetails[0].orderPo.length">
-        <div class="row mb-3">
-            <div class='col-xs-12 col-sm-2'>
-                <div class="form-group has-float-label has-required">
-                    <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="fields.pi_no" required autocomplete="off">
-                    <label for="pi-no">PI No.</label>
-                </div>
-            </div>
-            <div class='col-xs-12 col-sm-2'>
-                <div class="form-group has-float-label has-required">
-                    <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.pi_date" required>
-                    <label for="piDate">PI Date</label>
-                </div>
-            </div>
-            <div class='col-sm-2'>
-                <div class="form-group has-float-label has-required">
-                    <v-select v-model="fields.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
-                    </v-select>
-                    <label for="pi-category">PI Category </label>
-                </div>
-            </div>
-            <div class='col-sm-2'>
-                <div class="form-group has-float-label has-required">
-                    <v-select v-model="fields.currency" :options="currencies" label="currency_name" :reduce="currency=>currency.id" placeholder="Choose Currency..." id="currency">
-                    </v-select>
-                    <label for="currency">Currency </label>
-                </div>
-            </div>
-            <div class='col-sm-2'>
-                <div class="form-group has-float-label has-required">
-                    <v-select v-model="fields.ship_mode" :options="ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
-                        <template slot="option.id" slot-scope="option">
-                        <div style="display: flex; align-items: baseline">
-                            <p>{{ option.shipping_mode_name }}</p>
-                        </div>
-                        </template>
-                    </v-select>
-                    <label for="ship-mode">Ship Mode </label>
-                </div>
-            </div>
-            <div class='col-xs-12 col-sm-2'>
-                <div class="form-group has-float-label">
-                    <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
-                    <label for="pi-file">PI Upload</label>
-                </div>
-            </div>
-             <div class='col-xs-12 col-sm-2'>
-                <div class="form-group has-float-label has-required mb-0">
-                    <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.shipment_date" required>
-                    <label for="piDate">Shipment Date</label>
-                </div>
-            </div>
-
+    <div class="col-md-12">
+        <div class="row">
             <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="order-no" :value="singleBom.order_code" placeholder="Order No" autocomplete="off" readonly>
@@ -64,49 +13,94 @@
                     <label for="item-name">Item Name</label>
                 </div>
             </div>
-            
+
             <div class='col-sm-4'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="article" :value="singleBom.article_name" placeholder="Article" readonly>
                     <label for="article">Article </label>
                 </div>
             </div>
+            <div class="col-md-4 color-panel">
+                <v-expansion-panels>
+                    <v-expansion-panel>
+                        <v-expansion-panel-header
+                            >Available
+                            Color</v-expansion-panel-header
+                        >
+                        <v-expansion-panel-content>
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check pl-5"
+                                v-for="color in singleBom.orderDetails[0].orderPo"
+                                :key="color.clr_id"
+                            >
+                            <template v-if="color.clr_id">
+                                <input
+                                    type="checkbox"
+                                    v-model="color.checked" @change="onLoadTotalCalculation"
+                                    :id="'top-' + color.clr_id"
+                                    checked="checked"
+                                    class="custom-control-input bg-primary sta"
+                                />
+                                <label
+                                    :for="'top-' + color.clr_id"
+                                    class="custom-control-label capitalize"
+                                >{{ color.color_name }} | {{ color.remarks }} | {{ color.additional_color }}</label>
+                            </template>
+
+                            </div>
+                        </v-expansion-panel-content>
+                    </v-expansion-panel>
+                </v-expansion-panels>
+            </div>
         </div>
-        <div class='row'>
+        <div class='row fixed_making'>
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
 
                 <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
                     <tr class="active">
-                        <td colspan="3" class="sticky-heading table-warning">
-                            <v-select v-model="brand" :options="threadBrands" @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;background:white;">
-                            
-                            </v-select> 
+                        <td class="sticky-heading table-warning" style="width:200px;">
+                            <v-select v-model="brand" :options="thread_brands" label="name" :reduce="(brand) => brand.id"  @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:200px;background:white;">
+
+                            </v-select>
                         </td>
+                        <td class="text-center">
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Quantity" > {{ parseFloat(singleBom.garments_qty).toFixed(4) }}</a>
+                        </td>
+                        <td></td>
+                        <td></td>
                         <td class="text-center sticky-heading" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                         <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption" > {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
                         </td>
-                        <td class="text-center sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Price" > {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</a>
-                        </td>
-                        <td class="text-center sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Value" > {{ parseFloat(orderDeta.orderBom.total_req_value).toFixed(4) }}</a>
-                        </td>
-                        
+                        <td class="text-center sticky-heading"></td>
+
                     </tr>
                     <tr class="bg-primary">
                         <td class="text-center font-weight-bold sticky-heading">Color</td>
-                        <td class="text-center font-weight-bold sticky-heading">Garment Qty</td>
+                        <td class="text-center font-weight-bold sticky-heading" style="width:110px;">Garment Qty</td>
                         <td class="text-center font-weight-bold sticky-heading">Shade</td>
+                        <td class="text-center font-weight-bold sticky-heading" style="width:150px;">Remarks</td>
                         <td class="text-center font-weight-bold sticky-heading" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">Tex</td>
-                        <td class="text-center font-weight-bold sticky-heading">Total Price</td>
                         <td class="text-center font-weight-bold sticky-heading">Total Value</td>
                     </tr>
 
                     <template v-for="(d, dIndx) in orderDeta.orderPo">
+                        <template v-if="d.checked">
                             <template v-for="(s, sIndx) in d.shades">
                                 <tr v-for="(m, mIndx) in texCountArray" :key="dIndx+'_'+sIndx+'_'+mIndx">
-                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2"><span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{ d.additional_color }}</span> <span v-else>{{ d.color_name }}</span></td>
-                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center">{{ d.qty }}</td>
+                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2">
+                                        <p v-if="d.color_name">
+                                            <span v-if="booking_master.mr_buyer_b_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{ d.additional_color }}</span>
+                                            <span v-else>{{ d.color_name }}</span>
+                                        </p>
+                                        <p v-else>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeRow(dIndx)">
+                                                <i class="fa fa-minus-square text-danger"  style="float:left;font-size:20px;"></i>
+                                            </a>
+                                        </p>
+                                    </td>
+                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
+                                        <input type="text" v-model="d.qty" class="form-control text-center bg-white" :id="`garment_qty_${dIndx}`" style="width:100px;" @input="threadGarmentQty(d,orderDeta)">
+                                    </td>
                                     <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;width:200px;">
                                         <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreShade(d)">
                                             <i class="fa fa-plus-circle text-success add-more-icon"></i>
@@ -114,56 +108,57 @@
                                         <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                         </a>
-                                        <v-select v-model="s.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;background:white;">
-                                
-                                        </v-select> 
+                                        <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades" @input="getShadeTexPreviousConsumption(d,s)"  label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;background:white;">
+
+                                        </v-select>
+                                    </td>
+                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length">
+                                        <input type="text" v-model="s.remarks" class="form-control text-left bg-white" :id="`remarks_${k}`" style="width:150px;">
                                     </td>
                                     <template v-if="mIndx == 0">
                                         <template v-for="(t, tIndx) in s.tex" >
                                             <td :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" class="text-center tex-head">
-                                            <a data-toggle="tooltip" data-placement="top" title="" :data-original-title="`Brand: ${t.brand ? t.brand : ''}, Length: ${t.length}, Consumption: ${t.unit_consumption ? t.unit_consumption : 0}, Price: ${t.price}, Total Value: ${t.total_value ? t.total_value : 0}`">{{ t.tex_name }}</a> 
+                                            <a data-toggle="tooltip" data-placement="top" title="" :data-original-title="`Brand: ${t.brand ? t.brand : ''}, Length: ${t.length}, Consumption: ${t.unit_consumption ? t.unit_consumption : 0}, Price: ${t.price}, Total Value: ${t.total_value ? t.total_value : 0}`">{{ t.tex_name }}</a>
                                             </td>
                                         </template>
                                     </template>
                                     <template v-if="mIndx == 1">
-                                    
-                                            <td v-for="(t, tIndx) in s.tex" :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" @click="showTexModal(s,d.color_name,sIndx,tIndx)" :class="texModal === d.color_name+'-'+sIndx+'-'+tIndx ? 'bg-yellow' : ''" class="text-center tooltip-wrapper" style="position:relative;cursor:pointer;">
-                                                <div v-if="texModal === d.color_name+'-'+sIndx+'-'+tIndx" class="toolTip">
+
+                                            <td v-for="(t, tIndx) in s.tex" :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" @click="showTexModal(s,dIndx,sIndx,tIndx)" :class="texModal === dIndx+'-'+sIndx+'-'+tIndx ? 'bg-yellow' : ''" class="text-center tooltip-wrapper" style="position:relative;cursor:pointer;">
+                                                <div v-if="texModal === dIndx+'-'+sIndx+'-'+tIndx" class="toolTip">
                                                     <div class="col-md-12 tex-modal">
-                                                        
+
                                                         <div class="row p-2">
                                                             <div class="col-md-12 text-center p-2 mb-3" style="border-bottom:1px solid #eee;">
                                                                 <b>Tex: {{ t.tex_name }}</b>
                                                             </div>
                                                             <div class="col-md-12 px-0">
                                                                 <table class="table table-bordered">
-                                                                    <thead class="bg-primary">
-                                                                        <tr>
-                                                                            <th class="text-center" style="width:200px;">Brand</th>
-                                                                            <th class="text-center">Length</th>
-                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
-                                                                            <th class="text-center" style="width:170px;">Consumption (Meter)</th>
-                                                                            <th class="text-center">Unit Price</th>
-                                                                            <th class="text-center">Booking Price</th>
-                                                                            <th class="text-center" style="width:115px;">Cone Quantity</th>
-                                                                            <th class="text-center" style="width:100px;">Total Value</th>
-                                                                        </tr>
-                                                                    </thead>
                                                                     <tbody>
+                                                                        <tr class="bg-primary">
+                                                                            <td class="text-center" style="width:200px;">Brand</td>
+                                                                            <td class="text-center">Length</td>
+                                                                            <td class="text-center" style="width:170px;">Consumption (Meter)</td>
+                                                                            <td class="text-center">Unit Price</td>
+                                                                            <td class="text-center" style="width:115px;">Cone Quantity</td>
+                                                                            <td class="text-center" style="width:100px;">Total Value</td>
+                                                                        </tr>
                                                                         <tr>
-                                                                            <td class="text-center"  :class="t.brand ? 'table-warning' : 'table-danger'">
-                                                                                <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand" style="background:white;">
-                            
-                                                                                </v-select> 
+                                                                            <td class="text-center" :class="t.brand ? 'table-warning' : 'table-danger'">
+                                                                                <v-select v-model="t.brand" :options="thread_brands"  label="name" :reduce="(brand) => brand.id"  placeholder="Choose Brand..." id="item-thread-brand" class="bg-white">
+
+                                                                                </v-select>
                                                                             </td>
                                                                             <td class="text-center">{{ t.length }}</td>
-                                                                            <!-- <td class="text-center">{{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</td> -->
                                                                             <td class="text-center" :class="t.unit_consumption ? 'table-warning' : 'table-danger'">
                                                                                 <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" v-model="t.unit_consumption" @input="unitConsumption(t,d.qty)" class="form-control text-right bg-white">
                                                                             </td>
-                                                                            <td class="text-right">{{ t.price }}</td>
-                                                                            <td class="text-right">{{ t.booking_price }}</td>
-                                                                            <td class="text-right">{{ t.req_qty }}</td>
+                                                                            <td class="text-right" :class="t.price ? 'table-warning' : 'table-danger'">
+                                                                               <input type="text" :id="`price-${sIndx+tIndx}`" v-model="t.price" @input="conePrice(t,d.qty)" class="form-control text-right bg-white">
+                                                                            </td>
+                                                                            <td class="text-right" :class="t.req_qty ? 'table-warning' : 'table-danger'">
+                                                                                <input type="text" :id="`req_qty-${sIndx+tIndx}`" v-model="t.req_qty" @input="coneConsumption(t,d.qty)" class="form-control text-right bg-white">
+                                                                            </td>
                                                                             <td class="text-right">{{ t.total_value }}</td>
                                                                         </tr>
                                                                     </tbody>
@@ -181,29 +176,37 @@
                                                 <a>{{ t.req_qty }}</a>
                                             </td>
                                     </template>
-                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
+                                    <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
                                         {{ parseFloat(s.total_price).toFixed(4) }}
-                                    </td>
+                                    </td> -->
                                     <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
                                         {{ parseFloat(s.total_value).toFixed(4) }}
                                     </td>
                                 </tr>
-                                
-                            </template> 
+
+                            </template>
+                        </template>
                     </template>
                     <tr class="text-center active">
-                        <td><b>Total</b></td>
+                        <td>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More" @click="addMoreRow()">
+                                <i class="fa fa-plus-square text-primary" style="float:left;font-size:20px;"></i>
+                            </a>
+                            <b style="float:right;">Total</b>
+                        </td>
 
                         <td class="text-center">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Quantity" > {{ parseFloat(singleBom.garments_qty).toFixed(4) }}</a>
+                            <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseFloat(garments_qty).toFixed(4) }}</a>
                         </td>
                         <td></td>
-                        <td class="text-center" :colspan="orderDeta.orderPo[0].texCount.length">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
+                        <td></td>
+                        <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
-                        <td class="text-right">
+
+                        <!-- <td class="text-right">
                             <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
-                        </td>
+                        </td> -->
                         <td class="text-right">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</a>
                         </td>
@@ -214,89 +217,57 @@
         <div class='row'>
             <div class='col-xs-12 col-sm-4 pr0'>
                 <div class="form-group has-float-label mb-0">
-                    <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                    <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="2"></textarea>
                     <label for="remarks">Remarks</label>
                 </div>
-            </div> 
-            <div class='col-xs-12 col-sm-4 pr0'>
-                <div class="form-group has-float-label mb-0">
-                    <textarea v-model="fields.description" id="remarks" class="form-control" rows="2"></textarea>
-                    <label for="remarks">Description</label>
-                </div>
-            </div> 
-
-            <div class='col-xs-12 col-sm-4 pr0'>
-                
+            </div>
+            <div class='col-xs-12 col-sm-2 pr0'>
                 <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Save</button> 
+                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Update</button>
                 </div>
             </div>
         </div>
-    </div>
-    <div v-else>
-        <div class="col-md-12 text-center"><p class="text-danger font-weight-bold">No PO Data Found</p></div>
     </div>
 </template>
 
 <script>
 export default {
-    name: "ThreadComponent",
-    props:['singleBom','shades','threadBrands','fields','ship_mode','currencies'],
+    name: "ThreadComponentEdit",
+    props:['singleBom','shades','thread_brands','inputs','pi_categories','booking_master','ship_modes'],
     data() {
         return {
             brand:'',
             texModal:'',
             texCountArray:[0,1],
             priceFlag:false,
-            pi_categories: ['Foreign', 'Local'],
-            attachments:''
+            qtyFlag:false,
+            garments_qty:0,
+            po:{},
+            attachments:""
         }
     },
     created(){
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-        // this.singleBom.shipment_date = this.fields.shipment_date;
-        // this.singleBom.description = this.fields.description;
-    },
+        this.totalGarmentsQty();
+        this.onLoadTotalCalculation();
 
+    },
+    mounted(){
+        // console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
+    },
     methods: {
         fileChange(e){
             this.attachments = e.target.files[0];
         },
         submitForm()
         {
-            if(this.priceFlag)
+            if(this.qtyFlag)
             {
-                 $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+                 $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
             }else{
-                 if(!this.fields.pi_no)
-                {
-                    $.notify('Please enter PI number!','error');
-                }else if(!this.fields.pi_date)
-                {
-                    $.notify('Please enter PI date!','error');
-                }else if(!this.fields.pi_category)
-                {
-                    $.notify('Please select category!','error');
-                }else if(!this.fields.currency)
-                {
-                    $.notify('Please select currency!','error');
-                }else if(!this.fields.ship_mode)
-                {
-                    $.notify('Please select ship mode!','error');
-                }else{
-                    this.singleBom.pi_no = this.fields.pi_no;
-                    this.singleBom.pi_date = this.fields.pi_date;
-                    this.singleBom.shipment_date = this.fields.shipment_date;
-                    this.singleBom.pi_category = this.fields.pi_category;
-                    this.singleBom.ship_mode = this.fields.ship_mode;
-                    this.singleBom.remarks = this.fields.remarks;
-                    this.singleBom.description = this.fields.description;
-                    this.singleBom.currency = this.fields.currency;
-                    this.singleBom.file = this.attachments;
-                    this.$emit('submitForm',this.singleBom);
-                }
+                this.$emit('submitForm',this.singleBom);
             }
-            
+
         },
         setTexBrand(orderDeta)
         {
@@ -308,6 +279,71 @@ export default {
                 });
             });
         },
+        setTexBrand(orderDeta)
+        {
+            Object.values(orderDeta.orderPo).forEach((po) => {
+                Object.values(po.shades).forEach((shade) => {
+                    Object.values(shade.tex).forEach((tex) => {
+                        tex.brand = this.brand;
+                    });
+                });
+            });
+        },
+        addMoreRow()
+        {
+            this.po = JSON.parse(JSON.stringify(this.singleBom.orderDetails[0].orderPo[0]));
+
+            const texCount = this.po.texCount;
+            let texData = JSON.parse(JSON.stringify(texCount));
+            Object.values(texData).forEach((t) => {
+                t.brand = this.brand;
+                t.unit_consumption = 0;
+                t.req_qty = 0;
+                t.total_value = 0;
+            });
+            const tex_list = JSON.parse(JSON.stringify(texData));
+            let new_row = {
+                color_name:"",
+                clr_id:"",
+                remarks:"",
+                additional_color:"",
+                size_length:"",
+                tex_count:"",
+                thread_brand:"",
+                po_id:"",
+                qty:0,
+                req_qty:0,
+                req_value:0,
+                booking_qty:0,
+                booking_max_qty:0,
+                shades:[
+                    {
+                        shade_id:'',
+                        remarks:'',
+                        tex: tex_list,
+                        total_price:0,
+                        total_booking_qty:0,
+                        total_value:0,
+                    }
+                ],
+                texCount:texCount,
+                totalTexCount: this.po.totalTexCount,
+                booking_consumption:0,
+                booking_unit_price:0,
+                variation_unit_price:0,
+                booking_value:0,
+                total_booking_price:0,
+                checked:true,
+            };
+            this.singleBom.orderDetails[0].orderPo.push(new_row);
+            setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        },
+        removeRow(index)
+        {
+            this.singleBom.orderDetails[0].orderPo.splice(index, 1);
+            this.onLoadTotalCalculation();
+            $('.tooltip').remove();
+        },
         addMoreShade(d)
         {
 
@@ -317,30 +353,139 @@ export default {
             const texCount = d.texCount;
             let tex = JSON.parse(JSON.stringify(texCount));
 
+            let texData = tex;
+
+            let first_po_shade_tex = this.singleBom.orderDetails[0].orderPo[0].shades[0].tex;
+            if(d.clr_id)
+            {
+                Object.values(texData).forEach((txData) => {
+                    // Object.values(first_po_shade_tex).forEach((tex) => {
+                    //     if(parseInt(tex.id) === parseInt(txData.id) && parseInt(tex.req_qty) > 0){
+                    //         txData.brand = tex.brand;
+                    //         txData.unit_consumption = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
+                    //         let len = parseInt(txData.length);
+                    //         let bk_qty = len > 0 ? Math.round((this.singleBom.orderDetails[0].orderPo[0].qty * txData.unit_consumption) / len) : 0;
+                    //         txData.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                    //         txData.total_value = ((txData.req_qty > 0 ? parseFloat(txData.req_qty) : 0) * (txData.price > 0 ? parseFloat(txData.price) : 0)).toFixed(4);
+                    //     }
+                    // });
+                    txData.brand = tex.brand;
+                    txData.unit_consumption = 0;
+                    let len = parseInt(txData.length);
+                    let bk_qty = 0;
+                    txData.req_qty = 0;
+                    txData.total_value = 0;
+                });
+            }
             d.shades.push({
                 shade_id:'',
-                tex: tex,
+                remarks:'',
+                tex: texData,
                 total_price:0,
+                total_booking_qty:0,
                 total_value:0,
             });
 
-            // console.log(d);
-
+            this.onLoadTotalCalculation();
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         },
         removeShade(d,index)
         {
             d.shades.splice(index, 1);
-            setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+            this.onLoadTotalCalculation();
+            $('.tooltip').remove();
         },
-        showTexModal(s,color_name,sIndx,tIndx)
+        showTexModal(s,dIndx,sIndx,tIndx)
         {
             this.texModal = '';
             if(s.shade_id)
             {
-                this.texModal = color_name+'-'+sIndx+'-'+tIndx;
+                this.texModal = dIndx+'-'+sIndx+'-'+tIndx;
             }else{
                 $.notify("Please select shade first!", 'error');
+            }
+        },
+        totalGarmentsQty()
+        {
+            let total_garments_qty = 0;
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                if(parseFloat(po.qty) > 0 && po.color_name && po.checked)
+                {
+                    total_garments_qty += parseFloat(po.qty);
+                }else{
+                    total_garments_qty += 0;
+                }
+            });
+            this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+            if(parseFloat(total_garments_qty) > parseFloat(this.singleBom.garments_qty))
+            {
+                 $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
+                 this.qtyFlag = true;
+            }
+        },
+        threadGarmentQty(d,orderDeta)
+        {
+            if(isNaN(d.qty) || parseFloat(d.qty) < 0)
+            {
+                d.qty = 0;
+                $.notify("Garment quantity must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let shade_booking_price = 0;
+                let shade_total_value = 0;
+                let total_order_price = orderDeta.orderBom.total_price;
+                let total_booking_price = 0;
+                let total_booking_qty = 0;
+                let total_garments_qty = 0;
+                Object.values(orderDeta.orderPo).forEach((po) => {
+                    if(parseFloat(po.qty) > 0 && po.color_name)
+                    {
+                        total_garments_qty += parseFloat(po.qty);
+                    }else{
+                        total_garments_qty += 0;
+                    }
+                });
+                this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+                orderDeta.orderBom.garments_qty = parseFloat(this.garments_qty).toFixed(4);
+                this.qtyFlag = false;
+                if(parseFloat(this.garments_qty) > parseFloat(this.singleBom.garments_qty))
+                {
+                    this.qtyFlag = true;
+                    $.notify('Total booking garments quantity must be less than or equal to total order garments quantity!','error');
+                }
+                Object.values(d.shades).forEach((s) => {
+                    Object.values(s.tex).forEach((t) => {
+                        if(parseFloat(t.unit_consumption) > 0 && s.shade_id){
+                            let qty = d.qty > 0 ? d.qty : 0;
+                            let len = parseInt(t.length);
+                            let bk_qty = Math.round((d.qty * t.unit_consumption) / len);
+                            t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                            t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                            t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4);
+                            // if(parseFloat(t.price) > 0)
+                            // {
+                            //     shade_booking_price += parseFloat(t.booking_price);
+                            // }else{
+                            //     shade_booking_price += 0;
+                            // }
+                            if(parseFloat(t.total_value) > 0)
+                            {
+                                shade_total_value += parseFloat(t.total_value);
+                            }else{
+                                shade_total_value += 0;
+                            }
+                        }else{
+                            shade_booking_price += 0;
+                            shade_total_value += 0;
+                        }
+                    });
+                    s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
+                    s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
+                });
+                this.onLoadTotalCalculation();
+
+
+
             }
         },
         unitConsumption(t,qty)
@@ -349,20 +494,61 @@ export default {
             {
                 t.unit_consumption = '';
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
-                
+
             }else{
                 let len = parseInt(t.length);
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-                t.req_qty = Math.round((qty * cons) / len);
-                t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
-                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.booking_price > 0 ? parseFloat(t.booking_price) : 0)).toFixed(4);
-                console.log(t);
+                let bk_qty = Math.round((qty * cons) / len);
+                t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4);
+                // console.log(t);
             }
-            
+
+        },
+        conePrice(t,qty)
+        {
+            if(isNaN(t.price) || parseFloat(t.price) < 0)
+            {
+                t.price = '';
+                $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let len = parseInt(t.length);
+                let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                if(!t.req_qty)
+                {
+                    let bk_qty = Math.round((qty * cons) / len);
+                    t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                }
+
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4);
+                // console.log(t);
+            }
+
+        },
+        coneConsumption(t,qty)
+        {
+            if(isNaN(t.req_qty) || parseFloat(t.req_qty) < 0)
+            {
+                t.unit_consumption = '';
+                $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let len = parseInt(t.length);
+                let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                let bk_qty = Math.round((qty * cons) / len);
+                // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4);
+                // console.log(t);
+            }
+
         },
         closeTexModal(t,s,orderDeta)
         {
-            
+
             t.unit_consumption = '';
             t.req_qty = 0;
             t.total_value = 0;
@@ -372,12 +558,12 @@ export default {
             let total_item = 0;
             Object.values(s.tex).forEach((tex) => {
                 if(parseFloat(tex.unit_consumption) > 0){
-                    if(parseFloat(tex.price) > 0)
-                    {
-                        shade_booking_price += parseFloat(tex.booking_price);
-                    }else{
-                        shade_booking_price += 0;
-                    }
+                    // if(parseFloat(tex.price) > 0)
+                    // {
+                    //     shade_booking_price += parseFloat(tex.booking_price);
+                    // }else{
+                    //     shade_booking_price += 0;
+                    // }
                     if(parseFloat(tex.total_value) > 0)
                     {
                         shade_total_value += parseFloat(tex.total_value);
@@ -386,24 +572,25 @@ export default {
                     }
                 }
             });
-            
+
             s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
             s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-            Object.values(orderDeta.orderPo).forEach((po) => {
-                Object.values(po.shades).forEach((shade) => {
-                    Object.values(shade.tex).forEach((tex) => {
-                        if(parseFloat(tex.unit_consumption) > 0){
-                            if(parseFloat(tex.booking_price) > 0)
-                            {
-                                total_booking_price += parseFloat(tex.booking_price);
-                            }else{
-                                total_booking_price += 0;
-                            }
-                        }
-                    });
-                });
-            });
-            orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
+            this.onLoadTotalCalculation();
+            // Object.values(orderDeta.orderPo).forEach((po) => {
+            //     Object.values(po.shades).forEach((shade) => {
+            //         Object.values(shade.tex).forEach((tex) => {
+            //             if(parseFloat(tex.unit_consumption) > 0){
+            //                 if(parseFloat(tex.booking_price) > 0)
+            //                 {
+            //                     total_booking_price += parseFloat(tex.booking_price);
+            //                 }else{
+            //                     total_booking_price += 0;
+            //                 }
+            //             }
+            //         });
+            //     });
+            // });
+            // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
             setTimeout(() => {
                 this.texModal = '';
             }, 200);
@@ -413,7 +600,7 @@ export default {
         {
             if(t.brand)
             {
-                if(t.unit_consumption)
+                if(t.unit_consumption  || parseFloat(t.unit_consumption) == 0)
                 {
                     let shade_booking_price = 0;
                     let shade_total_value = 0;
@@ -426,12 +613,12 @@ export default {
                     //Shade
                     Object.values(s.tex).forEach((tex) => {
                         if(parseFloat(tex.unit_consumption) > 0){
-                            if(parseFloat(tex.booking_price) > 0)
-                            {
-                                shade_booking_price += parseFloat(tex.booking_price);
-                            }else{
-                                shade_booking_price += 0;
-                            }
+                            // if(parseFloat(tex.booking_price) > 0)
+                            // {
+                            //     shade_booking_price += parseFloat(tex.booking_price);
+                            // }else{
+                            //     shade_booking_price += 0;
+                            // }
                             if(parseFloat(tex.total_value) > 0)
                             {
                                 shade_total_value += parseFloat(tex.total_value);
@@ -446,66 +633,199 @@ export default {
                             shade_booking_qty += 0;
                         }
                     });
-                    
+
                     s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
                     s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-                    // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
-                    Object.values(orderDeta.orderPo).forEach((po) => {
-                        Object.values(po.shades).forEach((shade) => {
-                            Object.values(shade.tex).forEach((tex) => {
-                                if(parseFloat(tex.unit_consumption) > 0){
-                                    if(parseFloat(tex.booking_price) > 0)
-                                    {
-                                        total_booking_price += parseFloat(tex.booking_price);
-                                    }else{
-                                        total_booking_price += 0;
-                                    }
-                                }
-                                if(parseFloat(tex.req_qty) > 0)
-                                {
-                                    total_booking_qty += parseFloat(tex.req_qty);
-                                }else{
-                                    total_booking_qty += 0;
-                                }
-                            });
-                        });
-                    });
-                    // if(total_booking_price > 0 && total_item > 0)
+                    // if(parseFloat(t.unit_consumption) !== 0)
                     // {
-                        orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                        orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                        orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-                        if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-                        {
-                            // total_booking_price = parseFloat(total_booking_price) - (t.booking_price ? parseFloat(t.booking_price) : 0);
-
-                            // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                            // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(parseFloat(total_booking_qty) - parseFloat(t.req_qty)));
-                            // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-                            // t.unit_consumption = '';
-                            // s.total_booking_qty -= t.req_qty ? t.req_qty : 0;
-                            // s.total_price -= t.booking_price ? t.booking_price : 0;
-                            // s.total_value -= t.total_value ? t.total_value : 0;
-                            // t.booking_price = 0;
-                            // t.req_qty = 0;
-                            // t.total_value = 0;
-                            this.priceFlag = true;
-                            $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                        }else{
-                            this.priceFlag = false;
-                            setTimeout(() => {
-                                this.texModal = '';
-                            }, 200);
-                        }
+                    //     this.setSameTexValue(t,orderDeta);
                     // }
+                    // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
+                    // Object.values(orderDeta.orderPo).forEach((po) => {
+                    //     Object.values(po.shades).forEach((shade) => {
+                    //         Object.values(shade.tex).forEach((tex) => {
+                    //             if(parseFloat(tex.unit_consumption) > 0){
+                    //                 if(parseFloat(tex.booking_price) > 0)
+                    //                 {
+                    //                     total_booking_price += parseFloat(tex.booking_price);
+                    //                 }else{
+                    //                     total_booking_price += 0;
+                    //                 }
+                    //             }
+                    //             if(parseFloat(tex.req_qty) > 0)
+                    //             {
+                    //                 total_booking_qty += parseFloat(tex.req_qty);
+                    //             }else{
+                    //                 total_booking_qty += 0;
+                    //             }
+                    //         });
+                    //     });
+                    // });
+
+                    // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
+                    // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+                    // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
+                    // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
+                    // {
+                    //     this.priceFlag = true;
+                    //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+                    // }else{
+                    //     this.priceFlag = false;
+                    setTimeout(() => {
+                            this.onLoadTotalCalculation();
+                            this.texModal = '';
+                        }, 200);
+                    // }
+
                 }else{
                     $.notify("Please insert booking consumption!", 'error');
                 }
             }else{
                 $.notify("Please select brand!", 'error');
-                
+
             }
-            
+
+
+        },
+
+        onLoadTotalCalculation()
+        {
+            let total_booking_price = 0;
+            let total_booking_qty = 0;
+            let total_booking_value = 0;
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                if(po.checked)
+                {
+                    Object.values(po.shades).forEach((shade) => {
+                        let shade_total_value = 0;
+                        Object.values(shade.tex).forEach((tex) => {
+                            // if(parseFloat(tex.unit_consumption) > 0){
+                            //     if(parseFloat(tex.booking_price) > 0)
+                            //     {
+                            //         total_booking_price += parseFloat(tex.booking_price);
+                            //     }else{
+                            //         total_booking_price += 0;
+                            //     }
+                            // }
+                            if(parseFloat(tex.req_qty) > 0)
+                            {
+                                total_booking_qty += parseFloat(tex.req_qty);
+                            }else{
+                                total_booking_qty += 0;
+                            }
+                            if(parseFloat(tex.total_value) > 0)
+                            {
+                                shade_total_value += parseFloat(tex.total_value);
+                            }else{
+                                shade_total_value += 0;
+                            }
+                        });
+                        if(parseFloat(shade_total_value) > 0)
+                        {
+                            shade.total_value = parseFloat(shade_total_value).toFixed(4);
+                            total_booking_value += parseFloat(shade_total_value);
+                        }else{
+                            shade.total_value = 0;
+                            total_booking_value += 0;
+                        }
+                    });
+                }
+            });
+            // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+            this.singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
+            // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
+            // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
+            // {
+            //     this.priceFlag = true;
+            //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+            // }else{
+            //     this.priceFlag = false;
+            // }
+        },
+        setSameTexValue(t,d,orderDeta)
+        {
+            let first_po_shade_tex = {};
+            let shade_tex = d.shades[0].tex;
+            if(Object.values(shade_tex).filter((tex) => parseInt(tex.id) === parseInt(t.id) ).length > 0)
+            {
+                first_po_shade_tex = Object.values(shade_tex).filter((tex) => {
+                    return parseInt(tex.id) === parseInt(t.id);
+                })[0];
+                Object.values(orderDeta.orderPo).forEach((po) => {
+                    if(po.clr_id && po.checked)
+                    {
+                        Object.values(po.shades).forEach((shade) => {
+                            Object.values(shade.tex).forEach((tex) => {
+                                if(parseInt(tex.id) === parseInt(first_po_shade_tex.id) && !parseInt(tex.req_qty) > 0){
+                                    tex.brand = first_po_shade_tex.brand;
+                                    tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
+                                    let len = parseInt(tex.length);
+                                    let bk_qty = len > 0 ? Math.round((po.qty * tex.unit_consumption) / len) : 0;
+                                    tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                    tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+                                }
+                            });
+                        });
+                    }
+                });
+            }else{
+                console.log('Not Matched');
+            }
+        },
+        getShadeTexPreviousConsumption(d,s)
+        {
+
+            if(d.clr_id)
+            {
+                let texes = [];
+                axios.post('/merch/thread-consumption-data', {
+                    clr_id:d.clr_id,
+                    shade_id:s.shade_id,
+                    tex:s.tex
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        texes = response.data.shades;
+                        Object.values(s.tex).forEach((tex) => {
+                            if (texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0]) {
+                                tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
+                                tex.brand = parseInt(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand);
+                                let len = parseInt(tex.length);
+                                let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
+                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+                            }else{
+                                tex.unit_consumption = 0;
+                                tex.brand = this.brand;
+                                let len = parseInt(tex.length);
+                                let bk_qty = 0;
+                                tex.req_qty = 0;
+                                tex.total_value = 0;
+                            }
+                        });
+
+                    }else{
+                        Object.values(s.tex).forEach((tex) => {
+                            tex.unit_consumption = 0;
+                            tex.brand = this.brand;
+                            let len = parseInt(tex.length);
+                            let bk_qty = 0;
+                            tex.req_qty = 0;
+                            tex.total_value = 0;
+                        });
+                        $.notify(response.data.message, response.data.type);
+
+                    }
+                    this.onLoadTotalCalculation();
+
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                })
+            }
 
         }
 
@@ -514,6 +834,34 @@ export default {
 </script>
 
 <style scoped>
+.column_section_content {
+    height: 355px;
+    overflow: auto;
+    width: auto;
+}
+.scolumn_section_content {
+    height: 278px;
+    overflow: auto;
+    width: auto;
+}
+.v-expansion-panel-header {
+    background: white;
+    border: 1px solid #ccc;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+}
+.color-panel .v-expansion-panel-content{
+    position: absolute !important;
+    background: white;
+    z-index: 999;
+    min-width: 100%;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);
+    top: 34px;
+}
 .add-more-icon{
     position: absolute;
     top: 35%;

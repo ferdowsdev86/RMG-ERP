@@ -95,11 +95,33 @@
                                             </div>
                                             <div class="col-12">
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" id="module" v-model="fields.module" placeholder="module" autocomplete="off" />
+                                                    <v-select v-model="fields.module" :options="moduleList" label="module" :reduce="(module) => module.module" placeholder="Choose module..."></v-select>
+
+                                                    <!-- <input type="text" class="form-control" id="module" v-model="fields.module" placeholder="module" autocomplete="off" /> -->
                                                     <label for="module">Module</label>
                                                 </div>
                                             </div>
-                                            <div class="col-12">
+                                            <div class="col-12" v-if="modalType == 'Add'">
+                                                <div class="row" v-for="(group,i) in fields.groupList" :key="i">
+                                                    <div class="col-11">
+                                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                            <input class="form-control" :id="'documents_address'" v-model="group.groups" autocomplete="off" />
+                                                            <label :for="'documents_address'">Groups</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-1">
+                                                        <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeShippingDocumentRow(i)">
+                                                            <i class="ace-icon fa fa-trash"></i>
+                                                        </button>
+
+                                                        <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addShippingDocumentRow">
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" v-if="modalType == 'Update'">
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                     <input type="text" class="form-control" id="groups" v-model="fields.groups" placeholder="groups" autocomplete="off" />
                                                     <label for="groups">Groups</label>
@@ -138,7 +160,7 @@
                 fields: {
                     name: "",
                     module: "",
-                    groups: "",
+                    groupList: [{ groups: "" }],
                 },
                 fieldsEdit: {
                     name: "",
@@ -194,11 +216,13 @@
                     },
                 ],
                 tableData: [],
+                moduleList: [],
             };
         },
         props: ["attributes"],
         created() {
             this.tableData = this.attributes.permissions;
+            this.moduleList = this.attributes.module;
         },
         watch: {
             options: {
@@ -257,6 +281,15 @@
             excelDataUpload() {
                 this.dialogExcel = true;
             },
+            addShippingDocumentRow() {
+                this.fields.groupList.push({ groups: "" });
+            },
+            removeShippingDocumentRow(index) {
+                if (this.fields.groupList.length !== 1) {
+                    this.fields.groupList.splice(index, 1);
+                }
+            },
+
             onExcelFile(e) {
                 this.file_upload = e.target.files[0];
                 console.log(this.file_upload);
@@ -265,7 +298,7 @@
                 this.fields = {
                     name: "",
                     module: "",
-                    groups: "",
+                    groupList: [{ groups: "" }],
                 };
                 this.dialog = true;
                 this.modalType = "Add";
@@ -338,7 +371,7 @@
                     this.fields = {
                         name: "",
                         module: "",
-                        groups: "",
+                        groupList: [{ groups: "" }],
                     };
 
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -370,4 +403,3 @@
         height: 20px;
     }
 </style>
-

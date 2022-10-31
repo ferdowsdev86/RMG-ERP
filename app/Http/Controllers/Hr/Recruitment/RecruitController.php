@@ -46,7 +46,6 @@ class RecruitController extends Controller
      */
     public function list()
     {
-
         DB::statement(DB::raw('set @rownum=0'));
         $data = WorkerRecruitment::
         with(['employee_type:emp_type_id,hr_emp_type_name', 'designation:hr_designation_id,hr_designation_name','unit:hr_unit_id,hr_unit_short_name', 'area:hr_area_id,hr_area_name'])
@@ -79,7 +78,13 @@ class RecruitController extends Controller
             }
         })
         ->addColumn('ie_info', function ($data) {
-            if($data->worker_pigboard_test == 1 || $data->worker_finger_test == 1 || $data->worker_color_join == 1 || $data->worker_color_band_join == 1 || $data->worker_clip_join == 1 || $data->worker_box_pleat_join == 1 || $data->worker_color_top_stice){
+            // if($data->worker_pigboard_test == 1 || $data->worker_finger_test == 1 || $data->worker_color_join == 1 || $data->worker_color_band_join == 1 || $data->worker_clip_join == 1 || $data->worker_box_pleat_join == 1 || $data->worker_color_top_stice){
+            //     return '<i class="las f-18 la-check-circle text-success"></i>';
+            // }else{
+            //     return '<i class="las f-18 la-times-circle text-danger"></i>';
+            // }
+
+            if($data->ie_status == 1){
                 return '<i class="las f-18 la-check-circle text-success"></i>';
             }else{
                 return '<i class="las f-18 la-times-circle text-danger"></i>';
@@ -93,7 +98,7 @@ class RecruitController extends Controller
             }else{
                 $limitDate = date('Y-m-d', strtotime('+8 days', strtotime($data->worker_doj)));
 
-                if($data->worker_doctor_acceptance == 1){
+                if($data->worker_doctor_acceptance == 1 && ($data->ie_status == 1 || $data->worker_emp_type_id != 3)){
                     $migrate = '<a class="btn btn-success btn-sm" href="'.url('hr/recruitment/migrate-approval/'.$data->worker_id).'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Process for Approval"><i class="las la-external-link-alt f-18"></i></a> ';
                 }else{
                     $migrate = ' ';
@@ -182,6 +187,7 @@ class RecruitController extends Controller
 
         $input['worker_ot'] = isset($input['worker_ot'])?1:0;
         $input['worker_doctor_acceptance'] = isset($input['worker_doctor_acceptance'])?1:2;
+        $input['ie_status'] = isset($input['ie_status'])?1:0;
         $input['worker_pigboard_test'] = isset($input['worker_pigboard_test'])?1:0;
         $input['worker_finger_test'] = isset($input['worker_finger_test'])?1:0;
         $input['worker_color_join'] = isset($input['worker_color_join'])?1:0;
@@ -277,6 +283,7 @@ class RecruitController extends Controller
 
         $input['worker_ot'] = isset($input['worker_ot'])?1:0;
         $input['worker_doctor_acceptance'] = isset($input['worker_doctor_acceptance'])?1:2;
+        $input['ie_status'] = isset($input['ie_status'])?1:0;
         $input['worker_pigboard_test'] = isset($input['worker_pigboard_test'])?1:0;
         $input['worker_finger_test'] = isset($input['worker_finger_test'])?1:0;
         $input['worker_color_join'] = isset($input['worker_color_join'])?1:0;
@@ -435,6 +442,7 @@ class RecruitController extends Controller
                 $input['worker_ot'] = isset($input['worker_ot'])?1:0;
             }elseif($type == 'second'){
                 $input['worker_doctor_acceptance'] = isset($input['worker_doctor_acceptance'])?1:2;
+                $input['ie_status'] = isset($input['ie_status'])?1:0;
             }
             $input['updated_by'] = Auth::user()->id;
             $getWorker->update($input);
@@ -505,6 +513,7 @@ class RecruitController extends Controller
 
             $input['worker_ot'] = isset($input['worker_ot'])?1:0;
             $input['worker_doctor_acceptance'] = isset($input['worker_doctor_acceptance'])?1:2;
+            $input['ie_status'] = isset($input['ie_status'])?1:0;
             $input['worker_created_by'] = Auth::user()->id;
             // return $input;
             WorkerRecruitment::create($input);
@@ -628,6 +637,13 @@ class RecruitController extends Controller
                         'date' => date('Y-m-d'),
                         'hr_unit' => $worker->worker_unit_id
                     ]);
+
+                    // skill matrix
+                    DB::table('mbm_ie.skill_matrix_master')
+                        ->where('temp_id', $request->worker_id)
+                        ->update([
+                            'employee_id' => $IDGenerator['id']
+                        ]);
 
                     
 

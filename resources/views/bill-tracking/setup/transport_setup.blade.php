@@ -1,5 +1,5 @@
 @extends('bill-tracking.layout')
-@section('title', 'Bill Audit')
+@section('title', 'Bill Type')
 @push('css')
 <style type="text/css">
     .form-card-details {

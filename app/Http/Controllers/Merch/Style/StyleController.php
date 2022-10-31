@@ -734,246 +734,6 @@ class StyleController extends Controller
         }
     }
 
-    /*public function store(Request $request)
-    {
-    $request->merge([
-    'mr_buyer_b_id' => $request->b_id,
-    'mr_season_se_id' => $request->se_id,
-    'stl_type' => $request->stl_order_type,
-    ]);
-
-    $validator = Validator::make($request->all(), [
-    "stl_smv" => "required|max:20",
-    "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
-    ]);
-
-    if ($validator->fails()) {
-    $failedRules = $validator->failed();
-
-    if (isset($failedRules['stl_no']['CompositeUnique'])) {
-    toastr()->error("This value Buyer,Style Reference,Style Type, Product Type,Season already exists!");
-    return back()->withInput();
-    } else {
-    foreach ($validator->errors()->all() as $message) {
-    toastr()->error($message);
-    }
-    return redirect()->back()->withErrors($validator)->withInput();
-    }
-    }
-    $input = $request->all();
-
-    DB::beginTransaction();
-    try {
-
-    $data = new Style;
-
-    // Style Image Upload
-    if ($request->style_img_n != "") {
-    $file = $request->file('style_img_n');
-    $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-    //dd(Image::make($file)->width());
-    $file = Image::make($file);
-    if ($file->width() > 800) {
-
-    $file = $file->resize(800, null, function ($constraint) {
-    $constraint->aspectRatio();
-    });
-    }
-
-    $dir = 'assets/files/style/' . $filename;
-    $file->save($dir);
-    $stlimg = $dir;
-    } else {
-    $stlimg = $request->style_img;
-    }
-
-    $stl_type = $request->stl_order_type;
-
-    // if ($request->stl_order_type == true){
-    //     $stl_type = 'D';
-    // } else{
-    //     $stl_type = 'B';
-    // }
-
-    //$stl_type = 'Development';
-
-    //Techpack upload
-
-    $techpackimage = null;
-    $techpackName = null;
-
-    if ($request->hasFile('techpack')) {
-
-    // $file = $request->file('techpack');
-    // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
-    // $dir  = '/assets/files/techpack/';
-    // $file->move( public_path($dir) , $filename );
-    // $techpackimage = $dir.$filename;
-
-    $file = $request->file('techpack');
-    $filOriginalName = $file->getClientOriginalName();
-    $fileName = explode(".", $filOriginalName);
-    array_pop($fileName);
-    $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-    $dir = '/assets/files/techpack/';
-    $file->move(public_path($dir), $fileFullName);
-    $techpackimage = $dir . $fileFullName;
-    }
-
-    $data->stl_type = $stl_type;
-    $data->unit_id = auth()->user()->unit_permissions()[0];
-    $data->mr_buyer_b_id = $request->b_id;
-    $data->local_agent = $request->agent_id;
-    $data->prd_type_id = $request->prd_type_id;
-    $data->stl_product_name = $this->quoteReplaceHtmlEntry($request->stl_product_name);
-    $data->stl_smv = $this->quoteReplaceHtmlEntry($request->stl_smv);
-    $data->stl_no = $this->quoteReplaceHtmlEntry($request->stl_no);
-    $data->gmt_id = $request->gmt_id;
-    $data->stl_description = $this->quoteReplaceHtmlEntry(preg_replace( "/\r|\n/", " ", $request->stl_description));
-    $data->mr_season_se_id = $request->se_id;
-    $data->stl_year = $request->stl_year;
-    $data->stl_img_link = $stlimg; //Image url
-    $data->mr_brand_br_id = $request->mr_brand_br_id;
-    $data->created_by = auth()->id();
-    $data->gender = $request->gender;
-    $data->techpack = $techpackimage;
-
-    //$data->mr_sample_style   = $request->mr_sample_style;
-
-    // dd($data);
-
-    if ($data->save()) {
-    $stl_id = $data->stl_id;
-    // dd($data);
-    $this->logFileWrite("New Style Saved", $stl_id);
-
-    //Store Style TNA Library
-    MrTnaAction::insert([
-    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>2,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')], //tna_action_type = 1 means style, mr_tna_library_id = 1 means Style BOM
-    ['tna_action_id'=>$stl_id,'tna_action_type'=>1,'mr_tna_library_id'=>3,'created_by' => auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')] //tna_action_type = 1 means style, mr_tna_library_id = 2 means Style Costing
-    ]);
-
-    // Store Style Operation
-    if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
-    foreach ($request->opr_id as $k => $opr) {
-
-    if (!empty($opr)) {
-    OperationCost::insert([
-    "mr_style_stl_id" => $stl_id,
-    "mr_operation_opr_id" => $opr,
-    "opr_type" => $request->opr_type[$k],
-    ]);
-    }
-    }
-    }
-
-    // Store operation wise smv smv_opr_id
-
-    if (is_array($request->smv_opr_id) && sizeof($request->smv_opr_id) > 0) {
-    foreach ($request->smv_opr_id as $k => $oprSmv) {
-
-    if (!empty($oprSmv) && $request->operation_smv[$k] != null) {
-    DB::table('mr_style_operation_smv')->insert([
-    'mr_style_stl_id' => $stl_id,
-    'mr_operation_opr_id' => $oprSmv,
-    'operation_smv' => $request->operation_smv[$k],
-    ]);
-    }
-    }
-    }
-
-    // store multi image
-
-    if (is_array($request->style_img_multi) && sizeof($request->style_img_multi) > 0) {
-    foreach ($request->style_img_multi as $k => $img) {
-    if ($img != "") {
-    $filename = uniqid() . '.' . $img->getClientOriginalExtension();
-    $img = Image::make($img);
-    if ($img->width() > 800) {
-
-    $img = $img->resize(800, null, function ($constraint) {
-    $constraint->aspectRatio();
-    });
-    }
-
-    $stlImgLink = 'assets/files/style/' . $filename;
-    $img->save($stlImgLink);
-    StyleImage::insert([
-    "mr_stl_id" => $stl_id,
-    "image" => $stlImgLink,
-    ]);
-    }
-    }
-    }
-
-    // Store Style Special Machine
-    if (is_array($request->machine_id) && sizeof($request->machine_id) > 0) {
-    foreach ($request->machine_id as $machine) {
-    if (!empty($machine)) {
-    StyleSpecialMachine::insert([
-    "stl_id" => $stl_id,
-    "spmachine_id" => $machine,
-    ]);
-    }
-    }
-    }
-
-    // Store Style Sample
-    if (is_array($request->mr_sample_style) && sizeof($request->mr_sample_style) > 0) {
-    foreach ($request->mr_sample_style as $sample) {
-    if (!empty($sample)) {
-    SampleStyle::insert([
-    "stl_id" => $stl_id,
-    "sample_id" => $sample,
-    ]);
-    }
-    }
-    }
-
-    // Store Style Size Group
-    if (is_array($request->prdsz_id) && sizeof($request->prdsz_id) > 0) {
-    foreach ($request->prdsz_id as $psize) {
-    if (!empty($psize)) {
-    StyleSizeGroup::insert([
-    "mr_style_stl_id" => $stl_id,
-    "mr_product_size_group_id" => $psize,
-    ]);
-    }
-
-    $this->logFileWrite("Style Size Group Created", DB::getPdo()->lastInsertId());
-    }
-    }
-
-    // Store Wash
-    if (is_array($request->wash) && sizeof($request->wash) > 0) {
-    foreach ($request->wash as $swash) {
-    if (!empty($swash)) {
-    StlWashType::insert([
-    "mr_style_stl_id" => $stl_id,
-    "mr_wash_type_id" => $swash,
-    ]);
-    }
-
-    $this->logFileWrite("Style Wash Inserted", DB::getPdo()->lastInsertId());
-    }
-    }
-
-    DB::commit();
-    toastr()->success("Style Successfully Created");
-    return redirect('merch/style/style_list');
-    } else {
-    toastr()->error("Something Wrong, Please try again");
-    return back()->withInput();
-    }
-    } catch (\Exception $e) {
-    DB::rollback();
-    $bug = $e->getMessage();
-    toastr()->error($bug);
-    return back()->withInput();
-    }
-    }*/
-
     # show list
     public function showList()
     {
@@ -1007,7 +767,7 @@ class StyleController extends Controller
         $styleOrder = DB::table('mr_order_entry')
             ->whereIn('mr_style_stl_id', $stlIds)
             ->pluck('order_id', 'mr_style_stl_id');
-
+        $styleEditFlag = auth()->user()->can('Edit Style')?1:0;
         // dd($styleFOB);
 
         return DataTables::of($data)
@@ -1071,12 +831,12 @@ class StyleController extends Controller
 
             })
 
-            ->editColumn('action', function ($data) use ($styleOrder) {
+            ->editColumn('action', function ($data) use ($styleOrder, $styleEditFlag) {
                 $return = "<center><div class=\"btn-group \">
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu text-center\">";
                 
-                if (auth()->user()->hasRole('Super Admin') || (auth()->user()->can('Edit Style') || in_array($data->costing_status, [0,3]))) {
+                if ($styleEditFlag == 1 || in_array($data->costing_status, [0,3])) {
                     $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if(isset($styleOrder[$data->stl_id])){
@@ -1106,8 +866,48 @@ class StyleController extends Controller
 
                 return $return;
             })
+            
+            ->addColumn('hidden_action', function ($data) use ($styleOrder, $styleEditFlag) {
+                $return = "";
+                $editClass = 'disabled-color';
+                $editDisble = 'disabled';
+                if ($styleEditFlag == 1 || in_array($data->costing_status, [0,3])) {
+                    $editClass = '';
+                    $editDisble = '';
+                }
+                $return .= '<a href="'.url("merch/style/edit/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Style Edit</a>';
+                $copyClass = '';
+                $copyDisble = '';
+                if(!isset($styleOrder[$data->stl_id])){
+                    $copyClass = 'disabled-color';
+                    $copyDisble = 'disabled';
+                }
+                $return .= '<a href="'.url("merch/style/style_copy_search?style_no=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$copyClass.'"'.$copyDisble.'><i class="ace-icon fa fa-copy icon-color-edit bigger-120"></i>  Style Copy</a>';
 
-            ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no', 'status', 'action'])
+                $ordClass = 'disabled-color';
+                $ordDisble = 'disabled';
+                if ($data->bom_status == 1 && $data->costing_status == 1) {
+                    $ordClass = '';
+                    $ordDisble = '';
+                }
+                $return .= '<a href="'.url("merch/orders/create?stl_id=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$ordClass.'"'.$ordDisble.'><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To Order</a>';
+
+                $return .= '<a href="'.url("merch/style-costing/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
+                $return .= '<a href="'.url("merch/style/bom-single-view/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Style BOM View</a>';
+                $return .= '<a href="'.url("merch/style/style_profile/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Style Profile</a>';
+
+                $unlClass = 'disabled-color';
+                $unlDisble = 'disabled';
+                if($data->costing_status == 1){
+                    $unlClass = '';
+                    $unlDisble = '';
+                }
+                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockStyleModal('.$data->stl_id.')"><i class="ace-icon fa fa-unlock icon-color-edit bigger-120"></i> Style Unlock</a>';
+
+                return $return;
+            })
+
+            ->rawColumns(['stl_img_link', 'se_name', 'b_name', 'stl_no', 'status', 'action', 'hidden_action'])
             ->make(true);
     }
 

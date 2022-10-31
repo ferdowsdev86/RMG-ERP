@@ -615,33 +615,6 @@ class OrderController extends Controller
             ->editColumn('fob', function ($data) use ($orderFOB) {
                 return $orderFOB[$data->order_id] ?? 0;
             })
-
-            // ->editColumn('costing_status_color', function ($data) {
-            //     $backgroundColor = '';
-            //     if ($data->bom_status == 1 && $data->costing_status == 2) {
-            //         $backgroundColor = 'bg-warning';
-            //     } else if ($data->bom_status == 1 && $data->costing_status == 1) {
-            //         $backgroundColor = 'bg-success';
-            //     } else if ($data->bom_status == 1 && $data->costing_status == 3) {
-            //         $backgroundColor = 'bg-danger';
-            //     } else {
-            //         $backgroundColor = 'bg-primary';
-            //     }
-            //     return $backgroundColor;
-            // })
-            // ->editColumn('status_color', function ($data) {
-            //     $backgroundColor = '';
-            //     if ($data->unit_change_status == 1) {
-            //         $backgroundColor = 'bg-warning';
-            //     } else if ($data->unit_change_status == 2) {
-            //         $backgroundColor = 'bg-success';
-            //     } else if ($data->unit_change_status == 3) {
-            //         $backgroundColor = 'bg-danger';
-            //     } else {
-            //         $backgroundColor = 'bg-primary';
-            //     }
-            //     return $backgroundColor;
-            // })
             ->editColumn('costing_status', function ($data) {
                 $costingStatus = 'pending';
                 $backgroundColor = '';
@@ -775,8 +748,47 @@ class OrderController extends Controller
                 $return .= "</div> </center>";
                 return $return;
             })
+            ->addColumn('hidden_action', function ($data) {
+                $return = "";
+                $editClass = 'disabled-color';
+                $editDisble = 'disabled';
+                /*if (in_array($data->costing_status, [0,3])) {
+                    $editClass = '';
+                    $editDisble = '';
+                }
+                $return .= '<a href="'.url("merch/style/edit/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Style Edit</a>';
+                $copyClass = '';
+                $copyDisble = '';
+                if(!isset($styleOrder[$data->stl_id])){
+                    $copyClass = 'disabled-color';
+                    $copyDisble = 'disabled';
+                }
+                $return .= '<a href="'.url("merch/style/style_copy_search?style_no=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$copyClass.'"'.$copyDisble.'><i class="ace-icon fa fa-copy icon-color-edit bigger-120"></i>  Style Copy</a>';
 
-            ->rawColumns(['order_code', 'po_status', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob', 'costing_status', 'status', 'action'])
+                $ordClass = 'disabled-color';
+                $ordDisble = 'disabled';
+                if ($data->bom_status == 1 && $data->costing_status == 1) {
+                    $ordClass = '';
+                    $ordDisble = '';
+                }
+                $return .= '<a href="'.url("merch/orders/create?stl_id=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$ordClass.'"'.$ordDisble.'><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To Order</a>';
+
+                $return .= '<a href="'.url("merch/style-costing/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
+                $return .= '<a href="'.url("merch/style/bom-single-view/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Style BOM View</a>';
+                $return .= '<a href="'.url("merch/style/style_profile/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Style Profile</a>';
+
+                $unlClass = 'disabled-color';
+                $unlDisble = 'disabled';
+                if($data->costing_status == 1){
+                    $unlClass = '';
+                    $unlDisble = '';
+                }
+                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockStyleModal('.$data->stl_id.')"><i class="ace-icon fa fa-unlock icon-color-edit bigger-120"></i> Style Unlock</a>';*/
+
+                return $return;
+            })
+
+            ->rawColumns(['order_code', 'po_status', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'fob', 'costing_status', 'status', 'action', 'hidden_action'])
             ->make(true);
     }
 

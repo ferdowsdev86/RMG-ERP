@@ -409,7 +409,6 @@ class OrderPoBookingController extends Controller
                     break;
                 default:
                      //Others 
-                     
                      $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();  
             }
         

@@ -73,12 +73,19 @@
 
 <tr class="add">
         <td>
-          <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input  select_data">
+          <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input  select_data" @if(in_array($value->order_id,$contractOrderIds)) checked @endif>
           <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>
           <input type="hidden" class="qty" value="{{$value->order_qty}}">
           <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
           <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
           <input type="hidden" class="ord_style" value=" {{$value->style_no}} ">
+          <input type="hidden" class="ord_code" value=" {{$value->order_code}} ">
+          <input type="hidden" class="ord_style_id" value=" {{$value->mr_style_stl_id}} ">
+          <input type="hidden" class="ord_style_gmt_desc" value=" {{$value->stl_garment_description}} ">
+          <input type="hidden" class="ord_fabric_sup_id" value=" {{$value->fabric_sup_id}} ">
+          <input type="hidden" class="ord_fabric_sup_name" value=" {{$value->fabric_sup_name}} ">
+          <input type="hidden" class="ord_fabric_art_id" value=" {{$value->fabric_art_id}} ">
+          <input type="hidden" class="ord_fabric_art_name" value=" {{$value->fabric_art_name}} ">
 
         </td>
         <td>

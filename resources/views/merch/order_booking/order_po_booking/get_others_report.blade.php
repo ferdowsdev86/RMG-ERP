@@ -42,20 +42,27 @@ $totalBooking = 0;
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="3%">SL</th>
+                @if ($buyer_id != 47)
                 <th width="5%">Order Ref No</th>
                 <th width="13%">Style</th>
                 <th width="5%">Season</th>
+                @endif
                 <th width="5%">Item</th>
                 <th width="5%">Article</th>
                 <th width="9%">Description</th>
+                @if ($buyer_id != 47)
                 <th width="5%">Construction</th>
+                
                 <th width="5%">UOM</th>
                 <th width="5%">Consumption</th>
+                @endif
                 {{-- <th width="5">Price</th> --}}
-                <th width="5%">Size</th>
+                <th width="5%">Size/Width</th>
                 <th width="5%">Color</th>
                 <th width="5%">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                @if ($buyer_id != 47)
                 <th width="5%">Garment qty</th>
+                @endif
                 <th width="5%">Trade Term</th>
             </tr>
             
@@ -63,9 +70,11 @@ $totalBooking = 0;
 
             <tr class="text-center">
                 <td>{{ $i++ }}</td>
+                @if ($buyer_id != 47)
                 <td>{{ $booking->order_code??'' }}</td>
                 <td>{{ $booking->stl_no??'' }}</td>
                 <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
+                @endif
                 <td>{{ $booking->item_name??''}}</td>
                 <td>{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
                 <td>@if ($booking->description != '')
@@ -76,6 +85,7 @@ $totalBooking = 0;
                     {{ $booking->details_description??'' }}
                     @endif
                 </td>
+                @if ($buyer_id != 47)
                 <td>{{ $booking->construction??'' }}</td>
                 <td>{{ $booking->uom??'' }}</td>
                 <td>
@@ -87,6 +97,7 @@ $totalBooking = 0;
                     {{ $booking->booking_consumption??0 }}
                     @endif
                 </td>
+                @endif
                 {{-- <td>{{ $details->price??0 }}</td> --}}
                 
                 <td>@if ($booking->greige_size != '')
@@ -132,6 +143,7 @@ $totalBooking = 0;
                         {{ $booking->booking_qty??0 }}
                     @endif
                 </td>
+                @if ($buyer_id != 47)
                 <td>
                     @if ($booking->details_gmt_qty != '')
                     {{$booking->details_gmt_qty??0 }}
@@ -140,7 +152,8 @@ $totalBooking = 0;
                     
                     {{ $booking->mr_booking_garment_qty??0 }}
                     @endif
-                </td>                                            
+                </td>  
+                @endif                                         
                 <td>{{ $booking->bom_term??'' }}</td>
             </tr>
             
@@ -148,7 +161,7 @@ $totalBooking = 0;
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="12" class="text-right">Total</td>
+                <td @if ($buyer_id == 47) colspan="5" @else colspan="12" @endif class="text-right">Total</td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
                 @else

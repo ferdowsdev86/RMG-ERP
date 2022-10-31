@@ -2915,6 +2915,7 @@ class ReportBuilderController extends Controller
             $data->input = $input;
             if (isset($request->pdf) && $request->pdf == 'download') {
                 $wash_types = collect($data->report)->pluck('wash_type')->filter()->unique()->values()->all();
+                $wash_columns = [];
                 if (count($wash_types) > 0) {
                     foreach ($wash_types as $item) {
                         $items = explode(',', $item);

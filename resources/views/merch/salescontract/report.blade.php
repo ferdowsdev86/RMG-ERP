@@ -182,13 +182,13 @@
                                     @foreach ($sales_order as $item)
                                     <tr>
                                         <td>{{ $item->stl_no??'' }}</td>
-                                        <td>{{ $item->stl_description??'' }}</td>
+                                        <td>{{ $item->stl_garment_description??'' }}</td>
                                         @if ($sales->mr_buyer_b_id ==68)
                                         <td class="text-right">
-                                            {{ $item->fab_miller??'' }}
+                                            {{ $item->fabric_supplier??'' }}
                                         </td>
                                         <td class="text-right">
-                                            {{ $item->fab_art??'' }}
+                                            {{ $item->fabric_art_name??'' }}
                                         </td>
                                         @endif
                                         
@@ -198,9 +198,9 @@
                                             {{ $item->destination }}
                                         </td>
                                         @endif
-                                        <td class="text-center">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
+                                        <td class="text-center">{{ date('d-M-Y',strtotime($item->order_exfactory_date)) }}</td>
                                         
-                                        <td class="text-right">${{ $item->agent_fob }}</td>
+                                        <td class="text-right">${{ $item->order_fob }}</td>
                                         
                                         @if ($sales->mr_buyer_b_id ==68)
                                         <td class="text-right">{{ $item->additional_cost }}</td>
@@ -212,13 +212,21 @@
                                 @else
                                 <tr><td colspan="13" class="text-center">No Data Found</td></tr>
                                 @endif
-                                
+                                @if ($sales->mr_buyer_b_id ==68)
                                 <tr>
                                     <td colspan="4" class="text-right"><b>Total Quantity in PCS</b></td>
                                     <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
                                     <td colspan="5" class="text-right"><b>Total Amount in US$</b></td>
                                     <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
                                 </tr>
+                                @else
+                                <tr>
+                                    <td colspan="2" class="text-right"><b>Total Quantity in PCS</b></td>
+                                    <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
+                                    <td colspan="2" class="text-right"><b>Total Amount in US$</b></td>
+                                    <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
+                                </tr>
+                                @endif
                             </tbody>
                         </table>
                         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">

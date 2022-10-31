@@ -1475,11 +1475,12 @@ class SalesContractController extends Controller
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
             array_pop($lastPopAmend);
-
-            $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty') ?? 0;
-            $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value') ?? 0;
-            $qty_difference = $total_qty - $lastAmend_contract_qty;
-            $value_difference = $total_value - $lastAmend_contract_value;
+            
+            $secondLastAmend_contract_qty = collect($lastPopAmend)->last()['contract_qty'] ?? 0;
+            $secondLastAmend_contract_value = collect($lastPopAmend)->last()['contract_value'] ?? 0;
+            // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
+            $qty_difference = $total_qty - $secondLastAmend_contract_qty;
+            $value_difference = $total_value - $secondLastAmend_contract_value;
             if ($sales->last_amend_no != 0) {
                 if ($qty_difference >= 0 && $value_difference >= 0) {
                     $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';
@@ -1659,11 +1660,12 @@ class SalesContractController extends Controller
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
             array_pop($lastPopAmend);
-
-            $lastAmend_contract_qty = collect($lastPopAmend)->sum('contract_qty') ?? 0;
-            $lastAmend_contract_value = collect($lastPopAmend)->sum('contract_value') ?? 0;
-            $qty_difference = $total_qty - $lastAmend_contract_qty;
-            $value_difference = $total_value - $lastAmend_contract_value;
+            
+            $secondLastAmend_contract_qty = collect($lastPopAmend)->last()['contract_qty'] ?? 0;
+            $secondLastAmend_contract_value = collect($lastPopAmend)->last()['contract_value'] ?? 0;
+            // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
+            $qty_difference = $total_qty - $secondLastAmend_contract_qty;
+            $value_difference = $total_value - $secondLastAmend_contract_value;
             if ($sales->last_amend_no != 0) {
                 if ($qty_difference >= 0 && $value_difference >= 0) {
                     $amendment_condition_levis = 'Amend on ' . date('F j, Y', strtotime($sales->elc_amend_date)) . ' due to increased qty & value.';

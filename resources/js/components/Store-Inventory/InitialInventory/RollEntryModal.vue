@@ -1,443 +1,118 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Freight Certificate"
-                    >
-                        <i class="las la-chevron-right"></i>
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Freight Certificate">
+                        <i class="las la-chevron-left"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    ></h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
-                            <div class="panel-body">
-                                <div class="row">
-                                    <div class="col">
-                                        <a
-                                            type="button"
-                                            class="btn btn-outline-success"
-                                            @click="addRoll"
-                                        >
-                                            <i
-                                                class="ace-icon fa fa-plus bigger-120"
-                                            ></i>
-                                            Add New Roll
-                                        </a>
-                                        <hr />
-                                        <div
-                                            class="w-100 table-responsive"
-                                            style="
-                                                height: calc(100vh - 262px);
-                                                z-index: 0;
-                                            "
-                                        >
-                                            <table
-                                                class="table table-sm table-bordered table-hover"
-                                                style="display: table"
-                                            >
-                                                <thead>
-                                                    <tr
-                                                        class="sticky-top"
-                                                        style="
-                                                            background: aliceblue;
-                                                        "
-                                                    >
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 45px"
-                                                        >
-                                                            Sl&nbsp;NO
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 110px"
-                                                        >
-                                                            Shade/LOT
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 110px"
-                                                        >
-                                                            Colour
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 95px"
-                                                        >
-                                                            Weight
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 110px"
-                                                        >
-                                                            Net Weight
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 110px"
-                                                        >
-                                                            Qty
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 110px"
-                                                        >
-                                                            Act&nbsp;Qty
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 82px"
-                                                        >
-                                                            Point
-                                                        </th>
-                                                        <th scope="col">
-                                                            Width
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 62px"
-                                                        >
-                                                            Act&nbsp;Width
-                                                        </th>
-                                                        <th scope="col">
-                                                            Inv Roll&nbsp;No
-                                                        </th>
-                                                        <th scope="col">
-                                                            Factory Roll&nbsp;No
-                                                        </th>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 110px"
-                                                        >
-                                                            Barcode
-                                                        </th>
+                            <div class="panel-body p-0">
+                                <v-tabs v-model="tab" background-color="cyan">
+                                    <v-tab v-for="item in data" :key="item.color.clr_name">
+                                        {{ item.color.clr_name }}
+                                    </v-tab>
+                                </v-tabs>
 
-                                                        <th
-                                                            style="
-                                                                text-align: center;
-                                                                width: 50px;
-                                                            "
-                                                        ></th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr
-                                                        v-for="(
-                                                            roll_item, index
-                                                        ) in roll"
-                                                        :key="index"
-                                                    >
-                                                        <td>
-                                                            {{ index + 1 }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.lot_no
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.clr_name
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.inv_weight
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.inv_net_weight
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.inv_yds
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.act_yds
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.inv_point
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.inv_width
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.act_width
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            {{
-                                                                roll_item.sup_roll_no
-                                                            }}
-                                                        </td>
-                                                        <td>
-                                                            <b>
-                                                                {{ roll_item.roll_no }}
-                                                            </b>
-                                                        </td>
-                                                        <td
-                                                            @click="
-                                                                printSlip(
-                                                                    roll_item.roll_no
-                                                                )
-                                                            "
-                                                        >
-                                                            <barcode
-                                                                :value="
-                                                                    roll_item.roll_no
-                                                                "
-                                                                tag="svg"
-                                                                :options="{
-                                                                    height: 25,
-                                                                    width: 0.8,
-                                                                    displayValue: false,
-                                                                }"
-                                                            ></barcode>
-                                                        </td>
+                                <v-tabs-items v-model="tab">
+                                    <v-tab-item v-for="item in data" :key="item.color.clr_name">
+                                        <v-card flat>
+                                            <div class="w-100 table-responsive" style="height: calc(100vh - 262px); z-index: 0;margin-top:5px;">
+                                                <form>
+                                                <table class="table table-sm table-bordered table-hover table-sm" style="display: table;">
+                                                    <thead>
+                                                        <tr class="sticky-top">
+                                                            <th scope="col" class="text-center bg-primary" style="width:20px;">
+                                                                Sl&nbsp;NO
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Factory Roll No.
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Supplier Roll No.
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Supplier Width
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Actual Width
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Supplier Length (Yds.)
+                                                            </th>
+                                                            <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Actual Length
+                                                            </th> -->
 
-                                                        <td
-                                                            style="
-                                                                text-align: center;
-                                                            "
-                                                        >
-                                                            <a
-                                                                type="button"
-                                                                class="btn btn-xs btn-outline-danger"
-                                                                @click="
-                                                                    removeRoll(
-                                                                        roll_item,index
-                                                                    )
-                                                                "
-                                                            >
-                                                                <i
-                                                                    class="ace-icon fa fa-trash"
-                                                                >
-                                                                </i>
-                                                            </a>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Barcode
+                                                            </th>
+
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(roll,i) in item.rolls" :key="i" >
+                                                            <td class="text-center">
+                                                                {{ i + 1 }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ roll.roll_no }}
+                                                            </td>
+                                                            <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`sup_roll_no_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'1')">
+                                                            </td>
+                                                            <td :class="roll.inv_width ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                            </td>
+                                                            <td :class="roll.act_width ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'3')">
+                                                            </td>
+                                                            <td :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`inv_yds_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" @keydown.enter="focusNext($event,roll,'4')">
+                                                            </td>
+                                                            <!-- <td :class="roll.act_yds ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
+                                                            </td> -->
+                                                            <td @click="printSlip(roll.roll_no)" class="text-center">
+                                                                <barcode :value="roll.roll_no" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
+                                                            </td>
+
+                                                            <!-- <td style="text-align: center;">
+                                                                <a type="button" class="btn btn-xs btn-outline-danger"
+                                                                    @click="removeRoll(roll_item,index)">
+                                                                    <i class="ace-icon fa fa-trash"> </i>
+                                                                </a>
+                                                            </td> -->
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                                </form>
+                                            </div>
+                                        </v-card>
+                                    </v-tab-item>
+                                </v-tabs-items>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
-                    </a>
-                    <!-- <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        tabindex="0"
-                    >
-                        <i class="fa fa-print"></i> Print
-                    </button> -->
+                    <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
+                    <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
                 </div>
             </div>
         </div>
-        <v-app>
-            <!-- start pi modal -->
-            <v-dialog v-model="dialog" persistent max-width="500px">
-                <v-card>
-                    <v-card-title class="modal-card-title">
-                        <div
-                            class="d-flex justify-content-between"
-                            style="
-                                align-items: center;
-                                padding-bottom: 5px;
-                                width: 100%;
-                            "
-                        >
-                            <div>
-                                <h6><b>Roll</b></h6>
-                            </div>
-                        </div>
-                    </v-card-title>
 
-                    <v-card-text class="card-padding">
-                        <v-container class="px-0">
-                            <div class="row">
-                                <div class="col-6">
-                                    <div class="form-group has-float-label">
-                                        <v-select
-                                            id="colour"
-                                            class="select-data"
-                                            v-model="inputField.clr_id"
-                                            :options="Object.values(data.color)"
-                                            label="clr_name"
-                                            :reduce="
-                                                (clr_name) => clr_name.clr_id
-                                            "
-                                            placeholder="Choose Colour..."
-                                        ></v-select>
-                                        <label for="colour">Colour</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
-                                            v-model="inputField.shade"
-                                            class="form-control"
-                                            id="shade"
-                                            placeholder="Shade/LOT Type"
-                                        />
-                                        <label for="shade">Shade/LOT :</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.weight"
-                                            class="form-control"
-                                            id="weight"
-                                            autocomplete="off"
-                                        />
-                                        <label for="weight">Weight</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.net_weight"
-                                            class="form-control"
-                                            id="net_weight"
-                                            autocomplete="off"
-                                        />
-                                        <label for="net_weight"
-                                            >Net Weight</label
-                                        >
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.act_width"
-                                            class="form-control"
-                                            id="act_width"
-                                            autocomplete="off"
-                                        />
-                                        <label for="act_width">Act Width</label>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
-                                            v-model="inputField.roll_no"
-                                            class="form-control"
-                                            id="roll_no"
-                                            autocomplete="off"
-                                        />
-                                        <label for="roll_no">Roll No</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.point"
-                                            class="form-control"
-                                            id="point"
-                                            autocomplete="off"
-                                        />
-                                        <label for="point">Point</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.qty"
-                                            class="form-control"
-                                            id="qty"
-                                            autocomplete="off"
-                                        />
-                                        <label for="qty">Qty</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.act_qty"
-                                            class="form-control"
-                                            id="act_qty"
-                                            autocomplete="off"
-                                        />
-                                        <label for="act_qty">Act Qty</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </v-container>
-                    </v-card-text>
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialog = false"
-                        >
-                            Close
-                        </v-btn>
-                        <v-btn
-                            color="blue darken-1"
-                            style="color: white"
-                            @click="save"
-                        >
-                            Save
-                        </v-btn>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog>
-            <!-- end pi modal -->
-        </v-app>
-        <slip_print
-            :data="slip_data"
-            v-if="printDialog"
-            class="slippart"
-            style="display: none"
-        ></slip_print>
+        <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
     </div>
 </template>
+
 
 <script>
 import slip_print from "./SlipPrint.vue";
@@ -448,8 +123,10 @@ export default {
     },
     data() {
         return {
+            tab: null,
             dialog: false,
             printDialog: false,
+            loading:false,
             slip_data: {},
             inputField: {
                 clr_id: null,
@@ -468,52 +145,44 @@ export default {
         };
     },
     created() {
-        this.inputField.item = this.item;
-        this.inputField.master_data = this.data.st_inspection_master;
-        this.roll = Object.values(this.data.inspection_roll);
+        // this.inputField.item = this.item;
+        // this.inputField.master_data = this.data.st_inspection_master;
+        // this.roll = Object.values(this.data.inspection_roll);
     },
     filters: {},
-    props: ["data", "item"],
+    props: ["data"],
     mounted() {},
     methods: {
-        addRoll() {
-            this.dialog = true;
+        setActYds(roll)
+        {
+            roll.act_yds = roll.inv_yds ? roll.inv_yds : '';
         },
-        removeRoll(item,index) {
-            console.log(this.inputField.master_data);
-            if (confirm("Want to delete?")) {
-                axios
-                    .delete("/store_inventory/initial_inventory/roll_delete/" + item.id, { data: this.inputField.master_data })
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.roll.splice(index, 1);
-                        }
-                    });
+        focusNext(event,roll,column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+            console.log(inputs);
+            console.log(index);
+            if(column == '4')
+            {
+                this.printSlip(roll.roll_no);
+            }
+            if (index < inputs.length) {
+                inputs[index + 1].focus();
             }
         },
         save() {
+            this.loading = true;
             axios
                 .post(
                     "/store_inventory/initial_inventory/roll_store",
-                    this.inputField
+                    {data:this.data}
                 )
                 .then((response) => {
                     if (response.data.type === "success") {
-                        $.notify(response.data.message, response.data.type);
-                        this.roll.push(response.data.roll_data);
-
-                        this.inputField.clr_id = null;
-                        this.inputField.shade = null;
-                        this.inputField.weight = null;
-                        this.inputField.net_weight = null;
-                        this.inputField.roll_no = null;
-                        this.inputField.point = null;
-                        this.inputField.qty = null;
-                        this.inputField.act_qty = null;
-                        this.inputField.act_width = null;
-                        this.dialog = false;
-                        this.printSlip(response.data.roll_data.roll_no);
+                        this.loading = false;
+                        this.$emit('hideModal');
                     }
+                    $.notify(response.data.message,response.data.type);
                 })
                 .catch((err) => {
                     console.log(err);
@@ -529,3 +198,42 @@ export default {
     },
 };
 </script>
+
+<style scoped>
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
+}
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+.v-tabs-slider-wrapper{color:#0796a5 !important;}
+</style>

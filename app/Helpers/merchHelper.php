@@ -567,6 +567,12 @@ if(!function_exists('login_user_team')){
     }
 }
 
+if(!function_exists('RemoveSpecialChar')){
+    function RemoveSpecialChar($str) {
+        $res = str_replace( array( '\'', '"',',' , ';', '<', '>' ), ' ', $str);
+        return $res;
+    }
+}
 
 define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order','3'=>'Style & Order']);
 define('TNA_ACTION_STATUS',['0' => 'PENDING','1'=>'DONE','2'=>'DATE CHANGED','3'=>'LATE','4' => 'DONE BUT LATE']);

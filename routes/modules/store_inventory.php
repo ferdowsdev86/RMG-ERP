@@ -25,8 +25,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/', InitialInventoryController::class);
         Route::get('/list', 'InitialInventoryController@list');
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
-        Route::get('/get_roll_info/{id}/{gate_id}', 'InitialInventoryController@get_roll_info');
-        Route::get('/get_acc_info/{id}/{gate_id}', 'InitialInventoryController@get_acc_info');
+        Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
+        Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
         Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
@@ -76,7 +76,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
     });
 
-  
+
 
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);

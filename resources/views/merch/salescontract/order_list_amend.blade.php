@@ -75,6 +75,13 @@
                 <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
                 <input type="hidden" class="sales_order_id" value=" {{$value->sales_order_id}} ">
                 <input type="hidden" class="ord_style" value=" {{$value->style_no}} ">
+                <input type="hidden" class="ord_code" value=" {{$value->order_code}} ">
+                <input type="hidden" class="ord_style_id" value=" {{$value->mr_style_stl_id}} ">
+                <input type="hidden" class="ord_style_gmt_desc" value=" {{$value->stl_garment_description}} ">
+                <input type="hidden" class="ord_fabric_sup_id" value=" {{$value->fabric_sup_id}} ">
+                <input type="hidden" class="ord_fabric_sup_name" value=" {{$value->fabric_sup_name}} ">
+                <input type="hidden" class="ord_fabric_art_id" value=" {{$value->fabric_art_id}} ">
+                <input type="hidden" class="ord_fabric_art_name" value=" {{$value->fabric_art_name}} ">
                 
               </td>
               <td>

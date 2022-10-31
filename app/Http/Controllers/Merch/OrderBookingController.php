@@ -1610,15 +1610,15 @@ class OrderBookingController extends Controller
                         $size = $k;
                     }
                     // dd($style_reference);
-                    dd($style_reference,$size,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
+                    // dd($style_reference,$size,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
                     if($style_reference)
                     {
                         $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';
-                        if($size == '22')
-                        {
-                            dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
-                        // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
-                        }
+                        // if($size == '3XL')
+                        // {
+                        //     dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference','A3627'),$size_measurements);
+                        // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
+                        // }
                         if(!$measurement)
                         {
                             $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',$size)->first() : '';

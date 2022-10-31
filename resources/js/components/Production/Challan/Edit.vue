@@ -223,8 +223,8 @@
                                 <div class="col-md-3 py-2">
                                     <div class="form-group has-float-label">
                                         <input
-                                            type="date"
-                                            v-model="inputField.challan_date"
+                                            type="text"
+                                            v-model="inputField.challan_date_time"
                                             class="datepicker form-control"
                                             id="challan_date"
                                             autocomplete="off"

@@ -274,8 +274,8 @@
                                 <div class="col-md-3 py-2">
                                     <div class="form-group has-float-label">
                                         <input
-                                            type="date"
-                                            v-model="inputField.challan_date"
+                                            type="text"
+                                            v-model="inputField.challan_date_time"
                                             class="datepicker form-control"
                                             id="challan_date"
                                             autocomplete="off"
@@ -1033,6 +1033,7 @@ export default {
                 transport_name: null,
                 tracking_id: null,
                 challan_date_time: null,
+                challan_date: null,
                 ship_mode: "",
                 challan_type: 0,
                 order: [],
@@ -1075,7 +1076,9 @@ export default {
                 this.inputField.challan_no += this.resultData.challan_no;
 
                 const d = new Date();
-                this.inputField.challan_date = d.toISOString().slice(0, 10);
+                this.inputField.challan_date = d;
+                this.inputField.challan_date_time = new Date().toLocaleString();
+                
                 axios
                     .get(
                         "/production/challan/getTransport/" +

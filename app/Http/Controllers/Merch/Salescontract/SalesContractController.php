@@ -1394,8 +1394,8 @@ class SalesContractController extends Controller
             ->get()->keyBy('id');
         $last_amend_id = collect($amend)->last()->id;
         $first_amend_id = collect($amend)->first()->id;
-        $sales->total_qty = collect($amend)->sum('contract_qty');
-        $sales->total_value = collect($amend)->sum('contract_value');
+        $sales->total_qty = collect($amend)->last()->contract_qty;
+        $sales->total_value = collect($amend)->last()->contract_value;
 
         $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
         $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
@@ -1508,8 +1508,10 @@ class SalesContractController extends Controller
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
 
-        $sales->total_qty = collect($amend)->sum('contract_qty');
-        $sales->total_value = collect($amend)->sum('contract_value');
+        $last_amend_id = collect($amend)->last()->id;
+        $first_amend_id = collect($amend)->first()->id;
+        $sales->total_qty = collect($amend)->last()->contract_qty;
+        $sales->total_value = collect($amend)->last()->contract_value;
 
         $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*', 'c.cnt_name as country_name')->join('mr_country as c', 'a.country_id', '=', 'c.cnt_id')->where('mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
         $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*', 'b.bank_name', 'br.branch_name', 'br.address')->join('bank as b', 'bb.bank_id', '=', 'b.id')->join('bank_branch as br', 'bb.bank_branch_id', '=', 'br.id')->where('bb.mr_buyer_id', $sales->mr_buyer_b_id)->first() : '') : '';
@@ -1600,35 +1602,12 @@ class SalesContractController extends Controller
             $sales_order = DB::table('cm_sales_contract_order AS co')
                 ->select([
                     "co.*",
-                    "m.order_code",
-                    "m.order_id",
-                    "m.order_qty",
-                    "m.order_delivery_date",
-                    "b.agent_fob", 's.stl_no', 's.stl_garment_description as stl_description',
                 ])
-                ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
-                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-                ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
-                ->orderBy('order_delivery_date', 'ASC')
+                
+                ->orderBy('order_exfactory_date', 'ASC')
                 ->where('cm_sales_contract_id', $id)
+                ->where('cm_sales_contract_amend_id', $last_amend_id)
                 ->get();
-
-            $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
-
-            $fabric_info = DB::table('mr_order_bom_costing_booking as a')
-                ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
-                ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
-                ->whereIn('order_id', $order_ids)
-                ->whereIn('mr_cat_item_id', [23, 227])
-                ->select('a.order_id', 'b.sup_name', 'c.art_name')
-                ->get()->keyBy('order_id');
-            $sales_order = collect($sales_order)->map(function ($q) use ($fabric_info) {
-
-                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name ?? '';
-                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name ?? '';
-
-                return $q;
-            });
 
         } else {
             $sales_order = DB::table('cm_sales_contract_order AS co')
@@ -1653,8 +1632,8 @@ class SalesContractController extends Controller
             $sales->last_order_delivery_date = date('d/M/Y', strtotime($expiry_date_of_shipment));
 
         } else {
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
-            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime('+21 days', strtotime(collect($sales_order)->sortByDesc('order_exfactory_date')->first()->order_exfactory_date))) : '';
+            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y', strtotime(collect($sales_order)->sortByDesc('order_exfactory_date')->last()->order_exfactory_date)) : '';
         }
 
         if ($sales->mr_buyer->b_id == 49 && count($amend) > 1) {

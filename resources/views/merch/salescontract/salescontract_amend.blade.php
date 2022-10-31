@@ -267,13 +267,14 @@
                                               <thead>
                                                       <tr>
                                                         <th class="text-center" width="15%">Order Number</th>
+                                                        <th class="text-center" width="15%">Style</th>
                                                         @if ($sales['mr_buyer_b_id'] == 68)
-                                                        <th class="text-center" width="15%">Destination</th>
+                                                        <th class="text-center" width="10%">Destination</th>
                                                         @endif
-                                                        <th class="text-center" width="15%">FOB</th>
+                                                        <th class="text-center" width="10%">FOB</th>
                                                         @if ($sales['mr_buyer_b_id'] == 68)
-                                                        <th class="text-center" width="15%">RFID</th>
-                                                        <th class="text-center" width="15%">FOB with RFID</th>
+                                                        <th class="text-center" width="10%">RFID</th>
+                                                        <th class="text-center" width="10%">FOB with RFID</th>
                                                         @endif
                                                         <th class="text-center" width="15%">Qty</th>
                                                         <th class="text-center" width="15%">Value</th>
@@ -283,10 +284,11 @@
                                                 <?php $amend_qty=0; $amend_order_val=0;?>
                                                       @foreach($order['details'] as $key2 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
-                                                          <td class="text-center" width="15%">{{$data->order_code??''}}</td>
+                                                          <td class="text-center" width="15%">{{$data->order_no??''}}</td>
+                                                          <td class="text-center" width="15%">{{$data->stl_no??''}}</td>
                                                           @if ($sales['mr_buyer_b_id'] == 68)
                                                           <td class="text-center" width="15%">{{$data->destination??''}}</td>
-                                                          <td class="text-center" width="15%">{{$data->agent_fob??0}}</td>
+                                                          <td class="text-center" width="15%">{{$data->order_fob??0}}</td>
                                                           <td class="text-center" width="15%">{{$data->additional_cost??0}}</td>
                                                           <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
                                                           @else
@@ -304,11 +306,11 @@
               
                                                   <tfoot>
                                                     @if ($sales['mr_buyer_b_id'] == 68)
-                                                      <th width="20%" class="text-right" colspan="5" ><b>Total :</b></th>
+                                                      <th width="20%" class="text-right" colspan="6" ><b>Total :</b></th>
                                                       <th class="text-center" >{{$amend_qty}}</th>
                                                       <th class="text-center" width="20%">{{$amend_order_val}}</th>
                                                     @else
-                                                      <th width="20%" class="text-right" colspan="2" ><b>Total :</b></th>
+                                                      <th width="20%" class="text-right" colspan="3" ><b>Total :</b></th>
                                                       <th class="text-center" >{{$amend_qty}}</th>
                                                       <th class="text-center" width="20%">{{$amend_order_val}}</th>
                                                     @endif
@@ -1037,7 +1039,7 @@ function check_all() {
                                 <input type="hidden" name="style_id[]" placeholder="" value="'+style_id+'" readonly/>\
                                 '+style+'</td>\
                             <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
-                            <td class="text-center" width="10%">'+fob+'</td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="order_fob[]" placeholder="" value="'+fob+'" readonly/>'+fob+'</td>\
                             <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
                             <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
                             <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'</td>\
@@ -1063,7 +1065,7 @@ function check_all() {
                               <input type="hidden" name="style_id[]" placeholder="" value="'+style_id+'" readonly/>\
                               '+style+'</td>\
                               <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
-                              <td class="text-center" width="10%">'+fob+'</td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="order_fob[]" placeholder="" value="'+fob+'" readonly/>'+fob+'</td>\
                               <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
                               <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
                               <td class="text-center" width="10%"><input type="hidden" name="order_delivery_date[]" class="order_delivery_date" placeholder="" value="'+order_del_date+'"  readonly/>'+order_del_date+'\

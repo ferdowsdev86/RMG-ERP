@@ -44555,7 +44555,7 @@ __webpack_require__.r(__webpack_exports__);
         var total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseFloat(data.pi_qty) : 0);
         data.total_pi_price = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0);
         data.pi_price_variation = (orderDeta.orderBom.total_booking_price > 0 ? parseFloat(orderDeta.orderBom.total_booking_price) : 0) - (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0);
-        data.total_pi_value = parseFloat(total_value).toFixed(4);
+        data.pi_value = parseFloat(total_value).toFixed(4);
         this.calculateAllData();
       }
     },
@@ -44573,7 +44573,8 @@ __webpack_require__.r(__webpack_exports__);
         data.total_pi_price = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0);
         data.pi_price_variation = (orderDeta.orderBom.total_booking_price > 0 ? parseFloat(orderDeta.orderBom.total_booking_price) : 0) - (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0);
         var total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseFloat(data.pi_qty) : 0);
-        data.total_pi_value = parseFloat(total_value).toFixed(4);
+        data.pi_value = parseFloat(total_value).toFixed(4);
+        console.log(data.pi_price, data.pi_qty, total_value);
         this.calculateAllData();
       }
     },
@@ -44587,7 +44588,7 @@ __webpack_require__.r(__webpack_exports__);
         }
 
         var total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseInt(data.pi_qty) : 0);
-        data.total_pi_value = parseFloat(total_value).toFixed(4);
+        data.pi_value = parseFloat(total_value).toFixed(4);
         this.calculateAllData();
       }
     },
@@ -429022,8 +429023,8 @@ Vue.component("non-count-inspection", __webpack_require__(/*! ../components/Stor
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\backup\27-10-22\New folder\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\backup\27-10-22\New folder\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -68,6 +68,7 @@ class PIController extends Controller
     public function store(Request $request)
     {
         $input = json_decode($request->inputs);
+
         $result['type'] = 'error';
         $validator = Validator::make(collect($input)->all(), [
             'pi_no' => 'required',
@@ -76,6 +77,7 @@ class PIController extends Controller
             'pi_category' => 'required',
             'hs_code' => 'nullable'
         ]);
+        
 
         if($validator->fails()){
             foreach ($validator->errors()->all() as $message){
@@ -142,8 +144,7 @@ class PIController extends Controller
 
     public function bookingInfo(Request $request)
     {
-        // dd($this->bookingPiService->bookingInfo($request));
-        return $this->bookingPiService->bookingInfo($request);
+        return $this->bookingPiService->booking_pi_info($request->booking_no);
     }
 
     public function selectedBook(Request $request)

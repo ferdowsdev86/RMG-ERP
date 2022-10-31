@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use App\Models\StoreInventory\GateInDetails;
-use App\Models\StoreInventory\InspectionMaster;
-use App\Services\Common\CommonService;
 use DB;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Services\Common\CommonService;
+use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\InspectionFabric;
+use App\Models\StoreInventory\InspectionMaster;
 
 class InitialInventoryController extends Controller
 {
@@ -17,11 +18,7 @@ class InitialInventoryController extends Controller
     {
         $this->commService = $commService;
     }
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function index()
     {
         $data = [];
@@ -43,8 +40,8 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->where('gi.status', '>', 0)
             ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 
-            'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code', 
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+            'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code',
             'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width');
 
         return $this->commService->sortPaginate($query, $request);
@@ -113,8 +110,10 @@ class InitialInventoryController extends Controller
                         ]);
                 }
             }
-            DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)->update(['width' => $request->width, 'total_roll_qty' => $total_roll_qty, 'total_receive_qty' => $total_receive_qty, 'status' => 2]);
-            
+            DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)
+            ->update(['width' => $request->width, 'total_roll_qty' => $total_roll_qty,
+            'total_receive_qty' => $total_receive_qty, 'status' => 2]);
+
             $total_receive_qty = DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $request->import_master_id)->sum('total_receive_qty');
             if ($total_receive_qty < $request->package) {
                 DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['store_receive_status' => 2]);
@@ -183,15 +182,19 @@ class InitialInventoryController extends Controller
                 ->join('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
                 ->leftJoin('cm_pi_details as c', 'b.cm_pi_details_id', 'c.id')
                 ->leftjoin('cm_pi_master as d', 'c.pi_id', 'd.id')
+                ->leftjoin('mr_order_bom_costing_booking as bc', 'c.mr_order_bom_costing_booking_id', 'bc.id')
                 ->leftJoin('mr_material_color as e', 'c.clr_id', 'e.clr_id')
                 ->leftJoin('uom as f', 'c.uom', 'f.id')
                 ->leftJoin('mr_cat_item as g', 'c.mr_cat_item_id', 'g.id')
                 ->leftJoin('mr_article as h', 'c.art_id', 'h.id')
-                ->select('a.*', 'b.qty as challan_qty', 'b.id as import_child_pi_id', 'c.id as cm_pi_details_id', 'c.clr_id', 'c.pi_unit_price', 'c.uom as pi_uom_id', 'c.mr_cat_item_id', 'c.order_id', 'c.art_id', 'd.pi_no', 'e.clr_name', 'f.measurement_short_name', 'g.item_name', 'h.art_name')
+                ->select('a.*', 'bc.size as supplier_width','b.qty as challan_qty', 'b.id as import_child_pi_id', 'c.id as cm_pi_details_id',
+                 'c.clr_id', 'c.pi_unit_price', 'c.uom as pi_uom_id', 'c.mr_cat_item_id', 'c.order_id', 'c.art_id',
+                  'd.pi_no', 'e.clr_name', 'f.measurement_short_name', 'g.item_name', 'h.art_name')
                 ->where('a.import_id', $import_master_id)->get();
             $data['master_data']['inv_no'] = $data['child_data']->first()->inv_no ?? null;
             $data['master_data']['inv_date'] = $data['child_data']->first()->inv_date ?? null;
             $data['master_data']['pi_no'] = $data['child_data']->first()->pi_no ?? null;
+            $data['master_data']['supplier_width'] = $data['child_data']->first()->supplier_width ? trim(RemoveSpecialChar($data['child_data']->first()->supplier_width)) : '';
             $data['master_data']['gate_in_id'] = $gate_id;
 
             $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')->where('gate_in_id', $gate_id)->get();
@@ -203,6 +206,7 @@ class InitialInventoryController extends Controller
             });
             $data['file'] = DB::table('mbm_store_inventory.st_file')->where(['subject_id' => $gate_id, 'subject_type' => 'gate_in'])->get();
             $data['type'] = 'success';
+
             return $data;
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -210,26 +214,88 @@ class InitialInventoryController extends Controller
             return $data;
         }
     }
-    public function get_roll_info($import_master_id, $gate_id)
+    public function get_roll_info($gate_id)
     {
         try {
-            $data['color'] = DB::table('mbm_store_inventory.gate_in_details as a')
-                ->Join('mr_material_color as b', 'a.clr_id', 'b.clr_id')
-                ->where('a.gate_in_id', $gate_id)
-                ->select('b.clr_id', 'b.clr_name')
-                ->get();
-            $data['st_inspection_master'] = DB::table('mbm_store_inventory.st_inspection_master')->where('gi_id', $gate_id)->first();
+            $inspection_master = DB::table('mbm_store_inventory.st_inspection_master')->where('gi_id', $gate_id)->first();
+            $color = DB::table('mbm_store_inventory.gate_in_details as a')
+            ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
+            ->select('a.*','b.clr_id', 'b.clr_name')
+            ->where('a.gate_in_id',$gate_id)
+            ->get();
 
-            $data['inspection_roll'] = DB::table('mbm_store_inventory.st_inspection_fabric')
-                ->where('inspection_id', $data['st_inspection_master']->id)
-                ->select('id', 'inspection_id', 'sup_roll_no', 'roll_no', 'inv_width', 'act_width', 'lot_no', 'inv_yds', 'act_yds', 'clr_id', 'inv_point', 'inv_weight', 'inv_net_weight')
+            $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric')
+                ->where('inspection_id', $inspection_master->id)
+                ->select('id', 'inspection_id', 'sup_roll_no', 'roll_no', 'inv_width', 'act_width', 'lot_no',
+                 'inv_yds', 'act_yds', 'clr_id', 'inv_point', 'inv_weight', 'inv_net_weight')
                 ->get();
-            $color = material_color_by_id();
-            collect($data['inspection_roll'])->map(function ($q) use ($color) {
-                $q->clr_name = $color[$q->clr_id]->clr_name ?? null;
-                return $q;
-            });
+            if(!$inspection_roll->isEmpty())
+            {
+                $inspection_roll = collect($inspection_roll)->groupBy('clr_id')->all();
+                $color = collect($color)->groupBy('clr_id')->map(function($q) use ($inspection_master,$inspection_roll){
+                    $color = (object)[];
+                    $color->color = clone $q[0];
+                    $color->inspection_master = $inspection_master;
+                    $color->rolls = isset($inspection_roll[$q[0]->clr_id]) ? collect($inspection_roll[$q[0]->clr_id])->all() : [];
+                    if(count($color->rolls) != (int)$q[0]->roll_qty)
+                    {
+                        $remaining_roll = (int)$q[0]->roll_qty - count($color->rolls);
+                        $rolls = [];
+                        for ($i=0;$i< $remaining_roll;$i++) {
+                            $color->rolls[] = (object)[
+                                'id' => '',
+                                'inspection_id' => $inspection_master->id,
+                                'sup_roll_no' => '',
+                                'roll_no' => date('ymd').substr(number_format(time() * rand(), 0, '', ''), 0, 3),
+                                'inv_width' => $inspection_master->width,
+                                'act_width' => $inspection_master->width,
+                                'lot_no' => '',
+                                'inv_yds' => '',
+                                'act_yds' => '',
+                                'clr_id'  => $q[0]->clr_id,
+                                'clr_name'  => $q[0]->clr_name,
+                                'inv_point' => '',
+                                'inv_weight' => '',
+                                'inv_net_weight' => ''
+                            ];
+                        }
+                    }
+                    $color->active = false;
+                    return $color;
+                })->values();
 
+            }else{
+                $color = collect($color)->groupBy('clr_id')->map(function($q) use ($inspection_master){
+                    $color = (object)[];
+                    $color->color = clone $q[0];
+                    $color->inspection_master = $inspection_master;
+                    $color->rolls = [];
+                    for ($i=0;$i< (int)$q[0]->roll_qty;$i++) {
+                        $color->rolls[$i] = (object)[
+                            'id' => '',
+                            'inspection_id' => $inspection_master->id,
+                            'sup_roll_no' => '',
+                            'roll_no' => date('ymd').substr(number_format(time() * rand(), 0, '', ''), 0, 3),
+                            'inv_width' => $inspection_master->width,
+                            'act_width' => $inspection_master->width,
+                            'lot_no' => '',
+                            'inv_yds' => '',
+                            'act_yds' => '',
+                            'clr_id'  => $q[0]->clr_id,
+                            'clr_name'  => $q[0]->clr_name,
+                            'inv_point' => '',
+                            'inv_weight' => '',
+                            'inv_net_weight' => ''
+                        ];
+                    }
+                    $color->active = false;
+                    return $color;
+                })->values();
+            }
+            $color[0]->active = true;
+
+            // dd($color);
+            $data['roll_data'] = $color;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -238,7 +304,7 @@ class InitialInventoryController extends Controller
             return $data;
         }
     }
-    public function get_acc_info($import_master_id, $gate_id)
+    public function get_acc_info($gate_id)
     {
         try {
             DB::statement(DB::raw('set @type_one=1'));
@@ -306,40 +372,53 @@ class InitialInventoryController extends Controller
     }
     public function roll_store(Request $request)
     {
+        $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $st_inspection_master = $request->master_data;
-            $rollData = [
-                'inspection_id' => $st_inspection_master['id'],
-                'gi_child_id' => $st_inspection_master['gi_id'],
-                'sup_roll_no' => $request->roll_no,
-                'roll_no' => date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3),
-                'inv_width' => $st_inspection_master['width'],
-                'act_width' => $request->act_width,
-                'lot_no' => $request->shade,
-                'inv_yds' => $request->qty,
-                'act_yds' => $request->act_qty,
-                'clr_id' => $request->clr_id,
-                'inv_point' => $request->point,
-                'inv_weight' => $request->weight,
-                'inv_net_weight' => $request->net_weight,
-            ];
-            $id = DB::table('mbm_store_inventory.st_inspection_fabric')->insertGetId($rollData);
-            $rollData['id'] = $id;
-            $rollData['clr_name'] = material_color_by_id()[$rollData['clr_id']]->clr_name ?? null;
-            $data['roll_data'] = $rollData;
-            $total_act_yds = DB::table('mbm_store_inventory.st_inspection_fabric')->where('inspection_id', $st_inspection_master['id'])->sum('act_yds');
-            DB::table('mbm_store_inventory.st_inspection_master')->where('id', $st_inspection_master['id'])->update(['act_qty' => $total_act_yds]);
+            $counter = 0;
+            foreach ($request->data as $key => $color) {
+
+                foreach($color['rolls'] as $roll)
+                {
+
+                    $inspection_fabric = InspectionFabric::updateOrCreate([
+                        'inspection_id' => $color['inspection_master']['id'],
+                        'gi_child_id' => $color['color']['gate_in_id'],
+                        'roll_no' => $roll['roll_no'],
+                    ],[
+                        'inspection_id' => $color['inspection_master']['id'],
+                        'gi_child_id' => $color['color']['gate_in_id'],
+                        'sup_roll_no' => $roll['sup_roll_no'],
+                        'roll_no' => $roll['roll_no'],
+                        'inv_width' => $roll['inv_width'],
+                        'act_width' => $roll['act_width'],
+                        'inv_yds' => $roll['inv_yds'],
+                        'act_yds' => $roll['act_yds'],
+                        'clr_id' => $roll['clr_id'],
+                    ]);
+                    if($inspection_fabric)
+                    {
+                        $counter++;
+                    }
+                }
+
+                $total_act_yds = InspectionFabric::where('inspection_id',$color['inspection_master']['id'])->sum('act_yds');
+                InspectionMaster::findOrFail($color['inspection_master']['id'])->update(['act_qty' => $total_act_yds]);
+            }
+
+            if($counter > 0){
+                $data['type'] = 'success';
+                $data['message'] = 'Data Has Been Saved Successfully';
+            }else{
+                $data['message'] = 'Failed To Save Data';
+            }
+
             DB::commit();
-            $data['type'] = 'success';
-            $data['message'] = 'Roll Has Been Updated Successfully';
-            return $data;
         } catch (\Exception $e) {
             DB::rollback();
-            $data['type'] = 'error';
             $data['message'] = $e->getMessage();
-            return $data;
         }
+        return response()->json($data);
     }
     public function acc_store(Request $request)
     {

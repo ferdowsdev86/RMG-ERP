@@ -20,28 +20,11 @@
                                     <v-card-title class="custom-header">
                                         Initial Inventory List
                                         <v-spacer></v-spacer>
-                                        <v-text-field
-                                            class="search-modify"
-                                            v-model="search"
-                                            autofocus
-                                            append-icon="mdi-magnify"
-                                            label="Search"
-                                            single-line
-                                            hide-details
-                                        ></v-text-field>
+                                        <v-text-field class="search-modify" v-model="search" autofocus append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table
-                                        :headers="headers"
-                                        :items="filteredData"
-                                        :options.sync="options"
-                                        :items-per-page="10"
-                                        :search="search"
-                                        :server-items-length="totalDesserts"
-                                        :loading="loading"
-                                        class="elevation-2"
-                                    >
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
@@ -50,22 +33,21 @@
                                                 @click="
                                                     color_wise_insertion(item)
                                                 "
-                                                style="color: #3490dc"
+                                                style="color: #3490dc;"
                                             >
                                                 {{ item.gate_in_code }}
                                             </a>
                                         </template>
 
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                        >
-                                            <button v-if="item.mr_cat_id.split(',').includes('1')"
+                                        <template v-slot:item.actions="{ item }">
+                                            <button
+                                                v-if="item.mr_cat_id.split(',').includes('1')"
                                                 :disabled="
                                                     item.gate_in_status < 2
                                                         ? true
                                                         : false
                                                 "
-                                                @click="roll_entry_modal(item)"
+                                                @click="roll_entry_modal(item.gate_in_id)"
                                                 type="button"
                                                 class="btn btn-sm"
                                                 :class="
@@ -73,11 +55,14 @@
                                                         ? 'btn-secondary'
                                                         : 'btn-info'
                                                 "
-                                                data-toggle="tooltip" data-placement="top" title="Fabric Roll Entry"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Fabric Roll Entry"
                                             >
                                                 <i class="las la-list-ul"></i>
                                             </button>
-                                            <button v-if="item.mr_cat_id.split(',').includes('2')||item.mr_cat_id.split(',').includes('3')"
+                                            <button
+                                                v-if="item.mr_cat_id.split(',').includes('2')||item.mr_cat_id.split(',').includes('3')"
                                                 :disabled="
                                                     item.gate_in_status < 2
                                                         ? true
@@ -91,7 +76,9 @@
                                                         ? 'btn-secondary'
                                                         : 'btn-info'
                                                 "
-                                                data-toggle="tooltip" data-placement="top" title="Accessories Entry"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Accessories Entry"
                                             >
                                                 <i class="fa fa-tasks" aria-hidden="true"></i>
                                             </button>
@@ -106,27 +93,9 @@
                     <!-- start pi modal -->
                     <v-dialog v-model="dialog" persistent max-width="800px">
                         <v-card>
-                            <v-card-title
-                                class="modal-card-title"
-                                style="padding: 2px 24px 2px !important"
-                            >
-                                <div
-                                    class="d-flex justify-content-between"
-                                    style="
-                                        align-items: center;
-                                        padding-bottom: 2px;
-                                        width: 100%;
-                                        font-family: 'Times New Roman', serif;
-                                    "
-                                >
-                                    <h3
-                                        style="
-                                            color: #25a7b5;
-                                            font-weight: bold;
-                                            font-family: 'Times New Roman',
-                                                serif;
-                                        "
-                                    >
+                            <v-card-title class="modal-card-title" style="padding: 2px 24px 2px !important;">
+                                <div class="d-flex justify-content-between" style="align-items: center; padding-bottom: 2px; width: 100%; font-family: 'Times New Roman', serif;">
+                                    <h3 style="color: #25a7b5; font-weight: bold; font-family: 'Times New Roman', serif;">
                                         Initial Inventory
                                     </h3>
 
@@ -148,13 +117,7 @@
                                 <v-container class="px-0">
                                     <div class="row border">
                                         <div class="col-12">
-                                            <table
-                                                class="table table-sm table-bordered table-hover"
-                                                style="
-                                                    display: table;
-                                                    margin-bottom: 0rem;
-                                                "
-                                            >
+                                            <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
                                                 <thead></thead>
                                                 <tbody>
                                                     <tr>
@@ -162,25 +125,19 @@
                                                             ILC No
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.lc_number
-                                                            }}
+                                                            {{ fields.lc_number }}
                                                         </td>
                                                         <th scope="col">
                                                             Invoice No
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.imp_code
-                                                            }}
+                                                            {{ fields.imp_code }}
                                                         </td>
                                                         <th scope="col">
                                                             Gate In No
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.gate_in_code
-                                                            }}
+                                                            {{ fields.gate_in_code }}
                                                         </td>
                                                     </tr>
                                                     <tr>
@@ -188,9 +145,7 @@
                                                             Challan No
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.challan_no
-                                                            }}
+                                                            {{ fields.challan_no }}
                                                         </td>
                                                         <th scope="col">
                                                             PKG Qty
@@ -210,71 +165,35 @@
                                                             Value
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.pkg_value
-                                                            }}
+                                                            {{ fields.pkg_value }}
                                                         </td>
                                                         <th scope="col">
                                                             Ship Mode
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.shipping_mode_name
-                                                            }}
+                                                            {{ fields.shipping_mode_name }}
                                                         </td>
                                                         <th scope="col">
                                                             BL No
                                                         </th>
                                                         <td>
-                                                            {{
-                                                                fields.transp_doc_no1
-                                                            }}
+                                                            {{ fields.transp_doc_no1 }}
                                                         </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
                                         </div>
-                                        <div
-                                            class="col-12"
-                                            style="
-                                                padding-bottom: 0px !important;
-                                            "
-                                        >
-                                            <div v-if="inputField.mr_cat_id.split(',').includes('1')"
-                                                class="form-group has-float-label has-required"
-                                            >
-                                                <input
-                                                    type="number"
-                                                    v-model="inputField.width"
-                                                    class="form-control"
-                                                    id="width"
-                                                    placeholder="Please Enter Width"
-                                                    style="width: 225px"
-                                                />
-                                                <label for="width"
-                                                    >Width :</label
-                                                >
+                                        <div class="col-12" style="padding-bottom: 0px !important;">
+                                            <div v-if="inputField.mr_cat_id.split(',').includes('1')" class="form-group has-float-label has-required">
+                                                <input type="number" v-model="inputField.width" class="form-control" id="width" placeholder="Please Enter Width" style="width: 225px;" />
+                                                <label for="width">Width :</label>
                                             </div>
                                         </div>
                                         <div class="col-12">
-                                            <div
-                                                class="w-100 table-responsive"
-                                                style="max-height: 385px"
-                                            >
-                                                <table
-                                                    class="table table-sm table-bordered table-hover"
-                                                    style="
-                                                        display: table;
-                                                        margin-bottom: 0rem;
-                                                    "
-                                                >
+                                            <div class="w-100 table-responsive" style="max-height: 385px;">
+                                                <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
                                                     <thead>
-                                                        <tr
-                                                            class="sticky-top"
-                                                            style="
-                                                                background: aliceblue;
-                                                            "
-                                                        >
+                                                        <tr class="sticky-top" style="background: aliceblue;">
                                                             <th scope="col" v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
                                                                 Item
                                                             </th>
@@ -290,20 +209,10 @@
                                                             <th scope="col">
                                                                 UOM
                                                             </th>
-                                                            <th
-                                                                scope="col"
-                                                                style="
-                                                                    width: 105px;
-                                                                "
-                                                            >
+                                                            <th scope="col" style="width: 105px;">
                                                                 Qty
                                                             </th>
-                                                            <th v-if="inputField.mr_cat_id.split(',').includes('1')"
-                                                                scope="col"
-                                                                style="
-                                                                    width: 105px;
-                                                                "
-                                                            >
+                                                            <th v-if="inputField.mr_cat_id.split(',').includes('1')" scope="col" style="width: 105px;">
                                                                 Roll Qty
                                                             </th>
                                                         </tr>
@@ -312,9 +221,7 @@
                                                         <tr>
                                                             <td
                                                                 colspan="6"
-                                                                style="
-                                                                    text-align: center;
-                                                                "
+                                                                style="text-align: center;"
                                                                 v-if="
                                                                     inputField.pi_data ==
                                                                     0
@@ -330,29 +237,19 @@
                                                             :key="index"
                                                         >
                                                             <td v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
-                                                                {{
-                                                                    pi.item_name
-                                                                }}
+                                                                {{ pi.item_name }}
                                                             </td>
                                                             <td>
-                                                                {{
-                                                                    pi.clr_name
-                                                                }}
+                                                                {{ pi.clr_name }}
                                                             </td>
                                                             <td v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
-                                                                {{
-                                                                    pi.art_name
-                                                                }}
+                                                                {{ pi.art_name }}
                                                             </td>
                                                             <td>
-                                                                {{
-                                                                    pi.challan_qty
-                                                                }}
+                                                                {{ pi.challan_qty }}
                                                             </td>
                                                             <td>
-                                                                {{
-                                                                    pi.measurement_short_name
-                                                                }}
+                                                                {{ pi.measurement_short_name }}
                                                             </td>
                                                             <td>
                                                                 <input
@@ -362,9 +259,7 @@
                                                                     "
                                                                     class="form-control"
                                                                     autocomplete="off"
-                                                                    style="
-                                                                        text-align: center;
-                                                                    "
+                                                                    style="text-align: center;"
                                                                 />
                                                             </td>
                                                             <td v-if="inputField.mr_cat_id.split(',').includes('1')">
@@ -375,9 +270,7 @@
                                                                     "
                                                                     class="form-control"
                                                                     autocomplete="off"
-                                                                    style="
-                                                                        text-align: center;
-                                                                    "
+                                                                    style="text-align: center;"
                                                                 />
                                                             </td>
                                                         </tr>
@@ -387,10 +280,7 @@
                                         </div>
                                     </div>
 
-                                    <div
-                                        class="row"
-                                        style="justify-content: space-around"
-                                    >
+                                    <div class="row" style="justify-content: space-around;">
                                         <div
                                             class="col-4"
                                             v-for="(
@@ -398,12 +288,7 @@
                                             ) in inputField.file_data"
                                             :key="file_key"
                                         >
-                                            <img
-                                                class=""
-                                                :src="url + file.file"
-                                                alt="Image Not Found"
-                                                style="max-height: 150px"
-                                            />
+                                            <img class="" :src="url + file.file" alt="Image Not Found" style="max-height: 150px;" />
                                         </div>
                                     </div>
                                 </v-container>
@@ -538,18 +423,10 @@
                             </v-card-text>
                             <v-card-actions>
                                 <v-spacer></v-spacer>
-                                <v-btn
-                                    color="blue darken-1"
-                                    text
-                                    @click="dialog = false"
-                                >
+                                <v-btn color="blue darken-1" text @click="dialog = false">
                                     Close
                                 </v-btn>
-                                <v-btn
-                                    color="blue darken-1"
-                                    style="color: white"
-                                    @click="save"
-                                >
+                                <v-btn color="blue darken-1" style="color: white;" @click="save">
                                     Save
                                 </v-btn>
                             </v-card-actions>
@@ -559,20 +436,11 @@
                 </v-app>
             </div>
         </div>
-        <RollEntryModal
-            v-if="rollEntryModal"
-            :data="rollEntryData"
-            :item="rollEntrySelectedItem"
-            @hideModal="rollEntryModal = false"
-        />
-        <AccEntryModal
-            v-if="accEntryModal"
-            :data="accEntryData"
-            :item="accEntrySelectedItem"
-            @hideModal="accEntryModal = false"
-        />
+        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData"  @hideModal="rollEntryModal = false" />
+        <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" />
     </div>
 </template>
+
 <script>
 import RollEntryModal from "./RollEntryModal";
 import AccEntryModal from "./AccEntryModal";
@@ -887,14 +755,16 @@ export default {
                         this.inputField.file_data = Object.values(
                             response.data.file
                         );
+                        let master_data = response.data.master_data;
+                        console.log(master_data);
                         this.inputField.gate_in_id = item.gate_in_id;
                         this.inputField.mr_cat_id = item.mr_cat_id;
                         this.inputField.package = item.package;
                         this.inputField.import_master_id = item.id;
                         this.inputField.pkg_uom_id = item.pkg_uom_id;
-                        this.inputField.width = item.width;
+                        this.inputField.width = item.width ? item.width : master_data.supplier_width;
                         this.inputField.selected_index =
-                            this.tableData.indexOf(item);
+                        this.tableData.indexOf(item);
                         this.dialog = true;
                     }
                 });
@@ -919,6 +789,11 @@ export default {
                                 this.inputField.selected_index
                             ].width = this.inputField.width;
                             this.dialog = false;
+                            if(this.inputField.gate_in_id)
+                            {
+                                this.roll_entry_modal(this.inputField.gate_in_id);
+                            }
+
                         }
                     })
                     .catch((err) => {
@@ -926,20 +801,19 @@ export default {
                     });
             // }
         },
-        roll_entry_modal(item) {
+        roll_entry_modal(gate_in_id) {
+            this.rollEntryData = {};
             axios
                 .get(
                     this.url +
                         "/store_inventory/initial_inventory/get_roll_info/" +
-                        item.id +
-                        "/" +
-                        item.gate_in_id
+                        gate_in_id
                 )
                 .then((response) => {
                     if (response.data.type == "success") {
                         this.rollEntryModal = true;
-                        this.rollEntryData = response.data;
-                        this.rollEntrySelectedItem = item;
+                        this.rollEntryData = response.data.roll_data;
+                        // this.rollEntrySelectedItem = item;
                     }
                 });
         },
@@ -948,8 +822,6 @@ export default {
                 .get(
                     this.url +
                         "/store_inventory/initial_inventory/get_acc_info/" +
-                        item.id +
-                        "/" +
                         item.gate_in_id
                 )
                 .then((response) => {

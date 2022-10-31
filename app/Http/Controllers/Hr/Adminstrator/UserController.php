@@ -737,6 +737,8 @@ class UserController extends Controller
     {
       // $data['permissions'] = Permission::orderBy('module','asc')->get();
        $data['permissions'] = [];
+       $data['module'] = Permission::groupBy('module')->get();
+       
        return view('hr.adminstrator.add-permission', compact('data'));
     }
     public function excelDataUpload(Request $request)
@@ -807,12 +809,12 @@ class UserController extends Controller
         public function addPermission(Request $request)
         {
             //
+           
                 $data['status'] = false;
         
                 $validator = Validator::make($request->all(), [
                     "name" => "required",
                     "module" => "required",
-                    "groups" => "required"
                 ]);
         
                 if ($validator->fails()) {
@@ -822,26 +824,43 @@ class UserController extends Controller
                     return $data;
                 }
     
-                if(DB::table('permissions')->where([['name',$request->name],['module',$request->module],['groups',$request->groups]])->exists())
-                {
-                    $data["message"] = "This record already used!";
-                    return $data;
-                }
+              
         
                 DB::beginTransaction();
                 try {
+
+                    foreach($request->groupList as $x => $val) 
+                    {
+                        if(DB::table('permissions')->where([['name',$request->name],['module',$request->module],['groups',$val['groups']]])->exists())
+                        {
+                            $data["message"] = "This record already used!";
+                            return $data;
+                        }
+                        else{
+                            $validator = Validator::make($val,[
+                                "groups" => 'required'
+                            ]);
+                    
+                            if ($validator->fails()) {
+                                foreach ($validator->errors()->all() as $message) {
+                                    $data["message"][] = $message;
+                                }
+                                return $data;
+                            }
+                        }
                         $permission = new Permission();
                         $permission->name = $request->name;
-                        $permission->groups = $request->groups;
                         $permission->module = $request->module;
+                        $permission->groups = $val['groups'];
+                        $permission->created_at = date('Y-m-d H:i:s');
                         $permission->save();
+                       
+                      }
+                      
         
                     $data['status'] = true;
                     $data['message'] = 'Data Saved Successfully';
-        
-                  
-                    $data["value"] = $permission;
-        
+                    
                     DB::commit();
                 } catch (\Throwable $th) {
                     DB::rollback();

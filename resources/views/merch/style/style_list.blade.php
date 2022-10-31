@@ -9,35 +9,6 @@
         font-size: 12px;
         font-weight: bold;
     }
-    /* #example th:nth-child(3) input{
-      width: 65px !important;
-    }
-    #example th:nth-child(5) input{
-      width: 85px !important;
-    }
-    #example th:nth-child(4) input{
-      width: 140px !important;
-    }
-    #example th:nth-child(6) select{
-      width: 80px !important;
-    }
-    #example th:nth-child(7) input{
-      width: 80px !important;
-    }
-    #example th:nth-child(8) input{
-      width: 120px !important;
-    }
-    #example th:nth-child(9) input{
-      width: 60px !important;
-    }
-    #example th:nth-child(10){
-      width: 60px !important;
-    }
-
-    #example th:nth-child(11) input{
-      width: 70px !important;
-    } */
-
 
     #example th:nth-child(3) input{
       width: 90% !important;
@@ -171,8 +142,13 @@
       </div>
   </div>
 </div>
+
+@include('common.drop-down-menu')
+
 @push('js')
+
 <script type="text/javascript">
+
 var dt;
 $(document).ready(function(){
     var searchable = [2,3,4,5,6,7,8];
@@ -287,7 +263,8 @@ $(document).ready(function(){
                 {data: 'agent_name', name: 'agent_name'},
                 {data: 'status', name: 'status'},
                 // {data: 'status_with_color', name: 'status_with_color'},
-                {data: 'action', name: 'action', orderable: false, searchable: false}
+                {data: 'action', name: 'action', orderable: false, searchable: false},
+                // {data: 'hidden_action', name: 'hidden_action', visible: false},
             ],
 
             createdRow: (row, data, dataIndex, cells) => {
@@ -313,42 +290,23 @@ $(document).ready(function(){
                         e.stopPropagation();
                     });
                 });
-                // api.columns(selectable).every( function (i, x) {
-                //     var column = this;
-
-                //     var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
-                //         .appendTo($(column.header()).empty())
-                //         .on('change', function(e){
-                //             var val = $.fn.dataTable.util.escapeRegex(
-                //                 $(this).val()
-                //             );
-
-                //             //column.search(val ? '^'+val+'$' : '', true, true ).draw();
-                //             column.search(val ? ('^'+val.replace("'S","").replace( /&/g, '&amp;' )+'$'): '', true, true ).draw();
-
-				        //             e.stopPropagation();
-                //         });
-
-                //     $.each(dropdownList[i], function(j, v) {
-                //         select.append('<option value="'+v+'">'+v+'</option>')
-                //     });
-                // // }, 1000);
-                // });
+                
              }
        });
-  dt.on( 'draw', function () {
-    var totalRaw = dt.rows().count();
-    if(totalRaw < 3){
-      $('tr td:nth-child(13) .dropdown-menu').each(function (){
-        $(this).addClass('dropdown-inline-flex')
-      })
-    }else{
-      $('tr td:nth-child(13) .dropdown-menu').each(function (){
-        $(this).removeClass('dropdown-inline-flex')
-      })
-    }
-  });
+    dt.on( 'draw', function () {
+      var totalRaw = dt.rows().count();
+      if(totalRaw < 3){
+        $('tr td:nth-child(13) .dropdown-menu').each(function (){
+          $(this).addClass('dropdown-inline-flex')
+        })
+      }else{
+        $('tr td:nth-child(13) .dropdown-menu').each(function (){
+          $(this).removeClass('dropdown-inline-flex')
+        })
+      }
+    });
 });
+
 function showCostingApprovalHistory(stl_id) //
 {
     $("#right-modal-title").html('Style Costing Approval History');
@@ -394,6 +352,7 @@ function unlockStyle()
   }
 }
 </script>
+
 @endpush
 @endsection
 

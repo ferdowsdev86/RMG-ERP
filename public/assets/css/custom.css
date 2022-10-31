@@ -1699,3 +1699,20 @@ color:#2fa360 ;
     padding-right: 15px;
     padding-left: 15px;
 }
+.popover-text{
+  font-size: 14px;
+  padding: 8px 0px;
+  padding-left: 15px;
+  min-width: 250px;
+}
+.popover-text:hover{
+  background: #f1f1f1 !important
+}
+.popover-text i{    
+  font-size: 18px;
+  padding-right: 10px;
+  padding-top: 1px;
+}
+.disabled-color, .disabled-color i{
+    color: #c4c4c4;
+}

@@ -2725,7 +2725,7 @@ class ReportBuilderController extends Controller
                     ->orderBy('a.order_month', 'desc')
                     ->get());
 
-            $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
+            /*$MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                 ->select(
                     // 'a.company as unit',
                     DB::raw("CASE
@@ -2778,18 +2778,19 @@ class ReportBuilderController extends Controller
                 ->orderBy('b.erp_id', 'asc')
                 ->orderBy('a.yr', 'desc')
                 ->orderBy('a.mon', 'desc')
-                ->get();
+                ->get();*/
 
-            $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
+            // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
-            $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
+            // $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
 
-            $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
-                $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
-                return $q;
-            });
+            // $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
+            //     $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
+            //     return $q;
+            // });
 
-            $monthlyOrder = collect($erpOrders)->merge($oracle_orders)->sortByDesc('year');
+            // $monthlyOrder = collect($erpOrders)->merge($oracle_orders)->sortByDesc('year');
+            $monthlyOrder = collect($erpOrders)->sortByDesc('year');
 
             // dd($monthlyOrder);
             $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();

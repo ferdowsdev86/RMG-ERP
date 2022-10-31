@@ -43,6 +43,7 @@ class AccessoriesController extends Controller
                 "a.inspection_id",
                 "m.id"
             )
+            ->leftJoin("mbm_store_inventory.st_inventory as sti", "sti.item_inspection_id", "a.id")
             ->leftJoin("mbm_store_inventory.gate_in as g", "m.gi_id", "g.id")
             ->leftJoin("mr_style AS s", "g.mr_style_stl_id", "s.stl_id")
             ->leftJoin("mr_buyer AS b", "g.mr_buyer_b_id", "b.b_id")
@@ -50,6 +51,8 @@ class AccessoriesController extends Controller
             ->leftJoin("uom AS um", "gd.pi_uom_id", "um.id")
             ->leftJoin("hr_unit AS h", "g.unit_id", "h.hr_unit_id")
             ->leftJoin("users as u", "a.inspected_by", "u.id")
+            ->leftJoin('mbm_store_inventory.st_warehouse as stw','stw.id','sti.ware_house_id')
+            ->leftJoin('mbm_store_inventory.st_bin as stb','stb.id','sti.bin_id')
             ->where(function ($q) {
                 $q->where("a.inspection_result", 1)->orWhere(
                     "a.nc_inspection_result",
@@ -57,8 +60,14 @@ class AccessoriesController extends Controller
                 );
             })
             ->select(
+                "sti.item_inspection_id",
+                "stw.name as warehouse_name",
+                "stw.id as warehouse_id",
+                "stb.name as bin_name",
+                "stb.id as bin_id",
                 "a.nc_inspection_result as nc_inspection_result_status",
                 "a.inspection_result as inspection_result_status",
+                "a.acc_code",
                 "a.id",
                 "gd.clr_id",
                 "g.id as gate_in_id",
@@ -121,7 +130,7 @@ class AccessoriesController extends Controller
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
-            "ware_house_id" => "required",
+            "warehouse_id" => "required",
             "bin_id" => "required",
         ]);
 
@@ -134,10 +143,15 @@ class AccessoriesController extends Controller
 
         DB::beginTransaction();
         try {
-            $storeData = StInventory::updateOrCreate([
+            $storeData = StInventory::updateOrCreate(
+                [
+                    'item_inspection_id' => $input['item_inspection_id'],
+                    'inspection_type' => 'Accessories',
+                ],
+                [
                 "item_inspection_id" => $input["item_inspection_id"],
                 "inspection_id" => $input["inspection_id"],
-                "ware_house_id" => $input["ware_house_id"],
+                "ware_house_id" => $input["warehouse_id"],
                 "bin_id" => $input["bin_id"],
                 "gate_in_id" => $input["gate_in_id"],
                 "clr_id" => $input["clr_id"],
@@ -166,24 +180,31 @@ class AccessoriesController extends Controller
                     "a.inspection_id",
                     "m.id"
                 )
-                ->leftJoin(
-                    "mbm_store_inventory.gate_in as g",
-                    "m.gi_id",
-                    "g.id"
-                )
+                ->leftJoin("mbm_store_inventory.st_inventory as sti", "sti.item_inspection_id", "a.id")
+                ->leftJoin("mbm_store_inventory.gate_in as g", "m.gi_id", "g.id")
                 ->leftJoin("mr_style AS s", "g.mr_style_stl_id", "s.stl_id")
                 ->leftJoin("mr_buyer AS b", "g.mr_buyer_b_id", "b.b_id")
                 ->leftJoin("mr_supplier AS sp", "g.mr_supplier_id", "sp.sup_id")
                 ->leftJoin("uom AS um", "gd.pi_uom_id", "um.id")
                 ->leftJoin("hr_unit AS h", "g.unit_id", "h.hr_unit_id")
                 ->leftJoin("users as u", "a.inspected_by", "u.id")
+                ->leftJoin('mbm_store_inventory.st_warehouse as stw','stw.id','sti.ware_house_id')
+                ->leftJoin('mbm_store_inventory.st_bin as stb','stb.id','sti.bin_id')
                 ->where(function ($q) {
                     $q->where("a.inspection_result", 1)->orWhere(
                         "a.nc_inspection_result",
                         1
                     );
                 })
+                ->where('a.id',$input['item_inspection_id'])
+                ->where('sti.inspection_type','Accessories')
                 ->select(
+                    "stw.name as warehouse_name",
+                    "stw.id as warehouse_id",
+                    "stb.name as bin_name",
+                    "stb.id as bin_id",
+                    "a.nc_inspection_result as nc_inspection_result_status",
+                    "a.inspection_result as inspection_result_status",
                     "a.id",
                     "gd.clr_id",
                     "g.id as gate_in_id",
@@ -215,9 +236,7 @@ class AccessoriesController extends Controller
                     "i.item_name",
                     "gd.receive_qty",
                     "u.name"
-                )
-                ->orderByDesc("a.id")
-                ->first();
+                )->first();
 
             DB::commit();
             return response()->json($data);

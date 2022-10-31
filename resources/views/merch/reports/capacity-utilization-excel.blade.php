@@ -44,7 +44,7 @@
                 @endforeach
 
                 <td></td>
-                <td>{{ $data['byrTotal'][$u][$b]->bTotal }}</td>
+                <td>{{ $data['byrTotal'][$u][$b]->bTotal??0 }}</td>
             </tr>
         @endforeach
         <tr>

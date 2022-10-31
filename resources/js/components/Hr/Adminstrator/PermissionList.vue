@@ -20,7 +20,7 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
+                                    <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
@@ -95,11 +95,33 @@
                                             </div>
                                             <div class="col-12">
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" id="module" v-model="fields.module" placeholder="module" autocomplete="off" />
+                                                    <v-select v-model="fields.module" :options="moduleList" label="module" :reduce="(module) => module.module" placeholder="Choose module..."></v-select>
+
+                                                    <!-- <input type="text" class="form-control" id="module" v-model="fields.module" placeholder="module" autocomplete="off" /> -->
                                                     <label for="module">Module</label>
                                                 </div>
                                             </div>
-                                            <div class="col-12">
+                                            <div class="col-12" v-if="modalType == 'Add'">
+                                                <div class="row" v-for="(group,i) in fields.groupList" :key="i">
+                                                    <div class="col-11">
+                                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                            <input class="form-control" :id="'documents_address'" v-model="group.groups" autocomplete="off" />
+                                                            <label :for="'documents_address'">Groups</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-1">
+                                                        <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeShippingDocumentRow(i)">
+                                                            <i class="ace-icon fa fa-trash"></i>
+                                                        </button>
+
+                                                        <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addShippingDocumentRow">
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" v-if="modalType == 'Update'">
                                                 <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                     <input type="text" class="form-control" id="groups" v-model="fields.groups" placeholder="groups" autocomplete="off" />
                                                     <label for="groups">Groups</label>
@@ -125,6 +147,10 @@
         name: "tapeColor",
         data() {
             return {
+                url: window.location.origin,
+                loading: true,
+                totalDesserts: 0,
+                options: {},
                 dialogDelete: false,
                 dialogExcel: false,
                 dialog: false,
@@ -134,7 +160,7 @@
                 fields: {
                     name: "",
                     module: "",
-                    groups: "",
+                    groupList: [{ groups: "" }],
                 },
                 fieldsEdit: {
                     name: "",
@@ -142,6 +168,7 @@
                     groups: "",
                 },
                 search: "",
+
                 headers: [
                     {
                         text: "SL",
@@ -183,16 +210,30 @@
                         value: "actions",
                         align: "center",
                         //   width: "25%",
-                        filterable: true,
+                        sortable: false,
                         divider: true,
+                        class: "custom-header",
                     },
                 ],
                 tableData: [],
+                moduleList: [],
             };
         },
         props: ["attributes"],
         created() {
             this.tableData = this.attributes.permissions;
+            this.moduleList = this.attributes.module;
+        },
+        watch: {
+            options: {
+                handler() {
+                    this.getDataLoad();
+                },
+                deep: true,
+            },
+            search() {
+                this.getDataLoad();
+            },
         },
         computed: {
             filteredData() {
@@ -208,9 +249,47 @@
             },
         },
         methods: {
+            getDataLoad() {
+                this.loading = true;
+                let self = this;
+
+                const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+                axios
+                    .get(this.url + "/hr/adminstrator/user/add-permission/list", {
+                        params: {
+                            search: self.search,
+
+                            columns: self.headers,
+                            sortBy: sortBy[0],
+                            sortDesc: sortDesc[0],
+                            page: page,
+                            itemsPerPage: itemsPerPage,
+                        },
+                    })
+                    .then((response) => {
+                        // console.log(response.data);
+                        self.tableData = response.data.data;
+                        self.totalDesserts = response.data.total;
+                        self.loading = false;
+                    })
+                    .catch((error) => {
+                        $(".app-loader").hide();
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
             excelDataUpload() {
                 this.dialogExcel = true;
             },
+            addShippingDocumentRow() {
+                this.fields.groupList.push({ groups: "" });
+            },
+            removeShippingDocumentRow(index) {
+                if (this.fields.groupList.length !== 1) {
+                    this.fields.groupList.splice(index, 1);
+                }
+            },
+
             onExcelFile(e) {
                 this.file_upload = e.target.files[0];
                 console.log(this.file_upload);
@@ -219,11 +298,11 @@
                 this.fields = {
                     name: "",
                     module: "",
-                    groups: "",
+                    groupList: [{ groups: "" }],
                 };
                 this.dialog = true;
                 this.modalType = "Add";
-                this.modalTitle = `Add Permission`;
+                this.modalTitle = "Add Permission";
             },
 
             excelDataSave() {
@@ -239,9 +318,7 @@
                     console.log(response.data.id);
 
                     if (response.data.status === true) {
-                        for (let i = 0; i < Object.values(response.data.value).length; i++) {
-                            this.filteredData.unshift(response.data.value[i]);
-                        }
+                        this.getDataLoad();
                         this.dialogExcel = false;
                     }
 
@@ -256,7 +333,7 @@
                 this.fields.index = k;
                 this.dialog = true;
                 this.modalType = "Update";
-                this.modalTitle = `Edit`;
+                this.modalTitle = "Edit";
             },
 
             update() {
@@ -287,14 +364,14 @@
                 axios.post("/hr/adminstrator/user/add-permission/add", this.fields).then((response) => {
                     console.log(this.filteredData);
                     if (response.data.status === true) {
-                        this.filteredData.unshift(response.data.value);
-
+                        // this.filteredData.unshift(response.data.value);
+                        this.getDataLoad();
                         this.dialog = false;
                     }
                     this.fields = {
                         name: "",
                         module: "",
-                        groups: "",
+                        groupList: [{ groups: "" }],
                     };
 
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");

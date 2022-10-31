@@ -33,9 +33,9 @@ Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 		Route::get('role/sync-permission', 'RolesController@syncPermission');
 		Route::get('user/add-permission', 'UserController@addPermissionList');
 		Route::Post('user/add-permission/add', 'UserController@addPermission');
+		Route::get('user/add-permission/list', 'UserController@list');
 		Route::patch('user/add-permission/{id}', 'UserController@updatePermission');
 		Route::post('user/add-permission/excel_data_upload', 'UserController@excelDataUpload');
-	
 		
 	});
 
@@ -763,6 +763,8 @@ Route::group(['middleware' => 'permission:Manage Employee|Assign Benifit'], func
 	Route::get('hr/payroll/employee-benefit','Hr\Recruitment\BenefitController@benefits');
 	Route::post('hr/recruitment/operation/benefits','Hr\Recruitment\BenefitController@benefitStore');
 	Route::get('hr/recruitment/get_benefit_by_id','Hr\Recruitment\BenefitController@getBenefitByID');
+	Route::post('hr/payroll/employee-benefit/excel_data_upload','BenefitController@excelDataUpload')->name('exceldataupload');
+
 });
 // production bonus section
 Route::get('hr/operation/production-bonus','Hr\Operation\VoucherController@productionBonus');

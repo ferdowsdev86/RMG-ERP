@@ -65,7 +65,7 @@
                                                 <tr>
                                                     <td width="70%"><b>Buyer:</b> {{fields.buyer_id ?buyerList[fields.buyer_id].b_name: ''}}</td>
 
-                                                    <td width="30%"><b>Roll No:</b> {{fields.roll_no}}</td>
+                                                    <td width="30%"><b>Accessories Code:</b> {{fields.acc_code}}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -75,13 +75,13 @@
                                         <div class="row">
                                             <div class="col">
                                                 <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.ware_house_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse"> </v-select>
+                                                    <v-select v-model="fields.warehouse_id" :options="wareHouseList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Warehouse" @input="getBinInfoIdWise"> </v-select>
                                                     <label for="sub_category">Ware House Name</label>
                                                 </div>
                                             </div>
                                             <div class="col">
                                                 <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin"> </v-select>
+                                                    <v-select v-model="fields.bin_id" :options="binList" label="name" :reduce="sub_category=>sub_category.id" placeholder="Select Bin" @input="getWareHouseInfoIdWise"> </v-select>
                                                     <label for="sub_category">Bin Name </label>
                                                 </div>
                                             </div>
@@ -122,7 +122,7 @@
                 fields: {
                     item_inspection_id: "",
                     inspection_id: "",
-                    ware_house_id: "",
+                    warehouse_id: "",
                     bin_id: "",
                     gate_in_id: "",
                     style_id: "",
@@ -159,6 +159,13 @@
                     {
                         text: "Ware house",
                         value: "warehouse_name",
+                        align: "center",
+                        filterable: false,
+                        divider: true,
+                    },
+                    {
+                        text: "Bin",
+                        value: "bin_name",
                         align: "center",
                         filterable: false,
                         divider: true,
@@ -279,9 +286,9 @@
         methods: {
             addFinalInventory(data, k) {
                 this.tableIndex = k;
-                this.fields.item_inspection_id = data.id;
+                this.fields.item_inspection_id = data.item_inspection_id;
                 this.fields.inspection_id = data.id;
-                this.fields.ware_house_id = data.ware_house_id;
+                this.fields.warehouse_id = data.warehouse_id;
                 this.fields.bin_id = data.bin_id;
                 this.fields.gate_in_id = data.gate_in_id;
                 this.fields.style_id = data.style_id;
@@ -290,7 +297,8 @@
                 this.fields.challan_no = data.challan_no;
                 this.fields.stl_no = data.stl_no;
                 this.fields.clr_id = data.clr_id;
-
+                this.fields.acc_code = data.acc_code;
+              
                 this.getWarehouseInfo();
                 this.getBinInfo();
                 this.dialog = true;
@@ -317,8 +325,36 @@
                         console.log(error);
                     });
             },
+            getBinInfoIdWise() {
+                // console.log(this.fields.warehouse_id);
+                let wareHouseId = this.fields.warehouse_id;
+                axios
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId)
+                    .then((response) => {
+                        this.binList = response.data;
+                        this.fields.bin_id = "";
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
+            getWareHouseInfoIdWise() {
+                // console.log(this.fields.warehouse_id);
+                let binId = this.fields.bin_id;
+                axios
+                    .get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId)
+                    .then((response) => {
+                        // console.log(response.data);
+                        this.fields.warehouse_id = response.data.warehouse_id;
+                    })
+                    .catch((error) => {
+                        $.notify("Something wrong, please try again!", "error");
+                        console.log(error);
+                    });
+            },
             addtoFinalInventory() {
-                // console.log(this.fields.ware_house_id);
+                // console.log(this.fields.warehouse_id);
                 axios
                     .post(this.url + "/store_inventory/final_inventory/accessories", this.fields)
                     .then((response) => {
@@ -327,15 +363,18 @@
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
 
-                            // console.log(this.tableData[k])
-                            this.tableData[k] = response.data.value;
-
+                            console.log(response.data.value)
+                            this.tableData[k].warehouse_name = response.data.value.warehouse_name;
+                            this.tableData[k].bin_name = response.data.value.bin_name;
+                            this.tableData[k].warehouse_id = response.data.value.warehouse_id;
+                            this.tableData[k].bin_id = response.data.value.bin_id;
+                          
                             this.dialog = false;
                             this.search = "";
                             this.fields = {
                                 item_inspection_id: "",
                                 inspection_id: "",
-                                ware_house_id: "",
+                                warehouse_id: "",
                                 bin_id: "",
                                 gate_in_id: "",
                                 style_id: "",

@@ -95,8 +95,8 @@
                         divider: true,
                     },
                     {
-                        text: "Item",
-                        value: "item",
+                        text: "Type",
+                        value: "inspection_type",
                         align: "center",
                         //   width: "20%",
                         filterable: true,

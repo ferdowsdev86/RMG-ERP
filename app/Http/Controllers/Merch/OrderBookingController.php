@@ -782,7 +782,7 @@ class OrderBookingController extends Controller
                                 // if($bd->depends_on == 3){
                                 //     $cs->poSize = $poSizeGroup;
                                 // }
-                                if($bd->depends_on == 3 && $bd->item_name != 'Zipper'){
+                                if($bd->depends_on == 3 && $bd->item_name != 'Zipper' && $bd->item_name != 'Hidden Zipper'){
                                     $cs->poSize = $poSizeGroup;
                                 }
 
@@ -1610,6 +1610,7 @@ class OrderBookingController extends Controller
                         $size = $k;
                     }
                     // dd($style_reference);
+                    // dd($style_reference,$size,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
                     if($style_reference)
                     {
                         $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';

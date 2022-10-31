@@ -1630,13 +1630,15 @@ class ReportBuilderController extends Controller
                 return collect($p)->groupBy('b_name', true);
             });
 
-        
-        $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months){
-            return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey){
-                return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders) {
+        $bryShortCode = $buyer->pluck('b_id', 'b_shortname');
+        $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
+            return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
+                return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {
                     $rQty = $q[$x]->r_qty??0;
                     $orders = $getOrders[$ukey][$bkey]??[];
-                    $bId = $q[$x]->b_id??'';
+                    // $bId = $q[$x]->b_id??'';
+                    $bId = $q[$x]->b_id??$bryShortCode[$bkey];
+                    
                     if(count($orders) > 0){
                         $ordQty = (collect($orders)->where('monthyear', $x)->sum('order_qty') ?? 0);
                         $ordSah = round(collect($orders)->where('monthyear', $x)->sum('order_sah') ?? 0);
@@ -1817,6 +1819,7 @@ class ReportBuilderController extends Controller
                 return $q;
             }
         })->filter();
+        
         $data['report_other_unit'] = collect($mornthbyr)->map(function($q, $k){
             if(!in_array($k, ['MBM', 'CEIL', 'AQL'])){
                 return $q;
@@ -2644,7 +2647,8 @@ class ReportBuilderController extends Controller
             $oracleMonYear = [];
 
             if (isset($month_year) && !empty($month_year)) {
-                $erpMonYear[] = explode('-', $month_year)[1].'-'.(int) date('m',strtotime(explode('-', $month_year)[0]));
+                // $erpMonYear[] = explode('-', $month_year)[1].'-'.(int) date('m',strtotime(explode('-', $month_year)[0]));
+                $erpMonYear[] = date('Y-n', strtotime($month_year));
                 $oracleMonYear[] = substr(explode('-', $month_year)[1], 2, 2).'-'.explode('-', $month_year)[0];
 
             } else {
@@ -2666,7 +2670,7 @@ class ReportBuilderController extends Controller
                 $fromErpMonYear = $erpMonYear[0];
                 $toErpMonYear = $erpMonYear[0];
             }
-
+            
             $erpOrders = collect(DB::table('mr_order_entry as a')
                     ->select(
                         'e.hr_unit_short_name as unit',
@@ -2724,7 +2728,7 @@ class ReportBuilderController extends Controller
                     ->orderBy('a.order_year', 'desc')
                     ->orderBy('a.order_month', 'desc')
                     ->get());
-
+            
             /*$MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                 ->select(
                     // 'a.company as unit',

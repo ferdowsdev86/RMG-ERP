@@ -779,7 +779,8 @@ function check_all() {
                       amendment_id:amendment_id,
                       fromDate:from_date,
                       toDate:to_date,
-                      brand:brand
+                      brand:brand,
+                      contract_id:sales_contract_id
                     },
                     success: function(data)
                     {

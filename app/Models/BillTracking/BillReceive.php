@@ -5,6 +5,7 @@ namespace App\Models\BillTracking;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\BillTracking\Setup\TransportName;
 
 class BillReceive extends Model
 {
@@ -37,6 +38,10 @@ class BillReceive extends Model
     public function bill()
     {
         return $this->belongsTo(BillType::class,'bill_receive_type','id');
+    }
+    public function transport_name()
+    {
+        return $this->belongsTo(TransportName::class,'supplier_id','id');
     }
 
    

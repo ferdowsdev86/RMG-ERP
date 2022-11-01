@@ -7,10 +7,12 @@
           <div class="panel-heading d-flex justify-content-between">
             
             <h4 class="card-title text-primary ">Chemical Inventory Dashboard </h4>
+
+            
       
           </div>
           <div class="panel-body">
-            <store></store>
+            <!-- <store></store> -->
           </div>
         </div>
         

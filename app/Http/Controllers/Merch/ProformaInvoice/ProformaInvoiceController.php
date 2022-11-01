@@ -2,30 +2,32 @@
 
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
-use App\Http\Controllers\Controller;
+use App\User;
 use App\Models\Hr\Unit;
-use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
+use App\Models\Merch\Style;
 use App\Models\Merch\MrFile;
+use App\Models\Merch\Season;
+use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Commercial\PiForwardDetails;
-use App\Models\Merch\OrderBomCostingBooking;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingPi;
-use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\ProductType;
 use App\Models\Commercial\CmPiBom;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\MrOrderBooking;
 use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\Season;
-use App\Models\Merch\Style;
+use App\Models\Merch\BomOtherCosting;
+use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\MrPiItemUnitPrice;
-use Illuminate\Support\Facades\Validator;
 use DB, ACL, DataTables, Form, stdClass;
-use Illuminate\Http\Request;
+use App\Models\Merch\OrderOperationNCost;
+use Illuminate\Support\Facades\Validator;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Commercial\PiForwardDetails;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\NotifyWithEmail;
 
 class ProformaInvoiceController extends Controller
 {
@@ -153,22 +155,55 @@ class ProformaInvoiceController extends Controller
 					'a.pi_no',
 					'a.mr_supplier_sup_id',
 					'a.total_pi_qty',
+					'a.total_pi_value',
 					'a.pi_category',
 					'sm.shipping_mode_name as ship_mode',
 					'a.pi_date',
-					'a.pi_status'
+					'a.status',
+                    DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
+                     WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
+                    DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
+                     WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi")
 				])
 
 				->orderBy('a.id','DESC')
 				->get();
 
 		$supplier = supplier_by_id();
-		// dd($data);
 
 		return DataTables::of($data)->addIndexColumn()
+                ->editColumn('pi_no', function($data){
+                    return "<a href=" . url('merch/proforma_invoice/view/' . $data->pi_no) . ">".$data->pi_no."</a>";
+                })
+                ->editColumn('booking_no', function($data){
+                    return "<a href=" . url('merch/order_po_booking/booking_report/' . $data->booking_no) . ">".$data->booking_no."</a>";
+                })
 				->addColumn('supplier', function($data)use($supplier){
 					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
 				})
+				->addColumn('sales_contract_no', function($data){
+					$order_ids = DB::table('cm_pi_details')->where('pi_id',$data->id)->pluck('order_id');
+                    $sales_contract_no = '';
+                    if(count($order_ids) > 0)
+                    {
+                        $sales_contract = DB::table('cm_sales_contract_order as sco')
+                                        ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+                                        ->whereIn('sco.mr_order_entry_order_id',$order_ids)
+                                        ->select('sc.lc_contract_no')
+                                        ->get();
+                        if(!$sales_contract->isEmpty())
+                        {
+                            $sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+                        }
+                    }
+                    return $sales_contract_no;
+				})
+				->addColumn('btb_status', function($data){
+                    return $data->btb_child_pi ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
+				})
+                ->addColumn('status', function ($data) {
+                    return $data->status == 1 ? '<span class="label bg-success">Sent</span>' : '<span class="label bg-danger">Pending</span>';
+                })
 				->addColumn('action', function($data){
 					$action_buttons=" <center><div class=\"btn-group \">
 
@@ -191,17 +226,55 @@ class ProformaInvoiceController extends Controller
 
 						</a>
 
+                        <a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
+                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
+                        </a>
 
 
 					</div>
 
 				</div></center>";
 					return $action_buttons;
-
 				})
-				->rawColumns(['action','supplier'])
+				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','status'])
 				->toJson();
 	}
+
+    public function transfer_to_commercial($id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $pi_master = CmPiMaster::findOrFail($id);
+            $pi_master->update([
+                'status' => 1,
+                'sent_by' => auth()->user()->id,
+                'sent_date' => date('Y-m-d'),
+            ]);
+            DB::commit();
+            if ($pi_master->status == 1) {
+
+                    $data['btn_link'] = url('commercial/import/pi/view/' . $id);
+                    $data['subject'] = "New Proforma Invoice No. $pi_master->pi_no";
+                    $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> sent.';
+                    $users = User::permission('PI Created Notification')->get();
+                    if (!$users->isEmpty()) {
+                        foreach ($users as $user) {
+                            $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    $data['type'] = 'success';
+                    $data['message'] = "PI No. $pi_master->pi_no Successfully sent to commercial";
+            } else {
+                $data['message'] = 'Failed To Transfer PI. Try Again!';
+            }
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 
 
 	public function showForm()
@@ -596,7 +669,7 @@ class ProformaInvoiceController extends Controller
 			}else{
 				$piMaster->ship_mode = '';
 			}
-			
+
 			 $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
 			 $pi_files = collect(DB::table('mr_file')->where([
 				 'subject_id'=> $pi_id,

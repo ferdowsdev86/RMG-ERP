@@ -288,6 +288,7 @@ class PiForwardingController extends Controller
 					'a.pi_no',
 					'a.mr_supplier_sup_id',
 					'a.total_pi_qty',
+					'a.total_pi_value',
 					'a.pi_category',
 					'sm.shipping_mode_name as ship_mode',
 					'a.pi_date',
@@ -295,6 +296,7 @@ class PiForwardingController extends Controller
                     'a.status',
                     'b.sup_name as supplier'
 				])
+                ->where('a.status',1)
 				->orderBy('a.id','DESC')
 				->get();
 
@@ -305,9 +307,25 @@ class PiForwardingController extends Controller
             if($piFile->where('subject_id',$q->id)->first()){
                 $q->file_exists = true;
             }
+            $order_ids = DB::table('cm_pi_details')->where('pi_id',$q->id)->pluck('order_id');
+            $q->sales_contract_no = '';
+            if(count($order_ids) > 0)
+            {
+                $sales_contract = DB::table('cm_sales_contract_order as sco')
+                                ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+                                ->whereIn('sco.mr_order_entry_order_id',$order_ids)
+                                ->select('sc.lc_contract_no')
+                                ->get();
+                if(!$sales_contract->isEmpty())
+                {
+                    $q->sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+                }
+            }
+            $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id',$q->id)->exists() ? true : false;
+
             return $q;
         });
-
+        // dd($data);
          return view ('commercial/import/pi/pi_forwarding_list', compact('data'));
     }
 

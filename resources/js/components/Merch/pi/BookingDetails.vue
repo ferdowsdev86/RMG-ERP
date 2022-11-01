@@ -2,7 +2,7 @@
     <div class="load-costing">
         <div class="page-content content-show table-section-content" id="booking-details">
             <div class="panel panel-info border-panel">
-                <div class="panel-heading">Order Booking For - <b>{{ summary.supplier_name }}</b></div>
+                <div class="panel-heading">PI Details<b></b></div>
                 <div class="panel-body">
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
@@ -75,8 +75,8 @@
                                                     <th class="vertical-align" width="120">Unit Price</th>
                                                     <th class="vertical-align" width="120">Total Price</th>
                                                     <th class="vertical-align" width="80">Price Variation</th>
-                                                    <th class="vertical-align" width="100">Required Qty</th>
-                                                    <th class="vertical-align" width="140">Booking Qty</th>
+                                                    <th class="vertical-align" width="100">Booking Qty</th>
+                                                    <th class="vertical-align" width="140">PI Qty</th>
                                                     <th class="vertical-align" width="120">Required Value</th>
                                                 </tr>
                                             </thead>

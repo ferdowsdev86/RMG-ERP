@@ -1716,3 +1716,7 @@ color:#2fa360 ;
 .disabled-color, .disabled-color i{
     color: #c4c4c4;
 }
+
+.has-float-label label, .has-float-label>span {
+    z-index: 0;
+}

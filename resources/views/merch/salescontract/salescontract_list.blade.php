@@ -13,29 +13,29 @@
         font-weight: bold;
     }
 
-    #dataTables th:nth-child(2) input {
+    #example th:nth-child(2) input {
         width: 100% !important;
     }
 
-    #dataTables th:nth-child(3) input {
+    #example th:nth-child(3) input {
         width: 100% !important;
     }
 
-    #dataTables th:nth-child(4) input {
+    #example th:nth-child(4) input {
         width: 100% !important;
     }
-    #dataTables th:nth-child(5) input {
-        width: 100% !important;
-    }
-
-    #dataTables th:nth-child(6) input {
-        width: 100% !important;
-    }
-    #dataTables th:nth-child(7) input {
+    #example th:nth-child(5) input {
         width: 100% !important;
     }
 
-    #dataTables th:nth-child(8) input {
+    #example th:nth-child(6) input {
+        width: 100% !important;
+    }
+    #example th:nth-child(7) input {
+        width: 100% !important;
+    }
+
+    #example th:nth-child(8) input {
         width: 100% !important;
     }
 
@@ -92,7 +92,7 @@
                         @include('inc/message')
                         <div class="row">
                             <div class="col-xs-12 table-responsive">
-                                <table id="dataTables" class="table table-striped table-bordered" style="display: block; overflow-x: auto; width: 100%;">
+                                <table id="example" class="table table-striped table-bordered" style="display: block; overflow-x: auto; width: 100%;">
                                     <thead>
                                         <tr>
                                             <th width="5%">SL</th>
@@ -140,9 +140,10 @@
         </div>
     </div>
 </div>
+@include('common.drop-down-menu')
 @push('js')
 <script type="text/javascript">
-            var table;
+            var dt;
             $(document).ready(function () {
 
                 var searchable = [1,2, 4, 3,5, 6,7];
@@ -155,7 +156,7 @@
                     '7': ['ELC', 'Contract'],
                 };
 
-               table =  $('#dataTables').DataTable({
+               dt =  $('#example').DataTable({
                     order: [], //reset auto order
                     processing: true,
                     responsive: false,
@@ -278,7 +279,7 @@
                         $.notify(data.message,data.type);
                         if(data.type == 'success')
                         {
-                            table.ajax.reload(null, false);
+                            dt.ajax.reload(null, false);
                         }
                     }
                 });

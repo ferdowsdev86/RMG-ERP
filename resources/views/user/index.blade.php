@@ -1,4 +1,4 @@
-@extends('user.layout')
+@extends('user.blade-layout')
 @section('title', 'User Dashboard')
 @section('main-content')
 @push('css')

@@ -154,6 +154,7 @@
   </div>
 </div>
 
+@include('common.drop-down-menu')
 
 @endsection
 
@@ -430,7 +431,8 @@ $(document).ready(function(){
             { data: 'costing_status', name: 'costing_status' },
             { data: 'po_status', name: 'po_status' },
             { data: 'status', name: 'status' },
-            { data: 'action', name: 'action', orderable: false, searchable: false }
+            { data: 'action', name: 'action', orderable: false, searchable: false },
+
         ],
         createdRow: (row, data, dataIndex, cells) => {
                 // $(cells[10]).addClass([data.po_status_color,'text-center']);

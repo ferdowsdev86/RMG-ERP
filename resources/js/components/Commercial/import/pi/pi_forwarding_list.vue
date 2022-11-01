@@ -25,10 +25,65 @@
                                     <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
-                                        :items-per-page="5"
+                                        :items-per-page="10"
                                         :search="search"
                                         class="elevation-2"
                                     >
+                                        <template
+                                            v-slot:header.sales_contract_no="{ header }"
+                                        >
+                                            {{ header.text }}
+                                            <v-menu
+                                                offset-y
+                                                :close-on-content-click="false"
+                                            >
+                                                <template
+                                                    v-slot:activator="{
+                                                        on,
+                                                        attrs,
+                                                    }"
+                                                >
+                                                    <v-btn
+                                                        icon
+                                                        v-bind="attrs"
+                                                        v-on="on"
+                                                    >
+                                                        <v-icon
+                                                            small
+                                                            :color="
+                                                                filterSalesContractNo
+                                                                    ? '#089bab'
+                                                                    : ''
+                                                            "
+                                                        >
+                                                            mdi-filter
+                                                        </v-icon>
+                                                    </v-btn>
+                                                </template>
+                                                <div
+                                                    style="
+                                                        background-color: white;
+                                                        width: 280px;
+                                                    "
+                                                >
+                                                    <v-text-field
+                                                        v-model="filterSalesContractNo"
+                                                        autofocus
+                                                        class="pa-4"
+                                                        type="text"
+                                                        label="Enter the search term"
+                                                    ></v-text-field>
+                                                    <v-btn
+                                                        @click="filterSalesContractNo = ''"
+                                                        small
+                                                        text
+                                                        color="primary"
+                                                        class="ml-2 mb-2"
+                                                        >Clean</v-btn
+                                                    >
+                                                </div>
+                                            </v-menu>
+                                        </template>
                                         <template
                                             v-slot:header.pi_no="{ header }"
                                         >
@@ -156,6 +211,18 @@
                                                 "
                                             >
                                                 {{ item.pi_no }}
+                                            </td>
+                                        </template>
+                                        <template #item.btb_status="{ item }">
+                                            <td
+                                                class="text-center v-data-table__divider text-white"
+                                                :class="
+                                                    item.btb_status == true
+                                                        ? 'table-success'
+                                                        : 'table-danger'
+                                                "
+                                            >
+                                                {{ item.btb_status ? 'Done' : 'Not Done' }}
                                             </td>
                                         </template>
                                         <template
@@ -387,6 +454,7 @@ export default {
     name: "SalesContract",
     data() {
         return {
+            filterSalesContractNo: "",
             filterPiNo: "",
             filterSupplier: "",
             dialogDelete: false,
@@ -417,6 +485,13 @@ export default {
                     class: "custom-header",
                 },
                 {
+                    text: "Sales Contract No.",
+                    value: "sales_contract_no",
+                    align: "left",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "PI No",
                     value: "pi_no",
                     align: "center",
@@ -436,6 +511,13 @@ export default {
                     value: "total_pi_qty",
                     align: "center",
 
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "PI Value",
+                    value: "total_pi_value",
+                    align: "right",
                     filterable: true,
                     divider: true,
                 },
@@ -464,8 +546,8 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Status",
-                    value: "pi_status",
+                    text: "BTB Status",
+                    value: "btb_status",
                     align: "center",
 
                     filterable: true,
@@ -497,6 +579,9 @@ export default {
         filteredData() {
             let conditions = [];
 
+            if (this.filterSalesContractNo) {
+                conditions.push(this.filterSalesContractNoData);
+            }
             if (this.filterPiNo) {
                 conditions.push(this.filterPiNoData);
             }
@@ -516,6 +601,11 @@ export default {
         },
     },
     methods: {
+        filterSalesContractNoData(item) {
+            return item.sales_contract_no
+                .toLowerCase()
+                .includes(this.filterSalesContractNo.toLowerCase());
+        },
         filterPiNoData(item) {
             return item.pi_no
                 .toLowerCase()

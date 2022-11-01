@@ -43,7 +43,7 @@
                         <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
-                                    
+
                                 </v-select>
                                 <label for="booking-category">Booking Category </label>
                             </div>
@@ -58,7 +58,7 @@
 
         <!-- search load modal -->
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-          <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
@@ -94,7 +94,7 @@
                                     <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
                                         <thead>
                                             <tr class="text-center active">
-                                                
+
                                                 <th class="vertical-align">Order No </th>
                                                 <th class="vertical-align">Season </th>
                                                 <th class="vertical-align">Item </th>
@@ -111,10 +111,10 @@
                                                 <th> &nbsp; </th>
                                             </tr>
                                         </thead>
-                                        
+
                                         <tbody class="xyz-body">
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
-                                                
+
                                                 <td> {{ item.order_code }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
@@ -149,7 +149,7 @@
                                     </table>
                                 </div>
                             </div>
-                        </div>  
+                        </div>
                       </div>
                     </div>
                 </div>
@@ -159,13 +159,13 @@
                      <i class="las la-check"></i> Done
                     </button>
                     <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
-                   
+
                   </div>
                 </div>
             </div>
           </div>
         </div>
-        
+
         <div v-if="bookingGreigeFlag">
             <bookingGreige :getdata="getdata" :summary="summary" :fields="fields"></bookingGreige>
         </div>
@@ -238,14 +238,14 @@
                                                     <label for="ship-mode">Ship Mode </label>
                                                 </div>
                                             </div>
-                                            
+
                                             <div class='col-xs-12 col-sm-2 pl-0'>
                                                 <div class="form-group has-float-label mb-0">
                                                     <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
                                                     <label for="pi-file">PI Upload</label>
                                                 </div>
                                             </div>
-                                            
+
                                         </div>
                                     </div>
                                 </div>
@@ -253,7 +253,7 @@
                                     <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                                         <thead>
                                             <tr class="text-center active">
-                                                
+
                                                 <th class="vertical-align">Item </th>
                                                 <th class="vertical-align">Item Description </th>
                                                 <th class="vertical-align">Supplier</th>
@@ -274,7 +274,7 @@
                                         </tbody>
                                         <tbody v-else class="xyz-body">
                                             <tr v-for="(item, f) in getdata" :key="f" class="">
-                                                
+
                                                 <td> {{ item.item_name }}</td>
                                                 <td>
                                                     {{ item .item_description }}
@@ -288,18 +288,18 @@
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.garments_qty }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                                <td> 
+                                                <td>
                                                     <input type="number" step="any" :value="item.booking_qty" class="form-control cursor-pointer" @click="selectedBom(item,f)" readonly>
                                                 </td>
                                                 <td> {{ item.total_value }}</td>
-                                                
+
                                             </tr>
                                             <tr v-if="getdata.length === 0" >
                                                 <td colspan="13"> <h4 class="text-center"> No item found! </h4></td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                </div>  
+                                </div>
                                 <div class="panel panel-info border-panel pt-2 mt-2">
                                     <div class="panel-body">
                                         <div class='row'>
@@ -308,20 +308,20 @@
                                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                                     <label for="remarks">Remarks</label>
                                                 </div>
-                                            </div> 
+                                            </div>
                                             <div class='col-xs-12 col-sm-4 pr0'>
-                                                
+
                                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                                    <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                                                    <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div> 
+                                </div>
                             </div>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
         </div>
@@ -330,10 +330,10 @@
 <script>
 import moment from 'moment'
 import bookingGreige from './BookingGreige.vue';
-import ThreadComponent from './ThreadComponent.vue';
+import ThreadComponent from './ThreadComponent2.vue';
 import bookingDetails from './BookingDetails.vue';
-import ZipperComponent from './ZipperComponent.vue';
-    
+import ZipperComponent from './ZipperComponent2.vue';
+
 export default {
     name: "ManualPICreate",
     components: {
@@ -372,8 +372,8 @@ export default {
             searchValue:"",
             selectedItems:[],
             errors: {},
-            shades:[], 
-            tapes:[], 
+            shades:[],
+            tapes:[],
             editIndex:'',
             bookingGreigeFlag: false,
             bookingCatFlag: false,
@@ -399,7 +399,7 @@ export default {
                         ?.toLowerCase()
                         .includes(
                             this.searchValue.toLowerCase().trim()
-                        ) || 
+                        ) ||
                         item.order_code
                         ?.toLowerCase()
                         .includes(
@@ -412,7 +412,7 @@ export default {
         },
     },
     created() {
-        
+
     },
     methods:{
         bookingFilter(){
@@ -453,9 +453,9 @@ export default {
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
-                
+
                 setTimeout(() => this.itemLoading = false, 500);
-                
+
             })
             .catch(error => {
                 console.log(error)
@@ -498,7 +498,7 @@ export default {
                                 this.tapes = response.data.tapes;
                                 this.singleBom = response.data.summary.item;
                             }
-                            
+
                         }
                         $('.close').click();
                     }else{
@@ -530,7 +530,7 @@ export default {
             // if(this.singleBom.item_name === 'Zipper')
             // {
             //     Object.values(this.singleBom.orderDetails).forEach((orderDetails,key) => {
-                    
+
             //         Object.values(orderDetails.orderBom).forEach((order,index) => {
             //             let total_booking_qty = 0;
             //             Object.values(order.poSize).forEach((data) => {
@@ -538,7 +538,7 @@ export default {
             //             });
             //             orderDetails[key].orderBom[index].total_booking_qty = total_booking_qty;
             //         });
-                    
+
             //     });
             // }
             $("#bomModal").modal('show');
@@ -619,7 +619,7 @@ export default {
             {
                 this.getdata[index].total_value = this.singleBom.total_booking_value;
             }
-            
+
             this.editIndex = '';
             $('.close').click();
         },
@@ -702,7 +702,7 @@ export default {
         z-index: 999999;
         background: white;
     }
-    
+
     .sticky-heading{
         position: sticky;
         top:62px;

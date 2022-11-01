@@ -51,35 +51,6 @@ class POController extends Controller
         $getColor = material_color_by_id();
         $buyer_team = login_user_team();
 
-        /*$orderData = DB::table('mr_order_entry');
-        $getOrderSql = $orderData->toSql();
-
-        $styleData = DB::table('mr_style');
-        $styleSqlData = $styleData->toSql();
-
-        $queryData = DB::table('mr_purchase_order AS po')
-            ->select(["o.order_id", "o.order_code", "o.mr_buyer_b_id", "o.unit_id", "o.created_by", 'o.order_qty', 'po.po_no',
-                'po.po_qty', 'po.remarks', 'po.po_ex_fty', 'po.po_delivery_country', 'po.country_fob', 'po.clr_id', 
-                'po.po_id', 'stl.stl_no', 'stl.mr_team_id', 'oc.agent_fob','po.sent_commercial'
-            ])
-            ->leftJoin('mr_po_bom_other_costing as oc', 'po.po_id', 'oc.po_id');
-        if (!empty($team)) {
-            $queryData->whereIn('o.created_by', $team);
-        }
-        $queryData->join(DB::raw('(' . $getOrderSql . ') AS o'), function ($join) use ($orderData) {
-            $join->on('o.order_id', 'po.mr_order_entry_order_id')->addBinding($orderData->getBindings());
-        })->join(DB::raw('(' . $styleSqlData . ') AS stl'), function ($join) use ($styleData) {
-            $join->on('stl.stl_id', "o.mr_style_stl_id")->addBinding($styleData->getBindings());
-        })->orderBy('o.order_id', 'DESC')->orderBy('po.po_id', 'desc');
-        if (!auth()->user()->hasRole('Super Admin')) {
-            if (!$buyer_team->isEmpty()) {
-                $queryData->whereIn('stl.mr_team_id', $buyer_team);
-            } else {
-                $queryData->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
-            }
-        }
-        $data = $queryData->get();*/
-
         $queryStyle = DB::table('mr_style');
         if (!$buyer_team->isEmpty() && !auth()->user()->hasRole('Super Admin')) {
             $queryStyle->whereIn('mr_team_id', $buyer_team);
@@ -190,7 +161,30 @@ class POController extends Controller
             
                 return $action_buttons;
             })
-            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action', 'po_status'])
+            ->addColumn('hidden_action', function ($data){
+                $return = '<a href="'.url("merch/po-order?order_id=$data->order_id").'" class="add-new dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-list icon-action"></i> Order wise PO List</a>';
+                $editClass = 'disabled-color';
+                $editDisble = 'disabled';
+                if ($data->sent_commercial != 1) {
+                    $editClass = '';
+                    $editDisble = '';
+                }
+                
+                $return .= '<a href="'.url("merch/po/$data->po_id/edit").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  PO Edit</a>';
+
+                $costClass = 'disabled-color';
+                $costDisble = 'disabled';
+                if ($data->sent_commercial != 1) {
+                    $costClass = '';
+                    $costDisble = '';
+                }
+                
+                $return .= '<a href="'.url("merch/purchase-order-costing/$data->po_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$costClass.'"'.$costDisble.'><i class="las la-dollar-sign icon-action"></i> PO Costing</a>';
+                $return .= '<a href="'.url("merch/po-profile/$data->po_id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> PO View</a>';
+                    
+                return $return;
+            })
+            ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action', 'po_status', 'hidden_action'])
             ->make(true);
     }
 

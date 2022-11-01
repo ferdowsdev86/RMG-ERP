@@ -173,7 +173,7 @@ class ProformaInvoiceController extends Controller
 
 		return DataTables::of($data)->addIndexColumn()
                 ->editColumn('pi_no', function($data){
-                    return "<a href=" . url('merch/proforma_invoice/view/' . $data->pi_no) . ">".$data->pi_no."</a>";
+                    return "<a href=" . url('merch/proforma_invoice/view/' . $data->id) . ">".$data->pi_no."</a>";
                 })
                 ->editColumn('booking_no', function($data){
                     return "<a href=" . url('merch/order_po_booking/booking_report/' . $data->booking_no) . ">".$data->booking_no."</a>";

@@ -206,7 +206,7 @@
     <!-- Scripts -->
     @include('hr.modal-menu')
     <script src="{{ asset('assets/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('assets/js/jquery-ui.js') }}"></script>
+    <script src="{{ asset('assets/js/jquery-ui-1.8.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>
     <!-- Custom JavaScript -->
     @stack('js')

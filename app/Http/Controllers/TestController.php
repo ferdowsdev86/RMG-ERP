@@ -186,14 +186,14 @@ class TestController extends Controller
 
     public function makeHoliday()
     {
-        $first_day = date('Y-10-31');
+        $first_day = date('Y-11-30');
         $year = date('Y', strtotime($first_day));
         $yearMonth = date('Y/m', strtotime($first_day));
         
         $month = date('m', strtotime($first_day));
-        $day_count = 31;
+        $day_count = 30;
         $date_by_day = [];
-        for ($i = 21; $i <= $day_count; $i++) {
+        for ($i = 1; $i <= $day_count; $i++) {
             $date = $yearMonth.'/'.$i;
             
             $date = date('Y-m-d', strtotime($date));
@@ -206,7 +206,7 @@ class TestController extends Controller
         $holiday = DB::table('hr_roaster_holiday as r')
             ->select('r.*','b.associate_id')
             ->where('b.shift_roaster_status', 1)
-            ->whereIn('b.as_unit_id', [8])
+            ->whereIn('b.as_unit_id', [2,3,8])
             ->leftJoin('hr_as_basic_info as b','b.as_id','r.as_id')
             ->get();
 

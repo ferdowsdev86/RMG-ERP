@@ -910,11 +910,22 @@ class SalesContractController extends Controller
 									</div></center>";
                 return $return;
             })
+            ->addColumn('hidden_action', function ($data){
+                $return = '<a href="'.url("merch/sales_contract/sales_contract_entry").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Sales Contract</a>';
+                
+                $return .= '<a href="'.url("merch/sales_contract/amendment/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Contract Edit/Amend</a>';
+
+                $return .= '<a href="'.url("merch/sales_contract/sales_contract_report/$data->id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-file-invoice-dollar icon-action"></i> Sales Contract Report</a>';
+
+                $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$data->id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Sales Contract View</a>';
+
+                return $return;
+            })
             ->rawColumns([
                 'serial_no',
                 'action',
                 'contract_qty',
-                'elc_date', 'buyer_status',
+                'elc_date', 'buyer_status', 'hidden_action'
             ])
             ->toJson();
     }

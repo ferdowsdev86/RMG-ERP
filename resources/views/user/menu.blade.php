@@ -81,7 +81,7 @@
             data-original-title="Skill Matrix"><i class="las la-sitemap"></i><span>Skill Matrix</span></a>
          </li>
          @endif
-
+         @if($user->hasRole('Super Admin'))
          <li class="menu-level @if($segment1 == 'global_setting') active @endif">
             <a href="#global_setting" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="fa fa-globe" aria-hidden="true"></i>
                <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
@@ -91,7 +91,7 @@
                 <li class="@if($segment1 == 'global_setting' && $segment2 == 'country_dc_code') active @endif"><a href="{{ url('country_dc_code') }}"><i class="las la-folder-plus"></i>Country DC Code</a></li> -->
                </ul>
         </li>
-
+        @endif
 
          @if(auth()->user()->module_permission('Indent'))
          <li>

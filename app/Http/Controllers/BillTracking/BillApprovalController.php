@@ -5,6 +5,8 @@ namespace App\Http\Controllers\BillTracking;
 use App\Http\Controllers\Controller;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\BillTracking\Setup\BillType;
+use App\Models\BillTracking\Setup\TransportName;
 use Illuminate\Http\Request;
 
 class BillApprovalController extends Controller
@@ -17,6 +19,12 @@ class BillApprovalController extends Controller
     public function index()
     {
         /*$data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [1,2,3,6])->orderBy('id', 'desc')->get();*/
+        $billType = BillType::select('id', 'bill_type', 'department_id');
+        if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
+            $billType->where('department_id', $departmentId);
+        }
+        $data['billType'] = $billType->pluck("bill_type", "id");
+        $data['transportName'] = TransportName::pluck("transport_name", "id");
         $data['billReceive'] = [];
         return view('bill-tracking.bill_approval',compact('data'));
     }

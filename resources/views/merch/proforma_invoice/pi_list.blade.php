@@ -64,11 +64,15 @@
                             <tr class="warning">
                                 <th width="4%">SL</th>
                                 <th width="15%">PI No</th>
+                                <th width="15%">Booking No</th>
+                                <th width="15%">Sales Contract No</th>
                                 <th width="15%">Supplier</th>
                                 <th width="10%">PI Qty</th>
+                                <th width="10%">PI Value</th>
                                 <th width="15%">Category</th>
                                 <th width="15%">Ship Mode</th>
                                 <th width="15%">PI Date</th>
+                                <th width="10%">BTB Status</th>
                                 <th width="10%">Status</th>
                                 <th width="10%">Action</th>
                         </thead>
@@ -87,17 +91,17 @@
                         <hr>
                         <div class="item_section">
                             <div id="content-result"></div>
-                        </div> 
-                        
+                        </div>
+
                         {{-- <div class="row">
                             <div class="col-sm-6"></div>
                             <div class="col-sm-3">
-                                
-                                
+
+
                             </div>
                             <div class="col-sm-3">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success"> <i class="fa fa-save"></i> Update &nbsp; </button> 
+                                    <button type="button" class="btn btn-outline-success"> <i class="fa fa-save"></i> Update &nbsp; </button>
                                 </div>
                             </div>
                         </div> --}}
@@ -109,11 +113,12 @@
 </div>
 @push('js')
 <script type="text/javascript">
+    var table;
     $(document).ready(function() {
         var searchable = [1,2,3];
         // var selectable = [2];
 
-        $('#dataTables').DataTable({
+        table = $('#dataTables').DataTable({
             order: [], //reset auto order
             processing: true,
             responsive: true,
@@ -129,7 +134,7 @@
                     title: 'Reservation List',
                     exportOptions: {
                         // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7]
+                        columns: [0,1,2,3,4,5,6,7,8,9,10]
                     },
                     footer:true,
                     header:false
@@ -140,7 +145,7 @@
                     title: 'Reservation List',
                     exportOptions: {
                         // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7]
+                        columns: [0,1,2,3,4,5,6,7,8,9,10]
                     },
                     footer: true,
                     header:false
@@ -151,7 +156,7 @@
                     title: 'Reservation List',
                     exportOptions: {
                         // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7]
+                        columns: [0,1,2,3,4,5,6,7,8,9,10]
                     },
                     footer: true,
                     header:false
@@ -162,7 +167,7 @@
                     title: 'Reservation List',
                     exportOptions: {
                         // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7]
+                        columns: [0,1,2,3,4,5,6,7,8,9,10]
                     },
                     footer: true,
                     header:false
@@ -173,7 +178,7 @@
                     title: 'Reservation List',
                     exportOptions: {
                         // columns: ':visible'
-                        columns: [0,1,2,3,4,5,6,7],
+                        columns: [0,1,2,3,4,5,6,7,8,9,10],
                         stripHtml: false
                     },
                     footer: false
@@ -182,12 +187,16 @@
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                 { data: 'pi_no', name: 'pi_no' },
+                { data: 'booking_no', name: 'booking_no',orderable: false, searchable: false },
+                { data: 'sales_contract_no', name: 'sales_contract_no',orderable: false, searchable: false },
                 { data: 'supplier', name: 'supplier' },
                 { data: 'total_pi_qty', name: 'total_pi_qty'},
+                { data: 'total_pi_value', name: 'total_pi_value'},
                 { data: 'pi_category', name: 'pi_category' },
                 { data: 'ship_mode', name: 'ship_mode' },
                 { data: 'pi_date', name: 'pi_date' },
-                { data: 'pi_status', name: 'pi_status' },
+                { data: 'btb_status', name: 'btb_status',orderable: false, searchable: false },
+                { data: 'status', name: 'status' ,orderable: false, searchable: false},
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
             initComplete: function () {
@@ -212,6 +221,25 @@
             }
         });
     });
+
+    function sendToCommercial(id)
+            {
+
+                $.ajax({
+                    url : "{{ url('merch/proforma_invoice/transfer-to-commercial') }}/"+id,
+                    type: 'get',
+                    success: function(data)
+                    {
+                        $.notify(data.message,data.type);
+                        if(data.type == 'success')
+                        {
+                            table.ajax.reload(null, false);
+                        }
+                    }
+                });
+
+
+            }
 
     $(document).on('click', '.edit-files', function(event) {
         event.preventDefault();
@@ -257,7 +285,7 @@
                 }
             },
             error: function (reject) {
-            
+
             }
         });
     }

@@ -43605,6 +43605,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   props: ['singleBom', 'shades', 'thread_brands', 'inputs', 'pi_categories', 'booking_master', 'ship_modes'],
   data: function data() {
     return {
+      url: window.location.origin,
       brand: '',
       texModal: '',
       texCountArray: [0, 1],
@@ -43629,41 +43630,89 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.attachments = e.target.files[0];
     },
     submitForm: function submitForm() {
-      if (this.qtyFlag) {
-        $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
-      } else {
-        this.$emit('submitForm', this.singleBom);
+      var _this = this;
+
+      var flag = 0;
+
+      if (!this.inputs.pi_no) {
+        $.notify("The pi number is required!", 'error');
+        flag = 1;
+      }
+
+      if (!this.inputs.pi_date) {
+        $.notify("The pi date is required!", 'error');
+        flag = 1;
+      }
+
+      if (!this.inputs.pi_category) {
+        $.notify("The pi category is required!", 'error');
+        flag = 1;
+      }
+
+      if (!this.inputs.ship_mode) {
+        $.notify("The pi ship mode is required!", 'error');
+        flag = 1;
+      }
+
+      if (flag === 0 && parseInt(this.singleBom.orderDetails[0].orderBom.total_pi_qty) > 0) {
+        var formData = new FormData();
+        var files = this.attachments;
+        formData.append("files", files);
+        var config = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        this.inputs.pi_details = this.singleBom;
+        this.inputs.booking_master = this.booking_master;
+        formData.append("inputs", JSON.stringify(this.inputs));
+        $('.app-loader').show();
+        axios.post(this.url + '/merch/pi', formData, config).then(function (response) {
+          $('.app-loader').hide();
+
+          if (response.data.type === 'success') {
+            window.location.href = _this.url + '/merch/proforma_invoice';
+          } else {
+            $.each(response.data.message, function (index, val) {
+              $.notify(val, response.data.type);
+            });
+          }
+        })["catch"](function (error) {
+          $('.app-loader').hide();
+          $.notify("Something wrong, please try again!", 'error');
+          console.log(error);
+        }); // this.$emit('submitForm',this.singleBom);
       }
     },
     setTexBrand: function setTexBrand(orderDeta) {
-      var _this = this;
+      var _this2 = this;
 
       Object.values(orderDeta.orderPo).forEach(function (po) {
         Object.values(po.shades).forEach(function (shade) {
           Object.values(shade.tex).forEach(function (tex) {
-            tex.brand = _this.brand;
+            tex.brand = _this2.brand;
           });
         });
       });
     }
   }, _defineProperty(_methods, "setTexBrand", function setTexBrand(orderDeta) {
-    var _this2 = this;
+    var _this3 = this;
 
     Object.values(orderDeta.orderPo).forEach(function (po) {
       Object.values(po.shades).forEach(function (shade) {
         Object.values(shade.tex).forEach(function (tex) {
-          tex.brand = _this2.brand;
+          tex.brand = _this3.brand;
         });
       });
     });
   }), _defineProperty(_methods, "addMoreRow", function addMoreRow() {
-    var _this3 = this;
+    var _this4 = this;
 
     this.po = JSON.parse(JSON.stringify(this.singleBom.orderDetails[0].orderPo[0]));
     var texCount = this.po.texCount;
     var texData = JSON.parse(JSON.stringify(texCount));
     Object.values(texData).forEach(function (t) {
-      t.brand = _this3.brand;
+      t.brand = _this4.brand;
       t.unit_consumption = 0;
       t.req_qty = 0;
       t.total_value = 0;
@@ -43709,10 +43758,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.onLoadTotalCalculation();
     $('.tooltip').remove();
   }), _defineProperty(_methods, "addMoreShade", function addMoreShade(d) {
-    var _this4 = this;
+    var _this5 = this;
 
     Object.values(d.texCount).forEach(function (tex) {
-      tex.brand = _this4.brand;
+      tex.brand = _this5.brand;
     });
     var texCount = d.texCount;
     var tex = JSON.parse(JSON.stringify(texCount));
@@ -43772,6 +43821,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       } else {
         total_garments_qty += 0;
       }
+
+      console.log(po.qty);
     });
     this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
 
@@ -43844,86 +43895,66 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var len = parseInt(t.length);
       var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
       var bk_qty = Math.round(qty * cons / len);
-      t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty; // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+      t.pi_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty; // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
-      t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
+      t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(4); // console.log(t);
     }
   }), _defineProperty(_methods, "conePrice", function conePrice(t, qty) {
-    if (isNaN(t.price) || parseFloat(t.price) < 0) {
-      t.price = '';
+    if (isNaN(t.pi_price) || parseFloat(t.pi_price) < 0) {
+      t.pi_price = '';
       $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
     } else {
       var len = parseInt(t.length);
-      var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+      var cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
 
-      if (!t.req_qty) {
+      if (!t.pi_qty) {
         var bk_qty = Math.round(qty * cons / len);
-        t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+        t.pi_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
       } // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
 
-      t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
+      t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(4); // console.log(t);
     }
   }), _defineProperty(_methods, "coneConsumption", function coneConsumption(t, qty) {
-    if (isNaN(t.req_qty) || parseFloat(t.req_qty) < 0) {
-      t.unit_consumption = '';
+    if (isNaN(t.pi_qty) || parseFloat(t.pi_qty) < 0) {
+      t.pi_unit_consumption = '';
       $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
     } else {
       var len = parseInt(t.length);
-      var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-      var bk_qty = Math.round(qty * cons / len); // t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-      // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+      var cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
+      var bk_qty = Math.round(qty * cons / len);
+      t.pi_qty = t.pi_qty > 0 ? t.pi_qty : bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty; // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
-      t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4); // console.log(t);
+      t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(4); // console.log(t);
     }
   }), _defineProperty(_methods, "closeTexModal", function closeTexModal(t, s, orderDeta) {
-    var _this5 = this;
+    var _this6 = this;
 
-    t.unit_consumption = '';
-    t.req_qty = 0;
-    t.total_value = 0;
-    var shade_booking_price = 0;
-    var shade_total_value = 0;
-    var total_booking_price = 0;
-    var total_item = 0;
-    Object.values(s.tex).forEach(function (tex) {
-      if (parseFloat(tex.unit_consumption) > 0) {
-        // if(parseFloat(tex.price) > 0)
-        // {
-        //     shade_booking_price += parseFloat(tex.booking_price);
-        // }else{
-        //     shade_booking_price += 0;
-        // }
-        if (parseFloat(tex.total_value) > 0) {
-          shade_total_value += parseFloat(tex.total_value);
-        } else {
-          shade_total_value += 0;
-        }
-      }
-    });
-    s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
-    s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-    this.onLoadTotalCalculation(); // Object.values(orderDeta.orderPo).forEach((po) => {
-    //     Object.values(po.shades).forEach((shade) => {
-    //         Object.values(shade.tex).forEach((tex) => {
-    //             if(parseFloat(tex.unit_consumption) > 0){
-    //                 if(parseFloat(tex.booking_price) > 0)
-    //                 {
-    //                     total_booking_price += parseFloat(tex.booking_price);
-    //                 }else{
-    //                     total_booking_price += 0;
-    //                 }
-    //             }
-    //         });
-    //     });
+    // t.unit_consumption = '';
+    // t.pi_qty = 0;
+    // t.total_value = 0;
+    // let shade_booking_price = 0;
+    // let shade_total_value = 0;
+    // let total_booking_price = 0;
+    // let total_item = 0;
+    // Object.values(s.tex).forEach((tex) => {
+    //     if(parseFloat(tex.pi_unit_consumption) > 0){
+    //         if(parseFloat(tex.pi_value) > 0)
+    //         {
+    //             shade_total_value += parseFloat(tex.pi_value);
+    //         }else{
+    //             shade_total_value += 0;
+    //         }
+    //     }
     // });
-    // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-
+    // s.total_pi_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
+    // s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
+    // this.onLoadTotalCalculation();
     setTimeout(function () {
-      _this5.texModal = '';
+      _this6.texModal = '';
     }, 200);
   }), _defineProperty(_methods, "confirmTexData", function confirmTexData(t, s, d, orderDeta) {
-    var _this6 = this;
+    var _this7 = this;
 
     if (t.brand) {
       if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
@@ -43943,21 +43974,21 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             // }else{
             //     shade_booking_price += 0;
             // }
-            if (parseFloat(tex.total_value) > 0) {
-              shade_total_value += parseFloat(tex.total_value);
+            if (parseFloat(tex.pi_value) > 0) {
+              shade_total_value += parseFloat(tex.pi_value);
             } else {
               shade_total_value += 0;
             }
           }
 
-          if (parseFloat(tex.req_qty) > 0) {
-            shade_booking_qty += parseFloat(tex.req_qty);
+          if (parseFloat(tex.pi_qty) > 0) {
+            shade_booking_qty += parseFloat(tex.pi_qty);
           } else {
             shade_booking_qty += 0;
           }
         });
-        s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
-        s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0; // if(parseFloat(t.unit_consumption) !== 0)
+        s.total_pi_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
+        s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0; // if(parseFloat(t.unit_consumption) !== 0)
         // {
         //     this.setSameTexValue(t,orderDeta);
         // }
@@ -43993,9 +44024,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         //     this.priceFlag = false;
 
         setTimeout(function () {
-          _this6.onLoadTotalCalculation();
+          _this7.onLoadTotalCalculation();
 
-          _this6.texModal = '';
+          _this7.texModal = '';
         }, 200); // }
       } else {
         $.notify("Please insert booking consumption!", 'error');
@@ -44020,32 +44051,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             //         total_booking_price += 0;
             //     }
             // }
-            if (parseFloat(tex.req_qty) > 0) {
-              total_booking_qty += parseFloat(tex.req_qty);
+            if (parseFloat(tex.pi_qty) > 0) {
+              total_booking_qty += parseFloat(tex.pi_qty);
             } else {
               total_booking_qty += 0;
             }
 
-            if (parseFloat(tex.total_value) > 0) {
-              shade_total_value += parseFloat(tex.total_value);
+            if (parseFloat(tex.pi_value) > 0) {
+              shade_total_value += parseFloat(tex.pi_value);
             } else {
               shade_total_value += 0;
             }
           });
 
           if (parseFloat(shade_total_value) > 0) {
-            shade.total_value = parseFloat(shade_total_value).toFixed(4);
+            shade.total_pi_value = parseFloat(shade_total_value).toFixed(4);
             total_booking_value += parseFloat(shade_total_value);
           } else {
-            shade.total_value = 0;
+            shade.total_pi_value = 0;
             total_booking_value += 0;
           }
         });
       }
     }); // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
 
-    this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-    this.singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value); // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
+    this.singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
+    this.singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_booking_value); // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
     // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
     // {
     //     this.priceFlag = true;
@@ -44083,7 +44114,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       console.log('Not Matched');
     }
   }), _defineProperty(_methods, "getShadeTexPreviousConsumption", function getShadeTexPreviousConsumption(d, s) {
-    var _this7 = this;
+    var _this8 = this;
 
     if (d.clr_id) {
       var texes = [];
@@ -44111,7 +44142,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
               tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
             } else {
               tex.unit_consumption = 0;
-              tex.brand = _this7.brand;
+              tex.brand = _this8.brand;
 
               var _len = parseInt(tex.length);
 
@@ -44123,7 +44154,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         } else {
           Object.values(s.tex).forEach(function (tex) {
             tex.unit_consumption = 0;
-            tex.brand = _this7.brand;
+            tex.brand = _this8.brand;
             var len = parseInt(tex.length);
             var bk_qty = 0;
             tex.req_qty = 0;
@@ -44132,10 +44163,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           $.notify(response.data.message, response.data.type);
         }
 
-        _this7.onLoadTotalCalculation();
+        _this8.onLoadTotalCalculation();
       })["catch"](function (error) {
         console.log(error);
-        _this7.errors = true;
+        _this8.errors = true;
       });
     }
   }), _methods)
@@ -167660,6 +167691,236 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputs.pi_no,
+      expression: "inputs.pi_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "pi-no",
+      placeholder: "Enter PI Number...",
+      required: "",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputs.pi_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputs, "pi_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-no"
+    }
+  }, [_vm._v("PI No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputs.pi_date,
+      expression: "inputs.pi_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "piDate",
+      placeholder: "PI Date",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputs.pi_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputs, "pi_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "piDate"
+    }
+  }, [_vm._v("PI Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.pi_categories,
+      placeholder: "Choose PI Category...",
+      id: "pi-category"
+    },
+    model: {
+      value: _vm.inputs.pi_category,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "pi_category", $$v);
+      },
+      expression: "inputs.pi_category"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-category"
+    }
+  }, [_vm._v("PI Category ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.ship_modes,
+      label: "shipping_mode_name",
+      reduce: function reduce(shipping_mode_name) {
+        return shipping_mode_name.id;
+      },
+      placeholder: "Choose shipping mode...",
+      id: "ship-mode"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.shipping_mode_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.inputs.ship_mode,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "ship_mode", $$v);
+      },
+      expression: "inputs.ship_mode"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship-mode"
+    }
+  }, [_vm._v("Ship Mode ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "file",
+      id: "pi-file",
+      placeholder: "PI file"
+    },
+    on: {
+      change: _vm.fileChange
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-file"
+    }
+  }, [_vm._v("PI Upload")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputs.hs_code,
+      expression: "inputs.hs_code"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "hs_code"
+    },
+    domProps: {
+      value: _vm.inputs.hs_code
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputs, "hs_code", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "hs_code"
+    }
+  }, [_vm._v("HS Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "order-no",
+      placeholder: "Order No",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.booking_master.unit_name
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order-no"
+    }
+  }, [_vm._v("Unit")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "order-no",
+      placeholder: "Order No",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.booking_master.buyer
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order-no"
+    }
+  }, [_vm._v("Buyer")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "order-no",
+      placeholder: "Order No",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.booking_master.supplier
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "order-no"
+    }
+  }, [_vm._v("Supplier")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -167699,7 +167960,7 @@ var render = function render() {
       "for": "item-name"
     }
   }, [_vm._v("Item Name")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4"
+    staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -167718,54 +167979,26 @@ var render = function render() {
       "for": "article"
     }
   }, [_vm._v("Article ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4 color-panel"
-  }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                        Color")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(_vm.singleBom.orderDetails[0].orderPo, function (color) {
-    return _c("div", {
-      key: color.clr_id,
-      staticClass: "custom-control custom-checkbox custom-checkbox-color-check pl-5"
-    }, [color.clr_id ? [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: color.checked,
-        expression: "color.checked"
-      }],
-      staticClass: "custom-control-input bg-primary sta",
-      attrs: {
-        type: "checkbox",
-        id: "top-" + color.clr_id,
-        checked: "checked"
-      },
-      domProps: {
-        checked: Array.isArray(color.checked) ? _vm._i(color.checked, null) > -1 : color.checked
-      },
-      on: {
-        change: [function ($event) {
-          var $$a = color.checked,
-              $$el = $event.target,
-              $$c = $$el.checked ? true : false;
-
-          if (Array.isArray($$a)) {
-            var $$v = null,
-                $$i = _vm._i($$a, $$v);
-
-            if ($$el.checked) {
-              $$i < 0 && _vm.$set(color, "checked", $$a.concat([$$v]));
-            } else {
-              $$i > -1 && _vm.$set(color, "checked", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-            }
-          } else {
-            _vm.$set(color, "checked", $$c);
-          }
-        }, _vm.onLoadTotalCalculation]
-      }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "custom-control-label capitalize",
-      attrs: {
-        "for": "top-" + color.clr_id
-      }
-    }, [_vm._v(_vm._s(color.color_name) + " | " + _vm._s(color.remarks) + " | " + _vm._s(color.additional_color))])] : _vm._e()], 2);
-  }), 0)], 1)], 1)], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "uom",
+      placeholder: "UOM",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.singleBom.uom
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "uom"
+    }
+  }, [_vm._v("UOM")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-fixed table-head table-quick",
@@ -167844,7 +168077,6 @@ var render = function render() {
             }
           }, [d.color_name ? _c("p", [_vm.booking_master.mr_buyer_b_id === "68" ? _c("span", [_vm._v(_vm._s(d.color_name) + " | " + _vm._s(d.remarks) + " | " + _vm._s(d.additional_color))]) : _c("span", [_vm._v(_vm._s(d.color_name))])]) : _c("p")]) : _vm._e(), _vm._v(" "), sIndx == 0 && mIndx == 0 ? _c("td", {
             staticClass: "text-center",
-            "class": d.qty ? "table-warning" : "table-danger",
             attrs: {
               rowspan: d.shades.length * 2
             }
@@ -167877,7 +168109,6 @@ var render = function render() {
               }]
             }
           })]) : _vm._e(), _vm._v(" "), mIndx == 0 ? _c("td", {
-            "class": s.shade_id ? "table-warning" : "table-danger",
             staticStyle: {
               position: "relative",
               "padding-left": "25px",
@@ -167964,6 +168195,7 @@ var render = function render() {
                 position: "relative"
               },
               style: t.req_qty ? {
+                background: "#fff",
                 cursor: "pointer"
               } : {
                 background: "#ffa9a9",
@@ -168015,13 +168247,13 @@ var render = function render() {
               staticClass: "text-center"
             }, [_vm._v(_vm._s(t.length))]), _vm._v(" "), _c("td", {
               staticClass: "text-center",
-              "class": t.unit_consumption ? "table-warning" : "table-danger"
+              "class": t.pi_unit_consumption ? "table-warning" : "table-danger"
             }, [_c("input", {
               directives: [{
                 name: "model",
                 rawName: "v-model",
-                value: t.unit_consumption,
-                expression: "t.unit_consumption"
+                value: t.pi_unit_consumption,
+                expression: "t.pi_unit_consumption"
               }],
               staticClass: "form-control text-right bg-white",
               attrs: {
@@ -168029,26 +168261,26 @@ var render = function render() {
                 id: "unit_consumption-".concat(sIndx + tIndx)
               },
               domProps: {
-                value: t.unit_consumption
+                value: t.pi_unit_consumption
               },
               on: {
                 input: [function ($event) {
                   if ($event.target.composing) return;
 
-                  _vm.$set(t, "unit_consumption", $event.target.value);
+                  _vm.$set(t, "pi_unit_consumption", $event.target.value);
                 }, function ($event) {
                   return _vm.unitConsumption(t, d.qty);
                 }]
               }
             })]), _vm._v(" "), _c("td", {
               staticClass: "text-right",
-              "class": t.price ? "table-warning" : "table-danger"
+              "class": t.pi_price ? "table-warning" : "table-danger"
             }, [_c("input", {
               directives: [{
                 name: "model",
                 rawName: "v-model",
-                value: t.price,
-                expression: "t.price"
+                value: t.pi_price,
+                expression: "t.pi_price"
               }],
               staticClass: "form-control text-right bg-white",
               attrs: {
@@ -168056,26 +168288,26 @@ var render = function render() {
                 id: "price-".concat(sIndx + tIndx)
               },
               domProps: {
-                value: t.price
+                value: t.pi_price
               },
               on: {
                 input: [function ($event) {
                   if ($event.target.composing) return;
 
-                  _vm.$set(t, "price", $event.target.value);
+                  _vm.$set(t, "pi_price", $event.target.value);
                 }, function ($event) {
                   return _vm.conePrice(t, d.qty);
                 }]
               }
             })]), _vm._v(" "), _c("td", {
               staticClass: "text-right",
-              "class": t.req_qty ? "table-warning" : "table-danger"
+              "class": t.pi_qty ? "table-warning" : "table-danger"
             }, [_c("input", {
               directives: [{
                 name: "model",
                 rawName: "v-model",
-                value: t.req_qty,
-                expression: "t.req_qty"
+                value: t.pi_qty,
+                expression: "t.pi_qty"
               }],
               staticClass: "form-control text-right bg-white",
               attrs: {
@@ -168083,20 +168315,20 @@ var render = function render() {
                 id: "req_qty-".concat(sIndx + tIndx)
               },
               domProps: {
-                value: t.req_qty
+                value: t.pi_qty
               },
               on: {
                 input: [function ($event) {
                   if ($event.target.composing) return;
 
-                  _vm.$set(t, "req_qty", $event.target.value);
+                  _vm.$set(t, "pi_qty", $event.target.value);
                 }, function ($event) {
                   return _vm.coneConsumption(t, d.qty);
                 }]
               }
             })]), _vm._v(" "), _c("td", {
               staticClass: "text-right"
-            }, [_vm._v(_vm._s(t.total_value))])])])])]), _vm._v(" "), _c("div", {
+            }, [_vm._v(_vm._s(t.pi_value))])])])])]), _vm._v(" "), _c("div", {
               staticClass: "col-md-12"
             }, [_c("div", {
               staticClass: "form-group text-right"
@@ -168110,7 +168342,7 @@ var render = function render() {
                   return _vm.closeTexModal(t, s, orderDeta);
                 }
               }
-            }, [_vm._v("Cancel")]), _vm._v(" "), _c("button", {
+            }, [_vm._v("Close")]), _vm._v(" "), _c("button", {
               staticClass: "btn btn-sm btn-success",
               attrs: {
                 type: "button"
@@ -168126,13 +168358,13 @@ var render = function render() {
               } : {
                 cursor: "not-allowed"
               }
-            }, [_vm._v(_vm._s(t.req_qty))])]);
+            }, [_vm._v(_vm._s(t.pi_qty))])]);
           }) : _vm._e(), _vm._v(" "), mIndx == 0 ? _c("td", {
             staticClass: "text-right",
             attrs: {
               rowspan: _vm.texCountArray.length
             }
-          }, [_vm._v("\n                                    " + _vm._s(parseFloat(s.total_value).toFixed(4)) + "\n                                ")]) : _vm._e()], 2);
+          }, [_vm._v("\n                                    " + _vm._s(parseFloat(s.total_pi_value).toFixed(4)) + "\n                                ")]) : _vm._e()], 2);
         });
       })] : _vm._e()];
     }), _vm._v(" "), _c("tr", {
@@ -168161,7 +168393,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total PI Cone Quantity"
       }
-    }, [_vm._v(" " + _vm._s(parseInt(orderDeta.orderBom.total_booking_qty)))])]), _vm._v(" "), _c("td", {
+    }, [_vm._v(" " + _vm._s(parseInt(orderDeta.orderBom.total_pi_qty)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_c("a", {
       staticClass: "font-weight-bold text-dark",
@@ -168171,7 +168403,7 @@ var render = function render() {
         title: "",
         "data-original-title": "Total PI Value"
       }
-    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)))])])])], 2);
+    }, [_vm._v(" " + _vm._s(parseFloat(orderDeta.orderBom.total_pi_value).toFixed(4)))])])])], 2);
   }), 0)]), _vm._v(" "), _c("div", {
     staticClass: "row pt-5"
   }, [_c("div", {
@@ -168594,27 +168826,7 @@ var render = function render() {
     attrs: {
       "for": "uom"
     }
-  }, [_vm._v("UOM")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    staticClass: "form-control text-right",
-    attrs: {
-      type: "text",
-      id: "uom",
-      placeholder: "UOM",
-      autocomplete: "off",
-      readonly: ""
-    },
-    domProps: {
-      value: parseFloat(_vm.singleBom.precost_unit_price).toFixed(4)
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "uom"
-    }
-  }, [_vm._v("Unit Price")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("UOM")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-fixed table-head table-quick",

@@ -199,7 +199,12 @@ class ProformaInvoiceController extends Controller
                     return $sales_contract_no;
 				})
 				->addColumn('btb_status', function($data){
-                    return $data->btb_child_pi ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
+                    $status = '';
+                    if($data->status == 1)
+                    {
+                        $status = $data->btb_child_pi ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
+                    }
+                    return $status;
 				})
                 ->addColumn('status', function ($data) {
                     return $data->status == 1 ? '<span class="label bg-success">Sent</span>' : '<span class="label bg-danger">Pending</span>';

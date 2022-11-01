@@ -65,7 +65,6 @@ class SizeMeasurementController extends Controller
     public function store(Request $request)
     {
         //
-
         $input = $request->all();
         $data['status'] = false;
 

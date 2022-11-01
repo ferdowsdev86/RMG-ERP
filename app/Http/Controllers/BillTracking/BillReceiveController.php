@@ -9,6 +9,7 @@ use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveFile;
 use App\Models\BillTracking\Setup\BillType;
+use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Merch\Supplier;
 use App\Services\Common\CommonService;
 use Illuminate\Support\Facades\File;
@@ -39,6 +40,7 @@ class BillReceiveController extends Controller
         }
         $data['billType'] = $billType->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['transportName'] = TransportName::get();
         $data['getUser'] = User::pluck('name', 'id');
         // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
         $data['billReceive'] = [];
@@ -48,7 +50,7 @@ class BillReceiveController extends Controller
     {
         
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
-        $query = BillReceive::with('truck_no','bill_receive_history','supplier','bill','bill_receive_file');
+        $query = BillReceive::with('truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $query->where('department_id', $departmentId);
         }
@@ -186,7 +188,7 @@ class BillReceiveController extends Controller
                  $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill','bill_receive_file')->findOrFail($billReceive->id);
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history','supplier', 'bill','bill_receive_file','transport_name')->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

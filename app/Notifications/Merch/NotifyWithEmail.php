@@ -43,7 +43,7 @@ class NotifyWithEmail extends Notification implements ShouldQueue
     {
         return (new MailMessage)
         ->subject($this->data['subject'])
-        ->greeting('Dear Sir')
+        ->greeting('Dear Sir or Madam')
         ->line($this->data['body'])
         ->line('NB: This is an automated email from MBM ERP.');
 

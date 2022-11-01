@@ -112,9 +112,10 @@
                               class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                      </div>
                      <div class="collapse navbar-collapse web-view" id="navbarSupportedContent">
-                        @if(auth()->user()->employee)
+                      
+                     @if(auth()->user()->employee)
                         @include('store.notification-icon')
-                        @endif
+                     @endif
                      </div>
 
                      <div class="mobile-view notification-bell" id="navbarSupportedContent" style="display:none ;">
@@ -272,6 +273,130 @@
    <script src="{{ asset('assets/js/custom.js') }}"></script>
    <script src="{{ asset('assets/js/bootstrap-datepicker-1-9-0.min.js') }}"></script>
    <script src="{{ asset('js/custom.js') }}"></script>
+   <script >
+ $(document).ready(function () {
+ 
+      var page = 0;
+      var dataCheck = 1;
+      $(".search-toggle").click(function(){
+         $(".ajax-load").show();
+         page++;
+         loadMoreData(page);
+
+         });
+      function loadMoreData(page)
+      {
+         $(".ajax-load").show();
+       $.ajax({
+         url:'/store/notification-data?page='+page,
+         type:'get'
+       })
+       .done(function (data){
+         $(".ajax-load").hide();
+        if(page==1){
+         $('.totalNotification').text(data.total);
+        }
+     
+     
+        console.log('data',data.value);
+          let htmlView = '';
+
+      if(data.value.length <= 0){
+       console.log("No Data Found");
+       dataCheck = 0;
+      }
+      else
+      {
+     for (const key in data.value) {
+
+       const value = data.value[key];
+       console.log(key,value,value.data.url);
+      
+      
+
+      if(value.data.sample)
+         {
+       htmlView += `<a href="{{ url('merch/sample/sample_requisition_list')}}" class="iq-sub-card" >
+                     <div class="media align-items-center">
+                     <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
+                     `+ (parseInt(key)+1) +`
+                     </div>`;
+
+      if(value.created_at){
+        htmlView += `<div class="media-body ml-3">
+                     <h6 class="">This <b>`+value.data.sample+`</b> `+value.data.message+` <b>`+value.data.stage+`</b> stage</h6>
+                     <div>
+                     <small class="float-left text-muted">`+new Date(value.created_at).toLocaleDateString()+`</small>
+                     </div>
+                     </div>
+                     </div>
+                     </a>`;
+                       }
+      else{
+          htmlView += ` <div class="media-body ml-3">
+                        <h6 class="">This <b>`+value.data.sample+`</b> `+value.data.message+` <b>`+value.data.stage+`</b> stage</h6>
+                           <div>
+                           </div>
+                           </div>
+                           </div>
+                        </a>`;
+         }}
+      else
+           {
+   htmlView += `<a href="`+value.data.url+`" class="iq-sub-card" >
+                <div class="media align-items-center">
+               <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
+               `+ (parseInt(key)+1) +`
+               </div>`;
+               if(value.created_at){
+                  htmlView += `<div class="media-body ml-3">
+                  <h6 class=""> `+value.data.title+`</h6>
+                  <div>
+                  <small class="float-left text-muted">`+new Date(value.created_at).toLocaleDateString()+`</small>
+                  </div>
+                  </div>
+                  </div>
+                  </a>`;
+               }else{
+                  htmlView += `  <div class="media-body ml-3">
+                  <h6 class=""> `+value.data.title+`</h6>
+                        <div>
+                        </div>
+                     </div>
+                  </div>
+                </a>`;
+                     }
+                  }
+               }
+            }
+        $('#notificationScroll').append(htmlView);
+       })
+       .fail(function (JqXHR,ajaxOption,thrownError){
+        alert("Server not responding.....");
+       });
+      }
+     
+
+   $("#notificationScroll").scroll(function () {
+       
+       var $this = $(this);
+       var height = this.scrollHeight - $this.height();
+       var scroll = $this.scrollTop(); 
+       var isScrolledToEnd = ((scroll+5) >= height);
+       console.log(dataCheck);
+       console.log('height',height);
+       console.log('scroll',scroll);
+      
+       if (isScrolledToEnd && dataCheck == 1) {
+           page++;
+           loadMoreData(page);
+       }
+   });
+
+       
+    });
+
+   </script>
 
 </body>
 

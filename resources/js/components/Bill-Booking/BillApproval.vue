@@ -90,7 +90,6 @@
                                         </template>
 
                                         <template #item.status="{ item }">
-                                            
                                             <a v-if="item.status == 6" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
 
                                             <a v-else-if="item.status==2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending for Audit Approval">
@@ -120,8 +119,14 @@
                                                 v-if="item.file_path"
                                                 type="button"
                                                 class="btn btn-xs text-white article-update btn-success hidden-print"
-                                                :href="item.file_path"
-                                                download>
+                                                target="_blank"
+                                                :href=" 
+                                                        item.file_path
+                                                            ? '/billReceive/zipDownload/' +
+                                                              item.id
+                                                            : '#'
+                                                    "
+                                            >
                                                 <i class="ace-icon fa fa-download bigger-120"></i>
                                             </a>
                                             <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
@@ -150,125 +155,6 @@
                 </v-app>
             </div>
         </div>
-
-        <!-- bill Receive modal -->
-        <div id="right_modal_item" v-if="billReceiveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn-job" @click="billReceiveDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Bill Approval">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ modalTitle }}</h5>
-                        <button type="button" class="close" @click="billReceiveDialog=false" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body" style="padding-top: 0;">
-                        <div class="container">
-                            <div class="row" v-if="modalType == 'Add'">
-                                <div class="col-3">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.bill_receive_type" :options="bill_recieve" label="value" :reduce="(bill_type) => bill_type.value" placeholder="Choose Bill Recieve..."></v-select>
-                                        <label :for="'bill_receive_type'">Bill Type</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required />
-                                        <label :for="'invoice'">Invoice</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required />
-                                        <label :for="'amount'">Amount</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required">
-                                        <input type="file" class="form-control" style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file" :id="'file_path'" autocomplete="off" required />
-                                        <label :for="'file_path'">File</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" v-if="fields.bill_receive_type == 'Truck Invoice'">
-                                    <div class="form-group has-float-label v-tag-custom-style">
-                                        <vue-tags-input v-model="fields.truck" :tags="tags" @tags-changed="newTags => tags = newTags" placeholder="Truck No" />
-                                        <label for="Truck No">Truck No</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" style="margin-top: 0px;">
-                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks"></textarea>
-                                            <label :for="'remarks'">Remarks</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row" v-if="modalType != 'Add'">
-                                <div class="col-3">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fieldsEdit.bill_receive_type" :options="bill_recieve" label="value" :reduce="(bill_type) => bill_type.value" placeholder="Choose Bill Recieve..."></v-select>
-                                        <label :for="'bill_receive_type'">Bill Type</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'invoice'" v-model="fieldsEdit.invoice" placeholder="Invoice" autocomplete="off" required />
-                                        <label :for="'invoice'">Invoice</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'amount'" v-model="fieldsEdit.amount" placeholder="Amount" autocomplete="off" required />
-                                        <label :for="'amount'">Amount</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required">
-                                        <input type="file" class="form-control" style="line-height: 17px; margin-bottom: 0px;" v-on:change="uploadFile" :id="'file_path'" autocomplete="off" required />
-                                        <label :for="'file_path'">File</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'">
-                                    <div class="form-group has-float-label v-tag-custom-style">
-                                        <input type="text" class="form-control" :id="'truck_no'" v-model="fieldsEdit.truck_no" placeholder="Truck No" autocomplete="off" required />
-                                        <label for="Truck No">Truck No</label>
-                                    </div>
-                                </div>
-
-                                <div class="col-3" style="margin-top: 0px;">
-                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fieldsEdit.remarks"></textarea>
-                                            <label :for="'remarks'">Remarks</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 text-right">
-                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()">
-                                    <i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- bill Receive modal -->
 
         <!-- Start :: confirm Dialog Modal -->
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
@@ -336,17 +222,22 @@
                                     <thead>
                                         <tr>
                                             <th scope="col">Bill Type</th>
+                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
+                                            <th scope="col" v-else>Commercial Invoice</th>
+                                            <th scope="col">Supplier</th>
                                             <th scope="col">Invoice</th>
                                             <th scope="col">Amount</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'">Truck No</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td>{{ fieldsEdit.bill_receive_type }}</td>
+                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeList[fieldsEdit.bill_receive_type]: "" }}</td>
+                                            <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
+                                            <td v-else>{{fieldsEdit.commercial_invoice}}</td>
+                                            <td>{{ fieldsEdit.supplier ? transportNameList[fieldsEdit.supplier]: "" }}</td>
                                             <td>{{ fieldsEdit.invoice }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
-                                            <td v-if="fieldsEdit.bill_receive_type == 'Truck Invoice'">{{ fieldsEdit.truck_no }}</td>
+                                           
                                         </tr>
                                     </tbody>
                                 </table>
@@ -355,6 +246,12 @@
                                     <tbody>
                                         <tr>
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3"><b>Files : </b> <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
+                                        <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                        <br />
+                                    </li></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -379,11 +276,7 @@
                 loading: true,
                 totalDesserts: 0,
                 options: {},
-                filterNameInput: "",
-                filterPhoneInput: "",
-                filterShortCodeInput: "",
-                filterEmailInput: "",
-                filterTypeInput: "",
+
                 billReceiveDialog: false,
                 confirmDialog: false,
                 dialogDelete: false,
@@ -422,18 +315,7 @@
                     unit: [],
                     items: [],
                 },
-                bill_type: [
-                    { key: 1, value: "Doc Collection" },
-                    { key: 2, value: "Custom" },
-                    { key: 3, value: "Transport" },
-                    { key: 4, value: "Courier" },
-                ],
-                bill_recieve: [
-                    { key: 1, value: "Ship bill" },
-                    { key: 2, value: "Commercial Invoice" },
-                    { key: 3, value: "Air Way Bill" },
-                    { key: 4, value: "Truck Invoice" },
-                ],
+
                 search: "",
                 headers: [
                     {
@@ -469,7 +351,7 @@
                         //   width: "25%",
                         filterable: true,
                         divider: true,
-                        sortable: false
+                        sortable: false,
                     },
                     {
                         text: "Amount",
@@ -515,6 +397,9 @@
         props: ["attributes"],
         created() {
             // this.tableData = this.attributes.billReceive;
+            this.supplierList = this.attributes.supplier;
+            this.billTypeList = this.attributes.billType;
+            this.transportNameList = this.attributes.transportName;
         },
         watch: {
             options: {
@@ -531,21 +416,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterNameInput) {
-                    conditions.push(this.filterName);
-                }
-                if (this.filterPhoneInput) {
-                    conditions.push(this.filterPhone);
-                }
-                if (this.filterShortCodeInput) {
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {
@@ -566,7 +436,7 @@
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1,2,3,6],
+                            status: [1, 2, 3, 6],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -585,32 +455,7 @@
                         console.log(error);
                     });
             },
-            uploadFile(e) {
-                this.file1 = e.target.files[0];
-                console.log(this.file1);
-            },
-            filterName(item) {
-                return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-            },
-            filterShortCode(item) {
-                return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-            },
-            filterType(item) {
-                return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-            },
-            addTrackingBooking() {
-                this.fields = {
-                    invoice: "",
-                    bill_receive_type: "",
-                    amount: "",
-                    remarks: "",
-                    truck_no: "",
-                };
 
-                this.billReceiveDialog = true;
-                this.modalType = "Add";
-                this.modalTitle = `Bill Receive`;
-            },
             closeButton() {
                 this.commentBox = false;
                 this.confirmButton = false;
@@ -659,27 +504,15 @@
                 for (let i = 0; i < Object.values(data.truck_no).length; i++) {
                     edit_truck_no.push(data.truck_no[i].truck_no);
                 }
-
                 this.fieldsEdit.invoice = data.invoice;
-                this.fieldsEdit.bill_receive_type = data.bill_receive_type;
+                this.fieldsEdit.commercial_invoice = data.commercial_invoice;
+                this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
                 this.fieldsEdit.amount = data.amount;
                 this.fieldsEdit.truck_no = edit_truck_no.toString();
                 this.fieldsEdit.remarks = data.remarks;
+                this.fieldsEdit.bill_receive_file = data.bill_receive_file;
+                this.fieldsEdit.supplier = parseInt(data.supplier_id);
                 this.viewDialog = true;
-            },
-            editbillRecieve(data, k) {
-                this.fieldsEdit.id = data.id;
-                this.fieldsEdit.invoice = data.invoice;
-                this.fieldsEdit.bill_receive_type = data.bill_receive_type;
-                this.fieldsEdit.amount = data.amount;
-                this.fieldsEdit.truck_no = data.truck_no;
-                this.fieldsEdit.remarks = data.remarks;
-
-                this.fieldsEdit.index = k;
-                this.billReceiveDialog = true;
-
-                this.modalType = "Update";
-                this.modalTitle = `Edit Tracking Booking`;
             },
 
             confirmBillReceive(data, k) {
@@ -710,70 +543,6 @@
                         comment: "",
                         index: "",
                     };
-                });
-            },
-            update() {
-                console.log(this.fieldsEdit);
-                try {
-                    const config = {
-                        headers: {
-                            "content-type": "multipart/form-data",
-                        },
-                    };
-
-                    let formData = new FormData();
-                    formData.append("_method", "PATCH");
-                    formData.append("file1", this.file1);
-                    formData.append("fields", JSON.stringify(this.fieldsEdit));
-                    axios.post("/bill-receive/" + this.fieldsEdit.id, formData, config).then((response) => {
-                        if (response.data.status === true) {
-                            var k = this.fieldsEdit.index;
-                            console.log(this.filteredData[k]);
-
-                            this.filteredData[k].invoice = response.data.value.invoice;
-                            this.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-                            this.filteredData[k].amount = response.data.value.amount;
-                            this.filteredData[k].remarks = response.data.value.remarks;
-                            this.filteredData[k].file_path = response.data.value.file_path;
-                            this.fieldsEdit = {
-                                invoice: "",
-                                bill_receive_type: "",
-                                amount: "",
-                                remarks: "",
-                                truck_no: [],
-                            };
-                        }
-                        this.billReceiveDialog = false;
-                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                    });
-                } catch (e) {
-                    console.log(e);
-                }
-            },
-            save() {
-                this.fields.truck_no = this.tags;
-                const config = {
-                    headers: {
-                        "content-type": "multipart/form-data",
-                    },
-                };
-                let formData = new FormData();
-                formData.append("file1", this.file1);
-                formData.append("fields", JSON.stringify(this.fields));
-                axios.post("bill-receive", formData, config).then((response) => {
-                    console.log(this.filteredData);
-                    if (response.data.status === true) {
-                        this.filteredData.unshift(response.data.value);
-                        this.billReceiveDialog = false;
-                    }
-                    this.fields = {
-                        invoice: "",
-                        bill_receive_type: "",
-                        amount: "",
-                        remarks: "",
-                        truck_no: [],
-                    };
-                    $.notify(response.data.message, response.data.status === true ? "success" : "error");
                 });
             },
         },

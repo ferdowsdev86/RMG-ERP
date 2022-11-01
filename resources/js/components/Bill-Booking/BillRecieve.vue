@@ -154,7 +154,7 @@
                                 </div>
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.supplier_id" :options="supplierList" label="sup_name" :reduce="(supplier) => supplier.sup_id" placeholder="Choose Supplier..."></v-select>
+                                        <v-select v-model="fields.supplier_id" :options="transportNameList" label="transport_name" :reduce="(transport) => transport.id" placeholder="Choose Supplier..."></v-select>
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
@@ -278,6 +278,10 @@
                                                 <b class="text-black">Finance </b> <br />
                                                 -{{history.created_by !=null?getUser[history.created_by]:''}}
                                             </div>
+                                            <div class="float-left mb-1 text-primary" v-if="history.receive_status==4">
+                                                <b class="text-black">Bill Approval</b> <br />
+                                                -{{history.created_by !=null?getUser[history.created_by]:''}}
+                                            </div>
 
                                             <small class="float-right mt-1 text-success" v-if="history.status==0 && history.receive_status==0">{{history.date}}</small>
                                             <small class="float-right mt-1 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.date}}</small>
@@ -373,7 +377,7 @@
                     },
                     {
                         text: "Supplier",
-                        value: "supplier.sup_name",
+                        value: "transport_name.transport_name",
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -436,6 +440,7 @@
                 ],
                 tableData: [],
                 billType: [],
+                transportNameList: [],
             };
         },
         props: ["attributes"],
@@ -444,6 +449,8 @@
             this.getUser = this.attributes.getUser;
             this.supplierList = this.attributes.supplier;
             this.billTypeList = this.attributes.billType;
+            this.transportNameList = this.attributes.transportName;
+
             let self = this;
             self.urldata = "billReceive/excel";
             self.urldata2 = "billReceive/pdf";
@@ -463,21 +470,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterNameInput) {
-                    conditions.push(this.filterName);
-                }
-                if (this.filterPhoneInput) {
-                    conditions.push(this.filterPhone);
-                }
-                if (this.filterShortCodeInput) {
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {
@@ -540,15 +532,7 @@
                     }
                 }
             },
-            filterName(item) {
-                return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-            },
-            filterShortCode(item) {
-                return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-            },
-            filterType(item) {
-                return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-            },
+           
             addTrackingBooking() {
                 this.fields = {
                     id: "",
@@ -618,7 +602,7 @@
                 this.tags = edit_truck_no;
                 this.fields.remarks = data.remarks;
                 this.fields.commercial_invoice = data.commercial_invoice;
-                this.fields.supplier_id = data.supplier_id;
+                this.fields.supplier_id =parseInt(data.supplier_id);
                 this.fields.bill_receive_file = data.bill_receive_file;
                 this.fields.index = k;
                 this.billReceiveDialog = true;

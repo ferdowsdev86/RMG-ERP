@@ -187,7 +187,7 @@ class IndentController extends Controller
             } else {
                 $result = 0;
                 $item->totalReceiveQuantity = 0;
-                $item->totalIndentQuantity = 0;
+                $item->totalIndentQuantity =$item->quantity;
             }
 
             if ($result == 0) {

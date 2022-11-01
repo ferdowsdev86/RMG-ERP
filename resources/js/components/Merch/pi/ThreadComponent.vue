@@ -58,20 +58,22 @@
 
                 <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
                     <tr class="active">
-                        <td class="sticky-heading table-warning" style="width:200px;">
-                            <v-select v-model="brand" :options="thread_brands" label="name" :reduce="(brand) => brand.id"  @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:200px;background:white;">
+                        <td class="sticky-heading" style="width:200px;">
+                            <!-- <v-select v-model="brand" :options="thread_brands" label="name" :reduce="(brand) => brand.id"  @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:200px;background:white;">
 
-                            </v-select>
+                            </v-select> -->
                         </td>
                         <td class="text-center">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Quantity" > {{ parseFloat(singleBom.garments_qty).toFixed(4) }}</a>
+                            <!-- <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Quantity" > {{ parseFloat(singleBom.garments_qty).toFixed(4) }}</a> -->
                         </td>
                         <td></td>
                         <td></td>
                         <td class="text-center sticky-heading" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
-                        <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption" > {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Qty" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
-                        <td class="text-center sticky-heading"></td>
+                        <td class="text-center sticky-heading">
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</a>
+                        </td>
 
                     </tr>
                     <tr class="bg-primary">
@@ -93,27 +95,27 @@
                                             <span v-else>{{ d.color_name }}</span>
                                         </p>
                                         <p v-else>
-                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeRow(dIndx)">
+                                            <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeRow(dIndx)">
                                                 <i class="fa fa-minus-square text-danger"  style="float:left;font-size:20px;"></i>
-                                            </a>
+                                            </a> -->
                                         </p>
                                     </td>
                                     <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
-                                        <input type="text" v-model="d.qty" class="form-control text-center bg-white" :id="`garment_qty_${dIndx}`" style="width:100px;" @input="threadGarmentQty(d,orderDeta)">
+                                        <input type="text" v-model="d.qty" disabled class="form-control text-center bg-white" :id="`garment_qty_${dIndx}`" style="width:100px;" @input="threadGarmentQty(d,orderDeta)">
                                     </td>
                                     <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;width:200px;">
-                                        <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreShade(d)">
+                                        <!-- <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreShade(d)">
                                             <i class="fa fa-plus-circle text-success add-more-icon"></i>
                                         </a>
                                         <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
-                                        </a>
-                                        <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades" @input="getShadeTexPreviousConsumption(d,s)"  label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;background:white;">
+                                        </a> -->
+                                        <v-select v-model="s.shade_id" disabled :options="shades" @input="getShadeTexPreviousConsumption(d,s)"  label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;background:white;">
 
                                         </v-select>
                                     </td>
                                     <td v-if="mIndx == 0" :rowspan="texCountArray.length">
-                                        <input type="text" v-model="s.remarks" class="form-control text-left bg-white" :id="`remarks_${k}`" style="width:150px;">
+                                        <input type="text" v-model="s.remarks" class="form-control text-left bg-white" :id="`remarks_${k}`" style="width:150px;" disabled>
                                     </td>
                                     <template v-if="mIndx == 0">
                                         <template v-for="(t, tIndx) in s.tex" >
@@ -124,7 +126,7 @@
                                     </template>
                                     <template v-if="mIndx == 1">
 
-                                            <td v-for="(t, tIndx) in s.tex" :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" @click="showTexModal(s,dIndx,sIndx,tIndx)" :class="texModal === dIndx+'-'+sIndx+'-'+tIndx ? 'bg-yellow' : ''" class="text-center tooltip-wrapper" style="position:relative;cursor:pointer;">
+                                            <td v-for="(t, tIndx) in s.tex" :style="t.req_qty ? {cursor:'pointer'} : {background:'#ffa9a9',cursor:'not-allowed'}" :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" @click="t.req_qty ? showTexModal(s,dIndx,sIndx,tIndx) : null" :class="texModal === dIndx+'-'+sIndx+'-'+tIndx ? 'bg-yellow' : ''" class="text-center tooltip-wrapper" style="position:relative;">
                                                 <div v-if="texModal === dIndx+'-'+sIndx+'-'+tIndx" class="toolTip">
                                                     <div class="col-md-12 tex-modal">
 
@@ -145,7 +147,7 @@
                                                                         </tr>
                                                                         <tr>
                                                                             <td class="text-center" :class="t.brand ? 'table-warning' : 'table-danger'">
-                                                                                <v-select v-model="t.brand" :options="thread_brands"  label="name" :reduce="(brand) => brand.id"  placeholder="Choose Brand..." id="item-thread-brand" class="bg-white">
+                                                                                <v-select disabled v-model="t.brand" :options="thread_brands"  label="name" :reduce="(brand) => brand.id"  placeholder="Choose Brand..." id="item-thread-brand" class="bg-white">
 
                                                                                 </v-select>
                                                                             </td>
@@ -173,7 +175,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <a>{{ t.req_qty }}</a>
+                                                <a :style="t.req_qty ? {cursor:'pointer'} : {cursor:'not-allowed'}">{{ t.req_qty }}</a>
                                             </td>
                                     </template>
                                     <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
@@ -189,42 +191,41 @@
                     </template>
                     <tr class="text-center active">
                         <td>
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More" @click="addMoreRow()">
+                            <!-- <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More" @click="addMoreRow()">
                                 <i class="fa fa-plus-square text-primary" style="float:left;font-size:20px;"></i>
-                            </a>
+                            </a> -->
                             <b style="float:right;">Total</b>
                         </td>
 
                         <td class="text-center">
-                            <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseFloat(garments_qty).toFixed(4) }}</a>
+                            <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseInt(garments_qty) }}</a>
                         </td>
                         <td></td>
                         <td></td>
                         <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
 
                         <!-- <td class="text-right">
                             <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
                         </td> -->
                         <td class="text-right">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</a>
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
-        <div class='row'>
-            <div class='col-xs-12 col-sm-4 pr0'>
+        <div class='row pt-5'>
+            <div class='col-md-5'>
                 <div class="form-group has-float-label mb-0">
-                    <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                    <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="1"></textarea>
                     <label for="remarks">Remarks</label>
                 </div>
             </div>
-            <div class='col-xs-12 col-sm-2 pr0'>
-                <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Update</button>
-                </div>
+
+            <div class='col-md-7 text-right'>
+                <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Save</button>
             </div>
         </div>
     </div>

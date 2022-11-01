@@ -61,7 +61,7 @@
                                     :uom="uom" :booking_master="booking_master" :ship_modes="ship_modes" @submitForm="submitFormData" />
                             </div>
                             <div v-else>
-                                <BookingDetails v-if="dataLoading" :getdata="getdata"
+                                <BookingDetails :getdata="getdata"
                                     :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories"></BookingDetails>
                             </div>
                         </div>
@@ -180,6 +180,8 @@ export default {
                             this.tapes = response.data.tapes;
                             this.singleBom = response.data.summary.item;
                             // this.zipperOnLoadComponentCalcultation();
+                        }else{
+                            
                         }
                         this.dataLoading = false;
 

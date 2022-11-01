@@ -619,14 +619,32 @@ class OrderBookingController extends Controller
                                 if($bd->item_name == 'Thread'){
                                     $supplier_id = $booking_supplier_id;
                                     $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id);
-                                    $shades = count($bdetails) > 0 ? collect($bdetails)->pluck('shade_id')->unique()->all() : [];
+                                    $shade_group = collect($bdetails)->map(function($sd){
+                                        $sd->shade_text = $sd->shade_id.'_'.$sd->remarks;
+                                        return $sd;
+                                    })->groupBy('shade_text');
+                                    $shades = [];
+                                    if(count($shade_group) > 0)
+                                    {
+                                        $shades = collect($shade_group)->map(function($sd){
+                                            $shade = (object)[];
+                                            $shade->shade_id = collect($sd)->first()->shade_id;
+                                            $shade->remarks = collect($sd)->first()->remarks;
+                                            return $shade;
+                                        })->values();
+                                    }
+
+                                    // dd($shades);
+
                                     if(count($shades) > 0)
                                     {
                                         $skey = 0;
                                         foreach ($shades as $key => $shade) {
+                                            // dd($shade);
                                             $total_price = $total_booking_qty = $total_value = 0;
-                                            $cs->shades[$skey]['shade_id'] = (int) $shade;
-                                            $texes = collect($bdetails)->where('shade_id',$shade);
+                                            $cs->shades[$skey]['shade_id'] = (int) $shade->shade_id;
+                                            $texes = collect($bdetails)->where('shade_id',$shade->shade_id)->where('remarks',$shade->remarks);
+
                                             $cs->shades[$skey]['remarks'] = $texes->count() > 0 ? $texes->first()->remarks : '';
                                             $supplier_texes = $getTexCount[$supplier_id];
                                             if(count($supplier_texes) > 0)
@@ -813,21 +831,37 @@ class OrderBookingController extends Controller
                                     $cs->booking_unit_price = 0;
                                     $cs->req_value = 0;
 
-                                    $shades = collect($q)->groupBy('shade_id');
+                                    // $shades = collect($q)->groupBy('shade_id');
+                                    $shades = [];
+                                    $shade_group = collect($q)->map(function($sd){
+                                        $sd->shade_text = $sd->shade_id.'_'.$sd->remarks;
+                                        return $sd;
+                                    })->groupBy('shade_text');
+
+                                    if(count($shade_group) > 0)
+                                    {
+                                        $shades = collect($shade_group)->map(function($sd){
+                                            $shade = (object)[];
+                                            $shade->shade_id = collect($sd)->first()->shade_id;
+                                            $shade->remarks = collect($sd)->first()->remarks;
+                                            return $shade;
+                                        })->values();
+                                    }
                                     if(count($shades) > 0)
                                     {
+                                        // dd($shades);
                                         $skey = 0;
                                         foreach ($shades as $key => $shade) {
 
                                             $total_price = $total_booking_qty = $total_value = 0;
-                                            $cs->shades[$skey]['shade_id'] = isset($shade[0]) ? (int) $shade[0]->shade_id : '';
+                                            $cs->shades[$skey]['shade_id'] = (int) $shade->shade_id ?? '';
 
-                                            $cs->shades[$skey]['remarks'] =  isset($shade[0]) ? $shade[0]->remarks : '';
+                                            $cs->shades[$skey]['remarks'] =  $shade->remarks ?? '';
                                             $supplier_texes = $getTexCount[$booking_supplier_id];
                                             if(count($supplier_texes) > 0)
                                             {
                                                 foreach ($supplier_texes as $index => $tex) {
-                                                    $booking_tex = collect($shade)->where('tex_id',$tex->id)->first();
+                                                    $booking_tex = collect($q)->where('shade_id',$shade->shade_id)->where('remarks',$shade->remarks)->where('tex_id',$tex->id)->first();
                                                     $t = (object)[];
                                                     $t = clone $tex;
                                                     $t->details_id = $booking_tex ? $booking_tex->id : '';

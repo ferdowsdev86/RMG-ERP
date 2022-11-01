@@ -33,23 +33,23 @@
     /* .select2 {
         width: 130px !important;
     } */
-    #dataTables th:nth-child(2) input{
+    #example th:nth-child(2) input{
       width: 100% !important;
     }
-    #dataTables th:nth-child(3) input{
+    #example th:nth-child(3) input{
       width: 100% !important;
     }
     
-    #dataTables th:nth-child(4) input{
+    #example th:nth-child(4) input{
       width: 100% !important;
     }
-    #dataTables th:nth-child(5) input{
+    #example th:nth-child(5) input{
       width: 100% !important;
     }
-    #dataTables th:nth-child(6) input{
+    #example th:nth-child(6) input{
       width: 100% !important;
     }
-    #dataTables th:nth-child(7) input{
+    #example th:nth-child(7) input{
       width: 100% !important;
     }
     /*.input-group .select2-container--default{
@@ -110,7 +110,7 @@
             <!-- Widget Body -->
             <div class="panel-body">
                 <div class="worker-list table-responsive">
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
+                    <table id="example" class="table table-striped table-bordered table-responsive" style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
                                 <th>SL</th>
@@ -160,9 +160,11 @@
         </div>
     </div>
 </div>
-
-@endsection @push('js')
+@include('common.drop-down-menu')
+@endsection 
+@push('js')
 <script type="text/javascript">
+    var dt;
     $(document).ready(function () {
         $(function () {
             $('[data-toggle="tooltip"]').tooltip();
@@ -172,7 +174,7 @@
         var exportColName = ["Sl.","Category", "Booking Ref No","Style", "Order", "Items", "Buyer", "Supplier", "Booking Quantity","Garment Quantity", "Assort Date", "Delivery Date"];
         var exportCol = [0, 1, 2, 3, 4, 5, 6, 7, 8,9,10,11];
 
-        $("#dataTables").DataTable({
+        dt = $("#example").DataTable({
             order: [], //reset auto order
             processing: true,
             responsive: false,

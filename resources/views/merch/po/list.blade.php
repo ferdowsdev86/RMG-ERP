@@ -124,7 +124,7 @@
         </div><!-- /.page-content -->
     </div>
 </div>
-
+@include('common.drop-down-menu')
 @push('js')
 
 <script type="text/javascript">

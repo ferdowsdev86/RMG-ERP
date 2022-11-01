@@ -579,7 +579,7 @@ class OrderController extends Controller
             // ->addColumn('costing_status_color', ' ')
             // ->addColumn('status_color', ' ')
             ->addColumn('order_code', function ($data) {
-                return '<a class="add-new" id="order-view-' . $data->order_id . '" data-orderid="' . $data->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' . $data->order_code . '</a>';
+                return '<a class="add-new" id="order-view-click-' . $data->order_id . '" data-orderid="' . $data->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' . $data->order_code . '</a>';
             })
             ->addColumn('b_name', function ($data) use ($getBuyer) {
                 return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? '';
@@ -673,28 +673,10 @@ class OrderController extends Controller
                         </center>
                     </a>";
                 }
-
-                // $bomStatus = ($data->bom_status == 1) ? 'Edit Order BOM' : 'Create Order BOM';
+                
                 $bomClass = ($data->bom_status == 1) ? 'btn-primary' : 'btn-warning';
-                // $bomStyle = ($data->bom_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
-                // $return .= "<a href='" . url("merch/order/bom/$data->order_id") . "'
-                //                class=\"dropdown-item btn btn-xs btn-secondary '.$bomClass.'\"
-                //                data-toggle=\"tooltip\"
-                //                title=\"$bomStatus\">
-                //               <center>
-                //               <i style=\"$bomStyle\" class=\"las la-clipboard-list icon-color-bom\"></i>
-                //               </center>
-                //               </a>";
-
-                // $costingStatus = ($data->costing_status == 1) ? 'Edit Order Costing' : 'Create Order Costing';
                 $costingStyle = ($data->costing_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
 
-                // $return .= '<a href="' . url('merch/order/costing/' . $data->order_id) . '"
-                //                 class="dropdown-item btn  " data-toggle="tooltip"
-                //                 title="' . $costingStatus . '">
-                //                 <i style="' . $costingStyle . '"  class="las la-file-invoice-dollar icon-color-costing "></i>
-
-                //                 </a>';
                 $return .= '<a href="' . url('merch/order-costing/' . $data->order_id) . '"
                 class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
                 title="Order Details Costing">
@@ -748,42 +730,48 @@ class OrderController extends Controller
                 $return .= "</div> </center>";
                 return $return;
             })
-            ->addColumn('hidden_action', function ($data) {
-                $return = "";
+            ->addColumn('hidden_action', function ($data) use ($orderPoQty) {
+                $totalPoQty = $orderPoQty[$data->order_id]??0;
+                $return = '<a class="add-new dropdown-item btn btn-md iq-header popover-text" data-type="Order View" id="order-view-' . $data->order_id . '" data-orderid="' . $data->order_id . '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
                 $editClass = 'disabled-color';
                 $editDisble = 'disabled';
-                /*if (in_array($data->costing_status, [0,3])) {
+                if ($data->unit_change_status != 1) {
                     $editClass = '';
                     $editDisble = '';
                 }
-                $return .= '<a href="'.url("merch/style/edit/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Style Edit</a>';
-                $copyClass = '';
-                $copyDisble = '';
-                if(!isset($styleOrder[$data->stl_id])){
-                    $copyClass = 'disabled-color';
-                    $copyDisble = 'disabled';
-                }
-                $return .= '<a href="'.url("merch/style/style_copy_search?style_no=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$copyClass.'"'.$copyDisble.'><i class="ace-icon fa fa-copy icon-color-edit bigger-120"></i>  Style Copy</a>';
+                
+                $return .= '<a href="#" data-type="Order Edit" data-orderid="'.$data->order_id.'" class="dropdown-item btn btn-md iq-header popover-text add-new '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Order Edit</a>';
 
-                $ordClass = 'disabled-color';
-                $ordDisble = 'disabled';
+                $return .= '<a href="'.url("merch/order-costing/$data->order_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
+
+                $poClass = 'disabled-color';
+                $poDisble = 'disabled';
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
-                    $ordClass = '';
-                    $ordDisble = '';
+                    $poClass = '';
+                    $poDisble = '';
                 }
-                $return .= '<a href="'.url("merch/orders/create?stl_id=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$ordClass.'"'.$ordDisble.'><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To Order</a>';
+                $return .= '<a href="'.url("merch/po-order?order_id=$data->order_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$poClass.'"'.$poDisble.'><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To PO</a>';
 
-                $return .= '<a href="'.url("merch/style-costing/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
-                $return .= '<a href="'.url("merch/style/bom-single-view/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Style BOM View</a>';
-                $return .= '<a href="'.url("merch/style/style_profile/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Style Profile</a>';
+                $return .= '<a href="'.url("merch/order/orderSingleview/$data->order_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
+
+                $return .= '<a href="'.url("merch/orders/$data->order_id?view_type=view").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order View</a>';
+                $return .= '<a href="'.url("merch/orders/costingView/$data->order_id/view").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order Costing View</a>';
+
+                // $copyClass = '';
+                // $copyDisble = '';
+                // if(!isset($styleOrder[$data->stl_id])){
+                //     $copyClass = 'disabled-color';
+                //     $copyDisble = 'disabled';
+                // }
+                // $return .= '<a href="'.url("merch/style/style_copy_search?style_no=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$copyClass.'"'.$copyDisble.'><i class="ace-icon fa fa-copy icon-color-edit bigger-120"></i>  Style Copy</a>';
 
                 $unlClass = 'disabled-color';
                 $unlDisble = 'disabled';
-                if($data->costing_status == 1){
+                if($totalPoQty == 0 && $data->costing_status == 1){
                     $unlClass = '';
                     $unlDisble = '';
                 }
-                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockStyleModal('.$data->stl_id.')"><i class="ace-icon fa fa-unlock icon-color-edit bigger-120"></i> Style Unlock</a>';*/
+                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockOrderModal('.$data->order_id.')"><i class="ace-icon fa fa-unlock icon-color-edit bigger-120"></i> Order Unlock</a>';
 
                 return $return;
             })

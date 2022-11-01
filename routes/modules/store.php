@@ -89,3 +89,5 @@ Route::get('delete-all-notification', function () {
 	auth()->user()->notifications()->delete();
 	return back()->with(['status'=>'success','msg'=>'Notifications Deleted Successfully']);
 })->name('delete.all.notification');
+
+Route::get('store/notification-data', 'NotificationController@pageDataGet');

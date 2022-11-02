@@ -1282,17 +1282,17 @@ class ProformaInvoiceController extends Controller
 
         // dd($booking_date,$greige_date);
         // dd($booking_ref);
+
         if($reportType == 'Thread'){
-            $query = DB::table('mr_booking_details as mbd')
-            ->where('booking_id', $pi_details_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty',
-            'mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.remarks');
-            if ($booking_category == 'Assort') {
-                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
-            }
+            $query = DB::table('cm_pi_size_details as mbd')
+            ->where('cm_pi_details_id', $pi_details_info->id)
+            ->select('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.pi_qty',
+            'mbd.garment_qty','mbd.pi_unit_consumption','mbd.pi_price','mbd.brand','mbd.po_id','mbd.tex_id','mbd.remarks');
+			$query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+			->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
             $query = $query->get();
-            $getDetails = $query->groupBy('crl_id')->map(function($q,$key){
+
+            $getDetails = $query->groupBy('clr_id')->map(function($q,$key){
                 $colorGroup = new stdClass;
                 $colorGroup->colors = collect($q)->groupBy('shade_id')->map(function ($i) {
                     $shadeGroup = new stdClass;
@@ -1306,7 +1306,7 @@ class ProformaInvoiceController extends Controller
 
             // dd($getDetails);
         }else if($reportType == 'Others' || $reportType == 'Fabric'){
-            $getDetails = $bookingDetails;
+            $getDetails = $piDetails;
             // dd($getDetails);
 
         }else{
@@ -1390,13 +1390,13 @@ class ProformaInvoiceController extends Controller
             switch ($reportType) {
                 case 'Fabric':
                     // $bookingMasterInformation = view("merch.pi.get_fabric_pi_master_information", compact('stl_no','season','pi_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id','booking_date','product_no','booking_no'))->render();
-                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
                     break;
                 case 'Zipper':
                         $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
                     break;
                 case 'Thread':
-                    $reportDetails = view('merch.pi.get_pi_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master','thread_brand'))->render();
+                    $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand'))->render();
                     break;
                 default:
                      //Others 
@@ -1583,7 +1583,7 @@ class ProformaInvoiceController extends Controller
 
         if($reportType == 'Others' || $reportType == 'Fabric'){
             $query->leftJoin('cm_pi_size_details as mbd', 'a.id', 'mbd.cm_pi_details_id')
-            ->addSelect('mbd.crl_id','mbd.size_id','mbd.shade_id','mbd.tex_id','mbd.pi_qty as qty','mbd.pi_price as price','mbd.brand','mbd.po_id');
+            ->addSelect('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.tex_id','mbd.pi_qty as qty','mbd.pi_price as price','mbd.brand','mbd.po_id');
         }
 
         // if ($booking_category == 'Assort') {

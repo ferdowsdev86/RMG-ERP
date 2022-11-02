@@ -304,6 +304,7 @@ class InitialInventoryController extends Controller
             return $data;
         }
     }
+    
     public function get_acc_info($gate_id)
     {
         try {

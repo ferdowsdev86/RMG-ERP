@@ -252,7 +252,6 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
-
             $item_names = ['Zipper','Hidden Zipper','Thread'];
             $itemDetail = $input->pi_details;
             $total_pi_qty = 0;
@@ -274,7 +273,7 @@ class BookingPiService
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
-                "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id,
+                "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             // process pi master

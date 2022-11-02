@@ -42925,7 +42925,7 @@ __webpack_require__.r(__webpack_exports__);
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 /* harmony default export */ __webpack_exports__["default"] = (_defineProperty({
-  name: "BookingDetailsEdit",
+  name: "PIDetailsEdit",
   data: function data() {
     return {
       url: window.location.origin,
@@ -42937,7 +42937,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       attachments: ""
     };
   },
-  props: ['getdata', 'summary', 'inputs', 'pi_categories', 'booking_master'],
+  props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -43003,7 +43003,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+        $.notify("The PI consumption can't exceed the booking consumption!", 'error');
         this.comsumptionFlag = false;
         item.consumption_status = 'table-danger';
       } else {
@@ -43050,7 +43050,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       if (parseFloat(itemSum.total_book_price) > parseFloat(req)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
+        $.notify("The PI price can't exceed the booking price!", 'error');
         this.priceFlag = false;
         item.price_status = 'table-danger';
       } else {
@@ -43073,7 +43073,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var item = items[key];
 
       if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        $.notify("The PI qty can't exceed the booking required qty!", 'error');
         item.booking_qty = item.booking_max_qty;
       }
 
@@ -43093,7 +43093,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     changeSinConsumption: function changeSinConsumption(item) {
       if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+        $.notify("The PI consumption can't exceed the booking consumption!", 'error');
         item.total_booking_consumption = item.unit_consumption;
       }
 
@@ -43103,7 +43103,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     changeSinPrice: function changeSinPrice(item) {
       if (parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
+        $.notify("The PI price can't exceed the booking price!", 'error');
         item.booking_unit_price = item.precost_unit_price;
       }
 
@@ -43113,7 +43113,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     changeSinQty: function changeSinQty(item) {
       if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        $.notify("The PI qty can't exceed the booking required qty!", 'error');
         item.booking_qty = item.total_booking_require_qty;
       }
 
@@ -43123,7 +43123,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var flag = 0;
 
       if (!this.comsumptionFlag) {
-        $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+        $.notify("The PI consumption can't exceed the booking consumption!", 'error');
         flag = 1;
       }
 
@@ -43133,29 +43133,34 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       if (!this.priceFlag) {
-        $.notify("The booking price can't exceed the unit price!", 'error');
+        $.notify("The PI price can't exceed the booking price!", 'error');
         flag = 1;
       }
 
       if (!this.qtyFlag) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        $.notify("The PI qty can't exceed the booking required qty!", 'error');
         flag = 1;
       }
 
       if (flag === 0) {
-        $('.app-loader').show(); // this.fields.data = this.getdata;
-        // this.fields.remarks = this.booking_master.remark;
-        // this.fields.shipment_date = this.booking_master.delivery_date;
-        // this.fields.booking_master = this.booking_master;
-
-        axios.post(this.url + '/merch/order-common-booking-update', this.inputs).then(function (response) {
-          $('.app-loader').hide(); // console.log(response.data)
-
-          $.notify(response.data.message, response.data.type);
-
-          if (response.data.type === 'success') {
-            window.location.href = response.data.url;
+        var formData = new FormData();
+        var files = this.attachments;
+        formData.append("files", files);
+        var config = {
+          headers: {
+            "Content-Type": "multipart/form-data"
           }
+        };
+        this.inputs.pi_details = this.singleBom;
+        this.inputs.booking_master = this.booking_master;
+        formData.append("inputs", JSON.stringify(this.inputs));
+        $('.app-loader').show();
+        axios.post(this.url + '/merch/pi-common-booking', formData, config).then(function (response) {
+          $('.app-loader').hide();
+          console.log(response.data); // $.notify(response.data.message, response.data.type);
+          // if(response.data.type === 'success'){
+          //     window.location.href = response.data.url;
+          // }
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
@@ -166637,6 +166642,148 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputs.pi_no,
+      expression: "inputs.pi_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "pi-no",
+      placeholder: "Enter PI Number...",
+      required: "",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputs.pi_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputs, "pi_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-no"
+    }
+  }, [_vm._v("PI No.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputs.pi_date,
+      expression: "inputs.pi_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "piDate",
+      placeholder: "PI Date",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputs.pi_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputs, "pi_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "piDate"
+    }
+  }, [_vm._v("PI Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.pi_categories,
+      placeholder: "Choose PI Category...",
+      id: "pi-category"
+    },
+    model: {
+      value: _vm.inputs.pi_category,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "pi_category", $$v);
+      },
+      expression: "inputs.pi_category"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-category"
+    }
+  }, [_vm._v("PI Category ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.ship_modes,
+      label: "shipping_mode_name",
+      reduce: function reduce(shipping_mode_name) {
+        return shipping_mode_name.id;
+      },
+      placeholder: "Choose shipping mode...",
+      id: "ship-mode"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.shipping_mode_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.inputs.ship_mode,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "ship_mode", $$v);
+      },
+      expression: "inputs.ship_mode"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship-mode"
+    }
+  }, [_vm._v("Ship Mode ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    staticClass: "form-control",
+    attrs: {
+      type: "file",
+      id: "pi-file",
+      placeholder: "PI file"
+    },
+    on: {
+      change: _vm.fileChange
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-file"
+    }
+  }, [_vm._v("PI Upload")])])])]), _vm._v(" "), _c("div", {
     staticClass: "item_section"
   }, _vm._l(_vm.getdata, function (details, f) {
     return _c("div", {
@@ -166755,36 +166902,34 @@ var render = function render() {
     }), 0), _vm._v(" "), _c("div", {
       staticClass: "col-sm-3"
     }, [_c("div", {
-      staticClass: "pr0"
-    }, [_c("div", {
-      staticClass: "form-group has-float-label"
-    }, [_c("textarea", {
+      staticClass: "form-group has-float-label mb-0"
+    }, [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: details.item_description,
-        expression: "details.item_description"
+        value: details.hs_code,
+        expression: "details.hs_code"
       }],
       staticClass: "form-control",
       attrs: {
-        id: "description",
-        rows: "3"
+        type: "text",
+        id: "hs_code"
       },
       domProps: {
-        value: details.item_description
+        value: details.hs_code
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
 
-          _vm.$set(details, "item_description", $event.target.value);
+          _vm.$set(details, "hs_code", $event.target.value);
         }
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "description"
+        "for": "hs_code"
       }
-    }, [_vm._v("Item Description")])])])])]), _vm._v(" "), _c("div", {
+    }, [_vm._v("HS Code")])])])]), _vm._v(" "), _c("div", {
       staticClass: "row"
     }, [_c("table", {
       staticClass: "table table-bordered table-hover table-fixed table-head table-fiexed-section",
@@ -167443,7 +167588,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Update")])])])])])])])])])]);
+  }), _vm._v(" Save")])])])])])])])])])]);
 };
 
 var staticRenderFns = [function () {

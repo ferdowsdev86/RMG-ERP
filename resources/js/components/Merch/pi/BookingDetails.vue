@@ -4,6 +4,60 @@
             <div class="panel panel-info border-panel">
                 <div class="panel-heading">PI Details<b></b></div>
                 <div class="panel-body">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="text" class="form-control" id="pi-no"
+                                    placeholder="Enter PI Number..." v-model="inputs.pi_no" required
+                                    autocomplete="off" />
+                                <label for="pi-no">PI No.</label>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" class="form-control" id="piDate" placeholder="PI Date"
+                                    v-model="inputs.pi_date" required />
+                                <label for="piDate">PI Date</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="inputs.pi_category" :options="pi_categories"
+                                    placeholder="Choose PI Category..." id="pi-category"> </v-select>
+                                <label for="pi-category">PI Category </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="inputs.ship_mode" :options="ship_modes"
+                                    label="shipping_mode_name"
+                                    :reduce="shipping_mode_name=>shipping_mode_name.id"
+                                    placeholder="Choose shipping mode..." id="ship-mode">
+                                    <template slot="option.id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline;">
+                                            <p>{{ option.shipping_mode_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="ship-mode">Ship Mode </label>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12 col-sm-4">
+                            <div class="form-group has-float-label mb-0">
+                                <input type="file" class="form-control" id="pi-file" placeholder="PI file"
+                                    @change="fileChange" />
+                                <label for="pi-file">PI Upload</label>
+                            </div>
+                        </div>
+                        <!-- <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label mb-0">
+                                <input type="text" class="form-control" id="hs_code"
+                                    v-model="inputs.hs_code" />
+                                <label for="hs_code">HS Code</label>
+                            </div>
+                        </div> -->
+                    </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
                             <div class="panel border-1">
@@ -48,11 +102,17 @@
 
                                         </div>
                                         <div class="col-sm-3">
-                                            <div class='pr0'>
+                                            <!-- <div class='pr0'>
                                                 <div class="form-group has-float-label">
                                                     <textarea v-model="details.item_description" id="description" class="form-control" rows="3"></textarea>
                                                     <label for="description">Item Description</label>
                                                 </div>
+                                            </div> -->
+                                            
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="text" class="form-control" id="hs_code"
+                                                    v-model="details.hs_code" />
+                                                <label for="hs_code">HS Code</label>
                                             </div>
                                         </div>
 
@@ -315,7 +375,7 @@
                                 <div class='col-xs-12 col-sm-4 pr0'>
 
                                     <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
+                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                     </div>
                                 </div>
                             </div>
@@ -329,7 +389,7 @@
 <script>
 
     export default {
-        name: "BookingDetailsEdit",
+        name: "PIDetailsEdit",
         data() {
             return {
                 url: window.location.origin,
@@ -342,7 +402,7 @@
 
             }
         },
-        props:['getdata', 'summary', 'inputs','pi_categories', 'booking_master'],
+        props:['getdata', 'booking_master', 'summary','inputs', 'ship_modes', 'pi_categories'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -405,7 +465,7 @@
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/items.length).toFixed(4);
                 }
                 if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
                     this.comsumptionFlag = false;
                     item.consumption_status = 'table-danger';
                 }else{
@@ -450,7 +510,7 @@
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
+                    $.notify("The PI price can't exceed the booking price!", 'error');
                     this.priceFlag = false;
                     item.price_status = 'table-danger';
                 }else{
@@ -472,7 +532,7 @@
             changeQty(key, items, req, itemSum){
                 let item = items[key];
                 if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     item.booking_qty = item.booking_max_qty;
                 }
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
@@ -492,7 +552,7 @@
             },
             changeSinConsumption(item){
                 if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
                     item.total_booking_consumption = item.unit_consumption;
                 }
                 item.total_booking_require_qty = parseFloat(item.total_booking_consumption*item.garments_qty).toFixed(4);
@@ -501,7 +561,7 @@
             },
             changeSinPrice(item){
                 if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
+                    $.notify("The PI price can't exceed the booking price!", 'error');
                     item.booking_unit_price = item.precost_unit_price;
                 }
 
@@ -512,7 +572,7 @@
             },
             changeSinQty(item){
                 if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     item.booking_qty = item.total_booking_require_qty;
                 }
                 this.changeSummary(item);
@@ -520,7 +580,7 @@
             formSubmit(){
                 let flag = 0;
                 if(!this.comsumptionFlag){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
                     flag = 1;
                 }
                 if(!this.garmentFlag){
@@ -528,27 +588,31 @@
                     flag = 1;
                 }
                 if(!this.priceFlag){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
+                    $.notify("The PI price can't exceed the booking price!", 'error');
                     flag = 1;
                 }
                 if(!this.qtyFlag){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     flag = 1;
                 }
                 if(flag === 0){
+                    let formData = new FormData();
+                    let files = this.attachments;
+                    formData.append("files", files);
+                    const config = { headers: { "Content-Type": "multipart/form-data" } };
+                    this.inputs.pi_details = this.singleBom;
+                    this.inputs.booking_master  = this.booking_master;
+                    formData.append("inputs", JSON.stringify(this.inputs));
                     $('.app-loader').show();
-                    // this.fields.data = this.getdata;
-                    // this.fields.remarks = this.booking_master.remark;
-                    // this.fields.shipment_date = this.booking_master.delivery_date;
-                    // this.fields.booking_master = this.booking_master;
-                    axios.post(this.url+'/merch/order-common-booking-update', this.inputs)
+                    
+                    axios.post(this.url+'/merch/pi-common-booking', formData, config)
                     .then(response => {
                         $('.app-loader').hide();
-                        // console.log(response.data)
-                        $.notify(response.data.message, response.data.type);
-                        if(response.data.type === 'success'){
-                            window.location.href = response.data.url;
-                        }
+                        console.log(response.data)
+                        // $.notify(response.data.message, response.data.type);
+                        // if(response.data.type === 'success'){
+                        //     window.location.href = response.data.url;
+                        // }
                     })
                     .catch(error => {
                         $('.app-loader').hide();

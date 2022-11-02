@@ -88,6 +88,28 @@ class PIController extends Controller
         return $this->bookingPiService->piStoreProcess($request);
     }
 
+    public function commonPiStore(Request $request)
+    {
+        $input = json_decode($request->inputs);
+        dd($input);
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($input)->all(), [
+            'pi_no' => 'required',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required'
+        ]);
+        
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        return $this->bookingPiService->piStoreProcess($request);
+    }
+
     /**
      * Display the specified resource.
      *

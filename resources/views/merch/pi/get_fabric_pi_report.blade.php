@@ -100,11 +100,7 @@ $totalBooking = 0;
         @endforeach
 
             <tr class="font-bold text-center">
-                <td 
-                    
-                        colspan="6" 
-                    
-                    class="text-right">Total
+                <td colspan="6" class="text-right">Total
                 </td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>

@@ -76,6 +76,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
     });
 
+    
+    Route::group(['prefix' => 'requisition'], function () {
+        Route::resource('/', RequisitionController::class);
+        Route::get('/filter_data', 'RequisitionController@filterData');
+        
+       
+    });
+
 
 
     Route::group(['prefix' => 'warehouse_inventory'], function () {

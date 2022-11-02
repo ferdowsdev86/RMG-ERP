@@ -1855,3 +1855,8 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	Route::post('/support-process', 'SupportController@process');
 });
 
+// test checking
+Route::get('hr/test-late-check', 'TestXYZController@testLate');
+Route::get('hr/test-nolate-check', 'TestXYZController@testNolate');
+Route::get('hr/test-othour-check', 'TestXYZController@testOtHourCheck');
+

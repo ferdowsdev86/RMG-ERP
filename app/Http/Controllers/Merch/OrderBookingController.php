@@ -942,10 +942,10 @@ class OrderBookingController extends Controller
             ];
 
             $data['shades'] = MrSupplierShade::select('id','shade_name')
-            ->where('supplier_id',$booking_master->mr_supplier_sup_id)->get();
+            ->where('supplier_id',$booking_master->booking_supplier_id)->get();
             $data['thread_brands'] = DB::table('mr_thread_brand')->get();
             $data['tapes'] = DB::table('mr_tape_color')->select('id','tape_color')
-            ->where('supplier_id',$booking_master->mr_supplier_sup_id)->get();
+            ->where('supplier_id',$booking_master->booking_supplier_id)->get();
         }
         $data['booking_master'] = $booking_master;
         $data['uom'] = DB::table('uom')->select('id','measurement_short_name')->get();

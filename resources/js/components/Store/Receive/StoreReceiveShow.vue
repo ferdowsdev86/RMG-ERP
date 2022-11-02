@@ -429,7 +429,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .bg-white {
     background-color: white !important;
 }

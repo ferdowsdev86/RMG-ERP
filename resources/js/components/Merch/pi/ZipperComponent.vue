@@ -97,12 +97,12 @@
                     <label for="uom">UOM</label>
                 </div>
             </div>
-            <div class='col-sm-2'>
+            <!-- <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control text-right" id="uom" :value="parseFloat(singleBom.precost_unit_price).toFixed(4)" placeholder="UOM" autocomplete="off" readonly>
                     <label for="uom">Unit Price</label>
                 </div>
-            </div>
+            </div> -->
         </div>
         <div class='row fixed_making' >
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">

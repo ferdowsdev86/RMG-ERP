@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="Freight Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -52,7 +52,7 @@
                                 ></barcode>
                             </a>
                         </div>
-                    </div>      
+                    </div>
                     <div class="modal-content-result content-result"
                         id="body_result_section">
                         <div class="panel">

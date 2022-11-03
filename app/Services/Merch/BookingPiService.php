@@ -1112,10 +1112,13 @@ class BookingPiService
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                         $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_pi_consum =  $bd_data->total_book_consum;
                         $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
                         $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_pi_unit_price = $bd_data->total_book_unit_price;
                         $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0;
                         $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_pi_price = $bd_data->total_book_price;
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
@@ -1123,6 +1126,7 @@ class BookingPiService
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 4, '.', '');
                         $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 4, '.', '');
+                        $bd_data->total_pi_value = $bd_data->total_book_value;
                         // dd($bd_data);
                     }else{
                         $bd_data->total_req_qty =  $bd->booking_quantity;

@@ -23,6 +23,25 @@
             </li>
         @endif
 
+        @if(auth()->user()->canany(['Store Inventory Requisition']))
+        <li class="menu-level @if($segment2 == 'requisition') active @endif">
+            <a href="#store_requisition" class="iq-waves-effect collapsed" data-toggle="collapse"
+                aria-expanded="false"><i class="las la-share-square"></i><span>Requisition</span><i
+                    class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Store Inventory Create Requisition') || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == 'create') active @endif"><a
+                        href="{{ url('store_inventory/requisition/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                @endif
+                @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
+                <li class="@if($segment2 == 'requisition' && $segment3 == '') active @endif"><a
+                        href="{{ url('store_inventory/requisition') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
+
+    
         @if ($user->can(['Store Inventory Gate In']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate_in' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/gate_in') }}" class="iq-waves-effect">
@@ -32,7 +51,8 @@
                 </span>
             </a>
         </li>
-        @endif @if ($user->can(['Store Inventory Challan Received']))
+        @endif
+         @if ($user->can(['Store Inventory Challan Received']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'challan_received' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/challan_received') }}" class="iq-waves-effect">
                 <i class="las la-boxes"></i>

@@ -699,6 +699,8 @@ Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\Prof
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');
 Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListData');
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');
+
+Route::post('merch/pi-common-booking', 'Merch\ProformaInvoice\ProformaInvoiceController@commonPiStore');
 /*
 *--------------------------------------------------------------
 * PI

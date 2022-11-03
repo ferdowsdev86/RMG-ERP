@@ -38,7 +38,7 @@
                 <div class="modal-body">
                     <div class="row justify-content-center">
                         <div class="col">
-                            <a @click="printSlip(data.acc_inspection !==null?data.acc_inspection.acc_code:'')">
+                            <!-- <a @click="printSlip(data.acc_inspection !==null?data.acc_inspection.acc_code:'')">
                                 <barcode
                                     :value="
                                         data.acc_inspection !==null?data.acc_inspection.acc_code:''
@@ -50,7 +50,7 @@
                                         displayValue: false,
                                     }"
                                 ></barcode>
-                            </a>
+                            </a> -->
                         </div>
                     </div>
                     <div class="modal-content-result content-result"
@@ -64,116 +64,188 @@
                                         z-index: 0;
                                     "
                                 >
-                                    <table
-                                        class="table table-sm table-bordered table-hover"
-                                        style="display: table"
-                                    >
-                                        <thead>
-                                            <tr
-                                                class="sticky-top"
-                                                style="background: aliceblue"
-                                            >
-                                                <th
-                                                    scope="col"
-                                                    style="width: 45px"
-                                                >
-                                                    Sl&nbsp;NO
-                                                </th>
-                                                <th scope="col">Item</th>
-                                                <th scope="col">Colour</th>
-                                                <th scope="col">Size</th>
-                                                <th scope="col">Article</th>
-                                                <th scope="col">Tape</th>
-                                                <th scope="col">Shade</th>
-                                                <th scope="col">Tex</th>
-                                                <th scope="col">UOM</th>
-                                                <th scope="col">Qty</th>
-                                                <th
-                                                    scope="col"
-                                                    style="width: 105px"
-                                                >
-                                                    Receive Qty
-                                                </th>
-                                                <th scope="col">Acc Code</th>
+                                <form>
+                                    <template v-for="(item,i) in data">
+                                        <template v-if="item.item_name == 'Zipper' || item.item_name == 'Hidden Zipper'">
 
-                                                <th scope="col">Barcode</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr
-                                                v-for="(
-                                                    acc_item, index
-                                                ) in inputField.acc_data"
-                                                :key="index"
-                                            >
-                                                <td>
-                                                    {{ index + 1 }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.item_name }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.clr_name }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.size }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.art_name }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.tape_color }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.shade_name }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.tex_name }}
-                                                </td>
-                                                <td>
-                                                    {{
-                                                        acc_item.measurement_short_name
-                                                    }}
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.qty }}
-                                                </td>
-                                                <td>
-                                                    <input
-                                                        type="number"
-                                                        v-model="
-                                                            acc_item.receive_qty
-                                                        "
-                                                        class="form-control p-0"
-                                                        style=" text-align: center;"
-                                                        autocomplete="off"
-                                                    />
-                                                </td>
-                                                <td>
-                                                    {{ acc_item.booking_id }}
-                                                </td>
-                                                <td
-                                                    @click="
-                                                        printSlip(
-                                                            acc_item.barcode
-                                                        )
-                                                    "
-                                                >
-                                                    <barcode
-                                                        :value="
-                                                            acc_item.barcode
-                                                        "
-                                                        tag="svg"
-                                                        :options="{
-                                                            height: 25,
-                                                            width: 0.8,
-                                                            displayValue: false,
-                                                        }"
-                                                    ></barcode>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                            <table class="table table-sm table-bordered table-hover" style="display: table" :key="i">
+                                                <thead>
+                                                    <tr class="sticky-top">
+                                                        <th scope="col" class="bg-primary text-center">Tape Color</th>
+                                                        <th scope="col" class="bg-primary text-center">Size</th>
+                                                        <th scope="col" class="bg-primary text-center">Measurement</th>
+                                                        <th scope="col" class="bg-primary text-center">Teeth Color</th>
+                                                        <th scope="col" class="bg-primary text-center">Puller Color</th>
+                                                        <th scope="col" class="bg-primary text-center">Qty</th>
+                                                        <th scope="col" class="bg-primary text-center" style="width: 105px"> Receive Qty</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-for="(d,dk) in item.size_details">
+                                                        <tr :key="dk" class="sticky-heading-2">
+                                                            <td colspan="7" style="vertical-align: top !important;baclground:#ceebee;"> <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span> </td>
+                                                        </tr>
+                                                        <template v-for="(t, tk) in d.tape">
+                                                            <template v-for="(s, sk) in t.sizes">
+                                                                <tr :key="dk+'_'+tk+'_'+sk">
+                                                                    <td v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
+                                                                        {{t.tape_color}}
+                                                                    </td>
+                                                                    <td class="text-center">{{s.size_name}}</td>
+                                                                    <td class="text-center">{{s.size_length}}</td>
+                                                                    <td>{{s.teeth_color}}</td>
+                                                                    <td>{{s.puller_color}}</td>
+                                                                    <td class="text-center">{{s.pi_qty}}</td>
+                                                                    <td :class="s.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </template>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered table-sm" :key="i+'_'+1">
+                                                <tbody>
+                                                    <tr>
+                                                        <td @click="printSlip(item.acc_code)" class="text-center">
+                                                            <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
+                                                            <p>{{item.acc_code}}</p>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </template>
+                                        <template v-if="item.item_name == 'Thread'">
+                                             <table class="table table-sm table-bordered table-hover" style="display: table" :key="i">
+                                                <thead>
+                                                    <tr class="sticky-top">
+                                                        <th scope="col" class="bg-primary text-center">Color</th>
+                                                        <th scope="col" class="bg-primary text-center">Shade</th>
+                                                        <th scope="col" class="bg-primary text-center">Brand</th>
+                                                        <th scope="col" class="bg-primary text-center">Tex</th>
+                                                        <th scope="col" class="bg-primary text-center">Qty</th>
+                                                        <th scope="col" class="bg-primary text-center" style="width: 105px"> Receive Qty</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-for="(d,dk) in item.size_details">
+                                                        <template v-for="(t, tk) in d.shades">
+                                                            <template v-for="(s, sk) in t.texes">
+                                                                <tr :key="dk+'_'+tk+'_'+sk">
+                                                                    <td v-if="sk === 0 && tk === 0" :rowspan="d.rowSpan" style="vertical-align: top !important;baclground:#ceebee;">
+                                                                        <template v-if="d.clr_name">
+                                                                            <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span>
+                                                                            <span v-else>{{ d.clr_name }}</span>
+                                                                        </template>
+
+                                                                    </td>
+                                                                    <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
+                                                                        {{t.shade_name}}
+                                                                    </td>
+
+                                                                    <td class="text-center">{{s.brand}}</td>
+                                                                    <td class="text-center">{{s.tex_name}} ({{s.length}}M)</td>
+                                                                    <td class="text-center">{{s.pi_qty}}</td>
+                                                                    <td :class="s.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </template>
+                                                    </template>
+
+                                                </tbody>
+                                            </table>
+                                            <table class="table table-bordered table-sm" :key="i+'_'+1">
+                                                <tbody>
+                                                    <tr>
+                                                        <td @click="printSlip(item.acc_code)" class="text-center">
+                                                            <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
+                                                            <p>{{item.acc_code}}</p>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </template>
+                                        <template v-else>
+                                            <template v-if="item.size_details.length">
+                                                 <table class="table table-sm table-bordered table-hover m-0" style="display: table" :key="i">
+                                                    <thead v-if="i === 0">
+                                                        <tr class="sticky-top">
+                                                            <th scope="col" class="bg-primary text-center" width="15%">Item</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%">Color</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">Size</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">Article</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%"> Receive Qty</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%"> Barcode</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(s,sk)  in item.size_details" :key="sk">
+                                                            <td width="15%" v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;">{{item.item_name}}</td>
+                                                            <td width="15%">
+                                                                <template v-if="s.clr_name">
+                                                                    <span v-if="item.mr_buyer_b_id === '68'">{{ s.clr_name }} | {{ s.pc_nine }}</span>
+                                                                     <span v-else>{{ s.clr_name }}</span>
+                                                                </template>
+                                                            </td>
+                                                            <td width="10%" class="text-center">{{s.size}}</td>
+                                                            <td width="10%" class="text-center">{{s.art_name}}</td>
+                                                            <td width="10%" class="text-center">{{s.uom}}</td>
+                                                            <td width="10%" class="text-center">{{s.pi_qty}}</td>
+                                                            <td width="15%" :class="s.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext"  v-model="s.receive_qty" :id="`receive_qty_${i}`">
+                                                            </td>
+                                                            <td width="15%"  v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;" @click="printSlip(item.acc_code)" class="text-center">
+                                                                <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
+                                                                <p>{{item.acc_code}}</p>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </template>
+                                            <template v-else>
+                                                <table class="table table-sm table-bordered table-hover m-0" style="display: table" :key="i">
+                                                    <thead v-if="i === 0">
+                                                        <tr class="sticky-top">
+                                                            <th scope="col" class="bg-primary text-center" width="15%">Item</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%">Color</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">Size</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">Article</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%"> Receive Qty</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%"> Barcode</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td width="15%">{{item.item_name}}</td>
+                                                            <td width="15%">
+                                                                <span v-if="item.clr_name">{{ item.clr_name }}</span>
+                                                            </td>
+                                                            <td width="10%" class="text-center">{{item.size}}</td>
+                                                            <td width="10%" class="text-center">{{item.art_name}}</td>
+                                                            <td width="10%" class="text-center">{{item.uom}}</td>
+                                                            <td width="10%" class="text-center">{{item.pi_qty}}</td>
+                                                            <td width="15%" :class="item.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext"  v-model="item.receive_qty" :id="`receive_qty_${i}`">
+                                                            </td>
+                                                            <td width="15%" @click="printSlip(item.acc_code)" class="text-center">
+                                                                <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
+                                                                <p>{{item.acc_code}}</p>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </template>
+                                        </template>
+                                    </template>
+                                </form>
                                 </div>
                             </div>
                         </div>
@@ -187,17 +259,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        tabindex="0"
-                        :disabled="
-                            inputField.acc_data.length == 0 ? true : false
-                        "
-                        @click="save"
-                    >
-                        <i class="fa fa-print"></i> Save
-                    </button>
+                    <a class="btn btn-primary btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="save"><i class="las la-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></a>
                 </div>
             </div>
         </div>
@@ -220,6 +282,7 @@ export default {
     },
     data() {
         return {
+            loading:false,
             printDialog: false,
             slip_data: {},
             inputField: {
@@ -229,32 +292,41 @@ export default {
         };
     },
     created() {
-        this.inputField.item = this.item;
-        this.inputField.acc_data = Object.values(this.data.value);
+
     },
     filters: {},
-    props: ["data", "item"],
+    props: ["data"],
     mounted() {},
     methods: {
+        focusNext(event) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+            if (index < inputs.length) {
+                inputs[index + 1].focus();
+            }
+        },
         save() {
+            this.loading = true;
             axios
                 .post(
                     "/store_inventory/initial_inventory/acc_store",
-                    this.inputField
+                    {data:this.data}
                 )
                 .then((response) => {
                     if (response.data.type === "success") {
-                        $.notify(response.data.message, response.data.type);
+                        this.loading = false;
+                        this.$emit('hideModal');
                     }
+                    $.notify(response.data.message,response.data.type);
                 })
                 .catch((err) => {
                     console.log(err);
                 });
         },
-        printSlip(roll_no) {
+        printSlip(acc_code) {
             this.printDialog = false;
             setTimeout(() => {
-                this.slip_data.roll_no = roll_no;
+                this.slip_data.roll_no = acc_code;
                 this.printDialog = true;
             }, 10);
         },

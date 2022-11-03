@@ -27,3 +27,8 @@ Vue.component('store-inventory-report', require('../components/Store-Inventory/r
 Vue.component("one-point-five-inspection",require("../components/Store-Inventory/AccessoriesInspection/OnePointFiveInspection.vue").default);
 Vue.component("non-count-inspection",require("../components/Store-Inventory/AccessoriesInspection/NonCountInspection.vue").default);
 
+Vue.component("store-inventory-requisition-create",require("../components/Store-Inventory/Requisition/Create.vue").default);
+Vue.component("store-inventory-requisition-list",require("../components/Store-Inventory/Requisition/List.vue").default);
+Vue.component("store-inventory-requisition-view",require("../components/Store-Inventory/Requisition/StoreRequisitonShow.vue").default);
+
+Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);

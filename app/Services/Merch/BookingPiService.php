@@ -344,6 +344,7 @@ class BookingPiService
                     ]);
 
                     if($bookingdetail->item_name == 'Thread'){
+
                         foreach ($pi_data->orderPo as $key => $po) {
                             if($po->checked == true)
                             {
@@ -369,10 +370,11 @@ class BookingPiService
                                                     'pi_unit_consumption' => $value->pi_unit_consumption,
                                                     'bk_unit_price' => $value->price,
                                                     'pi_price' => $value->pi_price,
-                                                    'bk_qty' => $value->booking_qty,
+                                                    'bk_qty' => $value->req_qty,
                                                     'pi_qty' => $value->pi_qty,
                                                     'bk_value' => $value->total_value,
                                                     'pi_value' => $value->pi_value,
+                                                    'remarks' => $shade->remarks,
                                                     'created_at' => date('Y-m-d H:i:s'),
                                                 ]);
                                             }

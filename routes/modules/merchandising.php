@@ -693,7 +693,7 @@ Route::get('merch/proforma_invoice/get-booking-order-list/{booking_no}', 'Merch\
 Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemPi');
 Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@edit');
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
-Route::get('merch/proforma_invoice/view/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@view');
+Route::get('merch/proforma_invoice/pi_report/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::post('merch/proforma_invoice/update', 'Merch\ProformaInvoice\ProformaInvoiceController@update');
 Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@deleteFile');
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');

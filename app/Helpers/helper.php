@@ -1565,6 +1565,7 @@ if(!function_exists('module_name')){
             'HR'=>'HR',
             'Merchandising'=>'Merchandising',
             'Store'=>'Store',
+            'Store_Inventory'=>'Store Inventory',
         ];
     }
 }

@@ -57085,17 +57085,17 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
-      to: '',
-      from: '',
-      page: '',
-      prev_page_url: '',
-      next_page_url: '',
-      currentPage: '',
-      totalPages: '',
+      to: "",
+      from: "",
+      page: "",
+      prev_page_url: "",
+      next_page_url: "",
+      currentPage: "",
+      totalPages: "",
       options: {},
-      filterUnitInput: '',
-      filterDepartmentInput: '',
-      filterInvoiceInput: '',
+      filterUnitInput: "",
+      filterDepartmentInput: "",
+      filterInvoiceInput: "",
       dialogApproval: false,
       // dialog: false,
       item: {
@@ -57103,46 +57103,46 @@ __webpack_require__.r(__webpack_exports__);
       },
       search: "",
       headers: [{
-        text: 'SL',
-        align: 'center',
+        text: "SL",
+        align: "center",
         sortable: false,
-        value: 'index',
-        width: '3%',
+        value: "index",
+        width: "3%",
         divider: true,
-        "class": 'custom-header'
+        "class": "custom-header"
       }, {
-        text: 'Requisition No',
-        value: 'requisition_no',
-        align: 'center',
-        width: '10%',
+        text: "Requisition No",
+        value: "requisition_no",
+        align: "center",
+        width: "10%",
         filterable: true,
         divider: true
       }, {
-        text: 'Requisition Date',
-        value: 'requisition_date',
-        align: 'center',
-        width: '30%',
+        text: "Requisition Date",
+        value: "requisition_date",
+        align: "center",
+        width: "30%",
         divider: true,
         sortable: false
       }, {
-        text: 'Status',
-        value: 'request_status',
-        align: 'center',
-        width: '10%',
+        text: "Status",
+        value: "request_status",
+        align: "center",
+        width: "10%",
         divider: true,
         sortable: false
       }, {
-        text: 'Actions',
-        value: 'actions',
-        width: '10%',
-        align: 'center',
+        text: "Actions",
+        value: "actions",
+        width: "10%",
+        align: "center",
         sortable: false,
         divider: true
       }],
       tableData: []
     };
   },
-  props: ['dbdata', 'status', 'approvedlist'],
+  props: ["dbdata", "status", "approvedlist"],
   mounted: function mounted() {// console.log('hi');
     // console.log(this.approvedlist);
   },
@@ -57208,7 +57208,7 @@ __webpack_require__.r(__webpack_exports__);
           sortDesc = _this$options.sortDesc,
           page = _this$options.page,
           itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + '/store_inventory/requisition/requisition-approval-list', {
+      axios.get(this.url + "/store_inventory/requisition/requisition-approval-list", {
         params: {
           status: self.status,
           sortBy: sortBy[0],
@@ -57229,25 +57229,25 @@ __webpack_require__.r(__webpack_exports__);
         self.totalPages = response.data.totalPages;
         self.loading = false;
       })["catch"](function (error) {
-        $('.app-loader').hide();
-        $.notify("Something wrong, please try again!", 'error');
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     prevItem: function prevItem() {
       if (this.prev_page_url !== null) {
-        this.prev_page_url = this.prev_page_url + '&status=' + this.status;
+        this.prev_page_url = this.prev_page_url + "&status=" + this.status;
         this.loadManualData(this.prev_page_url);
       }
     },
     nextItem: function nextItem() {
       if (this.next_page_url !== null) {
-        this.next_page_url = this.next_page_url + '&status=' + this.status;
+        this.next_page_url = this.next_page_url + "&status=" + this.status;
         this.loadManualData(this.next_page_url);
       }
     },
     loadManualData: function loadManualData(url) {
-      $('.app-loader').show();
+      $(".app-loader").show();
       var self = this;
       axios.get(url).then(function (response) {
         // console.log(response.data);
@@ -57260,10 +57260,10 @@ __webpack_require__.r(__webpack_exports__);
         self.from = response.data.from;
         self.currentPage = response.data.currentPage;
         self.totalPages = response.data.totalPages;
-        $('.app-loader').hide();
+        $(".app-loader").hide();
       })["catch"](function (error) {
-        $('.app-loader').hide();
-        $.notify("Something wrong, please try again!", 'error');
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
@@ -57284,10 +57284,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     approvalConfirm: function approvalConfirm() {
       try {
-        axios.get('/store_inventory/requisition/requisition-approval/' + this.item.id).then(function (response) {
+        axios.get("/store_inventory/requisition/requisition-approval/" + this.item.id).then(function (response) {
           $.notify(response.data.message, response.data.type);
 
-          if (response.data.type === 'success') {
+          if (response.data.type === "success") {
             location.reload();
           }
         });
@@ -57315,20 +57315,20 @@ __webpack_require__.r(__webpack_exports__);
     return {
       url: window.location.origin,
       fields: {
-        po_id: '',
-        remarks: '',
+        po_id: "",
+        remarks: "",
         item_list: [{
-          item_id: '',
-          uom: '',
-          qty: '',
-          available_qty: ''
+          item_id: "",
+          uom: "",
+          qty: "",
+          available_qty: ""
         }]
       },
       inputField: [{
-        po_id: '',
-        order: '',
-        style: '',
-        buyer: ''
+        po_id: "",
+        order: "",
+        style: "",
+        buyer: ""
       }],
       getItems: [],
       poList: [],
@@ -57337,21 +57337,21 @@ __webpack_require__.r(__webpack_exports__);
       buyerList: [],
       itemList: [],
       uomList: [],
-      selectedKey: ''
+      selectedKey: ""
     };
   },
-  props: ['attributes'],
+  props: ["attributes"],
   created: function created() {
     this.buyerList = this.attributes.buyerList;
     this.uomList = this.attributes.uomList;
     this.fields = {
-      po_id: '',
-      remarks: '',
+      po_id: "",
+      remarks: "",
       item_list: [{
-        item_id: '',
-        uom: '',
-        qty: '',
-        available_qty: ''
+        item_id: "",
+        uom: "",
+        qty: "",
+        available_qty: ""
       }]
     };
   },
@@ -57413,10 +57413,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     addItemRow: function addItemRow() {
       this.fields.item_list.push({
-        item_id: '',
-        uom: '',
-        qty: '',
-        remarks: ''
+        item_id: "",
+        uom: "",
+        qty: "",
+        remarks: ""
       });
     },
     removeItemRow: function removeItemRow(index) {
@@ -57462,15 +57462,15 @@ __webpack_require__.r(__webpack_exports__);
     },
     saveInvoice: function saveInvoice() {
       this.fields.po_id = this.inputField.po_id;
-      axios.post(this.url + '/store_inventory/requisition/requisition-operation', this.fields).then(function (response) {
+      axios.post(this.url + "/store_inventory/requisition/requisition-operation", this.fields).then(function (response) {
         console.log(response);
 
-        if (response.data.type === 'success') {
-          $.notify("Data Successfully Done!", 'success');
+        if (response.data.type === "success") {
+          $.notify("Data Successfully Done!", "success");
           window.location.href = response.data.url;
         }
       })["catch"](function (error) {
-        $.notify("Something wrong, please try again!", 'error');
+        $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     }
@@ -57495,17 +57495,17 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
-      to: '',
-      from: '',
-      page: '',
-      prev_page_url: '',
-      next_page_url: '',
-      currentPage: '',
-      totalPages: '',
+      to: "",
+      from: "",
+      page: "",
+      prev_page_url: "",
+      next_page_url: "",
+      currentPage: "",
+      totalPages: "",
       options: {},
-      filterUnitInput: '',
-      filterDepartmentInput: '',
-      filterInvoiceInput: '',
+      filterUnitInput: "",
+      filterDepartmentInput: "",
+      filterInvoiceInput: "",
       dialogDelete: false,
       // dialog: false,
       itemDelete: {
@@ -57513,52 +57513,52 @@ __webpack_require__.r(__webpack_exports__);
       },
       search: "",
       headers: [{
-        text: 'SL',
-        align: 'center',
+        text: "SL",
+        align: "center",
         sortable: false,
-        value: 'index',
-        width: '3%',
+        value: "index",
+        width: "3%",
         divider: true,
-        "class": 'custom-header'
+        "class": "custom-header"
       }, {
-        text: 'Requisition No',
-        value: 'requisition_no',
-        align: 'center',
-        width: '10%',
+        text: "Requisition No",
+        value: "requisition_no",
+        align: "center",
+        width: "10%",
         filterable: true,
         divider: true
       }, {
-        text: 'Requisition Date',
-        value: 'requisition_date',
-        align: 'center',
-        width: '10%',
+        text: "Requisition Date",
+        value: "requisition_date",
+        align: "center",
+        width: "10%",
         divider: true
       }, {
-        text: 'Status',
-        value: 'request_status',
-        align: 'center',
-        width: '10%',
+        text: "Status",
+        value: "request_status",
+        align: "center",
+        width: "10%",
         divider: true,
         sortable: false
       }, {
-        text: 'Delivery Status',
-        value: 'request_delivery_status',
-        align: 'center',
-        width: '10%',
+        text: "Delivery Status",
+        value: "request_delivery_status",
+        align: "center",
+        width: "10%",
         divider: true,
         sortable: false
       }, {
-        text: 'Actions',
-        value: 'actions',
-        width: '10%',
-        align: 'center',
+        text: "Actions",
+        value: "actions",
+        width: "10%",
+        align: "center",
         sortable: false,
         divider: true
       }],
       tableData: []
     };
   },
-  props: ['attributes'],
+  props: ["attributes"],
   mounted: function mounted() {// console.log('hi');
   },
   created: function created() {
@@ -57635,7 +57635,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     loadManualData: function loadManualData(url) {
-      $('.app-loader').show();
+      $(".app-loader").show();
       var self = this;
       axios.get(url).then(function (response) {
         // console.log(response.data);
@@ -57648,10 +57648,10 @@ __webpack_require__.r(__webpack_exports__);
         self.from = response.data.from;
         self.currentPage = response.data.currentPage;
         self.totalPages = response.data.totalPages;
-        $('.app-loader').hide();
+        $(".app-loader").hide();
       })["catch"](function (error) {
-        $('.app-loader').hide();
-        $.notify("Something wrong, please try again!", 'error');
+        $(".app-loader").hide();
+        $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
@@ -57665,7 +57665,7 @@ __webpack_require__.r(__webpack_exports__);
 
       try {
         axios["delete"](this.url + "/store_inventory/requisition/requisition-operation/" + this.itemDelete.id).then(function (response) {
-          if (response.data.type === 'success') {
+          if (response.data.type === "success") {
             var k = _this2.itemDelete.index;
 
             _this2.filteredData.splice(k, 1);
@@ -203767,7 +203767,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm.approvedlist ? _c("div", [_vm._v("\n                                                        Requisition Approved List\n                                                    ")]) : _c("div", [_vm._v("\n                                                        Requisition Approval List\n                                                    ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm.approvedlist ? _c("div", [_vm._v("\n                                        Requisition Approved List\n                                    ")]) : _c("div", [_vm._v("\n                                        Requisition Approval List\n                                    ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -203847,7 +203847,7 @@ var render = function render() {
     })]) : _vm._e()])]);
   }), 0)]), _vm._v(" "), _c("div", [_c("div", {
     staticClass: "dataTables_info pl-1"
-  }, [_vm._v("\n                                                        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "\n                                                           \n                                                        "), _c("button", {
+  }, [_vm._v("\n                                        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "    \n                                        "), _c("button", {
     staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
     attrs: {
       type: "button",
@@ -203863,7 +203863,7 @@ var render = function render() {
     attrs: {
       "aria-hidden": "true"
     }
-  })])]), _vm._v("\n                                                           \n                                                        "), _c("button", {
+  })])]), _vm._v("\n                                           \n                                        "), _c("button", {
     staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
     attrs: {
       type: "button",
@@ -203893,7 +203893,7 @@ var render = function render() {
       key: "header.unit.hr_unit_name",
       fn: function fn(_ref) {
         var header = _ref.header;
-        return [_vm._v("\n                                                    " + _vm._s(header.text) + "\n                                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -203912,7 +203912,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterUnitInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -203952,7 +203952,7 @@ var render = function render() {
       key: "header.supplier.sup_name",
       fn: function fn(_ref3) {
         var header = _ref3.header;
-        return [_vm._v("\n                                                    " + _vm._s(header.text) + "\n                                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -203971,7 +203971,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterDepartmentInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -204011,7 +204011,7 @@ var render = function render() {
       key: "header.requisition_no",
       fn: function fn(_ref5) {
         var header = _ref5.header;
-        return [_vm._v("\n                                                    " + _vm._s(header.text) + "\n                                                    "), _c("v-menu", {
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
@@ -204030,7 +204030,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterInvoiceInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -204070,7 +204070,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref7) {
         var item = _ref7.item;
-        return [_vm._v("\n                                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                                ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
@@ -204320,7 +204320,7 @@ var render = function render() {
     attrs: {
       width: "35%"
     }
-  }, [_vm._v("Item ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
       width: "20%"
@@ -204521,7 +204521,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Store Requisition List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Store Requisition List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -204586,7 +204586,7 @@ var render = function render() {
     })])])]);
   }), 0)]), _vm._v(" "), _c("div", [_c("div", {
     staticClass: "dataTables_info pl-1"
-  }, [_vm._v("\n                                        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "\n                                           \n                                        "), _c("button", {
+  }, [_vm._v("\n                                        Showing " + _vm._s(_vm.from) + " to " + _vm._s(_vm.to) + " of " + _vm._s(_vm.totalDesserts) + "    \n                                        "), _c("button", {
     staticClass: "v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default",
     attrs: {
       type: "button",
@@ -204651,7 +204651,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterUnitInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -204710,7 +204710,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterDepartmentInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -204769,7 +204769,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterInvoiceInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                mdi-filter\n                                            ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -245469,7 +245469,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.border-panel{\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n  outline: none;\n  position: relative;\n  display: block;\n  border: 1px solid #616161;\n  padding: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  -webkit-box-sizing: border-box;\n  -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n  position: relative;\n  width: 100%;\n}\n.autosuggest__results {\n  font-weight: 300;\n  margin: 0;\n  position: absolute;\n  z-index: 10000001;\n  width: 100%;\n  border: 1px solid #e0e0e0;\n  border-bottom-left-radius: 4px;\n  border-bottom-right-radius: 4px;\n  background: white;\n  padding: 0px;\n}\n.autosuggest__results ul {\n  list-style: none;\n  padding-left: 0;\n  margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n  cursor: pointer;\n  padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n  border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n  color: gray;\n  font-size: 11px;\n  margin-left: 0;\n  padding: 15px 13px 5px;\n  border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results\n  .autosuggest__results-item.autosuggest__results-item--highlighted {\n  background-color: #F6F6F6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.border-panel {\n    border-radius: 7px;\n    border: 1px solid #ccc;\n}\n#autosuggest__input {\n    outline: none;\n    position: relative;\n    display: block;\n    border: 1px solid #616161;\n    padding: 10px;\n    width: 100%;\n    box-sizing: border-box;\n    -webkit-box-sizing: border-box;\n    -moz-box-sizing: border-box;\n}\n#autosuggest__input.autosuggest__input-open {\n    border-bottom-left-radius: 0;\n    border-bottom-right-radius: 0;\n}\n.autosuggest__results-container {\n    position: relative;\n    width: 100%;\n}\n.autosuggest__results {\n    font-weight: 300;\n    margin: 0;\n    position: absolute;\n    z-index: 10000001;\n    width: 100%;\n    border: 1px solid #e0e0e0;\n    border-bottom-left-radius: 4px;\n    border-bottom-right-radius: 4px;\n    background: white;\n    padding: 0px;\n}\n.autosuggest__results ul {\n    list-style: none;\n    padding-left: 0;\n    margin: 0;\n}\n.autosuggest__results .autosuggest__results-item {\n    cursor: pointer;\n    padding: 15px;\n}\n#autosuggest ul:nth-child(1) > .autosuggest__results_title {\n    border-top: none;\n}\n.autosuggest__results .autosuggest__results_title {\n    color: gray;\n    font-size: 11px;\n    margin-left: 0;\n    padding: 15px 13px 5px;\n    border-top: 1px solid lightgray;\n}\n.autosuggest__results .autosuggest__results-item:active,\n.autosuggest__results .autosuggest__results-item:hover,\n.autosuggest__results .autosuggest__results-item:focus,\n.autosuggest__results .autosuggest__results-item.autosuggest__results-item--highlighted {\n    background-color: #f6f6f6;\n}\n.autosuggest__results ul {\n    height: 200px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 

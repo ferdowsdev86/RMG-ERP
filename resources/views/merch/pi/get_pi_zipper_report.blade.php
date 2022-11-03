@@ -28,8 +28,8 @@
 
                     <th width="10%">Tape Color</th>
                     <th width="5%">Size</th>
-                    <th width="5%">Mesurement <br> (in zipper Uom)</th>
-                    <th width="5%">Booking qty<br> (in Piece)</th>
+                    <th width="5%">Mesurement <br> (in {{$zipper_uom}})</th>
+                    <th width="5%">PI qty<br> (in Piece)</th>
 
                     
                     {{-- <th width="5%">UOM</th> --}}

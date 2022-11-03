@@ -1199,13 +1199,7 @@ class ProformaInvoiceController extends Controller
         // dd($thread_brand);
         $total_pi_qty_master = $pIMaster->first()->total_pi_qty;
 
-        // dd($total_booking_qty_master);
-
-        // $zipper_uom = '';
-        // if($pIMaster->first()->zipper_uom != 0){
-
-        //     $zipper_uom = isset($pIMaster->first()->zipper_uom) ? $uom[$pIMaster->first()->zipper_uom]->measurement_name : '';
-        // }
+        
 
         
         $mr_pi_ids = collect($piDetails)->pluck('id')->unique();
@@ -1243,6 +1237,19 @@ class ProformaInvoiceController extends Controller
 
         $mr_booking_info = DB::table('mr_booking')->where('id',$booking_id)->select('mr_booking_id')->first();
 		$booking_no = $mr_booking_info->mr_booking_id;
+
+        $booking_master_info = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->get();
+
+		
+
+		$booking_master_zipper_uom = isset($booking_master_info->first()->zipper_uom) ? $booking_master_info->first()->zipper_uom:0;
+		$zipper_uom = '';
+
+        if($booking_master_zipper_uom != 0){
+
+            $zipper_uom =  $uom[$booking_master_zipper_uom]->measurement_name;
+        }
+
         $po_info = DB::table('mr_purchase_order')
         ->whereIn('mr_order_entry_order_id',$order_ids)
         ->select('po_no')->get()->unique()->values();
@@ -1393,7 +1400,7 @@ class ProformaInvoiceController extends Controller
                     $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
                     break;
                 case 'Zipper':
-                        $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
+                        $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','zipper_uom'))->render();
                     break;
                 case 'Thread':
                     $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand'))->render();

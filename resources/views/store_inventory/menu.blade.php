@@ -31,13 +31,19 @@
             <ul id="store_requisition" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if($user->can('Store Inventory Create Requisition') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == 'create') active @endif"><a
-                        href="{{ url('store_inventory/requisition/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
+                        href="{{ url('store_inventory/requisition/requisition-operation/create') }}"><i class="las la-folder-plus"></i>Create</a></li>
                 @endif
                 @if($user->can('Store Inventory Requisition List') || $user->hasRole('Super Admin'))
                 <li class="@if($segment2 == 'requisition' && $segment3 == '') active @endif"><a
-                        href="{{ url('store_inventory/requisition') }}"><i class="las la-folder-plus"></i> List</a></li>
+                        href="{{ url('store_inventory/requisition/requisition-operation') }}"><i class="las la-folder-plus"></i> List</a></li>
                 @endif
             </ul>
+        </li>
+        @endif
+        @if($user->can('Manage Requisition Approval') || $user->hasRole('Super Admin'))
+        <li class="{{ $segment2 == 'requisition-approval-list'?'active':'' }}">
+            <a href="{{ url('/store_inventory/requisition/requisition-approval-list') }}" class="iq-waves-effect"><i
+                    class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
         </li>
         @endif
 

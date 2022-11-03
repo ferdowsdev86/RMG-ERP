@@ -320,7 +320,12 @@ class InitialInventoryController extends Controller
             ->leftJoin('mbm_store_inventory.st_accessories_inspection as acc', 'a.id', 'acc.gi_child_id')
             ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'a.gate_in_id', 'g.id')
-            ->select('a.*','acc.id as acc_inspection_id','acc.acc_code','j.item_name','g.challan_no','g.mr_buyer_b_id')
+            ->leftJoin('cm_pi_details as pid', 'a.cm_pi_details_id', 'pid.id')
+            ->leftJoin('mr_material_color as c', 'pid.clr_id', 'c.clr_id')
+            ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
+            ->leftJoin('uom as i', 'pid.uom', 'i.id')
+            ->select('a.*','acc.id as acc_inspection_id','acc.acc_code','j.item_name','g.challan_no','g.mr_buyer_b_id',
+            'c.clr_name','k.art_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','pid.booking_id','acc.received_qty')
             ->where('a.gate_in_id', $gate_id)
             ->get();
 
@@ -451,10 +456,45 @@ class InitialInventoryController extends Controller
                     }
                     $item->size_details = $size_details;
                 }else{
-
+                    if($item->depends_on == 0)
+                    {
+                        $booking_data = DB::table('mr_booking as b')
+                        ->leftJoin('mr_order_bom_costing_booking as bom','b.mr_order_bom_costing_booking_id','bom.id')
+                        ->leftJoin('mr_material_color as c', 'bom.clr_id', 'c.clr_id')
+                        ->select('bom.clr_id','bom.size','c.clr_name')
+                        ->where('b.id',$item->booking_id)
+                        ->first();
+                        $item->clr_id = $booking_data ? ($booking_data->clr_id ?? '') : '';
+                        $item->clr_name = $booking_data ? ($booking_data->clr_name ?? '') : '';
+                        $item->size = $booking_data ? ($booking_data->size ?? '') : '';
+                    }
+                    $acc_details = DB::table('mbm_store_inventory.st_accessories_details')->where([['st_acc_inspection_id',$item->acc_inspection_id],['cm_pi_details_id',$item->cm_pi_details_id]])->first();
+                    if($acc_details)
+                    {
+                        $item->receive_qty = $acc_details->receive_qty ? $acc_details->receive_qty : $item->received_qty;
+                    }
+                    $size_details = DB::table('cm_pi_size_details as zd')
+                            ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
+                            ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.cm_pi_size_details_id')
+                            ->leftJoin('cm_pi_details as j', 'zd.cm_pi_details_id', 'j.id')
+                            ->leftJoin('mr_product_size as s', 'zd.size_id', 's.id')
+                            ->leftJoin('mr_article as k', 'j.art_id', 'k.id')
+                            ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=','mpo.po_id')
+                            ->where('zd.cm_pi_details_id', $item->cm_pi_details_id)
+                            ->select('zd.*','c.clr_name','k.art_name','acc.receive_qty','mpo.remarks as pc_nine','s.mr_product_pallete_name as size')
+                            ->get();
+                    if(count($size_details) > 0)
+                    {
+                        $size_details = collect($size_details)->map(function($q){
+                            $q->receive_qty = $q->receive_qty ? $q->receive_qty : $q->pi_qty;
+                            return $q;
+                        });
+                    }
+                    $item->size_details = $size_details;
+                    $item->rowSpan = count($size_details);
                 }
             }
-            // dd($items);
+
             // DB::statement(DB::raw('set @type_one=1'));
             // $data1 = DB::table('mbm_store_inventory.gate_in_details as a')
             //     ->join('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
@@ -574,7 +614,7 @@ class InitialInventoryController extends Controller
         DB::beginTransaction();
         try {
 
-
+            $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
             if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
@@ -601,8 +641,7 @@ class InitialInventoryController extends Controller
                     }
                 }
 
-            }
-            if($item_name == 'Thread')
+            }elseif($item_name == 'Thread')
             {
                 foreach ($request->data as $acc_data) {
                     foreach ($acc_data['size_details'] as $color) {
@@ -625,10 +664,107 @@ class InitialInventoryController extends Controller
                     }
                 }
 
-            }
-            $result = StAccessoriesDetail::insert($st_acc_data);
+            }else{
+                foreach ($request->data as $acc_data) {
+                    if(count($acc_data['size_details']) > 0)
+                    {
+                        foreach ($acc_data['size_details'] as $size) {
+                            $st_acc_data[] = [
+                                'gate_in_id' => $acc_data['gate_in_id'],
+                                'gate_in_details_id' => $acc_data['id'],
+                                'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+                                'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+                                'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+                                'type' => 4,
+                                'qty' => $size['pi_qty'],
+                                'receive_qty' => $size['receive_qty'],
+                                'cm_pi_size_details_id' => $size['id'],
+                                'created_at' => date('Y-m-d H:i:s'),
+                            ];
+                        }
+                    }else{
+                        $st_acc_data[] = [
+                            'gate_in_id' => $acc_data['gate_in_id'],
+                            'gate_in_details_id' => $acc_data['id'],
+                            'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+                            'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+                            'type' => 3,
+                            'qty' => $acc_data['pi_qty'],
+                            'receive_qty' => $acc_data['receive_qty'],
+                            'created_at' => date('Y-m-d H:i:s'),
+                        ];
+                    }
 
-            if($result)
+                }
+            }
+
+            if(count($st_acc_data) > 0)
+            {
+                foreach ($st_acc_data as $value) {
+                    if($value['type'] == 1)
+                    {
+                        $result = StAccessoriesDetail::updateOrCreate([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'cm_pi_details_id' => $value['cm_pi_details_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 1,
+                            'cm_pi_zipper_details_id' => $value['cm_pi_zipper_details_id'],
+                        ],$value);
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }elseif($value['type'] == 2){
+                        $result = StAccessoriesDetail::updateOrCreate([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'cm_pi_details_id' => $value['cm_pi_details_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 2,
+                            'cm_pi_size_details_id' => $value['cm_pi_size_details_id'],
+                        ],$value);
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }elseif($value['type'] == 3){
+                        $result = StAccessoriesDetail::updateOrCreate([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'cm_pi_details_id' => $value['cm_pi_details_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 3,
+                        ],$value);
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }else{
+                        $result = StAccessoriesDetail::updateOrCreate([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'cm_pi_details_id' => $value['cm_pi_details_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 4,
+                            'cm_pi_size_details_id' => $value['cm_pi_size_details_id'],
+                        ],$value);
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }
+
+                }
+            }
+
+
+            if($counter > 0)
             {
                 $data['type'] = 'success';
                 $data['message'] = 'Data Has Been Saved Successfully';

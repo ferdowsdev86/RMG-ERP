@@ -42977,22 +42977,23 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.changeConsumption(key, items, req, itemSum);
     },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
-      // console.log(key, items)
+      // console.log(key, items, req, itemSum)
       var item = items[key];
       var total = 0;
       var bookingConsum = 0;
       var bookingMaxQty = 0;
+      var piQty = 0;
       var bookingValue = 0;
       var totalPrice = 0;
       $.each(items, function (index, val) {
         if (val.booking_consumption !== '') {
-          val.booking_max_qty = Math.round(val.booking_consumption * val.qty);
-          val.booking_qty = Math.round(val.booking_max_qty);
+          val.booking_qty = Math.round(val.booking_consumption * val.qty);
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
           val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(4);
           total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
           totalPrice += parseFloat(val.total_booking_price);
+          piQty += parseFloat(val.booking_qty);
           bookingMaxQty += parseFloat(val.booking_max_qty);
           bookingValue += parseFloat(val.booking_value);
         }
@@ -43000,6 +43001,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       if (parseFloat(total) > 0) {
         itemSum.total_pi_consum = parseFloat(parseFloat(total) / items.length).toFixed(4);
+        itemSum.orderBom.total_pi_consumption = itemSum.total_pi_consum;
+        itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
       }
 
       if (parseFloat(itemSum.total_pi_consum) > parseFloat(req)) {
@@ -43014,17 +43017,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       if (parseFloat(totalPrice) > 0) {
-        itemSum.total_pi_price = parseFloat(totalPrice / items.length).toFixed(4); // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
+        itemSum.total_pi_price = parseFloat(totalPrice / items.length).toFixed(4);
+        itemSum.orderBom.pi_unit_price = itemSum.total_pi_price; // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
       }
 
       if (parseFloat(bookingMaxQty) > 0) {
         itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
         itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
-        itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
+        itemSum.total_pi_req_qty = Math.round(piQty);
       }
 
       if (parseFloat(bookingValue) > 0) {
         itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(4);
+        itemSum.orderBom.booking_value = itemSum.total_pi_value;
       }
     },
     changePrice: function changePrice(key, items, req, itemSum) {
@@ -43062,10 +43067,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / items.length).toFixed(4);
         itemSum.total_pi_unit_price = itemSum.booking_unit_price;
+        itemSum.orderBom.pi_unit_price = itemSum.booking_unit_price;
       }
 
       if (parseFloat(bookingValue) > 0) {
         itemSum.total_pi_value = parseFloat(bookingValue).toFixed(4);
+        itemSum.orderBom.booking_value = itemSum.total_pi_value;
       }
     },
     changeQty: function changeQty(key, items, req, itemSum) {
@@ -43083,31 +43090,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           bookingQty += parseFloat(val.booking_qty);
         }
       });
-      itemSum.total_book_req_qty = Math.round(bookingQty);
-      itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-      itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
+      itemSum.total_pi_req_qty = Math.round(bookingQty);
+      itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
+      itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(4);
+      itemSum.orderBom.booking_value = itemSum.total_pi_value;
     },
     changeSummary: function changeSummary(item) {
-      item.total_booking_value = parseFloat(item.total_book_unit_price * item.booking_qty).toFixed(4);
+      item.booking_value = parseFloat(item.pi_unit_price * item.booking_qty).toFixed(4);
     },
     changeSinConsumption: function changeSinConsumption(item) {
-      if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
+      // console.log(item)
+      if (parseFloat(item.total_pi_consumption) > parseFloat(item.total_booking_consumption)) {
         $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-        item.total_booking_consumption = item.unit_consumption;
+        item.total_pi_consumption = item.total_booking_consumption;
       }
 
-      item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty).toFixed(4);
-      item.booking_qty = item.total_booking_require_qty;
+      item.booking_qty = parseFloat(item.total_pi_consumption * item.garments_qty).toFixed(4);
       this.changeSummary(item);
     },
     changeSinPrice: function changeSinPrice(item) {
-      if (parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)) {
+      if (parseFloat(item.pi_unit_price) > parseFloat(item.booking_unit_price)) {
         $.notify("The PI price can't exceed the booking price!", 'error');
-        item.booking_unit_price = item.precost_unit_price;
+        item.pi_unit_price = item.booking_unit_price;
       }
 
-      item.total_booking_price = parseFloat(item.total_booking_consumption * item.booking_unit_price).toFixed(4);
-      item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
+      item.total_pi_price = parseFloat(item.total_pi_consumption * item.pi_unit_price).toFixed(4); // item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
+
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
@@ -43151,15 +43159,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         };
         this.inputs.pi_details = this.singleBom;
+        this.inputs.data = this.getdata;
         this.inputs.booking_master = this.booking_master;
         formData.append("inputs", JSON.stringify(this.inputs));
         $('.app-loader').show();
         axios.post(this.url + '/merch/pi-common-booking', formData, config).then(function (response) {
-          $('.app-loader').hide();
-          console.log(response.data); // $.notify(response.data.message, response.data.type);
-          // if(response.data.type === 'success'){
-          //     window.location.href = response.data.url;
-          // }
+          $('.app-loader').hide(); // console.log(response.data)
+
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === 'success') {
+            window.location.href = response.data.url;
+          }
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
@@ -167762,8 +167773,8 @@ var render = function render() {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: orderDeta.orderBom.total_booking_consumption,
-          expression: "orderDeta.orderBom.total_booking_consumption"
+          value: orderDeta.orderBom.total_pi_consumption,
+          expression: "orderDeta.orderBom.total_pi_consumption"
         }],
         staticClass: "form-control cursor-pointer",
         attrs: {
@@ -167771,13 +167782,13 @@ var render = function render() {
           step: "any"
         },
         domProps: {
-          value: orderDeta.orderBom.total_booking_consumption
+          value: orderDeta.orderBom.total_pi_consumption
         },
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
 
-            _vm.$set(orderDeta.orderBom, "total_booking_consumption", $event.target.value);
+            _vm.$set(orderDeta.orderBom, "total_pi_consumption", $event.target.value);
           }, function ($event) {
             return _vm.changeSinConsumption(orderDeta.orderBom);
           }]
@@ -167789,8 +167800,8 @@ var render = function render() {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: orderDeta.orderBom.booking_unit_price,
-          expression: "orderDeta.orderBom.booking_unit_price"
+          value: orderDeta.orderBom.pi_unit_price,
+          expression: "orderDeta.orderBom.pi_unit_price"
         }],
         staticClass: "form-control cursor-pointer",
         attrs: {
@@ -167798,18 +167809,18 @@ var render = function render() {
           step: "any"
         },
         domProps: {
-          value: orderDeta.orderBom.booking_unit_price
+          value: orderDeta.orderBom.pi_unit_price
         },
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
 
-            _vm.$set(orderDeta.orderBom, "booking_unit_price", $event.target.value);
+            _vm.$set(orderDeta.orderBom, "pi_unit_price", $event.target.value);
           }, function ($event) {
             return _vm.changeSinPrice(orderDeta.orderBom);
           }]
         }
-      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.total_booking_price))]), _vm._v(" "), _c("td", {
+      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.total_pi_price))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(" " + _vm._s(orderDeta.orderBom.total_booking_require_qty))]), _vm._v(" "), _c("td", {
         staticClass: "table-warning",
@@ -167840,7 +167851,7 @@ var render = function render() {
         }
       })]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v(" " + _vm._s(orderDeta.orderBom.total_booking_value))])])] : _vm._e(), _vm._v(" "), _vm._l(orderDeta.orderPo, function (item, k) {
+      }, [_vm._v(" " + _vm._s(orderDeta.orderBom.booking_value))])])] : _vm._e(), _vm._v(" "), _vm._l(orderDeta.orderPo, function (item, k) {
         return orderDeta.orderBom.depends_on === "1" ? [_c("tr", [_c("td", [_c("p", [_c("a", {
           staticClass: "number fwb",
           attrs: {
@@ -168196,14 +168207,12 @@ var render = function render() {
       }, [orderDeta.total_pi_price > orderDeta.total_book_price ? _c("p", {
         staticClass: "text-red"
       }, [_vm._v(_vm._s(orderDeta.total_pi_price))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_pi_price))])]), _vm._v(" "), _c("td", {
-        staticClass: "text-right fwb tsticky-bottom"
-      }, [orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty) ? _c("p", {
+        staticClass: "fwb text-right tsticky-bottom"
+      }, [_c("p", [_vm._v(_vm._s(orderDeta.total_book_req_qty))])]), _vm._v(" "), _c("td", {
+        staticClass: "text-left fwb tsticky-bottom"
+      }, [orderDeta.total_pi_req_qty > Math.round(orderDeta.total_book_req_qty) ? _c("p", {
         staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_book_max_req_qty))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_max_req_qty))])]), _vm._v(" "), _c("td", {
-        staticClass: "fwb tsticky-bottom"
-      }, [orderDeta.total_book_req_qty > orderDeta.total_book_max_req_qty ? _c("p", {
-        staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_book_req_qty))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_req_qty))])]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(orderDeta.total_pi_req_qty))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_pi_req_qty))])]), _vm._v(" "), _c("td", {
         staticClass: "text-right fwb tsticky-bottom"
       }, [parseFloat(orderDeta.total_pi_value) > parseFloat(orderDeta.total_book_value) ? _c("p", {
         staticClass: "text-red"

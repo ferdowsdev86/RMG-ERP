@@ -700,7 +700,7 @@ Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoi
 Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListData');
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');
 
-Route::post('merch/pi-common-booking', 'Merch\ProformaInvoice\ProformaInvoiceController@commonPiStore');
+Route::post('merch/pi-common-booking', 'Merch\PIController@commonPiStore');
 /*
 *--------------------------------------------------------------
 * PI

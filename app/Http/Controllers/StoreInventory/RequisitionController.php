@@ -20,8 +20,9 @@ class RequisitionController extends Controller
     public function index()
     {
         //
+        $data['requisition'] = StoreInventoryRequisition::orderBy('id', 'desc')->get();
      
-        return view("store_inventory.requisition_list");
+        return view("store_inventory.requisition_list", compact('data'));
     }
 
     /**
@@ -53,11 +54,17 @@ class RequisitionController extends Controller
         //
         $data=[];
         if($request->stage == 1 && $request->buyer){
-            $data['styleList'] = DB::table("mr_buyer as mb")
+           
+            $data['styleList'] = DB::table("mr_order_entry as me")
+            ->leftJoin(
+                "mr_buyer as mb",
+                "mb.b_id",
+                "me.mr_buyer_b_id"
+            )
             ->leftJoin(
                 "mr_style as ms",
-                "mb.b_id",
-                "ms.mr_buyer_b_id"
+                "ms.stl_id",
+                "me.mr_style_stl_id"
             )
             ->select(
                 "ms.stl_id",
@@ -75,27 +82,30 @@ class RequisitionController extends Controller
                 "me.order_id"
             )
             ->leftJoin(
-                "mr_order_entry as me",
-                "po.mr_order_entry_order_id",
-                "me.order_id"
+                "mr_buyer as buyer",
+                "me.mr_buyer_b_id",
+                "buyer.b_id"
             )
             ->select(
                 "me.order_id",
                 "po.po_no",
-                "po.po_id"
+                "po.po_id",
+                "buyer.b_id"
              
             )
-            //->where('order_id',$request->order)
+            ->where('b_id',$request->buyer)
             ->whereNotNull('po_no')
             ->get();
+
+            
            
         }
         if($request->stage == 2 && $request->style){
-            $data['orderList'] = DB::table("mr_order_entry as me")
+            $data['orderList'] = DB::table("mr_style as ms")
             ->leftJoin(
-                "mr_style as ms",
-                "me.mr_style_stl_id",
-                "ms.stl_id"
+                "mr_order_entry as me",
+                "ms.stl_id",
+                "me.mr_style_stl_id"
             )
             ->select(
                 "ms.stl_id",
@@ -103,17 +113,40 @@ class RequisitionController extends Controller
                 "me.order_code"
              
             )
-           ->where('stl_id',$request->style)
-            ->whereNotNull('order_code')
+            ->where('stl_id',$request->style)
             ->get();
-           
-        }
-        if($request->stage == 3 && $request->order){
+
             $data['poList'] = DB::table("mr_purchase_order as po")
             ->leftJoin(
                 "mr_order_entry as me",
                 "po.mr_order_entry_order_id",
                 "me.order_id"
+            )
+            ->leftJoin(
+                "mr_style as st",
+                "me.mr_style_stl_id",
+                "st.stl_id"
+            )
+            ->select(
+                "me.order_id",
+                "po.po_no",
+                "po.po_id",
+                "st.stl_id"
+             
+            )
+            ->where('stl_id',$request->style)
+            ->whereNotNull('po_no')
+            ->get();
+
+           
+           
+        }
+        if($request->stage == 3 && $request->order){
+            $data['poList'] = DB::table("mr_order_entry as me")
+            ->leftJoin(
+                "mr_purchase_order as po",
+                "me.order_id",
+                "po.mr_order_entry_order_id"
             )
             ->select(
                 "me.order_id",
@@ -121,7 +154,7 @@ class RequisitionController extends Controller
                 "po.po_id"
              
             )
-            //->where('order_id',$request->order)
+            ->where('order_id',$request->order)
             ->whereNotNull('po_no')
             ->get();
            
@@ -138,7 +171,6 @@ class RequisitionController extends Controller
                 "b.mr_cat_item_id",
                 "item.id"
             )
-          
             ->select(
                 "item.id",
                 "item_name",
@@ -146,11 +178,20 @@ class RequisitionController extends Controller
                 "po.po_id",
                 "b.order_id"
             )
-            ->where('po_id',$request->po_id)
             ->whereNotNull('po_id')
             ->groupBy('item_name')
             ->havingRaw('COUNT(*) > 1')
             ->get();
+
+         $data['poList'] = DB::table("mr_purchase_order")
+            ->select(
+                "po_no",
+                "po_id"
+            )
+            ->where('po_id',$request->po_id)
+            ->get();
+
+           
         }
         if($request->stage == 5 && $request->search){
             $data['poList'] = DB::table("mr_purchase_order")
@@ -160,9 +201,25 @@ class RequisitionController extends Controller
                )
              ->where('po_no', 'like', '%'.$request->search.'%')
             ->whereNotNull('po_id')
-            ->groupBy('po_no')
-            ->havingRaw('COUNT(*) > 1')
             ->get();
+        }
+        if($request->stage == 6 && $request->item){
+            $data['stockDetails'] = DB::table("mbm_store_inventory.st_stocks as sto")
+            ->leftJoin(
+                "mr_order_entry as me",
+                "sto.order_id",
+                "me.order_id"
+            )
+            ->leftJoin(
+                "mr_cat_item as item",
+                "sto.item_id",
+                "item.id"
+            )
+            ->select(
+                "sto.*"
+               )
+             ->where('item_id',$request->item)
+            ->first();
         }
 
        
@@ -209,15 +266,17 @@ class RequisitionController extends Controller
              $requisition->status = 1;
              $requisition->delivery_status = 1;
              $requisition->created_by = auth()->user()->id;
-            
-             if($requisition->save()){
+             $requisitionSave = $requisition->save();
+             if($requisitionSave){
                
                 foreach($request->item_list as $x => $val) 
                 {
                     $requisitionDetails = new StoreInventoryRequisitionDetails();
                     $requisitionDetails->requisition_id = $requisition->id;
                     $requisitionDetails->item_id = $val['item_id'];
-                    $requisitionDetails->qty = $val['qty'];
+                    $requisitionDetails->uom_id = $val['uom'];
+                    $requisitionDetails->qty = $val['available_qty'];
+                    $requisitionDetails->receive_qty = $val['qty'];
                     // $requisitionDetails->receive_qty = $val['receive_qty'];
                     $requisitionDetails->created_by = auth()->user()->id;
                     $requisitionDetails->save();
@@ -225,7 +284,7 @@ class RequisitionController extends Controller
                 }
 
                 $getProcess = StoreInventoryRequisition::getProcess();
-                // dd($getProcess);
+               
                 if($getProcess != null && count($getProcess->active_process) > 0){
                     $firstStage = $getProcess->active_process[0];
                     $mail_notification_data['subject'] = 'Requisition Approval Notification - '.$requisition_no;
@@ -243,7 +302,7 @@ class RequisitionController extends Controller
                     }
                 }
                 $data['url'] = url("store_inventory/requisition");
-               
+                $data['type'] = 'success';
                 $data['message'] = 'Data Saved Successfully';
              }else{
                 $data['message'] = 'Failed to save data';
@@ -268,6 +327,37 @@ class RequisitionController extends Controller
     public function show($id)
     {
         //
+        try {
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $item = store_item_by_id();
+            $department = department_by_id();
+            $machine = store_machine_by_id();
+            $requisition = StoreInventoryRequisition::findOrFail($id);
+            $user = DB::table('users')
+            ->leftJoin('mbm_store.issue as issue', 'users.id', '=', 'issue.created_by')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.id as id','users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name','issue.requisition_id as issue_requisition_id')
+            ->get();
+            $user =collect($user);
+            $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
+            $requisition->created_by=$user->where('id', $requisition->created_by)->first();
+            $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
+           
+          
+            $details = collect($requisition->details)->map(function($q) use ($uom,$item,$machine){
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                return $q;
+            });
+            
+            return view('store_inventory.requisition_view',compact('requisition'));
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**
@@ -302,6 +392,114 @@ class RequisitionController extends Controller
     public function destroy($id)
     {
         //
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $requisition = StoreInventoryRequisition::findOrFail($id);
+            if($requisition->status > 0){
+                $data['message'] = "Requisition cannot be deleted because this Requisition is processed";
+                return response($data);
+            }
+            $detailsId = [];
+            foreach ($requisition->details as $key => $details) {
+                $detailsId[] = $details->id;
+            }
+
+            // details delete
+            if(count($detailsId) > 0){
+                StoreInventoryRequisitionDetails::whereIn('id', $detailsId)->delete();
+            }
+            // requisition delete
+            $requisition->delete();
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Deleted';
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+    public function approvalList()
+    {
+        // $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
+        $getRequisition = [];
+        return view('store_inventory.approval-list',compact('getRequisition'));
+    }
+
+    public function approvedList()
+    {
+        $data = [];
+        $query = StoreInventoryRequisition::where('status', 1);
+        if(!auth()->user()->hasRole('Super Admin')){
+            $query->where('approve_by', auth()->user()->id);
+        }
+        $getRequisition  = $query->orderBy('id', 'desc')->get();
+
+        $data['items']=$getRequisition??null;
+        $data['approvedList'] = true;
+        $data['items'] = null;
+        return view('store_inventory.approved-list',compact('data'));
+    }
+
+    public function approval($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $requisition = StoreInventoryRequisition::findOrFail($id);
+            $requisition->update(['status'=>1, 'approve_by' => auth()->user()->id]);
+
+            if($requisition->status == 1){
+                //Store Man Notification
+                $mail_notification_data['subject'] = 'Requisition For Deliver - '.$requisition->requisition_no;
+                $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                $mail_notification_data['btn_link'] = url('store/issue-pending');
+                $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved for deliver. Click the below button to deliver it.';
+                $users = User::permission('Manage Store')->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new RequisitionApprovedNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+
+                //Requisition Sender Notification
+                $mail_notification_data['subject'] = 'Requisition Approved - '.$requisition->requisition_no;
+                $mail_notification_data['notifiable_type'] = 'requisition_approval';
+                $mail_notification_data['requisition_no'] = $requisition->requisition_no;
+                $mail_notification_data['btn_link'] = url('store/requisition');
+                $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved.';
+                $user = User::find($requisition->created_by);
+                if($user)
+                {
+                    $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Approved';
+            return response($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+    public function requisitionIsseueSlip(Request $request){
+        $uom = uom_by_id();
+        $item = store_item_by_id();
+        $department = department_by_id();
+
+        $requisition = StoreInventoryRequisition::findOrFail($request->req_id);
+        $requisition->created_by=DB::table('users')->where('id', $requisition->created_by)->first();
+        $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+        $requisition->details = collect($requisition->details)->map(function($q) use ($uom,$item){
+            $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+            $q->item_name = $item[$q->item_id]->item_name??'';
+            return $q;
+        });
+        return json_encode($requisition);
     }
    
 }

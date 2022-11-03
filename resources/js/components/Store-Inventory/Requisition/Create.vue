@@ -51,10 +51,11 @@
                     <table class="table table-bordered table-hover table-fixed table-head" id="itemList" >
                         <thead>
                             <tr class="text-center active">
-                                <th width="5%" ><button class="btn btn-xs btn-outline-success"  @click="addBankRow"><i class="ace-icon fa fa-plus"></i></button></th>
+                                <th width="5%" ><button class="btn btn-xs btn-outline-success"  @click="addItemRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th width="5%" class="vertical-align">SL</th>
                                 <th width="35%" class="vertical-align">Item </th>
                                 <th width="20%" class="vertical-align">UOM</th>
+                                <th width="15%" class="vertical-align">Available Qty</th>
                                 <th width="15%" class="vertical-align">Qty</th>
                                 
                             </tr>
@@ -63,16 +64,19 @@
                         
                         <tbody class="xyz-body">
                             <tr  v-for="(item,i) in fields.item_list" :key="i" class="text-center active">
-                                <td><button class="btn btn-xs btn-outline-danger" @click="removeBankRow(i)"><i class="ace-icon fa fa-trash"></i></button></td>
+                                <td><button class="btn btn-xs btn-outline-danger" @click="removeItemRow(i)"><i class="ace-icon fa fa-trash"></i></button></td>
                                 <td>{{i+1}}</td>
                                 <td>
-                                    <v-select v-model="item.item_id" :options="itemList" label="item_name" :reduce="(item) => item.id"  placeholder="Choose item..." :id="'item-'+i"></v-select>
+                                    <v-select v-model="item.item_id" :options="itemList" label="item_name" :reduce="(item) => item.id"   @input="onItemData(i,item.item_id)" placeholder="Choose item..." :id="'item-'+i"></v-select>
                                 </td>
                                 
                                 <td>
                                     <v-select v-model="item.uom" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
                                 </td>
-                                <td><input type="number" class="form-control" v-model="item.qty" ></td>
+                                <td>
+                                    <input type="number" class="form-control" v-model="item.available_qty" readonly>
+                                </td>
+                                <td><input type="number" class="form-control" v-model="item.qty" @input="qtyCheck(i)"></td>
                                 
                             </tr>
                         </tbody>
@@ -119,7 +123,7 @@ export default {
                 po_id: '',
                 remarks: '',
                 item_list: [
-                    {item_id:'',uom:'',qty:''}
+                    {item_id:'',uom:'',qty:'',available_qty:''}
                 ]
               },
             inputField: [{
@@ -148,7 +152,7 @@ export default {
             remarks: '',
             item_list: 
             [
-            {item_id:'',uom:'',qty:'',remarks:''}
+            {item_id:'',uom:'',qty:'',available_qty:''}
             ]
             };
 
@@ -167,6 +171,17 @@ export default {
     },
     
     methods: {
+        qtyCheck(i){
+            var available_qty = this.fields.item_list[i].available_qty;
+            var qty = this.fields.item_list[i].qty;
+
+            if( parseFloat(qty) >= parseFloat(available_qty))
+            {
+                $.notify("Received qty must be less than or equal than available qty , please try again!", "error");
+                this.fields.item_list[i].qty = null;
+            }
+
+        },
         onSearchInvoice(search){
 
             axios.get(this.url + "/store_inventory/requisition/filter_data", {
@@ -194,11 +209,33 @@ export default {
                     });
       
         },
-        addBankRow()
+        onItemData(index,item){
+            console.log(item);
+axios.get(this.url + "/store_inventory/requisition/filter_data", {
+            params: {
+                stage: 6,
+                item: item,
+
+            },
+        })
+        .then((response) => {
+          if(response.data.stockDetails){
+            this.fields.item_list[index].available_qty = response.data.stockDetails.qty;
+          }
+          
+        })
+        .catch((error) => {
+         
+            $.notify("Something wrong, please try again!", "error");
+            console.log(error);
+        });
+
+},
+        addItemRow()
         {
             this.fields.item_list.push({item_id:'',uom:'',qty:'',remarks:''});
         },
-        removeBankRow(index)
+        removeItemRow(index)
         {
             if (this.fields.item_list.length !== 1) {
                 this.fields.item_list.splice(index, 1);
@@ -224,14 +261,18 @@ export default {
                         console.log(response.data);
                         if(stage==1){
                             this.styleList = response.data.styleList;
+                            this.poList = response.data.poList;
                         } else if(stage==2){
                             this.orderList = response.data.orderList;
+                            this.poList = response.data.poList;
                         }else if(stage==3){
                             this.poList = response.data.poList;
-                           
                         }
                         else if(stage==4){
                             this.itemList = response.data.itemList;
+                            this.poList = response.data.poList;
+                            // console.log(po,this.poList);
+                            //console.log(item,this.itemList);
                            
                         }else{
 
@@ -248,10 +289,12 @@ export default {
 
             saveInvoice(){
                 this.fields.po_id=this.inputField.po_id;
-            axios.post(this.url+'/store_inventory/requisition', this.fields)
+            axios.post(this.url+'/store_inventory/requisition/requisition-operation', this.fields)
             .then(response => {
                 
+                console.log(response);
                 if(response.data.type === 'success'){
+                    $.notify("Data Successfully Done!", 'success');
                     window.location.href = response.data.url;
                 }
              

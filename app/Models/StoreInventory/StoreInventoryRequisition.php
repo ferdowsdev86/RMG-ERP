@@ -36,6 +36,11 @@ class StoreInventoryRequisition extends Model
         }
     }
 
+    public function details()
+    {
+        return $this->hasMany(StoreInventoryRequisitionDetails::class, 'requisition_id', 'id');
+    }
+
     public static function getProcess()
     {
         $module = StoreInventoryRequisition::$process;

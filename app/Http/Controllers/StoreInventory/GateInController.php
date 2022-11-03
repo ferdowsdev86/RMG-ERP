@@ -38,8 +38,14 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
         // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom')->get();
-        $gate_in_data = DB::table('mbm_store_inventory.gate_in')->whereIn('import_master_id', $data->pluck('id'))->get();
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
+            'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom')
+            ->orderByDesc('a.id')
+            ->get();
+        $gate_in_data = DB::table('mbm_store_inventory.gate_in')
+        ->whereIn('import_master_id', $data->pluck('id'))
+        ->orderByDesc('id')
+        ->get();
         collect($data)->map(function ($q) use ($gate_in_data) {
             $q->challan_no = null;
             $q->gate_in_code = null;

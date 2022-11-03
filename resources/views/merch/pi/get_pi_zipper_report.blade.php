@@ -28,7 +28,9 @@
 
                     <th width="10%">Tape Color</th>
                     <th width="5%">Size</th>
-                    <th width="5%">Mesurement <br> (in {{$zipper_uom}})</th>
+                    <th width="5%">Mesurement <br> @if ($zipper_uom !='')
+                        ( in {{$zipper_uom}})
+                    @endif</th>
                     <th width="5%">PI qty<br> (in Piece)</th>
 
                     

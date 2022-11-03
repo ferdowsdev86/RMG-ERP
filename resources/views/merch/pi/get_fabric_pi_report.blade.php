@@ -29,7 +29,9 @@ $totalBooking = 0;
                 
                 <th width="4%">Width</th>
                 <th width="4%">Color Code</th>
-                <th width="4%">PI qty<br> (in )</th>
+                <th width="4%">PI qty @if (isset($uom[$pi_uom_id]->measurement_name))
+                    <br>(in {{$uom[$pi_uom_id]->measurement_name}})
+                @endif</th>
                 
             </tr>
             

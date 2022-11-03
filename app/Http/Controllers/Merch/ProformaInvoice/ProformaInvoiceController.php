@@ -1235,7 +1235,8 @@ class ProformaInvoiceController extends Controller
 
 		$booking_id = collect($piDetails)->pluck('booking_id')->first();
 
-        $mr_booking_info = DB::table('mr_booking')->where('id',$booking_id)->select('mr_booking_id')->first();
+        $mr_booking_info = DB::table('mr_booking')->where('id',$booking_id)->select('mr_booking_id','mr_order_bom_costing_booking_id','booking_type')->first();
+
 		$booking_no = $mr_booking_info->mr_booking_id;
 
         $booking_master_info = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->get();
@@ -1249,6 +1250,10 @@ class ProformaInvoiceController extends Controller
 
             $zipper_uom =  $uom[$booking_master_zipper_uom]->measurement_name;
         }
+		$pi_uom_id = collect($piDetails)->pluck('pi_uom')->first();
+
+		// $booking_info_all = DB::table('mr_booking')->where('mr_booking_id',$booking_no)->select('*')->get();
+		// dd($booking_info_all);
 
         $po_info = DB::table('mr_purchase_order')
         ->whereIn('mr_order_entry_order_id',$order_ids)
@@ -1397,7 +1402,7 @@ class ProformaInvoiceController extends Controller
             switch ($reportType) {
                 case 'Fabric':
                    
-                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
                     break;
                 case 'Zipper':
                         $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','zipper_uom'))->render();
@@ -1407,7 +1412,7 @@ class ProformaInvoiceController extends Controller
                     break;
                 default:
                      //Others 
-                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();  
+                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();  
             }
 
 
@@ -1575,6 +1580,7 @@ class ProformaInvoiceController extends Controller
             'a.hs_code',
             'a.booking_id',
             'a.clr_id as material_clr_id',
+            'a.uom as pi_uom',
             'b.order_code',
             'b.order_qty as greige_order_qty',
             'b.mr_season_se_id',

@@ -27,7 +27,7 @@
                 <th width="5%">Remarks</th>
                 <th width="5%">Thread Brand</th>
                 <th width="10%">Tex</th>
-                <th width="5%">Booking qty</th>
+                <th width="5%">PI QTY (in cone)</th>
                 
             </tr>
 

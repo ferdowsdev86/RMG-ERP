@@ -68,7 +68,7 @@
                                                         ? true
                                                         : false
                                                 "
-                                                @click="acc_entry_modal(item)"
+                                                @click="acc_entry_modal(item.gate_in_id)"
                                                 type="button"
                                                 class="btn btn-sm"
                                                 :class="
@@ -249,7 +249,7 @@
                                                                 {{ pi.challan_qty }}
                                                             </td>
                                                             <td>
-                                                                {{ pi.measurement_short_name }}
+                                                                {{ inputField.mr_cat_id.split(',').includes('1') ? pi.fab_uom : pi.acc_uom }}
                                                             </td>
                                                             <td>
                                                                 <input
@@ -437,7 +437,8 @@
             </div>
         </div>
         <RollEntryModal v-if="rollEntryModal" :data="rollEntryData"  @hideModal="rollEntryModal = false" />
-        <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" />
+        <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
+        <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
 </template>
 
@@ -791,7 +792,13 @@ export default {
                             this.dialog = false;
                             if(this.inputField.gate_in_id)
                             {
-                                this.roll_entry_modal(this.inputField.gate_in_id);
+                                if(this.inputField.mr_cat_id.split(',').includes('1'))
+                                {
+                                    this.roll_entry_modal(this.inputField.gate_in_id);
+                                }else{
+                                    this.acc_entry_modal(this.inputField.gate_in_id);
+                                }
+
                             }
 
                         }
@@ -817,18 +824,18 @@ export default {
                     }
                 });
         },
-        acc_entry_modal(item){
+        acc_entry_modal(gate_in_id){
             axios
                 .get(
                     this.url +
                         "/store_inventory/initial_inventory/get_acc_info/" +
-                        item.gate_in_id
+                        gate_in_id
                 )
                 .then((response) => {
                     if (response.data.type == "success") {
                         this.accEntryModal = true;
-                        this.accEntryData = response.data;
-                        this.accEntrySelectedItem = item;
+                        this.accEntryData = response.data.items;
+                        // this.accEntrySelectedItem = item;
                     }
                 });
         },

@@ -7,6 +7,7 @@ use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
+use App\Models\BillTracking\Setup\TransportName;
 
 class ReportBuilderController extends Controller
 {
@@ -21,6 +22,7 @@ class ReportBuilderController extends Controller
         $data['input']          = $request->all();
         $data['bill_types'] = BillType::get();
         $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['transportName'] = TransportName::get();
         $data['department'] = collect(department_by_id())->values();
         return view('bill-tracking.reports.index', compact('data'));
     }

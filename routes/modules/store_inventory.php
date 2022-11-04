@@ -88,8 +88,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
        
     });
 
-
-
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);
         Route::get('/list', 'WarehouseInventoryController@list');
@@ -97,6 +95,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
+      //Stock
+      Route::get('stock', 'StockController@index');
+      Route::get('stock_qty_list', 'StockController@stockQty');
+   
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');

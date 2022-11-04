@@ -42979,22 +42979,23 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.changeConsumption(key, items, req, itemSum);
     },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
-      // console.log(key, items)
+      // console.log(key, items, req, itemSum)
       var item = items[key];
       var total = 0;
       var bookingConsum = 0;
       var bookingMaxQty = 0;
+      var piQty = 0;
       var bookingValue = 0;
       var totalPrice = 0;
       $.each(items, function (index, val) {
         if (val.booking_consumption !== '') {
-          val.booking_max_qty = Math.round(val.booking_consumption * val.qty);
-          val.booking_qty = Math.round(val.booking_max_qty);
+          val.booking_qty = Math.round(val.booking_consumption * val.qty);
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
           val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(4);
           total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
           totalPrice += parseFloat(val.total_booking_price);
+          piQty += parseFloat(val.booking_qty);
           bookingMaxQty += parseFloat(val.booking_max_qty);
           bookingValue += parseFloat(val.booking_value);
         }
@@ -43002,6 +43003,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       if (parseFloat(total) > 0) {
         itemSum.total_pi_consum = parseFloat(parseFloat(total) / items.length).toFixed(4);
+        itemSum.orderBom.total_pi_consumption = itemSum.total_pi_consum;
+        itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
       }
 
       if (parseFloat(itemSum.total_pi_consum) > parseFloat(req)) {
@@ -43016,17 +43019,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       if (parseFloat(totalPrice) > 0) {
-        itemSum.total_pi_price = parseFloat(totalPrice / items.length).toFixed(4); // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
+        itemSum.total_pi_price = parseFloat(totalPrice / items.length).toFixed(4);
+        itemSum.orderBom.pi_unit_price = itemSum.total_pi_price; // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
       }
 
       if (parseFloat(bookingMaxQty) > 0) {
         itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
         itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
-        itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
+        itemSum.total_pi_req_qty = Math.round(piQty);
       }
 
       if (parseFloat(bookingValue) > 0) {
         itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(4);
+        itemSum.orderBom.booking_value = itemSum.total_pi_value;
       }
     },
     changePrice: function changePrice(key, items, req, itemSum) {
@@ -43064,10 +43069,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / items.length).toFixed(4);
         itemSum.total_pi_unit_price = itemSum.booking_unit_price;
+        itemSum.orderBom.pi_unit_price = itemSum.booking_unit_price;
       }
 
       if (parseFloat(bookingValue) > 0) {
         itemSum.total_pi_value = parseFloat(bookingValue).toFixed(4);
+        itemSum.orderBom.booking_value = itemSum.total_pi_value;
       }
     },
     changeQty: function changeQty(key, items, req, itemSum) {
@@ -43085,31 +43092,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           bookingQty += parseFloat(val.booking_qty);
         }
       });
-      itemSum.total_book_req_qty = Math.round(bookingQty);
-      itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-      itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
+      itemSum.total_pi_req_qty = Math.round(bookingQty);
+      itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
+      itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(4);
+      itemSum.orderBom.booking_value = itemSum.total_pi_value;
     },
     changeSummary: function changeSummary(item) {
-      item.total_booking_value = parseFloat(item.total_book_unit_price * item.booking_qty).toFixed(4);
+      item.booking_value = parseFloat(item.pi_unit_price * item.booking_qty).toFixed(4);
     },
     changeSinConsumption: function changeSinConsumption(item) {
-      if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
+      // console.log(item)
+      if (parseFloat(item.total_pi_consumption) > parseFloat(item.total_booking_consumption)) {
         $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-        item.total_booking_consumption = item.unit_consumption;
+        item.total_pi_consumption = item.total_booking_consumption;
       }
 
-      item.total_booking_require_qty = parseFloat(item.total_booking_consumption * item.garments_qty).toFixed(4);
-      item.booking_qty = item.total_booking_require_qty;
+      item.booking_qty = parseFloat(item.total_pi_consumption * item.garments_qty).toFixed(4);
       this.changeSummary(item);
     },
     changeSinPrice: function changeSinPrice(item) {
-      if (parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)) {
+      if (parseFloat(item.pi_unit_price) > parseFloat(item.booking_unit_price)) {
         $.notify("The PI price can't exceed the booking price!", 'error');
-        item.booking_unit_price = item.precost_unit_price;
+        item.pi_unit_price = item.booking_unit_price;
       }
 
-      item.total_booking_price = parseFloat(item.total_booking_consumption * item.booking_unit_price).toFixed(4);
-      item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
+      item.total_pi_price = parseFloat(item.total_pi_consumption * item.pi_unit_price).toFixed(4); // item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
+
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
@@ -43153,15 +43161,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           }
         };
         this.inputs.pi_details = this.singleBom;
+        this.inputs.data = this.getdata;
         this.inputs.booking_master = this.booking_master;
         formData.append("inputs", JSON.stringify(this.inputs));
         $('.app-loader').show();
         axios.post(this.url + '/merch/pi-common-booking', formData, config).then(function (response) {
-          $('.app-loader').hide();
-          console.log(response.data); // $.notify(response.data.message, response.data.type);
-          // if(response.data.type === 'success'){
-          //     window.location.href = response.data.url;
-          // }
+          $('.app-loader').hide(); // console.log(response.data)
+
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === 'success') {
+            window.location.href = response.data.url;
+          }
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
@@ -167919,8 +167930,8 @@ var render = function render() {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: orderDeta.orderBom.total_booking_consumption,
-          expression: "orderDeta.orderBom.total_booking_consumption"
+          value: orderDeta.orderBom.total_pi_consumption,
+          expression: "orderDeta.orderBom.total_pi_consumption"
         }],
         staticClass: "form-control cursor-pointer",
         attrs: {
@@ -167928,13 +167939,13 @@ var render = function render() {
           step: "any"
         },
         domProps: {
-          value: orderDeta.orderBom.total_booking_consumption
+          value: orderDeta.orderBom.total_pi_consumption
         },
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
 
-            _vm.$set(orderDeta.orderBom, "total_booking_consumption", $event.target.value);
+            _vm.$set(orderDeta.orderBom, "total_pi_consumption", $event.target.value);
           }, function ($event) {
             return _vm.changeSinConsumption(orderDeta.orderBom);
           }]
@@ -167946,8 +167957,8 @@ var render = function render() {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: orderDeta.orderBom.booking_unit_price,
-          expression: "orderDeta.orderBom.booking_unit_price"
+          value: orderDeta.orderBom.pi_unit_price,
+          expression: "orderDeta.orderBom.pi_unit_price"
         }],
         staticClass: "form-control cursor-pointer",
         attrs: {
@@ -167955,18 +167966,18 @@ var render = function render() {
           step: "any"
         },
         domProps: {
-          value: orderDeta.orderBom.booking_unit_price
+          value: orderDeta.orderBom.pi_unit_price
         },
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
 
-            _vm.$set(orderDeta.orderBom, "booking_unit_price", $event.target.value);
+            _vm.$set(orderDeta.orderBom, "pi_unit_price", $event.target.value);
           }, function ($event) {
             return _vm.changeSinPrice(orderDeta.orderBom);
           }]
         }
-      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.total_booking_price))]), _vm._v(" "), _c("td", {
+      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.total_pi_price))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(" " + _vm._s(orderDeta.orderBom.total_booking_require_qty))]), _vm._v(" "), _c("td", {
         staticClass: "table-warning",
@@ -167997,7 +168008,7 @@ var render = function render() {
         }
       })]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v(" " + _vm._s(orderDeta.orderBom.total_booking_value))])])] : _vm._e(), _vm._v(" "), _vm._l(orderDeta.orderPo, function (item, k) {
+      }, [_vm._v(" " + _vm._s(orderDeta.orderBom.booking_value))])])] : _vm._e(), _vm._v(" "), _vm._l(orderDeta.orderPo, function (item, k) {
         return orderDeta.orderBom.depends_on === "1" ? [_c("tr", [_c("td", [_c("p", [_c("a", {
           staticClass: "number fwb",
           attrs: {
@@ -168353,14 +168364,12 @@ var render = function render() {
       }, [orderDeta.total_pi_price > orderDeta.total_book_price ? _c("p", {
         staticClass: "text-red"
       }, [_vm._v(_vm._s(orderDeta.total_pi_price))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_pi_price))])]), _vm._v(" "), _c("td", {
-        staticClass: "text-right fwb tsticky-bottom"
-      }, [orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty) ? _c("p", {
+        staticClass: "fwb text-right tsticky-bottom"
+      }, [_c("p", [_vm._v(_vm._s(orderDeta.total_book_req_qty))])]), _vm._v(" "), _c("td", {
+        staticClass: "text-left fwb tsticky-bottom"
+      }, [orderDeta.total_pi_req_qty > Math.round(orderDeta.total_book_req_qty) ? _c("p", {
         staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_book_max_req_qty))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_max_req_qty))])]), _vm._v(" "), _c("td", {
-        staticClass: "fwb tsticky-bottom"
-      }, [orderDeta.total_book_req_qty > orderDeta.total_book_max_req_qty ? _c("p", {
-        staticClass: "text-red"
-      }, [_vm._v(_vm._s(orderDeta.total_book_req_qty))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_book_req_qty))])]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(orderDeta.total_pi_req_qty))]) : _c("p", [_vm._v(_vm._s(orderDeta.total_pi_req_qty))])]), _vm._v(" "), _c("td", {
         staticClass: "text-right fwb tsticky-bottom"
       }, [parseFloat(orderDeta.total_pi_value) > parseFloat(orderDeta.total_book_value) ? _c("p", {
         staticClass: "text-red"
@@ -202914,7 +202923,189 @@ var render = function render() {
           displayValue: false
         }
       }
-    }), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.acc_code))])], 1)])])])] : void 0];
+    }), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.acc_code))])], 1)])])])] : [item.size_details.length ? [_c("table", {
+      key: i,
+      staticClass: "table table-sm table-bordered table-hover m-0",
+      staticStyle: {
+        display: "table"
+      }
+    }, [i === 0 ? _c("thead", [_vm._m(3, true)]) : _vm._e(), _vm._v(" "), _c("tbody", _vm._l(item.size_details, function (s, sk) {
+      return _c("tr", {
+        key: sk
+      }, [sk === 0 ? _c("td", {
+        staticStyle: {
+          "vertical-align": "top !important"
+        },
+        attrs: {
+          width: "15%",
+          rowspan: item.rowSpan
+        }
+      }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), _c("td", {
+        attrs: {
+          width: "15%"
+        }
+      }, [s.clr_name ? [item.mr_buyer_b_id === "68" ? _c("span", [_vm._v(_vm._s(s.clr_name) + " | " + _vm._s(s.pc_nine))]) : _c("span", [_vm._v(_vm._s(s.clr_name))])] : _vm._e()], 2), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        attrs: {
+          width: "10%"
+        }
+      }, [_vm._v(_vm._s(s.size))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        attrs: {
+          width: "10%"
+        }
+      }, [_vm._v(_vm._s(s.art_name))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        attrs: {
+          width: "10%"
+        }
+      }, [_vm._v(_vm._s(s.uom))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        attrs: {
+          width: "10%"
+        }
+      }, [_vm._v(_vm._s(s.pi_qty))]), _vm._v(" "), _c("td", {
+        "class": s.receive_qty ? "table-warning" : "table-danger",
+        attrs: {
+          width: "15%"
+        }
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: s.receive_qty,
+          expression: "s.receive_qty"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "receive_qty_".concat(i)
+        },
+        domProps: {
+          value: s.receive_qty
+        },
+        on: {
+          keydown: function keydown($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext.apply(null, arguments);
+          },
+          input: function input($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(s, "receive_qty", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), sk === 0 ? _c("td", {
+        staticClass: "text-center",
+        staticStyle: {
+          "vertical-align": "top !important"
+        },
+        attrs: {
+          width: "15%",
+          rowspan: item.rowSpan
+        },
+        on: {
+          click: function click($event) {
+            return _vm.printSlip(item.acc_code);
+          }
+        }
+      }, [_c("barcode", {
+        attrs: {
+          value: item.acc_code,
+          tag: "svg",
+          options: {
+            height: 25,
+            width: 0.8,
+            displayValue: false
+          }
+        }
+      }), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.acc_code))])], 1) : _vm._e()]);
+    }), 0)])] : [_c("table", {
+      key: i,
+      staticClass: "table table-sm table-bordered table-hover m-0",
+      staticStyle: {
+        display: "table"
+      }
+    }, [i === 0 ? _c("thead", [_vm._m(4, true)]) : _vm._e(), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
+      attrs: {
+        width: "15%"
+      }
+    }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
+      attrs: {
+        width: "15%"
+      }
+    }, [item.clr_name ? _c("span", [_vm._v(_vm._s(item.clr_name))]) : _vm._e()]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      attrs: {
+        width: "10%"
+      }
+    }, [_vm._v(_vm._s(item.size))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      attrs: {
+        width: "10%"
+      }
+    }, [_vm._v(_vm._s(item.art_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      attrs: {
+        width: "10%"
+      }
+    }, [_vm._v(_vm._s(item.uom))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      attrs: {
+        width: "10%"
+      }
+    }, [_vm._v(_vm._s(item.pi_qty))]), _vm._v(" "), _c("td", {
+      "class": item.receive_qty ? "table-warning" : "table-danger",
+      attrs: {
+        width: "15%"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.receive_qty,
+        expression: "item.receive_qty"
+      }],
+      staticClass: "form-control text-center bg-white",
+      attrs: {
+        type: "text",
+        id: "receive_qty_".concat(i)
+      },
+      domProps: {
+        value: item.receive_qty
+      },
+      on: {
+        keydown: function keydown($event) {
+          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+          return _vm.focusNext.apply(null, arguments);
+        },
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "receive_qty", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      attrs: {
+        width: "15%"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.printSlip(item.acc_code);
+        }
+      }
+    }, [_c("barcode", {
+      attrs: {
+        value: item.acc_code,
+        tag: "svg",
+        options: {
+          height: 25,
+          width: 0.8,
+          displayValue: false
+        }
+      }
+    }), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.acc_code))])], 1)])])])]]];
   })], 2)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
@@ -203048,6 +203239,116 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v(" Receive Qty")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticClass: "sticky-top"
+  }, [_c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v(" Receive Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v(" Barcode")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticClass: "sticky-top"
+  }, [_c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "10%"
+    }
+  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v(" Receive Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-center",
+    attrs: {
+      scope: "col",
+      width: "15%"
+    }
+  }, [_vm._v(" Barcode")])]);
 }];
 render._withStripped = true;
 
@@ -245305,7 +245606,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.column_section_content[data-v-446f49d0] {\r\n    height: 355px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.scolumn_section_content[data-v-446f49d0] {\r\n    height: 278px;\r\n    overflow: auto;\r\n    width: auto;\n}\n.v-expansion-panel-header[data-v-446f49d0] {\r\n    background: white;\r\n    border: 1px solid #ccc;\r\n    width: 100%;\r\n    display: flex;\r\n    justify-content: space-between;\r\n    padding: 5px;\r\n    margin-bottom: 20px;\r\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-446f49d0]{\r\n    position: absolute !important;\r\n    background: white;\r\n    z-index: 999;\r\n    min-width: 100%;\r\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\r\n    top: 34px;\n}\n.add-more-icon[data-v-446f49d0]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-446f49d0]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-446f49d0]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-446f49d0]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-446f49d0]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-446f49d0]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.column_section_content[data-v-446f49d0] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-446f49d0] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-446f49d0] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 5px;\n    margin-bottom: 20px;\n    border-radius: 5px;\n}\n.color-panel .v-expansion-panel-content[data-v-446f49d0]{\n    position: absolute !important;\n    background: white;\n    z-index: 999;\n    min-width: 100%;\n    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);\n    top: 34px;\n}\n.add-more-icon[data-v-446f49d0]{\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.tex-head[data-v-446f49d0]{\n    background: #ceebee;\n}\n.toolTip[data-v-446f49d0]{\n    width: 100%;\n    height: 100%;\n    position: fixed;\n    top: 0;\n    /* height: 170px; */\n    margin: 0 auto;\n    left: 0;\n    background: rgba(0, 0, 0, 0.28);\n    display: block;\n    margin-bottom: 5px;\n    padding: 5px;\n    pointer-events: none;\n    transform: translateY(10px);\n    transition: all .25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index:999;\n    border: 1px solid #0badbf;\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-446f49d0]{\n  top: 100px;\n  width: 900px;\n    margin: 0 auto;\n  background: white;\n  border-radius: 5px;\n}\n.toolTip input[data-v-446f49d0]{\n    z-index:9999;\n}\n.bg-yellow[data-v-446f49d0]{\n    background-color:yellow;\n}\n", ""]);
 
 // exports
 
@@ -245324,7 +245625,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.fixed_making[data-v-45d80406]{\r\n        height: calc(45vh);\r\n        overflow: auto;\n}\n.sticky-heading[data-v-45d80406]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:62px;\r\n    z-index: 9999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-45d80406]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-45d80406] {\r\n  background: white;\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  bottom: 0;\r\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n  color: #000;\r\n  z-index: 9999;\n}\r\n", ""]);
+exports.push([module.i, "\n.fixed_making[data-v-45d80406]{\n        height: calc(45vh);\n        overflow: auto;\n}\n.sticky-heading[data-v-45d80406]{\n    position: -webkit-sticky;\n    position: sticky;\n    top:62px;\n    z-index: 9999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-45d80406]{\n    position: -webkit-sticky;\n    position: sticky;\n    top:92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-45d80406] {\n  background: white;\n  position: -webkit-sticky;\n  position: sticky;\n  bottom: 0;\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n  color: #000;\n  z-index: 9999;\n}\n", ""]);
 
 // exports
 
@@ -246008,7 +246309,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -246027,7 +246328,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5]{color:#0796a5 !important;}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5]{color:#0796a5 !important;}\n", ""]);
 
 // exports
 
@@ -431024,8 +431325,8 @@ Vue.component("store-inventory-stock-list", __webpack_require__(/*! ../component
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\backup\27-10-22\New folder\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\backup\27-10-22\New folder\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

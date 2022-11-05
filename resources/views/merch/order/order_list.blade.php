@@ -3,16 +3,16 @@
         <table id="example1" class="table table-striped table-bordered">
             <thead>
                 <tr class="success">
-                    <th width="2%">SL.</th>
-                    <th width="8%">Order No</th>
-                    <th width="15%">Unit</th>
-                    <th width="10%">Buyer</th>
-                    <th width="8%">Brand</th>
-                    <th width="8%">Season</th>
-                    <th width="13%">Style No</th>
-                    <th width="5%">Quantity</th>
-                    <th width="9%">Delivery Date</th>
-                    <th width="5%">FOB</th>
+                    <th class="bg-primary" width="2%">SL.</th>
+                    <th class="bg-primary" width="8%">Order No</th>
+                    <th class="bg-primary" width="15%">Unit</th>
+                    <th class="bg-primary" width="10%">Buyer</th>
+                    <th class="bg-primary" width="8%">Brand</th>
+                    <th class="bg-primary" width="8%">Season</th>
+                    <th class="bg-primary" width="13%">Style No</th>
+                    <th class="bg-primary" width="5%">Quantity</th>
+                    <th class="bg-primary" width="9%">Delivery Date</th>
+                    <th class="bg-primary" width="5%">FOB</th>
                 </tr>
             </thead>
             <tbody>
@@ -20,7 +20,12 @@
                 @foreach($getOrder as $order)
                 <tr>
                     <td>{{ ++$i }}</td>
-                    <td>{{ $order->order_code }}</td>
+                    <td>
+                        <a class="add-new-child" id="order-view-click-{{ $order->order_id}}" data-orderid="{{ $order->order_id}}" data-type="PO List" data-toggle="tooltip" data-placement="top" title="" data-original-title="PO List">
+                            {{ $order->order_code }}
+                        </a>
+                        
+                    </td>
                     <td>{{ $unit[$order->unit_id]['hr_unit_short_name'] ?? '' }}</td>
                     <td>{{ $buyer[$order->mr_buyer_b_id]->b_shortname ?? '' }}</td>
                     <td>{{ $brand[$order->style->mr_brand_br_id]->br_name ?? '' }}</td>
@@ -34,9 +39,14 @@
                     <td>{{ $orderFOB[$order->order_id] ?? 0 }}</td>
                 </tr>
                 @endforeach
+                @if(count($getOrder) == 0)
+                <tr>
+                    <td colspan="10" class="text-center">No Data Found!</td>
+                </tr>
+                @endif
             </tbody>
         </table>
     </div>
 </div>
 
-@include('common.drop-down-menu')
+

@@ -142,10 +142,31 @@
       </div>
   </div>
 </div>
+
 @include('merch.common.right-modal')
 
 @include('common.drop-down-menu')
 
+<div class="modal right fade" id="right_modal_child" tabindex="-1" role="dialog" aria-labelledby="right_modal_child">
+  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+    <div class="modal-content">
+      <div class="modal-header">
+        <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+          <i class="las la-chevron-left"></i>
+        </a>
+        <h5 class="modal-title right-modal-title text-center" id="modal-title-right-child"> &nbsp; </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-content-result-child" id="content-result-child"></div>
+
+      </div>
+      
+    </div>
+  </div>
+</div>
 @push('js')
 
 <script type="text/javascript">
@@ -377,6 +398,38 @@ $(document).on('click', '.add-new', function() {
               });
             }else{
               $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+    }
+});
+$(document).on('click', '.add-new-child', function() {
+    type = $(this).data('type');
+    var url = '';
+    var id = $(this).data('orderid');
+    if(type === 'PO List'){
+      url = '/merch/orders/order-wise-po-list/'+id;
+    }
+    if(url !== ''){
+      $('#right_modal_child').modal('show');
+      $('#modal-title-right-child').html(type);
+      $("#right_modal_child #content-result-child").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          data: { view_type: type },
+          url: "{{ url('/')}}"+url,
+          success: function(response)
+          {
+            if(response !== 'error'){
+              $('#right_modal_child #content-result-child').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_child')
+              });
+            }else{
+              $('#right_modal_child #content-result-child').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
             }
           },
           error: function (reject) {

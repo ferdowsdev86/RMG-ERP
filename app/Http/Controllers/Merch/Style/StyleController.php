@@ -9,10 +9,12 @@ use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Country;
 use App\Models\Merch\GarmentsType;
-use App\Models\Merch\MrTeam;
+use App\Models\Merch\MaterialColor;
 use App\Models\Merch\MrStyleColor;
+use App\Models\Merch\MrTeam;
 use App\Models\Merch\Operation;
 use App\Models\Merch\OperationCost;
+use App\Models\Merch\OrderEntry;
 use App\Models\Merch\ProductSize;
 use App\Models\Merch\ProductSizeGroup;
 use App\Models\Merch\ProductType;
@@ -29,11 +31,10 @@ use App\Models\Merch\StyleSpecialMachine;
 use App\Models\Merch\WashCategory;
 use App\Models\Merch\WashType;
 use App\Services\Merch\StyleService;
-use App\Models\Merch\MaterialColor;
 use App\User;
 use Auth;
-use DataTables;
 use DB;
+use DataTables;
 use Illuminate\Http\Request;
 use Image;
 use Response;
@@ -858,7 +859,7 @@ class StyleController extends Controller
                 if($data->costing_status == 1){
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Unlock Style\" onClick='showUnlockStyleModal($data->stl_id)'>
                     <center>
-                    <i class=\"ace-icon fa fa-unlock bigger-120 icon-color-edit\"></i>
+                    <i class=\"ace-icon fa fa-lock bigger-120 icon-color-edit\"></i>
                     </center>
                       </a>";
                 }
@@ -896,13 +897,23 @@ class StyleController extends Controller
                 $return .= '<a href="'.url("merch/style/bom-single-view/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Style BOM View</a>';
                 $return .= '<a href="'.url("merch/style/style_profile/$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Style Profile</a>';
 
+                $editClass = 'disabled-color';
+                $editDisble = 'disabled';
+                if(isset($styleOrder[$data->stl_id])){
+                    $editClass = '';
+                    $editDisble = '';
+                }
+                
+                $return .= '<a href="#" data-type="Order List" data-stlid="'.$data->stl_id.'" class="dropdown-item btn btn-md iq-header popover-text add-new '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
+
                 $unlClass = 'disabled-color';
                 $unlDisble = 'disabled';
                 if($data->costing_status == 1){
                     $unlClass = '';
                     $unlDisble = '';
                 }
-                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockStyleModal('.$data->stl_id.')"><i class="ace-icon fa fa-unlock icon-color-edit bigger-120"></i> Style Unlock</a>';
+                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockStyleModal('.$data->stl_id.')"><i class="ace-icon fa fa-lock icon-color-edit bigger-120"></i> Style Unlock</a>';
+
 
                 return $return;
             })
@@ -3661,6 +3672,22 @@ class StyleController extends Controller
             $data['message'] = 'Failed To Unlock Order!';
         }
         return response()->json($data);
+    }
+
+    public function stlOrdList($stlId)
+    {
+        $data['buyer'] = buyer_by_id();
+        $data['unit'] = unit_by_id();
+        $data['season'] = season_by_id();
+        $data['brand'] = brand_by_id();
+
+        $data['getOrder'] = OrderEntry::with('style')
+            ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->where('mr_style_stl_id', $stlId)
+            ->get();
+        $data['orderFOB'] = DB::table('mr_order_bom_other_costing')
+            ->pluck('agent_fob', 'mr_order_entry_order_id');
+        return view('merch.order.order_list', $data);
     }
 
     //new style controller methods

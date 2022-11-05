@@ -50,6 +50,8 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
 	Route::post('style_update', 'StyleController@styleUpdate');
 
+	Route::get('style-wise-order-list/{stl_id}', 'StyleController@stlOrdList');
+
 	// Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
 
 	Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');
@@ -60,7 +62,6 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	// Route::get('style_copy_search', 'StyleController@styleCopySearchForm');
 	Route::get('style_profile/{stl_id}', 'StyleController@getStyleProfile')->middleware(['permission:Manage Style|Style View']);
 
-	//delwar
 	Route::get('style_profile_test/{stl_id}', 'StyleController@getStyleProfileTest');
 
 	// Route::get('find_bulk', 'StyleController@styleFindBulk');
@@ -150,6 +151,9 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
 	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
+
+	Route::get('orders/order-wise-po-list/{order_id}', 'OrderController@ordPoList');
+	Route::get('orders/order-wise-booking-list/{order_id}', 'OrderController@ordBookList');
 
 	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
 		//approval

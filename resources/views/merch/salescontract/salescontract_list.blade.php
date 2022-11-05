@@ -140,6 +140,7 @@
         </div>
     </div>
 </div>
+@include('merch.common.right-modal')
 @include('common.drop-down-menu')
 @push('js')
 <script type="text/javascript">
@@ -286,6 +287,100 @@
 
 
             }
+    function showExportList(id,lc_contract_no)
+    {
+        $.ajax({
+            url : "{{ url('merch/sales_contract/export_list') }}/"+id,
+            type: 'get',
+            success: function(data)
+            {
+
+                let html = `<table class="table table-bordered table-sm">
+                    <thead>
+                        <th class="bg-primary text-center">SL</th>
+                        <th class="bg-primary text-center">File No.</th>
+                        <th class="bg-primary text-center">Invoice No.</th>
+                        <th class="bg-primary text-center">Invoice Date</th>
+                        <th class="bg-primary text-center">Exp No.</th>
+                        <th class="bg-primary text-center">Exp Date</th>
+                        <th class="bg-primary text-center">Buyer</th>
+                    </thead>
+                    <tbody>`;
+                if(data.items.length > 0)
+                {
+                    $(data.items).each(function(index, value) {
+                        html += `<tr>
+                            <td class="text-center">${index+1}</td>
+                            <td>${value.file_no}</td>
+                            <td class="text-center">${value.invoice_no}</td>
+                            <td class="text-center">${value.invoice_date}</td>
+                            <td class="text-center">${value.exp_no}</td>
+                            <td class="text-center">${value.exp_date}</td>
+                            <td class="text-center">${value.b_name}</td>
+                            </tr>`;
+                    });
+
+                }else{
+                    html += `<tr><td colspan="7" class="text-center">No Data Found</td></tr>`;
+                }
+
+                html += `</tbody></table>`;
+                $('#right_modal_item #content-result').empty().html(html);
+                $('#modal-title-right').text(data.lc_no+' Export List');
+                $('#right_modal_item').modal({
+                    keyboard: false,
+                    backdrop: 'static',
+                });
+            }
+        });
+    }
+    function showBTBList(id,lc_contract_no)
+    {
+        $.ajax({
+            url : "{{ url('merch/sales_contract/btb_list') }}/"+id,
+            type: 'get',
+            success: function(data)
+            {
+
+                let html = `<table class="table table-bordered table-sm">
+                    <thead>
+                        <th class="bg-primary text-center">SL</th>
+                        <th class="bg-primary text-center">File No.</th>
+                        <th class="bg-primary text-center">LC No.</th>
+                        <th class="bg-primary text-center">LC Date</th>
+                        <th class="bg-primary text-center">Supplier</th>
+                        <th class="bg-primary text-center">Bank</th>
+                        <th class="bg-primary text-center">LC Type</th>
+                    </thead>
+                    <tbody>`;
+                if(data.items.length > 0)
+                {
+                    $(data.items).each(function(index, value) {
+                        html += `<tr>
+                            <td class="text-center">${index+1}</td>
+                            <td>${value.file_no}</td>
+                            <td class="text-center">${value.lc_number}</td>
+                            <td class="text-center">${value.lc_date}</td>
+                            <td class="text-center">${value.sup_name}</td>
+                            <td class="text-center">${value.bank_name}</td>
+                            <td class="text-center">${value.lc_status}</td>
+                            </tr>`;
+                    });
+
+                }else{
+                    html += `<tr><td colspan="7" class="text-center">No Data Found</td></tr>`;
+                }
+
+                html += `</tbody></table>`;
+                $('#right_modal_item #content-result').empty().html(html);
+                $('#modal-title-right').text(data.lc_no+' BTB List');
+                $('#right_modal_item').modal({
+                    keyboard: false,
+                    backdrop: 'static',
+                });
+            }
+        });
+    }
 
     function rollBackSalesContract(contract_id)
     {

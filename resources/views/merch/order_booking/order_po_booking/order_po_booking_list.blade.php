@@ -39,7 +39,7 @@
     #example th:nth-child(3) input{
       width: 100% !important;
     }
-    
+
     #example th:nth-child(4) input{
       width: 100% !important;
     }
@@ -116,9 +116,9 @@
                                 <th>SL</th>
                                 <th>Category</th>
                                 <th>Booking Reference</th>
-                                
+
                                 <th>Style</th>
-                               
+
                                 <th>Order</th>
                                 <th>Items</th>
                                 <th>Buyer</th>
@@ -161,7 +161,7 @@
     </div>
 </div>
 @include('common.drop-down-menu')
-@endsection 
+@endsection
 @push('js')
 <script type="text/javascript">
     var dt;
@@ -346,7 +346,7 @@
             }
         });
 
-        
+
     });
 
     function rollBackBooking(mrbooking_id)
@@ -374,7 +374,7 @@
                         $('#booking_ref_no').text('');
                         $('#delete_booking_id').val('');
                         $('.delete-booking-modal').modal('hide');
-                       
+
                         }
                         $.notify(response.message,response.status);
                         window.location.reload();

@@ -6,7 +6,6 @@ use App\Models\ApprovalProcess;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\StoreInventory\StoreInventoryRequisition;
 
 class StoreInventoryRequisition extends Model
 {

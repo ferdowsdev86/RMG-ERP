@@ -76,19 +76,18 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/accessories_final_inventory-roll', 'AccessoriesController@rollList');
     });
 
-    
+
     Route::group(['prefix' => 'requisition'], function () {
         Route::resource('/requisition-operation', RequisitionController::class);
         Route::get('/filter_data', 'RequisitionController@filterData');
+        Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
         Route::get('requisition-list', 'RequisitionController@list');
         Route::get('requisition-approval-list', 'RequisitionController@approvalList');
         Route::get('requisition-approval/{id}', 'RequisitionController@approval');
         Route::get('requisition-approved-list', 'RequisitionController@approvedList');
-        
-       
+
+
     });
-
-
 
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);
@@ -97,6 +96,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
+      //Stock
+      Route::get('stock', 'StockController@index');
+      Route::get('stock_qty_list', 'StockController@stockQty');
+   
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');

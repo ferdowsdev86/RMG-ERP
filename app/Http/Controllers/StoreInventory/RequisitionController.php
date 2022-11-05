@@ -12,11 +12,6 @@ use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
 
 class RequisitionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         //
@@ -49,114 +44,119 @@ class RequisitionController extends Controller
     public function filterData(Request $request)
     {
         //
-        $data = [];
-        if ($request->stage == 1 && $request->buyer) {
-            $data["styleList"] = DB::table("mr_order_entry as me")
-                ->leftJoin("mr_buyer as mb", "mb.b_id", "me.mr_buyer_b_id")
-                ->leftJoin("mr_style as ms", "ms.stl_id", "me.mr_style_stl_id")
-                ->select("ms.stl_id", "ms.stl_product_name", "mb.b_id")
-                ->where("b_id", $request->buyer)
-                ->whereNotNull("stl_product_name")
+        $buyer_id = $request->buyer_id ?? "";
+        $style_id = $request->style_id ?? "";
+        $order_id = $request->order_id ?? "";
+        $search_po = $request->search ?? "";
+        $data = (object)[];
+        $data->po_list = DB::table("mr_purchase_order as po")
+                ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id","o.order_id")
+                ->select("po.po_no", "po.po_id")
+                ->when($buyer_id,function($q) use ($buyer_id){
+                    $q->where("o.mr_buyer_b_id", $buyer_id);
+                })
+                ->when($style_id,function($q) use ($style_id){
+                    $q->where("o.mr_style_stl_id", $style_id);
+                })
+                ->when($order_id,function($q) use ($order_id){
+                    $q->where("po.mr_order_entry_order_id", $order_id);
+                })
+                ->when($search_po,function($q) use ($search_po){
+                    $q->where("po.po_no", "like", "%" . $search_po . "%");
+                })
                 ->get();
+        if ($request->stage == 1 && $request->buyer_id) {
+            $data->style_list = DB::table("mr_style")
+                ->select("stl_id", "stl_no")
+                ->where("mr_buyer_b_id", $request->buyer_id)
+                ->get();
+        }
+        if ($request->stage == 2 && $request->style_id) {
+            $data->order_list = DB::table("mr_order_entry")
+                ->select("order_id", "order_code")
+                ->where("mr_style_stl_id", $request->style_id)
+                ->get();
+        }
 
-            $data["poList"] = DB::table("mr_purchase_order as po")
-                ->leftJoin(
-                    "mr_order_entry as me",
-                    "po.mr_order_entry_order_id",
-                    "me.order_id"
-                )
-                ->leftJoin(
-                    "mr_buyer as buyer",
-                    "me.mr_buyer_b_id",
-                    "buyer.b_id"
-                )
-                ->select("me.order_id", "po.po_no", "po.po_id", "buyer.b_id")
-                ->where("b_id", $request->buyer)
-                ->whereNotNull("po_no")
-                ->get();
-        }
-        if ($request->stage == 2 && $request->style) {
-            $data["orderList"] = DB::table("mr_style as ms")
-                ->leftJoin(
-                    "mr_order_entry as me",
-                    "ms.stl_id",
-                    "me.mr_style_stl_id"
-                )
-                ->select("ms.stl_id", "me.order_id", "me.order_code")
-                ->where("stl_id", $request->style)
-                ->get();
-
-            $data["poList"] = DB::table("mr_purchase_order as po")
-                ->leftJoin(
-                    "mr_order_entry as me",
-                    "po.mr_order_entry_order_id",
-                    "me.order_id"
-                )
-                ->leftJoin("mr_style as st", "me.mr_style_stl_id", "st.stl_id")
-                ->select("me.order_id", "po.po_no", "po.po_id", "st.stl_id")
-                ->where("stl_id", $request->style)
-                ->whereNotNull("po_no")
-                ->get();
-        }
-        if ($request->stage == 3 && $request->order) {
-            $data["poList"] = DB::table("mr_order_entry as me")
-                ->leftJoin(
-                    "mr_purchase_order as po",
-                    "me.order_id",
-                    "po.mr_order_entry_order_id"
-                )
-                ->select("me.order_id", "po.po_no", "po.po_id")
-                ->where("order_id", $request->order)
-                ->whereNotNull("po_no")
-                ->get();
-        }
         if ($request->stage == 4 && $request->po_id) {
-            $data["itemList"] = DB::table("mr_booking as b")
-                ->leftJoin(
-                    "mr_purchase_order as po",
-                    "po.mr_order_entry_order_id",
-                    "b.order_id"
-                )
-                ->leftJoin("mr_cat_item as item", "b.mr_cat_item_id", "item.id")
-                ->select(
-                    "item.id",
-                    "item_name",
-                    "po.po_no",
-                    "po.po_id",
-                    "b.order_id"
-                )
-                ->whereNotNull("po_id")
-                ->groupBy("item_name")
-                ->havingRaw("COUNT(*) > 1")
-                ->get();
+            // $data["itemList"] = DB::table("mr_booking as b")
+            //     ->leftJoin(
+            //         "mr_purchase_order as po",
+            //         "po.mr_order_entry_order_id",
+            //         "b.order_id"
+            //     )
+            //     ->leftJoin("mr_cat_item as item", "b.mr_cat_item_id", "item.id")
+            //     ->select(
+            //         "item.id",
+            //         "item_name",
+            //         "po.po_no",
+            //         "po.po_id",
+            //         "b.order_id"
+            //     )
+            //     ->whereNotNull("po_id")
+            //     ->groupBy("item_name")
+            //     ->havingRaw("COUNT(*) > 1")
+            //     ->get();
 
-            $data["poList"] = DB::table("mr_purchase_order")
-                ->select("po_no", "po_id")
-                ->where("po_id", $request->po_id)
-                ->get();
-        }
-        if ($request->stage == 5 && $request->search) {
-            $data["poList"] = DB::table("mr_purchase_order")
-                ->select("po_no", "po_id")
-                ->where("po_no", "like", "%" . $request->search . "%")
-                ->whereNotNull("po_id")
-                ->get();
-        }
-        if ($request->stage == 6 && $request->item) {
-            $data["stockDetails"] = DB::table(
-                "mbm_store_inventory.st_stocks as sto"
-            )
-                ->leftJoin(
-                    "mr_order_entry as me",
-                    "sto.order_id",
-                    "me.order_id"
-                )
-                ->leftJoin("mr_cat_item as item", "sto.item_id", "item.id")
-                ->select("sto.*")
-                ->where("item_id", $request->item)
-                ->first();
+            // $data["poList"] = DB::table("mr_purchase_order")
+            //     ->select("po_no", "po_id")
+            //     ->where("po_id", $request->po_id)
+            //     ->get();
         }
 
+        // if ($request->stage == 6 && $request->item) {
+        //     $data["stockDetails"] = DB::table(
+        //         "mbm_store_inventory.st_stocks as sto"
+        //     )
+        //         ->leftJoin(
+        //             "mr_order_entry as me",
+        //             "sto.order_id",
+        //             "me.order_id"
+        //         )
+        //         ->leftJoin("mr_cat_item as item", "sto.item_id", "item.id")
+        //         ->select("sto.*")
+        //         ->where("item_id", $request->item)
+        //         ->first();
+        // }
+
+        return response()->json($data);
+    }
+
+    public function orderStockItemList(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+
+            $query = DB::table("mbm_store_inventory.st_stocks as sto")
+            ->leftJoin("mr_cat_item as item", "sto.item_id", "item.id")
+            ->leftJoin('mr_material_color as c', 'sto.clr_id', 'c.clr_id')
+            ->select('sto.*','item.item_name','c.clr_name',DB::raw('null as total_issue_qty'))
+            ->where('sto.order_id',$request->order_id);
+            if($request->type == 1)
+            {
+                $query->where('item.mcat_id',1);
+            }else{
+                $query->where('item.mcat_id','<>',1);
+            }
+            $query = $query->get();
+            $items = collect([]);
+            if(!$query->isEmpty())
+            {
+                $items = collect($query)->groupBy('item_id')->map(function($q){
+                    $item = (object)[];
+                    $item->item_id = collect($q)->first()->id;
+                    $item->item_name = collect($q)->first()->item_name;
+                    $item->colors = $q;
+                    return $item;
+                })->values();
+            }
+            dd($items);
+            $data['items'] = $items;
+            $data['type'] = 'success';
+
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
         return response()->json($data);
     }
 

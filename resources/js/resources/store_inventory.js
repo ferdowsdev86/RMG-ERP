@@ -32,3 +32,5 @@ Vue.component("store-inventory-requisition-list",require("../components/Store-In
 Vue.component("store-inventory-requisition-view",require("../components/Store-Inventory/Requisition/StoreRequisitonShow.vue").default);
 
 Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);
+
+Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);

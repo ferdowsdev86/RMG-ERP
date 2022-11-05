@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->mbmBillProcess();
+        // return $this->billRemove();
         return "";
     }
 
@@ -1230,8 +1230,8 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-10-01')
-        ->where('t.bill_date', '<=', '2022-10-15')
+        ->where('t.bill_date', '>=', '2022-10-16')
+        ->where('t.bill_date', '<=', '2022-10-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -4449,11 +4449,12 @@ class TestXYZController extends Controller
     }
     public function slaryjob()
     {
-        $asId = 13883; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $asId = 16020; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
         $year = 2022;
-        $month = '04';
-        $totalDay = 30;
-        return $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
+        $month = '10';
+        $totalDay = 31;
+        $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
+        dd($d);
     }
 
     public function holidayRosterDelete()

@@ -135,6 +135,17 @@
         </li>
         @endif 
 
+        @if (auth()->user()->canany(['Store Inventory Stock']))
+        <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'stock' ? 'active' : '' }}">
+            <a href="{{ url('/store_inventory/stock') }}" class="iq-waves-effect">
+            <i class="las la-list-ol"></i>
+                <span>
+                Stock
+                </span>
+            </a>
+        </li>
+        @endif 
+
         @if (auth()->user()->canany(['Store Inventory Setup']) || $user->hasRole('Super Admin'))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>

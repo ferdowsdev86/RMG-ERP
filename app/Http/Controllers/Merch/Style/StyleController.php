@@ -3680,7 +3680,7 @@ class StyleController extends Controller
         $data['unit'] = unit_by_id();
         $data['season'] = season_by_id();
         $data['brand'] = brand_by_id();
-
+        $data['unitList'] = $data['unit'];
         $data['getOrder'] = OrderEntry::with('style')
             ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->where('mr_style_stl_id', $stlId)

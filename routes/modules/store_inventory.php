@@ -126,3 +126,12 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
     Route::get('invoices', 'StoreInventory\Reports\ReportBuilderController@invoice_list');
     Route::get('invoice-comment/{gate_in_id}', 'StoreInventory\Reports\ReportBuilderController@inspection_comment');
 });
+
+// issue pending
+Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
+    Route::get('store-issue-pending', 'StoreIssueController@issuePending');
+    Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
+    Route::resource('store-issue', 'StoreIssueController');
+    // Route::get('issue-pending-list', 'IssuePendingController@list');
+    // Route::get('update-delivery-status','IssuePendingController@deliveryStatusUpdate');
+});

@@ -46,7 +46,22 @@
                     class="las la-radiation-alt"></i><span>Requisition Approval</span></a>
         </li>
         @endif
-
+        @if(auth()->user()->canany(['Manage Store Issue','Create Store Issue','Store Issue List','Store Pending Issue']))
+        <li class="menu-level @if($segment2 == 'issue' || $segment2 == 'issue-pending') active @endif">
+            <a href="#store_inventory_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
+                    class="las la-share-square"></i><span>Issue</span><i
+                    class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="store_inventory_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Manage Store Issue'))
+                <li class="@if($segment2 == 'issue-pending') active @endif"><a href="{{ url('store_inventory/store-issue-pending') }}"><i class="las la-folder-plus"></i>Pending</a></li>
+                @endif
+                
+                @if($user->can('Store Issue List'))
+                <li class="@if($segment2 == 'issue' && $segment3 == '') active @endif"><a href="{{ url('store_inventory/issue') }}"><i class="las la-folder-plus"></i> List</a></li>
+                @endif
+            </ul>
+        </li>
+        @endif
     
         @if ($user->can(['Store Inventory Gate In']))
         <li class="{{ $segment1 == 'store_inventory' && $segment2 == 'gate_in' ? 'active' : '' }}">

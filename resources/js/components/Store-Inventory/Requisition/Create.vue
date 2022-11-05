@@ -5,31 +5,48 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-lg-3 col-sm-12">
+                            <div class="col-lg-2">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="inputField.buyer" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                    <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
+                                    <label for="item_type">Type</label>
+                                </div>
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>
                             <div class="col-lg-3 col-sm-12">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="inputField.style" :options="styleList" label="stl_product_name" :reduce="(style) => style.stl_id" @input="dataChange(2)" placeholder="Choose Style..."></v-select>
+                                    <v-select v-model="fields.style_id" :options="styleList" label="stl_no" :reduce="(style) => style.stl_id" @input="dataChange(2)" placeholder="Choose Style..."></v-select>
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
 
-                            <div class="col-lg-3 col-sm-12">
+                            <div class="col-lg-2">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="inputField.order" :options="orderList" label="order_code" :reduce="(order) => order.order_id" @input="dataChange(3)" placeholder="Choose Order..."></v-select>
+                                    <v-select v-model="fields.order_id" :options="orderList" label="order_code" :reduce="(order) => order.order_id" @input="dataChange(3)" placeholder="Choose Order..."></v-select>
                                     <label for="from_date">Order</label>
                                 </div>
                             </div>
-                            <div class="col-lg-3 col-sm-12">
-                                <div class="form-group has-float-label">
-                                    <v-select v-model="inputField.po_id" :options="poList" @input="dataChange(4)" @search="onSearchInvoice" label="po_no" :reduce="(po) => po.po_id" placeholder="Choose PO..." id="po"></v-select>
-                                    <label for="po">PO</label>
+                            <div class="col-lg-3">
+                                <div class="form-group has-required has-float-label">
+                                    <v-select v-model="fields.po_id" :filterable="false" @input="getItemData" :options="poList" label="po_no"
+                                    :reduce="(po) => po.po_id" @search="onSearch" id="po_no"
+                                        placeholder="Search PO No. ... ...">
+                                        <template slot="no-options"> Type to search PO No. ...</template>
+                                    </v-select>
+                                    <label for="po_no">PO No.</label>
                                 </div>
                             </div>
+                        </div>
+                        <div class="row ml-2"  v-if="fields.type === 1">
+                            <label class="switch mr-2">
+                                <input type="checkbox" @click="fields.requisition_type = !fields.requisition_type">
+                                <div class="slider round"></div>
+                            </label>
+                            <b class="mr-2">Requisition Type:</b> <span v-html="fields.requisition_type === true ? 'Initial' : 'Bulk'"></span>
                         </div>
                     </div>
                 </div>
@@ -39,45 +56,65 @@
                         <div class="row">
                             <div class="col-12">
                                 <div class="item_section">
-                                    <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
+                                    <table class="table table-bordered table-sm table-hover table-fixed table-head" id="itemList">
                                         <thead>
                                             <tr class="text-center active">
                                                 <th width="5%">
                                                     <button class="btn btn-xs btn-outline-success" @click="addItemRow"><i class="ace-icon fa fa-plus"></i></button>
                                                 </th>
-                                                <th width="5%" class="vertical-align">SL</th>
-                                                <th width="35%" class="vertical-align">Item</th>
-                                                <th width="20%" class="vertical-align">UOM</th>
-                                                <th width="15%" class="vertical-align">Available Qty</th>
-                                                <th width="15%" class="vertical-align">Qty</th>
+                                                <th class="vertical-align">SL</th>
+                                                <th class="vertical-align">Item</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Color</th>
+                                                <th class="vertical-align">UOM</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Order Qty</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Consumption</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Required Qty</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Total Issue Qty</th>
+                                                <th class="vertical-align">Available Qty</th>
+                                                <th class="vertical-align">Issue Qty</th>
                                             </tr>
                                         </thead>
 
                                         <tbody class="xyz-body">
-                                            <tr v-for="(item,i) in fields.item_list" :key="i" class="text-center active">
+                                            <tr v-for="(item,i) in fields.items" :key="i" class="text-center active">
                                                 <td>
                                                     <button class="btn btn-xs btn-outline-danger" @click="removeItemRow(i)"><i class="ace-icon fa fa-trash"></i></button>
                                                 </td>
                                                 <td>{{i+1}}</td>
-                                                <td>
+                                                <td :class="item.item_id ? '' : 'table-danger'" style="width:250px;">
                                                     <v-select
                                                         v-model="item.item_id"
                                                         :options="itemList"
                                                         label="item_name"
                                                         :reduce="(item) => item.id"
-                                                        @input="onItemData(i,item.item_id)"
+                                                        @input="onItemColorList(i,item)"
                                                         placeholder="Choose item..."
                                                         :id="'item-'+i"
                                                     ></v-select>
                                                 </td>
+                                                <td :class="item.clr_id ? '' : 'table-danger'" style="width:150px;">
+                                                    <v-select
+                                                        v-model="item.clr_id"
+                                                        :options="item.colors"
+                                                        label="clr_name"
+                                                        :reduce="(clr) => clr.clr_id"
+                                                        @input="setItemQtyData(i,item)"
+                                                        placeholder="Choose color..."
+                                                        :id="'color-'+i"
+                                                    ></v-select>
+                                                </td>
 
-                                                <td>
+                                                <td :class="item.uom ? '' : 'table-danger'" style="width:170px;">
                                                     <v-select v-model="item.uom" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
                                                 </td>
-                                                <td>
-                                                    <input type="number" class="form-control" v-model="item.available_qty" readonly />
+                                                <td class="text-center">{{item.garment_qty}}</td>
+                                                <td class="text-center" :class="!fields.requisition_type && !item.unit_consumption ? 'table-danger' : ''">
+                                                    <input type="text" class="form-control text-center bg-white" :readonly="fields.requisition_type" v-model="item.unit_consumption" :id="`unit_consumption_${i}}`">
                                                 </td>
-                                                <td><input type="number" class="form-control" v-model="item.qty" @input="qtyCheck(i)" /></td>
+                                                <td class="text-center">{{item.require_qty}}</td>
+                                                <td class="text-center">{{item.total_issue_qty}}</td>
+                                                <td class="text-center">{{item.available_qty}}</td>
+                                                <td style="width:100px;"><input type="number" class="form-control" v-model="item.requisition_qty" @input="qtyCheck(i)" /></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -114,50 +151,35 @@
         data() {
             return {
                 url: window.location.origin,
-                fields: {
-                    po_id: "",
-                    remarks: "",
-                    item_list: [{ item_id: "", uom: "", qty: "", available_qty: "" }],
+                fields:{
+                    type:"",
+                    po_id:"",
+                    order_id:"",
+                    style_id:"",
+                    buyer_id:"",
+                    remarks:"",
+                    requisition_type:true,
+                    items:[
+                        {item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""}
+                    ]
                 },
-                inputField: [
-                    {
-                        po_id: "",
-                        order: "",
-                        style: "",
-                        buyer: "",
-                    },
-                ],
-                getItems: [],
-                poList: [],
+                buyerList: [],
                 styleList: [],
                 orderList: [],
-                buyerList: [],
+                poList: [],
                 itemList: [],
                 uomList: [],
-                selectedKey: "",
+                item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2}],
             };
         },
         props: ["attributes"],
         created() {
             this.buyerList = this.attributes.buyerList;
             this.uomList = this.attributes.uomList;
-            this.fields = {
-                po_id: "",
-                remarks: "",
-                item_list: [{ item_id: "", uom: "", qty: "", available_qty: "" }],
-            };
+            this.fields.type = 1;
         },
-        computed: {
-            filteredOptionsItem() {
-                return [
-                    {
-                        data: this.getItems.filter((option) => {
-                            return option.item_name.toLowerCase();
-                        }),
-                    },
-                ];
-            },
-        },
+
 
         methods: {
             qtyCheck(i) {
@@ -169,38 +191,48 @@
                     this.fields.item_list[i].qty = null;
                 }
             },
-            onSearchInvoice(search) {
+            onSearch(search,loading) {
+                loading(true);
+                this.poList = [];
                 axios
                     .get(this.url + "/store_inventory/requisition/filter_data", {
                         params: {
-                            buyer: this.inputField.buyer,
-                            order: this.inputField.order,
-                            style: this.inputField.style,
-                            po_id: this.inputField.po_id,
+                            buyer_id: this.fields.buyer_id,
+                            order_id: this.fields.order_id,
+                            style_id: this.fields.style_id,
                             stage: 5,
                             search: search,
                         },
                     })
                     .then((response) => {
-                        this.poList = response.data.poList;
+                        this.poList = response.data.po_list;
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
+                    }).finally(() => {
+                        loading(false);
                     });
             },
-            onItemData(index, item) {
-                console.log(item);
+            getItemData() {
+                this.fields.items = [
+                        {item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""}
+                    ];
+                this.itemList = [];
+                this.itemList = [];
                 axios
-                    .get(this.url + "/store_inventory/requisition/filter_data", {
-                        params: {
-                            stage: 6,
-                            item: item,
+                    .get(this.url + "/store_inventory/requisition/stock-item-list",{
+                         params: {
+                            order_id: this.fields.order_id,
+                            type: this.fields.type,
                         },
                     })
                     .then((response) => {
-                        if (response.data.stockDetails) {
-                            this.fields.item_list[index].available_qty = response.data.stockDetails.qty;
+                        if (response.data.type === 'success') {
+                            this.itemList = response.data.items;
+                        }else{
+                            $.notify(response.data.message, response.data.type);
                         }
                     })
                     .catch((error) => {
@@ -208,48 +240,67 @@
                         console.log(error);
                     });
             },
+            onItemColorList(index,item)
+            {
+                item.color_list = [];
+                if(this.itemList.filter((item) => parseInt(item.item_id) == parseInt(this.fields.items[index].item_id))[0].colors.length > 0) {
+                    item.color_list = this.itemList.filter((item) => parseInt(item.item_id) == parseInt(this.fields.items[index].item_id))[0].colors;
+                }
+
+            },
+            setItemQtyData(index,item)
+            {
+                item.garment_qty="";
+                item.unit_consumption="";
+                item.clr_id="";
+                item.require_qty="";
+                item.total_issue_qty="";
+                item.available_qty="";
+                item.requisition_qty="";
+                item.uom="";
+                let item_data = item.colors.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
+                item.garment_qty="";
+                item.unit_consumption="";
+                item.clr_id="";
+                item.require_qty="";
+                item.total_issue_qty="";
+                item.available_qty="";
+                item.requisition_qty="";
+                item.uom="";
+            },
             addItemRow() {
-                this.fields.item_list.push({ item_id: "", uom: "", qty: "", remarks: "" });
+                this.fields.items.push({item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""});
             },
             removeItemRow(index) {
-                if (this.fields.item_list.length !== 1) {
-                    this.fields.item_list.splice(index, 1);
+                if (this.fields.items.length !== 1) {
+                    this.fields.items.splice(index, 1);
                 }
             },
 
             dataChange(stage) {
-                console.log(this.inputField.buyer);
-                console.log(this.inputField.order);
-                console.log(this.inputField.style);
-                console.log(this.inputField.po_id);
 
                 axios
                     .get(this.url + "/store_inventory/requisition/filter_data", {
                         params: {
-                            buyer: this.inputField.buyer,
-                            order: this.inputField.order,
-                            style: this.inputField.style,
-                            po_id: this.inputField.po_id,
+                            buyer_id: this.fields.buyer_id,
+                            order_id: this.fields.order_id,
+                            style_id: this.fields.style_id,
                             stage: stage,
                         },
                     })
                     .then((response) => {
-                        console.log(response.data);
+                        let data = response.data;
+                        console.log(data);
                         if (stage == 1) {
-                            this.styleList = response.data.styleList;
-                            this.poList = response.data.poList;
+                            this.styleList = [];
+                            this.styleList = data.style_list;
                         } else if (stage == 2) {
-                            this.orderList = response.data.orderList;
-                            this.poList = response.data.poList;
-                        } else if (stage == 3) {
-                            this.poList = response.data.poList;
-                        } else if (stage == 4) {
-                            this.itemList = response.data.itemList;
-                            this.poList = response.data.poList;
-                            // console.log(po,this.poList);
-                            //console.log(item,this.itemList);
-                        } else {
+                            this.orderList = [];
+                            this.orderList = data.order_list;
                         }
+                        this.poList = [];
+                        this.poList = data.po_list;
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
@@ -277,77 +328,132 @@
     };
 </script>
 
-<style>
-    .border-panel {
-        border-radius: 7px;
-        border: 1px solid #ccc;
-    }
-    #autosuggest__input {
-        outline: none;
-        position: relative;
-        display: block;
-        border: 1px solid #616161;
-        padding: 10px;
-        width: 100%;
-        box-sizing: border-box;
-        -webkit-box-sizing: border-box;
-        -moz-box-sizing: border-box;
-    }
+<style scoped>
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+}
 
-    #autosuggest__input.autosuggest__input-open {
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-    }
+.switch input {
+  display: none;
+}
 
-    .autosuggest__results-container {
-        position: relative;
-        width: 100%;
-    }
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color:  #101010;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
 
-    .autosuggest__results {
-        font-weight: 300;
-        margin: 0;
-        position: absolute;
-        z-index: 10000001;
-        width: 100%;
-        border: 1px solid #e0e0e0;
-        border-bottom-left-radius: 4px;
-        border-bottom-right-radius: 4px;
-        background: white;
-        padding: 0px;
-    }
+.slider:before {
+  position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+}
 
-    .autosuggest__results ul {
-        list-style: none;
-        padding-left: 0;
-        margin: 0;
-    }
+input:checked + .slider {
+  background-color: #089bab;
+}
 
-    .autosuggest__results .autosuggest__results-item {
-        cursor: pointer;
-        padding: 15px;
-    }
+input:focus + .slider {
+  box-shadow: 0 0 1px #101010;
+}
 
-    #autosuggest ul:nth-child(1) > .autosuggest__results_title {
-        border-top: none;
-    }
+input:checked + .slider:before {
+  -webkit-transform: translateX(24px);
+  -ms-transform: translateX(24px);
+  transform: translateX(24px);
+}
 
-    .autosuggest__results .autosuggest__results_title {
-        color: gray;
-        font-size: 11px;
-        margin-left: 0;
-        padding: 15px 13px 5px;
-        border-top: 1px solid lightgray;
-    }
+.slider.round {
+  border-radius: 34px;
+}
 
-    .autosuggest__results .autosuggest__results-item:active,
-    .autosuggest__results .autosuggest__results-item:hover,
-    .autosuggest__results .autosuggest__results-item:focus,
-    .autosuggest__results .autosuggest__results-item.autosuggest__results-item--highlighted {
-        background-color: #f6f6f6;
-    }
-    .autosuggest__results ul {
-        height: 200px;
-        overflow: auto;
-    }
+.slider.round:before {
+  border-radius: 50%;
+}
+.border-panel {
+    border-radius: 7px;
+    border: 1px solid #ccc;
+}
+#autosuggest__input {
+    outline: none;
+    position: relative;
+    display: block;
+    border: 1px solid #616161;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+}
+
+#autosuggest__input.autosuggest__input-open {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.autosuggest__results-container {
+    position: relative;
+    width: 100%;
+}
+
+.autosuggest__results {
+    font-weight: 300;
+    margin: 0;
+    position: absolute;
+    z-index: 10000001;
+    width: 100%;
+    border: 1px solid #e0e0e0;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background: white;
+    padding: 0px;
+}
+
+.autosuggest__results ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.autosuggest__results .autosuggest__results-item {
+    cursor: pointer;
+    padding: 15px;
+}
+
+#autosuggest ul:nth-child(1) > .autosuggest__results_title {
+    border-top: none;
+}
+
+.autosuggest__results .autosuggest__results_title {
+    color: gray;
+    font-size: 11px;
+    margin-left: 0;
+    padding: 15px 13px 5px;
+    border-top: 1px solid lightgray;
+}
+
+.autosuggest__results .autosuggest__results-item:active,
+.autosuggest__results .autosuggest__results-item:hover,
+.autosuggest__results .autosuggest__results-item:focus,
+.autosuggest__results .autosuggest__results-item.autosuggest__results-item--highlighted {
+    background-color: #f6f6f6;
+}
+.autosuggest__results ul {
+    height: 200px;
+    overflow: auto;
+}
 </style>

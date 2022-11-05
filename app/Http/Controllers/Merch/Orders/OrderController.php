@@ -42,7 +42,7 @@ class OrderController extends Controller
 	//Order Entry List Data
 	public function orderListData()
   	{
- 
+
 		if(auth()->user()->hasRole('merchandiser')){
 			$lead_associateId[] = auth()->user()->associate_id;
 		 	$team_members = DB::table('hr_as_basic_info as b')
@@ -78,6 +78,7 @@ class OrderController extends Controller
 		$getBuyer = buyer_by_id();
 		$getUnit = unit_by_id();
 		$getSeason = season_by_id();
+
 		// return $getUnit;
 		$queryData = DB::table('mr_order_entry AS OE')
 			->select([

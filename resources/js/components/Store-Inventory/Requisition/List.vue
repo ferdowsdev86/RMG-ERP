@@ -59,39 +59,6 @@
 
                                 <div class="panel-body web-view">
                                     <v-data-table :headers="headers" :items="filteredData" :items-per-page="10" :search="search" class="elevation-2">
-                                        <template v-slot:header.unit.hr_unit_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterUnitInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterUnitInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterUnitInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
-                                        <template v-slot:header.supplier.sup_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterDepartmentInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterDepartmentInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterDepartmentInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
                                         <template v-slot:header.requisition_no="{ header }">
                                             {{ header.text }}
                                             <v-menu offset-y :close-on-content-click="false">
@@ -110,6 +77,15 @@
                                         </template>
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
+                                        </template>
+                                        <template #item.status="{ item }">
+                                            <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending">
+                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                                            </a>
+
+                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Approved">
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                            </a>
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="View(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
@@ -193,7 +169,7 @@
                     { text: "Requisition No", value: "requisition_no", align: "center", width: "10%", filterable: true, divider: true },
 
                     { text: "Requisition Date", value: "requisition_date", align: "center", width: "10%", divider: true },
-                    { text: "Status", value: "request_status", align: "center", width: "10%", divider: true, sortable: false },
+                    { text: "Status", value: "status", align: "center", width: "10%", divider: true, sortable: false },
                     { text: "Delivery Status", value: "request_delivery_status", align: "center", width: "10%", divider: true, sortable: false },
                     { text: "Actions", value: "actions", width: "10%", align: "center", sortable: false, divider: true },
                 ],

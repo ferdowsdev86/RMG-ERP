@@ -681,6 +681,7 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 //Proforma Invoice
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice/transfer-to-commercial/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial');
+Route::get('merch/proforma_invoice/show-order-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_list');
 Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoiceController@showForm');
 // Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
 /// invoice ////
@@ -920,6 +921,9 @@ Route::get('merch/sales_contract/amendment_report_pdf_download/{sales_id}/{amend
 Route::get('merch/sales_contract/send_report_via_mail/{id}/{type}', 'Merch\Salescontract\SalesContractController@send_report_via_mail');
 Route::get('merch/sales_contract/transfer_to_commercial/{id}', 'Merch\Salescontract\SalesContractController@transfer_to_commercial');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
+
+Route::get('merch/sales_contract/btb_list/{id}', 'Merch\Salescontract\SalesContractController@salesContractBTBList');
+Route::get('merch/sales_contract/export_list/{id}', 'Merch\Salescontract\SalesContractController@salesContractExportList');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');
 

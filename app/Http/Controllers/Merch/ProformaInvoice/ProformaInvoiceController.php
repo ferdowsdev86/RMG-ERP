@@ -190,13 +190,15 @@ class ProformaInvoiceController extends Controller
                         $sales_contract = DB::table('cm_sales_contract_order as sco')
                                         ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
                                         ->whereIn('sco.mr_order_entry_order_id',$order_ids)
-                                        ->select('sc.lc_contract_no')
+                                        ->select('sc.lc_contract_no','sc.id')
                                         ->get();
                         if(!$sales_contract->isEmpty())
                         {
                             $sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+                            $sc_id = collect($sales_contract)->first()->id;
                         }
                     }
+
                     return $sales_contract_no;
 				})
 				->addColumn('btb_status', function($data){
@@ -204,6 +206,19 @@ class ProformaInvoiceController extends Controller
                     if($data->status == 1)
                     {
                         $status = $data->btb_child_pi ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
+                    }
+                    return $status;
+				})
+				->addColumn('consignment_status', function($data){
+                    $status = '';
+                    if($data->status == 1 && $data->btb_child_pi)
+                    {
+                        $consignment = DB::table('mbmcomm.import_child_pi as i')
+                        ->leftJoin('cm_pi_details as pid','i.cm_pi_details_id','pid.id')
+                        ->leftJoin('cm_pi_master as pi','pid.pi_id','pi.id')
+                        ->where('pi.id',$data->id)
+                        ->exists();
+                        $status = $consignment ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
                     }
                     return $status;
 				})
@@ -242,7 +257,37 @@ class ProformaInvoiceController extends Controller
 				</div></center>";
 					return $action_buttons;
 				})
-				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','status'])
+                ->addColumn('hidden_action', function ($data){
+                    $order_ids = DB::table('cm_pi_details')->where('pi_id',$data->id)->pluck('order_id');
+                    $sc_id = '';
+                    if(count($order_ids) > 0)
+                    {
+                        $sales_contract = DB::table('cm_sales_contract_order as sco')
+                                        ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+                                        ->whereIn('sco.mr_order_entry_order_id',$order_ids)
+                                        ->select('sc.lc_contract_no','sc.id')
+                                        ->get();
+                        if(!$sales_contract->isEmpty())
+                        {
+                            $sc_id = collect($sales_contract)->first()->id;
+                        }
+                    }
+                    $return = '<a href="'.url("merch/pi/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New PI</a>';
+                    $return .= '<a href="'.url("merch/proforma_invoice/pi_report/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View PI</a>';
+                    if(!empty($sc_id))
+                    {
+                        $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$sc_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
+                    }
+
+
+                    $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->booking_no").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
+
+                    $return .= '<a onClick="showOrderList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
+
+
+                    return $return;
+                })
+				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','consignment_status','status','hidden_action'])
 				->toJson();
 	}
 
@@ -280,6 +325,52 @@ class ProformaInvoiceController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function show_order_list($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $getBuyer = buyer_by_id();
+            $getUnit = unit_by_id();
+            $getSeason = season_by_id();
+            $getBrand = brand_by_id();
+            // return $getUnit;
+
+            $orders = collect(DB::table('cm_pi_details as pid')
+            ->leftJoin('mr_order_entry AS o','pid.order_id','o.order_id')
+            ->leftJoin('mr_style AS stl',  "o.mr_style_stl_id",'stl.stl_id')
+            ->leftJoin('mr_order_bom_other_costing AS ob',  "o.order_id",'ob.mr_order_entry_order_id')
+            ->select("o.order_id",
+            "o.order_code",
+            "o.mr_buyer_b_id",
+            "o.unit_id",
+            "stl.stl_year",
+            "stl.mr_season_se_id",
+            "stl.mr_brand_br_id",
+            "stl.stl_no",
+            "o.order_ref_no",
+            "o.order_qty",
+            "o.order_delivery_date","ob.agent_fob")
+            ->where('pid.pi_id',$id)
+            ->orderBy('pid.id','asc')
+            ->get())->map(function($q) use($getBuyer,$getUnit,$getSeason,$getBrand){
+                    $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]->b_name??'';
+                    $q->brand =  $getBrand[$q->mr_brand_br_id]->br_name ?? '';
+                    $q->unit_name  = $getUnit[$q->unit_id]['hr_unit_name']??'';
+                    $q->season_name = $getSeason[$q->mr_season_se_id]->se_name??''. '-'.$q->stl_year;
+                    $q->delivery_date =  custom_date_format($q->order_delivery_date);
+                    return $q;
+            });
+            $data['orders'] = $orders;
+            $data['pi_no'] = DB::table('cm_pi_master')->where('id',$id)->value('pi_no');
+            $data['type'] = 'success';
+
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
     }
 
 
@@ -1173,16 +1264,16 @@ class ProformaInvoiceController extends Controller
 
 	public function pIReport(Request $request,$pi_id)
     {
-		
+
 
         $data = $this->pIReportData($pi_id);
-		
+
         $pi_details_info = $data['pi_details_info'];
         $booking_order_id = $pi_details_info->order_id;
         $pIMaster = $data['piMaster'];
         $piDetails = $data['piDetails'];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
-		
+
         $greige_order_qty = $piDetails->first()->greige_order_qty??'';
         $reportType = $data['reportType'];
 		// dd($reportType);
@@ -1199,9 +1290,9 @@ class ProformaInvoiceController extends Controller
         // dd($thread_brand);
         $total_pi_qty_master = $pIMaster->first()->total_pi_qty;
 
-        
 
-        
+
+
         $mr_pi_ids = collect($piDetails)->pluck('id')->unique();
         $items = collect($piDetails)->pluck('item_name','mr_cat_item_id')->unique();
         if(sizeof($items)>1){
@@ -1214,11 +1305,11 @@ class ProformaInvoiceController extends Controller
         $order_codes = collect($piDetails)->pluck('order_code','order_id')->unique();
 
         $pi_ref_no = implode(',',$order_codes->all());
-        
+
 
         $order_ids = $order_codes->keys();
 
-		
+
 		$sales_contract_no = '';
 		if(count($order_ids) > 0)
 		{
@@ -1241,7 +1332,7 @@ class ProformaInvoiceController extends Controller
 
         $booking_master_info = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->get();
 
-		
+
 
 		$booking_master_zipper_uom = isset($booking_master_info->first()->zipper_uom) ? $booking_master_info->first()->zipper_uom:0;
 		$zipper_uom = '';
@@ -1383,7 +1474,7 @@ class ProformaInvoiceController extends Controller
             if ($request->export != 'mesaurementPdf' && $request->export != 'mesaurementExcel' && $request->export != 'pdf' &&  $reportType != 'Zipper' && $reportType != 'Hidden Zipper'){
                 $getDetails = collect($getDetails)->chunk(10);
             }
-            
+
         }
         // dd($getDetails);
         $styleWash = $data['styleWash'];
@@ -1401,7 +1492,7 @@ class ProformaInvoiceController extends Controller
 
             switch ($reportType) {
                 case 'Fabric':
-                   
+
                     $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
                     break;
                 case 'Zipper':
@@ -1411,8 +1502,8 @@ class ProformaInvoiceController extends Controller
                     $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand'))->render();
                     break;
                 default:
-                     //Others 
-                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();  
+                     //Others
+                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
             }
 
 
@@ -1545,7 +1636,7 @@ class ProformaInvoiceController extends Controller
                 //Others
                 $reportType = 'Others';
         }
-		
+
         $query = DB::table('cm_pi_details as a')
 
             ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
@@ -1591,7 +1682,7 @@ class ProformaInvoiceController extends Controller
             'c.stl_year',
             'c.mr_brand_br_id',
             'f.item_name'
-            
+
 
         ]);
 
@@ -1609,7 +1700,7 @@ class ProformaInvoiceController extends Controller
 
         $piDetails = $query->get();
     //    dd($piDetails);
-		
+
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
         $garment_exfactory_date = $piDetails->first()->order_delivery_date;
@@ -1670,7 +1761,7 @@ class ProformaInvoiceController extends Controller
             ->where('a.id', $pIMaster->first()->created_by)
             ->get();
         $userName = $findUser->first()->name;
-		
+
 
         $uniquePi = array_unique(collect($piDetails)->sortBy('order_code')->pluck('order_code')->toArray());
 		// dd($piDetails);

@@ -57461,14 +57461,14 @@ __webpack_require__.r(__webpack_exports__);
       var item_data = item.colors.filter(function (clr) {
         return parseInt(clr.clr_id) == parseInt(item.clr_id);
       })[0];
-      item.garment_qty = "";
-      item.unit_consumption = "";
-      item.clr_id = "";
-      item.require_qty = "";
-      item.total_issue_qty = "";
-      item.available_qty = "";
+      item.garment_qty = item_data.garment_qty;
+      item.unit_consumption = item_data.pi_consumption;
+      item.clr_id = item.clr_id;
+      item.require_qty = parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+      item.total_issue_qty = item.total_issue_qty ? parseFloat(total_issue_qty).toFixed(2) : 0;
+      item.available_qty = item.qty ? parseFloat(item.qty).toFixed(2) : 0;
       item.requisition_qty = "";
-      item.uom = "";
+      item.uom = item.uom;
     },
     addItemRow: function addItemRow() {
       this.fields.items.push({
@@ -205007,6 +205007,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.total_issue_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.available_qty))]), _vm._v(" "), _c("td", {
+      "class": item.requisition_qty ? "table-warning" : "table-danger",
       staticStyle: {
         width: "100px"
       }
@@ -205017,7 +205018,7 @@ var render = function render() {
         value: item.requisition_qty,
         expression: "item.requisition_qty"
       }],
-      staticClass: "form-control",
+      staticClass: "form-control text-center bg-white",
       attrs: {
         type: "number"
       },

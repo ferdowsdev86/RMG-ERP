@@ -57139,7 +57139,7 @@ __webpack_require__.r(__webpack_exports__);
         sortable: false
       }, {
         text: "Status",
-        value: "request_status",
+        value: "status",
         align: "center",
         width: "10%",
         divider: true,
@@ -57221,7 +57221,7 @@ __webpack_require__.r(__webpack_exports__);
           sortDesc = _this$options.sortDesc,
           page = _this$options.page,
           itemsPerPage = _this$options.itemsPerPage;
-      axios.get(this.url + "/store_inventory/requisition/requisition-approval-list", {
+      axios.get(this.url + "/store_inventory/requisition-approval-list", {
         params: {
           status: self.status,
           sortBy: sortBy[0],
@@ -57290,14 +57290,16 @@ __webpack_require__.r(__webpack_exports__);
       return item.requisition_no.toLowerCase().includes(this.filterInvoiceInput.toLowerCase());
     },
     approvalStatus: function approvalStatus(data, k) {
+      console.log(data);
       this.dialogApproval = true;
       this.item.id = data.id;
+      this.item.requisition_no = data.requisition_no;
       this.item.index = k;
       console.log(this.item.id);
     },
     approvalConfirm: function approvalConfirm() {
       try {
-        axios.get("/store_inventory/requisition/requisition-approval/" + this.item.id).then(function (response) {
+        axios.get("/store_inventory/requisition-approval/" + this.item.id).then(function (response) {
           $.notify(response.data.message, response.data.type);
 
           if (response.data.type === "success") {
@@ -57548,7 +57550,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Status",
-        value: "request_status",
+        value: "status",
         align: "center",
         width: "10%",
         divider: true,
@@ -57744,11 +57746,16 @@ __webpack_require__.r(__webpack_exports__);
   },
   computed: {},
   methods: {
+    currentDate: function currentDate() {
+      var current = new Date();
+      var date = "".concat(current.getDate(), "-").concat(current.getMonth() + 1, "-").concat(current.getFullYear());
+      return date;
+    },
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       console.log(base_url + "/assets/css/your.css");
       var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/requisitionview.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store_inventory/requisitionview.css"]
       });
       print.render(document.getElementById("printArea"));
     }
@@ -204289,7 +204296,7 @@ var render = function render() {
       staticClass: "btn btn-xs btn-primary text-white article-update",
       attrs: {
         type: "button",
-        href: "/store/requisition/" + data.id + "?send=approval"
+        href: "/store_inventory/requisition/requisition-operation/" + _vm.item.id + "?send=requisition"
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-eye bigger-120"
@@ -204348,7 +204355,7 @@ var render = function render() {
       search: _vm.search
     },
     scopedSlots: _vm._u([{
-      key: "header.unit.hr_unit_name",
+      key: "header.requisition_no",
       fn: function fn(_ref) {
         var header = _ref.header;
         return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
@@ -204361,124 +204368,6 @@ var render = function render() {
             fn: function fn(_ref2) {
               var on = _ref2.on,
                   attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterUnitInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterUnitInput,
-            callback: function callback($$v) {
-              _vm.filterUnitInput = $$v;
-            },
-            expression: "filterUnitInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterUnitInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.supplier.sup_name",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterDepartmentInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterDepartmentInput,
-            callback: function callback($$v) {
-              _vm.filterDepartmentInput = $$v;
-            },
-            expression: "filterDepartmentInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterDepartmentInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.requisition_no",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -204526,29 +204415,48 @@ var render = function render() {
       }
     }, {
       key: "item.index",
-      fn: function fn(_ref7) {
-        var item = _ref7.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
+      key: "item.status",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
+        return [item.status == 0 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Pending"
+          }
+        }, [_c("i", {
+          staticClass: "las la-exclamation-triangle text-yellow f-25"
+        })]) : item.status == 1 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Approved"
+          }
+        }, [_c("i", {
+          staticClass: "las la-check-circle text-green f-25"
+        })]) : _vm._e()];
+      }
+    }, {
       key: "item.actions",
-      fn: function fn(_ref8) {
-        var item = _ref8.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-primary text-white article-update",
           attrs: {
             type: "button",
-            href: "/store/requisition/" + item.id + "?send=approval"
+            href: "/store_inventory/requisition/requisition-operation/" + item.id + "?send=requisition"
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
         })]), _vm._v(" "), !_vm.approvedlist ? _c("a", {
-          staticClass: "btn btn-xs btn-success text-white",
-          on: {
-            click: function click($event) {
-              _vm.approvalStatus(item, _vm.tableData.indexOf(item));
-            }
-          }
+          staticClass: "btn btn-xs btn-success text-white"
         }, [_c("i", {
           staticClass: "fa fa-check"
         })]) : _vm._e()];
@@ -204569,7 +204477,7 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("You want to approve this requisition?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("You want to approve requisition " + _vm._s(_vm.item.requisition_no) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -205087,7 +204995,7 @@ var render = function render() {
       search: _vm.search
     },
     scopedSlots: _vm._u([{
-      key: "header.unit.hr_unit_name",
+      key: "header.requisition_no",
       fn: function fn(_ref) {
         var header = _ref.header;
         return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
@@ -205100,124 +205008,6 @@ var render = function render() {
             fn: function fn(_ref2) {
               var on = _ref2.on,
                   attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterUnitInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterUnitInput,
-            callback: function callback($$v) {
-              _vm.filterUnitInput = $$v;
-            },
-            expression: "filterUnitInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterUnitInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.supplier.sup_name",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterDepartmentInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterDepartmentInput,
-            callback: function callback($$v) {
-              _vm.filterDepartmentInput = $$v;
-            },
-            expression: "filterDepartmentInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterDepartmentInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.requisition_no",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -205265,14 +205055,38 @@ var render = function render() {
       }
     }, {
       key: "item.index",
-      fn: function fn(_ref7) {
-        var item = _ref7.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
+      key: "item.status",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
+        return [item.status == 0 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Pending"
+          }
+        }, [_c("i", {
+          staticClass: "las la-exclamation-triangle text-yellow f-25"
+        })]) : item.status == 1 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Approved"
+          }
+        }, [_c("i", {
+          staticClass: "las la-check-circle text-green f-25"
+        })]) : _vm._e()];
+      }
+    }, {
       key: "item.actions",
-      fn: function fn(_ref8) {
-        var item = _ref8.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-primary text-white article-update",
           attrs: {
@@ -205388,38 +205202,17 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "container px-4"
-  }, [_vm._m(0), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "row mb-2"
+  }, [_c("div", {
+    staticClass: "col text-center"
+  }, [_c("h3", [_vm._v(_vm._s(_vm.tableData.unit_name))]), _vm._v(" "), _c("p", [_vm._v(_vm._s(_vm.tableData.unit_address))])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col"
-  }, [_c("table", {
-    staticClass: "table table-bordered"
-  }, [_c("tr", [_c("td", {
-    staticStyle: {
-      width: "20%"
-    }
-  }, [_vm._v("\n                                            Requisition No\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(_vm.tableData.requisition_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
-    staticClass: "web-view",
-    staticStyle: {
-      width: "50%",
-      "text-align": "end"
-    },
-    attrs: {
-      rowspan: "3"
-    }
-  }, [_c("barcode", {
-    staticStyle: {
-      height: "100px !important"
-    },
-    attrs: {
-      value: _vm.tableData.requisition_no,
-      tag: "svg",
-      options: {
-        height: 30,
-        displayValue: false
-      }
-    }
-  })], 1)]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("Requisition Date")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(_vm.tableData.requisition_date) + "\n                                        ")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-9"
+  }, [_c("p", [_c("b", [_vm._v("Buyer Name :")]), _vm._v(" " + _vm._s(_vm.tableData.buyer_name))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("PO/STYLE : ")]), _vm._v("  " + _vm._s(_vm.tableData.style_no))]), _vm._v(" "), _c("p", [_c("b", [_vm._v("PO.NO : ")]), _vm._v("  " + _vm._s(_vm.tableData.po_no))]), _vm._v(" "), _c("p")]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", [_c("b", [_vm._v("DATE :")]), _vm._v("  " + _vm._s(_vm.currentDate()))]), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
     staticClass: "row mobile-view",
     staticStyle: {
       display: "none"
@@ -205432,9 +205225,9 @@ var render = function render() {
       width: "100%",
       display: "table"
     }
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(3), _vm._v(" "), _c("tbody", {
     staticClass: "text-50 text-secondary-d3"
-  }, [_c("tr"), _vm._v(" "), _vm.table_length < 1 ? _c("tr", [_vm._m(2)]) : _vm._l(_vm.items, function (data, k) {
+  }, [_c("tr"), _vm._v(" "), _vm.table_length < 1 ? _c("tr", [_vm._m(4)]) : _vm._l(_vm.items, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("td", [_vm._v("\n                                                " + _vm._s(data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(data.machine_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(data.qty) + "\n                                            ")])]);
@@ -205444,9 +205237,9 @@ var render = function render() {
     staticClass: "col"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", {
     staticClass: "text-95 text-secondary-d3"
-  }, [_c("tr"), _vm._v(" "), _vm.table_length < 1 ? _c("tr", [_vm._m(4)]) : _vm._l(_vm.items, function (data, k) {
+  }, [_c("tr"), _vm._v(" "), _vm.table_length < 1 ? _c("tr", [_vm._m(6)]) : _vm._l(_vm.items, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("td", {
@@ -205455,47 +205248,45 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                                " + _vm._s(data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.uom_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                " + _vm._s(data.color_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.qty) + "\n                                            ")])]);
-  })], 2)])])]), _vm._v(" "), _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "print-bottom-part"
-  }, [_c("div", {
-    staticClass: "row mt-5 d-flex justify-content-between"
-  }, [_c("div", {
-    staticClass: "col-4 text-center"
-  }, [_vm.tableData.created_by ? _c("div", {
-    staticClass: "border-bottom"
-  }, [!_vm.tableData.created_by.designation_name ? [_c("br")] : _vm._e(), _vm._v("\n                                                " + _vm._s(_vm.tableData.created_by.name) + "\n                                                "), _c("br"), _vm._v(" "), _vm.tableData.created_by.designation_name ? [_vm._v("\n                                                    " + _vm._s(_vm.tableData.created_by.designation_name) + "\n                                                    "), _vm.tableData.created_by.department_name ? [_vm._v("\n                                                        (" + _vm._s(_vm.tableData.created_by.department_name) + ")\n                                                    ")] : _vm._e()] : _vm._e()], 2) : _c("div", {
-    staticClass: "border-bottom"
-  }, [_c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("b", [_vm._v("Requisition By")])]), _vm._v(" "), _vm.request_send_from === "approval" || _vm.request_send_from === "issue" ? _c("div", {
-    staticClass: "col-4 text-center"
-  }, [_vm.tableData.approve_by ? _c("div", {
-    staticClass: "border-bottom"
-  }, [!_vm.tableData.approve_by.designation_name ? [_c("br")] : _vm._e(), _vm._v("\n                                                " + _vm._s(_vm.tableData.approve_by.name) + "\n                                                "), _c("br"), _vm._v(" "), _vm.tableData.approve_by.designation_name ? [_vm._v("\n                                                    " + _vm._s(_vm.tableData.approve_by.designation_name) + "\n                                                    "), _vm.tableData.approve_by.department_name ? [_vm._v("\n                                                        (" + _vm._s(_vm.tableData.approve_by.department_name) + ")\n                                                    ")] : _vm._e()] : _vm._e()], 2) : _c("div", {
-    staticClass: "border-bottom"
-  }, [_c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("b", [_vm._v("Approved By")])]) : _vm._e(), _vm._v(" "), _vm.request_send_from === "issue" ? _c("div", {
-    staticClass: "col-4 text-center"
-  }, [_vm.tableData.issued_by ? _c("div", {
-    staticClass: "border-bottom"
-  }, [!_vm.tableData.issued_by.designation_name ? [_c("br")] : _vm._e(), _vm._v("\n                                                " + _vm._s(_vm.tableData.issued_by.name) + "\n                                                "), _c("br"), _vm._v(" "), _vm.tableData.issued_by.designation_name ? [_vm._v("\n                                                    " + _vm._s(_vm.tableData.issued_by.designation_name) + "\n                                                    "), _vm.tableData.issued_by.department_name ? [_vm._v("\n                                                        (" + _vm._s(_vm.tableData.issued_by.department_name) + ")\n                                                    ")] : _vm._e()] : _vm._e()], 2) : _c("div", {
-    staticClass: "border-bottom"
-  }, [_c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("b", [_vm._v("Issued By")])]) : _vm._e()]), _vm._v(" "), _vm._m(5)])])])])])])])])]);
+    }, [_vm._v("\n                                                " + _vm._s(data.qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                " + _vm._s(data.total_require_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                " + _vm._s(data.total_issue_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                                " + _vm._s(data.available_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    })]);
+  })], 2)])])]), _vm._v(" "), _vm._m(7)])])])])])]);
 };
 
 var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("div", {
-    staticClass: "row mb-2"
-  }, [_c("div", {
-    staticClass: "col"
-  })]);
+  return _c("p", [_c("b", [_vm._v("Date of Issue :")]), _vm._v("  ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("p", [_c("b", [_vm._v("REQ#NO :")]), _vm._v("  ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("p", [_c("b", [_vm._v("REQ.NO :")]), _vm._v("  ")]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -205539,24 +205330,69 @@ var staticRenderFns = [function () {
     staticStyle: {
       width: "30px"
     }
-  }, [_vm._v("\n                                                Item\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Fabric Description\n                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "30px"
     }
-  }, [_vm._v("\n                                                UOM\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Color\n                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "30px"
     }
-  }, [_vm._v("\n                                                Quantity\n                                            ")])])]);
+  }, [_vm._v("\n                                                Order Qty\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Act Con\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Req.Qty\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Total Issue Qty\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Balance Qty\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                To Day Req\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                To Day Issue\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Roll Qty\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Shade\n                                            ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "30px"
+    }
+  }, [_vm._v("\n                                                Remarks\n                                            ")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("td", {
     attrs: {
-      colspan: "7"
+      colspan: "13"
     }
   }, [_c("h4", {
     staticClass: "text-center"
@@ -205566,13 +205402,49 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "print-bottom-part"
+  }, [_c("div", {
+    staticClass: "row mt-5 d-flex justify-content-between"
+  }, [_c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Receive By")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Cutting In Charge")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Cutting Manager")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Fab Ins Team")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Store in Charge")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Store Manager")])]), _vm._v(" "), _c("div", {
+    staticClass: "col text-center"
+  }, [_c("div", {
+    staticClass: "border-bottom"
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("b", [_vm._v("Merchandiser")])])]), _vm._v(" "), _c("div", {
     staticClass: "mt-5 print_footer_address",
     staticStyle: {
       "border-top": "3px solid black"
     }
   }, [_c("div", {
     staticClass: "row mt-1"
-  })]);
+  })])])])]);
 }];
 render._withStripped = true;
 

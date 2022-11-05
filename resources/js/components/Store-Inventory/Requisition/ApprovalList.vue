@@ -40,7 +40,9 @@
                                                 <td>{{data.requisition_date}}</td>
                                                 <td>{{data.request_status}}</td>
                                                 <td>
-                                                    <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store/requisition/'+data.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                    <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
+                                                        <i class="ace-icon fa fa-eye bigger-120"></i>
+                                                    </a>
                                                     <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="approvalStatus(data, tableData.indexOf(data))"><i class="fa fa-check"></i></a>
                                                 </td>
                                             </tr>
@@ -63,39 +65,9 @@
 
                                 <div class="panel-body approval-panel-body web-view">
                                     <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
-                                        <template v-slot:header.unit.hr_unit_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterUnitInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterUnitInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterUnitInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
+                                      
 
-                                        <template v-slot:header.supplier.sup_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterDepartmentInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterDepartmentInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterDepartmentInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
+                                   
                                         <template v-slot:header.requisition_no="{ header }">
                                             {{ header.text }}
                                             <v-menu offset-y :close-on-content-click="false">
@@ -115,9 +87,21 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
+                                        
+                                        <template #item.status="{ item }">
+                                            <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
+                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                                            </a>
+                                      
+                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Approved" >
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                            </a>
+                                        </template>
                                         <template v-slot:item.actions="{ item }">
-                                            <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store/requisition/'+item.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                            <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="approvalStatus(item, tableData.indexOf(item))"><i class="fa fa-check"></i></a>
+                                            <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
+                                                <i class="ace-icon fa fa-eye bigger-120"></i>
+                                            </a>
+                                            <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" ><i class="fa fa-check"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -137,7 +121,7 @@
             <!-- delete modal -->
             <v-dialog v-model="dialogApproval" max-width="500px">
                 <v-card>
-                    <v-card-title class="font-weight-bold text-center">You want to approve this requisition?</v-card-title>
+                    <v-card-title class="font-weight-bold text-center">You want to approve requisition {{item.requisition_no}}?</v-card-title>
                     <v-card-actions>
                         <v-spacer></v-spacer>
                         <v-btn color="blue darken-1" text @click="dialogApproval = false">Cancel</v-btn>
@@ -189,7 +173,7 @@
                     },
                     { text: "Requisition No", value: "requisition_no", align: "center", width: "10%", filterable: true, divider: true },
                     { text: "Requisition Date", value: "requisition_date", align: "center", width: "30%", divider: true, sortable: false },
-                    { text: "Status", value: "request_status", align: "center", width: "10%", divider: true, sortable: false },
+                    { text: "Status", value: "status", align: "center", width: "10%", divider: true, sortable: false },
                     { text: "Actions", value: "actions", width: "10%", align: "center", sortable: false, divider: true },
                 ],
                 tableData: [],
@@ -252,7 +236,7 @@
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
                 axios
-                    .get(this.url + "/store_inventory/requisition/requisition-approval-list", {
+                    .get(this.url + "/store_inventory/requisition-approval-list", {
                         params: {
                             status: self.status,
                             sortBy: sortBy[0],
@@ -327,8 +311,10 @@
             },
 
             approvalStatus(data, k) {
+                console.log(data);
                 this.dialogApproval = true;
                 this.item.id = data.id;
+                this.item.requisition_no = data.requisition_no;
                 this.item.index = k;
                 console.log(this.item.id);
             },
@@ -336,7 +322,7 @@
             approvalConfirm() {
                 try {
                     axios
-                        .get("/store_inventory/requisition/requisition-approval/" + this.item.id)
+                        .get("/store_inventory/requisition-approval/" + this.item.id)
 
                         .then((response) => {
                             $.notify(response.data.message, response.data.type);

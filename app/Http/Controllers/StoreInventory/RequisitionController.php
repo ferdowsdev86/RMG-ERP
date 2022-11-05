@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
+use App\Notifications\StoreInventory\InvRequisitionAlertNotification;
 
 class RequisitionController extends Controller
 {
@@ -278,9 +279,32 @@ class RequisitionController extends Controller
             $uom = uom_by_id();
             $unit = unit_authorization_by_id();
             $item = store_item_by_id();
+            $color = material_color_by_id();
             $department = department_by_id();
-            $machine = store_machine_by_id();
-            $requisition = StoreInventoryRequisition::findOrFail($id);
+
+            $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
+
+           
+            $unit_id_get= DB::table("mr_order_entry as me")->select(
+                "me.*")
+                ->where('order_id',$requisition->order_id)
+            ->first();
+
+            $po_get= DB::table("mr_purchase_order as mp")->select(
+                "mp.*")
+            ->where('po_id',$requisition->po_id)
+            ->first();
+
+            $style_get= DB::table("mr_style as ms")->select(
+                "ms.*")
+            ->where('stl_id',$requisition->style_id)
+            ->first();
+
+            $buyer_get= DB::table("mr_buyer as mb")->select(
+                "mb.*")
+            ->where('b_id',$requisition->buyer_id)
+            ->first();
+           
             $user = DB::table("users")
                 ->leftJoin(
                     "mbm_store.issue as issue",
@@ -314,26 +338,35 @@ class RequisitionController extends Controller
                     "issue.requisition_id as issue_requisition_id"
                 )
                 ->get();
-            $user = collect($user);
-            $requisition->issued_by = $user
-                ->where("issue_requisition_id", $id)
-                ->first();
-            $requisition->created_by = $user
-                ->where("id", $requisition->created_by)
-                ->first();
-            $requisition->approve_by = $user
-                ->where("id", $requisition->approve_by)
-                ->first();
+                $user =collect($user);
+                $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
+                $requisition->created_by=$user->where('id', $requisition->created_by)->first();
+                $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
+                $requisition->unit_name = $unit[$unit_id_get->unit_id]['hr_unit_name']??'';
+                $requisition->unit_logo = $unit[$unit_id_get->unit_id]['hr_unit_logo']??'';
+                $requisition->unit_address = $unit[$unit_id_get->unit_id]['hr_unit_address']??'';
+                $requisition->unit_telephone = $unit[$unit_id_get->unit_id]['hr_unit_telephone']??'';
+                $requisition->po_no = $po_get->po_no??'';
+                $requisition->style_no = $style_get->stl_no??'';
+                $requisition->buyer_name = $buyer_get->b_shortname??'';
+                
+                // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
             $details = collect($requisition->details)->map(function ($q) use (
                 $uom,
                 $item,
-                $machine
+                $color
+                
             ) {
-                $q->uom_name = $uom[$q->uom_id]->measurement_name ?? "";
-                $q->item_name = $item[$q->item_id]->item_name ?? "";
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->color_name = $color[$q->clr_id]->clr_name??'';
+                return $q;
+                
                 return $q;
             });
+            
+         // dd($requisition);
 
             return view(
                 "store_inventory.requisition_view",
@@ -412,15 +445,16 @@ class RequisitionController extends Controller
     }
     public function approvalList()
     {
-        // $getRequisition = Requisition::with(['unit', 'department'])->where('status', 0)->orderBy('id', 'desc')->get();
-        $getRequisition = [];
+        $getRequisition = StoreInventoryRequisition::with(['details'])->where('status', 0)->orderBy('id', 'desc')->get();
+       
         return view("store_inventory.approval-list", compact("getRequisition"));
     }
 
     public function approvedList()
     {
+     
         $data = [];
-        $query = StoreInventoryRequisition::where("status", 1);
+        $query = StoreInventoryRequisition::with(['details'])->where("status", 1);
         if (
             !auth()
                 ->user()
@@ -432,7 +466,7 @@ class RequisitionController extends Controller
 
         $data["items"] = $getRequisition ?? null;
         $data["approvedList"] = true;
-        $data["items"] = null;
+    
         return view("store_inventory.approved-list", compact("data"));
     }
 
@@ -465,7 +499,7 @@ class RequisitionController extends Controller
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(
-                            (new RequisitionApprovedNotification(
+                            (new InvRequisitionAlertNotification(
                                 $mail_notification_data
                             ))->delay(now()->addSeconds(2))
                         );
@@ -487,7 +521,7 @@ class RequisitionController extends Controller
                 $user = User::find($requisition->created_by);
                 if ($user) {
                     $user->notify(
-                        (new RequisitionAlertNotification(
+                        (new InvRequisitionAlertNotification(
                             $mail_notification_data
                         ))->delay(now()->addSeconds(2))
                     );

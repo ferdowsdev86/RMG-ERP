@@ -81,12 +81,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::resource('/requisition-operation', RequisitionController::class);
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('requisition-list', 'RequisitionController@list');
-        Route::get('requisition-approval-list', 'RequisitionController@approvalList');
-        Route::get('requisition-approval/{id}', 'RequisitionController@approval');
-        Route::get('requisition-approved-list', 'RequisitionController@approvedList');
-        
        
     });
+    Route::get('requisition-approval-list', 'RequisitionController@approvalList');
+    Route::get('requisition-approval/{id}', 'RequisitionController@approval');
+    Route::get('requisition-approved-list', 'RequisitionController@approvedList');
 
     Route::group(['prefix' => 'warehouse_inventory'], function () {
         Route::resource('/', WarehouseInventoryController::class);

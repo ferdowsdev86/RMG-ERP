@@ -163,37 +163,43 @@
 <script type="text/javascript">
 $(document).on('click', '.add-new', function() {
     type = $(this).data('type');
-    $('#right_modal_item').modal('show');
-    $('#modal-title-right').html(type);
-    $("#right_modal_item #content-result").html(loaderContent);
+    
     var url = '';
     var id = $(this).data('orderid');
     if(type === 'Order Edit'){
       url = '/merch/orders/'+id+'/edit';
     }else if(type === 'Order View'){
       url = '/merch/orders/'+id;
+    }else if(type === 'PO List'){
+      url = '/merch/orders/order-wise-po-list/'+id;
+    }else if(type === 'Booking Report'){
+      url = '/merch/orders/order-wise-booking-list/'+id;
     }
-    $.ajax({
-        type: "GET",
-        data: { view_type: type },
-        url: "{{ url('/')}}"+url,
-        success: function(response)
-        {
-          console.log(response);
-          if(response !== 'error'){
-            $('#right_modal_item #content-result').html(response);
-            $('.filter').select2({
-                dropdownParent: $('#right_modal_item')
-            });
-          }else{
-            $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+    if(url !== ''){
+      $('#right_modal_item').modal('show');
+      $('#modal-title-right').html(type);
+      $("#right_modal_item #content-result").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          data: { view_type: type },
+          url: "{{ url('/')}}"+url,
+          success: function(response)
+          {
+            // console.log(response);
+            if(response !== 'error'){
+              $('#right_modal_item #content-result').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_item')
+              });
+            }else{
+              $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
           }
-        },
-        error: function (reject) {
-          console.log(reject);
-        }
-    });
-    
+      });
+    }
 });
 
 $(document).on('change','#unit-name, #year-month', function(){

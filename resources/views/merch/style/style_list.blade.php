@@ -142,6 +142,7 @@
       </div>
   </div>
 </div>
+@include('merch.common.right-modal')
 
 @include('common.drop-down-menu')
 
@@ -351,6 +352,39 @@ function unlockStyle()
     });
   }
 }
+
+$(document).on('click', '.add-new', function() {
+    type = $(this).data('type');
+    var url = '';
+    var id = $(this).data('stlid');
+    if(type === 'Order List'){
+      url = '/merch/style/style-wise-order-list/'+id;
+    }
+    if(url !== ''){
+      $('#right_modal_item').modal('show');
+      $('#modal-title-right').html(type);
+      $("#right_modal_item #content-result").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          data: { view_type: type },
+          url: "{{ url('/')}}"+url,
+          success: function(response)
+          {
+            if(response !== 'error'){
+              $('#right_modal_item #content-result').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_item')
+              });
+            }else{
+              $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+    }
+});
 </script>
 
 @endpush

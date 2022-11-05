@@ -57,9 +57,9 @@
                                     <v-select
                                         
                                         v-model="fields.suppliers" multiple
-                                        :options="suppliers"
-                                        label="sup_name"
-                                        :reduce="(sup) => sup.sup_id"
+                                        :options="transportName"
+                                        label="transport_name"
+                                        :reduce="(transport) => transport.id"
                                         placeholder="Choose Supplier..."
                                     ></v-select>
                                 </div>
@@ -297,6 +297,7 @@ export default {
             },
             bill_types: [],
             suppliers: [],
+            transportName: [],
             invoices: [],
             dialog:false,
             fields: {
@@ -354,6 +355,8 @@ export default {
     created() {
         this.bill_types = this.attributes.bill_types;
         this.suppliers = this.attributes.suppliers;
+        this.transportName = this.attributes.transportName;
+        
     },
     methods: {
         //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields

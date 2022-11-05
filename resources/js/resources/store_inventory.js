@@ -28,3 +28,12 @@ Vue.component("one-point-five-inspection",require("../components/Store-Inventory
 Vue.component("non-count-inspection",require("../components/Store-Inventory/AccessoriesInspection/NonCountInspection.vue").default);
 
 Vue.component("store-inventory-requisition-create",require("../components/Store-Inventory/Requisition/Create.vue").default);
+Vue.component("store-inventory-requisition-list",require("../components/Store-Inventory/Requisition/List.vue").default);
+Vue.component("store-inventory-requisition-view",require("../components/Store-Inventory/Requisition/StoreRequisitonShow.vue").default);
+
+Vue.component("store-inventory-requisition-approval",require("../components/Store-Inventory/Requisition/ApprovalList.vue").default);
+
+
+Vue.component('store-inv-issue-pending', require('./../components/Store-Inventory/Issue/PendingList.vue').default);
+
+Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);

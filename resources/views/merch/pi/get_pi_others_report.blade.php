@@ -1,0 +1,126 @@
+@php
+$i =1;
+$totalBookingDetails = 0;
+$totalBooking = 0;
+@endphp
+@foreach ($piDetails as $pi )
+                    @php
+                        if($pi->qty != ''){
+                            $totalBookingDetails += $pi->qty;
+                        }else{
+                            $totalBookingDetails += $pi->pi_qty;
+                        }
+                        
+                    @endphp
+            @endforeach
+
+<div class="row fs-10">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
+            <tr class="text-center">
+                <th width="2%">SL</th>
+               
+                    <th width="5%">Order Ref No</th>
+                   
+               
+                
+                <th width="4%">Item</th>
+                <th width="6%">Article</th>
+                
+                <th width="4%">Width</th>
+                <th width="4%">Color Code</th>
+                <th width="4%">PI QTY @if (isset($uom[$pi_uom_id]->measurement_name))
+                    <br>(in {{$uom[$pi_uom_id]->measurement_name}})
+                @endif</th>
+                
+            </tr>
+            
+
+            @foreach ($piDetails as $pi )
+
+            
+                
+                        <tr class="text-center">
+                            <td>{{ $i++ }}</td>
+                           
+                                <td>{{ $pi->order_code??'' }}</td>
+                                
+                            
+                            
+                            <td>{{ $pi->item_name??''}}</td>
+                            <td>{{ isset($pi->art_id) ? $article[$pi->art_id]->art_name : ''}}</td>
+                            
+                            
+                            
+                            
+                            <td>@if ($pi->greige_size != '')
+                                {{$pi->greige_size}}
+                                @else
+                                    @if (isset($pi->size_id))
+                                        @if ($pi->size_id != null)
+                                        {{ $size[$pi->size_id]->mr_product_pallete_name??'' }}
+                                        @else
+                                            {{ $pi->assort_size??'' }}
+                                        @endif 
+                                    @endif
+                                @endif
+                            </td>
+                              
+                            
+                            <td>
+                                {{-- @if ($buyer_id == 68)
+                                    {{$details->pc_nine}} <br>
+                                @endif --}}
+                                @if (isset($pi->crl_id) && $pi->crl_id != '')
+                                    @if ($color[$pi->crl_id]->clr_addt_name != '')
+                                        {{$color[$pi->crl_id]->clr_addt_name??''}}
+                                    @else
+                                        {{ $color[$pi->crl_id]->clr_name??'' }}
+                                    @endif 
+                                    
+                                @else
+                                    @if (isset($pi->material_clr_id) && $pi->material_clr_id != 0)
+                                        @if ($color[$pi->material_clr_id]->clr_addt_name != '')
+                                            {{$color[$pi->material_clr_id]->clr_addt_name??''}}
+                                        @else
+                                            {{ $color[$pi->material_clr_id]->clr_name??'' }}
+                                        @endif
+                                    @endif
+                                @endif
+                                
+                            </td>    
+                                                
+                            <td>
+                                @if ($pi->qty != '')
+                                    {{ $pi->qty??0 }}
+                                @else
+                                    {{ $pi->pi_qty??0 }}
+                                @endif
+                            </td>
+                            
+                                                                       
+                            
+                        </tr>
+                        
+            
+        @endforeach
+
+            <tr class="font-bold text-center">
+                <td colspan="6" class="text-right">Total
+                </td>
+                @if(count($getDetails) > 0)
+                    <td>{{$totalBookingDetails}}</td>
+                @else
+                    <td>{{ $totalBooking }}</td>
+                @endif
+                
+                    
+                
+
+
+                
+            </tr>
+
+        </table>
+    </div>
+</div>

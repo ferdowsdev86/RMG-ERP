@@ -6,7 +6,6 @@ use App\Models\ApprovalProcess;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\StoreInventory\StoreInventoryRequisition;
 
 class StoreInventoryRequisition extends Model
 {
@@ -34,6 +33,11 @@ class StoreInventoryRequisition extends Model
         }else{
             return $code;
         }
+    }
+
+    public function details()
+    {
+        return $this->hasMany(StoreInventoryRequisitionDetails::class, 'requisition_id', 'id');
     }
 
     public static function getProcess()

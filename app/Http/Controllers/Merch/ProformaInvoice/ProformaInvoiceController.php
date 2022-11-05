@@ -31,6 +31,7 @@ use App\Notifications\Merch\NotifyWithEmail;
 
 class ProformaInvoiceController extends Controller
 {
+	private $replace_key = ['{BOOKING_DATE}','{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
 	public function showList()
 	{
 		try {
@@ -173,7 +174,7 @@ class ProformaInvoiceController extends Controller
 
 		return DataTables::of($data)->addIndexColumn()
                 ->editColumn('pi_no', function($data){
-                    return "<a href=" . url('merch/proforma_invoice/view/' . $data->id) . ">".$data->pi_no."</a>";
+                    return "<a href=" . url('merch/proforma_invoice/pi_report/' . $data->id) . ">".$data->pi_no."</a>";
                 })
                 ->editColumn('booking_no', function($data){
                     return "<a href=" . url('merch/order_po_booking/booking_report/' . $data->booking_no) . ">".$data->booking_no."</a>";
@@ -189,13 +190,15 @@ class ProformaInvoiceController extends Controller
                         $sales_contract = DB::table('cm_sales_contract_order as sco')
                                         ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
                                         ->whereIn('sco.mr_order_entry_order_id',$order_ids)
-                                        ->select('sc.lc_contract_no')
+                                        ->select('sc.lc_contract_no','sc.id')
                                         ->get();
                         if(!$sales_contract->isEmpty())
                         {
                             $sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+                            $sc_id = collect($sales_contract)->first()->id;
                         }
                     }
+
                     return $sales_contract_no;
 				})
 				->addColumn('btb_status', function($data){
@@ -203,6 +206,19 @@ class ProformaInvoiceController extends Controller
                     if($data->status == 1)
                     {
                         $status = $data->btb_child_pi ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
+                    }
+                    return $status;
+				})
+				->addColumn('consignment_status', function($data){
+                    $status = '';
+                    if($data->status == 1 && $data->btb_child_pi)
+                    {
+                        $consignment = DB::table('mbmcomm.import_child_pi as i')
+                        ->leftJoin('cm_pi_details as pid','i.cm_pi_details_id','pid.id')
+                        ->leftJoin('cm_pi_master as pi','pid.pi_id','pi.id')
+                        ->where('pi.id',$data->id)
+                        ->exists();
+                        $status = $consignment ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
                     }
                     return $status;
 				})
@@ -226,7 +242,7 @@ class ProformaInvoiceController extends Controller
 						</a>
 
 
-						<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+						<a href=".url('merch/proforma_invoice/pi_report/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 						<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
 						</a>
@@ -241,7 +257,37 @@ class ProformaInvoiceController extends Controller
 				</div></center>";
 					return $action_buttons;
 				})
-				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','status'])
+                ->addColumn('hidden_action', function ($data){
+                    $order_ids = DB::table('cm_pi_details')->where('pi_id',$data->id)->pluck('order_id');
+                    $sc_id = '';
+                    if(count($order_ids) > 0)
+                    {
+                        $sales_contract = DB::table('cm_sales_contract_order as sco')
+                                        ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+                                        ->whereIn('sco.mr_order_entry_order_id',$order_ids)
+                                        ->select('sc.lc_contract_no','sc.id')
+                                        ->get();
+                        if(!$sales_contract->isEmpty())
+                        {
+                            $sc_id = collect($sales_contract)->first()->id;
+                        }
+                    }
+                    $return = '<a href="'.url("merch/pi/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New PI</a>';
+                    $return .= '<a href="'.url("merch/proforma_invoice/pi_report/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View PI</a>';
+                    if(!empty($sc_id))
+                    {
+                        $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$sc_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
+                    }
+
+
+                    $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->booking_no").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
+
+                    $return .= '<a onClick="showOrderList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
+
+
+                    return $return;
+                })
+				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','consignment_status','status','hidden_action'])
 				->toJson();
 	}
 
@@ -279,6 +325,52 @@ class ProformaInvoiceController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function show_order_list($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $getBuyer = buyer_by_id();
+            $getUnit = unit_by_id();
+            $getSeason = season_by_id();
+            $getBrand = brand_by_id();
+            // return $getUnit;
+
+            $orders = collect(DB::table('cm_pi_details as pid')
+            ->leftJoin('mr_order_entry AS o','pid.order_id','o.order_id')
+            ->leftJoin('mr_style AS stl',  "o.mr_style_stl_id",'stl.stl_id')
+            ->leftJoin('mr_order_bom_other_costing AS ob',  "o.order_id",'ob.mr_order_entry_order_id')
+            ->select("o.order_id",
+            "o.order_code",
+            "o.mr_buyer_b_id",
+            "o.unit_id",
+            "stl.stl_year",
+            "stl.mr_season_se_id",
+            "stl.mr_brand_br_id",
+            "stl.stl_no",
+            "o.order_ref_no",
+            "o.order_qty",
+            "o.order_delivery_date","ob.agent_fob")
+            ->where('pid.pi_id',$id)
+            ->orderBy('pid.id','asc')
+            ->get())->map(function($q) use($getBuyer,$getUnit,$getSeason,$getBrand){
+                    $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]->b_name??'';
+                    $q->brand =  $getBrand[$q->mr_brand_br_id]->br_name ?? '';
+                    $q->unit_name  = $getUnit[$q->unit_id]['hr_unit_name']??'';
+                    $q->season_name = $getSeason[$q->mr_season_se_id]->se_name??''. '-'.$q->stl_year;
+                    $q->delivery_date =  custom_date_format($q->order_delivery_date);
+                    return $q;
+            });
+            $data['orders'] = $orders;
+            $data['pi_no'] = DB::table('cm_pi_master')->where('id',$id)->value('pi_no');
+            $data['type'] = 'success';
+
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
     }
 
 
@@ -1169,5 +1261,530 @@ class ProformaInvoiceController extends Controller
             return response($data);
 		}
 	}
+
+	public function pIReport(Request $request,$pi_id)
+    {
+
+
+        $data = $this->pIReportData($pi_id);
+
+        $pi_details_info = $data['pi_details_info'];
+        $booking_order_id = $pi_details_info->order_id;
+        $pIMaster = $data['piMaster'];
+        $piDetails = $data['piDetails'];
+        $buyer_id = $pIMaster->first()->mr_buyer_b_id;
+
+        $greige_order_qty = $piDetails->first()->greige_order_qty??'';
+        $reportType = $data['reportType'];
+		// dd($reportType);
+        $getTex = thread_tex_by_id();
+        $getShade =thread_shade_by_id();
+        $color = material_color_by_id();
+        $size = size_by_id();
+        $brandList = brand_by_id();
+        $getSeason = season_by_id();
+        $tape_color = tape_color_by_id();
+        $article = article_by_id();
+        $uom = uom_by_id();
+        $thread_brand = DB::table('mr_thread_brand')->get()->keyBy('id');
+        // dd($thread_brand);
+        $total_pi_qty_master = $pIMaster->first()->total_pi_qty;
+
+
+
+
+        $mr_pi_ids = collect($piDetails)->pluck('id')->unique();
+        $items = collect($piDetails)->pluck('item_name','mr_cat_item_id')->unique();
+        if(sizeof($items)>1){
+            $item_name = implode(', ', $items->all());
+        }else{
+            $item_name = $items->first();
+        }
+        $pi_items_id = $items->keys();
+
+        $order_codes = collect($piDetails)->pluck('order_code','order_id')->unique();
+
+        $pi_ref_no = implode(',',$order_codes->all());
+
+
+        $order_ids = $order_codes->keys();
+
+
+		$sales_contract_no = '';
+		if(count($order_ids) > 0)
+		{
+			$sales_contract = DB::table('cm_sales_contract_order as sco')
+							->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+							->whereIn('sco.mr_order_entry_order_id',$order_ids)
+							->select('sc.lc_contract_no')
+							->get();
+			if(!$sales_contract->isEmpty())
+			{
+				$sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+			}
+		}
+
+		$booking_id = collect($piDetails)->pluck('booking_id')->first();
+
+        $mr_booking_info = DB::table('mr_booking')->where('id',$booking_id)->select('mr_booking_id','mr_order_bom_costing_booking_id','booking_type')->first();
+
+		$booking_no = $mr_booking_info->mr_booking_id;
+
+        $booking_master_info = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->get();
+
+
+
+		$booking_master_zipper_uom = isset($booking_master_info->first()->zipper_uom) ? $booking_master_info->first()->zipper_uom:0;
+		$zipper_uom = '';
+
+        if($booking_master_zipper_uom != 0){
+
+            $zipper_uom =  $uom[$booking_master_zipper_uom]->measurement_name;
+        }
+		$pi_uom_id = collect($piDetails)->pluck('pi_uom')->first();
+
+		// $booking_info_all = DB::table('mr_booking')->where('mr_booking_id',$booking_no)->select('*')->get();
+		// dd($booking_info_all);
+
+        $po_info = DB::table('mr_purchase_order')
+        ->whereIn('mr_order_entry_order_id',$order_ids)
+        ->select('po_no')->get()->unique()->values();
+
+        // $po_info = new stdClass();
+        $po_no = implode(',',array_column($po_info->all(), 'po_no'));
+
+        $order_style = collect($piDetails)->pluck('stl_id')->unique();
+        $style_info = DB::table('mr_style')->whereIn('stl_id',$order_style)
+        ->select('stl_no','mr_season_se_id','stl_year')->get();
+
+        $stl_no = implode(',',array_column($style_info->all(), 'stl_no'));
+
+        if(sizeof($style_info)>1){
+                $season_info = [];
+                for($i = 0; $i < sizeof($style_info) ; $i++){
+                    $season_info[] =  $getSeason[$style_info[$i]->mr_season_se_id]->se_name . '-' .$style_info[$i]->stl_year;
+                }
+                $season = array_unique($season_info);
+                $season = implode(',',$season);
+
+            }else{
+                $season =  $getSeason[$style_info->first()->mr_season_se_id]->se_name . '-'. $style_info->first()->stl_year;
+            }
+
+        // if($reportType == 'Fabric'){
+
+        //     $pi_date = date('d-M-y',strtotime($pIMaster->first()->created_at));
+        //     if($booking_category == 'Assort'){
+        //         $greige_date =  !empty($pIMaster->first()->ref_date) ? $pIMaster->first()->ref_date : '';
+        //     }else{
+        //         $greige_date = $booking_date;
+        //         $assort_date =  !empty($pIMaster->first()->ref_date) ? $pIMaster->first()->ref_date : '';
+        //     }
+
+        // }
+
+        // dd($booking_date,$greige_date);
+        // dd($booking_ref);
+
+        if($reportType == 'Thread'){
+            $query = DB::table('cm_pi_size_details as mbd')
+            ->where('cm_pi_details_id', $pi_details_info->id)
+            ->select('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.pi_qty',
+            'mbd.garment_qty','mbd.pi_unit_consumption','mbd.pi_price','mbd.brand','mbd.po_id','mbd.tex_id','mbd.remarks');
+			$query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+			->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+            $query = $query->get();
+
+            $getDetails = $query->groupBy('clr_id')->map(function($q,$key){
+                $colorGroup = new stdClass;
+                $colorGroup->colors = collect($q)->groupBy('shade_id')->map(function ($i) {
+                    $shadeGroup = new stdClass;
+                    $shadeGroup->shades = collect($i);
+                    $shadeGroup->shadeRowSpan = collect($i)->count();
+                    return $shadeGroup;
+                })->values()->all();
+                $colorGroup->colorRowSpan = collect($q)->count();
+                return $colorGroup;
+            })->values();
+
+            // dd($getDetails);
+        }else if($reportType == 'Others' || $reportType == 'Fabric'){
+            $getDetails = $piDetails;
+            // dd($getDetails);
+
+        }else{
+            if($reportType == 'Zipper' || $reportType == 'Hidden Zipper')
+            {
+                $getItems = DB::table('cm_pi_zipper_details as mbd')
+                ->select('mbd.*','mpo.remarks as pc_nine')
+                ->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+                ->where('mbd.cm_pi_details_id', $pi_details_info->id)
+                ->orderBy('mbd.id','asc')
+                ->get();
+                // dd($getItems);
+                $getDetails = (object)[];
+                $getDetails->items = collect($getItems)->groupBy('clr_id')->map(function($q){
+                    $color = (object)[];
+                    $color->clr_id = collect($q)->first()->clr_id;
+                    $color->pc_nine = collect($q)->first()->pc_nine;
+                    $color->teeth_color = collect($q)->first()->teeth_color;
+                    $color->puller_color = collect($q)->first()->puller_color;
+                    $color->tape = collect($q)->groupBy('tape_id')->map(function($t){
+                        $tape = (object)[];
+                        $tape->tape_id = collect($t)->first()->tape_id;
+                        $tape->sizes = collect($t)->map(function($s){
+                            $product_size = explode(',',$s->mr_product_size_name);
+                            $sizes =  [];
+                            if(count($product_size) > 0){
+
+                                foreach ($product_size as $key => $value) {
+                                    $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
+                                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
+                                    $check_size_integer = end($check_size);
+                                    $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
+                                }
+                            }
+
+                            $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+
+                            return $s;
+                        });
+                        $tape->rowSpan = count($t);
+                        return $tape;
+                    })->values();
+                    $color->rowSpan = count($q);
+                    return $color;
+                })->values();
+
+                $getDetails->rowSpan = collect($getDetails->items)->sum('rowSpan');
+                // dd($getDetails);
+
+            }else{
+                $query = DB::table('mr_booking_details as mbd')
+                ->where('mbd.booking_id', $pi_details_info->id)
+                ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
+                if ($booking_category == 'Assort') {
+                    $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+                    ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+                }
+                $getDetails = $query->get();
+            }
+
+            // dd($request->export);
+            if ($request->export != 'mesaurementPdf' && $request->export != 'mesaurementExcel' && $request->export != 'pdf' &&  $reportType != 'Zipper' && $reportType != 'Hidden Zipper'){
+                $getDetails = collect($getDetails)->chunk(10);
+            }
+
+        }
+        // dd($getDetails);
+        $styleWash = $data['styleWash'];
+        $poNo = $data['poNo'];
+        $garment_exfactory_date = $data['garment_exfactory_date'];
+        $bookingTerms = $data['bookingTerms'];
+        $userName = $data['userName'];
+        // $totalBooking = $data['totalBooking'];
+        // $totalPrice = $data['totalPrice'];
+        $uniqueBooking = $data['uniqueBooking'];
+        $orderQty = $data['orderQty'];
+        $export = $request->export;
+
+                    $pIMasterInformation = view("merch.pi.get_other_pi_master_information", compact('pIMaster','styleWash','userName','item_name','buyer_id','pi_id','poNo','pi_ref_no','garment_exfactory_date','season','stl_no','sales_contract_no','booking_no','greige_order_qty'))->render();
+
+            switch ($reportType) {
+                case 'Fabric':
+
+                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
+                    break;
+                case 'Zipper':
+                        $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','zipper_uom'))->render();
+                    break;
+                case 'Thread':
+                    $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand'))->render();
+                    break;
+                default:
+                     //Others
+                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
+            }
+
+
+
+
+        if ($request->export == 'pdf') {
+            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','export'));
+            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
+        }
+
+
+        if ($request->export == 'mesaurementPdf') {
+
+            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','export'));
+            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
+        }
+
+
+        if ($request->export == 'mesaurementExcel') {
+            // dd($getDetails);
+            $excel_data['bookingMaster'] = $bookingMaster;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['styleWash'] = $styleWash;
+            $excel_data['userName'] = $userName;
+            $excel_data['item_name'] = $item_name;
+            $excel_data['product_no'] = $product_no;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['booking_id'] = $booking_id;
+            $excel_data['zipper_uom'] = $zipper_uom;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['orderQty'] = $orderQty;
+            $excel_data['getDetails'] = $getDetails;
+            $excel_data['color'] = $color;
+            $excel_data['size'] = $size;
+            $excel_data['tape_color'] = $tape_color;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['brandList'] = $brandList;
+            $excel_data['getSeason'] = $getSeason;
+            $excel_data['article'] = $article;
+            $excel_data['greige_order_qty'] = $greige_order_qty;
+            $filename = 'order-po-booking-Report.xlsx';
+            return Excel::download(new OrderPOBookingReportExcel($excel_data), $filename);
+        }
+
+
+        if ($request->export == 'excel')
+         {
+            $excel_data['bookingMaster'] = $bookingMaster;
+            $excel_data['bookingMasterInformation'] = $bookingMasterInformation;
+            $excel_data['styleWash'] = $styleWash;
+            $excel_data['userName'] = $userName;
+            $excel_data['item_name'] = $item_name;
+            $excel_data['product_no'] = $product_no;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['booking_id'] = $booking_id;
+            $excel_data['zipper_uom'] = $zipper_uom;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['order_ref_no'] = $order_ref_no;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['reportDetails'] = $reportDetails;
+            $excel_data['bookingDetails'] = $bookingDetails;
+            $excel_data['uniqueBooking'] = $uniqueBooking;
+            $excel_data['orderQty'] = $orderQty;
+            $excel_data['getDetails'] = $getDetails;
+            $excel_data['size'] = $size;
+            $excel_data['getTex'] = $getTex;
+            $excel_data['getShade'] = $getShade;
+            $excel_data['booking_category'] = $booking_category;
+            $excel_data['brandList'] = $brandList;
+            $excel_data['getSeason'] = $getSeason;
+            $excel_data['color'] = $color;
+            $excel_data['buyer_id'] = $buyer_id;
+            $excel_data['article'] = $article;
+            $excel_data['total_booking_qty_master'] = $total_booking_qty_master;
+            $excel_data['greige_order_qty'] = $greige_order_qty;
+            $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$total_booking_qty_master.'.xlsx';
+            return Excel::download(new OrderPOBookingReportThreadExcel($excel_data), $filename);
+        }
+
+        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType'));
+    }
+
+
+    protected function pIReportData($pi_id)
+    {
+        $data = [];
+        $pIMaster = DB::table('cm_pi_master as a')
+        ->select([
+            'a.*',
+            'b.sup_id',
+            'b.sup_name',
+            'mscpi.scp_details',
+            'c.b_name',
+            'd.hr_unit_name',
+            'd.hr_unit_address',
+            'd.hr_unit_telephone',
+            'd.hr_unit_logo',
+        ])
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+        ->leftJoin('mr_sup_contact_person_info as mscpi', 'b.sup_id', 'mscpi.sup_id')
+        ->leftJoin('mr_buyer as c', 'a.mr_buyer_b_id', 'c.b_id')
+        ->leftJoin('hr_unit as d', 'a.unit_id', 'd.hr_unit_id')
+        ->where('a.id', $pi_id)
+        ->get();
+
+        // $booking_category = $bookingMaster->first()->category;
+        $pi_details_info = DB::table('cm_pi_details as a')
+			->where('a.pi_id', $pi_id)
+            ->first();
+
+        // $booking_type = $pi_details_info->booking_type;
+        $pi_cat_id = $pi_details_info->mr_cat_item_mcat_id;
+        $pi_item_id = $pi_details_info->mr_cat_item_id;
+        $reportType = 'Others';
+
+        switch (true) {
+            case ($pi_cat_id==1):
+                $reportType = 'Fabric';
+                break;
+            case ($pi_cat_id== 2 && ($pi_item_id == 26 || $pi_item_id == 586)):
+                //zipper
+                $reportType = 'Zipper';
+                break;
+            case ($pi_cat_id== 2 && $pi_item_id == 167):
+                //Thread
+                $reportType = 'Thread';
+                break;
+            default:
+                //Others
+                $reportType = 'Others';
+        }
+
+        $query = DB::table('cm_pi_details as a')
+
+            ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
+            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->leftJoin('mr_cat_item as f', 'a.mr_cat_item_id', 'f.id')
+            ->where('a.pi_id', $pi_id);
+
+
+        // if ($booking_type == 'order_costing') {
+        //     $query->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
+        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
+        // }
+
+
+        // if ($booking_type == 'po_costing') {
+        //     $query->leftJoin('mr_po_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
+        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
+        // }
+
+
+        $query->select([
+            'a.id',
+            'a.pi_id',
+            'a.pi_qty',
+            'a.pi_value',
+            'a.size as greige_size',
+            'a.pi_unit_price as greige_unit_price',
+            'a.mr_cat_item_id',
+            'a.order_id',
+            'a.delivery_date',
+            'a.art_id',
+            'a.hs_code',
+            'a.booking_id',
+            'a.clr_id as material_clr_id',
+            'a.uom as pi_uom',
+            'b.order_code',
+            'b.order_qty as greige_order_qty',
+            'b.mr_season_se_id',
+            'b.order_delivery_date',
+            'b.product_no',
+            'c.stl_id',
+            'c.stl_no',
+            'c.stl_year',
+            'c.mr_brand_br_id',
+            'f.item_name'
+
+
+        ]);
+
+        if($reportType == 'Others' || $reportType == 'Fabric'){
+            $query->leftJoin('cm_pi_size_details as mbd', 'a.id', 'mbd.cm_pi_details_id')
+            ->addSelect('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.tex_id','mbd.pi_qty as qty','mbd.pi_price as price','mbd.brand','mbd.po_id');
+        }
+
+        // if ($booking_category == 'Assort') {
+        //     $query->leftJoin('mr_booking_details as j', 'a.id', 'j.booking_id')
+        //     ->addSelect('j.crl_id','j.size_id','j.size_length','j.shade_id','j.tex_id','j.qty','j.unit_consumption','j.price','j.description','j.brand','j.po_id');
+        // }
+
+
+
+        $piDetails = $query->get();
+    //    dd($piDetails);
+
+        //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
+
+        $garment_exfactory_date = $piDetails->first()->order_delivery_date;
+
+        $styleId = $piDetails->first()->stl_id;
+        $orderId = $piDetails->first()->order_id;
+
+        $poNo = DB::table('mr_purchase_order as a')
+            ->select([
+                'a.po_no',
+            ])
+            ->where('a.mr_order_entry_order_id', $orderId)
+            ->get()->pluck('po_no')->unique()->toArray();
+
+        $poNo = implode(',', $poNo);
+
+        $styleWash = DB::table('mr_stl_wash_type as a')
+            ->select([
+                'b.wash_name',
+            ])
+            ->leftJoin('mr_wash_type as b', 'b.id', 'a.mr_wash_type_id')
+            ->where('a.mr_style_stl_id', $styleId)
+            ->get()->pluck('wash_name')->toArray();
+        $styleWash = implode(',', $styleWash);
+
+        $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
+        if(!empty($pIMaster->first()->mr_supplier_sup_id)){
+            $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
+        }else{
+            $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
+        }
+        $delivery_date = date('d-M-y',strtotime($piDetails->first()->delivery_date)) ?? '';
+
+        $supplier_data = Supplier::findOrFail($supplier_id);
+        $supplier_bank = DB::table('supplier_bank_accounts as sb')
+        ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
+        ->join('bank as b','sb.bank_id','=','b.id')
+        ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
+        ->where('sb.mr_supplier_id',$supplier_id)
+        ->first();
+
+        $bank_name = $bank_address = $bank_branch = $swift_code = '';
+        $bank_name = $supplier_bank ? $supplier_bank->bank_name : '';
+        $bank_address = $supplier_bank ? $supplier_bank->address : '';
+        $bank_branch = $supplier_bank ? $supplier_bank->branch_name : '';
+        $swift_code = $supplier_bank ? $supplier_bank->swift_code : '';
+        $booking_date = $pIMaster->first()->created_at ? date('d-M-y',strtotime($pIMaster->first()->created_at)) : '';
+        $replace_key_value = [$booking_date,$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+
+        $supplierTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
+
+
+
+        $findUser = DB::table('users as a')
+            ->select([
+                'a.name',
+            ])
+            ->where('a.id', $pIMaster->first()->created_by)
+            ->get();
+        $userName = $findUser->first()->name;
+
+
+        $uniquePi = array_unique(collect($piDetails)->sortBy('order_code')->pluck('order_code')->toArray());
+		// dd($piDetails);
+        $orderQty = collect($piDetails)->sortBy('order_code')->pluck('greige_order_qty')->toArray();
+
+        $data['piMaster'] = $pIMaster;
+        $data['piDetails'] = $piDetails;
+        $data['reportType'] = $reportType;
+        $data['styleWash'] = $styleWash;
+        $data['poNo'] = $poNo;
+        $data['bookingTerms'] = $supplierTerms;
+
+        $data['userName'] = $userName;
+        $data['garment_exfactory_date'] = $garment_exfactory_date;
+        // $data['totalBooking'] = $totalBooking;
+        // $data['totalPrice'] = $totalPrice;
+        $data['pi_details_info'] = $pi_details_info;
+
+        $data['uniqueBooking'] = $uniquePi;
+        $data['orderQty'] = $orderQty;
+
+        return $data;
+
+    }
 
 }

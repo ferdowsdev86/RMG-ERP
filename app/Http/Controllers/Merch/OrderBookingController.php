@@ -1592,6 +1592,7 @@ class OrderBookingController extends Controller
                             })->sortBy('size_name')->values();
 
                             // dd($bd_data->orderPo[3]);
+                        
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                         $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
@@ -2014,7 +2015,7 @@ class OrderBookingController extends Controller
                     $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
-
+            
             $bookingID = $randOrder.date('ymd').$request->booking_supplier_id;
             $costingSupplier = is_array($request->supplier_id)?implode(",",$request->supplier_id):$request->supplier_id;
 
@@ -2103,7 +2104,7 @@ class OrderBookingController extends Controller
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
-                                foreach ($bookItemdetails['poSize'] as $key => $value) {
+                                foreach ($po['poSize'] as $key => $value) {
                                     if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                     {
                                         DB::table('mr_booking_details')

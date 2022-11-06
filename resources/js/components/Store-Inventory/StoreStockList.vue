@@ -22,18 +22,11 @@
                                         <a target="_blank" class="btn btn-sm btn-danger hidden-print text-white" id="pdf" data-toggle="tooltip" data-placement="top" title="" @click="printReport" data-original-title="PDF Download">
                                             <i class="fa fa-file-pdf-o"></i>
                                         </a>
-                                        <!-- <v-btn
-                                                        color="stockType? 'active' : 'active_primary'"
-                                                        class="mb-2 btn-warning text-white web-view"
-                                                        @click="()=>stockType?regularStock():lowStock()"
-                                                        v-bind:class="{ stock_regular: stockType }"
-                                                        >
-                                                        {{stockType?'Regular Stock':'Low stock'}}
-                                                        </v-btn> -->
+                                       
                                     </v-card-title>
                                 </div>
 
-                                <div class="panel-body approval-panel-body mobile-view" style="display: none;" id="printArea">
+                                <div class="panel-body approval-panel-body mobile-view" id="printArea">
                                     <div class="col-md-4"></div>
                                     <div class="col-md-4 text-center">
                                         <div style="text-align: center; width: 100%;" class="report-header">
@@ -52,16 +45,18 @@
                                                     <th scope="col">Order</th>
                                                     <th scope="col">Item</th>
                                                     <th scope="col">Qty</th>
+                                                    <th scope="col">Deatils</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(data, k) in resultMobileViewData" :key="k">
-                                                    <td>{{k+1}}</td>
-                                                    <td>{{data.b_name}}</td>
-                                                    <td>{{data.stl_no}}</td>
-                                                    <td>{{data.order_code}}</td>
-                                                    <td>{{data.item_name}}</td>
-                                                    <td>{{data.qty}}</td>
+                                                    <td >{{k+1}}</td>
+                                                    <td >{{data.b_name}}</td>
+                                                    <td >{{data.stl_no}}</td>
+                                                    <td >{{data.order_code}}</td>
+                                                    <td >{{data.item_name}}</td>
+                                                    <td >{{data.qty}}</td>
+                                                  
                                                 </tr>
                                             </tbody>
                                         </table>

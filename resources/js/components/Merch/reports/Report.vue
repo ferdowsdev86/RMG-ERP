@@ -2044,7 +2044,7 @@
                                 <table
                                     class="table table-bordered table-hover table-head"
                                     border="1"
-                                    cellpadding="5"
+                                    cellpadding="5" id="example"
                                 >
                                     <thead>
                                         <th>Unit</th>
@@ -2081,13 +2081,8 @@
                                             <template
                                                 v-for="(
                                                     item, itemIndex
-                                                ) in resultData"
-                                            >
-                                                <template
-                                                    v-if="
-                                                        item.poList.length === 0
-                                                    "
-                                                >
+                                                ) in resultData">
+                                                <template v-if="item.poList.length === 0">
                                                     <tr :key="itemIndex">
                                                         <td>
                                                             {{ item.unit }}
@@ -2161,17 +2156,18 @@
                                                         <td>
                                                             {{ item.total_po }}
                                                         </td>
+                                                        <td class="d-none hidden_button" v-if="
+                                                        fields.report_type ===
+                                                            'order_po_details'
+                                                                " v-html="item.button">
+                                                            
+                                                        </td>
                                                     </tr>
                                                 </template>
                                                 <template>
-                                                    <tr
-                                                        v-for="(
-                                                            po, index
-                                                        ) in item.poList"
-                                                        :key="po.id"
-                                                    >
-                                                        <td
-                                                            v-if="index == 0"
+                                                    <tr v-for="(po, index) in item.poList"
+                                                        :key="po.id">
+                                                        <td v-if="index == 0"
                                                             :rowspan="
                                                                 item.poList
                                                                     .length > 0
@@ -2418,6 +2414,12 @@
                                                             "
                                                         >
                                                             {{ item.total_po }}
+                                                        </td>
+                                                        <td class="d-none hidden_button" v-if="
+                                                        fields.report_type ===
+                                                            'order_po_details'
+                                                                " v-html="item.button">
+                                                            
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -3230,6 +3232,8 @@
                                             <td class="d-none hidden_button"  v-if="
                                                         fields.report_type ===
                                                             'order_details' ||
+                                                        fields.report_type ===
+                                                            'shipment_schedule' ||
                                                         fields.report_type ===
                                                             'style_details'
                                                     " v-html="d['button']">

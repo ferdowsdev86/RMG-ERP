@@ -603,7 +603,10 @@ export default {
 
           const constraints = (window.constraints = {
             audio: false,
-            video: true
+            video: {
+              exact: 'environment'
+            },
+            
           });
 
 

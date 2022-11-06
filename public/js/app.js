@@ -47362,6 +47362,46 @@ $(document).on('click', '.add-new-child', function () {
     });
   }
 });
+$(document).on('click', '.order-new', function () {
+  var type = $(this).data('type');
+  var url = '';
+  var id = $(this).data('orderid');
+
+  if (type === 'Order View') {
+    url = '/merch/orders/' + id;
+  } else if (type === 'PO List') {
+    url = '/merch/orders/order-wise-po-list/' + id;
+  } else if (type === 'Booking Report') {
+    url = '/merch/orders/order-wise-booking-list/' + id;
+  }
+
+  if (url !== '') {
+    $('#right_modal_item').modal('show');
+    $('#modal-title-right').html(type);
+    $("#right_modal_item #content-result").html(loaderContent);
+    $.ajax({
+      type: "GET",
+      data: {
+        view_type: type
+      },
+      url: window.location.origin + url,
+      success: function success(response) {
+        // console.log(response);
+        if (response !== 'error') {
+          $('#right_modal_item #content-result').html(response);
+          $('.filter').select2({
+            dropdownParent: $('#right_modal_item')
+          });
+        } else {
+          $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+        }
+      },
+      error: function error(reject) {
+        console.log(reject);
+      }
+    });
+  }
+});
 
 
 
@@ -179247,12 +179287,12 @@ var render = function render() {
           }
         }
       }, [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                                ")]) : _c("p", [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n\n                                                ")])] : [_c("p", [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                                ")])]], 2);
-    }), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _vm.fields.report_type === "order_details" || _vm.fields.report_type === "style_details" ? _c("td", {
       staticClass: "d-none hidden_button",
       domProps: {
         innerHTML: _vm._s(d["button"])
       }
-    })], 2)];
+    }) : _vm._e()], 2)];
   }), _vm._v(" "), _vm.resultData.length === 0 ? _c("tr", [_c("td", {
     attrs: {
       colspan: _vm.fields.columns.length

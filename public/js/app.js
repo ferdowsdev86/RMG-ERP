@@ -178799,7 +178799,8 @@ var render = function render() {
     staticClass: "table table-bordered table-hover table-head",
     attrs: {
       border: "1",
-      cellpadding: "5"
+      cellpadding: "5",
+      id: "example"
     }
   }, [_vm._m(13), _vm._v(" "), _c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(14)]) : [_vm._l(_vm.resultData, function (item, itemIndex) {
     return [item.poList.length === 0 ? [_c("tr", {
@@ -178814,7 +178815,12 @@ var render = function render() {
           return _vm.washTypeData(item);
         }
       }
-    }, [_vm._v("\n                                                            " + _vm._s(item.wash_type) + "\n                                                        ")]) : _c("p")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.orderFob) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.total_po) + "\n                                                    ")])])] : _vm._e(), _vm._v(" "), _vm._l(item.poList, function (po, index) {
+    }, [_vm._v("\n                                                            " + _vm._s(item.wash_type) + "\n                                                        ")]) : _c("p")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.orderFob) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s("-"))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.total_po) + "\n                                                    ")]), _vm._v(" "), _vm.fields.report_type === "order_po_details" ? _c("td", {
+      staticClass: "d-none hidden_button",
+      domProps: {
+        innerHTML: _vm._s(item.button)
+      }
+    }) : _vm._e()])] : _vm._e(), _vm._v(" "), _vm._l(item.poList, function (po, index) {
       return _c("tr", {
         key: po.id
       }, [index == 0 ? _c("td", {
@@ -178895,7 +178901,12 @@ var render = function render() {
         attrs: {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
         }
-      }, [_vm._v("\n                                                        " + _vm._s(item.total_po) + "\n                                                    ")]) : _vm._e()]);
+      }, [_vm._v("\n                                                        " + _vm._s(item.total_po) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "order_po_details" ? _c("td", {
+        staticClass: "d-none hidden_button",
+        domProps: {
+          innerHTML: _vm._s(item.button)
+        }
+      }) : _vm._e()]);
     })];
   })]], 2)])])])])])])]) : _vm.fields.report_type === "tna" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"

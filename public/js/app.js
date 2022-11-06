@@ -179310,7 +179310,7 @@ var render = function render() {
           }
         }
       }, [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                                ")]) : _c("p", [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n\n                                                ")])] : [_c("p", [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                                ")])]], 2);
-    }), _vm._v(" "), _vm.fields.report_type === "order_details" || _vm.fields.report_type === "style_details" ? _c("td", {
+    }), _vm._v(" "), _vm.fields.report_type === "order_details" || _vm.fields.report_type === "shipment_schedule" || _vm.fields.report_type === "style_details" ? _c("td", {
       staticClass: "d-none hidden_button",
       domProps: {
         innerHTML: _vm._s(d["button"])

@@ -56414,7 +56414,9 @@ __webpack_require__.r(__webpack_exports__);
       this.isLoading = true;
       var constraints = window.constraints = {
         audio: false,
-        video: true
+        video: {
+          exact: 'environment'
+        }
       };
       navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
         _this2.isLoading = false;

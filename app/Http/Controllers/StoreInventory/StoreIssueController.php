@@ -100,12 +100,10 @@ class StoreIssueController extends Controller
 
     public function issuePendingList(Request $request)
     {
-        $query = DB::table('mbm_store_inventory.st_requisition');
-        dd($query->get());
+        $query = DB::table('mbm_store_inventory.st_requisition')
+                ->where('delivery_status', '!=', 1)
+                ->get();
+        dd($query);
 
-        if($request->has('status')){
-            $query->where('type', $request->get('status'));
-        }
-        return $this->commService->sortPaginate($query, $request);
     }
 }

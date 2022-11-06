@@ -3,17 +3,17 @@
         <table class="table table-striped table-bordered">
             <thead>
                 <tr class="success">
-                    <th width="5%">SL.</th>
-                    <th width="10%">Order No</th>
-                    <th width="10%">Unit</th>
-                    <th width="10%">Buyer</th>
-                    <th width="10%">Style No</th>
-                    <th width="10%">PO No</th>
-                    <th width="10%">Color</th>
-                    <th width="10%">Country</th>
-                    <th width="10%">Qty.</th>
-                    <th width="10%">Value</th>
-                    <th width="10%">Ex-fty</th>
+                    <th class="bg-primary" width="5%">SL.</th>
+                    <th class="bg-primary" width="10%">Order No</th>
+                    <th class="bg-primary" width="10%">Unit</th>
+                    <th class="bg-primary" width="10%">Buyer</th>
+                    <th class="bg-primary" width="10%">Style No</th>
+                    <th class="bg-primary" width="10%">PO No</th>
+                    <th class="bg-primary" width="10%">Color</th>
+                    <th class="bg-primary" width="10%">Country</th>
+                    <th class="bg-primary" width="10%">Qty.</th>
+                    <th class="bg-primary" width="10%">Value</th>
+                    <th class="bg-primary" width="10%">Ex-fty</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,6 +39,11 @@
                     <td>{{ custom_date_format($po->po_ex_fty) }}</td> 
                 </tr>
                 @endforeach
+                @if(count($getPo) == 0)
+                <tr>
+                    <td colspan="11" class="text-center">No Data Found!</td>
+                </tr>
+                @endif
             </tbody>
         </table>
     </div>

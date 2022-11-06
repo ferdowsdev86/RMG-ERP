@@ -4,8 +4,9 @@ namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
-use Illuminate\Http\Request;
+use App\Support\Collection;
 use DB;
+use Illuminate\Http\Request;
 
 class StoreIssueController extends Controller
 {
@@ -100,10 +101,20 @@ class StoreIssueController extends Controller
 
     public function issuePendingList(Request $request)
     {
-        $query = DB::table('mbm_store_inventory.st_requisition')
-                ->where('delivery_status', '!=', 1)
-                ->get();
-        dd($query);
-
+        $buyer = buyer_by_id();
+        $getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
+            ->select('r.*', 's.stl_no', 'o.order_code')
+            ->where('r.delivery_status', '!=', 1)
+            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->get();
+        $getRequisition = collect($getRequisition)
+            ->map(function($q)use($buyer){
+                $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
+                return $q;
+            });
+        $perPage = $request->itemsPerPage??10;
+        // dd($getRequisition);
+        return (new Collection($getRequisition))->paginate($perPage);
     }
 }

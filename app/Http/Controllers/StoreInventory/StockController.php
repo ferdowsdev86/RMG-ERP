@@ -36,12 +36,14 @@ class StockController extends Controller
             $q->b_name = $getData->b_name;
             $q->stl_no = $getData->stl_no;
             $q->order_code = $getData->order_code;
+         
+            
 
             return $q;
         });
-        //dd($getSotck);
+       // dd($getSotck);
         $stock_data['regular'] = $getSotck;
-        $stock_data['low'] = collect($getSotck)->where('total_qty','<',10)->values();
+       
     
         return view("store_inventory.stock.list", compact("stock_data"));
     }

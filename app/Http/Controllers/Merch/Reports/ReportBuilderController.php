@@ -746,99 +746,99 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_month', 'desc')
                 ->get());
         // dd($erpOrders->whereNotNull('file_no')->all());
-        // if (empty($brand) && count($brand) == 0) {
-        //     $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
-        //         ->select(
-        //             // 'a.company as unit',
-        //             DB::raw("CASE
-        //                                     WHEN  a.company = 'CEG'
-        //                                     THEN  'CEIL'
-        //                                     ELSE a.company
-        //                                 END AS unit"),
-        //             'a.mbm_order as order_no',
-        //             'a.qty as order_qty',
-        //             // 'a.gdd as ex_factory_date',
-        //             DB::raw("to_char(a.gdd,'yyyy-mm-dd') as ex_factory_date"),
-        //             DB::raw('null as season'),
-        //             // DB::raw('null as wash_type'),
-        //             // DB::raw('null as wash_type_data'),
-        //             'a.br1 as style',
-        //             's.smv',
-        //             // 'a.pcd as pcd_date',
-        //             DB::raw("to_char(a.pcd,'yyyy-mm-dd') as pcd_date"),
-        //             'a.yr as year',
-        //             'a.mon as month',
-        //             // 'a.byr as buyer',
-        //             DB::raw("CASE WHEN a.byr = 'LVI' THEN 'LEVIS'
-        //                     WHEN a.byr = 'HNM' THEN 'H&M'
-        //                     WHEN a.byr = 'GST' THEN 'G-STAR'
-        //                      ELSE a.byr END AS buyer"),
-        //             'b.erp_id as b_id',
-        //             // 's.cm',
-        //             DB::raw("COALESCE(s.cm, 0) as cm"),
-        //             'a.fno as file_no', 'a.erp_id',
-        //             DB::raw('null as order_id'),
-        //             DB::raw('null as brand'),
-        //             DB::raw('null as stl_id'),
-        //             DB::raw('round((a.qty*s.smv)/60) as sah')
-        //         )
-        //         ->join('byr_info as b', 'a.byr', '=', 'b.byr')
-        //         ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
-        //     // ->whereNull('a.erp_id')
-        //         ->where('a.company', '<>', 'CEW')
-        //         ->where('a.company', '<>', 'SR1')
-        //         ->where('a.company', '<>', 'SR2')
-        //         ->where('a.company', '<>', 'SUB')
-        //         ->where('a.qty', '>', 0)
-        //         ->when(count($unit) > 0, function ($q) use ($unit) {
-        //             $q->whereIn('a.company', $unit);
-        //         })
-        //         ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
-        //             $q->whereIn('b.erp_id', $input['buyer']);
-        //         })
-        //         ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
-        //             $q->whereIn('a.br1', $input['style']);
-        //         })
-        //         ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
-        //             $q->where('a.mbm_order', $input['order']);
-        //         })
+        if (empty($brand) && count($brand) == 0) {
+            $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
+                ->select(
+                    // 'a.company as unit',
+                    DB::raw("CASE
+                                            WHEN  a.company = 'CEG'
+                                            THEN  'CEIL'
+                                            ELSE a.company
+                                        END AS unit"),
+                    'a.mbm_order as order_no',
+                    'a.qty as order_qty',
+                    // 'a.gdd as ex_factory_date',
+                    DB::raw("to_char(a.gdd,'yyyy-mm-dd') as ex_factory_date"),
+                    DB::raw('null as season'),
+                    // DB::raw('null as wash_type'),
+                    // DB::raw('null as wash_type_data'),
+                    'a.br1 as style',
+                    's.smv',
+                    // 'a.pcd as pcd_date',
+                    DB::raw("to_char(a.pcd,'yyyy-mm-dd') as pcd_date"),
+                    'a.yr as year',
+                    'a.mon as month',
+                    // 'a.byr as buyer',
+                    DB::raw("CASE WHEN a.byr = 'LVI' THEN 'LEVIS'
+                            WHEN a.byr = 'HNM' THEN 'H&M'
+                            WHEN a.byr = 'GST' THEN 'G-STAR'
+                             ELSE a.byr END AS buyer"),
+                    'b.erp_id as b_id',
+                    // 's.cm',
+                    DB::raw("COALESCE(s.cm, 0) as cm"),
+                    'a.fno as file_no', 'a.erp_id',
+                    DB::raw('null as order_id'),
+                    DB::raw('null as brand'),
+                    DB::raw('null as stl_id'),
+                    DB::raw('round((a.qty*s.smv)/60) as sah')
+                )
+                ->join('byr_info as b', 'a.byr', '=', 'b.byr')
+                ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
+            // ->whereNull('a.erp_id')
+                ->where('a.company', '<>', 'CEW')
+                ->where('a.company', '<>', 'SR1')
+                ->where('a.company', '<>', 'SR2')
+                ->where('a.company', '<>', 'SUB')
+                ->where('a.qty', '>', 0)
+                ->when(count($unit) > 0, function ($q) use ($unit) {
+                    $q->whereIn('a.company', $unit);
+                })
+                ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                    $q->whereIn('b.erp_id', $input['buyer']);
+                })
+                ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
+                    $q->whereIn('a.br1', $input['style']);
+                })
+                ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
+                    $q->where('a.mbm_order', $input['order']);
+                })
 
-        //         /*->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+                /*->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
 
-        //             // $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') = ?", $input['ex_factory_date']);
-        //             $q->whereBetween(DB::raw("to_char(a.gdd,'yyyy-mm-dd') = ?"), [$input['ex_factory_from'], $input['ex_factory_to']]);
-        //         })*/
-        //         ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+                    // $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') = ?", $input['ex_factory_date']);
+                    $q->whereBetween(DB::raw("to_char(a.gdd,'yyyy-mm-dd') = ?"), [$input['ex_factory_from'], $input['ex_factory_to']]);
+                })*/
+                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
 
-        //             $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') >= ?", $input['ex_factory_from']);
-        //         })
-        //         ->when(isset($input['ex_factory_to']) && $input['ex_factory_to'] != '', function ($q) use ($input) {
+                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') >= ?", $input['ex_factory_from']);
+                })
+                ->when(isset($input['ex_factory_to']) && $input['ex_factory_to'] != '', function ($q) use ($input) {
 
-        //             $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') <= ?", $input['ex_factory_to']);
-        //         })
-        //         ->when($year, function ($q) use ($year) {
-        //             $q->where('a.yr', $year);
-        //         })
-        //         ->when($month, function ($q) use ($month) {
-        //             $q->where('a.mon', $month);
-        //         })
-        //         ->orderBy('a.company', 'asc')
-        //         ->orderBy('b.erp_id', 'asc')
-        //         ->orderBy('a.mon', 'desc')
-        //         ->orderBy('a.yr', 'desc')
-        //         ->get();
-        // } else {
-        //     $MonthlyOracleOrders = collect([]);
-        // }
+                    $q->whereRaw("to_char(a.gdd,'yyyy-mm-dd') <= ?", $input['ex_factory_to']);
+                })
+                ->when($year, function ($q) use ($year) {
+                    $q->where('a.yr', $year);
+                })
+                ->when($month, function ($q) use ($month) {
+                    $q->where('a.mon', $month);
+                })
+                ->orderBy('a.company', 'asc')
+                ->orderBy('b.erp_id', 'asc')
+                ->orderBy('a.mon', 'desc')
+                ->orderBy('a.yr', 'desc')
+                ->get();
+        } else {
+            $MonthlyOracleOrders = collect([]);
+        }
 
         // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
-        // $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
+        $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
 
-        // $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
-        //     $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
-        //     return $q;
-        // });
+        $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
+            $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
+            return $q;
+        });
 
         // $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
         // $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
@@ -1349,6 +1349,8 @@ class ReportBuilderController extends Controller
                     // 'b.order_delivery_date as final_inspection_date',
                     // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                     'a.po_ex_fty',
+                    'a.mr_order_entry_order_id as order_id',
+                    'a.po_id',
                     'g.cm',
                     'g.buyer_fob as fob',
                     'c.stl_smv as smv',
@@ -1434,7 +1436,24 @@ class ReportBuilderController extends Controller
                     }
                 }
             }
+            
+            $button = '<a class="order-new dropdown-item btn btn-md iq-header popover-text" data-type="Order View" id="order-view-' . $q->order_id . '" data-orderid="' . $q->order_id . '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
+            
 
+            $button .= '<a href="'.url("merch/order-costing/$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
+
+            $button .= '<a href="'.url("merch/po-order?order_id=$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To PO</a>';
+
+            $button .= '<a href="'.url("merch/order/orderSingleview/$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
+
+            $button .= '<a href="'.url("merch/orders/costingView/$q->order_id/view").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order Costing View</a>';
+
+            $button .= '<a data-type="PO List" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
+
+            $button .= '<a data-type="Booking Report" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
+
+            $button .= '<a href="'.url("merch/po-profile/$q->po_id").'" target="_blank" class="dropdown-item btn btn-md popover-text"><i class="las la-file-invoice icon-action"></i> PO View</a>';
+            $q->button = $button;
             return $q;
 
         })->sortBy('po_ex_fty');

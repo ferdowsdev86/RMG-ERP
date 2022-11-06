@@ -56544,7 +56544,9 @@ __webpack_require__.r(__webpack_exports__);
       this.isLoading = true;
       var constraints = window.constraints = {
         audio: false,
-        video: true
+        video: {
+          exact: 'environment'
+        }
       };
       navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
         _this2.isLoading = false;
@@ -57267,24 +57269,45 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Unit",
-        value: "unit.hr_unit_name",
+        text: "PO",
+        value: "po_no",
         align: "center",
         width: "20%",
         filterable: true,
         divider: true,
         sortable: false
       }, {
-        text: "Department",
-        value: "department.hr_department_name",
+        text: "Style",
+        value: "stl_no",
         align: "center",
         width: "15%",
         filterable: true,
         divider: true,
         sortable: false
       }, {
+        text: "Order",
+        value: "order_code",
+        align: "center",
+        width: "10%",
+        divider: true,
+        sortable: false
+      }, {
+        text: "Buyer",
+        value: "buyer_name",
+        align: "center",
+        width: "10%",
+        divider: true,
+        sortable: false
+      }, {
         text: "Requisition Date",
         value: "requisition_date",
+        align: "center",
+        width: "10%",
+        divider: true,
+        sortable: false
+      }, {
+        text: "Item",
+        value: "item_type",
         align: "center",
         width: "10%",
         divider: true,
@@ -179307,7 +179330,7 @@ var render = function render() {
           }
         }
       }, [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                                ")]) : _c("p", [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n\n                                                ")])] : [_c("p", [_vm._v("\n                                                    " + _vm._s(d[col.name]) + "\n                                                ")])]], 2);
-    }), _vm._v(" "), _vm.fields.report_type === "order_details" || _vm.fields.report_type === "style_details" ? _c("td", {
+    }), _vm._v(" "), _vm.fields.report_type === "order_details" || _vm.fields.report_type === "shipment_schedule" || _vm.fields.report_type === "style_details" ? _c("td", {
       staticClass: "d-none hidden_button",
       domProps: {
         innerHTML: _vm._s(d["button"])
@@ -204895,226 +204918,20 @@ var render = function render() {
       }
     },
     scopedSlots: _vm._u([{
-      key: "header.unit.hr_unit_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterUnitInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterUnitInput,
-            callback: function callback($$v) {
-              _vm.filterUnitInput = $$v;
-            },
-            expression: "\n                                                        filterUnitInput\n                                                    "
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterUnitInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.supplier.sup_name",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterDepartmentInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterDepartmentInput,
-            callback: function callback($$v) {
-              _vm.filterDepartmentInput = $$v;
-            },
-            expression: "\n                                                        filterDepartmentInput\n                                                    "
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterDepartmentInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.requisition_no",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterInvoiceInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterInvoiceInput,
-            callback: function callback($$v) {
-              _vm.filterInvoiceInput = $$v;
-            },
-            expression: "\n                                                        filterInvoiceInput\n                                                    "
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterInvoiceInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref7) {
-        var item = _ref7.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.requisition_no",
-      fn: function fn(_ref8) {
-        var item = _ref8.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           attrs: {
             href: "/store/requisition/" + item.id + "?send=issue"
           }
         }, [_vm._v("\n                                                " + _vm._s(item.requisition_no) + "\n                                            ")])];
-      }
-    }, {
-      key: "item.actions",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [parseInt(item.delivery_status) === 3 ? _c("a", {
-          staticClass: "btn btn-xs btn-success text-white",
-          attrs: {
-            href: _vm.url + "/store/issue-pending/" + item.id
-          }
-        }, [_c("i", {
-          staticClass: "fa fa-edit"
-        })]) : _vm._e(), _vm._v(" "), _c("button", {
-          staticClass: "btn btn-xs btn-primary",
-          attrs: {
-            type: "button",
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "",
-            "data-original-title": "Print Report"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.printFunction(item);
-            }
-          }
-        }, [_c("i", {
-          staticClass: "las la-print"
-        })])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("div", {

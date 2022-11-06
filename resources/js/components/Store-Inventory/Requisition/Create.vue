@@ -114,7 +114,7 @@
                                                 <td class="text-center">{{item.require_qty}}</td>
                                                 <td class="text-center">{{item.total_issue_qty}}</td>
                                                 <td class="text-center">{{item.available_qty}}</td>
-                                                <td style="width:100px;"><input type="number" class="form-control" v-model="item.requisition_qty" @input="qtyCheck(i)" /></td>
+                                                <td style="width:100px;" :class="item.requisition_qty ? 'table-warning' : 'table-danger'"><input type="number" class="form-control text-center bg-white" v-model="item.requisition_qty" @input="qtyCheck(i)" /></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -259,14 +259,14 @@
                 item.requisition_qty="";
                 item.uom="";
                 let item_data = item.colors.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
-                item.garment_qty="";
-                item.unit_consumption="";
-                item.clr_id="";
-                item.require_qty="";
-                item.total_issue_qty="";
-                item.available_qty="";
+                item.garment_qty=item_data.garment_qty;
+                item.unit_consumption=item_data.pi_consumption;
+                item.clr_id=item.clr_id;
+                item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+                item.total_issue_qty= item.total_issue_qty ? parseFloat(total_issue_qty).toFixed(2) : 0;
+                item.available_qty=item.qty ? parseFloat(item.qty).toFixed(2) : 0;
                 item.requisition_qty="";
-                item.uom="";
+                item.uom=item.uom;
             },
             addItemRow() {
                 this.fields.items.push({item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",

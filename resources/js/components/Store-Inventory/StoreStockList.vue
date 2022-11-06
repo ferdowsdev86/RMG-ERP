@@ -18,9 +18,9 @@
                                                             v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
                                                         ></v-text-field>
                                                         <v-spacer></v-spacer>
-                                                       <!-- <v-btn class="mb-2 btn btn-succes mr-3 web-view" @click="printReport" >
+                                                       <v-btn class="mb-2 btn btn-succes mr-3 web-view" @click="printReport" >
                                                         Print
-                                                        </v-btn> -->
+                                                        </v-btn>
                                                         <!-- <v-btn
                                                         color="stockType? 'active' : 'active_primary'"
                                                         class="mb-2 btn-warning text-white web-view"
@@ -47,15 +47,11 @@
                                                     
                                                             <tr>
                                                             <th scope="col" >SL</th>
+                                                            <th scope="col" >Buyer</th>
+                                                            <th scope="col" >Style</th>
+                                                            <th scope="col">Order</th>
                                                             <th scope="col" >Item</th>
-                                                            <th scope="col" >Rack</th>
-                                                            <th scope="col">Uom</th>
-                                                            <th scope="col" >Total Qty</th>
-                                                            <th scope="col" >Loan Qty</th>
-                                                            <th scope="col">Unit Price</th>
-                                                            <th scope="col" >Stock Value</th>
-                                                            <th scope="col" >Loan Value</th>
-                                                            <th scope="col" >Total Value</th>
+                                                            <th scope="col" >Qty</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>

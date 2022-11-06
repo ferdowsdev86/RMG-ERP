@@ -57717,7 +57717,6 @@ __webpack_require__.r(__webpack_exports__);
         uom: ""
       }];
       this.itemList = [];
-      this.itemList = [];
       axios.get(this.url + "/store_inventory/requisition/stock-item-list", {
         params: {
           order_id: this.fields.order_id,
@@ -69431,7 +69430,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("\n                                Department\n                            ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-9 input-col z-index-2"
+    staticClass: "col-sm-9 input-col"
   }, [_vm.showAttributes.department.show ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -207683,7 +207682,12 @@ var render = function render() {
       },
       expression: "search"
     }
-  }), _vm._v(" "), _c("v-spacer")], 1)], 1), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticClass: "mb-2 btn btn-succes mr-3 web-view",
+    on: {
+      click: _vm.printReport
+    }
+  }, [_vm._v("\n                                                    Print\n                                                    ")])], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "panel-body approval-panel-body mobile-view",
     staticStyle: {
       display: "none"
@@ -207719,39 +207723,23 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Order")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Rack")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Uom")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Total Qty")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Loan Qty")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Stock Value")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Loan Value")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Total Value")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
+  }, [_vm._v("Qty")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.rack_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.uom_name))]), _vm._v(" "), _c("td", [_c("div", {

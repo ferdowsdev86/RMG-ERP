@@ -220,7 +220,7 @@
                         require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""}
                     ];
                 this.itemList = [];
-                this.itemList = [];
+               
                 axios
                     .get(this.url + "/store_inventory/requisition/stock-item-list",{
                          params: {

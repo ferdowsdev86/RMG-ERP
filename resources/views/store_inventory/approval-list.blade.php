@@ -1,4 +1,4 @@
-@extends('store.layout')
+@extends('store_inventory.layout')
 @section('title', 'Approval Requisition List')
 @section('main-content')
 <div class="main-content">
@@ -14,7 +14,7 @@
                 </li>
                 <li class="active"> Approval List </li>
                 <li class="top-nav-btn">
-                    <a href="{{ url('store/requisition-approved-list')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Approved List"><i class="ace-icon fa fa-list bigger-120"></i></a>
+                    <a href="{{ url('store_inventory/requisition-approved-list')}}" type="button" class='btn btn-xs btn-primary text-white article-update' data-toggle="tooltip" data-placement="top" title="" data-original-title="Approved List"><i class="ace-icon fa fa-list bigger-120"></i></a>
                 </li>
             </ul><!-- /.breadcrumb -->
         </div>

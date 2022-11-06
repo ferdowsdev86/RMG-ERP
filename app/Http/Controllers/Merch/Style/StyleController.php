@@ -836,20 +836,20 @@ class StyleController extends Controller
                 $return = "<center><div class=\"btn-group \">
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu text-center\">";
-                
+
                 if ($styleEditFlag == 1 || in_array($data->costing_status, [0,3])) {
                     $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if(isset($styleOrder[$data->stl_id])){
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                 }
-                
+
                 // process to order
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
                     $return .= '<a href="' . url('merch/orders/create?stl_id=' . $data->stl_id) . '" class="dropdown-item btn-dropdown-icon btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
                 }
 
-                
+
                 $return .= '<a href="' . url('merch/style-costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm btn-dropdown-icon text-white " data-toggle="tooltip" title="Style Details Costing">
                     <i class="las la-dollar-sign icon-action"></i>
                 </a>';
@@ -867,7 +867,7 @@ class StyleController extends Controller
 
                 return $return;
             })
-            
+
             ->addColumn('hidden_action', function ($data) use ($styleOrder, $styleEditFlag) {
                 $return = "";
                 $editClass = 'disabled-color';
@@ -903,7 +903,7 @@ class StyleController extends Controller
                     $editClass = '';
                     $editDisble = '';
                 }
-                
+
                 $return .= '<a href="#" data-type="Order List" data-stlid="'.$data->stl_id.'" class="dropdown-item btn btn-md iq-header popover-text add-new '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
 
                 $unlClass = 'disabled-color';
@@ -1308,7 +1308,7 @@ class StyleController extends Controller
     # Update Style data
     public function styleUpdate(Request $request)
     {
-       
+
         //  dd($request->all());
         $request->merge([
             'mr_buyer_b_id' => $request->b_id,
@@ -1498,11 +1498,11 @@ class StyleController extends Controller
                         }else{
                             OperationCost::where('style_op_id', $k)->delete();
                         }
-                        
+
                     }
-                    
+
                 }
-                
+
                 if (!empty($added_operation)) {
                     foreach ($added_operation as $k => $opr) {
                         if (!empty($opr)) {
@@ -1514,7 +1514,7 @@ class StyleController extends Controller
                         }
                     }
                 }
-                
+
             }
 
             // Update operation wise smv smv_opr_id
@@ -1613,7 +1613,7 @@ class StyleController extends Controller
                     //$this->logFileWrite("Style Wash Inserted", DB::getPdo()->lastInsertId());
                 }
             } else {
-                
+
                 StlWashType::where('mr_style_stl_id', $request->style_id)->delete();
             }
 
@@ -2248,7 +2248,7 @@ class StyleController extends Controller
 
         return view("merch/style/style_steps", compact('data', 'id'))->render();
     }
-    
+
     public function getStyleProfileTest($styleId = null)
     {
 
@@ -2275,7 +2275,7 @@ class StyleController extends Controller
                 "s.techpack","s.costing_status"
             )
             ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id");
-            
+
             if(!auth()->user()->hasRole('Super Admin'))
             {
                 if(!login_user_team()->isEmpty())
@@ -2396,7 +2396,7 @@ class StyleController extends Controller
         }else{
             return redirect('merch/style/style_list')->with('error','Permission Denied!');
         }
-    
+
     }
 
     public function getStyleProfile($styleId = null)
@@ -2565,7 +2565,7 @@ class StyleController extends Controller
         } else {
             return redirect('merch/style/style_list')->with('error', 'Permission Denied!');
         }
-    
+
     }
 
     # Write Every Events in Log File
@@ -3689,6 +3689,7 @@ class StyleController extends Controller
             ->pluck('agent_fob', 'mr_order_entry_order_id');
         return view('merch.order.order_list', $data);
     }
+
 
     //new style controller methods
 

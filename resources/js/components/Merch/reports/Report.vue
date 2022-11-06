@@ -3227,7 +3227,12 @@
                                                 </template>
 
                                             </td>
-                                            <td class="d-none hidden_button" v-html="d['button']">
+                                            <td class="d-none hidden_button"  v-if="
+                                                        fields.report_type ===
+                                                            'order_details' ||
+                                                        fields.report_type ===
+                                                            'style_details'
+                                                    " v-html="d['button']">
                                                 <!-- <template v-if="fields.report_type ==='style_details'" v-html="d['button']">
                                                     {{d['button']}}
                                                 </template> -->
@@ -3486,7 +3491,44 @@ $(document).on('click', '.add-new-child', function() {
     }
 });
 
+$(document).on('click', '.order-new', function() {
+    let type = $(this).data('type');
 
+    var url = '';
+    var id = $(this).data('orderid');
+    if(type === 'Order View'){
+      url = '/merch/orders/'+id;
+    }else if(type === 'PO List'){
+      url = '/merch/orders/order-wise-po-list/'+id;
+    }else if(type === 'Booking Report'){
+      url = '/merch/orders/order-wise-booking-list/'+id;
+    }
+    if(url !== ''){
+      $('#right_modal_item').modal('show');
+      $('#modal-title-right').html(type);
+      $("#right_modal_item #content-result").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          data: { view_type: type },
+          url: window.location.origin+url,
+          success: function(response)
+          {
+            // console.log(response);
+            if(response !== 'error'){
+              $('#right_modal_item #content-result').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_item')
+              });
+            }else{
+              $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+    }
+});
 import moment from "moment";
 import TrafficLightModal from "./TrafficLightModal.vue";
 import TnaFormModal from "./TnaFormModal.vue";

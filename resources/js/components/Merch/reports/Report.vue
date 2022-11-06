@@ -3231,6 +3231,8 @@
                                                         fields.report_type ===
                                                             'order_details' ||
                                                         fields.report_type ===
+                                                            'shipment_schedule' ||
+                                                        fields.report_type ===
                                                             'style_details'
                                                     " v-html="d['button']">
                                                 <!-- <template v-if="fields.report_type ==='style_details'" v-html="d['button']">

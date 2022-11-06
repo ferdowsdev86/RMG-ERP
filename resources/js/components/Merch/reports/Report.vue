@@ -3332,11 +3332,11 @@
         </div>
         <!-- End :: Dynamic Report Builder-->
 
-        <div v-if="styleOrder" class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+        <div  class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                 <div class="modal-header">
-                    <a class="view prev_btn" @click="styleOrder = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
                     <i class="las la-chevron-left"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
@@ -3346,6 +3346,26 @@
                 </div>
                 <div class="modal-body">
                     <div class="modal-content-result" id="content-result">
+
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+        <div  class="modal right fade" id="right_modal_child" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title-child text-center" id="modal-title-right">&nbsp; PO List</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-content-result" id="content-result-child">
 
                     </div>
                 </div>
@@ -3382,33 +3402,90 @@
 
 // });
  $(document).on('contextmenu', '#example tr', function (event) {
-        return false;
-    });
-
-    $(document).on('click', 'body', function (event) {
-        if(event.target.id !== 'dialog-box'){
-            $("#dialog-box").removeClass('show')
-        }
-    });
-
-    $(document).on('contextmenu', '#example tr', function (e) {
-
-    // // Get the rows id value
-    let htmldata = $(this).find('.hidden_button').html();
-    // var id = $(this).parents('tr').attr('id');
-    // var id = $(this).attr('id');
-    // e.pageX+=5;
-    // e.pageY+=10;
-    // var pos = { my: "left top", at: "left bottom", of: e }
-
-    // $("#dialog").dialog("option", "position",pos).dialog("open");
-    $("#dialog-box").html(htmldata);
-    // $("#dialog-box").toggleClass('show').position({ my: "left top", at: "left bottom", of: e});
-
-    $("#dialog-box").css({"left":e.pageX, 'top':e.pageY-160});
-    $("#dialog-box").toggleClass('show');
     return false;
-    });
+});
+
+$(document).on('click', 'body', function (event) {
+    if(event.target.id !== 'dialog-box'){
+        $("#dialog-box").removeClass('show')
+    }
+});
+
+$(document).on('contextmenu', '#example tr', function (e) {
+
+// // Get the rows id value
+let htmldata = $(this).find('.hidden_button').html();
+// var id = $(this).parents('tr').attr('id');
+// var id = $(this).attr('id');
+// e.pageX+=5;
+// e.pageY+=10;
+// var pos = { my: "left top", at: "left bottom", of: e }
+
+// $("#dialog").dialog("option", "position",pos).dialog("open");
+$("#dialog-box").html(htmldata);
+// $("#dialog-box").toggleClass('show').position({ my: "left top", at: "left bottom", of: e});
+
+$("#dialog-box").css({"left":e.pageX, 'top':e.pageY-160});
+$("#dialog-box").toggleClass('show');
+return false;
+});
+$(document).on('click', '.style-order', function() {
+
+    var id = $(this).data('stlid');
+    var stlno = $(this).data('stlno');
+      $('#right_modal_item').modal('show');
+      $('#modal-title-right').html(stlno+' Order List');
+      $("#right_modal_item #content-result").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          url: window.location.origin+"/merch/style/style-wise-order-list/"+id,
+          success: function(response)
+          {
+            if(response !== 'error'){
+              $('#right_modal_item #content-result').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_item')
+              });
+            }else{
+              $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+});
+
+$(document).on('click', '.add-new-child', function() {
+    var id = $(this).data('orderid');
+
+    let  url = window.location.origin+'/merch/orders/order-wise-po-list/'+id;
+
+    if(url !== ''){
+      $('#right_modal_child').modal('show');
+      $('#modal-title-right-child').html('PO List');
+      $("#right_modal_child #content-result-child").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          url: url,
+          success: function(response)
+          {
+            if(response !== 'error'){
+              $('#right_modal_child #content-result-child').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_child')
+              });
+            }else{
+              $('#right_modal_child #content-result-child').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+    }
+});
+
 
 import moment from "moment";
 import TrafficLightModal from "./TrafficLightModal.vue";
@@ -3432,6 +3509,7 @@ export default {
             base_url: window.location.origin,
             loader: true,
             styleOrder: true,
+            styleOrderData: "",
             availableColumnSection: false,
             trafficLightModal: false,
             tnaReportType: "",
@@ -4574,26 +4652,7 @@ export default {
                 return '<p class="text-blue5">'+total+'</p>';
             }
         },
-        showStyleOrderModal(stl_id)
-        {
-            axios
-                .get("merch/style/style-wise-order-list", {
-                    stl_id: stl_id,
-                    order_id: order_id,
-                    tna_type: this.fields.tna_type,
-                    tna_buyer: this.fields.tna_buyer,
-                    tna_template: this.fields.tna_template,
-                })
-                .then((response) => {
-                    this.tnaData = response.data;
-                    this.tnaReportType = this.fields.tna_type;
-                    this.trafficLightModal = true;
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                });
-        },
+
         showUnlockStyleModal(stl_id)
         {
 

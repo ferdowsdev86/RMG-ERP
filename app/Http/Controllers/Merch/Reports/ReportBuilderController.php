@@ -550,7 +550,7 @@ class ReportBuilderController extends Controller
                     $editDisble = '';
                 }
 
-                $button .= '<a @click="showStyleOrderModal('.$q->stl_id.')" data-type="Order List" data-stlid="'.$q->stl_id.'" class="dropdown-item btn btn-md iq-header popover-text add-new '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
+                $button .= '<a  data-type="Order List" data-stlid="'.$q->stl_id.'" data-stlno="'.$q->style.'" class="dropdown-item btn btn-md popover-text style-order '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
 
                 $unlClass = 'disabled-color';
                 $unlDisble = 'disabled';
@@ -558,7 +558,7 @@ class ReportBuilderController extends Controller
                     $unlClass = '';
                     $unlDisble = '';
                 }
-                $button .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' @click="showUnlockStyleModal('.$q->stl_id.')"><i class="ace-icon fa fa-lock icon-color-edit bigger-120"></i> Style Unlock</a>';
+                // $button .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockStyleModal('.$q->stl_id.')"><i class="ace-icon fa fa-lock icon-color-edit bigger-120"></i> Style Unlock</a>';
                 $q->button = $button;
                 return $q;
 

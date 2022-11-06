@@ -3690,6 +3690,7 @@ class StyleController extends Controller
         return view('merch.order.order_list', $data);
     }
 
+
     //new style controller methods
 
 }

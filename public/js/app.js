@@ -47311,6 +47311,57 @@ $(document).on('contextmenu', '#example tr', function (e) {
   $("#dialog-box").toggleClass('show');
   return false;
 });
+$(document).on('click', '.style-order', function () {
+  var id = $(this).data('stlid');
+  var stlno = $(this).data('stlno');
+  $('#right_modal_item').modal('show');
+  $('#modal-title-right').html(stlno + ' Order List');
+  $("#right_modal_item #content-result").html(loaderContent);
+  $.ajax({
+    type: "GET",
+    url: window.location.origin + "/merch/style/style-wise-order-list/" + id,
+    success: function success(response) {
+      if (response !== 'error') {
+        $('#right_modal_item #content-result').html(response);
+        $('.filter').select2({
+          dropdownParent: $('#right_modal_item')
+        });
+      } else {
+        $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+      }
+    },
+    error: function error(reject) {
+      console.log(reject);
+    }
+  });
+});
+$(document).on('click', '.add-new-child', function () {
+  var id = $(this).data('orderid');
+  var url = window.location.origin + '/merch/orders/order-wise-po-list/' + id;
+
+  if (url !== '') {
+    $('#right_modal_child').modal('show');
+    $('#modal-title-right-child').html('PO List');
+    $("#right_modal_child #content-result-child").html(loaderContent);
+    $.ajax({
+      type: "GET",
+      url: url,
+      success: function success(response) {
+        if (response !== 'error') {
+          $('#right_modal_child #content-result-child').html(response);
+          $('.filter').select2({
+            dropdownParent: $('#right_modal_child')
+          });
+        } else {
+          $('#right_modal_child #content-result-child').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+        }
+      },
+      error: function error(reject) {
+        console.log(reject);
+      }
+    });
+  }
+});
 
 
 
@@ -47333,6 +47384,7 @@ $(document).on('contextmenu', '#example tr', function (e) {
       base_url: window.location.origin,
       loader: true,
       styleOrder: true,
+      styleOrderData: "",
       availableColumnSection: false,
       trafficLightModal: false,
       tnaReportType: "",
@@ -48103,24 +48155,6 @@ $(document).on('contextmenu', '#example tr', function (e) {
       } else {
         return '<p class="text-blue5">' + total + '</p>';
       }
-    },
-    showStyleOrderModal: function showStyleOrderModal(stl_id) {
-      var _this7 = this;
-
-      axios.get("merch/style/style-wise-order-list", {
-        stl_id: stl_id,
-        order_id: order_id,
-        tna_type: this.fields.tna_type,
-        tna_buyer: this.fields.tna_buyer,
-        tna_template: this.fields.tna_template
-      }).then(function (response) {
-        _this7.tnaData = response.data;
-        _this7.tnaReportType = _this7.fields.tna_type;
-        _this7.trafficLightModal = true;
-      })["catch"](function (error) {
-        console.log(error);
-        _this7.errors = true;
-      });
     },
     showUnlockStyleModal: function showUnlockStyleModal(stl_id) {}
   },
@@ -179307,45 +179341,7 @@ var render = function render() {
         _vm.washTypeModal = false;
       }
     }
-  }, [_vm._v("\n                            Close\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.styleOrder ? _c("div", {
-    staticClass: "modal right fade",
-    attrs: {
-      id: "right_modal_item",
-      tabindex: "-1",
-      role: "dialog",
-      "aria-labelledby": "right_modal_item"
-    }
-  }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
-    attrs: {
-      role: "document"
-    }
-  }, [_c("div", {
-    staticClass: "modal-content"
-  }, [_c("div", {
-    staticClass: "modal-header"
-  }, [_c("a", {
-    staticClass: "view prev_btn",
-    attrs: {
-      "data-toggle": "tooltip",
-      "data-dismiss": "modal",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Back"
-    },
-    on: {
-      click: function click($event) {
-        _vm.styleOrder = false;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "las la-chevron-left"
-  })]), _vm._v(" "), _c("h5", {
-    staticClass: "modal-title right-modal-title text-center",
-    attrs: {
-      id: "modal-title-right"
-    }
-  }, [_vm._v("   ")]), _vm._v(" "), _vm._m(22)]), _vm._v(" "), _vm._m(23)])])]) : _vm._e(), _vm._v(" "), _vm.trafficLightModal ? _c("TrafficLightModal", {
+  }, [_vm._v("\n                            Close\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm.trafficLightModal ? _c("TrafficLightModal", {
     attrs: {
       tnaData: _vm.tnaData,
       tnaReportType: _vm.tnaReportType
@@ -179863,7 +179859,40 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("button", {
+  return _c("div", {
+    staticClass: "modal right fade",
+    attrs: {
+      id: "right_modal_item",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v("   ")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -179874,19 +179903,70 @@ var staticRenderFns = [function () {
     attrs: {
       "aria-hidden": "true"
     }
-  }, [_vm._v("×")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "modal-content-result",
     attrs: {
       id: "content-result"
     }
-  })]);
+  })])])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal right fade",
+    attrs: {
+      id: "right_modal_child",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("a", {
+    staticClass: "view prev_btn",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title-child text-center",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v("  PO List")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("div", {
+    staticClass: "modal-content-result",
+    attrs: {
+      id: "content-result-child"
+    }
+  })])])])]);
 }];
 render._withStripped = true;
 

@@ -61,7 +61,6 @@ class ReportBuilderController extends Controller
 
     public function bill_receive_report($input)
     {
-
         $from_date = $to_date = '';
         if(isset($input['from_bill_date']) && !empty($input['from_bill_date']))
         {

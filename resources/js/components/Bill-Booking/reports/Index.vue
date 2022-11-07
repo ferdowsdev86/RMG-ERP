@@ -78,7 +78,7 @@
                                     Department
                                 </button>
                             </div>
-                            <div class="col-sm-9 input-col z-index-2">
+                            <div class="col-sm-9 input-col">
                                 <div
                                     class="form-group has-float-label"
                                     v-if="showAttributes.department.show">

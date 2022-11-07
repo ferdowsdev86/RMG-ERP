@@ -54872,9 +54872,9 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         sortable: false,
         value: "index",
-        width: "3%",
+        width: "12%",
         divider: true,
-        "class": "custom-header"
+        "class": "custom-header-sl"
       }, {
         text: "Requisition No",
         value: "requisition_no",
@@ -54888,6 +54888,13 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         width: "20%",
         filterable: true,
+        divider: true,
+        sortable: false
+      }, {
+        text: "Item",
+        value: "item_category",
+        align: "center",
+        width: "10%",
         divider: true,
         sortable: false
       }, {
@@ -54920,17 +54927,10 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         sortable: false
       }, {
-        text: "Item",
-        value: "item_type",
-        align: "center",
-        width: "10%",
-        divider: true,
-        sortable: false
-      }, {
         text: "Approve By",
-        value: "approve.name",
+        value: "approval_name",
         align: "center",
-        width: "15%",
+        width: "25%",
         divider: true,
         sortable: false
       }, {
@@ -199206,45 +199206,30 @@ var render = function render() {
         var item = _ref2.item;
         return [_c("a", {
           attrs: {
-            href: "/store/requisition/" + item.id + "?send=issue"
+            href: _vm.url + "/store_inventory/requisition/requisition-operation/" + item.id + "?send=issue"
           }
         }, [_vm._v("\n                                                " + _vm._s(item.requisition_no) + "\n                                            ")])];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [_c("a", {
+          attrs: {
+            href: _vm.url + "/store_inventory/store-issue-pending/" + item.id,
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Issue for Action"
+          }
+        }, [_c("i", {
+          staticClass: "las la-plus-square text-yellow f-25"
+        })])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "table-footer-prepend d-flex pl-2 align-center"
-  })], 1)], 1), _vm._v(" "), _c("v-dialog", {
-    attrs: {
-      "max-width": "500px"
-    },
-    model: {
-      value: _vm.dialogApproval,
-      callback: function callback($$v) {
-        _vm.dialogApproval = $$v;
-      },
-      expression: "dialogApproval"
-    }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "font-weight-bold text-center"
-  }, [_vm._v("You want to approve this requisition?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialogApproval = false;
-      }
-    }
-  }, [_vm._v("Cancel")]), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: _vm.approvalConfirm
-    }
-  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1)], 1)]);
+  })], 1)], 1)])]);
 };
 var staticRenderFns = [];
 render._withStripped = true;
@@ -427497,6 +427482,8 @@ Vue.component("store-inventory-requisition-list", __webpack_require__(/*! ../com
 Vue.component("store-inventory-requisition-view", __webpack_require__(/*! ../components/Store-Inventory/Requisition/StoreRequisitonShow.vue */ "./resources/js/components/Store-Inventory/Requisition/StoreRequisitonShow.vue")["default"]);
 Vue.component("store-inventory-requisition-approval", __webpack_require__(/*! ../components/Store-Inventory/Requisition/ApprovalList.vue */ "./resources/js/components/Store-Inventory/Requisition/ApprovalList.vue")["default"]);
 Vue.component('store-inv-issue-pending', __webpack_require__(/*! ./../components/Store-Inventory/Issue/PendingList.vue */ "./resources/js/components/Store-Inventory/Issue/PendingList.vue")["default"]);
+// Vue.component('store-inv-issue-pending-create', require('./../components/Store-Inventory/Issue/PendingCreate.vue').default);
+
 Vue.component("store-inventory-stock-list", __webpack_require__(/*! ../components/Store-Inventory/StoreStockList.vue */ "./resources/js/components/Store-Inventory/StoreStockList.vue")["default"]);
 
 /***/ }),

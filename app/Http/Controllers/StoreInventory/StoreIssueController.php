@@ -108,13 +108,39 @@ class StoreIssueController extends Controller
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
             ->get();
+        $itemCat = item_category_by_id();
+        $user = DB::table('users')->pluck('name', 'id');
         $getRequisition = collect($getRequisition)
-            ->map(function($q)use($buyer){
+            ->map(function($q)use($buyer, $itemCat, $user){
                 $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
+                $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
+                $q->approval_name = $user[$q->approve_by]??'';
                 return $q;
             });
         $perPage = $request->itemsPerPage??10;
         // dd($getRequisition);
         return (new Collection($getRequisition))->paginate($perPage);
+    }
+
+    public function pendingView($id)
+    {
+        try {
+            $requisition = DB::table('mbm_store_inventory.st_requisition as r')
+                ->select('r.*', 's.stl_no', 'o.order_code')
+                ->where('r.id', $id)
+                ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+                ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+                ->first();
+            $itemCat = item_category_by_id();
+            $requisition->buyer_name = $buyer[$requisition->buyer_id]->b_shortname??'';
+            $requisition->item_category = $itemCat[$requisition->item_type]->mcat_name??'';
+            $requisition->details = DB::table('mbm_store_inventory.st_requisition_details')
+                ->where('requisition_id', $requisition->id)
+                ->get();
+            return view('store_inventory.issue.pending', compact('requisition'));
+        } catch (\Exception $e) {
+            toastr()->error($e->getMessage());
+            return back();
+        }
     }
 }

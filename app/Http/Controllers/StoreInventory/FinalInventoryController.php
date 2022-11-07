@@ -6,6 +6,7 @@ use DB,Validator;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
+use App\Models\StoreInventory\StStocks;
 use App\Models\StoreInventory\StInventory;
 
 class FinalInventoryController extends Controller
@@ -26,6 +27,7 @@ class FinalInventoryController extends Controller
         $data['buyer_list'] = buyer_by_id();
         $data['sup_list'] = supplier_by_id();
         $data['color_list'] = material_color_by_id();
+        
         return view('store_inventory.final_inventory',compact('data'));
     }
 
@@ -47,10 +49,10 @@ class FinalInventoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        
         $input = $request->all();
         $data['type'] = 'error';
-
+        // dd($input);
          $validator = Validator::make($request->all(), [
              "ware_house_id" => "required",
              "bin_id" => "required",
@@ -63,57 +65,133 @@ class FinalInventoryController extends Controller
              return $data;
          }
 
-
+         
 
          DB::beginTransaction();
          try {
-            // $store_final_inventory = DB::table('mbm_store_inventory.st_fabric_final_inventory')->insert([
-            //     'inspection_id' => $input['inspection_id'],
-            //     'roll_no' => $input['roll_no'],
-            //     'item_inspection_id' => $input['item_inspection_id'],
-            //     'ware_house_id' => $input['ware_house_id'],
-            //     'bin_id' => $input['bin_id'],
-            //     'created_by' => auth()->user()->id
-            // ]);
+            
+            $current_st_inventory = StInventory::where('item_inspection_id',$input['item_inspection_id'])
+            ->where('inspection_type','Fabric')
+            ->first();
+            $prev_stock_qty = 0;
 
-            // $store_final_inventory = DB::table('mbm_store_inventory.st_inventory')
-            // ->updateOrInsert(
+            $current_stock_data = StStocks::where('order_id',$input['order_id'])
+                ->where('item_id',$input['item_id'])
+                ->where('clr_id',$input['clr_id'])
+                ->first();
+            
+            if($current_stock_data != null){
+                $prev_stock_qty = $current_stock_data['qty'];
+            } 
+
+            $order_info = DB::table('mr_order_entry')->where('order_id',$input['order_id'])->first();
+            $garment_qty = $order_info->order_qty;
+                
+            $pi_details_info = DB::table('cm_pi_details')->where('id',$input['cm_pi_details_id'])->first();
+            $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
+            // dd($current_st_inventory);
+
+            if($current_st_inventory != null){
+                $lastId = $current_st_inventory['id'];
+                $storeData = StInventory::where('item_inspection_id',$input['item_inspection_id'])
+                ->where('inspection_type','Fabric')
+                ->update(
+                    [
+                        'ware_house_id' => $input['ware_house_id'],
+                        'bin_id' => $input['bin_id'],
+                        'updated_by' => auth()->user()->id
+                    ]
+                );
+
+            }else{
+                // dd('ok');
+                $storeData = StInventory::create(
+                    [
+                        'inspection_id' => $input['inspection_id'],
+                        'roll' => $input['roll_no'],
+                        'item_inspection_id' => $input['item_inspection_id'],
+                        'ware_house_id' => $input['ware_house_id'],
+                        'bin_id' => $input['bin_id'],
+                        'gate_in_id' => $input['gate_in_id'],
+                        'clr_id' => $input['clr_id'],
+                        'sup_id' => $input['sup_id'],
+                        'style_id' => $input['style_id'],
+                        'buyer_id' => $input['buyer_id'],
+                        'challan_no' => $input['challan_no'],
+                        'order_id' => $input['order_id'],
+                        'item_id' => $input['item_id'],
+                        'uom_id' => $input['uom_id'],
+                        'qty' => $input['roll_act_yds'],
+                        'stock_qty' => $prev_stock_qty,
+                        'remaining_qty' => $input['roll_act_yds'],
+                        'inspection_type' => 'Fabric',
+                        'created_by' => auth()->user()->id
+                    ]
+                );
+                
+                $lastId = $storeData->id;
+
+            
+                if($current_stock_data != null){
+                   
+                    $current_stock_qty = $current_stock_data['qty'];
+                    $updated_stock_qty = $current_stock_qty + $input['roll_act_yds'];
+
+                    StStocks::where('order_id',$input['order_id'])
+                    ->where('item_id',$input['item_id'])
+                    ->where('clr_id',$input['clr_id'])
+                    ->update(
+                        [
+                            
+                            'qty' => $updated_stock_qty,
+                            'updated_by' => auth()->user()->id
+                        ]
+                    );
+
+                }else{
+                   
+                    StStocks::create(
+                        [
+                            'order_id' => $input['order_id'],
+                            'item_id' => $input['item_id'],
+                            'clr_id' => $input['clr_id'],
+                            'qty' => $input['roll_act_yds'],
+                            'garment_qty' => $garment_qty,
+                            'pi_consumption' => $pi_consumption,
+                            'uom_id' => $input['uom_id'],
+                            'created_by' => auth()->user()->id
+                        ]
+                    );
+                }
+            }
+
+            // $storeData = StInventory::updateOrCreate(
             //     [
             //         'item_inspection_id' => $input['item_inspection_id'],
-            //         'ware_house_id' => $input['ware_house_id']
+            //         'inspection_type' => 'Fabric',
             //     ],
             //     [
             //         'inspection_id' => $input['inspection_id'],
-            //         'roll_no' => $input['roll_no'],
+            //         'roll' => $input['roll_no'],
             //         'item_inspection_id' => $input['item_inspection_id'],
             //         'ware_house_id' => $input['ware_house_id'],
             //         'bin_id' => $input['bin_id'],
-            //         'created_by' => auth()->user()->id
+            //         'gate_in_id' => $input['gate_in_id'],
+            //         'clr_id' => $input['clr_id'],
+            //         'sup_id' => $input['sup_id'],
+            //         'style_id' => $input['style_id'],
+            //         'buyer_id' => $input['buyer_id'],
+            //         'challan_no' => $input['challan_no'],
+            //         'order_id' => $input['order_id'],
+            //         'item_id' => $input['item_id'],
+            //         'uom_id' => $input['uom_id'],
+            //         'qty' => $input['roll_act_yds'],
+            //         'stock_qty' => $prev_stock_qty,
+            //         'remaining_qty' => $input['roll_act_yds']
             //     ]
             // );
-
-            $storeData = StInventory::updateOrCreate(
-                [
-                    'item_inspection_id' => $input['item_inspection_id'],
-                    'inspection_type' => 'Fabric',
-                ],
-                [
-                    'inspection_id' => $input['inspection_id'],
-                    'roll' => $input['roll_no'],
-                    'item_inspection_id' => $input['item_inspection_id'],
-                    'ware_house_id' => $input['ware_house_id'],
-                    'bin_id' => $input['bin_id'],
-                    'gate_in_id' => $input['gate_in_id'],
-                    'clr_id' => $input['clr_id'],
-                    'sup_id' => $input['sup_id'],
-                    'style_id' => $input['style_id'],
-                    'buyer_id' => $input['buyer_id'],
-                    'challan_no' => $input['challan_no'],
-                    'inspection_type' => 'Fabric',
-                ]
-            );
-
-            $lastId = $storeData->id;
+            
+            
             // $lastId = DB::getPdo()->lastInsertId();
 
              $data['lastId'] = $lastId;
@@ -121,22 +199,36 @@ class FinalInventoryController extends Controller
              $data['message'] = 'Data Saved Successfully';
 
 
-             $data["value"] = DB::table('mbm_store_inventory.st_inspection_fabric')
-             ->select(
-                 'mbm_store_inventory.st_inspection_fabric.*',
-                 'mbm_store_inventory.st_inventory.item_inspection_id',
-                 'mbm_store_inventory.st_inventory.ware_house_id',
-                 'mbm_store_inventory.st_inventory.bin_id',
-                 'mbm_store_inventory.st_warehouse.name as warehouse_name',
-                 'mbm_store_inventory.st_bin.name as bin_name',
+            //  $data["value"] = DB::table('mbm_store_inventory.st_inspection_fabric')
+            //  ->select(
+            //      'mbm_store_inventory.st_inspection_fabric.*',
+            //      'mbm_store_inventory.st_inventory.item_inspection_id',
+            //      'mbm_store_inventory.st_inventory.ware_house_id',
+            //      'mbm_store_inventory.st_inventory.bin_id',
+            //      'mbm_store_inventory.st_warehouse.name as warehouse_name',
+            //      'mbm_store_inventory.st_bin.name as bin_name',
 
-             )
-             ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
-             ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
-             ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
-             ->where('mbm_store_inventory.st_inspection_fabric.id',$input['item_inspection_id'])
-             ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
-             ->where('mbm_store_inventory.st_inspection_fabric.result',1)->first();
+            //  )
+            //  ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
+            //  ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
+            //  ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
+            //  ->where('mbm_store_inventory.st_inspection_fabric.id',$input['item_inspection_id'])
+            //  ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
+            //  ->where('mbm_store_inventory.st_inspection_fabric.result',1)->first();
+
+             $data["value"] = DB::table('mbm_store_inventory.st_inventory')
+             ->where('id',$lastId)->first();
+
+            
+            $ware_house_list = DB::table('mbm_store_inventory.st_warehouse')->get()->pluck('name','id');
+            $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
+            
+            $ware_house_id = $data["value"]->ware_house_id;
+            $bin_id = $data["value"]->bin_id;
+                
+            $data["value"]->ware_house_name = isset($ware_house_list[$ware_house_id]) ? $ware_house_list[$ware_house_id] : '';
+            $data["value"]->bin_name =  isset($bin_list[$bin_id]) ? $bin_list[$bin_id] : '';
+            // dd($data["value"]);
 
              DB::commit();
 
@@ -195,16 +287,51 @@ class FinalInventoryController extends Controller
 
     public function rollList(Request $request)
     {
-        $query = DB::table('mbm_store_inventory.st_inspection_fabric')
+        // $query = DB::table('mbm_store_inventory.st_inspection_fabric')
+        // ->select(
+        //     'mbm_store_inventory.st_inspection_fabric.*',
+        //     'mbm_store_inventory.st_inventory.item_inspection_id',
+        //     'mbm_store_inventory.st_inventory.ware_house_id',
+        //     'mbm_store_inventory.st_inventory.bin_id',
+        //     'mbm_store_inventory.st_warehouse.name as warehouse_name',
+        //     'mbm_store_inventory.st_bin.name as bin_name',
+        //     'mbm_store_inventory.gate_in_details.gate_in_id',
+        //     'mbm_store_inventory.gate_in_details.clr_id',
+        //     'mbm_store_inventory.gate_in_details.cm_pi_details_id',
+        //     'mbm_store_inventory.gate_in_details.pi_uom_id',
+        //     'mbm_store_inventory.gate_in_details.order_id',
+        //     'mbm_store_inventory.gate_in_details.mr_cat_item_id',
+        //     'mbm_store_inventory.gate_in.challan_no',
+        //     'mbm_store_inventory.gate_in.mr_supplier_id',
+        //     'mbm_store_inventory.gate_in.mr_buyer_b_id',
+        //     'mbm_store_inventory.gate_in.mr_style_stl_id',
+        //     'mbm_store_inventory.gate_in.unit_id',
+        //     'mr_style.stl_no',
+
+        // )
+        // ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
+        // ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
+        // ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
+        // ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
+        // ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
+        // ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.gate_in.mr_style_stl_id')
+        // ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
+        // ->where('mbm_store_inventory.st_inspection_fabric.result',1);
+
+        $color_list = material_color_by_id();
+        $ware_house_list = DB::table('mbm_store_inventory.st_warehouse')->get()->pluck('name','id');
+        $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
+
+
+        $st_inspection_fabric_info = DB::table('mbm_store_inventory.st_inspection_fabric')
         ->select(
             'mbm_store_inventory.st_inspection_fabric.*',
-            'mbm_store_inventory.st_inventory.item_inspection_id',
-            'mbm_store_inventory.st_inventory.ware_house_id',
-            'mbm_store_inventory.st_inventory.bin_id',
-            'mbm_store_inventory.st_warehouse.name as warehouse_name',
-            'mbm_store_inventory.st_bin.name as bin_name',
             'mbm_store_inventory.gate_in_details.gate_in_id',
             'mbm_store_inventory.gate_in_details.clr_id',
+            'mbm_store_inventory.gate_in_details.cm_pi_details_id',
+            'mbm_store_inventory.gate_in_details.pi_uom_id',
+            'mbm_store_inventory.gate_in_details.order_id',
+            'mbm_store_inventory.gate_in_details.mr_cat_item_id',
             'mbm_store_inventory.gate_in.challan_no',
             'mbm_store_inventory.gate_in.mr_supplier_id',
             'mbm_store_inventory.gate_in.mr_buyer_b_id',
@@ -213,16 +340,26 @@ class FinalInventoryController extends Controller
             'mr_style.stl_no',
 
         )
-        ->leftJoin('mbm_store_inventory.st_inventory','mbm_store_inventory.st_inventory.item_inspection_id','mbm_store_inventory.st_inspection_fabric.id')
-        ->leftJoin('mbm_store_inventory.st_warehouse','mbm_store_inventory.st_warehouse.id','mbm_store_inventory.st_inventory.ware_house_id')
-        ->leftJoin('mbm_store_inventory.st_bin','mbm_store_inventory.st_bin.id','mbm_store_inventory.st_inventory.bin_id')
         ->leftJoin('mbm_store_inventory.gate_in_details','mbm_store_inventory.gate_in_details.id','mbm_store_inventory.st_inspection_fabric.gi_child_id')
         ->leftJoin('mbm_store_inventory.gate_in','mbm_store_inventory.gate_in.id','mbm_store_inventory.gate_in_details.gate_in_id')
         ->leftJoin('mr_style','mr_style.stl_id','mbm_store_inventory.gate_in.mr_style_stl_id')
-        ->where('mbm_store_inventory.st_inventory.inspection_type','Fabric')
-        ->where('mbm_store_inventory.st_inspection_fabric.result',1);
+        ->where('mbm_store_inventory.st_inspection_fabric.result',1)->get();
 
-        return $this->commService->sortPaginate($query, $request);
+        $st_inventory_info = StInventory::where('inspection_type','Fabric')->get()->keyby('item_inspection_id');
+
+        $rol_list = collect($st_inspection_fabric_info)->map(function($q) use($st_inventory_info,$color_list,$ware_house_list,$bin_list){
+            // dd($color_list,$q);
+            $q->bin_id = isset($st_inventory_info[$q->id]['bin_id']) ? $st_inventory_info[$q->id]['bin_id'] : '' ;
+            $q->ware_house_id = isset($st_inventory_info[$q->id]['ware_house_id']) ? $st_inventory_info[$q->id]['ware_house_id'] :'';
+            $q->bin_name = $q->bin_id != '' ? $bin_list[$q->bin_id] : '' ;
+            $q->ware_house_name = $q->ware_house_id != '' ? $ware_house_list[$q->ware_house_id] :'';
+            $q->color_name = isset($color_list[$q->clr_id]->clr_name) ? $color_list[$q->clr_id]->clr_name :'';
+            // dd($st_inventory_info);
+            return $q;
+        });
+
+        return response()->json($rol_list);
+        // return $this->commService->sortPaginate($query, $request);
 
     }
 

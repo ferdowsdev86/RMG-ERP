@@ -1565,7 +1565,7 @@ if(!function_exists('module_name')){
             'HR'=>'HR',
             'Merchandising'=>'Merchandising',
             'Store'=>'Store',
-            'Store_Inventory'=>'Store Inventory',
+            'Store-Inventory'=>'Store Inventory',
         ];
     }
 }
@@ -1686,7 +1686,7 @@ if(!function_exists('merchandise_approval_notification')){
         ->where('costing_status', 2)
         ->select('order_id',  'costing_status', 'unit_change_status','order_code','mr_buyer_b_id')
         ->get();
-        
+
         if(!$orderCostingData->isEmpty())
         {
             $notification->order_costing_approval = collect($orderCostingData)->map(function($q) use($getBuyer){

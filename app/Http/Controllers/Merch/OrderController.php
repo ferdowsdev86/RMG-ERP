@@ -757,13 +757,15 @@ class OrderController extends Controller
                 $return .= '<a href="'.url("merch/orders/$data->order_id?view_type=view").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order View</a>';
                 $return .= '<a href="'.url("merch/orders/costingView/$data->order_id/view").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order Costing View</a>';
 
-                // $copyClass = '';
-                // $copyDisble = '';
-                // if(!isset($styleOrder[$data->stl_id])){
-                //     $copyClass = 'disabled-color';
-                //     $copyDisble = 'disabled';
-                // }
-                // $return .= '<a href="'.url("merch/style/style_copy_search?style_no=$data->stl_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$copyClass.'"'.$copyDisble.'><i class="ace-icon fa fa-copy icon-color-edit bigger-120"></i>  Style Copy</a>';
+                $poliClass = '';
+                $poliDisble = '';
+                if($totalPoQty == 0){
+                    $poliClass = 'disabled-color';
+                    $poliDisble = 'disabled';
+                }
+                $return .= '<a href="#" data-type="PO List" data-orderid="'.$data->order_id.'" class="dropdown-item btn btn-md iq-header popover-text add-new '.$poliClass.'"'.$poliDisble.'><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
+
+                $return .= '<a href="#" data-type="Booking Report" data-orderid="'.$data->order_id.'" class="dropdown-item btn btn-md iq-header popover-text add-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
 
                 $unlClass = 'disabled-color';
                 $unlDisble = 'disabled';
@@ -771,7 +773,7 @@ class OrderController extends Controller
                     $unlClass = '';
                     $unlDisble = '';
                 }
-                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockOrderModal('.$data->order_id.')"><i class="ace-icon fa fa-unlock icon-color-edit bigger-120"></i> Order Unlock</a>';
+                $return .= '<a class="dropdown-item btn btn-md popover-text '.$unlClass.'"'.$unlDisble.' onClick="showUnlockOrderModal('.$data->order_id.')"><i class="ace-icon fa fa-lock icon-color-edit bigger-120"></i> Order Unlock</a>';
 
                 return $return;
             })
@@ -1282,5 +1284,106 @@ class OrderController extends Controller
             })
             ->rawColumns(['order_code', 'b_name', 'attr', 'user', 'action_date'])
             ->make(true);
+    }
+
+    public function ordPoList($ordId)
+    {
+        $data['buyer'] = buyer_by_id();
+        $data['unit'] = unit_by_id();
+        $data['season'] = season_by_id();
+        $data['country'] = country_by_id();
+        $data['color'] = material_color_by_id();
+
+        $getStyle = DB::table('mr_style')->pluck('stl_no', 'stl_id');
+
+        $queryOrder = DB::table('mr_order_entry')
+            ->select("order_id", "mr_style_stl_id", "order_code", "mr_buyer_b_id", "unit_id", "created_by", "order_qty");
+        if (!auth()->user()->hasRole('Super Admin')) {
+            $queryOrder->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
+        $getOrder = $queryOrder->get()->keyBy('order_id');
+        $getPoOtherCosting = DB::table('mr_po_bom_other_costing')->pluck('agent_fob', 'po_id');
+
+        $purchaseOrder = DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id', 'po_no', 'po_qty', 'remarks', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'clr_id', 'po_id', 'sent_commercial')
+            ->where('mr_order_entry_order_id', $ordId)
+            ->get();
+        $getPurchase = collect($purchaseOrder)->map(function($q)use($getOrder, $getStyle, $getPoOtherCosting){
+            $order = $getOrder[$q->mr_order_entry_order_id]??'';
+            if($order != ''){
+                $styleNo = $getStyle[$order->mr_style_stl_id]??'';
+                if($styleNo != ''){
+                    $p = (object)[];
+                    $p = (object) array_merge((array) $q, (array) $order);
+                    $p->stl_no = $styleNo;
+                    $p->agent_fob = $getPoOtherCosting[$q->po_id]??0;
+                    $p->order_sl = $p->order_id.$p->po_id;
+                    return $p;
+                }
+            }
+        })->sortByDesc('order_sl');
+        $data['getPo'] = array_filter($getPurchase->toArray());
+
+        return view("merch.po.po_list", $data);
+    }
+
+    public function ordBookList($id)
+    {
+        $getSupplier = supplier_by_id();
+        $getArticle = article_by_id();
+        $getUom = uom_by_id();
+        $getColor = material_color_by_id();
+        $items = item_by_id();
+        $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM($id);
+        $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor){
+            $supplier = [];
+            if($q->mr_supplier_sup_id != null){
+                $supplier = (object)[];
+                $supplier->id = $q->mr_supplier_sup_id;
+                $supplier->text = $getSupplier[$q->mr_supplier_sup_id]->sup_name??'';
+            }
+            $article = [];
+            if($q->mr_article_id != null){
+                $article = (object)[];
+                $article->id = $q->mr_article_id;
+                $article->text = $getArticle[$q->mr_article_id]->art_name??'';
+            }
+            $unitOfMeasuremant = [];
+            if($q->uom != null){
+                $unitOfMeasuremant = (object)[];
+                $unitOfMeasuremant->id = collect($getUom)->where('measurement_name', $q->uom)->pluck('id')->first();
+                $unitOfMeasuremant->measurement_name = $q->uom;
+            }
+            $color = [];
+            if($q->clr_id != null){
+                $color = (object)[];
+                $color->id = $q->clr_id;
+                $color->text = $getColor[$q->clr_id]->clr_name??'';
+            }
+            $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
+            $q->supplier = $supplier;
+            $q->article = $article;
+            $q->color = $color;
+            $q->unit_of_measurement = $unitOfMeasuremant;
+            $extraQty = ($q->consumption * $q->extra_percent)/100;
+            $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+            $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
+            $q->required_qty = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
+            $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
+            $q->total_value = number_format((float)$q->precost_unit_price * $q->required_qty, 4, '.', '');
+
+            return $q;
+        });
+        
+        $data['fabrics'] = collect($getOrderCosting)->where('mcat_id', 1)->values();
+        $data['trims'] = collect($getOrderCosting)->whereNotIn('mcat_id', [1])->values();
+
+        $data['getBooking'] = DB::table('mr_booking as b')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'b.mr_cat_item_id', 'b.created_at', 'b.qty', 'b.booking_qty', 'b.req_qty')
+            ->where('b.order_id', $id)
+            ->orderBy('b.id', 'desc')
+            ->get()
+            ->keyBy('mr_cat_item_id');
+        return view('merch.order_booking.list', $data);
     }
 }

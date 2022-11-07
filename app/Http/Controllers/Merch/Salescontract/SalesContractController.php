@@ -102,16 +102,16 @@ class SalesContractController extends Controller
                 ->select('a.order_id','a.mr_supplier_sup_id', 'a.mr_article_id','b.sup_name', 'c.art_name')
                 ->get()->keyBy('order_id');
 
-        
-        
-        
+
+
+
         $orderList = collect($orderList)->map(function($q) use($fabric_info){
 
             $q->fabric_sup_id = isset($fabric_info[$q->order_id]->mr_supplier_sup_id) ? $fabric_info[$q->order_id]->mr_supplier_sup_id:'';
             $q->fabric_sup_name = isset($fabric_info[$q->order_id]->sup_name) ? $fabric_info[$q->order_id]->sup_name:'';
             $q->fabric_art_id = isset($fabric_info[$q->order_id]->mr_article_id) ? $fabric_info[$q->order_id]->mr_article_id:'';
             $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name) ? $fabric_info[$q->order_id]->art_name:'';
-            
+
             return $q;
         });
 
@@ -229,7 +229,7 @@ class SalesContractController extends Controller
                 return $q;
 
             });
-            
+
             $list = view('merch.salescontract.order_list_amend', compact('orderList', 'amendOderList', 'common_destination'))->render();
         } else {
 
@@ -291,7 +291,7 @@ class SalesContractController extends Controller
             }
 
             $salesOrder = $contractOrderQuery->get()->keyBy('order_id');
-            
+
 
             $orderInfo = array_merge($salesOrder->toArray(),$orderQuery->toArray());
 
@@ -305,16 +305,16 @@ class SalesContractController extends Controller
                     ->select('a.order_id','a.mr_supplier_sup_id', 'a.mr_article_id','b.sup_name', 'c.art_name')
                     ->get()->keyBy('order_id');
 
-            
-            
-            
+
+
+
             $orderList = collect($orderInfo)->map(function($q) use($fabric_info){
 
                 $q->fabric_sup_id = isset($fabric_info[$q->order_id]->mr_supplier_sup_id) ? $fabric_info[$q->order_id]->mr_supplier_sup_id:'';
                 $q->fabric_sup_name = isset($fabric_info[$q->order_id]->sup_name) ? $fabric_info[$q->order_id]->sup_name:'';
                 $q->fabric_art_id = isset($fabric_info[$q->order_id]->mr_article_id) ? $fabric_info[$q->order_id]->mr_article_id:'';
                 $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name) ? $fabric_info[$q->order_id]->art_name:'';
-                
+
                 return $q;
             });
 
@@ -324,7 +324,7 @@ class SalesContractController extends Controller
 
         return $list;
     }
-   
+
     public function filterOrderListDateWise(Request $request)
     {
 
@@ -373,16 +373,16 @@ class SalesContractController extends Controller
                 ->select('a.order_id','a.mr_supplier_sup_id', 'a.mr_article_id','b.sup_name', 'c.art_name')
                 ->get()->keyBy('order_id');
 
-        
-        
-        
+
+
+
         $orderList = collect($orderList)->map(function($q) use($fabric_info){
 
             $q->fabric_sup_id = isset($fabric_info[$q->order_id]->mr_supplier_sup_id) ? $fabric_info[$q->order_id]->mr_supplier_sup_id:'';
             $q->fabric_sup_name = isset($fabric_info[$q->order_id]->sup_name) ? $fabric_info[$q->order_id]->sup_name:'';
             $q->fabric_art_id = isset($fabric_info[$q->order_id]->mr_article_id) ? $fabric_info[$q->order_id]->mr_article_id:'';
             $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name) ? $fabric_info[$q->order_id]->art_name:'';
-            
+
             return $q;
         });
 
@@ -562,7 +562,7 @@ class SalesContractController extends Controller
             }
 
             $salesOrder = $contractOrderQuery->get()->keyBy('order_id');
-            
+
 
             $orderInfo = array_merge($salesOrder->toArray(),$orderQuery->toArray());
 
@@ -576,19 +576,19 @@ class SalesContractController extends Controller
                     ->select('a.order_id','a.mr_supplier_sup_id', 'a.mr_article_id','b.sup_name', 'c.art_name')
                     ->get()->keyBy('order_id');
 
-            
-            
-            
+
+
+
             $orderList = collect($orderInfo)->map(function($q) use($fabric_info){
 
                 $q->fabric_sup_id = isset($fabric_info[$q->order_id]->mr_supplier_sup_id) ? $fabric_info[$q->order_id]->mr_supplier_sup_id:'';
                 $q->fabric_sup_name = isset($fabric_info[$q->order_id]->sup_name) ? $fabric_info[$q->order_id]->sup_name:'';
                 $q->fabric_art_id = isset($fabric_info[$q->order_id]->mr_article_id) ? $fabric_info[$q->order_id]->mr_article_id:'';
                 $q->fabric_art_name = isset($fabric_info[$q->order_id]->art_name) ? $fabric_info[$q->order_id]->art_name:'';
-                
+
                 return $q;
             });
-            
+
 
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList','contractOrderIds'))->render();
 
@@ -746,7 +746,7 @@ class SalesContractController extends Controller
                                 'updated_by' => auth()->user()->id,
                                 'updated_at' => date('Y-m-d H:i:s'),
                             ]);
-                            
+
                         }
                     }
                     DB::commit();
@@ -912,13 +912,16 @@ class SalesContractController extends Controller
             })
             ->addColumn('hidden_action', function ($data){
                 $return = '<a href="'.url("merch/sales_contract/sales_contract_entry").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Sales Contract</a>';
-                
+
                 $return .= '<a href="'.url("merch/sales_contract/amendment/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Contract Edit/Amend</a>';
 
                 $return .= '<a href="'.url("merch/sales_contract/sales_contract_report/$data->id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-file-invoice-dollar icon-action"></i> Sales Contract Report</a>';
 
                 $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$data->id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Sales Contract View</a>';
 
+                $return .= '<a onClick="showBTBList('.$data->id.')" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  BTB List</a>';
+
+                $return .= '<a onClick="showExportList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Export List</a>';
                 return $return;
             })
             ->rawColumns([
@@ -982,7 +985,7 @@ class SalesContractController extends Controller
 
             for ($i = 0; $i < sizeof($cm_sales_contract_oreder_id); $i++) {
 
-            
+
                 MrOrderEntry::where([
                     'order_id' => $cm_sales_contract_oreder_id[$i],
                 ])->update([
@@ -990,7 +993,7 @@ class SalesContractController extends Controller
                 ]);
 
             }
-            
+
             SalesContract::where('id', $id)->delete();
             SalesContractAmend::where('cm_sales_contract_id', $id)->delete();
             SalesContractOrder::where('cm_sales_contract_id', $id)->delete();
@@ -1007,7 +1010,7 @@ class SalesContractController extends Controller
             $data['message'] = $e->getMessage();
             return response()->json($data);
         }
-        
+
     }
 
     //Amendment Form
@@ -1027,7 +1030,7 @@ class SalesContractController extends Controller
         // $last_amend_id = SalesContractAmend::where('cm_sales_contract_id', $id)
         //     ->value(DB::raw('max(id)'));
         // dd($amend);
-        
+
         $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $last_amend_id = collect($amend)->last()->id;
         $last_amend_lock_status = collect($amend)->last()->lock_status;
@@ -1060,7 +1063,7 @@ class SalesContractController extends Controller
     //amendment store
     public function amendmentStore(Request $request)
     {
-         
+
         $validator = Validator::make($request->all(), [
             'total_contract_qty' => 'required|max:45',
             'total_contract_value' => 'required|max:45',
@@ -1213,7 +1216,7 @@ class SalesContractController extends Controller
                             }
                         }
 
-                        
+
                         $cm_sales_contract_oreder_id = SalesContractOrder::where('cm_sales_contract_id', $request->con_id)
                             ->where('cm_sales_contract_amend_id', $request->amendment_id)->get()->pluck('id', 'mr_order_entry_order_id');
                         $deleted_id = array_diff($cm_sales_contract_oreder_id->toArray(), $request->sales_order_id);
@@ -1241,9 +1244,9 @@ class SalesContractController extends Controller
                                         ->where('mr_order_entry_order_id',$request->order_id[$i])
                                         ->select('po_id','po_no','po_qty','po_delivery_country','remarks','port_id','clr_id','mr_order_entry_order_id','entry_status')
                                         ->get()->groupBy('mr_order_entry_order_id',true);
-    
+
                                     $po_info = json_encode($po_info);
-    
+
                                     if ($request->buyer == 68) {
                                         // dd('ok');
                                         SalesContractOrder::updateOrCreate([
@@ -1270,7 +1273,7 @@ class SalesContractController extends Controller
                                             'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
                                             'cm_sales_contract_amend_id' => $request->amendment_id,
                                         ]);
-    
+
                                     } else {
                                         // dd('not ok');
                                         SalesContractOrder::updateOrCreate([
@@ -1294,23 +1297,23 @@ class SalesContractController extends Controller
                                                 'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
                                                 'cm_sales_contract_amend_id' => $request->amendment_id,
                                             ]);
-    
+
                                     }
-    
+
                                     MrOrderEntry::where([
                                         'order_id' => $request->order_id[$i],
                                     ])->update([
                                         'sales_contract_status' => 1,
                                     ]);
-    
+
                                 }
 
                                 toastr()->success('Amendment Updated');
 
                             }else{
-                                toastr()->error('Amendment Already Locked!'); 
+                                toastr()->error('Amendment Already Locked!');
                             }
-                            
+
                         }
 
                         $this->logFileWrite("Sales Contract Amendment Saved", $request->con_id); //log entry
@@ -1376,8 +1379,8 @@ class SalesContractController extends Controller
                     }
                     toastr()->success('Amendment Updated');
                 }
-                
-                
+
+
                 // dd('last');
                 DB::commit();
                 return redirect()->back();
@@ -1429,7 +1432,7 @@ class SalesContractController extends Controller
             ->select([
                 "co.*",
                 "m.order_delivery_date",
-                
+
             ])
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
@@ -1442,7 +1445,7 @@ class SalesContractController extends Controller
                 ->select([
                     "co.*",
                     "m.order_delivery_date",
-                    
+
                 ])
                 ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
                 ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
@@ -1486,7 +1489,7 @@ class SalesContractController extends Controller
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
             array_pop($lastPopAmend);
-            
+
             $secondLastAmend_contract_qty = collect($lastPopAmend)->last()['contract_qty'] ?? 0;
             $secondLastAmend_contract_value = collect($lastPopAmend)->last()['contract_value'] ?? 0;
             // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
@@ -1813,7 +1816,7 @@ class SalesContractController extends Controller
                 ->select([
                     "co.*",
                 ])
-                
+
                 ->orderBy('order_exfactory_date', 'ASC')
                 ->where('cm_sales_contract_id', $id)
                 ->where('cm_sales_contract_amend_id', $last_amend_id)
@@ -1869,7 +1872,7 @@ class SalesContractController extends Controller
             // dd($amend->toArray());
             $lastPopAmend = $amend->toArray();
             array_pop($lastPopAmend);
-            
+
             $secondLastAmend_contract_qty = collect($lastPopAmend)->last()['contract_qty'] ?? 0;
             $secondLastAmend_contract_value = collect($lastPopAmend)->last()['contract_value'] ?? 0;
             // dd($secondLastAmend_contract_qty,$secondLastAmend_contract_value,collect($lastPopAmend)->last());
@@ -2736,6 +2739,53 @@ class SalesContractController extends Controller
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
+        return response()->json($data);
+    }
+
+
+    public function salesContractExportList(int $id)
+    {
+        $data['items'] = DB::table('mbmcomm.export_master as e')
+        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
+        ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'f.id as file_id', 'b.id as bank_id',
+        'b.bank_name', 'bb.bank_name as buyer_bank_name','byr.b_id', 'byr.b_name')
+        ->where('e.cm_sales_contract_id',$id)
+        ->orderByDesc('e.id')
+        ->get();
+        $data['lc_no'] = DB::table('cm_sales_contract')->where('id',$id)->value('lc_contract_no');
+        return response()->json($data);
+    }
+
+    public function salesContractBTBList(int $id)
+    {
+        $data['lc_no'] = DB::table('cm_sales_contract')->where('id',$id)->value('lc_contract_no');
+        $data['items'] =  DB::table('mbmcomm.import_child_pi as i')
+        ->select('b.lc_number','b.lc_date','f.file_no','bb.bank_name','s.sup_name',
+        'b.lc_status')
+        ->leftJoin('mbmcomm.import_child as c','i.import_child_id','c.id')
+        ->leftJoin('mbmcomm.import_master as m','c.import_id','m.id')
+        ->leftJoin('mbmcomm.btb_master as b','m.btb_master_id','b.id')
+        ->leftJoin('cm_file as f','b.file_id','f.id')
+        ->leftJoin('bank as bb','b.bank_id','bb.id')
+        ->leftJoin('mr_supplier as s','b.mr_supplier_id','s.sup_id')
+        ->leftJoin('mbmcomm.setup_lc_type as l','b.lc_type_id','l.id')
+        ->leftJoin('cm_pi_details as pid','i.cm_pi_details_id','pid.id')
+        ->leftJoin('cm_sales_contract_order as o','pid.order_id','o.mr_order_entry_order_id')
+        ->where('o.cm_sales_contract_id',$id)
+        ->get();
+        if(!$data['items']->isEmpty())
+        {
+            $data['items'] = collect($data['items'])->groupBy('btb_master_id')->map(function($q){
+                $btb = (object)[];
+                $btb = collect($q)->first();
+                return $btb;
+            })->values();
+        }
+
         return response()->json($data);
     }
 }

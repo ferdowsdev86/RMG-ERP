@@ -520,7 +520,7 @@
                                                     resultData.byrmnthtot[u][m]
                                                         .o_qty
                                                 }}</a>
-                                                
+
                                             </td>
                                             <td
                                                 class="cursor-pointer tr-right-border"
@@ -604,7 +604,7 @@
                                                     )
                                                 "
                                             ></span>
-                                            
+
                                         </td>
                                     </tr>
                                     <tr class="table-primary text-center">
@@ -670,7 +670,7 @@
                                                       ][m].c_qty
                                                     : 0
                                             }}</a>
-                                            
+
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td>
@@ -771,12 +771,12 @@
                                         <template v-for="m in resultData.months">
                                             <td class="cursor-pointer">
                                                 <a class="cursor-pointer font-weight-bold  text-blue5" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'r_qty')">
-                                                    
+
                                                 </a>
                                             </td>
                                             <td class="cursor-pointer">
                                                 <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'o_qty')"></a>
-                                                
+
                                             </td>
                                             <td class="cursor-pointer tr-right-border">
                                                 <p v-html="unitWiseDivi(resultData.reserveNdevi, m, 'd_qty', attributes.reqMonth)"></p>
@@ -785,7 +785,7 @@
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
                                             <a class="fwb text-black" v-html="unitWiseSum(resultData.reserveNdevi,'o_qty')">
-                                                
+
                                             </a>
                                         </td>
                                     </tr>
@@ -805,7 +805,7 @@
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
                                             <a class="fwb text-black" v-html="unitWiseSum(resultData.byrmnthtot,'o_sah')">
-                                                
+
                                             </a>
                                         </td>
                                     </tr>
@@ -822,14 +822,14 @@
                                             ) in resultData.months"
                                             :key="mkey">
                                             <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'c_qty')">
-                                                
+
                                             </a>
-                                            
+
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td>
                                             <a class="fwb text-black" v-html="unitWiseSum(resultData.reserveNdevi,'c_qty')">
-                                                
+
                                             </a>
                                         </td>
                                     </tr>
@@ -856,7 +856,7 @@
                                         </td>
                                     </tr>
                                 </template>
-                                
+
                                 <template
                                     v-for="(
                                         unitData, u
@@ -1049,7 +1049,7 @@
                                                     resultData.byrmnthtot[u][m]
                                                         .o_qty
                                                 }}</a>
-                                                
+
                                             </td>
                                             <td
                                                 class="cursor-pointer tr-right-border"
@@ -1133,7 +1133,7 @@
                                                     )
                                                 "
                                             ></span>
-                                            
+
                                         </td>
                                     </tr>
                                     <tr class="table-primary text-center">
@@ -1199,7 +1199,7 @@
                                                       ][m].c_qty
                                                     : 0
                                             }}</a>
-                                            
+
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td>
@@ -2044,7 +2044,7 @@
                                 <table
                                     class="table table-bordered table-hover table-head"
                                     border="1"
-                                    cellpadding="5"
+                                    cellpadding="5" id="example"
                                 >
                                     <thead>
                                         <th>Unit</th>
@@ -2081,13 +2081,8 @@
                                             <template
                                                 v-for="(
                                                     item, itemIndex
-                                                ) in resultData"
-                                            >
-                                                <template
-                                                    v-if="
-                                                        item.poList.length === 0
-                                                    "
-                                                >
+                                                ) in resultData">
+                                                <template v-if="item.poList.length === 0">
                                                     <tr :key="itemIndex">
                                                         <td>
                                                             {{ item.unit }}
@@ -2161,17 +2156,18 @@
                                                         <td>
                                                             {{ item.total_po }}
                                                         </td>
+                                                        <td class="d-none hidden_button" v-if="
+                                                        fields.report_type ===
+                                                            'order_po_details'
+                                                                " v-html="item.button">
+                                                            
+                                                        </td>
                                                     </tr>
                                                 </template>
                                                 <template>
-                                                    <tr
-                                                        v-for="(
-                                                            po, index
-                                                        ) in item.poList"
-                                                        :key="po.id"
-                                                    >
-                                                        <td
-                                                            v-if="index == 0"
+                                                    <tr v-for="(po, index) in item.poList"
+                                                        :key="po.id">
+                                                        <td v-if="index == 0"
                                                             :rowspan="
                                                                 item.poList
                                                                     .length > 0
@@ -2418,6 +2414,12 @@
                                                             "
                                                         >
                                                             {{ item.total_po }}
+                                                        </td>
+                                                        <td class="d-none hidden_button" v-if="
+                                                        fields.report_type ===
+                                                            'order_po_details'
+                                                                " v-html="item.button">
+                                                            
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -3146,7 +3148,7 @@
                                 v-on:scroll="onScroll"
                             >
                                 <table
-                                    class="table table-bordered table-hover table-head"
+                                    class="table table-bordered table-hover table-head example-test"
                                     style="
                                         width: 100%;
                                         border: 0 !important;
@@ -3155,7 +3157,7 @@
                                         text-align: left;
                                     "
                                     border="1"
-                                    cellpadding="5"
+                                    cellpadding="5" id="example"
                                 >
                                     <thead>
                                         <tr>
@@ -3185,10 +3187,8 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr
-                                            v-for="(d, key) in sortedData"
-                                            :key="key"
-                                        >
+                                        <template v-for="(d, key) in sortedData">
+                                            <tr :key="key">
                                             <td
                                                 v-for="(
                                                     col, key2
@@ -3218,15 +3218,32 @@
                                                     </p>
                                                     <p v-else>
                                                         {{ d[col.name] }}
+
                                                     </p>
+
                                                 </template>
                                                 <template v-else>
-                                                    <p>
+                                                    <p >
                                                         {{ d[col.name] }}
                                                     </p>
                                                 </template>
+
+                                            </td>
+                                            <td class="d-none hidden_button"  v-if="
+                                                        fields.report_type ===
+                                                            'order_details' ||
+                                                        fields.report_type ===
+                                                            'shipment_schedule' ||
+                                                        fields.report_type ===
+                                                            'style_details'
+                                                    " v-html="d['button']">
+                                                <!-- <template v-if="fields.report_type ==='style_details'" v-html="d['button']">
+                                                    {{d['button']}}
+                                                </template> -->
                                             </td>
                                         </tr>
+                                        </template>
+
                                         <tr v-if="resultData.length === 0">
                                             <td
                                                 :colspan="fields.columns.length"
@@ -3236,6 +3253,7 @@
                                                 </p>
                                             </td>
                                         </tr>
+
                                     </tbody>
                                 </table>
                             </div>
@@ -3244,6 +3262,8 @@
                 </div>
             </div>
         </div>
+
+        <div class="dropdown-menu text-left" id="dialog-box" style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start"></div>
 
         <div
             id="splTrack-modal"
@@ -3321,6 +3341,47 @@
         </div>
         <!-- End :: Dynamic Report Builder-->
 
+        <div  class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center" id="modal-title-right"> &nbsp; </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-content-result" id="content-result">
+
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+        <div  class="modal right fade" id="right_modal_child" tabindex="-1" role="dialog" aria-labelledby="right_modal_item">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+                    <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title-child text-center" id="modal-title-right">&nbsp; PO List</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-content-result" id="content-result-child">
+
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+
         <TrafficLightModal
             v-if="trafficLightModal"
             :tnaData="tnaData"
@@ -3346,11 +3407,139 @@
     </div>
 </template>
 <script>
+// $(document).ready(function() {
+
+// });
+ $(document).on('contextmenu', '#example tr', function (event) {
+    return false;
+});
+
+$(document).on('click', 'body', function (event) {
+    if(event.target.id !== 'dialog-box'){
+        $("#dialog-box").removeClass('show')
+    }
+});
+
+$(document).on('contextmenu', '#example tr', function (e) {
+
+// // Get the rows id value
+let htmldata = $(this).find('.hidden_button').html();
+// var id = $(this).parents('tr').attr('id');
+// var id = $(this).attr('id');
+// e.pageX+=5;
+// e.pageY+=10;
+// var pos = { my: "left top", at: "left bottom", of: e }
+
+// $("#dialog").dialog("option", "position",pos).dialog("open");
+$("#dialog-box").html(htmldata);
+// $("#dialog-box").toggleClass('show').position({ my: "left top", at: "left bottom", of: e});
+
+$("#dialog-box").css({"left":e.pageX, 'top':e.pageY-160});
+$("#dialog-box").toggleClass('show');
+return false;
+});
+$(document).on('click', '.style-order', function() {
+
+    var id = $(this).data('stlid');
+    var stlno = $(this).data('stlno');
+      $('#right_modal_item').modal('show');
+      $('#modal-title-right').html(stlno+' Order List');
+      $("#right_modal_item #content-result").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          url: window.location.origin+"/merch/style/style-wise-order-list/"+id,
+          success: function(response)
+          {
+            if(response !== 'error'){
+              $('#right_modal_item #content-result').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_item')
+              });
+            }else{
+              $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+});
+
+$(document).on('click', '.add-new-child', function() {
+    var id = $(this).data('orderid');
+
+    let  url = window.location.origin+'/merch/orders/order-wise-po-list/'+id;
+
+    if(url !== ''){
+      $('#right_modal_child').modal('show');
+      $('#modal-title-right-child').html('PO List');
+      $("#right_modal_child #content-result-child").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          url: url,
+          success: function(response)
+          {
+            if(response !== 'error'){
+              $('#right_modal_child #content-result-child').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_child')
+              });
+            }else{
+              $('#right_modal_child #content-result-child').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+    }
+});
+
+$(document).on('click', '.order-new', function() {
+    let type = $(this).data('type');
+
+    var url = '';
+    var id = $(this).data('orderid');
+    if(type === 'Order View'){
+      url = '/merch/orders/'+id;
+    }else if(type === 'PO List'){
+      url = '/merch/orders/order-wise-po-list/'+id;
+    }else if(type === 'Booking Report'){
+      url = '/merch/orders/order-wise-booking-list/'+id;
+    }
+    if(url !== ''){
+      $('#right_modal_item').modal('show');
+      $('#modal-title-right').html(type);
+      $("#right_modal_item #content-result").html(loaderContent);
+      $.ajax({
+          type: "GET",
+          data: { view_type: type },
+          url: window.location.origin+url,
+          success: function(response)
+          {
+            // console.log(response);
+            if(response !== 'error'){
+              $('#right_modal_item #content-result').html(response);
+              $('.filter').select2({
+                  dropdownParent: $('#right_modal_item')
+              });
+            }else{
+              $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+            }
+          },
+          error: function (reject) {
+            console.log(reject);
+          }
+      });
+    }
+});
 import moment from "moment";
 import TrafficLightModal from "./TrafficLightModal.vue";
 import TnaFormModal from "./TnaFormModal.vue";
 import OrderDetailsModal from "./OrderDetailsModal.vue";
 import ReservationModal from "./ReservationModal.vue";
+// import ContextMenu from '../../ContextMenu/ContextMenu.vue';
+// import ContextMenuItem from '../../ContextMenu/ContextMenuItem';
 export default {
     name: "filterReport",
     components: {
@@ -3358,11 +3547,15 @@ export default {
         TnaFormModal,
         OrderDetailsModal,
         ReservationModal,
+        // ContextMenu,
+        // ContextMenuItem,
     },
     data() {
         return {
             base_url: window.location.origin,
             loader: true,
+            styleOrder: true,
+            styleOrderData: "",
             availableColumnSection: false,
             trafficLightModal: false,
             tnaReportType: "",
@@ -3784,6 +3977,10 @@ export default {
     },
 
     methods: {
+        rightClickMenu(id){
+            console.log('h')
+        },
+
         reportPreview() {
             $("html, body").animate(
                 {
@@ -4424,7 +4621,7 @@ export default {
                 if(['MBM', 'CEIL', 'AQL'].includes(index)){
                     $.each(val, function(a, v){
                         total += v[col]
-                    }); 
+                    });
                 }
             });
             return total;
@@ -4449,7 +4646,7 @@ export default {
             }
             if(percent > 100){
                 return '<p class="text-red">'+percent+'%</p>';
-                
+
             }else{
                 return '<p class="text-blue5">'+percent+'%</p>';
             }
@@ -4463,7 +4660,7 @@ export default {
                     $.each(val, function(a, v){
                         firstTotal += v[firstCol]
                     });
-                    
+
                 }
             });
 
@@ -4479,7 +4676,7 @@ export default {
             }
             if(percent > 100){
                 return '<p class="text-red">'+percent+'%</p>';
-                
+
             }else{
                 return '<p class="text-blue5">'+percent+'%</p>';
             }
@@ -4496,17 +4693,26 @@ export default {
             }
             if(!checkMonth.includes(month)){
                 return '<p class="text-red">'+total+'</p>';
-                
+
             }else{
                 return '<p class="text-blue5">'+total+'</p>';
             }
+        },
+
+        showUnlockStyleModal(stl_id)
+        {
+
         }
     },
     mounted() {
         this.loader = true;
         this.reportPreview();
+        this.$nextTick(function () {
+
+        });
     },
 };
+
 </script>
 <style scoped>
 .empty-cell {

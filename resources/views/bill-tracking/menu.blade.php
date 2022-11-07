@@ -46,9 +46,8 @@ $segment4 = request()->segment(4);
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if ($user->hasRole('Super Admin') || auth()->user()->canany(['Bill Type']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bill_type') active @endif">
-                    <a href="{{ url('bill_tracking/setup/bill_type') }}"><i class="fa fa-truck" aria-hidden="true"></i>Bill Type</a>
+                    <a href="{{ url('bill_tracking/setup/bill_type') }}"><i class="fa fa-file-text" aria-hidden="true"></i>Bill Type</a>
                 </li>
-
                 @endif
             </ul>
         </li>

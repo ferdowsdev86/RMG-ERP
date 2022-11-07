@@ -59,7 +59,7 @@
             <div class="panel-body">
 
                 <div class="worker-list">
-                    <table id="dataTables" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
+                    <table id="example" class="table table-striped table-bordered table-responsive" style="display: block; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
                                 <th width="4%">SL</th>
@@ -73,6 +73,7 @@
                                 <th width="15%">Ship Mode</th>
                                 <th width="15%">PI Date</th>
                                 <th width="10%">BTB Status</th>
+                                <th width="10%">Consignment</th>
                                 <th width="10%">Status</th>
                                 <th width="10%">Action</th>
                         </thead>
@@ -111,14 +112,18 @@
         </div>
 	</div>
 </div>
+@include('merch.common.right-modal')
+@include('common.drop-down-menu')
+
+@endsection
 @push('js')
 <script type="text/javascript">
-    var table;
+    var dt;
     $(document).ready(function() {
         var searchable = [1,2,3];
         // var selectable = [2];
 
-        table = $('#dataTables').DataTable({
+        dt = $('#example').DataTable({
             order: [], //reset auto order
             processing: true,
             responsive: true,
@@ -196,6 +201,7 @@
                 { data: 'ship_mode', name: 'ship_mode' },
                 { data: 'pi_date', name: 'pi_date' },
                 { data: 'btb_status', name: 'btb_status',orderable: false, searchable: false },
+                { data: 'consignment_status', name: 'consignment_status',orderable: false, searchable: false },
                 { data: 'status', name: 'status' ,orderable: false, searchable: false},
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
@@ -233,13 +239,113 @@
                         $.notify(data.message,data.type);
                         if(data.type == 'success')
                         {
-                            table.ajax.reload(null, false);
+                            dt.ajax.reload(null, false);
                         }
                     }
                 });
 
 
             }
+    function showOrderList(id)
+    {
+        $.ajax({
+            url : "{{ url('merch/proforma_invoice/show-order-list') }}/"+id,
+            type: 'get',
+            success: function(data)
+            {
+
+                let html = `<table class="table table-bordered table-sm">
+                    <thead>
+                        <th class="bg-primary text-center">SL</th>
+                        <th class="bg-primary text-center">Order No.</th>
+                        <th class="bg-primary text-center">Unit</th>
+                        <th class="bg-primary text-center">Buyer</th>
+                        <th class="bg-primary text-center">Brand</th>
+                        <th class="bg-primary text-center">Season</th>
+                        <th class="bg-primary text-center">Style No.</th>
+                        <th class="bg-primary text-center">Quantity</th>
+                        <th class="bg-primary text-center">Delivery Date</th>
+                        <th class="bg-primary text-center">FOB</th>
+                    </thead>
+                    <tbody>`;
+                $(data.orders).each(function(index, value) {
+                    html += `<tr>
+                        <td class="text-center">${index+1}</td>
+                        <td><a onClick="showPOList(${value.order_id})">${value.order_code}</a></td>
+                        <td class="text-center">${value.buyer_name}</td>
+                        <td class="text-center">${value.unit_name}</td>
+                        <td class="text-center">${value.brand}</td>
+                        <td class="text-center">${value.season_name}</td>
+                        <td class="text-center">${value.stl_no}</td>
+                        <td class="text-center">${value.order_qty}</td>
+                        <td class="text-center">${value.delivery_date}</td>
+                        <td class="text-center">${value.agent_fob}</td>
+                        </tr>`;
+                });
+                html += `</tbody></table>`;
+                $('#right_modal_item #content-result').empty().html(html);
+                $('#modal-title-right').text(data.pi_no+' PI Order List');
+                $('#right_modal_item').modal({
+                    keyboard: false,
+                    backdrop: 'static',
+                });
+            }
+        });
+    }
+    function showPOList(id)
+    {
+        $.ajax({
+            url : "{{ url('merch/proforma_invoice/show-order-po-list') }}/"+id,
+            type: 'get',
+            success: function(data)
+            {
+
+                let html = `<table class="table table-bordered table-sm">
+                    <thead>
+                       <tr>
+                        <th>unit</th>
+                        <th>order no</th>
+                        <th>buyer</th>
+                        <th>brand</th>
+                        <th>buyer style</th>
+                        <th>po no</th>
+                        <th>country</th>
+                        <th>po qty</th>
+                        <th>color name</th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">color qty</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">final inspection date</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">po ex fty</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">tod</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">cm</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">wash</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">wash type</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">fob</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th><th data-v-0c6d8adf="" class="capitalize cursor-pointer text-center"><span data-v-0c6d8adf="">smv</span> <span data-v-0c6d8adf="" class="dataTables_filter"><i data-v-0c6d8adf="" class="las la-sort-amount-up"></i></span></th></tr>
+                    </thead>
+                    <tbody>`;
+                if(data.purchase_orders.length > 0)
+                {
+                    $(data.purchase_orders).each(function(index, value) {
+                        html += `<tr>
+                            <td class="text-center">${index+1}</td>
+                            <td><a onClick="showPOList(${value.order_id})">${value.order_code}</a></td>
+                            <td class="text-center">${value.buyer_name}</td>
+                            <td class="text-center">${value.unit_name}</td>
+                            <td class="text-center">${value.brand}</td>
+                            <td class="text-center">${value.season_name}</td>
+                            <td class="text-center">${value.stl_no}</td>
+                            <td class="text-center">${value.order_qty}</td>
+                            <td class="text-center">${value.delivery_date}</td>
+                            <td class="text-center">${value.agent_fob}</td>
+                            </tr>`;
+                    });
+                }else{
+                    html += `<tr>
+                            <td class="text-center">No Data Found</td>
+                            </tr>`;
+                }
+
+                html += `</tbody></table>`;
+                $('#right_modal_item #content-result').empty().html(html);
+                $('#modal-title-right').text(data.pi_no+' PI Order List');
+                $('#right_modal_item').modal({
+                    keyboard: false,
+                    backdrop: 'static',
+                });
+            }
+        });
+    }
 
     $(document).on('click', '.edit-files', function(event) {
         event.preventDefault();
@@ -325,4 +431,3 @@
     });
     </script>
 @endpush
-@endsection

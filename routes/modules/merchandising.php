@@ -50,6 +50,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('style_new_edit/{stl_id}', 'StyleController@styleDevelopmentEditForm');
 	Route::post('style_update', 'StyleController@styleUpdate');
 
+    Route::get('style-wise-order-list/{stl_id}', 'StyleController@stlOrdList');
 	// Route::get('style_copy/{stl_id}', 'StyleController@styleCopyForm');
 
 	Route::get('style_copy/{stl_id}', 'StyleController@styleNewCopyForm');
@@ -150,7 +151,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::get('order_copy_search', 'OrderController@orderCopySearchForm');
 	Route::post('order_copy_store', 'OrderController@orderCopy');
 	Route::post('check-reservation-for-unit-change', 'OrderController@checkReservtionForUnitChange');
-
+    Route::get('orders/order-wise-po-list/{order_id}', 'OrderController@ordPoList');
+    Route::get('orders/order-wise-booking-list/{order_id}', 'OrderController@ordBookList');
 	Route::group(['prefix' => 'order','namespace' => 'Orders'], function(){
 		//approval
 		Route::get('/order-unit-approval-list', 'OrderUnitApprovalController@index');
@@ -681,6 +683,8 @@ Route::post('merch/time_action/tna_generate_store', 'Merch\TimeAction\TnaOrderCo
 //Proforma Invoice
 Route::get('merch/proforma_invoice/', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::get('merch/proforma_invoice/transfer-to-commercial/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@transfer_to_commercial');
+Route::get('merch/proforma_invoice/show-order-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_list');
+Route::get('merch/proforma_invoice/show-order-po-list/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@show_order_po_list');
 Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoiceController@showForm');
 // Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingList');
 /// invoice ////
@@ -700,7 +704,7 @@ Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoi
 Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\ProformaInvoiceController@getPIListData');
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');
 
-Route::post('merch/pi-common-booking', 'Merch\ProformaInvoice\ProformaInvoiceController@commonPiStore');
+Route::post('merch/pi-common-booking', 'Merch\PIController@commonPiStore');
 /*
 *--------------------------------------------------------------
 * PI
@@ -708,6 +712,7 @@ Route::post('merch/pi-common-booking', 'Merch\ProformaInvoice\ProformaInvoiceCon
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('pi', 'PIController');
+	Route::get('pi-edit/{id}', 'PIController@piEdit');
 	Route::get('booking-place-info', 'PIController@bookingInfo');
 	Route::post('selected-booking-info', 'PIController@selectedBook');
 	Route::get('pi-wise-files/{id}', 'PIController@piFile');
@@ -920,6 +925,9 @@ Route::get('merch/sales_contract/amendment_report_pdf_download/{sales_id}/{amend
 Route::get('merch/sales_contract/send_report_via_mail/{id}/{type}', 'Merch\Salescontract\SalesContractController@send_report_via_mail');
 Route::get('merch/sales_contract/transfer_to_commercial/{id}', 'Merch\Salescontract\SalesContractController@transfer_to_commercial');
 Route::post('merch/sales_contract/sales_contract_update', 'Merch\Salescontract\SalesContractController@salesUpdate');
+
+Route::get('merch/sales_contract/btb_list/{id}', 'Merch\Salescontract\SalesContractController@salesContractBTBList');
+Route::get('merch/sales_contract/export_list/{id}', 'Merch\Salescontract\SalesContractController@salesContractExportList');
 
 Route::get('merch/sales_contract/sales_contract_delete/{id}','Merch\Salescontract\SalesContractController@salesDelete');
 

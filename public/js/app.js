@@ -22635,7 +22635,6 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
     this.inputField.transport_doc_no = this.resultData.import_master.transp_doc_no1;
     this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
-    console.log(this.resultData.import_master);
     this.inputField.transport_doc_date = this.resultData.import_master.transp_doc_date;
     this.inputField.weight = this.resultData.import_master.weight;
     this.inputField.cbm = this.resultData.import_master.cubic_measurement;
@@ -23448,8 +23447,22 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    setIlcWiseBtbInfo: function setIlcWiseBtbInfo() {
+    onSearchBtbList: function onSearchBtbList(search, loading) {
       var _this5 = this;
+      if (search.length) {
+        loading(true);
+        axios.get("/commercial/import/local_chalan/search/btb_list/" + search).then(function (response) {
+          _this5.resultData.btb_list = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this5.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    setIlcWiseBtbInfo: function setIlcWiseBtbInfo() {
+      var _this6 = this;
       this.Accessories_field = false;
       this.Fabric_field = false;
       this.inputField.bbk_reference_no = "";
@@ -23479,32 +23492,32 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.pi = [];
       if (this.inputField.ilc_nbr) {
         this.resultData.btb_list.forEach(function (val) {
-          if (val.id == _this5.inputField.ilc_nbr) {
-            _this5.inputField.lc_status = val.lc_status;
+          if (val.id == _this6.inputField.ilc_nbr) {
+            _this6.inputField.lc_status = val.lc_status;
             if (val.lc_status === "Local") {
-              _this5.inputField.ship_mode = _this5.data.local_ship;
-              _this5.inputField.country = _this5.data.local_country;
-              _this5.doc_date = "Delivery Challan Date";
+              _this6.inputField.ship_mode = _this6.data.local_ship;
+              _this6.inputField.country = _this6.data.local_country;
+              _this6.doc_date = "Delivery Challan Date";
             } else {
-              _this5.doc_date = "B.L. Date";
-              _this5.inputField.ship_mode = "";
-              _this5.inputField.country = "";
+              _this6.doc_date = "B.L. Date";
+              _this6.inputField.ship_mode = "";
+              _this6.inputField.country = "";
             }
-            _this5.inputField.supplier = val.sup_name;
-            _this5.inputField.unit = val.hr_unit_short_name;
-            _this5.inputField.file = val.file_no;
-            _this5.inputField.item = val.item_name;
-            _this5.inputField.bank = val.bank_short_name;
-            _this5.inputField.bbk_reference_no = val.bbk_reference_no;
-            _this5.inputField.insurance_cover_no = val.insurance_cover_no;
-            _this5.inputField.total_amend_amount = val.total_pi_qty;
-            _this5.inputField.total_amend_value = val.total_amend_amount;
+            _this6.inputField.supplier = val.sup_name;
+            _this6.inputField.unit = val.hr_unit_short_name;
+            _this6.inputField.file = val.file_no;
+            _this6.inputField.item = val.item_name;
+            _this6.inputField.bank = val.bank_short_name;
+            _this6.inputField.bbk_reference_no = val.bbk_reference_no;
+            _this6.inputField.insurance_cover_no = val.insurance_cover_no;
+            _this6.inputField.total_amend_amount = val.total_pi_qty;
+            _this6.inputField.total_amend_value = val.total_amend_amount;
             if (val.item_ids) {
               val.item_ids.forEach(function (itemval) {
                 if (itemval == "1") {
-                  _this5.Fabric_field = true;
+                  _this6.Fabric_field = true;
                 } else if (itemval == "2" || itemval == "3") {
-                  _this5.Accessories_field = true;
+                  _this6.Accessories_field = true;
                 }
               });
             }
@@ -23535,29 +23548,29 @@ __webpack_require__.r(__webpack_exports__);
       this.checkPiQtyAndInputedQty();
     },
     portWiseShipMode: function portWiseShipMode() {
-      var _this6 = this;
+      var _this7 = this;
       this.inputField.ship_mode = null;
       Object.values(this.port_list).find(function (value, index) {
-        if (value.id === _this6.inputField.port) {
+        if (value.id === _this7.inputField.port) {
           if (value.port_name.toLowerCase().trim() === "chittagong") {
-            Object.values(_this6.resultData.ship_mode).find(function (value1, index1) {
+            Object.values(_this7.resultData.ship_mode).find(function (value1, index1) {
               if (value1.shipping_mode_name.toLowerCase().trim() === "sea") {
-                _this6.inputField.ship_mode = value1.id;
-                _this6.shipModeWiseBlDateNameAndField();
+                _this7.inputField.ship_mode = value1.id;
+                _this7.shipModeWiseBlDateNameAndField();
               }
             });
           } else if (value.port_name.toLowerCase().trim() === "dhaka") {
-            Object.values(_this6.resultData.ship_mode).find(function (value2, index2) {
+            Object.values(_this7.resultData.ship_mode).find(function (value2, index2) {
               if (value2.shipping_mode_name.toLowerCase().trim() === "air") {
-                _this6.inputField.ship_mode = value2.id;
-                _this6.shipModeWiseBlDateNameAndField();
+                _this7.inputField.ship_mode = value2.id;
+                _this7.shipModeWiseBlDateNameAndField();
               }
             });
           } else if (value.port_name.toLowerCase().trim() === "benapole") {
-            Object.values(_this6.resultData.ship_mode).find(function (value3, index3) {
+            Object.values(_this7.resultData.ship_mode).find(function (value3, index3) {
               if (value3.shipping_mode_name.toLowerCase().trim() === "truck") {
-                _this6.inputField.ship_mode = value3.id;
-                _this6.shipModeWiseBlDateNameAndField();
+                _this7.inputField.ship_mode = value3.id;
+                _this7.shipModeWiseBlDateNameAndField();
               }
             });
           }
@@ -23565,10 +23578,10 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     shipModeWiseBlDateNameAndField: function shipModeWiseBlDateNameAndField() {
-      var _this7 = this;
+      var _this8 = this;
       var shipping_mode_name = "";
       this.resultData.ship_mode.forEach(function (val) {
-        if (val.id == _this7.inputField.ship_mode) {
+        if (val.id == _this8.inputField.ship_mode) {
           shipping_mode_name = val.shipping_mode_name.toLowerCase().trim();
         }
       });
@@ -112488,6 +112501,8 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
+      id: "ilc_nbr",
+      filterable: false,
       options: _vm.resultData.btb_list,
       label: "lc_number",
       reduce: function reduce(lc_number) {
@@ -112496,7 +112511,8 @@ var render = function render() {
       placeholder: "Choose ILC Nbr..."
     },
     on: {
-      input: _vm.setIlcWiseBtbInfo
+      input: _vm.setIlcWiseBtbInfo,
+      search: _vm.onSearchBtbList
     },
     model: {
       value: _vm.inputField.ilc_nbr,
@@ -112505,7 +112521,9 @@ var render = function render() {
       },
       expression: "inputField.ilc_nbr"
     }
-  }), _vm._v(" "), _c("label", {
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search File No. ...\n                                ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "ilc_nbr"
     }
@@ -114322,7 +114340,7 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 5,
+      "items-per-page": 10,
       search: _vm.search
     },
     scopedSlots: _vm._u([{

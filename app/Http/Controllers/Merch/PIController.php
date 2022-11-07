@@ -794,7 +794,7 @@ class PIController extends Controller
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
-                $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');;
+                $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');
                 $b->precost_req_qty = number_format((float)$s->sum('precost_req_qty'), 4, '.', '');
                 $b->garments_qty = $s->sum('garments_qty');
                 $b->booking_unit_price = $b->precost_unit_price;
@@ -1231,6 +1231,45 @@ class PIController extends Controller
         }
     }
 
+    public function piEdit($id)
+    {
+        dd($id);
+    }
+    
 
-    /*** End :: Manual PI ***/
+    public function piDelete($id)
+    {
+        DB::beginTransaction();
+        try {
+            $pi = CmPiMaster::findOrFail($id);
+            // booking update
+            DB::table('mr_booking_masters')
+                ->where('id', $pi->booking_id)
+                ->update(['status'=>0]);
+            // 
+            DB::table('cm_pi_zipper_details')
+                ->where('cm_pi_master_id', $id)
+                ->delete();
+            // 
+            DB::table('cm_pi_size_details')
+                ->where('cm_pi_master_id', $id)
+                ->delete();
+            // 
+            DB::table('cm_pi_details')
+                ->where('pi_id', $id)
+                ->delete();
+            // 
+            $pi->delete();
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Deleted';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
 }

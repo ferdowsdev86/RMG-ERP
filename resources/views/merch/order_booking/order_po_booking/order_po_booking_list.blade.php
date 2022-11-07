@@ -176,6 +176,7 @@
 
         dt = $("#example").DataTable({
             order: [], //reset auto order
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
             processing: true,
             responsive: false,
             serverSide: true,

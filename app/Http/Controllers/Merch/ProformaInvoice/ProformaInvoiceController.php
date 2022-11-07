@@ -192,6 +192,9 @@ class ProformaInvoiceController extends Controller
 				->addColumn('supplier', function($data)use($supplier){
 					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
 				})
+				->editColumn('total_pi_value', function($data){
+					return number_format((float)$data->total_pi_value, 4, '.', '');
+				})
 				->addColumn('sales_contract_no', function($data)use($order_ids, $sales_contract){
 					$order_ids = $order_ids[$data->id]??[];
                     $sales_contract_no = '';
@@ -289,17 +292,20 @@ class ProformaInvoiceController extends Controller
                         $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$sc_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
                     }
 
-
                     $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->booking_no").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
 
                     $return .= '<a onClick="showOrderList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
+                    if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('PI Delete')) 
+                    {
+                        $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_'.$data->id.'" title="Delete PI" data-pi="'.$data->pi_no.'" onClick="rollBackPI('.$data->id.')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
+                    }
                     // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
 
 
                     return $return;
                 })
 				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','consignment_status','status','hidden_action'])
-				->toJson();
+				->make(true);
 	}
 
     public function transfer_to_commercial($id)

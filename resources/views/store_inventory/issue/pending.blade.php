@@ -15,14 +15,14 @@
                 </li>
                 <li class="active"> Create</li>
                 <li class="top-nav-btn">
-                    <a target="_blank" href="{{ url('/store/issue')}}" class="btn view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Store Issue List">
+                    <a target="_blank" href="{{ url('/store_inventory/issue')}}" class="btn view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Store Issue List">
                         <i class="las la-list"></i>
                     </a>
                 </li>
             </ul>
         </div>
         <div class="page-content"> 
-            <store-issue-pending-create :attributes="{{ json_encode($data)}}"></store-issue-pending-create>
+            {{-- <store-inv-issue-pending-create :attributes="{{ json_encode($requisition)}}"></store-inv-issue-pending-create> --}}
         </div><!-- /.page-content -->
     </div>
 </div>

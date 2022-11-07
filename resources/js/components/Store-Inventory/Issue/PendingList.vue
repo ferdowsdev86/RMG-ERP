@@ -43,8 +43,7 @@
                                         </template>
                                         <template v-slot:item.requisition_no="{ item }">
                                             
-                                            <a class="" :href="
-                                                    '/store/requisition/' +
+                                            <a class="" :href="url+'/store_inventory/requisition/requisition-operation/' +
                                                     item.id +
                                                     '?send=issue'
                                                 "
@@ -52,7 +51,11 @@
                                                     {{ item.requisition_no }}
                                                 </a>
                                         </template>
-                                        
+                                        <template #item.actions="{ item }">
+                                            <a :href="url+'/store_inventory/store-issue-pending/'+item.id" data-toggle="tooltip" data-placement="top" title="" data-original-title="Issue for Action">
+                                                <i class="las la-plus-square text-yellow f-25"></i>
+                                            </a>
+                                        </template>
                                     </v-data-table>
                                 </div>
 
@@ -70,31 +73,7 @@
                     <!-- export button -->
                 </v-app>
             </div>
-            <!-- delete modal -->
-            <v-dialog v-model="dialogApproval" max-width="500px">
-                <v-card>
-                    <v-card-title class="font-weight-bold text-center"
-                        >You want to approve this requisition?</v-card-title
-                    >
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialogApproval = false"
-                            >Cancel</v-btn
-                        >
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="approvalConfirm"
-                            >OK</v-btn
-                        >
-                        <v-spacer></v-spacer>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog>
-            <!-- delete modal -->
+            
         </div>
         
     </div>
@@ -137,9 +116,9 @@ export default {
                     align: "center",
                     sortable: false,
                     value: "index",
-                    width: "3%",
+                    width: "12%",
                     divider: true,
-                    class: "custom-header",
+                    class: "custom-header-sl",
                 },
                 {
                     text: "Requisition No",
@@ -155,6 +134,14 @@ export default {
                     align: "center",
                     width: "20%",
                     filterable: true,
+                    divider: true,
+                    sortable: false
+                },
+                {
+                    text: "Item",
+                    value: "item_category",
+                    align: "center",
+                    width: "10%",
                     divider: true,
                     sortable: false
                 },
@@ -193,18 +180,10 @@ export default {
                     sortable: false
                 },
                 {
-                    text: "Item",
-                    value: "item_type",
-                    align: "center",
-                    width: "10%",
-                    divider: true,
-                    sortable: false
-                },
-                {
                     text: "Approve By",
-                    value: "approve.name",
+                    value: "approval_name",
                     align: "center",
-                    width: "15%",
+                    width: "25%",
                     divider: true,
                     sortable: false
                 },

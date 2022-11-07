@@ -869,74 +869,6 @@ class PIController extends Controller
         return $data;
     }
 
-    // public function greigeStore(Request $request)
-    // {
-    //     $input = $request->all();
-    //     dd($request->all());
-    //     $result['type'] = 'error';
-    //     DB::beginTransaction();
-    //     try {
-    //         $total_booking_qty = 0.00;
-    //         foreach ($request->data as $details) {
-    //             $total_booking_qty += $details['booking_qty']??0;
-
-    //         }
-    //         if($total_booking_qty == 0){
-    //             $result['message'] = "Booking Quantity can't be 0";
-    //             return response()->json($result);
-    //         }
-    //         $bookingId = $request->supplier_id.$request->booking_category.$request->supplier_id.rand(0, 10000);
-    //         $booking_master = DB::table('mr_booking_masters')
-    //         ->insert([
-    //             'category' => $request->booking_category,
-    //             'mr_booking_id' => $bookingId,
-    //             'mr_buyer_b_id' => $request->buyer_id,
-    //             'unit_id' => $request->unit_id,
-    //             'mr_supplier_sup_id' => $request->supplier_id,
-    //             'delivery_date' => $request->shipment_date,
-    //             'mr_team_id' => null,
-    //             'remarks' => $request->remarks,
-    //             'total_booking_qty' => $total_booking_qty,
-    //             'created_by' => auth()->user()->id,
-    //         ]);
-    //         foreach ($request->data as $bookingdetail) {
-    //             if($bookingdetail['booking_qty'] > 0){
-    //                 $id = DB::table('mr_booking')
-    //                 ->insertGetId([
-    //                     'mr_booking_id' => $bookingId,
-    //                     'booking_type' => 'order_costing',
-    //                     'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
-    //                     'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
-    //                     'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
-    //                     'mr_material_color_id' => $bookingdetail['clr_id'],
-    //                     'size' => $bookingdetail['size'],
-    //                     'qty' => $bookingdetail['garments_qty'],
-    //                     'req_qty' => $bookingdetail['precost_req_qty'],
-    //                     'booking_qty' => $bookingdetail['booking_qty'],
-    //                     'booking_value' => $bookingdetail['booking_value'],
-    //                     'booking_unit_price' => $bookingdetail['booking_unit_price'],
-    //                     'mr_supplier_sup_id' => $request->supplier_id,
-    //                     'delivery_date' => $request->shipment_date,
-    //                     'order_id' => $bookingdetail['order_id'],
-    //                     'currency' => $bookingdetail['currency'],
-    //                     'description' => $request->description??'',
-    //                     'art_id' => $bookingdetail['mr_article_id'],
-    //                     'created_by' => auth()->user()->id,
-    //                 ]);
-    //             }
-    //         }
-    //         $result['type'] = 'success';
-    //         $result['url'] = url('merch/order_po_booking');
-    //         $result['message'] = "Booking create successfully!";
-    //         DB::commit();
-    //         return response()->json($result);
-    //     } catch (\Exception $e) {
-    //         DB::rollback();
-    //         $result['message'] = $e->getMessage();
-    //         return response()->json($result);
-    //     }
-    // }
-
     public function commonStore(Request $request)
     {
         $input = json_decode($request->inputs);
@@ -1125,6 +1057,11 @@ class PIController extends Controller
             $result['message'] = $e->getMessage();
             return response()->json($result);
         }
+    }
+
+    public function piEdit($id)
+    {
+        dd($id);
     }
     /*** End :: Manual PI ***/
 }

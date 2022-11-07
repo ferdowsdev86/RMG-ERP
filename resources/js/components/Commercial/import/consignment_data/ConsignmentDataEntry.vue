@@ -15,13 +15,20 @@
                             >
                                 <v-select
                                     class="select-data"
+                                    id="ilc_nbr"
+                                    :filterable="false"
                                     v-model="inputField.ilc_nbr"
                                     :options="resultData.btb_list"
                                     label="lc_number"
                                     :reduce="(lc_number) => lc_number.id"
                                     @input="setIlcWiseBtbInfo"
+                                    @search="onSearchBtbList"
                                     placeholder="Choose ILC Nbr..."
-                                ></v-select>
+                                >
+                                    <template slot="no-options">
+                                        Type to search File No. ...
+                                    </template>
+                                </v-select>
 
                                 <label for="ilc_nbr"> ILC NBR </label>
                             </div>
@@ -723,6 +730,7 @@
                         type="button"
                         class="btn btn-sm btn-outline-success"
                         @click="addPiInfo"
+                        v-if="Object.entries(inputField.pi).length==0"
                     >
                         <i class="ace-icon fa fa-plus bigger-120"></i> Add New
                         PI
@@ -1645,6 +1653,22 @@ export default {
                             this.port_list = response.data.value;
                         }
                     });
+            }
+        },
+        onSearchBtbList(search, loading){
+            if(search.length) {
+                loading(true);
+                axios.get("/commercial/import/local_chalan/search/btb_list/"+search)
+                .then(response => {
+                    this.resultData.btb_list=response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
             }
         },
         setIlcWiseBtbInfo() {

@@ -77,7 +77,7 @@ class PIController extends Controller
             'pi_category' => 'required',
             'hs_code' => 'nullable'
         ]);
-        
+
 
         if($validator->fails()){
             foreach ($validator->errors()->all() as $message){
@@ -98,7 +98,7 @@ class PIController extends Controller
             'pi_date' => 'required',
             'pi_category' => 'required'
         ]);
-        
+
         if($validator->fails()){
             foreach ($validator->errors()->all() as $message){
                 $result['message'][] = $message;
@@ -127,13 +127,45 @@ class PIController extends Controller
      */
     public function edit($id)
     {
-        $pi = CmPiMaster::findOrFail($id);
+        $buyer = buyer_by_id();
+        $supplier = supplier_by_id();
+        $item = item_by_id();
+        $color = material_color_by_id();
+        $article = article_by_id();
+        $season = season_by_id();
+        $getSize = size_by_id();
+        $pi_master = DB::table('cm_pi_master as bm')
+        ->select('bm.*','s.sup_name')
+        ->leftJoin('mr_supplier as s','bm.mr_supplier_sup_id','=','s.sup_id')
+        ->where('bm.id',$id)
+        ->first();
+
         $piDetails = DB::table('cm_pi_details as p')
-            ->select('p.*', 'p.clr_id as mr_material_color_id', 'c.tex_count as texcount', 'c.extra_percent')
-            ->leftjoin('mr_order_bom_costing_booking as c', 'p.mr_order_bom_costing_booking_id', 'c.id')
-            ->where('pi_id', $id)
+            ->select('p.*','b.mr_booking_id','b.art_id')
+            ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
+            ->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')
+            ->where('p.pi_id',$id)
+            ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
-        // dd($piDetails);
+        $piDetails = collect($piDetails)->map(function($q)use($supplier, $item, $color, $article, $season,$pi_master){
+            $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
+            $q->article_name = isset($article[$q->art_id]) ? $article[$q->art_id]->art_name : '';
+            $q->composition = isset($article[$q->art_id]) ? $article[$q->art_id]->composition : '';
+            $q->construction = isset($article[$q->art_id]) ? $article[$q->art_id]->construction : '';
+            $q->color_name = isset( $color[$q->clr_id]) ? $color[$q->clr_id]->clr_name : '';
+            $q->supplier_name = $pi_master->sup_name ?? '';
+            $q->category_name = $q->mr_material_category_mcat_id == 1?'fabric':'trims';
+            $article_id = $q->mr_article_id == null?'N/A':$q->mr_article_id;
+            $color_id = $q->clr_id == null?'N/A':$q->clr_id;
+            $size = $q->size == null?'N/A':$q->size;
+            $tex_count = $q->tex_count == null?'N/A':$q->tex_count;
+            $q->item_group = $q->order_id.'-'.$q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size.'-'.$tex_count;
+            $q->season_name = isset($season[$q->mr_season_se_id]) ? $season[$q->mr_season_se_id]->se_name : '';
+            $q->currency = "USD";
+            unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
+            return $q;
+        })->filter();
+        dd($pi_master,$piDetails);
         $piDetails = $this->bookingPiService->getItemInfos($piDetails);
 
         return $piDetails;

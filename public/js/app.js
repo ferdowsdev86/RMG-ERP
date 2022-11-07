@@ -57889,6 +57889,38 @@ __webpack_require__.r(__webpack_exports__);
         uom_id: ""
       }];
       this.itemList = [];
+      var po_data = this.poList.filter(function (po) {
+        return parseInt(po.po_id) == parseInt(_this2.fields.po_id);
+      })[0];
+
+      if (!this.styleList.length) {
+        this.styleList = [];
+        this.styleList.push({
+          stl_id: po_data.stl_id,
+          stl_no: po_data.stl_no
+        });
+      }
+
+      if (!this.fields.order_id) {
+        this.orderList = [];
+        this.orderList.push({
+          order_id: po_data.order_id,
+          order_code: po_data.order_code
+        });
+      }
+
+      if (!this.fields.buyer_id) {
+        this.fields.buyer_id = po_data.buyer_id;
+      }
+
+      if (!this.fields.style_id) {
+        this.fields.style_id = po_data.stl_id;
+      }
+
+      if (!this.fields.order_id) {
+        this.fields.order_id = po_data.order_id;
+      }
+
       axios.get(this.url + "/store_inventory/requisition/stock-item-list", {
         params: {
           order_id: this.fields.order_id,
@@ -205603,7 +205635,7 @@ var render = function render() {
     })], 1), _vm._v(" "), _c("td", {
       "class": item.clr_id ? "" : "table-danger",
       staticStyle: {
-        width: "150px"
+        width: "170px"
       }
     }, [_c("v-select", {
       attrs: {
@@ -205650,7 +205682,10 @@ var render = function render() {
         expression: "item.uom_id"
       }
     })], 1), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      staticStyle: {
+        width: "100px"
+      }
     }, [_vm._v(_vm._s(item.garment_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       "class": !_vm.fields.requisition_type && !item.unit_consumption ? "table-danger" : ""

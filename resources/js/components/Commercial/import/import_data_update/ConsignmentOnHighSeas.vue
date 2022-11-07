@@ -267,6 +267,35 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row my-0">
+                        <div class="col-6 py-0 pr-1">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="number"
+                                    v-model="inputField.pkg_value"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="f_value">Consignment Value</label>
+                            </div>
+                        </div>
+                        <div class="col-6 py-0 pl-1">
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.pkg_currency_id"
+                                    :options="resultData.currencyList"
+                                    label="currency_name"
+                                    :reduce="
+                                        (currency_name) => currency_name.id
+                                    "
+                                    placeholder="Currency"
+                                ></v-select>
+
+                                <label for="c_currency">Currency</label>
+                            </div>
+                        </div>
+                    </div>
                     <div v-if="Fabric_field">
                         <div class="row my-0">
                             <div class="col-6 py-0 pr-1">
@@ -295,35 +324,6 @@
                                     ></v-select>
 
                                     <label for="f_uom">UOM</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row my-0">
-                            <div class="col-6 py-0 pr-1">
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
-                                        v-model="inputField.fab_value"
-                                        class="form-control"
-                                        autocomplete="off"
-                                    />
-                                    <label for="f_value">Fab Value</label>
-                                </div>
-                            </div>
-                            <div class="col-6 py-0 pl-1">
-                                <div class="form-group has-float-label">
-                                    <v-select
-                                        class="select-data"
-                                        v-model="inputField.f_currency"
-                                        :options="resultData.currencyList"
-                                        label="currency_name"
-                                        :reduce="
-                                            (currency_name) => currency_name.id
-                                        "
-                                        placeholder="Currency"
-                                    ></v-select>
-
-                                    <label for="f_currency">Currency</label>
                                 </div>
                             </div>
                         </div>
@@ -356,35 +356,6 @@
                                     ></v-select>
 
                                     <label for="acc_uom">UOM</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row my-0">
-                            <div class="col-6 py-0 pr-1">
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
-                                        v-model="inputField.acc_value"
-                                        class="form-control"
-                                        autocomplete="off"
-                                    />
-                                    <label for="f_value">Acc Value</label>
-                                </div>
-                            </div>
-                            <div class="col-6 py-0 pl-1">
-                                <div class="form-group has-float-label">
-                                    <v-select
-                                        class="select-data"
-                                        v-model="inputField.acc_currency"
-                                        :options="resultData.currencyList"
-                                        label="currency_name"
-                                        :reduce="
-                                            (currency_name) => currency_name.id
-                                        "
-                                        placeholder="Currency"
-                                    ></v-select>
-
-                                    <label for="f_currency">Currency</label>
                                 </div>
                             </div>
                         </div>
@@ -554,9 +525,8 @@ export default {
                 fcl_lcl: "",
                 doc_type: "",
                 f_uom: "",
-                f_currency: "",
+                pkg_currency_id:"",
                 acc_uom: "",
-                acc_currency: "",
                 loading_port: "",
                 orig_s_g: "",
                 container: [],
@@ -616,16 +586,12 @@ export default {
             this.resultData.import_master.transp_doc_no1;
         this.inputField.house_bL = this.resultData.import_master.transp_doc_no2;
         this.inputField.fab_qty = this.resultData.import_master.fab_qty;
-        this.inputField.fab_value = this.resultData.import_master.fab_value;
+        this.inputField.pkg_value = this.resultData.import_master.pkg_value;
         this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
-        this.inputField.f_currency =
-            this.resultData.import_master.fab_currency_id;
+        this.inputField.pkg_currency_id =
+            this.resultData.import_master.pkg_currency_id;
         this.inputField.acc_qty = this.resultData.import_master.acc_qty;
         this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
-
-        this.inputField.acc_value = this.resultData.import_master.acc_value;
-        this.inputField.acc_currency =
-            this.resultData.import_master.acc_currency_id;
         this.inputField.container = this.resultData.import_child_container;
         this.Fabric_field = this.resultData.fab_item;
         this.Accessories_field = this.resultData.acc_item;

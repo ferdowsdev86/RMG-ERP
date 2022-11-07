@@ -65,9 +65,9 @@
 
                                 <div class="panel-body approval-panel-body web-view">
                                     <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" class="elevation-2">
-                                      
 
-                                   
+
+
                                         <template v-slot:header.requisition_no="{ header }">
                                             {{ header.text }}
                                             <v-menu offset-y :close-on-content-click="false">
@@ -87,13 +87,13 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
-                                        
+
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending" >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                      
-                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Approved" >
+
+                                            <a v-else-if="item.status == 1" data-toggle="tooltip"  data-placement="top" title="" data-original-title="Approved" >
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
@@ -101,7 +101,7 @@
                                             <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
                                                 <i class="ace-icon fa fa-eye bigger-120"></i>
                                             </a>
-                                            <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" ><i class="fa fa-check"></i></a>
+                                            <a v-if="!approvedlist" class="btn btn-xs btn-success text-white" @click="approvalStatus(item, tableData.indexOf(item))"><i class="fa fa-check"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -120,12 +120,12 @@
             </div>
             <!-- delete modal -->
             <v-dialog v-model="dialogApproval" max-width="500px">
-                <v-card>
-                    <v-card-title class="font-weight-bold text-center">You want to approve requisition {{item.requisition_no}}?</v-card-title>
+                <v-card class="py-2">
+                    <h4 class="font-weight-bold text-center mt-3">Do you want to approve <br> this requisition {{item.requisition_no}}?</h4>
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="dialogApproval = false">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="approvalConfirm">OK</v-btn>
+                        <button class="btn btn-danger btn-sm mr-3" text @click="dialogApproval = false">Cancel</button>
+                        <button class="btn btn-primary btn-sm" text @click="approvalConfirm">Yes</button>
                         <v-spacer></v-spacer>
                     </v-card-actions>
                 </v-card>
@@ -159,6 +159,8 @@
                 // dialog: false,
                 item: {
                     id: "",
+                    requisition_no:"",
+                    index:""
                 },
                 search: "",
                 headers: [

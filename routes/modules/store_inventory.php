@@ -129,6 +129,7 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
 // issue pending
 Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
     Route::get('store-issue-pending', 'StoreIssueController@issuePending');
+    Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::resource('store-issue', 'StoreIssueController');
     // Route::get('issue-pending-list', 'IssuePendingController@list');

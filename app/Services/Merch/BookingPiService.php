@@ -522,12 +522,12 @@ class BookingPiService
         
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
-            foreach ($input->data as $bookData) {
-                foreach ($bookData->orderDetails as $details) {
-                    $total_pi_qty += $details->total_pi_req_qty??0;
-                    $total_pi_value += $details->total_req_value??0;
-                }
-            }
+            // foreach ($input->data as $bookData) {
+            //     foreach ($bookData->orderDetails as $details) {
+            //         $total_pi_qty += $details->total_pi_req_qty??0;
+            //         $total_pi_value += $details->total_req_value??0;
+            //     }
+            // }
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
@@ -537,6 +537,7 @@ class BookingPiService
                 "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
+
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // $pi_master_id = 1;
@@ -561,7 +562,8 @@ class BookingPiService
                 }
                 foreach($bookingdetails->orderDetails as $bookItemdetails){
                     $bookingdetail = $bookItemdetails->orderBom;
-                    
+                    $total_pi_qty += $bookingdetail->booking_qty;
+                    $total_pi_value += $bookingdetail->booking_value;
                     $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                         'pi_id'=>$pi_master_id,
                         'booking_id'=>$bookingdetail->booking_id,
@@ -661,6 +663,8 @@ class BookingPiService
 
                 }
             }
+
+            DB::table('cm_pi_master')->where('id', $pi_master_id)->update(["total_pi_qty" => $total_pi_qty, "total_pi_value" => $total_pi_value]);
 
             DB::commit();
             $data['type'] = 'success';

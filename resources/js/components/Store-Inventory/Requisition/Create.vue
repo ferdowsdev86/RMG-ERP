@@ -43,7 +43,7 @@
                         </div>
                         <div class="row ml-2"  v-if="fields.type === 1">
                             <label class="switch mr-2">
-                                <input type="checkbox" @click="fields.requisition_type = !fields.requisition_type">
+                                <input type="checkbox" @click="toggleRequisitionType">
                                 <div class="slider round"></div>
                             </label>
                             <b class="mr-2">Requisition Type:</b> <span v-html="fields.requisition_type === true ? 'Initial' : 'Bulk'"></span>
@@ -86,8 +86,8 @@
                                                         v-model="item.item_id"
                                                         :options="itemList"
                                                         label="item_name"
-                                                        :reduce="(item) => item.id"
-                                                        @input="onItemColorList(i,item)"
+                                                        :reduce="(item) => item.item_id"
+                                                        @input="setItemColorList(i,item)"
                                                         placeholder="Choose item..."
                                                         :id="'item-'+i"
                                                     ></v-select>
@@ -95,7 +95,7 @@
                                                 <td :class="item.clr_id ? '' : 'table-danger'" style="width:150px;">
                                                     <v-select
                                                         v-model="item.clr_id"
-                                                        :options="item.colors"
+                                                        :options="item.color_list"
                                                         label="clr_name"
                                                         :reduce="(clr) => clr.clr_id"
                                                         @input="setItemQtyData(i,item)"
@@ -104,12 +104,12 @@
                                                     ></v-select>
                                                 </td>
 
-                                                <td :class="item.uom ? '' : 'table-danger'" style="width:170px;">
-                                                    <v-select v-model="item.uom" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
+                                                <td :class="item.uom_id ? '' : 'table-danger'" style="width:170px;">
+                                                    <v-select v-model="item.uom_id" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
                                                 </td>
                                                 <td class="text-center">{{item.garment_qty}}</td>
                                                 <td class="text-center" :class="!fields.requisition_type && !item.unit_consumption ? 'table-danger' : ''">
-                                                    <input type="text" class="form-control text-center bg-white" :readonly="fields.requisition_type" v-model="item.unit_consumption" :id="`unit_consumption_${i}}`">
+                                                    <input type="text" class="form-control text-center bg-white" @input="calculateQty(i,item)" :readonly="fields.requisition_type" v-model="item.unit_consumption" :id="`unit_consumption_${i}}`">
                                                 </td>
                                                 <td class="text-center">{{item.require_qty}}</td>
                                                 <td class="text-center">{{item.total_issue_qty}}</td>
@@ -135,7 +135,7 @@
                             <div class="col-xs-12 col-sm-2"></div>
                             <div class="col-xs-12 col-sm-2 pr0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="saveInvoice"><i class="fa fa-save"></i> Save</button>
+                                    <button type="button" class="btn btn-outline-success" @click="saveInvoice"><i class="fa fa-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -161,7 +161,7 @@
                     requisition_type:true,
                     items:[
                         {item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
-                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""}
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
                     ]
                 },
                 buyerList: [],
@@ -171,6 +171,7 @@
                 itemList: [],
                 uomList: [],
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2}],
+                loading:false,
             };
         },
         props: ["attributes"],
@@ -182,6 +183,23 @@
 
 
         methods: {
+            toggleRequisitionType()
+            {
+                this.fields.requisition_type = !this.fields.requisition_type;
+                if(this.itemList.length > 0 && this.fields.requisition_type)
+                {
+                    Object.values(this.fields.items).forEach((item) => {
+                        if(item.clr_id)
+                        {
+                            let item_data = item.color_list.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
+                            item.garment_qty=item_data.garment_qty;
+                            item.unit_consumption=item_data.pi_consumption;
+                            item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+                        }
+                    });
+
+                }
+            },
             qtyCheck(i) {
                 var available_qty = this.fields.item_list[i].available_qty;
                 var qty = this.fields.item_list[i].qty;
@@ -217,10 +235,9 @@
             getItemData() {
                 this.fields.items = [
                         {item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
-                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""}
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
                     ];
                 this.itemList = [];
-               
                 axios
                     .get(this.url + "/store_inventory/requisition/stock-item-list",{
                          params: {
@@ -240,33 +257,38 @@
                         console.log(error);
                     });
             },
-            onItemColorList(index,item)
+            setItemColorList(index,item)
             {
                 item.color_list = [];
                 if(this.itemList.filter((item) => parseInt(item.item_id) == parseInt(this.fields.items[index].item_id))[0].colors.length > 0) {
                     item.color_list = this.itemList.filter((item) => parseInt(item.item_id) == parseInt(this.fields.items[index].item_id))[0].colors;
                 }
-
             },
             setItemQtyData(index,item)
             {
                 item.garment_qty="";
                 item.unit_consumption="";
-                item.clr_id="";
                 item.require_qty="";
                 item.total_issue_qty="";
                 item.available_qty="";
                 item.requisition_qty="";
                 item.uom="";
-                let item_data = item.colors.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
+                let item_data = item.color_list.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
+                console.log(item_data);
                 item.garment_qty=item_data.garment_qty;
                 item.unit_consumption=item_data.pi_consumption;
                 item.clr_id=item.clr_id;
                 item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
-                item.total_issue_qty= item.total_issue_qty ? parseFloat(total_issue_qty).toFixed(2) : 0;
-                item.available_qty=item.qty ? parseFloat(item.qty).toFixed(2) : 0;
+                item.total_issue_qty= item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
+                item.available_qty=item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
                 item.requisition_qty="";
-                item.uom=item.uom;
+                item.uom_id=item_data.uom_id ? item_data.uom_id : '';
+            },
+            calculateQty(index,item)
+            {
+                let consumption = item.unit_consumption ? parseFloat(item.unit_consumption) : 0;
+                let garment_qty = item.garment_qty ? parseFloat(item.garment_qty) : 0;
+                item.require_qty = parseFloat(consumption * garment_qty).toFixed(2);
             },
             addItemRow() {
                 this.fields.items.push({item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
@@ -309,20 +331,26 @@
             },
 
             saveInvoice() {
-                this.fields.po_id = this.inputField.po_id;
-                axios
+                if(this.fields.items.length > 0)
+                {
+                    this.loading = true;
+                    axios
                     .post(this.url + "/store_inventory/requisition/requisition-operation", this.fields)
                     .then((response) => {
-                        console.log(response);
                         if (response.data.type === "success") {
-                            $.notify("Data Successfully Done!", "success");
                             window.location.href = response.data.url;
                         }
+                        this.loading = false;
+                        $.notify(response.data.message, response.data.type);
                     })
                     .catch((error) => {
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);
                     });
+                }else{
+                    $.notify("Please add at least one requisition item!", "error");
+                }
+
             },
         },
     };

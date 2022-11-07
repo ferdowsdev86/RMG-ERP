@@ -127,12 +127,12 @@ class RequisitionController extends Controller
     {
         $data['type'] = 'error';
         try {
-
+            $order_id = $request->order_id;
             $query = DB::table("mbm_store_inventory.st_stocks as sto")
             ->leftJoin("mr_cat_item as item", "sto.item_id", "item.id")
             ->leftJoin('mr_material_color as c', 'sto.clr_id', 'c.clr_id')
             ->select('sto.*','item.item_name','c.clr_name',DB::raw('null as total_issue_qty'))
-            ->where('sto.order_id',$request->order_id);
+            ->where('sto.order_id',$order_id);
             if($request->type == 1)
             {
                 $query->where('item.mcat_id',1);
@@ -143,15 +143,22 @@ class RequisitionController extends Controller
             $items = collect([]);
             if(!$query->isEmpty())
             {
-                $items = collect($query)->groupBy('item_id')->map(function($q){
+                $items = collect($query)->groupBy('item_id')->map(function($q) use ($order_id){
                     $item = (object)[];
                     $item->item_id = collect($q)->first()->id;
                     $item->item_name = collect($q)->first()->item_name;
-                    $item->colors = $q;
+                    $item->colors = collect($q)->map(function($c) use ($order_id){
+                        $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
+                            ->leftJoin('mbm_store_inventory.st_requisition as sr','std.requisition_id','sr.id')
+                            ->where([['sr.order_id',$order_id],['std.item_id',$c->id],['std.clr_id',$c->clr_id],['sr.delivery_status',1]])
+                            ->sum('std.qty');
+                        $c->total_issue_qty = $issue_data ?? 0;
+                        return $c;
+                    });
                     return $item;
                 })->values();
             }
-            dd($items);
+            // dd($items);
             $data['items'] = $items;
             $data['type'] = 'success';
 
@@ -173,7 +180,11 @@ class RequisitionController extends Controller
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
+            "buyer_id" => "required",
+            "style_id" => "required",
+            "order_id" => "required",
             "po_id" => "required",
+            "type" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -183,40 +194,35 @@ class RequisitionController extends Controller
             return $data;
         }
         $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
-        if (
-            DB::table("mbm_store_inventory.st_requisition")
-                ->where([
-                    ["requisition_no", $requisition_no],
-                    ["po_id", $request->po_id],
-                ])
-                ->exists()
-        ) {
-            $data["message"] = "This record already used!";
-            return $data;
-        }
 
         DB::beginTransaction();
         try {
-            $requisition = new StoreInventoryRequisition();
-            $requisition->po_id = $request->po_id;
-            $requisition->requisition_no = $requisition_no;
-            $requisition->requisition_date = date("Y-m-d H:i:s");
-            $requisition->remarks = $request->remarks;
-            $requisition->status = 1;
-            $requisition->delivery_status = 1;
-            $requisition->created_by = auth()->user()->id;
-            $requisitionSave = $requisition->save();
-            if ($requisitionSave) {
-                foreach ($request->item_list as $x => $val) {
-                    $requisitionDetails = new StoreInventoryRequisitionDetails();
-                    $requisitionDetails->requisition_id = $requisition->id;
-                    $requisitionDetails->item_id = $val["item_id"];
-                    $requisitionDetails->uom_id = $val["uom"];
-                    $requisitionDetails->qty = $val["available_qty"];
-                    $requisitionDetails->receive_qty = $val["qty"];
-                    // $requisitionDetails->receive_qty = $val['receive_qty'];
-                    $requisitionDetails->created_by = auth()->user()->id;
-                    $requisitionDetails->save();
+            $po_no = DB::table('mr_purchase_order')->where('po_id',$request->po_id)->value('po_no');
+            $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['po_id','style_id',
+            'order_id',
+            'buyer_id','remarks'])->merge([
+                'po_no' => $po_no,
+                'requisition_no' => $requisition_no,
+                'requisition_date' => date('Y-m-d'),
+                'item_type' => $request->type,
+                'requisition_type' => $request->requisition_type == true ? 1 : 2,
+                'created_by' => auth()->user()->id,
+                'status' => 0,
+                'delivery_status' => 0,
+            ])->all());
+
+            if ($requisition) {
+                $items = [];
+                foreach ($request->items as  $value) {
+                    $items[] = collect($value)->only([
+                        'item_id','uom_id','clr_id','garment_qty','unit_consumption','total_issue_qty','available_qty'
+                    ])->merge(['requisition_id'=>$requisition->id, "total_require_qty" => $value['require_qty'],
+                    'qty'=>$value['requisition_qty'],'created_by' => auth()->user()->id,'created_at' => date('Y-m-d')])->all();
+                }
+
+                if(count($items) > 0)
+                {
+                    StoreInventoryRequisitionDetails::insert($items);
                 }
 
                 $getProcess = StoreInventoryRequisition::getProcess();
@@ -240,7 +246,6 @@ class RequisitionController extends Controller
                         $requisition_no .
                         '"</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
                     $users = User::permission($firstStage->permission)->get();
-
                     if (!$users->isEmpty()) {
                         foreach ($users as $user) {
                             $user->notify(
@@ -251,7 +256,7 @@ class RequisitionController extends Controller
                         }
                     }
                 }
-                $data["url"] = url("store_inventory/requisition");
+                $data["url"] = url("store_inventory/requisition/requisition-operation");
                 $data["type"] = "success";
                 $data["message"] = "Data Saved Successfully";
             } else {
@@ -284,7 +289,7 @@ class RequisitionController extends Controller
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
 
-           
+
             $unit_id_get= DB::table("mr_order_entry as me")->select(
                 "me.*")
                 ->where('order_id',$requisition->order_id)
@@ -304,7 +309,7 @@ class RequisitionController extends Controller
                 "mb.*")
             ->where('b_id',$requisition->buyer_id)
             ->first();
-           
+
             $user = DB::table("users")
                 ->leftJoin(
                     "mbm_store.issue as issue",
@@ -349,23 +354,23 @@ class RequisitionController extends Controller
                 $requisition->po_no = $po_get->po_no??'';
                 $requisition->style_no = $style_get->stl_no??'';
                 $requisition->buyer_name = $buyer_get->b_shortname??'';
-                
+
                 // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
             $details = collect($requisition->details)->map(function ($q) use (
                 $uom,
                 $item,
                 $color
-                
+
             ) {
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->color_name = $color[$q->clr_id]->clr_name??'';
                 return $q;
-                
+
                 return $q;
             });
-            
+
          // dd($requisition);
 
             return view(
@@ -446,13 +451,13 @@ class RequisitionController extends Controller
     public function approvalList()
     {
         $getRequisition = StoreInventoryRequisition::with(['details'])->where('status', 0)->orderBy('id', 'desc')->get();
-       
+
         return view("store_inventory.approval-list", compact("getRequisition"));
     }
 
     public function approvedList()
     {
-     
+
         $data = [];
         $query = StoreInventoryRequisition::with(['details'])->where("status", 1);
         if (
@@ -466,7 +471,7 @@ class RequisitionController extends Controller
 
         $data["items"] = $getRequisition ?? null;
         $data["approvedList"] = true;
-    
+
         return view("store_inventory.approved-list", compact("data"));
     }
 
@@ -488,18 +493,17 @@ class RequisitionController extends Controller
                     "requisition_approval";
                 $mail_notification_data["requisition_no"] =
                     $requisition->requisition_no;
-                $mail_notification_data["btn_link"] = url(
-                    "store/issue-pending"
-                );
+                $mail_notification_data["btn_link"] = url("store_inventory/requisition-approval-list");
                 $mail_notification_data["email_body"] =
                     'This is to inform you that a new Requisition <b>"' .
                     $requisition->requisition_no .
                     '"</b> has been approved for deliver. Click the below button to deliver it.';
-                $users = User::permission("Manage Store")->get();
+                $users = User::permission("Manage Store Inventory")->get();
+
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(
-                            (new InvRequisitionAlertNotification(
+                            (new InvRequisitionApprovalNotification(
                                 $mail_notification_data
                             ))->delay(now()->addSeconds(2))
                         );
@@ -513,7 +517,7 @@ class RequisitionController extends Controller
                     "requisition_approval";
                 $mail_notification_data["requisition_no"] =
                     $requisition->requisition_no;
-                $mail_notification_data["btn_link"] = url("store/requisition");
+                $mail_notification_data["btn_link"] = url("store_inventory/requisition/requisition-operation");
                 $mail_notification_data["email_body"] =
                     'This is to inform you that your Requisition <b>"' .
                     $requisition->requisition_no .

@@ -8,7 +8,7 @@ $totalBooking = 0;
                         if($pi->qty != ''){
                             $totalBookingDetails += $pi->qty;
                         }else{
-                            $totalBookingDetails += $pi->booking_qty;
+                            $totalBookingDetails += $pi->pi_qty;
                         }
                         
                     @endphp

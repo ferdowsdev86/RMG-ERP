@@ -1429,7 +1429,6 @@ export default {
             this.resultData.import_master.transp_doc_no1;
         this.inputField.transport_doc_ref =
             this.resultData.import_master.transp_doc_no2;
-        console.log(this.resultData.import_master);
         this.inputField.transport_doc_date =
             this.resultData.import_master.transp_doc_date;
         this.inputField.weight = this.resultData.import_master.weight;

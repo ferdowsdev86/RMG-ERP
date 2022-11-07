@@ -765,6 +765,7 @@
                         type="button"
                         class="btn btn-sm btn-outline-success"
                         @click="addPiInfo"
+                        v-if="Object.entries(inputField.pi).length==0"
                     >
                         <i class="ace-icon fa fa-plus bigger-120"></i> Add New
                         PI
@@ -1428,6 +1429,7 @@ export default {
             this.resultData.import_master.transp_doc_no1;
         this.inputField.transport_doc_ref =
             this.resultData.import_master.transp_doc_no2;
+        console.log(this.resultData.import_master);
         this.inputField.transport_doc_date =
             this.resultData.import_master.transp_doc_date;
         this.inputField.weight = this.resultData.import_master.weight;

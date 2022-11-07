@@ -170,6 +170,15 @@ class ProformaInvoiceController extends Controller
 
 				->orderBy('a.id','DESC')
 				->get();
+		$order_ids = DB::table('cm_pi_details')->select('order_id', 'pi_id')->get();
+		$order_ids = collect($order_ids)->groupBy('pi_id', true)->map(function($q){
+			return collect($q)->pluck('order_id');
+		});
+		
+		$sales_contract = DB::table('cm_sales_contract_order as sco')
+                ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+                ->select('sc.lc_contract_no','sc.id','sco.mr_order_entry_order_id')
+                ->get();
 
 		$supplier = supplier_by_id();
 
@@ -183,17 +192,13 @@ class ProformaInvoiceController extends Controller
 				->addColumn('supplier', function($data)use($supplier){
 					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
 				})
-				->addColumn('sales_contract_no', function($data){
-					$order_ids = DB::table('cm_pi_details')->where('pi_id',$data->id)->pluck('order_id');
+				->addColumn('sales_contract_no', function($data)use($order_ids, $sales_contract){
+					$order_ids = $order_ids[$data->id]??[];
                     $sales_contract_no = '';
                     if(count($order_ids) > 0)
                     {
-                        $sales_contract = DB::table('cm_sales_contract_order as sco')
-                                        ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
-                                        ->whereIn('sco.mr_order_entry_order_id',$order_ids)
-                                        ->select('sc.lc_contract_no','sc.id')
-                                        ->get();
-                        if(!$sales_contract->isEmpty())
+                        $sales_contract = collect($sales_contract)->whereIn('mr_order_entry_order_id',$order_ids);
+                        if($sales_contract->count() > 0)
                         {
                             $sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
                             $sc_id = collect($sales_contract)->first()->id;
@@ -226,55 +231,59 @@ class ProformaInvoiceController extends Controller
                 ->addColumn('status', function ($data) {
                     return $data->status == 1 ? '<span class="label bg-success">Sent</span>' : '<span class="label bg-danger">Pending</span>';
                 })
-				->addColumn('action', function($data){
-					$action_buttons=" <center><div class=\"btn-group \">
+				->addColumn('action', function($data)use($order_ids, $sales_contract){
+					$action_buttons="<center><div class=\"btn-group \">
 
 						<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
 						<i class=\"las la-cog icon-action action-icon-group\"></i>
 						</a>
 
 
-					<div class=\"dropdown-menu \">
+						<div class=\"dropdown-menu \">
 
 
-						<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
-						<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
+							<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
+							<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
 
-						</a>
-
-
-						<a href=".url('merch/proforma_invoice/pi_report/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-						<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-
-						</a>
-
-                        <a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
-                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
-                        </a>
+							</a>
 
 
-					</div>
+							<a href=".url('merch/proforma_invoice/pi_report/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+							<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
-				</div></center>";
+							</a>";
+							$order_ids = $order_ids[$data->id]??[];
+		                    $sc_id = '';
+		                    if(count($order_ids) > 0)
+		                    {
+		                        $sales_contract = collect($sales_contract)->whereIn('mr_order_entry_order_id',$order_ids);
+		                        if($sales_contract->count() > 0)
+		                        {
+		                            $sc_id = collect($sales_contract)->first()->id;
+		                        }
+		                    }
+		                    if($sc_id != ''){
+		                    	$action_buttons .= "<a onClick='sendToCommercial($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
+	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
+	                        </a></div></div></center>";
+		                    }
+	                        
 					return $action_buttons;
 				})
-                ->addColumn('hidden_action', function ($data){
-                    $order_ids = DB::table('cm_pi_details')->where('pi_id',$data->id)->pluck('order_id');
+                ->addColumn('hidden_action', function ($data)use($order_ids, $sales_contract){
+                    $order_ids = $order_ids[$data->id]??[];
                     $sc_id = '';
                     if(count($order_ids) > 0)
                     {
-                        $sales_contract = DB::table('cm_sales_contract_order as sco')
-                                        ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
-                                        ->whereIn('sco.mr_order_entry_order_id',$order_ids)
-                                        ->select('sc.lc_contract_no','sc.id')
-                                        ->get();
-                        if(!$sales_contract->isEmpty())
+                        $sales_contract = collect($sales_contract)->whereIn('mr_order_entry_order_id',$order_ids);
+                        if($sales_contract->count() > 0)
                         {
                             $sc_id = collect($sales_contract)->first()->id;
                         }
                     }
                     $return = '<a href="'.url("merch/pi/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New PI</a>';
                     $return .= '<a href="'.url("merch/proforma_invoice/pi_report/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View PI</a>';
+                    $return .= '<a href="'.url("merch/pi-edit/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-edit icon-action"></i> PI Edit</a>';
                     if(!empty($sc_id))
                     {
                         $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$sc_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';

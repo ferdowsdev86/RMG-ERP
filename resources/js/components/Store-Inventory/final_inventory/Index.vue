@@ -218,6 +218,11 @@
                     challan_no: "",
                     stl_no: "",
                     clr_id: "",
+                    uom_id: "",
+                    item_id: "",
+                    order_id: "",
+                    roll_act_yds: "",
+                    cm_pi_details_id: "",
                 },
                 tableIndex: "",
                 headers: [
@@ -245,7 +250,7 @@
                     },
                     {
                         text: "Ware house",
-                        value: "warehouse_name",
+                        value: "ware_house_name",
                         align: "center",
                         filterable: false,
                         divider: true,
@@ -259,7 +264,7 @@
                     },
                     {
                         text: "Color",
-                        value: "clr_id",
+                        value: "color_name",
                         align: "center",
                         filterable: false,
                         divider: true,
@@ -399,7 +404,8 @@
                         },
                     })
                     .then((response) => {
-                        self.tableData = response.data.data;
+                        console.log(response.data)
+                        self.tableData = response.data;
                         self.totalPages = response.data.total;
                         self.loading = false;
                         if(self.search.length === 9 && self.tableData.length === 1){
@@ -417,7 +423,7 @@
                     });
             },
             addFinalInventory(data, k) {
-                console.log(k);
+                console.log(data);
                 this.tableIndex = k;
                 this.fields.roll_no = data.roll_no;
                 this.fields.inspection_id = data.inspection_id;
@@ -431,7 +437,12 @@
                 this.fields.challan_no = data.challan_no;
                 this.fields.stl_no = data.stl_no;
                 this.fields.clr_id = data.clr_id;
-                console.log(this.fields.sup_id)
+                this.fields.uom_id = data.pi_uom_id;
+                this.fields.item_id = data.mr_cat_item_id;
+                this.fields.order_id = data.order_id;
+                this.fields.roll_act_yds = data.act_yds;
+                this.fields.cm_pi_details_id = data.cm_pi_details_id;
+                // console.log(this.fields.sup_id)
                 axios
                     .get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list")
                     .then((response) => {
@@ -493,8 +504,8 @@
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
 
-                            // console.log(this.tableData[k])
-                            this.tableData[k].warehouse_name = response.data.value.warehouse_name;
+                            console.log(this.tableData[k])
+                            this.tableData[k].ware_house_name = response.data.value.ware_house_name;
                             this.tableData[k].ware_house_id = response.data.value.ware_house_id;
                             this.tableData[k].bin_name = response.data.value.bin_name;
                             this.tableData[k].bin_id = response.data.value.bin_id;

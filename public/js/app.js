@@ -60260,7 +60260,12 @@ __webpack_require__.r(__webpack_exports__);
         sup_id: "",
         challan_no: "",
         stl_no: "",
-        clr_id: ""
+        clr_id: "",
+        uom_id: "",
+        item_id: "",
+        order_id: "",
+        roll_act_yds: "",
+        cm_pi_details_id: ""
       },
       tableIndex: "",
       headers: [{
@@ -60285,7 +60290,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Ware house",
-        value: "warehouse_name",
+        value: "ware_house_name",
         align: "center",
         filterable: false,
         divider: true
@@ -60297,7 +60302,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Color",
-        value: "clr_id",
+        value: "color_name",
         align: "center",
         filterable: false,
         divider: true
@@ -60425,7 +60430,8 @@ __webpack_require__.r(__webpack_exports__);
           itemsPerPage: itemsPerPage
         }
       }).then(function (response) {
-        self.tableData = response.data.data;
+        console.log(response.data);
+        self.tableData = response.data;
         self.totalPages = response.data.total;
         self.loading = false;
 
@@ -60445,7 +60451,7 @@ __webpack_require__.r(__webpack_exports__);
     addFinalInventory: function addFinalInventory(data, k) {
       var _this2 = this;
 
-      console.log(k);
+      console.log(data);
       this.tableIndex = k;
       this.fields.roll_no = data.roll_no;
       this.fields.inspection_id = data.inspection_id;
@@ -60459,7 +60465,12 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.challan_no = data.challan_no;
       this.fields.stl_no = data.stl_no;
       this.fields.clr_id = data.clr_id;
-      console.log(this.fields.sup_id);
+      this.fields.uom_id = data.pi_uom_id;
+      this.fields.item_id = data.mr_cat_item_id;
+      this.fields.order_id = data.order_id;
+      this.fields.roll_act_yds = data.act_yds;
+      this.fields.cm_pi_details_id = data.cm_pi_details_id; // console.log(this.fields.sup_id)
+
       axios.get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list").then(function (response) {
         _this2.wareHouseList = response.data;
       })["catch"](function (error) {
@@ -60513,9 +60524,9 @@ __webpack_require__.r(__webpack_exports__);
         console.log(response.data);
 
         if (response.data.type === "success") {
-          var k = _this6.tableIndex; // console.log(this.tableData[k])
-
-          _this6.tableData[k].warehouse_name = response.data.value.warehouse_name;
+          var k = _this6.tableIndex;
+          console.log(_this6.tableData[k]);
+          _this6.tableData[k].ware_house_name = response.data.value.ware_house_name;
           _this6.tableData[k].ware_house_id = response.data.value.ware_house_id;
           _this6.tableData[k].bin_name = response.data.value.bin_name;
           _this6.tableData[k].bin_id = response.data.value.bin_id;

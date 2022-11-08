@@ -123,7 +123,7 @@
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Qty" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
                         <td class="text-center sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2) }}</a>
                         </td>
 
                     </tr>
@@ -233,7 +233,7 @@
                                         {{ parseFloat(s.total_price).toFixed(4) }}
                                     </td> -->
                                     <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
-                                        {{ parseFloat(s.total_pi_value).toFixed(4) }}
+                                        {{ parseFloat(s.total_pi_value).toFixed(2) }}
                                     </td>
                                 </tr>
 
@@ -254,7 +254,7 @@
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_pi_qty) }}</a>
                         </td>
                         <td class="text-right">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.orderBom.total_pi_value).toFixed(4) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.orderBom.total_pi_value).toFixed(2) }}</a>
                         </td>
                     </tr>
                 </tbody>
@@ -592,7 +592,7 @@ export default {
                 let bk_qty = Math.round((qty * cons) / len);
                 t.pi_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
-                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(4);
+                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(2);
                 // console.log(t);
             }
 
@@ -614,7 +614,7 @@ export default {
                 }
 
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
-                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(4);
+                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(2);
                 // console.log(t);
             }
 
@@ -632,7 +632,7 @@ export default {
                 let bk_qty = Math.round((qty * cons) / len);
                 t.pi_qty = t.pi_qty > 0 ? t.pi_qty : (bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty);
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
-                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(4);
+                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(2);
                 // console.log(t);
             }
 
@@ -679,7 +679,7 @@ export default {
                     });
 
                     s.total_pi_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
-                    s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
+                    s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
 
                     setTimeout(() => {
                             this.onLoadTotalCalculation();
@@ -732,7 +732,7 @@ export default {
                         });
                         if(parseFloat(shade_total_value) > 0)
                         {
-                            shade.total_pi_value = parseFloat(shade_total_value).toFixed(4);
+                            shade.total_pi_value = parseFloat(shade_total_value).toFixed(2);
                             total_booking_value += parseFloat(shade_total_value);
                         }else{
                             shade.total_pi_value = 0;
@@ -743,7 +743,7 @@ export default {
             });
             // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
             this.singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
-            this.singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_booking_value);
+            this.singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_booking_value).toFixed(2);
             // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
             // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
             // {

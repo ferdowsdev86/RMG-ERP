@@ -136,6 +136,8 @@ return [
             'username' => env('DB_USERNAME11', 'dbadmin'),
             'password' => env('DB_PASSWORD11', '6QjYxHk4mkDpFngKmV'),
             'unix_socket' => env('DB_SOCKET11', ''),
+
+
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',

@@ -734,7 +734,7 @@ class BookingPiService
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
-            
+
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // $pi_master_id = 1;
@@ -886,15 +886,15 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
-        
+
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
-            
+
             // process pi master
             $pi = CmPiMaster::findOrFail($input['id']);
-            
+
             $pi_master_id = $pi->id;
-            
+
             $flag = 0;
             foreach ($input['piDetails'] as $bookingdetail) {
                 $total_pi_qty += $bookingdetail['pi_qty'];
@@ -977,7 +977,7 @@ class BookingPiService
             }
 
             $pi->update([
-                "total_pi_qty" => $total_pi_qty, 
+                "total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "pi_no" => $input['pi_no'],
                 "pi_date" => $input['pi_date'],
@@ -1230,7 +1230,7 @@ class BookingPiService
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
-                $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');;
+                $b->total_value = number_format((float)$s->sum('precost_value'), 2, '.', '');;
                 $b->precost_req_qty = number_format((float)$s->sum('precost_req_qty'), 4, '.', '');
                 $b->garments_qty = $s->sum('garments_qty')??0;
                 $b->booking_qty = $b->precost_req_qty;
@@ -1259,7 +1259,7 @@ class BookingPiService
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
                     $bd->total_pi_consumption = $bd->total_booking_consumption;
                     if($bd->item_name == 'Thread'){
-                        $bd->total_req_value = number_format((float)$bd->garments_qty * $bd->total_booking_price, 4, '.', '');
+                        $bd->total_req_value = number_format((float)$bd->garments_qty * $bd->total_booking_price, 2, '.', '');
                         $bd->total_pi_qty = 0;//Arman
                         $bd->total_pi_value = 0;
                         $bd->total_pi_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
@@ -1273,10 +1273,10 @@ class BookingPiService
                         $bd->pi_unit_price = $bd->booking_unit_price;
                         $bd->total_pi_price_variation = number_format((float)($bd->total_price - $bd->total_booking_price), 4, '.', '');
                         $bd->total_pi_qty = $bd->booking_quantity;//Arman
-                        $bd->total_pi_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
+                        $bd->total_pi_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 2, '.', '');
                         $bd->total_pi_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
                     }else{
-                        $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
+                        $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 2, '.', '');
                     }
 
 
@@ -1371,7 +1371,7 @@ class BookingPiService
                                 $cs->booking_unit_price = $bdetails ? number_format($bdetails->price, 4, '.', '') : 0;
                                 $cs->bk_unit_price = $cs->booking_unit_price;
 
-                                $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 4, '.', '');
+                                $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 2, '.', '');
                                 if($bd->item_name == 'Thread'){
                                     $supplier_id = $booking_supplier_id;
                                     $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id);
@@ -1412,12 +1412,12 @@ class BookingPiService
                                                     $t->unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->req_qty = $booking_tex ? $booking_tex->qty : 0;
                                                     $t->booking_price = $booking_tex ? $booking_tex->price : $t->price;
-                                                    $t->total_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,4,'.','');
+                                                    $t->total_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
 
                                                     $t->pi_price = $booking_tex ? $booking_tex->price : $t->price;
                                                     $t->pi_unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->pi_qty = $booking_tex ? $booking_tex->qty : 0;
-                                                    $t->pi_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,4,'.','');
+                                                    $t->pi_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
 
                                                     $total_price += $t->booking_price;
                                                     $total_booking_qty += $t->req_qty ? $t->req_qty : 0;
@@ -1478,7 +1478,7 @@ class BookingPiService
                                         $sg->total_pi_price = number_format($sg->total_booking_price, 4, '.', '');
                                         $sg->pi_price_variation = $sg->pi_price - $sg->pi_unit_price;
                                         $sg->pi_qty = $sg->booking_qty;
-                                        $sg->pi_value = number_format($sg->pi_qty * $sg->pi_price, 4, '.', '');
+                                        $sg->pi_value = number_format($sg->pi_qty * $sg->pi_price, 2, '.', '');
                                         $sg->pi_unit_consumption = $sg->unit_consumption;
 
                                         $sg->pi_qty_status = false;
@@ -1490,7 +1490,7 @@ class BookingPiService
 
                                 $cs->variation_unit_price = number_format($bd->precost_unit_price - $cs->booking_unit_price, 4, '.', '');
                                 $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
-                                $cs->booking_value = number_format( $cs->booking_unit_price * $cs->booking_qty, 4, '.', '');
+                                $cs->booking_value = number_format( $cs->booking_unit_price * $cs->booking_qty, 2, '.', '');
                                 $cs->bk_value = $cs->booking_value;
                                 if($bd->depends_on == 3 && $bd->item_name != 'Zipper' && $bd->item_name != 'Hidden Zipper'){
                                     $cs->poSize = $poSizeGroup;
@@ -1561,12 +1561,12 @@ class BookingPiService
                                                     $t->unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->req_qty = $booking_tex ? $booking_tex->qty : 0;
                                                     $t->booking_price = $booking_tex ? $booking_tex->price : $t->price;
-                                                    $t->total_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,4,'.','');
+                                                    $t->total_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
 
                                                     $t->pi_price = $booking_tex ? $booking_tex->price : $t->price;
                                                     $t->pi_unit_consumption = $booking_tex ? $booking_tex->unit_consumption : '';
                                                     $t->pi_qty = $booking_tex ? $booking_tex->qty : 0;
-                                                    $t->pi_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,4,'.','');
+                                                    $t->pi_value = number_format(($t->req_qty ?  $t->req_qty : 0) * $t->price,2,'.','');
 
                                                     $total_price += $t->booking_price;
                                                     $total_booking_qty += $t->req_qty ? $t->req_qty : 0;
@@ -1624,13 +1624,13 @@ class BookingPiService
                         $bd_data->total_pi_req_qty = $bd_data->total_book_req_qty;
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
-                        $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 4, '.', '');
-                        $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 4, '.', '');
+                        $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
+                        $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
                         $bd_data->total_pi_value = $bd_data->total_book_value;
                         // dd($bd_data);
                     }else{
                         $bd_data->total_req_qty =  $bd->booking_quantity;
-                        $bd_data->total_req_value =  number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
+                        $bd_data->total_req_value =  number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 2, '.', '');
                     }
 
                     $bd_data->rowspan = $rowspan;
@@ -1725,7 +1725,7 @@ class BookingPiService
                     $ps->bk_qty = $ps->booking_qty;
                     $ps->booking_price = $bdetails ? $bdetails->price : 0;
                     $ps->price_variation = $b->total_price - ($ps->booking_price *  $ps->booking_consumption);
-                    $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 4, '.', '');
+                    $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 2, '.', '');
 
                     $ps->booking_qty_status = false;
                     $ps->unit_consumption_status = false;
@@ -1736,9 +1736,9 @@ class BookingPiService
                     $ps->bk_unit_price = $ps->booking_unit_price;
                     $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
                     $ps->booking_max_qty = (int) round($ps->booking_consumption * $ps->qty);
-                    $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_price, 4, '.', '');
+                    $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_price, 2, '.', '');
                     $ps->req_value = $ps->total_value;
-                    $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_price, 4, '.', '');
+                    $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_price, 2, '.', '');
                     $ps->bk_value = $ps->booking_value;
                     $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
                     // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;

@@ -68,7 +68,6 @@ class PIController extends Controller
     public function store(Request $request)
     {
         $input = json_decode($request->inputs);
-
         $result['type'] = 'error';
         $validator = Validator::make(collect($input)->all(), [
             'pi_no' => 'required',
@@ -150,6 +149,7 @@ class PIController extends Controller
             ->where('p.pi_id',$id)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
+
         $supplier_texes = DB::table('mr_tex_count')
             ->select('id', 'supplier_id', 'tex_name', 'length', 'price',  DB::raw("'' as brand"),
             DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
@@ -339,20 +339,34 @@ class PIController extends Controller
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+
         return view('merch.pi.edit',compact('data'));
 
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+
+    public function update(Request $request)
     {
-        //
+        $input = json_decode($request->inputs);
+
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($input)->all(), [
+            'pi_no' => 'required',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required',
+            'hs_code' => 'nullable'
+        ]);
+
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+
+        return $this->bookingPiService->piUpdateProcess($request);
     }
 
     /**
@@ -1233,9 +1247,9 @@ class PIController extends Controller
 
     public function piEdit($id)
     {
-        dd($id);
+        //dd($id);
     }
-    
+
 
     public function piDelete($id)
     {
@@ -1246,19 +1260,19 @@ class PIController extends Controller
             DB::table('mr_booking_masters')
                 ->where('id', $pi->booking_id)
                 ->update(['status'=>0]);
-            // 
+            //
             DB::table('cm_pi_zipper_details')
                 ->where('cm_pi_master_id', $id)
                 ->delete();
-            // 
+            //
             DB::table('cm_pi_size_details')
                 ->where('cm_pi_master_id', $id)
                 ->delete();
-            // 
+            //
             DB::table('cm_pi_details')
                 ->where('pi_id', $id)
                 ->delete();
-            // 
+            //
             $pi->delete();
             DB::commit();
             $data['type'] = 'success';

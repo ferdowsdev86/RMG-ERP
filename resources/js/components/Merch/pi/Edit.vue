@@ -29,7 +29,7 @@
                             <div v-if="pidata.item_name === 'Thread'">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ThreadComponentEdit  :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" @submitForm="submitFormData" />
+                                        <ThreadComponentEdit  :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" />
                                     </div>
                                 </div>
                             </div>

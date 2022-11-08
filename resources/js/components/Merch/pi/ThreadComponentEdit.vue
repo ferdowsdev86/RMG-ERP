@@ -1,0 +1,675 @@
+<template>
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required">
+                    <input type="text" class="form-control" id="pi-no"
+                        placeholder="Enter PI Number..." v-model="pidata.pi_no" required
+                        autocomplete="off" />
+                    <label for="pi-no">PI No.</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required">
+                    <input type="date" class="form-control" id="piDate" placeholder="PI Date"
+                        v-model="pidata.pi_date" required />
+                    <label for="piDate">PI Date</label>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group has-float-label has-required">
+                    <v-select v-model="pidata.pi_category" :options="pi_categories"
+                        placeholder="Choose PI Category..." id="pi-category"> </v-select>
+                    <label for="pi-category">PI Category </label>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group has-float-label has-required">
+                    <v-select v-model="pidata.ship_mode" :options="ship_modes"
+                        label="shipping_mode_name"
+                        :reduce="shipping_mode_name=>shipping_mode_name.id"
+                        placeholder="Choose shipping mode..." id="ship-mode">
+                        <template slot="option.id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline;">
+                                <p>{{ option.shipping_mode_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="ship-mode">Ship Mode </label>
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label mb-0">
+                    <input type="file" class="form-control" id="pi-file" placeholder="PI file"
+                        @change="fileChange" />
+                    <label for="pi-file">PI Upload</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label mb-0">
+                    <input type="text" class="form-control" id="hs_code"
+                        v-model="pidata.hs_code" />
+                    <label for="hs_code">HS Code</label>
+                </div>
+            </div>
+
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="order-no" :value="pidata.unit_name" placeholder="Order No" autocomplete="off" readonly>
+                    <label for="order-no">Unit</label>
+                </div>
+            </div>
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="order-no" :value="pidata.buyer" placeholder="Order No" autocomplete="off" readonly>
+                    <label for="order-no">Buyer</label>
+                </div>
+            </div>
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="order-no" :value="pidata.sup_name" placeholder="Order No" autocomplete="off" readonly>
+                    <label for="order-no">Supplier</label>
+                </div>
+            </div>
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="order-no" :value="pidata.piDetails[0].order_code" placeholder="Order No" autocomplete="off" readonly>
+                    <label for="order-no">Order No</label>
+                </div>
+            </div>
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="item-name" :value="pidata.item_name" placeholder="Item Name" readonly>
+                    <label for="item-name">Item Name</label>
+                </div>
+            </div>
+
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="article" :value="pidata.piDetails[0].article_name" placeholder="Article" readonly>
+                    <label for="article">Article </label>
+                </div>
+            </div>
+            <div class='col-sm-2'>
+                <div class="form-group has-float-label">
+                    <input type="text" class="form-control" id="uom" :value="pidata.piDetails[0].uom_name" placeholder="UOM" autocomplete="off" readonly>
+                    <label for="uom">UOM</label>
+                </div>
+            </div>
+        </div>
+        <div class='row fixed_making'>
+            <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
+
+                <tbody class="xyz-body" v-for="(orderDeta, k) in pidata.piDetails" style="position:relative;">
+                    <tr class="active">
+                        <td class="sticky-heading" style="width:200px;"></td>
+                        <td class="text-center"></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center sticky-heading" :colspan="orderDeta.total_tex">
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Qty" > {{ parseInt(orderDeta.booking_qty) }}</a>
+                        </td>
+                        <td class="text-center sticky-heading">
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.bk_value).toFixed(2) }}</a>
+                        </td>
+
+                    </tr>
+                    <tr class="bg-primary">
+                        <td class="text-center font-weight-bold sticky-heading">Color</td>
+                        <td class="text-center font-weight-bold sticky-heading" style="width:110px;">Garment Qty</td>
+                        <td class="text-center font-weight-bold sticky-heading">Shade</td>
+                        <td class="text-center font-weight-bold sticky-heading" style="width:150px;">Remarks</td>
+                        <td class="text-center font-weight-bold sticky-heading" :colspan="orderDeta.total_tex">Tex</td>
+                        <td class="text-center font-weight-bold sticky-heading">Total Value</td>
+                    </tr>
+
+                    <template v-for="(d, dIndx) in orderDeta.po_size_details">
+                        <template>
+                            <template v-for="(s, sIndx) in d.shades">
+                                <tr v-for="(m, mIndx) in texCountArray" :key="dIndx+'_'+sIndx+'_'+mIndx">
+                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.rowSpan * 2">
+                                        <p v-if="d.clr_name">
+                                            <span v-if="pidata.mr_buyer_b_id === '68'" style="font-size:12px;">{{ d.clr_name }} | {{ d.pc_nine }}</span>
+                                            <span style="font-size:12px;" v-else>{{ d.clr_name }}</span>
+                                        </p>
+                                    </td>
+                                    <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.rowSpan * 2" class="text-center" >
+                                        {{d.garment_qty}}
+                                    </td>
+                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;text-align:center;">
+                                        {{s.shade_name}}
+                                    </td>
+                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length">
+                                        {{s.remarks}}
+                                    </td>
+                                    <template v-if="mIndx == 0">
+                                        <template v-for="(t, tIndx) in s.texes" >
+                                            <td :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" class="text-center tex-head">
+                                            <a data-toggle="tooltip" data-placement="top" title="" :data-original-title="`Brand: ${t.brand ? t.brand : ''}, Length: ${t.length}, Consumption: ${t.pi_unit_consumption ? t.pi_unit_consumption : 0}, Price: ${t.pi_price}, Total Value: ${t.pi_value ? t.pi_value : 0}`">{{ t.tex_name }}</a>
+                                            </td>
+                                        </template>
+                                    </template>
+                                    <template v-if="mIndx == 1">
+
+                                            <td v-for="(t, tIndx) in s.texes" :style="t.pi_qty ? {background:'#fff',cursor:'pointer'} : {background:'#ffa9a9',cursor:'not-allowed'}" :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" @click="t.pi_qty ? showTexModal(s,dIndx,sIndx,tIndx) : null" :class="texModal === dIndx+'-'+sIndx+'-'+tIndx ? 'bg-yellow' : ''" class="text-center tooltip-wrapper" style="position:relative;">
+                                                <div v-if="texModal === dIndx+'-'+sIndx+'-'+tIndx" class="toolTip">
+                                                    <div class="col-md-12 tex-modal">
+
+                                                        <div class="row p-2">
+                                                            <div class="col-md-12 text-center p-2 mb-3" style="border-bottom:1px solid #eee;">
+                                                                <b>Tex: {{ t.tex_name }}</b>
+                                                            </div>
+                                                            <div class="col-md-12 px-0">
+                                                                <table class="table table-bordered">
+                                                                    <tbody>
+                                                                        <tr class="bg-primary">
+                                                                            <td class="text-center" style="width:200px;">Brand</td>
+                                                                            <td class="text-center">Length</td>
+                                                                            <td class="text-center" style="width:170px;">Consumption (Meter)</td>
+                                                                            <td class="text-center">Unit Price</td>
+                                                                            <td class="text-center" style="width:115px;">Cone Quantity</td>
+                                                                            <td class="text-center" style="width:100px;">Total Value</td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td class="text-center">
+                                                                                {{t.brand}}
+                                                                            </td>
+                                                                            <td class="text-center">{{ t.length }}</td>
+                                                                            <td class="text-center" :class="t.pi_unit_consumption ? 'table-warning' : 'table-danger'">
+                                                                                <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" v-model="t.pi_unit_consumption" @input="unitConsumption(t,d.garment_qty)" class="form-control text-right bg-white">
+                                                                            </td>
+                                                                            <td class="text-right" :class="t.pi_price ? 'table-warning' : 'table-danger'">
+                                                                               <input type="text" :id="`price-${sIndx+tIndx}`" v-model="t.pi_price" @input="conePrice(t,d.garment_qty)" class="form-control text-right bg-white">
+                                                                            </td>
+                                                                            <td class="text-right" :class="t.pi_qty ? 'table-warning' : 'table-danger'">
+                                                                                <input type="text" :id="`req_qty-${sIndx+tIndx}`" v-model="t.pi_qty" @input="coneConsumption(t,d.garment_qty)" class="form-control text-right bg-white">
+                                                                            </td>
+                                                                            <td class="text-right">{{ t.pi_value }}</td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                            <div class="col-md-12">
+                                                                <div class="form-group text-right">
+                                                                    <button type="button" class="btn btn-sm btn-danger mr-3"  @click="closeTexModal(t,s,orderDeta)">Close</button>
+                                                                    <button type="button" class="btn btn-sm btn-success"  @click="confirmTexData(t,s,d,orderDeta)">Confirm</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <a :style="t.req_qty ? {cursor:'pointer'} : {cursor:'not-allowed'}">{{ t.pi_qty }}</a>
+                                            </td>
+                                    </template>
+                                    <!-- <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
+                                        {{ parseFloat(s.total_price).toFixed(4) }}
+                                    </td> -->
+                                    <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
+                                        {{ parseFloat(s.total_value).toFixed(2) }}
+                                    </td>
+                                </tr>
+
+                            </template>
+                        </template>
+                    </template>
+                    <tr class="text-center active">
+                        <td>
+                            <!-- <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More" @click="addMoreRow()">
+                                <i class="fa fa-plus-square text-primary" style="float:left;font-size:20px;"></i>
+                            </a> -->
+                            <b style="float:right;">Total</b>
+                        </td>
+
+                        <td class="text-center">
+                            <a class="font-weight-bold" data-toggle="tooltip" data-placement="top" title="" data-original-title="PI Garments Quantity" > {{ parseInt(orderDeta.garments_qty) }}</a>
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center" :colspan="orderDeta.total_tex">
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Cone Quantity" > {{ parseInt(orderDeta.pi_qty) }}</a>
+                        </td>
+                        <td class="text-right">
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.pi_value).toFixed(2) }}</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class='row pt-5'>
+            <div class='col-md-5'>
+                <div class="form-group has-float-label mb-0">
+                    <textarea v-model="pidata.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                    <label for="remarks">Remarks</label>
+                </div>
+            </div>
+
+            <div class='col-md-7 text-right'>
+                <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Update</button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "ThreadComponentEdit",
+    props:['pidata','inputs','pi_categories','ship_modes'],
+    data() {
+        return {
+            url: window.location.origin,
+            brand:'',
+            texModal:'',
+            texCountArray:[0,1],
+            priceFlag:false,
+            qtyFlag:false,
+            garments_qty:0,
+            po:{},
+            attachments:""
+        }
+    },
+    created(){
+        setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        // this.totalGarmentsQty();
+        // this.onLoadTotalCalculation();
+
+    },
+    mounted(){
+        // console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
+    },
+    methods: {
+        fileChange(e){
+            this.attachments = e.target.files[0];
+        },
+        submitForm()
+        {
+            let flag = 0;
+            if(!this.pidata.pi_no)
+            {
+                $.notify("The pi number is required!", 'error');
+                flag = 1;
+            }
+            if(!this.pidata.pi_date)
+            {
+                $.notify("The pi date is required!", 'error');
+                flag = 1;
+            }
+            if(!this.pidata.pi_category)
+            {
+                $.notify("The pi category is required!", 'error');
+                flag = 1;
+            }
+            if(!this.pidata.ship_mode)
+            {
+                $.notify("The pi ship mode is required!", 'error');
+                flag = 1;
+            }
+            if(flag === 0 && parseInt(this.pidata.piDetails[0].pi_qty) > 0){
+                let formData = new FormData();
+                let files = this.attachments;
+                formData.append("files", files);
+                const config = { headers: { "Content-Type": "multipart/form-data" } };
+                formData.append("inputs", JSON.stringify(this.pidata));
+                $('.app-loader').show();
+                axios.post(this.url+'/merch/pi-data-update', formData, config)
+                .then(response => {
+                    $('.app-loader').hide();
+                    if(response.data.type === 'success'){
+                        $.notify('Data Has Been Updated Successfully','success');
+                        window.location.href = this.url+'/merch/proforma_invoice';
+                    }else{
+                        $.each(response.data.message, function(index, val) {
+                            $.notify(val, response.data.type);
+                        });
+                    }
+
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
+                    })
+                // this.$emit('submitForm',this.singleBom);
+            }
+
+        },
+
+        showTexModal(s,dIndx,sIndx,tIndx)
+        {
+            this.texModal = '';
+            if(s.shade_id)
+            {
+                this.texModal = dIndx+'-'+sIndx+'-'+tIndx;
+            }else{
+                $.notify("Please select shade first!", 'error');
+            }
+        },
+        totalGarmentsQty()
+        {
+            let total_garments_qty = 0;
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                if(parseFloat(po.qty) > 0 && po.color_name && po.checked)
+                {
+                    total_garments_qty += parseFloat(po.qty);
+                }else{
+                    total_garments_qty += 0;
+                }
+               console.log(po.qty);
+            });
+            this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+            if(parseFloat(total_garments_qty) > parseFloat(this.singleBom.garments_qty))
+            {
+                 $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
+                 this.qtyFlag = true;
+            }
+        },
+        threadGarmentQty(d,orderDeta)
+        {
+            if(isNaN(d.qty) || parseFloat(d.qty) < 0)
+            {
+                d.qty = 0;
+                $.notify("Garment quantity must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let shade_booking_price = 0;
+                let shade_total_value = 0;
+                let total_order_price = orderDeta.orderBom.total_price;
+                let total_booking_price = 0;
+                let total_booking_qty = 0;
+                let total_garments_qty = 0;
+                Object.values(orderDeta.orderPo).forEach((po) => {
+                    if(parseFloat(po.qty) > 0 && po.color_name)
+                    {
+                        total_garments_qty += parseFloat(po.qty);
+                    }else{
+                        total_garments_qty += 0;
+                    }
+                });
+                this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+                orderDeta.orderBom.garments_qty = parseFloat(this.garments_qty).toFixed(4);
+                this.qtyFlag = false;
+                if(parseFloat(this.garments_qty) > parseFloat(this.singleBom.garments_qty))
+                {
+                    this.qtyFlag = true;
+                    $.notify('Total booking garments quantity must be less than or equal to total order garments quantity!','error');
+                }
+                Object.values(d.shades).forEach((s) => {
+                    Object.values(s.tex).forEach((t) => {
+                        if(parseFloat(t.unit_consumption) > 0 && s.shade_id){
+                            let qty = d.qty > 0 ? d.qty : 0;
+                            let len = parseInt(t.length);
+                            let bk_qty = Math.round((d.qty * t.unit_consumption) / len);
+                            t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                            t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                            t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(4);
+                            // if(parseFloat(t.price) > 0)
+                            // {
+                            //     shade_booking_price += parseFloat(t.booking_price);
+                            // }else{
+                            //     shade_booking_price += 0;
+                            // }
+                            if(parseFloat(t.total_value) > 0)
+                            {
+                                shade_total_value += parseFloat(t.total_value);
+                            }else{
+                                shade_total_value += 0;
+                            }
+                        }else{
+                            shade_booking_price += 0;
+                            shade_total_value += 0;
+                        }
+                    });
+                    s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
+                    s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
+                });
+                this.onLoadTotalCalculation();
+
+
+
+            }
+        },
+        unitConsumption(t,qty)
+        {
+            if(isNaN(t.pi_unit_consumption) || parseFloat(t.pi_unit_consumption) < 0)
+            {
+                t.pi_unit_consumption = '';
+                $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let len = parseInt(t.length);
+                let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
+                let bk_qty = Math.round((qty * cons) / len);
+                t.pi_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(2);
+                // console.log(t);
+            }
+
+        },
+        conePrice(t,qty)
+        {
+            if(isNaN(t.pi_price) || parseFloat(t.pi_price) < 0)
+            {
+                t.pi_price = '';
+                $.notify("Booking cone price must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let len = parseInt(t.length);
+                let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
+                if(!t.pi_qty)
+                {
+                    let bk_qty = Math.round((qty * cons) / len);
+                    t.pi_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                }
+
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(2);
+                // console.log(t);
+            }
+
+        },
+        coneConsumption(t,qty)
+        {
+            if(isNaN(t.pi_qty) || parseFloat(t.pi_qty) < 0)
+            {
+                t.pi_qty = '';
+                $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
+
+            }else{
+                let len = parseInt(t.length);
+                let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
+                let bk_qty = Math.round((qty * cons) / len);
+                t.pi_qty = t.pi_qty > 0 ? t.pi_qty : (bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty);
+                // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                t.pi_value = ((t.pi_qty > 0 ? parseFloat(t.pi_qty) : 0) * (t.pi_price > 0 ? parseFloat(t.pi_price) : 0)).toFixed(2);
+                // console.log(t);
+            }
+
+        },
+        closeTexModal(t,s,orderDeta)
+        {
+
+            setTimeout(() => {
+                this.texModal = '';
+            }, 200);
+
+        },
+        confirmTexData(t,s,d,orderDeta)
+        {
+            if(t.brand)
+            {
+                if(t.pi_unit_consumption  || parseFloat(t.pi_unit_consumption) == 0)
+                {
+                    let shade_booking_price = 0;
+                    let shade_total_value = 0;
+                    let shade_booking_qty = 0;
+                    let total_order_price = orderDeta.orderBom.total_price;
+                    let total_booking_price = 0;
+                    let total_booking_qty = 0;
+                    let total_item = 0;
+
+                    //Shade
+                    Object.values(s.tex).forEach((tex) => {
+                        if(parseFloat(tex.pi_unit_consumption) > 0){
+
+                            if(parseFloat(tex.pi_value) > 0)
+                            {
+                                shade_total_value += parseFloat(tex.pi_value);
+                            }else{
+                                shade_total_value += 0;
+                            }
+                        }
+                        if(parseFloat(tex.pi_qty) > 0)
+                        {
+                            shade_booking_qty += parseFloat(tex.pi_qty);
+                        }else{
+                            shade_booking_qty += 0;
+                        }
+                    });
+
+                    s.total_pi_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
+                    s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
+
+                    setTimeout(() => {
+                            this.onLoadTotalCalculation();
+                            this.texModal = '';
+                        }, 200);
+                    // }
+
+                }else{
+                    $.notify("Please insert booking consumption!", 'error');
+                }
+            }else{
+                $.notify("Please select brand!", 'error');
+
+            }
+
+
+        },
+
+        onLoadTotalCalculation()
+        {
+            let total_booking_price = 0;
+            let total_booking_qty = 0;
+            let total_booking_value = 0;
+            Object.values(this.pidata.piDetails[0].po_size_details).forEach((po) => {
+                    Object.values(po.shades).forEach((shade) => {
+                        let shade_total_value = 0;
+                        Object.values(shade.texex).forEach((tex) => {
+                            if(parseFloat(tex.pi_qty) > 0)
+                            {
+                                total_booking_qty += parseFloat(tex.pi_qty);
+                            }else{
+                                total_booking_qty += 0;
+                            }
+                            if(parseFloat(tex.pi_value) > 0)
+                            {
+                                shade_total_value += parseFloat(tex.pi_value);
+                            }else{
+                                shade_total_value += 0;
+                            }
+                        });
+                        if(parseFloat(shade_total_value) > 0)
+                        {
+                            shade.total_pi_value = parseFloat(shade_total_value).toFixed(2);
+                            total_booking_value += parseFloat(shade_total_value);
+                        }else{
+                            shade.total_pi_value = 0;
+                            total_booking_value += 0;
+                        }
+                    });
+            });
+            this.pidata.piDetails[0].pi_qty = parseInt(Math.round(total_booking_qty));
+            this.pidata.piDetails[0].pi_value = parseFloat(total_booking_value).toFixed(2);
+        },
+
+
+    }
+}
+</script>
+
+<style scoped>
+.column_section_content {
+    height: 355px;
+    overflow: auto;
+    width: auto;
+}
+.scolumn_section_content {
+    height: 278px;
+    overflow: auto;
+    width: auto;
+}
+.v-expansion-panel-header {
+    background: white;
+    border: 1px solid #ccc;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+}
+.color-panel .v-expansion-panel-content{
+    position: absolute !important;
+    background: white;
+    z-index: 999;
+    min-width: 100%;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 50%);
+    top: 34px;
+}
+.add-more-icon{
+    position: absolute;
+    top: 35%;
+    left: 3px;
+    font-size: 20px;
+}
+.tex-head{
+    background: #ceebee;
+}
+.toolTip{
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    top: 0;
+    /* height: 170px; */
+    margin: 0 auto;
+    left: 0;
+    background: rgba(0, 0, 0, 0.28);
+    display: block;
+    margin-bottom: 5px;
+    padding: 5px;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all .25s ease-out;
+    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+    border-radius: 5px;
+    text-align: center;
+    z-index:999;
+    border: 1px solid #0badbf;
+    opacity: 1;
+    pointer-events: auto;
+    -webkit-transform: translateY(0px);
+    -moz-transform: translateY(0px);
+    -ms-transform: translateY(0px);
+    -o-transform: translateY(0px);
+    transform: translateY(0px);
+}
+
+.toolTip .tex-modal{
+  top: 100px;
+  width: 900px;
+    margin: 0 auto;
+  background: white;
+  border-radius: 5px;
+}
+
+.toolTip input{
+    z-index:9999;
+}
+
+.bg-yellow{
+    background-color:yellow;
+}
+</style>

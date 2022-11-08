@@ -143,7 +143,7 @@ class PIController extends Controller
         ->first();
 
         $piDetails = DB::table('cm_pi_details as p')
-            ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name')
+            ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name','o.order_code')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
             ->leftJoin('mr_supplier as s','p.mr_supplier_sup_id','=','s.sup_id')
             ->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')
@@ -336,7 +336,7 @@ class PIController extends Controller
         })->filter();
 
         $pi_master->piDetails = $piDetails;
-        $pi_master->item = collect($piDetails)->first()->item_name;
+        $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         return view('merch.pi.edit',compact('data'));

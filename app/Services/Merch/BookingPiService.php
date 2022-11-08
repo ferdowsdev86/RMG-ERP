@@ -274,6 +274,7 @@ class BookingPiService
                 "unit_id" => $input->booking_master->unit_id,
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
                 "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
+                "booking_master_id" => $input->booking_master->id,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             // process pi master
@@ -519,7 +520,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = json_decode($request->inputs);
-        
+
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
             // foreach ($input->data as $bookData) {

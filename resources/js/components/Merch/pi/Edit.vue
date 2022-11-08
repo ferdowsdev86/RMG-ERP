@@ -36,7 +36,7 @@
                             <div v-else-if="pidata.item_name === 'Zipper' || pidata.item_name === 'Hidden Zipper'">
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
-                                        <ZipperComponentEdit  :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" @submitForm="submitFormData" />
+                                        <ZipperComponentEdit  :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes" :pi_categories="pi_categories" />
                                     </div>
                                 </div>
                             </div>

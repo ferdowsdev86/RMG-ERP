@@ -328,7 +328,10 @@ class SalesContractController extends Controller
     public function filterOrderListDateWise(Request $request)
     {
 
+        // dd();
+
         $list = "";
+        $contractOrderIds= [];
 
         $query = DB::table('mr_order_entry AS m')
             ->select(
@@ -386,7 +389,7 @@ class SalesContractController extends Controller
             return $q;
         });
 
-        $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+        $list = view('merch.salescontract.sales_contract_order_list', compact('orderList','contractOrderIds'))->render();
         return $list;
     }
 

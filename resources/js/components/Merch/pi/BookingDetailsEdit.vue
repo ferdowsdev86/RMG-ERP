@@ -67,7 +67,7 @@
                                             <div class="row">
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="order-no" :value="details.order_id" placeholder="Order No" autocomplete="off" readonly>
+                                                        <input type="text" class="form-control" id="order-no" :value="details.order_code" placeholder="Order No" autocomplete="off" readonly>
                                                         <label for="order-no">Order No</label>
                                                     </div>
                                                 </div>
@@ -86,7 +86,7 @@
                                                 </div>
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="uom" :value="details.uom" placeholder="UOM" autocomplete="off" readonly>
+                                                        <input type="text" class="form-control" id="uom" :value="details.uom_name" placeholder="UOM" autocomplete="off" readonly>
                                                         <label for="uom">UOM</label>
                                                     </div>
                                                 </div>

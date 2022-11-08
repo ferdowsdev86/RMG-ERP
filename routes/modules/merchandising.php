@@ -705,6 +705,7 @@ Route::get('merch/proforma_invoice/getPIListData', 'Merch\ProformaInvoice\Profor
 Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\ProformaInvoiceController@checkPi');
 
 Route::post('merch/pi-common-booking', 'Merch\PIController@commonPiStore');
+Route::post('merch/pi-update-common-booking', 'Merch\PIController@commonPiUpdate');
 /*
 *--------------------------------------------------------------
 * PI
@@ -712,6 +713,7 @@ Route::post('merch/pi-common-booking', 'Merch\PIController@commonPiStore');
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('pi', 'PIController');
+	Route::post('pi-data-update', 'PIController@update');
 	Route::get('pi-delete/{id}', 'PIController@piDelete');
 	Route::get('pi-edit/{id}', 'PIController@edit');
 	Route::get('booking-place-info', 'PIController@bookingInfo');

@@ -7,7 +7,7 @@
                         <i class="las la-chevron-left"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                        Edit 
+                        Edit
                     </h5>
                     <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -61,7 +61,7 @@
                                                         <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
                                                     </div>
                                                 </div>
-                                                
+
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
                                                         <input type="hidden" id="supplier_id" class="form-control" v-model="fields.mr_supplier_id" autocomplete="off" />
@@ -221,7 +221,7 @@
                                                     <tbody>
                                                         <tr  v-for="(btb_child,i) in fields.btb_child" :key="i">
                                                             <td>
-                                                                <button v-if="btb_child.amend_no" type="button" class="btn btn-xs btn-primary text-white mr-2"
+                                                                <button type="button" class="btn btn-xs btn-primary text-white mr-2"
                                                                     data-toggle="tooltip" data-placement="top" :title="`Add ${btb_child.amend_no} Amendmend Information`"
                                                                     @click="editRow(btb_child,i)"
                                                                     ><i
@@ -324,37 +324,37 @@
                                                     <input type="text" id="lc_open_charge" class="form-control text-right" style="width: 110px;" v-model="fields.lc_open_charge" autocomplete="off" />
                                                     <small v-if="errors.lc_open_charge" class="text-danger">{{ errors.lc_open_charge[0] }}</small>
                                                 </div>
-                                            
+
                                                 <div class="form-group has-float-label pb-3">
                                                     <label for="stamp_charge" >Stamp BDT</label>
                                                     <input type="text" id="stamp_charge" class="form-control text-right" style="width: 110px;" v-model="fields.stamp_charge" autocomplete="off" />
                                                     <small v-if="errors.stamp_charge" class="text-danger">{{ errors.stamp_charge[0] }}</small>
                                                 </div>
-                                            
+
                                                 <div class="form-group has-float-label pb-3">
                                                     <label for="credit_report_charge" >Credit Report USD</label>
                                                     <input type="text" id="credit_report_charge" class="form-control text-right" style="width: 140px;" v-model="fields.credit_report_charge" autocomplete="off" />
                                                     <small v-if="errors.credit_report_charge" class="text-danger">{{ errors.credit_report_charge[0] }}</small>
                                                 </div>
-                                            
+
                                                 <div class="form-group has-float-label pb-3">
                                                     <label for="vat_on_credit_report_charge" >Vat on Credit BDT</label>
                                                     <input type="text" id="vat_on_credit_report_charge" class="form-control text-right" style="width: 135px;" v-model="fields.vat_on_credit_report_charge" autocomplete="off" />
                                                     <small v-if="errors.vat_on_credit_report_charge" class="text-danger">{{ errors.vat_on_credit_report_charge[0] }}</small>
                                                 </div>
-                                            
+
                                                 <div class="form-group has-float-label pb-3">
                                                     <label for="lc_clause_charge" >LC Clause BDT</label>
                                                     <input type="text" id="lc_clause_charge" class="form-control text-right" style="width: 120px;" v-model="fields.lc_clause_charge" autocomplete="off" />
                                                     <small v-if="errors.lc_clause_charge" class="text-danger">{{ errors.lc_clause_charge[0] }}</small>
                                                 </div>
-                                            
+
                                                 <div class="form-group has-float-label pb-3">
                                                     <label for="dc_amendment_charge" >DC Amendment</label>
                                                     <input type="text" id="dc_amendment_charge" class="form-control text-right" style="width: 130px;" v-model="fields.dc_amendment_charge" autocomplete="off" />
                                                     <small v-if="errors.dc_amendment_charge" class="text-danger">{{ errors.dc_amendment_charge[0] }}</small>
                                                 </div>
-                                        
+
                                                 <div class="form-group has-float-label pb-3">
                                                     <label for="minimum_charge" >Minimum</label>
                                                     <input type="text" id="minimum_charge" class="form-control text-right" style="width: 100px;" v-model="fields.minimum_charge" autocomplete="off" />
@@ -412,58 +412,58 @@
                                             <input type="text" id="exchange_rate" class="form-control text-right" v-model="editRowData.exchange_rate" autocomplete="off" />
                                             <label for="exchange_rate">Exchange Rate</label>
                                         </div>
-                                    </div> 
+                                    </div>
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-required has-float-label">
                                             <v-select v-model="editRowData.credit_report" :options="credit_report" ></v-select>
                                             <label for="credit_report">Credit Report</label>
                                         </div>
                                         <small v-if="errorsRow.credit_report" class="text-danger">{{ errorsRow.credit_report }}</small>
-                                    </div> 
+                                    </div>
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-required has-float-label">
                                             <v-select id="currency_id" v-model="editRowData.currency_id" :options="amend_currencies" label="currency_name" :reduce="currency=>currency.id" placeholder="Select Currency"></v-select>
                                             <label for="currency_id">Currency</label>
                                         </div>
                                         <small v-if="errorsRow.currency_id" class="text-danger">{{ errorsRow.currency_id }}</small>
-                                    </div> 
+                                    </div>
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="fields.lc_status === 'Foreign'">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="marine_cover_no" class="form-control" v-model="editRowData.marine_cover_no" autocomplete="off"  />
                                             <label for="marine_cover_no">Marine Cover No.</label>
                                         </div>
-                                    </div> 
+                                    </div>
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="fields.lc_status === 'Foreign'">
                                         <div class="form-group has-float-label">
                                             <input type="date" id="marine_cover_date" class="form-control" v-model="editRowData.marine_cover_date" autocomplete="off"  />
                                             <label for="marine_cover_date">Marine Cover Date</label>
                                         </div>
-                                    </div> 
+                                    </div>
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="lca_no" class="form-control" v-model="editRowData.lca_no" autocomplete="off" />
                                             <label for="lca_no">LCA No.</label>
                                         </div>
-                                    </div> 
+                                    </div>
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-required has-float-label">
                                             <input type="date" id="last_ship_date" class="form-control" v-model="editRowData.last_ship_date" autocomplete="off" />
                                             <label for="last_ship_date">Last Shipment Date</label>
                                         </div>
                                         <small v-if="errorsRow.last_ship_date" class="text-danger">{{ errorsRow.last_ship_date }}</small>
-                                    </div> 
+                                    </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-required has-float-label">
                                             <input type="date" id="expiry_date" class="form-control" v-model="editRowData.expiry_date" autocomplete="off" />
                                             <label for="expiry_date">Expiry Date</label>
                                         </div>
                                         <small v-if="errorsRow.expiry_date" class="text-danger">{{ errorsRow.expiry_date }}</small>
-                                    </div> 
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="editRowDataModal = false">Close</button> 
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="editRowDataModal = false">Close</button>
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="updateRowData()">Save</button>
                         </div>
                     </form>
@@ -626,8 +626,8 @@ export default {
 
         setAmendAmount(i){
             if (this.fields.btb_child[i].amend_reason) {
-                this.fields.btb_child[i].amount = this.fields.btb_child[i].amend_value;
-                thid.calculateTotalValue();
+                this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
+                this.calculateTotalValue();
             }
         },
         calculateTotalValue()
@@ -640,9 +640,9 @@ export default {
                 }else{
                     sum_value += item.amount ? parseFloat(item.amount) : 0;
                 }
-                
+
             });
-            this.fields.total_amend_amount = sum_value;
+            this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
         },
 
         updateData(){
@@ -650,7 +650,7 @@ export default {
             .then(res => {
                 if(res.data.status === true)
                 {
-                    
+
                     $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                     this.$emit('update',res.data);
                 }else{
@@ -663,7 +663,7 @@ export default {
         },
         setAmendAmount(i)
         {
-            this.fields.btb_child[i].amount = this.fields.btb_child[i].amend_value;
+            this.fields.btb_child[i].amount = parseFloat(this.fields.btb_child[i].amend_value).toFixed(2);
             this.calculateTotalValue();
         },
         editRow(btb_child,index)
@@ -678,7 +678,7 @@ export default {
             }else{
                  $.notify('Fill up amendmend information first!','error');
             }
-            
+
         },
         updateRowData()
         {
@@ -722,10 +722,10 @@ export default {
             }else{
                 $.notify('Fill up the required field!','error');
             }
-            
+
         },
     }
-    
+
 }
 </script>
 

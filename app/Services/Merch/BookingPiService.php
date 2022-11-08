@@ -3,13 +3,13 @@
 namespace App\Services\Merch;
 
 use App\Models\Commercial\CmPiMaster;
-use DB, Validator;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\CmPiSizeDetail;
-use App\Models\Merch\MrSupplierShade;
-use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\CmPiZipperDetail;
+use App\Models\Merch\MrSupplierShade;
 use App\Repository\Merch\BookingPiRepository;
+use DB, Validator;
+use Illuminate\Support\Facades\Cache;
 
 class BookingPiService
 {
@@ -722,16 +722,19 @@ class BookingPiService
             //         $total_pi_value += $details->total_req_value??0;
             //     }
             // }
+
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","remarks",
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
+                "booking_master_id" => $input->booking_master->id,
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
                 "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
-
+            $getUom = uom_by_id();
+            
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // $pi_master_id = 1;
@@ -747,6 +750,7 @@ class BookingPiService
             }
             $flag = 0;
             $hsCode = '';
+
             foreach ($input->data as $bookingdetails) {
                 if($flag == 0 && isset($bookingdetails->hs_code)){
                     $flag = 1;
@@ -773,7 +777,7 @@ class BookingPiService
                         'size'=>$bookingdetail->size,
                         'consumption'=>$bookingdetail->total_pi_consumption,
                         'bk_consumption'=>$bookingdetail->total_booking_consumption,
-                        'uom'=>$bookingdetail->uom,
+                        'uom'=>collect($getUom)->where('measurement_name', $bookingdetail->uom)->pluck('id')->first()??'',
                         'req_qty'=>$bookingdetail->precost_req_qty,
                         'booking_qty'=>$bookingdetail->total_booking_require_qty,
                         'currency'=>$bookingdetail->currency,
@@ -782,7 +786,8 @@ class BookingPiService
                         'pi_unit_price'=> $bookingdetail->pi_unit_price,
                         'bk_unit_price'=> $bookingdetail->booking_unit_price,
                         'bk_value'=> $bookingdetail->total_booking_value,
-                        'pi_value'=> $bookingdetail->booking_value
+                        'pi_value'=> $bookingdetail->booking_value,
+                        'garments_qty' => $bookingdetail->booking_gatments_qty
                     ]);
 
                     if($bookingdetail->depends_on == '1'){
@@ -796,6 +801,7 @@ class BookingPiService
                                     'clr_id' => $po->clr_id,
                                     'bk_unit_consumption' => $po->bk_unit_consumption,
                                     'pi_unit_consumption' => $po->booking_consumption,
+                                    'garment_qty' => $po->qty,
                                     'bk_unit_price' => $po->bk_unit_price,
                                     'pi_price' => $po->booking_unit_price,
                                     'bk_qty' => $po->bk_qty,
@@ -820,6 +826,7 @@ class BookingPiService
                                     'bk_unit_price' => $po->bk_unit_price,
                                     'pi_price' => $po->booking_unit_price,
                                     'bk_qty' => $po->bk_qty,
+                                    'garment_qty' => $po->qty,
                                     'pi_qty' => $po->booking_qty,
                                     'bk_value' => $po->bk_value,
                                     'pi_value' => $po->booking_value,
@@ -838,6 +845,7 @@ class BookingPiService
                                         'po_id' => $value->po_id,
                                         'clr_id' => $po->clr_id,
                                         'size_id' => $value->mr_product_size_id,
+                                        'garment_qty' => $po->qty,
                                         'bk_unit_consumption' => $value->bk_unit_consumption,
                                         'pi_unit_consumption' => $value->booking_consumption,
                                         'bk_unit_price' => $value->bk_unit_price,
@@ -863,6 +871,124 @@ class BookingPiService
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
+            $data['url'] = url("merch/proforma_invoice");
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'][] = $e->getMessage();
+            return response($data);
+        }
+    }
+
+    public function piCommonUpdateProcess($request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $input = $request->all();
+        
+            $total_pi_qty = 0.00;
+            $total_pi_value = 0.00;
+            
+            // process pi master
+            $pi = CmPiMaster::findOrFail($input['id']);
+            
+            $pi_master_id = $pi->id;
+            
+            $flag = 0;
+            foreach ($input['piDetails'] as $bookingdetail) {
+                $total_pi_qty += $bookingdetail['pi_qty'];
+                $total_pi_value += $bookingdetail['pi_value'];
+                DB::table('cm_pi_details')
+                ->where('id', $bookingdetail['id'])
+                ->update([
+                    'hs_code'=>$bookingdetail['hs_code'],
+                    'consumption'=>$bookingdetail['consumption'],
+                    'pi_qty'=> $bookingdetail['pi_qty'],
+                    'pi_unit_price'=> $bookingdetail['pi_unit_price'],
+                    'pi_value'=> $bookingdetail['pi_value']
+                ]);
+
+                if($bookingdetail['depends_on'] == '1'){
+                    foreach ($bookItemdetails['po_size_details'] as $key => $po) {
+                        if($po['pi_qty'] > 0){
+                            DB::table('cm_pi_size_details')
+                            ->where('id', $po['id'])
+                            ->update([
+                                'pi_unit_consumption' => $po['pi_unit_consumption'],
+                                'pi_price' => $po['pi_price'],
+                                'pi_qty' => $po['pi_qty'],
+                                'pi_value' => $po['pi_value'],
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+
+                    }
+                }
+                // else if($bookingdetail['depends_on'] == '2'){
+                //     foreach ($bookItemdetails->poSize as $key => $po) {
+                //         DB::table('cm_pi_size_details')
+                //             ->insert([
+                //                 'cm_pi_master_id' => $pi_master_id,
+                //                 'cm_pi_details_id'=>$pi_details_id,
+                //                 'po_id' => $po->po_id,
+                //                 'size_id' => $po->mr_product_size_id,
+                //                 'bk_unit_consumption' => $po->bk_unit_consumption,
+                //                 'pi_unit_consumption' => $po->booking_consumption,
+                //                 'bk_unit_price' => $po->bk_unit_price,
+                //                 'pi_price' => $po->booking_unit_price,
+                //                 'bk_qty' => $po->bk_qty,
+                //                 'garment_qty' => $po->qty,
+                //                 'pi_qty' => $po->booking_qty,
+                //                 'bk_value' => $po->bk_value,
+                //                 'pi_value' => $po->booking_value,
+                //                 'created_at' => date('Y-m-d H:i:s')
+                //             ]);
+                //     }
+                // }
+                // else if($bookingdetail['depends_on'] == '3'){
+                //     foreach ($bookItemdetails->orderPo as $key => $po) {
+                //         foreach ($po->poSize as $key => $value) {
+                //             if(!empty($value->booking_consumption) && !empty($value->booking_unit_price) && !empty($value->booking_qty))
+                //             {
+                //                 DB::table('cm_pi_size_details')
+                //                 ->insert([
+                //                     'cm_pi_master_id' => $pi_master_id,
+                //                     'cm_pi_details_id'=>$pi_details_id,
+                //                     'po_id' => $value->po_id,
+                //                     'clr_id' => $po->clr_id,
+                //                     'size_id' => $value->mr_product_size_id,
+                //                     'garment_qty' => $po->qty,
+                //                     'bk_unit_consumption' => $value->bk_unit_consumption,
+                //                     'pi_unit_consumption' => $value->booking_consumption,
+                //                     'bk_unit_price' => $value->bk_unit_price,
+                //                     'pi_price' => $value->booking_unit_price,
+                //                     'bk_qty' => $value->bk_qty,
+                //                     'pi_qty' => $value->booking_qty,
+                //                     'bk_value' => $value->bk_value,
+                //                     'pi_value' => $value->booking_value,
+                //                     'created_at' => date('Y-m-d H:i:s')
+                //                 ]);
+                //             }
+                //         }
+
+                //     }
+                // }
+            }
+
+            $pi->update([
+                "total_pi_qty" => $total_pi_qty, 
+                "total_pi_value" => $total_pi_value,
+                "pi_no" => $input['pi_no'],
+                "pi_date" => $input['pi_date'],
+                "pi_category" => $input['pi_category'],
+                "ship_mode" => $input['ship_mode'],
+                'updated_by' => auth()->user()->id
+            ]);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'][] = 'Successfully Update';
             $data['url'] = url("merch/proforma_invoice");
             return response($data);
         } catch (\Exception $e) {

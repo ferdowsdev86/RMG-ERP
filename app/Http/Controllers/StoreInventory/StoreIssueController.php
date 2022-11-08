@@ -5,7 +5,9 @@ namespace App\Http\Controllers\StoreInventory;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Support\Collection;
+use App\Models\StoreInventory\StoreInventoryRequisition;
 use DB;
+use App\User;
 use Illuminate\Http\Request;
 
 class StoreIssueController extends Controller
@@ -26,6 +28,42 @@ class StoreIssueController extends Controller
     {
         //
     }
+
+    public function issue()
+    {
+        //
+        $getRequisition = [];
+     
+        return view('store_inventory.issue.list',compact('getRequisition'));
+    }
+
+    public function issueList()
+    {
+        //
+        $buyer = buyer_by_id();
+        $getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
+            ->select('r.*', 's.stl_no', 'o.order_code')
+            ->where('r.delivery_status', '=', 1)
+            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->get();
+        $itemCat = item_category_by_id();
+        $user = DB::table('users')->pluck('name', 'id');
+       
+        $getRequisition = collect($getRequisition)
+            ->map(function($q)use($buyer, $itemCat, $user){
+                $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
+                $q->item_category = $itemCat[$q->item_type]->mcat_name??'';
+                $q->approval_name = $user[$q->approve_by]??'';
+                return $q;
+            });
+
+        $perPage = $request->itemsPerPage??10;
+        // dd($getRequisition);
+        return (new Collection($getRequisition))->paginate($perPage);
+    }
+
+    
 
     /**
      * Show the form for creating a new resource.

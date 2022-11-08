@@ -1,4 +1,4 @@
-@extends('store.layout')
+@extends('store_inventory.layout')
 @section('title', 'Store Issue List')
 @section('main-content')
 <div class="main-content">
@@ -7,7 +7,7 @@
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="#"> Store </a>
+                    <a href="#">Store Inventory</a>
                 </li>
                 <li>
                     <a href="#"> Issue {{ $type??'' }}</a>
@@ -16,8 +16,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <store-issue-list :dbdata="{{ json_encode($issue_data) }}" :type="{{ json_encode($type??'') }}" :status="{{ json_encode($typeStatus??'0') }}" />
-
+        <store-inv-issue-list :dbdata="{{ json_encode($getRequisition) }}" />
     </div>
 </div>
 

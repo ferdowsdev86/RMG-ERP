@@ -137,7 +137,7 @@
                         </td>
 
                         <td class="text-center sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.bk_value).toFixed(4) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.bk_value).toFixed(2) }}</a>
                         </td>
                     </tr>
 
@@ -172,7 +172,7 @@
                                     <td  style="padding-top: 15px;" :class="data.pi_qty === true ? 'table-danger' : 'table-warning'">
                                         <input type="number" step="any" class="form-control cursor-pointer text-center bg-white" v-model="data.pi_qty"  @input="zipperBookingQty(data,orderDeta,d)">
                                     </td>
-                                    <td class="text-right"  style="padding-top: 15px;">{{ parseFloat(data.pi_value).toFixed(4) }}</td>
+                                    <td class="text-right"  style="padding-top: 15px;">{{ parseFloat(data.pi_value).toFixed(2) }}</td>
                                 </tr>
                             </template>
                         </template>
@@ -201,7 +201,7 @@
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold"
                             :class="parseFloat(orderDeta.bk_value) < parseFloat(orderDeta.pi_value) ? 'text-danger' : ''"
-                            data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.pi_value).toFixed(4) }}</a>
+                            data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.pi_value).toFixed(2) }}</a>
                         </td>
                     </tr>
 
@@ -294,6 +294,7 @@ export default {
                 .then(response => {
                     $('.app-loader').hide();
                     if(response.data.type === 'success'){
+                        $.notify('Data Has Been Updated Successfully','success');
                         window.location.href = this.url+'/merch/proforma_invoice';
                     }else{
                         $.each(response.data.message, function(index, val) {
@@ -323,7 +324,7 @@ export default {
                     let total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseFloat(data.pi_qty) : 0);
                     data.total_pi_price = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0);
                     data.pi_price_variation = (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0) - (data.pi_price > 0 ? parseFloat(data.pi_price) : 0);
-                    data.pi_value = parseFloat(total_value).toFixed(4);
+                    data.pi_value = parseFloat(total_value).toFixed(2);
 
                     this.calculateAllData();
 
@@ -342,7 +343,7 @@ export default {
                 data.total_pi_price = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0);
                 data.pi_price_variation = (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0) - (data.pi_price > 0 ? parseFloat(data.pi_price) : 0);
                 let total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseFloat(data.pi_qty) : 0);
-                data.pi_value = parseFloat(total_value).toFixed(4);
+                data.pi_value = parseFloat(total_value).toFixed(2);
 
                 this.calculateAllData();
             }
@@ -356,7 +357,7 @@ export default {
                     $.notify("Booking qty must be numeric value and greater than 0!", "error");
                 }
                 let total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseInt(data.pi_qty) : 0);
-                data.pi_value = parseFloat(total_value).toFixed(4);
+                data.pi_value = parseFloat(total_value).toFixed(2);
                 this.calculateAllData();
             }
         },
@@ -411,7 +412,7 @@ export default {
             this.pidata.piDetails[0].total_pi_price_variation = (parseFloat(total_piprice) - parseFloat(this.pidata.piDetails[0].pi_unit_price)).toFixed(4);
 
             this.pidata.piDetails[0].total_pi_qty = parseInt(Math.round(total_pi_qty));
-            this.pidata.piDetails[0].pi_value = parseFloat(total_pi_value).toFixed(4);
+            this.pidata.piDetails[0].pi_value = parseFloat(total_pi_value).toFixed(2);
             this.pidata.piDetails[0].pi_consumption = parseFloat(total_piconsumption).toFixed(4);
 
             if (parseFloat(total_booking_price).toFixed(4) < parseFloat(total_piprice).toFixed(4)) {

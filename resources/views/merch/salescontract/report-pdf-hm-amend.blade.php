@@ -163,7 +163,13 @@
                      </span>
                   </p>
                </td>  
-               <td></td>
+               <td>
+                  @foreach($removed_po as $remvPo)
+                  <p style="margin:0;padding:0; width:100%">
+                     <span style="text-align: left; width: 20%; white-space: wrap;">{{ $remvPo }}
+                  </p>
+                  @endforeach
+               </td>
             </tr>
             <tr>
                <td class="vertical-align-center">Total Quantity</td>
@@ -233,7 +239,7 @@
             <tr>
                <td  style=" width:75%; ">
                <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
-     
+                  <img src="{{ public_path('assets/commercial/images/signature/HnMSigntature.png')}}" width="130" height="65" alt="No Image">
                </div>
                  <hr style="border: 1px dotted; black; width:23%; padding:0px; margin:0px;">
                   For and on behalf of :<br>

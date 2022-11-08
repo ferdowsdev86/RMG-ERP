@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        //return $this->aqlBillCheck();
+        // return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3238,86 +3238,26 @@ class TestXYZController extends Controller
         return 'success';
     }
 
-    public function buyerSalaryProcess($value = '')
+    public function buyerSalaryProcess($value='')
     {
-
-        // $as_id = 3769;
-        // $maxDay = 28;
-        // $yearMonth = '2022-02';
-        // $getEmployee = DB::table('hr_as_basic_info')->where('as_id', $as_id)->first();
-        // $start_date = '';
-        // $end_date = '';
-        // if($getEmployee->as_gender == 'Female'){
-        //     $getMLeave = DB::table('hr_leave')
-        //         ->select('leave_ass_id', 'leave_type', 'leave_from', 'leave_to')
-        //         ->where('leave_ass_id', $getEmployee->associate_id)
-        //         ->where('leave_type', 'Maternity')
-        //         ->where(function($q) use($yearMonth) {
-        //             $q->where(DB::raw('DATE_FORMAT(leave_from, "%Y-%m")'), $yearMonth);
-        //             $q->orWhere(DB::raw('DATE_FORMAT(leave_to, "%Y-%m")'), $yearMonth);
-        //         })
-        //         ->first();
-        //     if($getMLeave != null){
-        //         if(date('Y-m', strtotime($getMLeave->leave_from)) == $yearMonth){
-        //             $end_date = date('Y-m-d', strtotime('-1 day', strtotime($getMLeave->leave_from)));
-        //             $maxDay = date('d', strtotime($end_date));
-        //         }else{
-        //             $start_date = date('Y-m-d', strtotime('+1 day', strtotime($getMLeave->leave_to)));
-        //             $maxDay = (date('t', strtotime($yearMonth.'-01')) - date('d', strtotime($start_date))) + 1;
-        //         }
-        //         $partial = 1;
-        //     }
-        // }
-
-        // $value = [];
-        // $value['as_doj'] = $getEmployee->as_doj;
-        // $value['totalDay'] = $maxDay;
-        // $value['yearMonth'] = $yearMonth;
-        // $value['as_status'] = $getEmployee->as_status;
-        // $value['as_status_date'] = $getEmployee->as_status_date;
-
-        // $empStartEnd = $this->att->getEmployeeMonthStartNEndInfo($value);
-        // $partial = $empStartEnd['partial'];
-        // $maxDay = $empStartEnd['totalDay'];
-        // $start_date = $empStartEnd['firstDayMonth'];
-        // $end_date = $empStartEnd['lastDayMonth'];
-        // $empdojMonth = $empStartEnd['empdojMonth'];
-        // $att = DB::table('hr_buyer_att_ceil2')
-        //     ->select(
-        //         DB::raw('SUM(ot_hour) as ot'),
-        //         DB::raw('COUNT(*) as days'),
-        //         DB::raw('COUNT(CASE WHEN att_status = "p" THEN 1 END) AS present'),
-        //         DB::raw('COUNT(CASE WHEN att_status = "a" THEN 1 END) AS absent'),
-
-        //         DB::raw('COUNT(CASE WHEN att_status = "l" THEN 1 END) AS leaves'),
-
-        //         DB::raw('COUNT(CASE WHEN att_status = "h" THEN 1 END) AS holiday'),
-        //         DB::raw('COUNT(CASE WHEN late_status =1 THEN 1 END) AS late'),
-        //         DB::raw('COUNT(CASE WHEN remarks ="HD" THEN 1 END) AS halfday')
-        //     )
-        //     ->where('in_date', '>=', $start_date)
-        //     ->where('in_date', '<=', $end_date)
-        //     ->where('as_id', $as_id)
-        //     ->first();
-
-        // $present = $att->present ?? 0;
-        // $leave = $att->leaves ?? 0;
-        // $holiday = $att->holiday ?? 0;
-        // $absent = $maxDay - ($present + $leave + $holiday);
-        // dd($present, $leave, $holiday, $absent);
-
         $buyerId = 8; //3 = ceil2, 4 = ceil4, 8 =ceil
-
+        
         $insert = [
-            20922,
+            14863,
+            14563,
+            12259,
+            12350,
+            24601,
+            16360,
+            25405
         ];
-        $date = '2022-02-01';
+        $date = '2022-07-01';
 
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $queue = (new ProcessBuyerSalary($buyer, date('m', strtotime($date)), date('Y', strtotime($date)), ($insert)))
-            ->onQueue('buyersalary')
-            ->delay(Carbon::now()->addSeconds(2));
+        ->onQueue('buyersalary')
+        ->delay(Carbon::now()->addSeconds(2));
         dispatch($queue);
     }
     public function otIncreNonOtEmp($value = '')

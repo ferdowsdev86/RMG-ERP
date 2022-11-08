@@ -108,6 +108,13 @@ class PIController extends Controller
         return $this->bookingPiService->piCommonStoreProcess($request);
     }
 
+    public function commonPiUpdate(Request $request)
+    {
+        $result['type'] = 'error';
+        
+        return $this->bookingPiService->piCommonUpdateProcess($request);
+    }
+
     /**
      * Display the specified resource.
      *
@@ -1244,7 +1251,7 @@ class PIController extends Controller
             $pi = CmPiMaster::findOrFail($id);
             // booking update
             DB::table('mr_booking_masters')
-                ->where('id', $pi->booking_id)
+                ->where('id', $pi->booking_master_id)
                 ->update(['status'=>0]);
             // 
             DB::table('cm_pi_zipper_details')

@@ -318,6 +318,15 @@ class BookingPiService
                         $pi_unit_price = $bookingdetail->pi_unit_price;
                     }
 
+                    $uom = $bookingdetail->uom;
+                    if($bookingdetail->item_name == 'Zipper' || $bookingdetail->item_name == 'Hidden Zipper')
+                    {
+                        $uom = 7;
+                    }else if($bookingdetail->item_name == 'Thread')
+                    {
+                        $uom = 8;
+                    }
+
                     $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                         'pi_id'=>$pi_master_id,
                         'hs_code'=>$input->hs_code??'',
@@ -333,7 +342,7 @@ class BookingPiService
                         'size'=>$bookingdetail->size,
                         'consumption'=>$bookingdetail->total_pi_consumption,
                         'bk_consumption'=>$bookingdetail->total_booking_consumption,
-                        'uom'=>$bookingdetail->uom,
+                        'uom'=>$uom,
                         'req_qty'=>$order_booking_qty,
                         'booking_qty'=>$order_booking_qty,
                         'currency'=>$bookingdetail->currency,

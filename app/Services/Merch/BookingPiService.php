@@ -318,6 +318,15 @@ class BookingPiService
                         $pi_unit_price = $bookingdetail->pi_unit_price;
                     }
 
+                    $uom = $bookingdetail->uom;
+                    if($bookingdetail->item_name == 'Zipper' || $bookingdetail->item_name == 'Hidden Zipper')
+                    {
+                        $uom = 7;
+                    }else if($bookingdetail->item_name == 'Thread')
+                    {
+                        $uom = 8;
+                    }
+
                     $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                         'pi_id'=>$pi_master_id,
                         'hs_code'=>$input->hs_code??'',
@@ -333,7 +342,7 @@ class BookingPiService
                         'size'=>$bookingdetail->size,
                         'consumption'=>$bookingdetail->total_pi_consumption,
                         'bk_consumption'=>$bookingdetail->total_booking_consumption,
-                        'uom'=>$bookingdetail->uom,
+                        'uom'=>$uom,
                         'req_qty'=>$order_booking_qty,
                         'booking_qty'=>$order_booking_qty,
                         'currency'=>$bookingdetail->currency,
@@ -342,7 +351,8 @@ class BookingPiService
                         'pi_unit_price'=> $pi_unit_price,
                         'bk_unit_price'=> $booking_unit_price,
                         'bk_value'=> $bookingdetail->total_booking_value,
-                        'pi_value'=> $bookingdetail->total_pi_value
+                        'pi_value'=> $bookingdetail->total_pi_value,
+                        'garments_qty'=>$bookingdetail->garments_qty??'',
                     ]);
 
                     if($bookingdetail->item_name == 'Thread'){
@@ -578,6 +588,7 @@ class BookingPiService
 
                     $pi_details = DB::table('cm_pi_details')->where('id',$pi_data->id)->update([
                         'hs_code'=>$input->hs_code??'',
+                        'garments_qty'=>$pi_data->garments_qty??'',
                         'consumption'=>$pi_data->pi_consumption,
                         'uom'=>$uom,
                         'pi_qty'=> $pi_data->total_pi_qty,
@@ -1381,9 +1392,9 @@ class BookingPiService
                                         $sg->total_value = number_format($sg->booking_qty * $sg->booking_price, 4, '.', '');
                                         $sg->booking_consumption = $sg->unit_consumption;
 
-                                        $sg->pi_unit_price = $sg->booking_price;
-                                        $sg->pi_price = $sg->booking_price;
-                                        $sg->total_pi_price = $sg->total_booking_price;
+                                        $sg->pi_unit_price = number_format($sg->booking_price, 4, '.', '');
+                                        $sg->pi_price = number_format($sg->booking_price, 4, '.', '');
+                                        $sg->total_pi_price = number_format($sg->total_booking_price, 4, '.', '');
                                         $sg->pi_price_variation = $sg->pi_price - $sg->pi_unit_price;
                                         $sg->pi_qty = $sg->booking_qty;
                                         $sg->pi_value = number_format($sg->pi_qty * $sg->pi_price, 4, '.', '');

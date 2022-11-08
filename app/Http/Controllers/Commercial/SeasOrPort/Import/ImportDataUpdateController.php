@@ -192,11 +192,29 @@ class ImportDataUpdateController extends Controller
             return $data;
         }else{
             $inp_val = ($request->fab_qty??0)+($request->acc_qty??0);
-            $totalValue =  (double)DB::table('mbmcomm.import_master AS a')
+            $master_info =DB::table('mbmcomm.import_master AS a')
             ->join('mbmcomm.btb_master as b', 'a.btb_master_id', 'b.id')
-            ->where('a.id', $request->import_master_id)->select('b.total_amend_amount')->first()->total_amend_amount ?? 0;
-            if($inp_val > $totalValue){
-                $data['message'] = 'Quantity exced total Quantity!';
+            ->where('a.id', $request->import_master_id)->select('b.total_amend_amount', 'a.btb_master_id')->first();
+            
+            $totalValue =  (double)$master_info->total_amend_amount ?? 0;
+
+            $totalQtyValue =  (double)DB::table('mbmcomm.btb_child_pi as btb_pi')
+            ->join('cm_pi_master as pi', 'btb_pi.cm_pi_master_id', 'pi.id')
+            ->where('btb_pi.btb_master_id', $master_info->btb_master_id)
+            ->select(
+                DB::raw('SUM(pi.total_pi_qty) as pi_qty')
+            )
+            ->first()->pi_qty ?? 0;
+
+            $inp_pkg_value = (double)$request->pkg_value;
+
+            if($inp_val > $totalQtyValue){
+                $data['message'] = 'Quantity exced total Quantity! Total Qty = '.$totalQtyValue;
+                $data['type'] = 'error';
+                return $data;
+            }
+            if($inp_pkg_value > $totalValue){
+                $data['message'] = 'Consignment Value exced total Value! Total Value = '.$totalValue ;
                 $data['type'] = 'error';
                 return $data;
             }
@@ -227,13 +245,11 @@ class ImportDataUpdateController extends Controller
                 'sg_no' => $request->sg_no,
                 'fab_qty' => $request->fab_qty,
                 'fab_uom_id' => $request->f_uom,
-                'fab_value' => $request->fab_value,
                 'transp_doc_date' => $request->doc_date,
-                'fab_currency_id' => $request->f_currency,
                 'acc_qty' => $request->acc_qty,
                 'acc_uom_id' => $request->acc_uom,
-                'acc_value' => $request->acc_value,
-                'acc_currency_id' => $request->acc_currency,
+                'pkg_value' => $request->pkg_value,
+                'pkg_currency_id' => $request->pkg_currency_id,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->feeder_vessel,
 

@@ -68,6 +68,10 @@
          vertical-align: top;
          padding: 3px 10px;
          }
+
+         .border-1p-black{
+            border: 1px solid #000 !important;
+         }
         
        
   </style>
@@ -87,7 +91,7 @@
   </div>
   <div id="content">
   <h3 class="text-center" style="padding:0px; margin:0px;"> <u>CONTRACT</u></h3>
-  <table class="table table-borderless " style="line-height: 1.0px;width:100%;">
+  <table class="table table-borderless" style="line-height: 1.0px;width:100%;">
                <tbody>
                   <tr>
                      <td class="text-left" font-size: 10px;> 
@@ -106,19 +110,19 @@
                {!! $sales->buyer_terms_conditions_one !!}
             </div>
    
-            <table class="table table-bordered finish-goods" style="width:100%;">
-               <thead>
+            <table class="table table-bordered finish-goods " style="width:100%;">
+               <thead >
                   <tr>
-                  <th style="width:5%">SL</th>
-                     <th style="width:15%">Order No.</th>
-                     <th style="width:25%">Garments Description</th>
-                     <th style="width:15%">Qty</th>
+                  <th style="width:5%" class="border-1p-black">SL</th>
+                     <th class="border-1p-black" style="width:15%">Order No.</th>
+                     <th class="border-1p-black" style="width:25%">Garments Description</th>
+                     <th class="border-1p-black" style="width:15%">Qty</th>
                     
                     
-                     <th style="width:8%">Unit Price</th>
+                     <th class="border-1p-black" style="width:8%">Unit Price</th>
                     
-                     <th style="width:20%">Total value</th>
-                     <th style="width:12%">Delivery Date</th>
+                     <th class="border-1p-black" style="width:20%">Total value</th>
+                     <th class="border-1p-black" style="width:12%">Delivery Date</th>
                   </tr>
                </thead>
 
@@ -133,15 +137,15 @@
                   @if (!$sales_order->isEmpty())
                   @foreach ($sales_order as $item)
                   <tr>
-                  <td>{{ $i++}}</td>
-                     <td>{{ $item->order_code }}</td>
-                     <td>{{ $item->stl_description }}</td>
+                  <td class="border-1p-black">{{ $i++}}</td>
+                     <td class="border-1p-black">{{ $item['po_no'] }}</td>
+                     <td class="border-1p-black">{{ $item['stl_garment_description'] }}</td>
                    
-                     <td class="text-center">{{ number_format($item->order_qty,2,'.',',').' Pcs' }} </td>
-                     <td class="text-right">${{ $item->contract_fob }}</td>
+                     <td class="text-center border-1p-black">{{ number_format($item['total_po_qty'],2,'.',',').' Pcs' }} </td>
+                     <td class="text-right border-1p-black">${{ $item['contract_fob'] }}</td>
                      
-                     <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
-                     <td class="text-center">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
+                     <td class="text-right border-1p-black">${{ number_format($item['contract_value'],2,'.',',') }}</td>
+                     <td class="text-center border-1p-black">{{ date('d-M-Y',strtotime($item['order_exfactory_date'])) }}</td>
                   </tr>
                   @endforeach
                   @else
@@ -150,11 +154,11 @@
                   </tr>
                   @endif
                   <tr>
-                     <td colspan="3" class="text-right"><b>Total Garments Qty =</b></td>
-                     <td class="text-center"><b>{{ number_format($sales->total_qty,2,'.',',') }} <span>PCS</span></b></td>
-                     <td colspan="2" class="text-right"><b>Total Amount = US$ {{ number_format($sales->total_value,2,'.',',') }}</b></td>
+                     <td colspan="3" class="text-right border-1p-black"><b>Total Garments Qty =</b></td>
+                     <td class="text-center border-1p-black"><b>{{ number_format($sales->total_qty,2,'.',',') }} <span>PCS</span></b></td>
+                     <td colspan="2" class="text-right border-1p-black"><b>Total Amount = US$ {{ number_format($sales->total_value,2,'.',',') }}</b></td>
                      
-                     <td class="text-right"></td>
+                     <td class="text-right border-1p-black"></td>
                   </tr>
                </tbody>
             </table>

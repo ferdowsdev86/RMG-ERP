@@ -1222,11 +1222,28 @@ class ReportBuilderController extends Controller
                 }
             }
             $q->poList = $poList[$q->order_no] ?? [];
+            $button = '<a class="order-new dropdown-item btn btn-md iq-header popover-text" data-type="Order View" id="order-view-' . $q->order_id . '" data-orderid="' . $q->order_id . '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
+
+            $button .= '<a href="'.url("merch/order-costing/$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
+
+            $button .= '<a href="'.url("merch/po-order?order_id=$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To PO</a>';
+
+            $button .= '<a href="'.url("merch/order/orderSingleview/$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Order BOM View</a>';
+
+            $button .= '<a href="'.url("merch/orders/$q->order_id?view_type=view").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order View</a>';
+            $button .= '<a href="'.url("merch/orders/costingView/$q->order_id/view").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Order Costing View</a>';
+
+            $button .= '<a data-type="PO List" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md iq-header popover-text order-new"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
+
+            $button .= '<a data-type="Booking Report" data-orderid="'.$q->order_id.'" class="dropdown-item btn btn-md popover-text order-new"><i class="ace-icon las la-file-invoice icon-color-edit bigger-120"></i>  Booking Report</a>';
+            $q->button = $button;
             if (count($q->poList) > 0) {
                 $q->total_po = collect($q->poList)->sum('po_qty');
             } else {
                 $q->total_po = 0;
             }
+
+
             if (isset($input['po_no']) && $input['po_no'] != '') {
                 if (collect($q->poList)->contains('po_no', $input['po_no'])) {
                     return $q;

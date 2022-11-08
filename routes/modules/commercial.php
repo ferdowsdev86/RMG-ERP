@@ -70,6 +70,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
 
     Route::get('entry', 'ChalanController@showForm');
+    Route::get('search/btb_list/{search_text}', 'ChalanController@searchBtb');
     Route::post('store', 'ChalanController@storeForm');
     Route::get('edit/{id}', 'ChalanController@editForm');
     Route::get('view/{id}', 'ChalanController@viewForm');

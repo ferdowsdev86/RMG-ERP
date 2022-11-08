@@ -765,6 +765,7 @@
                         type="button"
                         class="btn btn-sm btn-outline-success"
                         @click="addPiInfo"
+                        v-if="Object.entries(inputField.pi).length==0"
                     >
                         <i class="ace-icon fa fa-plus bigger-120"></i> Add New
                         PI

@@ -17,7 +17,7 @@ class StoreInventoryRequisition extends Model
         'created_at', 'updated_at'
     ];
 
-    protected static $process = ['module'=>'Store', 'name'=>'Requisition Approval'];
+    protected static $process = ['module'=>'Store-Inventory', 'name'=>'Store Requisition Approval'];
 
     public static function generateRequisitionNo($length) {
 

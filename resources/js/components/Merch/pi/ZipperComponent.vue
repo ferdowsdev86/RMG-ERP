@@ -301,6 +301,7 @@ export default {
                 .then(response => {
                     $('.app-loader').hide();
                     if(response.data.type === 'success'){
+                        $.notify('Data Has Been Saved Successfully','success');
                         window.location.href = this.url+'/merch/proforma_invoice';
                     }else{
                         $.each(response.data.message, function(index, val) {

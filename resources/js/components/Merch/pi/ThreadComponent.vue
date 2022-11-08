@@ -171,7 +171,7 @@
                                     <template v-if="mIndx == 0">
                                         <template v-for="(t, tIndx) in s.tex" >
                                             <td :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx" class="text-center tex-head">
-                                            <a data-toggle="tooltip" data-placement="top" title="" :data-original-title="`Brand: ${t.brand ? t.brand : ''}, Length: ${t.length}, Consumption: ${t.unit_consumption ? t.unit_consumption : 0}, Price: ${t.price}, Total Value: ${t.total_value ? t.total_value : 0}`">{{ t.tex_name }}</a>
+                                            <a data-toggle="tooltip" data-placement="top" title="" :data-original-title="`Brand: ${t.brand ? t.brand : ''}, Length: ${t.length}, Consumption: ${t.pi_unit_consumption ? t.pi_unit_consumption : 0}, Price: ${t.pi_price}, Total Value: ${t.pi_value ? t.pi_value : 0}`">{{ t.tex_name }}</a>
                                             </td>
                                         </template>
                                     </template>
@@ -242,24 +242,17 @@
                     </template>
                     <tr class="text-center active">
                         <td>
-                            <!-- <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More" @click="addMoreRow()">
-                                <i class="fa fa-plus-square text-primary" style="float:left;font-size:20px;"></i>
-                            </a> -->
                             <b style="float:right;">Total</b>
                         </td>
 
                         <td class="text-center">
-                            <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseInt(garments_qty) }}</a>
+                            <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PI Garments Quantity" > {{ parseInt(garments_qty) }}</a>
                         </td>
                         <td></td>
                         <td></td>
                         <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_pi_qty) }}</a>
                         </td>
-
-                        <!-- <td class="text-right">
-                            <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
-                        </td> -->
                         <td class="text-right">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.orderBom.total_pi_value).toFixed(4) }}</a>
                         </td>
@@ -348,6 +341,7 @@ export default {
                 .then(response => {
                     $('.app-loader').hide();
                     if(response.data.type === 'success'){
+                        $.notify('Data Has Been Saved Successfully','success');
                         window.location.href = this.url+'/merch/proforma_invoice';
                     }else{
                         $.each(response.data.message, function(index, val) {
@@ -587,14 +581,14 @@ export default {
         },
         unitConsumption(t,qty)
         {
-            if(isNaN(t.unit_consumption) || parseFloat(t.unit_consumption) < 0)
+            if(isNaN(t.pi_unit_consumption) || parseFloat(t.pi_unit_consumption) < 0)
             {
-                t.unit_consumption = '';
+                t.pi_unit_consumption = '';
                 $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
 
             }else{
                 let len = parseInt(t.length);
-                let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
+                let cons = t.pi_unit_consumption ? parseFloat(t.pi_unit_consumption) : 0;
                 let bk_qty = Math.round((qty * cons) / len);
                 t.pi_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
@@ -629,7 +623,7 @@ export default {
         {
             if(isNaN(t.pi_qty) || parseFloat(t.pi_qty) < 0)
             {
-                t.pi_unit_consumption = '';
+                t.pi_qty = '';
                 $.notify("Booking cone quantity must be numeric value and greater than 0!", 'error');
 
             }else{
@@ -645,29 +639,6 @@ export default {
         },
         closeTexModal(t,s,orderDeta)
         {
-
-            // t.unit_consumption = '';
-            // t.pi_qty = 0;
-            // t.total_value = 0;
-            // let shade_booking_price = 0;
-            // let shade_total_value = 0;
-            // let total_booking_price = 0;
-            // let total_item = 0;
-            // Object.values(s.tex).forEach((tex) => {
-            //     if(parseFloat(tex.pi_unit_consumption) > 0){
-
-            //         if(parseFloat(tex.pi_value) > 0)
-            //         {
-            //             shade_total_value += parseFloat(tex.pi_value);
-            //         }else{
-            //             shade_total_value += 0;
-            //         }
-            //     }
-            // });
-
-            // s.total_pi_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
-            // s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-            // this.onLoadTotalCalculation();
 
             setTimeout(() => {
                 this.texModal = '';
@@ -690,13 +661,8 @@ export default {
 
                     //Shade
                     Object.values(s.tex).forEach((tex) => {
-                        if(parseFloat(tex.unit_consumption) > 0){
-                            // if(parseFloat(tex.booking_price) > 0)
-                            // {
-                            //     shade_booking_price += parseFloat(tex.booking_price);
-                            // }else{
-                            //     shade_booking_price += 0;
-                            // }
+                        if(parseFloat(tex.pi_unit_consumption) > 0){
+
                             if(parseFloat(tex.pi_value) > 0)
                             {
                                 shade_total_value += parseFloat(tex.pi_value);
@@ -714,41 +680,7 @@ export default {
 
                     s.total_pi_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
                     s.total_pi_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
-                    // if(parseFloat(t.unit_consumption) !== 0)
-                    // {
-                    //     this.setSameTexValue(t,orderDeta);
-                    // }
-                    // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
-                    // Object.values(orderDeta.orderPo).forEach((po) => {
-                    //     Object.values(po.shades).forEach((shade) => {
-                    //         Object.values(shade.tex).forEach((tex) => {
-                    //             if(parseFloat(tex.unit_consumption) > 0){
-                    //                 if(parseFloat(tex.booking_price) > 0)
-                    //                 {
-                    //                     total_booking_price += parseFloat(tex.booking_price);
-                    //                 }else{
-                    //                     total_booking_price += 0;
-                    //                 }
-                    //             }
-                    //             if(parseFloat(tex.req_qty) > 0)
-                    //             {
-                    //                 total_booking_qty += parseFloat(tex.req_qty);
-                    //             }else{
-                    //                 total_booking_qty += 0;
-                    //             }
-                    //         });
-                    //     });
-                    // });
 
-                    // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                    // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                    // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-                    // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-                    // {
-                    //     this.priceFlag = true;
-                    //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                    // }else{
-                    //     this.priceFlag = false;
                     setTimeout(() => {
                             this.onLoadTotalCalculation();
                             this.texModal = '';

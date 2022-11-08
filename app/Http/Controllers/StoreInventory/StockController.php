@@ -21,7 +21,7 @@ class StockController extends Controller
         $uom = uom_by_id();
         $item = item_by_id();
        
-        $getSotck = StoreInventoryStocks::orderBy('id', 'desc')->get();
+      $getSotck = StoreInventoryStocks::orderBy('id', 'desc')->get();
        
         $getSotck = collect($getSotck)->map(function($q)use($uom,$item){
             $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
@@ -42,6 +42,8 @@ class StockController extends Controller
             return $q;
         });
        // dd($getSotck);
+
+       dd($getSotck);
         $stock_data['regular'] = $getSotck;
        
     

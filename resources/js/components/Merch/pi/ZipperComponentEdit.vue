@@ -93,7 +93,7 @@
             </div>
             <div class='col-sm-2'>
                 <div class="form-group has-float-label">
-                    <input type="text" class="form-control" id="uom" :value="pidata.piDetails[0].uom" placeholder="UOM" autocomplete="off" readonly>
+                    <input type="text" class="form-control" id="uom" :value="pidata.piDetails[0].uom_name" placeholder="UOM" autocomplete="off" readonly>
                     <label for="uom">UOM</label>
                 </div>
             </div>

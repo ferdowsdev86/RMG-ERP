@@ -188,6 +188,8 @@ class PIController extends Controller
         ->where('sd.cm_pi_master_id',$id)
         ->get();
 
+
+
         if(!$pi_size_details->isEmpty())
         {
             $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id',true);
@@ -261,7 +263,9 @@ class PIController extends Controller
                     })->values();
                 }elseif ($q->item_name == 'Thread') {
                     $details = collect([]);
+
                     $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+
                     $with_color  = collect($size_details)->where('clr_id','<>',0);
                     if(count($with_color) > 0)
                     {
@@ -283,23 +287,24 @@ class PIController extends Controller
                                 {
                                     foreach ($supplier_texes as $index => $tex) {
                                         $pi_tex = collect($sd)->where('tex_id',$tex->id)->first();
+
                                         $t = (object)[];
                                         $t = clone $tex;
                                         $t->details_id = $pi_tex ? $pi_tex->id : '';
                                         $t->brand = $pi_tex ? $pi_tex->brand : '';
-                                        $t->pi_price = $pi_tex ? $pi_tex->pi_price : $t->pi_price;
+                                        $t->pi_price = $pi_tex ? $pi_tex->pi_price : '';
                                         $t->pi_unit_consumption = $pi_tex ? $pi_tex->pi_unit_consumption : '';
                                         $t->pi_qty = $pi_tex ? $pi_tex->pi_qty : 0;
                                         $t->pi_value = $pi_tex ? $pi_tex->pi_value : 0;
-                                        $shade->texex[$index] = $t;
+
+                                        $shade->texes[$index] = $t;
                                     }
                                 }
                                 $shade->total_qty = collect($sd)->sum('pi_qty');
                                 $shade->total_value = collect($sd)->sum('pi_value');
-                                $shade->rowSpan = count($shade->texes);
                                 return $shade;
                             })->values();
-                            $sd->rowSpan = collect($sd->shades)->sum('rowSpan');
+                            $sd->rowSpan = collect($sd->shades)->count();
                             return $sd;
                         });
                         $details = collect($details)->merge($with_color);
@@ -321,32 +326,34 @@ class PIController extends Controller
                                 $shade = (object)[];
                                 $shade->shade_id = collect($sd)->first()->shade_id;
                                 $shade->shade_name = collect($sd)->first()->shade_name;
+                                $shade->remarks = collect($sd)->first()->remarks;
                                 if(count($supplier_texes) > 0)
                                 {
                                     foreach ($supplier_texes as $index => $tex) {
                                         $pi_tex = collect($sd)->where('tex_id',$tex->id)->first();
+
                                         $t = (object)[];
                                         $t = clone $tex;
                                         $t->details_id = $pi_tex ? $pi_tex->id : '';
                                         $t->brand = $pi_tex ? $pi_tex->brand : '';
-                                        $t->pi_price = $pi_tex ? $pi_tex->pi_price : $t->pi_price;
+                                        $t->pi_price = $pi_tex ? $pi_tex->pi_price : '';
                                         $t->pi_unit_consumption = $pi_tex ? $pi_tex->pi_unit_consumption : '';
                                         $t->pi_qty = $pi_tex ? $pi_tex->pi_qty : 0;
                                         $t->pi_value = $pi_tex ? $pi_tex->pi_value : 0;
-                                        $shade->texex[$index] = $t;
+                                        $shade->texes[$index] = $t;
                                     }
                                 }
                                 $shade->total_qty = collect($sd)->sum('pi_qty');
                                 $shade->total_value = collect($sd)->sum('pi_value');
-                                $shade->rowSpan = count($shade->texes);
                                 return $shade;
                             })->values();
-                            $sd->rowSpan = collect($sd->shades)->sum('rowSpan');
+                            $sd->rowSpan = collect($sd->shades)->count();
                             return $sd;
                         });
                         $details = collect($details)->merge($without_color);
                     }
-                    $$q->po_size_details = $details;
+                    $q->po_size_details = $details;
+                    $q->total_tex = count($supplier_texes);
                 }else{
                     $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                 }
@@ -358,7 +365,7 @@ class PIController extends Controller
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
-
+        // dd($data);
         return view('merch.pi.edit',compact('data'));
 
     }

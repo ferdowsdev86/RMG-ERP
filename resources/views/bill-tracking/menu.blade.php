@@ -28,11 +28,18 @@ $segment4 = request()->segment(4);
         <li class="{{ $segment1 == 'bill-receive'?'active':'' }}">
             <a href="{{ url('/bill-receive') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Receive </span></a>
         </li>
-        @endif @if(auth()->user()->canany(['Bill Approval']))
+        @endif 
+        @if(auth()->user()->canany(['Bill Approval']))
         <li class="{{ $segment1 == 'bill-tracking-approval'?'active':'' }}">
             <a href="{{ url('/bill-tracking-approval') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Approval </span></a>
         </li>
-        @endif @if(auth()->user()->canany(['Bill Audit']) || $user->hasRole('Super Admin'))
+        @endif
+        @if(auth()->user()->canany(['GRIR Pass']))
+        <li class="{{ $segment1 == 'bill-grir-pass'?'active':'' }}">
+            <a href="{{ url('/bill-grir-pass') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>GRIR Pass</span></a>
+        </li>
+        @endif
+         @if(auth()->user()->canany(['Bill Audit']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'bill-audit'?'active':'' }}">
             <a href="{{ url('/bill-audit') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Bill Audit </span></a>
         </li>

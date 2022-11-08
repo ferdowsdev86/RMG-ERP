@@ -3,9 +3,7 @@
     bottom: 0;
     width: inherit;
 }
-.container {
-    padding: 25px;
-}
+
 * {
     font-family: Poppins, sans-serif;
     font-weight: 400;
@@ -13,9 +11,7 @@
     line-height: 1.5;
     font-size: 10px;
 }
-svg {
-    height: 50px;
-}
+
 .print_footer_address{
     display: block;
 }
@@ -28,7 +24,6 @@ p{
 b{
     line-height: 0.8 !important;
 }
-
 @media print {
     .v-data-footer{
         display:none !important;

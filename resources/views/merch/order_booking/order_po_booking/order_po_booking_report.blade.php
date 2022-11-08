@@ -165,9 +165,6 @@
                         <i class="fa fa-file-pdf-o"></i>
                         </a>
                     @if ($reportType == 'Zipper')
-
-
-
                         <a class="inline btn btn-info btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=mesaurementExcel" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
@@ -175,16 +172,21 @@
                         </a>
                     @elseif ($reportType == 'Thread')
                     <a class="inline btn btn-info btn-sm"
-                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=excel" data-toggle="tooltip"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=thread" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
                         </a>
                     @else
-                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
+                    <!-- <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
                     data-toggle="tooltip"
                     data-placement="top" title="" data-original-title="Order Po Booking" target="_blank">
                         <i class="fa fa-file-excel-o"></i>
-                    </button>
+                    </button> -->
+                    <a class="inline btn btn-info btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=other" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Mesurement Wise Excel" target="_blank">
+                        <i class="fa fa-file-excel-o"></i>
+                        </a>
                     @endif
 
 

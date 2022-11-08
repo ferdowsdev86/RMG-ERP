@@ -112,7 +112,7 @@ class CMFileController extends Controller
         DB::beginTransaction();
         try {
         $bank = CMFile::find($id);
-        $bank->update(collect($request->all())->except(['id','file_no','hr_unit','index'])->merge([
+        $bank->update(collect($request->all())->except(['id','hr_unit','index'])->merge([
             'updated_by'=>auth()->user()->id,
             'updated_at'=> date('Y-m-d H:i:s'),
             'close_date'=>date('Y-m-d H:i:s'),

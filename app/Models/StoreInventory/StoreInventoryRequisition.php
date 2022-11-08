@@ -51,4 +51,6 @@ class StoreInventoryRequisition extends Model
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'stl_id');
     }
+
+   
 }

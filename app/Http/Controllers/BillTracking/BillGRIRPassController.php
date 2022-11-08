@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Http\Controllers\BillTracking;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\BillTracking\BillReceive;
+use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\BillTracking\GRIRPassModel;
+use App\Models\BillTracking\Setup\BillType;
+use App\Models\BillTracking\Setup\TransportName;
+use App\User;
+use DB;
+
+class BillGRIRPassController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
+        $billType = BillType::select('id', 'bill_type', 'department_id');
+        if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
+            $billType->where('department_id', $departmentId);
+        }
+        $data['billType'] = $billType->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['transportName'] = TransportName::get();
+        $data['getUser'] = User::pluck('name', 'id');
+        $data['billTypeView'] = $billType->pluck("bill_type", "id");
+        $data['transportNameView'] = TransportName::pluck("transport_name", "id");
+        return view('bill-tracking.bill_grir_pass',compact('data'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+         $input = json_decode($request->fields);
+
+         DB::beginTransaction();
+         try {
+            $grirPass =  new  GRIRPassModel();
+            $grirPass->bill_recieve_id = $id;
+            $grirPass->amount = $input->amount;
+            $grirPass->previous_amount = $input->previous_amount;
+            $grirPass->created_by = auth()->user()->id;
+            $grirPass->created_at = date('Y-m-d H:i:s');
+            $grirPass->save();
+
+            $billReceive = BillReceive::findOrFail($id);
+            $billReceive->amount = $input->amount;
+            $billReceive->save();
+ 
+             $data['status'] = true;
+             $data['message'] = 'Data Saved Successfully';
+
+             $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);
+ 
+             DB::commit();
+         } catch (\Throwable $th) {
+             DB::rollback();
+             $data['message'] = $th->getMessage();
+         }
+         return response()->json($data);
+
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    public function billRecieve(Request $request, $id)
+    {
+        $billReceiveHistory =  new  BillReceiveHistory();
+        $billReceiveHistory->bill_recieve_id = $id;
+        if($request->status==2){
+            $billReceiveHistory->receive_status = 1;
+            $billReceiveHistory->status = $request->status;
+            $billReceiveHistory->comment = "Send To Audit";
+        }
+        if($request->status==9){
+            $billReceiveHistory->receive_status = 0;
+            $billReceiveHistory->status = $request->status;
+            $billReceiveHistory->comment = $request->comment;
+        }
+         
+        $billReceiveHistory->date = date('Y-m-d');
+        $billReceiveHistory->created_by = auth()->user()->id;
+        $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+        $billReceiveHistory->save();
+
+        $billReceive = BillReceive::findOrFail($id);
+        $billReceive->status = $request->status;
+        $billReceive->save();
+          
+        $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);
+
+        return response()->json($data);
+         
+    }
+}

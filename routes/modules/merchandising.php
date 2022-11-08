@@ -712,6 +712,7 @@ Route::post('merch/pi-common-booking', 'Merch\PIController@commonPiStore');
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('pi', 'PIController');
+	Route::get('pi-delete/{id}', 'PIController@piDelete');
 	Route::get('pi-edit/{id}', 'PIController@edit');
 	Route::get('booking-place-info', 'PIController@bookingInfo');
 	Route::post('selected-booking-info', 'PIController@selectedBook');

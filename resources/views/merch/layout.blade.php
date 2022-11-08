@@ -40,7 +40,7 @@
 
     </style>
 </head>
-<body class="@if(request()->segment(3) =='bom' || request()->segment(2) =='style-costing'  || request()->segment(2) =='order-costing' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='purchase-order-costing' || request()->segment(2) =='po-bom' || (request()->segment(2) =='reports') || (request()->segment(2) =='order_po_booking')) sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='bom' || request()->segment(2) =='style-costing'  || request()->segment(2) =='order-costing' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='purchase-order-costing' || request()->segment(2) =='po-bom' || (request()->segment(2) =='reports') || (request()->segment(2) =='order_po_booking') || (request()->segment(2) =='proforma_invoice')) sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">

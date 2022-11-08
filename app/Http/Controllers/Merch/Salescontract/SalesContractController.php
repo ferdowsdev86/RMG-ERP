@@ -2030,8 +2030,6 @@ class SalesContractController extends Controller
                 
             
 
-            //////////////
-
             $second_last_sales_order_info = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",
@@ -2073,14 +2071,6 @@ class SalesContractController extends Controller
                     }
                 }
             })->filter()->all();
-// dd($sales_order);
-
-           
-
-            // dd($description_with_po);
-
-            
-
             
             
             $second_last_sales_order = collect($second_last_sales_order)->groupBy('po_no', true)
@@ -2104,6 +2094,7 @@ class SalesContractController extends Controller
         $replace_key = ['{LC_CONTRACT_NO}', '{CURRENCY_NAME}', '{CURRENCY_CODE}', '{CONTRACT_VALUE}', '{CONTRACT_DATE}', '{EXPIRY_DATE}', '{SHIPMENT_DATE}', '{UNIT_NAME}'];
         $replace_key_value = [$sales->lc_contract_no, 'USD', '$', number_format($sales->total_value, 2, '.', ','), date('F j, Y', strtotime($sales->contract_issue_date)), $sales->last_order_delivery_date, $sales->shipment_date, $sales->mr_unit->hr_unit_name];
         $orderDept = array_keys($sales_order->toArray());
+        $secondLastOrderDept = array_keys($second_last_sales_order->toArray());
 
         $orders = [];
         $depts = [];
@@ -2115,7 +2106,17 @@ class SalesContractController extends Controller
             }
             $orders[] = $order_dep[0];
         }
+        $secondLastOrders = [];
+        foreach ($secondLastOrderDept as $value) {
+            // foreach()
+            $second_last_order_dep = explode('-', $value);
+            
+            $secondLastOrders[] = $second_last_order_dep[0];
+        }
+        
 
+        $removed_po = array_diff($secondLastOrders,$orders);
+        
         $details['order_no'] = implode(', ', array_unique($orders));
         $details['depts_no'] = implode(', ', array_unique($depts));
         $details['description'] = $description_with_po;
@@ -2125,7 +2126,7 @@ class SalesContractController extends Controller
         // dd($sales, $sales_order, $details);
 
         if ($sales->mr_buyer->b_id == 47) {
-            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales', 'sales_order', 'details', 'description_with_po','secondLastAmend_contract_qty','secondLastAmend_contract_value'));
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales', 'sales_order', 'details', 'description_with_po','secondLastAmend_contract_qty','secondLastAmend_contract_value','removed_po'));
             return $pdf->stream('sales-contract-amendment' . $sales->lc_contract_no . '.pdf');
         }
 

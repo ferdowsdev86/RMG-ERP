@@ -52,7 +52,10 @@ class RequisitionController extends Controller
         $data = (object)[];
         $data->po_list = DB::table("mr_purchase_order as po")
                 ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id","o.order_id")
-                ->select("po.po_no", "po.po_id")
+                ->leftJoin("mr_buyer as b", "o.mr_buyer_b_id","b.b_id")
+                ->leftJoin("mr_style as s", "o.mr_style_stl_id","s.stl_id")
+                ->select("po.po_no", "po.po_id", "b.b_shortname", "o.mr_buyer_b_id as buyer_id", "o.mr_style_stl_id as stl_id",
+                "s.stl_no", "po.mr_order_entry_order_id as order_id", "o.order_code")
                 ->when($buyer_id,function($q) use ($buyer_id){
                     $q->where("o.mr_buyer_b_id", $buyer_id);
                 })
@@ -78,47 +81,6 @@ class RequisitionController extends Controller
                 ->where("mr_style_stl_id", $request->style_id)
                 ->get();
         }
-
-        if ($request->stage == 4 && $request->po_id) {
-            // $data["itemList"] = DB::table("mr_booking as b")
-            //     ->leftJoin(
-            //         "mr_purchase_order as po",
-            //         "po.mr_order_entry_order_id",
-            //         "b.order_id"
-            //     )
-            //     ->leftJoin("mr_cat_item as item", "b.mr_cat_item_id", "item.id")
-            //     ->select(
-            //         "item.id",
-            //         "item_name",
-            //         "po.po_no",
-            //         "po.po_id",
-            //         "b.order_id"
-            //     )
-            //     ->whereNotNull("po_id")
-            //     ->groupBy("item_name")
-            //     ->havingRaw("COUNT(*) > 1")
-            //     ->get();
-
-            // $data["poList"] = DB::table("mr_purchase_order")
-            //     ->select("po_no", "po_id")
-            //     ->where("po_id", $request->po_id)
-            //     ->get();
-        }
-
-        // if ($request->stage == 6 && $request->item) {
-        //     $data["stockDetails"] = DB::table(
-        //         "mbm_store_inventory.st_stocks as sto"
-        //     )
-        //         ->leftJoin(
-        //             "mr_order_entry as me",
-        //             "sto.order_id",
-        //             "me.order_id"
-        //         )
-        //         ->leftJoin("mr_cat_item as item", "sto.item_id", "item.id")
-        //         ->select("sto.*")
-        //         ->where("item_id", $request->item)
-        //         ->first();
-        // }
 
         return response()->json($data);
     }

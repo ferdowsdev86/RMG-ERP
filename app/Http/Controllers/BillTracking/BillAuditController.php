@@ -8,6 +8,8 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\BillTracking\GRIRPassModel;
+use DB;
 
 class BillAuditController extends Controller
 {
@@ -23,8 +25,12 @@ class BillAuditController extends Controller
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
-        $data['billType'] = $billType->pluck("bill_type", "id");
-        $data['transportName'] = TransportName::pluck("transport_name", "id");
+        $data['billType'] = $billType->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['transportName'] = TransportName::get();
+      
+        $data['billTypeView'] = $billType->pluck("bill_type", "id");
+        $data['transportNameView'] = TransportName::pluck("transport_name", "id");
        
         $data['billReceive'] = [];
         return view('bill-tracking.bill_audit',compact('data'));
@@ -82,7 +88,35 @@ class BillAuditController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+      
+         $input = json_decode($request->fields);
+
+         DB::beginTransaction();
+         try {
+            $grirPass =  new  GRIRPassModel();
+            $grirPass->bill_recieve_id = $id;
+            $grirPass->amount = $input->amount;
+            $grirPass->previous_amount = $input->previous_amount;
+            $grirPass->created_by = auth()->user()->id;
+            $grirPass->created_at = date('Y-m-d H:i:s');
+            $grirPass->save();
+
+            $billReceive = BillReceive::findOrFail($id);
+            $billReceive->amount = $input->amount;
+            $billReceive->save();
+ 
+             $data['status'] = true;
+             $data['message'] = 'Data Saved Successfully';
+
+             $data["value"] = BillReceive::with('truck_no','bill_receive_history','bill')->findOrFail($id);
+ 
+             DB::commit();
+         } catch (\Throwable $th) {
+             DB::rollback();
+             $data['message'] = $th->getMessage();
+         }
+         return response()->json($data);
+
     }
 
     /**
@@ -125,6 +159,8 @@ class BillAuditController extends Controller
            return response()->json($data);
          
     }
+
+
 
  
 }

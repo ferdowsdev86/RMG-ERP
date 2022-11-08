@@ -607,6 +607,28 @@
                                     </div>
                                 </div> -->
                             </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    id="inv_no"
+                                    v-model="inputField.inv_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="inv_no"
+                                    >Invoice No.</label
+                                >
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="date"
+                                    id="inv_date"
+                                    v-model="inputField.inv_date"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="inv_date">Invoice Date</label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -765,7 +787,6 @@
                         type="button"
                         class="btn btn-sm btn-outline-success"
                         @click="addPiInfo"
-                        v-if="Object.entries(inputField.pi).length==0"
                     >
                         <i class="ace-icon fa fa-plus bigger-120"></i> Add New
                         PI
@@ -781,8 +802,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col"></th>
-                                    <th scope="col">Inv. No.</th>
-                                    <th scope="col">Inv. Date</th>
+                                    <!-- <th scope="col">Inv. No.</th>
+                                    <th scope="col">Inv. Date</th> -->
                                     <th scope="col">PI. No.</th>
                                     <!-- <th scope="col">U. Price</th> -->
                                     <th scope="col">Qty</th>
@@ -805,7 +826,7 @@
                                         </button>
                                     </td>
 
-                                    <td>
+                                    <!-- <td>
                                         <a
                                             href="#"
                                             @click="editPiInfo(pi_data, index)"
@@ -815,9 +836,14 @@
                                     </td>
                                     <td>
                                         {{ pi_data.inv_date }}
-                                    </td>
+                                    </td> -->
                                     <td>
+                                        <a
+                                            href="#"
+                                            @click="editPiInfo(pi_data, index)"
+                                        >
                                         {{ pi_data.pi_no }}
+                                        </a>                                        
                                     </td>
                                     <!-- <td>
                                         {{ pi_data.u_price }}
@@ -1010,7 +1036,7 @@
                             <div class="row" style="margin-top: 0px">
                                 <div class="row" style="margin-top: 8px">
                                     <div class="col">
-                                        <div
+                                        <!-- <div
                                             class="form-group has-required has-float-label"
                                         >
                                             <input
@@ -1022,7 +1048,7 @@
                                             <label for="inv_no"
                                                 >Invoice No.</label
                                             >
-                                        </div>
+                                        </div> -->
 
                                         <div
                                             class="form-group has-required has-float-label"
@@ -1063,7 +1089,7 @@
                                         </div>
                                     </div>
                                     <div class="col">
-                                        <div class="form-group has-float-label">
+                                        <!-- <div class="form-group has-float-label">
                                             <input
                                                 type="date"
                                                 v-model="pi_input.inv_date"
@@ -1073,7 +1099,7 @@
                                             <label for="inv_date"
                                                 >Invoice Date</label
                                             >
-                                        </div>
+                                        </div> -->
                                         <div class="form-group has-float-label">
                                             <input
                                                 type="number"
@@ -1099,19 +1125,7 @@
                                             <label for="u_price"
                                                 >Total PI Unit Price</label
                                             >
-                                        </div>
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="number"
-                                                v-model="pi_input.value"
-                                                class="form-control"
-                                                autocomplete="off"
-                                                readonly
-                                            />
-                                            <label for="value"
-                                                >Total Invoice Value</label
-                                            >
-                                        </div>
+                                        </div>                                        
                                     </div>
                                     <div class="col">
                                         <div class="form-group has-float-label">
@@ -1140,6 +1154,20 @@
                                             />
                                             <label for="total_inv_value"
                                                 >Total PI Value</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="pi_input.value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                readonly
+                                            />
+                                            <label for="value"
+                                                >Total Invoice Value</label
                                             >
                                         </div>
                                     </div>
@@ -1366,8 +1394,8 @@ export default {
             },
             pi_input: [
                 {
-                    inv_no: "",
-                    inv_date: "",
+                    // inv_no: "",
+                    // inv_date: "",
                     pi_no: "",
                     u_price: "",
                     f_qty: "",
@@ -1478,6 +1506,8 @@ export default {
             this.resultData.import_master.mushok_filename;
         this.inputField.btma_filename =
             this.resultData.import_master.btma_filename;
+        this.inputField.inv_no = this.resultData.import_master.inv_no;
+        this.inputField.inv_date = this.resultData.import_master.inv_date;
     },
     computed: {
         filteredOptions() {
@@ -1549,8 +1579,8 @@ export default {
             }
         },
         addPiInfo() {
-            this.pi_input.inv_no = "";
-            this.pi_input.inv_date = "";
+            // this.pi_input.inv_no = "";
+            // this.pi_input.inv_date = "";
             this.pi_input.pi_no = "";
             this.pi_input.u_price = "";
             this.pi_input.f_qty = "";
@@ -1572,8 +1602,8 @@ export default {
             }
         },
         editPiInfo(pi_data, index) {
-            this.pi_input.inv_no = pi_data.inv_no;
-            this.pi_input.inv_date = pi_data.inv_date;
+            // this.pi_input.inv_no = pi_data.inv_no;
+            // this.pi_input.inv_date = pi_data.inv_date;
             this.pi_input.pi_no = pi_data.pi_no;
             this.pi_input.u_price = pi_data.u_price;
             this.pi_input.f_qty = pi_data.f_qty;
@@ -1590,11 +1620,15 @@ export default {
             this.pi_dialog = true;
         },
         savePiInfo(pi_information) {
+            // if (
+            //     this.pi_input.inv_no.trim() != "" &&
+            //     this.pi_input.pi_no.trim() != "" &&
+            //     this.pi_input.f_qty != ""
+            // ) 
             if (
-                this.pi_input.inv_no.trim() != "" &&
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
-            ) {
+            ){
                 var totalQty = 0;
                 var totalValue = 0;
                 this.inputField.pi.forEach((val) => {
@@ -1626,8 +1660,8 @@ export default {
                     });
 
                     this.inputField.pi.push({
-                        inv_no: this.pi_input.inv_no.trim(),
-                        inv_date: this.pi_input.inv_date,
+                        // inv_no: this.pi_input.inv_no.trim(),
+                        // inv_date: this.pi_input.inv_date,
                         pi_no: this.pi_input.pi_no,
                         f_qty: this.pi_input.f_qty,
                         value: this.pi_input.value,
@@ -1644,11 +1678,15 @@ export default {
             }
         },
         updatePiInfo(pi_information) {
+            // if (
+            //     this.pi_input.inv_no.trim() != "" &&
+            //     this.pi_input.pi_no.trim() != "" &&
+            //     this.pi_input.f_qty != ""
+            // ) 
             if (
-                this.pi_input.inv_no.trim() != "" &&
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
-            ) {
+            ){
                 var totalQty = 0;
                 var totalValue = 0;
                 var piFieldIndex = this.pi_field_edit_index;
@@ -1682,10 +1720,10 @@ export default {
                         }
                     });
 
-                    this.inputField.pi[this.pi_field_edit_index].inv_no =
-                        this.pi_input.inv_no.trim();
-                    this.inputField.pi[this.pi_field_edit_index].inv_date =
-                        this.pi_input.inv_date;
+                    // this.inputField.pi[this.pi_field_edit_index].inv_no =
+                    //     this.pi_input.inv_no.trim();
+                    // this.inputField.pi[this.pi_field_edit_index].inv_date =
+                    //     this.pi_input.inv_date;
                     this.inputField.pi[this.pi_field_edit_index].pi_no =
                         this.pi_input.pi_no;
                     this.inputField.pi[this.pi_field_edit_index].f_qty =

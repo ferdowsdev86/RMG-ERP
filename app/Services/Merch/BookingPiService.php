@@ -779,7 +779,6 @@ class BookingPiService
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
-            
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             // $pi_master_id = 1;
@@ -955,7 +954,7 @@ class BookingPiService
                 ]);
 
                 if($bookingdetail['depends_on'] == '1'){
-                    foreach ($bookItemdetails['po_size_details'] as $key => $po) {
+                    foreach ($bookingdetail['po_size_details'] as $key => $po) {
                         if($po['pi_qty'] > 0){
                             DB::table('cm_pi_size_details')
                             ->where('id', $po['id'])
@@ -970,27 +969,19 @@ class BookingPiService
 
                     }
                 }
-                // else if($bookingdetail['depends_on'] == '2'){
-                //     foreach ($bookItemdetails->poSize as $key => $po) {
-                //         DB::table('cm_pi_size_details')
-                //             ->insert([
-                //                 'cm_pi_master_id' => $pi_master_id,
-                //                 'cm_pi_details_id'=>$pi_details_id,
-                //                 'po_id' => $po->po_id,
-                //                 'size_id' => $po->mr_product_size_id,
-                //                 'bk_unit_consumption' => $po->bk_unit_consumption,
-                //                 'pi_unit_consumption' => $po->booking_consumption,
-                //                 'bk_unit_price' => $po->bk_unit_price,
-                //                 'pi_price' => $po->booking_unit_price,
-                //                 'bk_qty' => $po->bk_qty,
-                //                 'garment_qty' => $po->qty,
-                //                 'pi_qty' => $po->booking_qty,
-                //                 'bk_value' => $po->bk_value,
-                //                 'pi_value' => $po->booking_value,
-                //                 'created_at' => date('Y-m-d H:i:s')
-                //             ]);
-                //     }
-                // }
+                else if($bookingdetail['depends_on'] == '2'){
+                    foreach ($bookingdetail['po_size_details'] as $key => $po) {
+                        DB::table('cm_pi_size_details')
+                            ->where('id', $po['id'])
+                            ->update([
+                                'pi_unit_consumption' => $po['pi_unit_consumption'],
+                                'pi_price' => $po['pi_price'],
+                                'pi_qty' => $po['pi_qty'],
+                                'pi_value' => $po['pi_value'],
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+                }
                 // else if($bookingdetail['depends_on'] == '3'){
                 //     foreach ($bookItemdetails->orderPo as $key => $po) {
                 //         foreach ($po->poSize as $key => $value) {

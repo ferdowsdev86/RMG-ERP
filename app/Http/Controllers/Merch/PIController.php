@@ -110,7 +110,19 @@ class PIController extends Controller
     public function commonPiUpdate(Request $request)
     {
         $result['type'] = 'error';
-        
+        $validator = Validator::make($request->all(), [
+            'pi_no' => 'required | unique:cm_pi_master,pi_no,'.$request->id,
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
         return $this->bookingPiService->piCommonUpdateProcess($request);
     }
 

@@ -281,7 +281,7 @@
 
                                                             <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                             <td class="table-warning":class="item.qty_status">
-                                                                <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer" @input="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                             </td>
 
                                                             <td class="text-right"> {{ item.booking_value }}</td>
@@ -313,7 +313,7 @@
 
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="table-warning":class="item.qty_status">
-                                                            <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer" @input="changeQty(k,orderDeta.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                            <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeQty(k,orderDeta.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                         </td>
 
                                                         <td class="text-right"> {{ item.booking_value }}</td>
@@ -409,14 +409,21 @@
             }, 400);
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
+            setTimeout(() => this.summaryChangeData(), 500);
         },
         mounted() {
 
         },
         methods:{
-             fileChange(e){
+            summaryChangeData(){
+                $(".price-amount").each(function(index, el) {
+                    $(this).focus();
+                    return false;
+                });
+            },
+            fileChange(e){
                 this.attachments = e.target.files[0];
-             },
+            },
             changeGarmentQty(key, items, req, itemSum){
                 let garmentQty = 0;
                 $.each(items, function(index, val){

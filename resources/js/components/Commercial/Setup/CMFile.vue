@@ -70,7 +70,7 @@
                                                 </div>
                                                 <div class="col-6">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <input type="text" class="form-control" id="file_no" v-model="fields.file_no" placeholder="File No" autocomplete="off" readonly />
+                                                        <input type="text" class="form-control" id="file_no" v-model="fields.file_no" placeholder="File No" autocomplete="off"/>
                                                         <label for="type">File No</label>
                                                         <small v-if="errors.file_no" class="text-danger">{{ errors.file_no[0] }}</small>
                                                     </div>
@@ -101,10 +101,17 @@
                                     <div class="modal-body" style="padding: 0px 15px;">
                                         <div class="container">
                                             <div class="row">
-                                                <div class="col-12">
+                                                <div class="col-6">
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <input type="text" class="form-control" id="file_no" v-model="fieldsEdit.file_no" placeholder="File No" autocomplete="off" />
+                                                        <label for="type">File No</label>
+                                                    </div>
+                                                
+                                                </div>
+                                                <div class="col-6">
                                                     <v-select v-model="fieldsEdit.status" label="value" :options="status" :reduce="status=>status.key" placeholder="Choose Status..."></v-select>
                                                 </div>
-                                                <div class="col-6"></div>
+                                            
                                             </div>
                                         </div>
                                     </div>

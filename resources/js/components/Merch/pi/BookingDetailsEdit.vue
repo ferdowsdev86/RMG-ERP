@@ -235,6 +235,36 @@
                                                         <td class="text-right"> {{ item.pi_value }}</td>
                                                     </tr>
                                                 </template>
+                                                <template v-if="details.depends_on === '2'" v-for="(item,k) in details.po_size_details">
+                                                    <tr>
+                                                        <td>
+                                                            <p>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
+                                                                    {{ item.size }}
+                                                                </a>
+                                                            </p>
+                                                        </td>
+
+                                                        <td class="text-right"> {{ item.garment_qty }}</td>
+
+                                                        <td class="table-warning" :class="item.consumption_status">
+                                                            <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,details.po_size_details, details)">
+                                                        </td>
+
+                                                        <td class="table-warning" :class="item.price_status">
+                                                            <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changePrice(k,details.po_size_details, details)">
+                                                        </td>
+                                                        <td>{{ item.total_pi_price }}</td>
+                                                        <!-- <td>{{ item.variation_unit_price }}</td> -->
+
+                                                        <td class="text-right"> {{ item.bk_qty }}</td>
+                                                        <td class="table-warning":class="item.qty_status">
+                                                            <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeQty(k,details.po_size_details, details)">
+                                                        </td>
+
+                                                        <td class="text-right"> {{ item.pi_value }}</td>
+                                                    </tr>
+                                                </template>
                                                 
                                                 <tr v-if="details.depends_on !== '' && details.depends_on > 0 ">
                                                     <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
@@ -267,6 +297,7 @@
                                                         <p v-else>{{ details.pi_value }}</p>
                                                     </td>
                                                 </tr>
+
                                             </tbody>
                                         </table>
                                     </div>
@@ -337,7 +368,6 @@
             
             changeConsumption(key, items, details){
                 let item = items[key];
-                console.log(key, items, item)
                 let total = 0;
                 let bookingConsum = 0;
                 let bookingMaxQty = 0;
@@ -509,7 +539,7 @@
     }
 </script>
 <style scoped>
-.fixed_making{
+    .fixed_making{
         height: calc(45vh);
         overflow: auto;
     }
@@ -575,7 +605,7 @@
         background: #ceebee;
         position: -webkit-sticky;
         position: sticky;
-        top: -14px;
+        top: -16px;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
         z-index: 5;

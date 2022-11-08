@@ -97,14 +97,17 @@ class BillApprovalController extends Controller
 
     public function billRecieve(Request $request, $id)
     {
+
+        //dd($request);
         $billReceiveHistory =  new  BillReceiveHistory();
         $billReceiveHistory->bill_recieve_id = $id;
         if($request->status==2){
-            $billReceiveHistory->receive_status = 1;
-            $billReceiveHistory->status = $request->status;
-            $billReceiveHistory->comment = "Send To Audit";
+            $billReceiveHistory->receive_status = 5;
+            $billReceiveHistory->status = 8;
+            $billReceiveHistory->comment = "Send To GRIR";
         }
-        if($request->status==7){
+        if($request->status==9){
+         
             $billReceiveHistory->receive_status = 0;
             $billReceiveHistory->status = $request->status;
             $billReceiveHistory->comment = $request->comment;
@@ -114,9 +117,8 @@ class BillApprovalController extends Controller
         $billReceiveHistory->created_by = auth()->user()->id;
         $billReceiveHistory->created_at = date('Y-m-d H:i:s');
         $billReceiveHistory->save();
-
         $billReceive = BillReceive::findOrFail($id);
-        $billReceive->status = $request->status;
+        $billReceive->status = 8;
         $billReceive->save();
           
         $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);

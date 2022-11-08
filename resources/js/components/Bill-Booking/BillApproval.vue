@@ -22,89 +22,14 @@
                                 </div>
                                 <div class="panel-body">
                                     <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
-                                        <template v-slot:header.bank_name="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterNameInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterNameInput" autofocus class="pa-4" type="text" label="Enter the bill Recieve name"></v-text-field>
-                                                    <v-btn @click="filterNameInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
-                                        <template v-slot:header.mobile="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterShortCodeInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 200px;">
-                                                    <v-text-field v-model="filterShortCodeInput" autofocus class="pa-4" type="text" label="Enter the short code"></v-text-field>
-                                                    <v-btn @click="filterShortCodeInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-                                        <template v-slot:header.bank_email="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterEmailInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterEmailInput" autofocus class="pa-4" type="text" label="Enter the type"></v-text-field>
-                                                    <v-btn @click="filterEmailInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
-                                        <template v-slot:header.bank_type="{ header }">
-                                            {{ header.text }}
-                                            <v-menu offset-y :close-on-content-click="false">
-                                                <template v-slot:activator="{ on, attrs }">
-                                                    <v-btn icon v-bind="attrs" v-on="on">
-                                                        <v-icon small :color="filterTypeInput ? '#089bab' : ''">
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div style="background-color: white; width: 280px;">
-                                                    <v-text-field v-model="filterTypeInput" autofocus class="pa-4" type="text" label="Enter the search term"></v-text-field>
-                                                    <v-btn @click="filterTypeInput = ''" small text color="primary" class="ml-2 mb-2">Clean</v-btn>
-                                                </div>
-                                            </v-menu>
-                                        </template>
-
+                                      
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 6" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-
-                                            <a v-else-if="item.status==2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending for Audit Approval">
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status==3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending for Finance Approval">
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 4" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished">
-                                                <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 5" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished">
-                                                <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
+          
                                             <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                            </a>
+                                            <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
@@ -213,7 +138,7 @@
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Bill Receive Audit</h4>
+                        <h4 class="modal-title text-primary">Bill Receive Approval</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -269,7 +194,7 @@
 </template>
 <script>
     export default {
-        name: "billRecieve",
+        name: "billAprovel",
         data() {
             return {
                 url: window.location.origin,
@@ -343,9 +268,16 @@
                         filterable: true,
                         divider: true,
                     },
+                    {
+                        text: "GRN No",
+                        value: "id",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
 
                     {
-                        text: "Details",
+                        text: "Bill Type",
                         value: "bill.bill_type",
                         align: "center",
                         //   width: "25%",
@@ -436,7 +368,7 @@
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1, 2, 3, 6],
+                            status: [1,6,8],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -466,7 +398,7 @@
                     this.commentBox = true;
                     this.confirmButton = true;
                     document.getElementById("passCheckbox").checked = false;
-                    this.fieldsConfirm.status = 7;
+                    this.fieldsConfirm.status = 9;
                 } else if (element.target.checked && status == 1) {
                     this.confirmButton = true;
                     this.commentBox = false;
@@ -525,13 +457,17 @@
                 this.confirmDialog = false;
                 axios.patch("/bill-tracking-approval/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                     console.log(this.filteredData[this.fieldsConfirm.id]);
-
-                    if (response.data.value.status == 7) {
+                    console.log('first',response.data.value.status);
+                    if (response.data.value.status == 9) {
                         this.filteredData.splice(this.fieldsConfirm.index, 1);
                         $.notify("Bill Approval Fail !", "error");
+                        console.log('fail',response.data.value.status);
                     } else {
+                       
                         this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
                         $.notify("Bill Approval Successfully Complete!", "success");
+
+                        console.log('pass',response.data.value.status);
                     }
                     this.commentBox = false;
                     this.confirmButton = false;

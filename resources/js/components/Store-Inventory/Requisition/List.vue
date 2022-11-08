@@ -87,6 +87,15 @@
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
+                                        <template #item.delivery_status="{ item }">
+                                            <a v-if="item.delivery_status == 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Delivery Pending">
+                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                                            </a>
+
+                                            <a v-else-if="item.delivery_status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Delivery Complete">
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                            </a>
+                                        </template>
                                         <template v-slot:item.actions="{ item }">
                                             <!-- <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="View(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a> -->
                                             <a type="button" class="btn btn-xs btn-primary text-white article-update" :href="'/store_inventory/requisition/requisition-operation/'+item.id+'?send=requisition'">
@@ -116,11 +125,11 @@
             <!-- delete modal -->
             <v-dialog v-model="dialogDelete" max-width="500px">
                 <v-card>
-                    <v-card-title class="font-weight-bold text-center">Are you sure you want to delete this item?</v-card-title>
+                    <v-card-title class="font-weight-bold text-center">Are you want to delete this {{itemDelete.requisition_no}}?</v-card-title>
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                        <v-btn class="btn btn-primary text-white" @click="dialogDelete = false">Cancel</v-btn>
+                        <v-btn class="btn btn-danger text-white" text @click="deleteConfirm">OK</v-btn>
                         <v-spacer></v-spacer>
                     </v-card-actions>
                 </v-card>
@@ -170,7 +179,7 @@
 
                     { text: "Requisition Date", value: "requisition_date", align: "center", width: "10%", divider: true },
                     { text: "Status", value: "status", align: "center", width: "10%", divider: true, sortable: false },
-                    { text: "Delivery Status", value: "request_delivery_status", align: "center", width: "10%", divider: true, sortable: false },
+                    { text: "Delivery Status", value: "delivery_status", align: "center", width: "10%", divider: true, sortable: false },
                     { text: "Actions", value: "actions", width: "10%", align: "center", sortable: false, divider: true },
                 ],
                 tableData: [],
@@ -273,6 +282,7 @@
             deleteIssue(data, k) {
                 this.dialogDelete = true;
                 this.itemDelete.id = data.id;
+                this.itemDelete.requisition_no = data.requisition_no;
                 this.itemDelete.index = k;
             },
 

@@ -129,11 +129,11 @@
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Unit Price" > {{ parseFloat(orderDeta.bk_unit_price).toFixed(4) }}</a>
                         </td>
                         <td class="text-center sticky-heading">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.total_booking_price).toFixed(4) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.bk_consumption * orderDeta.bk_unit_price).toFixed(4) }}</a>
                         </td>
                         <td  class="sticky-heading"></td>
                         <td class="sticky-heading text-center">
-                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" > {{ parseInt(Math.round(orderDeta.bk_qty)) }}</a>
+                            <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" > {{ parseInt(Math.round(orderDeta.booking_qty)) }}</a>
                         </td>
 
                         <td class="text-center sticky-heading">
@@ -181,7 +181,7 @@
                      <tr>
                         <td colspan="5" class="tsticky-bottom"><b>Total</b></td>
                         <td class="text-center tsticky-bottom">
-                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garment Quantity" > {{ parseInt(pidata.garments_qty) }}</a>
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garment Quantity" > {{ parseInt(orderDeta.garments_qty) }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" :class="parseFloat(orderDeta.bk_consumption) < parseFloat(orderDeta.pi_consumption) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Consumption" > {{ parseFloat(orderDeta.pi_consumption).toFixed(4) }}</a>
@@ -211,13 +211,13 @@
         <div class='row pt-5'>
             <div class='col-md-5'>
                 <div class="form-group has-float-label mb-0">
-                    <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                    <textarea v-model="pidata.remarks" id="remarks" class="form-control" rows="1"></textarea>
                     <label for="remarks">Remarks</label>
                 </div>
             </div>
 
             <div class='col-md-7 text-right'>
-                <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Save</button>
+                <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Update</button>
             </div>
         </div>
     </div>
@@ -242,7 +242,7 @@ export default {
     },
     created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-            // this.calculateAllData();
+            this.calculateAllData();
     },
     methods: {
          fileChange(e){
@@ -251,22 +251,22 @@ export default {
         submitForm()
         {
             let flag = 0;
-            if(!this.inputs.pi_no)
+            if(!this.pidata.pi_no)
             {
                 $.notify("The pi number is required!", 'error');
                 flag = 1;
             }
-            if(!this.inputs.pi_date)
+            if(!this.pidata.pi_date)
             {
                 $.notify("The pi date is required!", 'error');
                 flag = 1;
             }
-            if(!this.inputs.pi_category)
+            if(!this.pidata.pi_category)
             {
                 $.notify("The pi category is required!", 'error');
                 flag = 1;
             }
-            if(!this.inputs.ship_mode)
+            if(!this.pidata.ship_mode)
             {
                 $.notify("The pi ship mode is required!", 'error');
                 flag = 1;
@@ -279,20 +279,18 @@ export default {
                 $.notify("The pi price can't exceed the booking unit price!", 'error');
                 flag = 1;
             }
-            if(this.qtyFlag  || (parseInt(Math.round(this.singleBom.orderDetails[0].orderBom.total_pi_qty)) > parseInt(Math.round(this.singleBom.orderDetails[0].orderBom.total_booking_qty)))){
+            if(this.qtyFlag  || (parseInt(Math.round(this.pidata.piDetails[0].total_pi_qty)) > parseInt(Math.round(this.pidata.piDetails[0].booking_qty)))){
                 $.notify("The pi qty can't exceed the booking qty!", 'error');
                 flag = 1;
             }
-            if(flag === 0 && parseInt(this.singleBom.orderDetails[0].orderBom.total_pi_qty) > 0){
+            if(flag === 0 && parseInt(this.pidata.piDetails[0].total_pi_qty) > 0){
                 let formData = new FormData();
                 let files = this.attachments;
                 formData.append("files", files);
                 const config = { headers: { "Content-Type": "multipart/form-data" } };
-                this.inputs.pi_details = this.singleBom;
-                this.inputs.booking_master  = this.booking_master;
-                formData.append("inputs", JSON.stringify(this.inputs));
+                formData.append("inputs", JSON.stringify(this.pidata));
                 $('.app-loader').show();
-                axios.post(this.url+'/merch/pi', formData, config)
+                axios.post(this.url+'/merch/pi-data-update', formData, config)
                 .then(response => {
                     $('.app-loader').hide();
                     if(response.data.type === 'success'){
@@ -317,14 +315,14 @@ export default {
                     $.notify("Please enter size measurement first!", "error");
                 } else {
                     if (isNaN(data.pi_unit_consumption) || parseFloat(data.pi_unit_consumption) < 0) {
-                        data.pi_unit_consumption = orderDeta.orderBom.unit_consumption;
+                        data.pi_unit_consumption = orderDeta.bk_consumption;
                         $.notify("Booking consumption must be numeric value and greater than 0!", "error");
                     }
 
                     data.pi_qty = parseInt(Math.round((data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0) * gQty));
                     let total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseFloat(data.pi_qty) : 0);
                     data.total_pi_price = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0);
-                    data.pi_price_variation = (orderDeta.orderBom.total_booking_price > 0 ? parseFloat(orderDeta.orderBom.total_booking_price) : 0) - (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0);
+                    data.pi_price_variation = (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0) - (data.pi_price > 0 ? parseFloat(data.pi_price) : 0);
                     data.pi_value = parseFloat(total_value).toFixed(4);
 
                     this.calculateAllData();
@@ -335,19 +333,18 @@ export default {
             if (!data.size_length) {
                 $.notify("Please enter size measurement first!", "error");
             } else {
-                const booking_price = parseFloat(orderDeta.orderBom.booking_price);
+                const booking_price = parseFloat(orderDeta.bk_unit_price);
                 if (isNaN(data.pi_price) || parseFloat(data.pi_price) < 0) {
                     data.pi_price = booking_price;
                     $.notify("Booking price must be numeric value and greater than 0!", "error");
                 }
 
                 data.total_pi_price = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_unit_consumption > 0 ? parseFloat(data.pi_unit_consumption) : 0);
-                data.pi_price_variation = (orderDeta.orderBom.total_booking_price > 0 ? parseFloat(orderDeta.orderBom.total_booking_price) : 0) - (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0);
+                data.pi_price_variation = (data.total_pi_price > 0 ? parseFloat(data.total_pi_price) : 0) - (data.pi_price > 0 ? parseFloat(data.pi_price) : 0);
                 let total_value = (data.pi_price > 0 ? parseFloat(data.pi_price) : 0) * (data.pi_qty > 0 ? parseFloat(data.pi_qty) : 0);
                 data.pi_value = parseFloat(total_value).toFixed(4);
 
                 this.calculateAllData();
-
             }
         },
         zipperBookingQty(data, orderDeta, singleBom, d) {
@@ -374,10 +371,15 @@ export default {
             let total_item = 0;
             let total_consumption_item = 0;
             let total_pi_qty = 0;
+            let total_garment_qty = 0;
             let total_pi_value = 0;
             Object.values(this.pidata.piDetails[0].po_size_details).forEach((po) => {
                 Object.values(po.tape).forEach((tape) => {
                     Object.values(tape.sizes).forEach((size) => {
+                        if(parseInt(size.qty) > 0)
+                        {
+                            total_garment_qty += parseInt(size.qty);
+                        }
                         if(size.size_length && parseFloat(size.pi_unit_consumption) > 0){
 
                             total_pi_consumption += parseFloat(size.pi_unit_consumption);
@@ -391,6 +393,7 @@ export default {
                                 total_pi_price += 0;
                             }
                             total_pi_qty += size.pi_qty ? parseInt(size.pi_qty) : 0;
+                            size.pi_price_variation = (size.total_pi_price ? parseFloat(size.total_pi_price) : 0) - (size.pi_price ? parseFloat(size.pi_price) : 0);
                         }
                     });
                 });
@@ -402,13 +405,14 @@ export default {
             const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
             const total_piconsumption = total_consumption_item > 0 ? total_pi_consumption / total_consumption_item : 0;
 
-            this.singleBom.orderDetails[0].orderBom.total_pi_price = parseFloat(total_piprice).toFixed(4);
-            this.singleBom.orderDetails[0].orderBom.pi_unit_price = total_pi_qty > 0 ? parseFloat((total_pi_value > 0 ? parseFloat(total_pi_value) : 0)/parseInt(Math.round(total_pi_qty))).toFixed(4) : 0;
-            this.singleBom.orderDetails[0].orderBom.total_pi_price_variation = (parseFloat(total_booking_price) - parseFloat(total_piprice)).toFixed(4);
+            this.pidata.piDetails[0].garments_qty = parseInt(total_garment_qty);
+            this.pidata.piDetails[0].total_pi_price = parseFloat(total_piprice).toFixed(4);
+            this.pidata.piDetails[0].pi_unit_price = total_pi_qty > 0 ? parseFloat((total_pi_value > 0 ? parseFloat(total_pi_value) : 0)/parseInt(Math.round(total_pi_qty))).toFixed(4) : 0;
+            this.pidata.piDetails[0].total_pi_price_variation = (parseFloat(total_piprice) - parseFloat(this.pidata.piDetails[0].pi_unit_price)).toFixed(4);
 
-            this.singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_pi_qty));
-            this.singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_pi_value).toFixed(4);
-            this.singleBom.orderDetails[0].orderBom.total_pi_consumption = parseFloat(total_piconsumption).toFixed(4);
+            this.pidata.piDetails[0].total_pi_qty = parseInt(Math.round(total_pi_qty));
+            this.pidata.piDetails[0].pi_value = parseFloat(total_pi_value).toFixed(4);
+            this.pidata.piDetails[0].pi_consumption = parseFloat(total_piconsumption).toFixed(4);
 
             if (parseFloat(total_booking_price).toFixed(4) < parseFloat(total_piprice).toFixed(4)) {
                 console.log(`${parseFloat(total_booking_price).toFixed(4)} < ${parseFloat(total_piprice).toFixed(4)}`);

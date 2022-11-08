@@ -28,18 +28,17 @@
                                 </div>
                             </div>
 
-                            <div class="row">
-                                <div class="col-9">
+                            <div class="row mb-1" style="background-color: #eeeeee;">
+                                <div class="col-10">
                                     <p><b>Buyer Name :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
                                     <p><b>PO.NO : </b>&nbsp; {{tableData.po_no}}</p>
                                     <p></p>
                                 </div>
-                                <div class="col-3">
+                                <div class="col-2">
                                     <p><b>Date of Issue :</b> &nbsp;</p>
-                                    <p><b>REQ#NO :</b> &nbsp;</p>
+                                    <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition_no}}</p>
                                     <p><b>DATE :</b> &nbsp;{{currentDate()}}</p>
-                                    <p><b>REQ.NO :</b> &nbsp;</p>
                                 </div>
                             </div>
 
@@ -87,50 +86,50 @@
                                 </div>
                             </div>
 
-                            <div class="row web-view">
-                                <div class="col">
+                            <div class="row web-view ">
+                                <div class="col" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
                                     <table class="table table-bordered">
                                         <thead class="table-head">
                                             <tr>
-                                                <th class="text-center" style="width: 10px;">
+                                                <th class="text-center" style="width: 5px !important;">
                                                     SL&nbsp;No
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
-                                                    Fabric Description
+                                                <th class="text-center" style="width: 7px !important;">
+                                                   Description
                                                 </th>
 
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Color
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Order Qty
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Act Con
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Req.Qty
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Total Issue Qty
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Balance Qty
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
-                                                    To Day Req
+                                                <th class="text-center" style="width: 7px !important;">
+                                                    Today Req
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
-                                                    To Day Issue
+                                                <th class="text-center" style="width: 7px !important;">
+                                                    Today Issue
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Roll Qty
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Shade
                                                 </th>
-                                                <th class="text-center" style="width: 30px;">
+                                                <th class="text-center" style="width: 7px !important;">
                                                     Remarks
                                                 </th>
                                             </tr>

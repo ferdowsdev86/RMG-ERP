@@ -6,11 +6,13 @@ Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
 Route::resource('bill-tracking-approval', 'BillTracking\BillApprovalController');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
 Route::resource('bill-finace', 'BillTracking\BillFinaceController');
+Route::resource('bill-grir-pass', 'BillTracking\BillGRIRPassController');
 
 Route::patch('bill-receive/statusChange/{id}', 'BillTracking\BillReceiveController@statusChange');
 Route::patch('bill-tracking-approval/statusChange/{id}', 'BillTracking\BillApprovalController@billRecieve');
 Route::patch('bill-audit/statusChange/{id}', 'BillTracking\BillAuditController@billRecieve');
 Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController@billRecieve');
+Route::patch('bill-grir-pass/statusChange/{id}', 'BillTracking\BillGRIRPassController@billRecieve');
 
 Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingController@vechileSl');
 Route::get('billReceive/{type}', 'BillTracking\BillReceiveController@downloadFile');

@@ -142,10 +142,11 @@ class PIController extends Controller
         ->first();
 
         $piDetails = DB::table('cm_pi_details as p')
-            ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name','o.order_code')
+            ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name','o.order_code','uom.measurement_short_name as uom_name')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
             ->leftJoin('mr_supplier as s','p.mr_supplier_sup_id','=','s.sup_id')
             ->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')
+            ->leftJoin('uom', 'p.uom', 'uom.id')
             ->where('p.pi_id',$id)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();

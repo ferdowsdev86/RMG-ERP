@@ -171501,7 +171501,7 @@ var render = function render() {
       readonly: ""
     },
     domProps: {
-      value: _vm.pidata.piDetails[0].uom
+      value: _vm.pidata.piDetails[0].uom_name
     }
   }), _vm._v(" "), _c("label", {
     attrs: {

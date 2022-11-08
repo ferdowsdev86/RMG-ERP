@@ -470,16 +470,16 @@
                 url: "{{ url('merch/pi-delete') }}/"+$('#pi_id').val(),
                 type: "GET",
                 success: function(response){
-                    console.log(response)
-                    // if(response.type == 'success')
-                    // {
-                    //     $('#pi_no').text('');
-                    //     $('#pi_id').val('');
-                    //     $('.delete-pi-modal').modal('hide');
+                    
+                    if(response.type == 'success')
+                    {
+                        $('#pi_no').text('');
+                        $('#pi_id').val('');
+                        $('.delete-pi-modal').modal('hide');
 
-                    // }
-                    // $.notify(response.message,response.type);
-                    // window.location.reload();
+                    }
+                    $.notify(response.message,response.type);
+                    window.location.reload();
                 }
             });
         }

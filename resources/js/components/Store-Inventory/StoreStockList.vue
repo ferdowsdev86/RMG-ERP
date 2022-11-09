@@ -26,7 +26,7 @@
                                     </v-card-title>
                                 </div>
 
-                                <div class="panel-body approval-panel-body mobile-view" id="printArea">
+                                <div class="panel-body approval-panel-body mobile-view" style="display:none ;" id="printArea">
                                     <div class="col-md-4"></div>
                                     <div class="col-md-4 text-center">
                                         <div style="text-align: center; width: 100%;" class="report-header">

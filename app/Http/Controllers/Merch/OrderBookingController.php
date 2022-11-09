@@ -555,7 +555,7 @@ class OrderBookingController extends Controller
                                 return $op;
                             });
                         }
-                        // dd($orderPo);
+                        
                         if(in_array($bd->depends_on, [2,3]) && count($getPo) > 0){
                             $poId = array_column($orderPo->toArray(), 'po_id');
                             $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
@@ -569,7 +569,7 @@ class OrderBookingController extends Controller
                             $poSizeData = [];
                             $bd_data->poSize = (object)[];
                         }
-                        // dd($orderPo);
+                        
                         // $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
                             ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements){
@@ -583,8 +583,9 @@ class OrderBookingController extends Controller
                                 // }
                                 if(in_array($bd->depends_on, [2,3]))
                                 {
-
-                                    $bk_details = collect($booking_details)->where('booking_id',$bd->booking_id)->where('po_id', $cns[0]->po_id);
+                                    //cns[0]->po_id
+                                    $colorPo = collect($cns)->pluck('po_id');
+                                    $bk_details = collect($booking_details)->where('booking_id',$bd->booking_id)->whereIn('po_id', $colorPo);
                                     $bdetails = (object)[];
                                     $bdetails->garment_qty = count($bk_details) > 0 ? $bk_details->sum('garment_qty') : 0;
                                     $bdetails->qty = count($bk_details) > 0 ? $bk_details->sum('qty') : 0;
@@ -917,6 +918,7 @@ class OrderBookingController extends Controller
                         $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
@@ -1603,6 +1605,7 @@ class OrderBookingController extends Controller
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
+                        
                         $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');

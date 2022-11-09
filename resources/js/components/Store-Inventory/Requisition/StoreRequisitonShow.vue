@@ -20,7 +20,7 @@
                         </div>
                     </div>
                     <div class="row" id="printArea">
-                        <div class="container px-4">
+                        <div class="container ">
                             <div class="row mb-2">
                                 <div class="col text-center">
                                     <h3>{{tableData.unit_name}}</h3>
@@ -28,14 +28,14 @@
                                 </div>
                             </div>
 
-                            <div class="row mb-1" style="background-color: #eeeeee;">
-                                <div class="col-10">
+                            <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
+                                <div class="col-9">
                                     <p><b>Buyer Name :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>PO/STYLE : </b> &nbsp;{{tableData.style_no}}</p>
                                     <p><b>PO.NO : </b>&nbsp; {{tableData.po_no}}</p>
                                     <p></p>
                                 </div>
-                                <div class="col-2">
+                                <div class="col-3 text-right">
                                     <p><b>Date of Issue :</b> &nbsp;</p>
                                     <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition_no}}</p>
                                     <p><b>DATE :</b> &nbsp;{{currentDate()}}</p>
@@ -89,54 +89,54 @@
                             <div class="row web-view ">
                                 <div class="col" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
-                                    <table class="table table-bordered">
+                                    <table class="table table-bordered" style="width:100%;">
                                         <thead class="table-head">
                                             <tr>
-                                                <th class="text-center" style="width: 5px !important;">
+                                                <th class="text-center" style="width: 5% !important;">
                                                     SL&nbsp;No
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                    Description
                                                 </th>
 
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Color
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Order Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Act Con
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Req.Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Total Issue Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Today Req
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Today Issue
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Roll Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Shade
                                                 </th>
-                                                <th class="text-center" style="width: 7px !important;">
+                                                <th class="text-center" style="width: 7% !important;">
                                                     Remarks
                                                 </th>
                                             </tr>
                                         </thead>
 
-                                        <tbody class="text-95 text-secondary-d3">
-                                            <tr></tr>
+                                        <tbody >
+                                            
                                             <tr v-if="table_length < 1">
                                                 <td colspan="13">
                                                     <h4 class="text-center">
@@ -158,7 +158,9 @@
                                                 <td class="text-center">
                                                     {{ data.qty }}
                                                 </td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">
+
+                                                </td>
                                                 <td class="text-center">
                                                     {{data.total_require_qty}}
                                                 </td>
@@ -172,7 +174,7 @@
                                                 <td class="text-center"></td>
                                                 <td class="text-center"></td>
                                                 <td class="text-center"></td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center "></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -308,11 +310,6 @@
             this.items = this.tableData.details;
             // calculate total
             let total = 0;
-            $.each(this.items, function (index, val) {
-                if (val.value !== "") {
-                    total += val.qty * val.price;
-                }
-            });
 
             this.fields.total = total;
         },

@@ -32,6 +32,8 @@ $totalBooking = 0;
                 <th width="4%">PI QTY @if (isset($uom[$pi_uom_id]->measurement_name))
                     <br>(in {{$uom[$pi_uom_id]->measurement_name}})
                 @endif</th>
+                <th width="4%">Pi Price</th>
+                <th width="4%">Pi Value</th>
                 
             </tr>
             
@@ -48,7 +50,7 @@ $totalBooking = 0;
                             
                             
                             <td>{{ $pi->item_name??''}}</td>
-                            <td>{{ isset($pi->art_id) ? $article[$pi->art_id]->art_name : ''}}</td>
+                            <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
                             
                             
                             
@@ -97,6 +99,20 @@ $totalBooking = 0;
                                     {{ $pi->pi_qty??0 }}
                                 @endif
                             </td>
+                            <td>
+                                @if ($pi->price != '')
+                                    {{ $pi->price??0 }}
+                                @else
+                                    {{ $pi->greige_unit_price??0 }}
+                                @endif
+                            </td>
+                            <td>
+                                @if ($pi->pi_value != '')
+                                    {{ $pi->pi_value??0 }}
+                                @else
+                                    {{ $pi->greige_pi_value??0 }}
+                                @endif
+                            </td>
                             
                                                                        
                             
@@ -110,8 +126,12 @@ $totalBooking = 0;
                 </td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
+                    <td></td>
+                    <td></td>
                 @else
                     <td>{{ $totalBooking }}</td>
+                    <td></td>
+                    <td></td>
                 @endif
                 
                     

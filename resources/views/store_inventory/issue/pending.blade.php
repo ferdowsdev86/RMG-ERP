@@ -3,7 +3,7 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        
+
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
@@ -21,8 +21,8 @@
                 </li>
             </ul>
         </div>
-        <div class="page-content"> 
-            {{-- <store-inv-issue-pending-create :attributes="{{ json_encode($requisition)}}"></store-inv-issue-pending-create> --}}
+        <div class="page-content">
+            <store-inv-issue-pending-create :attributes="{{ json_encode($requisition)}}"></store-inv-issue-pending-create>
         </div><!-- /.page-content -->
     </div>
 </div>
@@ -37,7 +37,7 @@
                 }else{
                     e.preventDefault();
                 }
-            }            
+            }
         });
     </script>
 @endpush

@@ -1161,6 +1161,7 @@
                                                 <th scope="col">CONS.</th>
                                                 <th scope="col">PI PRICE</th>
                                                 <th scope="col">PI QTY</th>
+                                                <th scope="col">UOM</th>
                                                 <th scope="col">PI VALUE</th>
                                                 <!-- <th scope="col">
                                                     Previous Inv. Qty
@@ -1244,7 +1245,9 @@
                                                 <td>
                                                     {{ pi_info_data.pi_qty }}
                                                 </td>
-
+                                                <td>
+                                                    {{ pi_info_data.measurement_short_name }}
+                                                </td>
                                                 <td>
                                                     {{ pi_info_data.pi_value }}
                                                 </td>

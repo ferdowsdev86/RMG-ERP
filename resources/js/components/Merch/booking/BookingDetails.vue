@@ -212,18 +212,18 @@
                                                             <td class="text-right"> {{ item.qty }}</td>
                                                     
                                                             <td class="table-warning" :class="item.consumption_status"> 
-                                                                <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeMultiConsumption(k, orderDeta.orderPo,po.poSize, orderDeta.orderBom.unit_consumption, orderDeta)">
                                                             </td>
                                                             
                                                             <td class="table-warning" :class="item.price_status"> 
-                                                                <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changePrice(k,po.poSize, summary.total_price, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changeMultiPrice(k, orderDeta.orderPo,po.poSize, summary.total_price, orderDeta)">
                                                             </td>
                                                             <td>{{ item.total_booking_price }}</td>
                                                             <td>{{ item.variation_unit_price }}</td>
                                                             
                                                             <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                             <td class="table-warning":class="item.qty_status"> 
-                                                                <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeMultiQty(k, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeMultiQty(k, orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                             </td>
                                                             
                                                             <td class="text-right"> {{ item.booking_value }}</td>
@@ -402,7 +402,7 @@
                 this.changeConsumption(key, items, req, itemSum)
             },
             changeConsumption(key, items, req, itemSum){
-                // console.log(key, items)
+                console.log(key, items)
                 let item = items[key];
                 let total = 0;
                 let bookingConsum = 0;
@@ -504,6 +504,130 @@
                     }
                 });
 
+                itemSum.total_book_req_qty = Math.round(bookingQty);
+                itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
+                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
+            },
+            changeMultiConsumption(key, multiItems, items, req, itemSum){
+                // console.log(key, items)
+                let item = items[key];
+                let total = 0;
+                let bookingConsum = 0;
+                let bookingMaxQty = 0;
+                let bookingValue = 0;
+                let totalPrice = 0;
+                let itemCount = 0;
+                $.each(multiItems, function(i, mitem){
+                    $.each(mitem.poSize, function(index, val){
+                        if(val.booking_consumption !== ''){
+                            itemCount += 1;
+                            val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                            val.booking_qty = Math.round(val.booking_max_qty);
+                            val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
+                            val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
+                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                            total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
+                            totalPrice += parseFloat(val.total_booking_price);
+                            bookingMaxQty += parseFloat(val.booking_max_qty);
+                            bookingValue += parseFloat(val.booking_value);
+                        }
+                    });
+                });
+                if(parseFloat(total) > 0){
+                    itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
+                }
+                if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                    this.comsumptionFlag = false;
+                    item.consumption_status = 'table-danger';
+                }else{
+                    this.comsumptionFlag = true;
+                    $.each(multiItems, function(i, mitem){
+                        $.each(mitem.poSize, function(index, val){
+                            val.consumption_status = 'table-warning';
+                        });
+                    });
+                }
+                if(parseFloat(totalPrice) > 0){
+                    itemSum.total_book_price = parseFloat(totalPrice/itemCount).toFixed(4);
+                    itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
+                }
+                if(parseFloat(bookingMaxQty) > 0){
+                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
+                    itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
+                }
+
+                if(parseFloat(bookingValue) > 0){
+                    itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(4);
+                }
+                
+            },
+            changeMultiPrice(key, multiItems, items, req, itemSum){
+                let item = items[key];
+                let total = 0;
+                let bookingValue = 0;
+                let totalPrice = 0;
+                let itemCount = 0;
+                $.each(multiItems, function(i, mitem){
+                    $.each(mitem.poSize, function(index, val){
+                        if(val.booking_unit_price !== ''){
+                            itemCount += 1;
+                            val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
+                            val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
+                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                            total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
+                            totalPrice += parseFloat(val.total_booking_price);
+                            bookingValue += parseFloat(val.booking_value);
+                        }
+                    });
+                });
+                if(parseFloat(totalPrice) > 0){
+                    itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
+                    itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
+                }
+                if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+                    $.notify("The booking price can't exceed the unit price!", 'error');
+                    this.priceFlag = false;
+                    item.price_status = 'table-danger';
+                }else{
+                    this.priceFlag = true;
+                    $.each(multiItems, function(i, mitem){
+                        $.each(mitem.poSize, function(index, val){
+                            val.price_status = 'table-warning';
+                        });
+                    });
+                }
+
+                if(parseFloat(total) > 0){
+                    itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
+                    itemSum.total_book_unit_price = itemSum.booking_unit_price;
+                }
+
+                if(parseFloat(bookingValue) > 0){
+                    itemSum.total_book_value = parseFloat(bookingValue).toFixed(4);
+                }
+            },
+            changeMultiQty(key, multiItems, items, req, itemSum){
+                let item = items[key];
+                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                    item.booking_qty = item.booking_max_qty;
+                }
+                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
+                let bookingQty = 0;
+                let bookingMaxQty = 0;
+                $.each(multiItems, function(i, mitem){
+                    $.each(mitem.poSize, function(index, val){
+                        val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        bookingMaxQty += parseFloat(val.booking_max_qty);
+                        if(val.booking_qty !== ''){
+                            bookingQty += parseFloat(val.booking_qty);
+                        }
+                    });
+                });
+                
+                itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
                 itemSum.total_book_req_qty = Math.round(bookingQty);
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
@@ -641,7 +765,7 @@
     .top_fixed_area td{
         background: #e5e5e5;
         position: sticky;
-        top: 47px;
+        top: 46px;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
         z-index: 1;
@@ -650,7 +774,7 @@
         background: #ceebee;
         position: -webkit-sticky;
         position: sticky;
-        top: -14px;
+        top: -16px;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
         z-index: 5;

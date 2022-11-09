@@ -1,4 +1,7 @@
-@extends('merch.layout')
+
+
+@extends($view_type == 'commercial_view' ? 'commercial.layout' : 'merch.layout')
+
 @section('title', 'Pi Report')
 
 @push('css')
@@ -148,23 +151,23 @@
                         <button type="button" onclick="location.href='/merch/order_po_booking'"
                         class="inline btn btn-success btn-sm" title="Booking List">
                         <i class="fa fa-list"></i>
-                    </button>
+                    </button> --}}
                     <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
                         title="Print">
                         <i class="fa fa-print"></i>
-                    </button> --}}
+                    </button>
                     {{-- <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $pIMaster->first()->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a> --}}
                     {{-- <a class="inline btn btn-danger btn-sm"
                         href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
                     </a> --}}
-                    {{-- <a class="inline btn btn-danger btn-sm"
-                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
+                    <a class="inline btn btn-danger btn-sm"
+                        href="/merch/proforma_invoice/pi_report/{{$pi_id}}?export=pdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
                         </a>
-                    @if ($reportType == 'Zipper')
+                    {{-- @if ($reportType == 'Zipper')
 
 
 

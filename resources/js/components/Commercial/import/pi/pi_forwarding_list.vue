@@ -243,7 +243,7 @@
                                                 </a>
                                                 <div class="dropdown-menu">
                                                     <a
-                                                        :href="`view/${item.id}`"
+                                                        :href="`view/${item.id}?view_type=commercial_view`"
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         ><i

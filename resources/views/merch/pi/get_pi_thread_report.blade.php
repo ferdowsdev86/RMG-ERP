@@ -28,6 +28,8 @@
                 <th width="5%">Thread Brand</th>
                 <th width="10%">Tex</th>
                 <th width="5%">PI QTY (in cone)</th>
+                <th width="5%">PI Price</th>
+                <th width="5%">PI Value</th>
                 
             </tr>
 
@@ -69,6 +71,8 @@
                                 {{-- <td>{{ $details->unit_consumption??0 }}</td> --}}
                                 {{-- <td>{{ $details->price??0 }}</td>                   --}}
                                 <td>{{ $details->pi_qty??0 }}</td>
+                                <td>{{ $details->pi_price??0 }}</td>
+                                <td>{{ $details->pi_value??0 }}</td>
                                 
                                
                                 
@@ -86,6 +90,8 @@
             <tr class="font-bold text-center">
                 <td colspan="7" class="text-right">Total</td>
                 <td>{{$totalBooking}}</td>
+                <td></td>
+                <td></td> 
                 
 
             </tr>

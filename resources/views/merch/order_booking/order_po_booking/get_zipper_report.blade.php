@@ -95,12 +95,17 @@
                                         @if ($clr->clr_id)
                                             @if ($color[$clr->clr_id]->clr_addt_name != '')
                                                 {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
+                                                {{$color[$clr->clr_id]->clr_name??'' }}<br>
+                                                @if ($buyer_id == 49)
                                                 {{$clr->teeth_color??''}} <br>
                                                 {{$clr->puller_color??''}}
+                                                @endif
                                             @else
                                                 {{$color[$clr->clr_id]->clr_name??'' }}<br>
+                                                @if ($buyer_id == 49)
                                                 {{$clr->teeth_color??''}} <br>
                                                 {{$clr->puller_color??''}}
+                                                @endif
                                             @endif
                                         @endif
 

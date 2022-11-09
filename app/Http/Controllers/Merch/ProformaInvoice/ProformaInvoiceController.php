@@ -1489,7 +1489,7 @@ class ProformaInvoiceController extends Controller
             $query = DB::table('cm_pi_size_details as mbd')
             ->where('cm_pi_details_id', $pi_details_info->id)
             ->select('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.pi_qty',
-            'mbd.garment_qty','mbd.pi_unit_consumption','mbd.pi_price','mbd.brand','mbd.po_id','mbd.tex_id','mbd.remarks');
+            'mbd.garment_qty','mbd.pi_unit_consumption','mbd.pi_price','mbd.brand','mbd.po_id','mbd.tex_id','mbd.remarks','mbd.pi_value');
 			$query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
 			->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
             $query = $query->get();
@@ -1586,6 +1586,8 @@ class ProformaInvoiceController extends Controller
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
         $export = $request->export;
+
+		// dd($getDetails,$piDetails);
 
                     $pIMasterInformation = view("merch.pi.get_other_pi_master_information", compact('pIMaster','styleWash','userName','item_name','buyer_id','pi_id','poNo','pi_ref_no','garment_exfactory_date','season','stl_no','sales_contract_no','booking_no','greige_order_qty'))->render();
 
@@ -1760,7 +1762,7 @@ class ProformaInvoiceController extends Controller
             'a.id',
             'a.pi_id',
             'a.pi_qty',
-            'a.pi_value',
+            'a.pi_value as greige_pi_value',
             'a.size as greige_size',
             'a.pi_unit_price as greige_unit_price',
             'a.mr_cat_item_id',
@@ -1787,7 +1789,7 @@ class ProformaInvoiceController extends Controller
 
         if($reportType == 'Others' || $reportType == 'Fabric'){
             $query->leftJoin('cm_pi_size_details as mbd', 'a.id', 'mbd.cm_pi_details_id')
-            ->addSelect('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.tex_id','mbd.pi_qty as qty','mbd.pi_price as price','mbd.brand','mbd.po_id');
+            ->addSelect('mbd.clr_id','mbd.size_id','mbd.shade_id','mbd.tex_id','mbd.pi_qty as qty','mbd.pi_price as price','mbd.pi_value','mbd.brand','mbd.po_id');
         }
 
         // if ($booking_category == 'Assort') {

@@ -1589,7 +1589,7 @@ class ProformaInvoiceController extends Controller
         $orderQty = $data['orderQty'];
         $export = $request->export;
 
-		// dd($getDetails,$piDetails);
+		// dd($reportType,$getDetails,$piDetails);
 
                     $pIMasterInformation = view("merch.pi.get_other_pi_master_information", compact('pIMaster','styleWash','userName','item_name','buyer_id','pi_id','poNo','pi_ref_no','garment_exfactory_date','season','stl_no','sales_contract_no','booking_no','greige_order_qty'))->render();
 

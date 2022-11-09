@@ -87,18 +87,24 @@ $totalPiValue = 0;
                                 {{-- @if ($buyer_id == 68)
                                     {{$details->pc_nine}} <br>
                                 @endif --}}
-                                @if (isset($pi->crl_id) && $pi->crl_id != '')
-                                    @if ($color[$pi->crl_id]->clr_addt_name != '')
-                                        {{$color[$pi->crl_id]->clr_addt_name??''}}
+
+                                @if (isset($pi->clr_id) && $pi->clr_id != '')
+                                    @if ($color[$pi->clr_id]->clr_addt_name != '')
+                                        {{$color[$pi->clr_id]->clr_addt_name??''}}
+                                        {{ $color[$pi->clr_id]->clr_name??'' }}
                                     @else
-                                        {{ $color[$pi->crl_id]->clr_name??'' }}
+                                    
+                                        {{ $color[$pi->clr_id]->clr_name??'' }}
                                     @endif 
                                     
                                 @else
                                     @if (isset($pi->material_clr_id) && $pi->material_clr_id != 0)
                                         @if ($color[$pi->material_clr_id]->clr_addt_name != '')
                                             {{$color[$pi->material_clr_id]->clr_addt_name??''}}
+                                            {{ $color[$pi->material_clr_id]->clr_name??'' }}
+
                                         @else
+                                        
                                             {{ $color[$pi->material_clr_id]->clr_name??'' }}
                                         @endif
                                     @endif

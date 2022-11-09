@@ -83,12 +83,13 @@
                                 <td rowspan="{{$colorWise->colorRowSpan}}">{{ $details->description??'' }}</td>
                                 {{-- <td>{{ $booking->construction??'' }}</td> --}}
                                 <td rowspan="{{$colorWise->colorRowSpan}}">
-                                    @if ($buyer_id == 68)
+                                    {{-- @if ($buyer_id == 68)
                                         {{$details->pc_nine}} <br>
-                                    @endif
+                                    @endif --}}
                                     @if (isset($details->crl_id))
                                         @if ($color[$details->crl_id]->clr_addt_name != '')
-                                        {{$color[$details->crl_id]->clr_addt_name??''}}
+                                        {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                                        {{ $color[$details->crl_id]->clr_name??'' }}
                                         @else
                                         {{ $color[$details->crl_id]->clr_name??'' }}
                                         @endif

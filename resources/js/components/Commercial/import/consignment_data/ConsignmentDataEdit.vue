@@ -1744,7 +1744,7 @@ export default {
                     var final_pi_info = [];
                     var self = this;
 
-                    pi_information.forEach(function (val) {
+                    Object.values(pi_information).forEach(function (val) {
                         if (val.check) {
                             final_pi_info.push(val);
                         }

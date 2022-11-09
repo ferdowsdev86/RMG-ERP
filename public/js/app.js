@@ -23990,8 +23990,8 @@ __webpack_require__.r(__webpack_exports__);
         mushokfile: null
       },
       pi_input: [{
-        inv_no: "",
-        inv_date: "",
+        // inv_no: "",
+        // inv_date: "",
         pi_no: "",
         u_price: "",
         f_qty: "",
@@ -24063,6 +24063,8 @@ __webpack_require__.r(__webpack_exports__);
 
     this.inputField.mushok_fileName = this.resultData.import_master.mushok_filename;
     this.inputField.btma_filename = this.resultData.import_master.btma_filename;
+    this.inputField.inv_no = this.resultData.import_master.inv_no;
+    this.inputField.inv_date = this.resultData.import_master.inv_date;
   },
   computed: {
     filteredOptions: function filteredOptions() {
@@ -24126,8 +24128,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addPiInfo: function addPiInfo() {
-      this.pi_input.inv_no = "";
-      this.pi_input.inv_date = "";
+      // this.pi_input.inv_no = "";
+      // this.pi_input.inv_date = "";
       this.pi_input.pi_no = "";
       this.pi_input.u_price = "";
       this.pi_input.f_qty = "";
@@ -24146,8 +24148,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editPiInfo: function editPiInfo(pi_data, index) {
-      this.pi_input.inv_no = pi_data.inv_no;
-      this.pi_input.inv_date = pi_data.inv_date;
+      // this.pi_input.inv_no = pi_data.inv_no;
+      // this.pi_input.inv_date = pi_data.inv_date;
       this.pi_input.pi_no = pi_data.pi_no;
       this.pi_input.u_price = pi_data.u_price;
       this.pi_input.f_qty = pi_data.f_qty;
@@ -24163,7 +24165,12 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_dialog = true;
     },
     savePiInfo: function savePiInfo(pi_information) {
-      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
+      // if (
+      //     this.pi_input.inv_no.trim() != "" &&
+      //     this.pi_input.pi_no.trim() != "" &&
+      //     this.pi_input.f_qty != ""
+      // ) 
+      if (this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
         var totalQty = 0;
         var totalValue = 0;
         this.inputField.pi.forEach(function (val) {
@@ -24186,8 +24193,8 @@ __webpack_require__.r(__webpack_exports__);
             }
           });
           this.inputField.pi.push({
-            inv_no: this.pi_input.inv_no.trim(),
-            inv_date: this.pi_input.inv_date,
+            // inv_no: this.pi_input.inv_no.trim(),
+            // inv_date: this.pi_input.inv_date,
             pi_no: this.pi_input.pi_no,
             f_qty: this.pi_input.f_qty,
             value: this.pi_input.value,
@@ -24204,7 +24211,12 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     updatePiInfo: function updatePiInfo(pi_information) {
-      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
+      // if (
+      //     this.pi_input.inv_no.trim() != "" &&
+      //     this.pi_input.pi_no.trim() != "" &&
+      //     this.pi_input.f_qty != ""
+      // ) 
+      if (this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
         var totalQty = 0;
         var totalValue = 0;
         var piFieldIndex = this.pi_field_edit_index;
@@ -24224,13 +24236,15 @@ __webpack_require__.r(__webpack_exports__);
         } else {
           var final_pi_info = [];
           var self = this;
-          pi_information.forEach(function (val) {
+          Object.values(pi_information).forEach(function (val) {
             if (val.check) {
               final_pi_info.push(val);
             }
-          });
-          this.inputField.pi[this.pi_field_edit_index].inv_no = this.pi_input.inv_no.trim();
-          this.inputField.pi[this.pi_field_edit_index].inv_date = this.pi_input.inv_date;
+          }); // this.inputField.pi[this.pi_field_edit_index].inv_no =
+          //     this.pi_input.inv_no.trim();
+          // this.inputField.pi[this.pi_field_edit_index].inv_date =
+          //     this.pi_input.inv_date;
+
           this.inputField.pi[this.pi_field_edit_index].pi_no = this.pi_input.pi_no;
           this.inputField.pi[this.pi_field_edit_index].f_qty = this.pi_input.f_qty;
           this.inputField.pi[this.pi_field_edit_index].value = this.pi_input.value;
@@ -24509,7 +24523,7 @@ __webpack_require__.r(__webpack_exports__);
       var f_qty = 0;
       var value = 0;
       var total_inv_value = 0;
-      pi_information.forEach(function (val) {
+      Object.values(pi_information).forEach(function (val) {
         if (val.check) {
           u_price += val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0;
           pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
@@ -24612,8 +24626,8 @@ __webpack_require__.r(__webpack_exports__);
         mushokfile: null
       },
       pi_input: [{
-        inv_no: "",
-        inv_date: "",
+        // inv_no: "",
+        // inv_date: "",
         pi_no: "",
         u_price: "",
         f_qty: "",
@@ -24694,8 +24708,8 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.container.splice(index, 1);
     },
     addPiInfo: function addPiInfo() {
-      this.pi_input.inv_no = "";
-      this.pi_input.inv_date = "";
+      // this.pi_input.inv_no = "";
+      // this.pi_input.inv_date = "";
       this.pi_input.pi_no = "";
       this.pi_input.u_price = "";
       this.pi_input.f_qty = "";
@@ -24714,8 +24728,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editPiInfo: function editPiInfo(pi_data, index) {
-      this.pi_input.inv_no = pi_data.inv_no;
-      this.pi_input.inv_date = pi_data.inv_date;
+      // this.pi_input.inv_no = pi_data.inv_no;
+      // this.pi_input.inv_date = pi_data.inv_date;
       this.pi_input.pi_no = pi_data.pi_no;
       this.pi_input.u_price = pi_data.u_price;
       this.pi_input.f_qty = pi_data.f_qty;
@@ -24731,7 +24745,12 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_dialog = true;
     },
     savePiInfo: function savePiInfo(pi_information) {
-      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
+      // if (
+      //     this.pi_input.inv_no.trim() != "" &&
+      //     this.pi_input.pi_no.trim() != "" &&
+      //     this.pi_input.f_qty != ""
+      // ) 
+      if (this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
         var totalQty = 0;
         var totalValue = 0;
         this.inputField.pi.forEach(function (val) {
@@ -24754,8 +24773,8 @@ __webpack_require__.r(__webpack_exports__);
             }
           });
           this.inputField.pi.push({
-            inv_no: this.pi_input.inv_no.trim(),
-            inv_date: this.pi_input.inv_date,
+            // inv_no: this.pi_input.inv_no.trim(),
+            // inv_date: this.pi_input.inv_date,
             pi_no: this.pi_input.pi_no,
             f_qty: this.pi_input.f_qty,
             value: this.pi_input.value,
@@ -24768,11 +24787,16 @@ __webpack_require__.r(__webpack_exports__);
           this.pi_dialog = false;
         }
       } else {
-        $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+        $.notify("Provide PI. No. and Qty!", "error");
       }
     },
     updatePiInfo: function updatePiInfo(pi_information) {
-      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
+      // if (
+      //     this.pi_input.inv_no.trim() != "" &&
+      //     this.pi_input.pi_no.trim() != "" &&
+      //     this.pi_input.f_qty != ""
+      // ) 
+      if (this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
         var totalQty = 0;
         var totalValue = 0;
         var piFieldIndex = this.pi_field_edit_index;
@@ -24796,9 +24820,11 @@ __webpack_require__.r(__webpack_exports__);
             if (val.check) {
               final_pi_info.push(val);
             }
-          });
-          this.inputField.pi[this.pi_field_edit_index].inv_no = this.pi_input.inv_no.trim();
-          this.inputField.pi[this.pi_field_edit_index].inv_date = this.pi_input.inv_date;
+          }); // this.inputField.pi[this.pi_field_edit_index].inv_no =
+          //     this.pi_input.inv_no.trim();
+          // this.inputField.pi[this.pi_field_edit_index].inv_date =
+          //     this.pi_input.inv_date;
+
           this.inputField.pi[this.pi_field_edit_index].pi_no = this.pi_input.pi_no;
           this.inputField.pi[this.pi_field_edit_index].f_qty = this.pi_input.f_qty;
           this.inputField.pi[this.pi_field_edit_index].value = this.pi_input.value;
@@ -24810,7 +24836,7 @@ __webpack_require__.r(__webpack_exports__);
           this.pi_dialog = false;
         }
       } else {
-        $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+        $.notify("Provide PI. No. and Qty!", "error");
       }
     },
     totalPiQty: function totalPiQty() {
@@ -24884,7 +24910,11 @@ __webpack_require__.r(__webpack_exports__);
 
       if (search.length) {
         loading(true);
-        axios.get("/commercial/import/local_chalan/search/btb_list/" + search).then(function (response) {
+        axios.get("/commercial/import/local_chalan/search/btb_list/", {
+          params: {
+            search: search
+          }
+        }).then(function (response) {
           _this5.resultData.btb_list = response.data;
         })["catch"](function (error) {
           console.log(error);
@@ -117664,7 +117694,7 @@ var render = function render() {
     attrs: {
       "for": "pkg_value"
     }
-  }, [_vm._v("Consignment Value")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Consign Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 py-0 pl-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -117803,7 +117833,65 @@ var render = function render() {
     attrs: {
       "for": "acc_uom"
     }
-  }, [_vm._v("UOM")])], 1)])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("UOM")])], 1)])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.inv_no,
+      expression: "inputField.inv_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "inv_no",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.inv_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "inv_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "inv_no"
+    }
+  }, [_vm._v("Invoice No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.inv_date,
+      expression: "inputField.inv_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "inv_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.inv_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "inv_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "inv_date"
+    }
+  }, [_vm._v("Invoice Date")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-7"
   }, [_c("div", {
     staticClass: "row"
@@ -117875,7 +117963,7 @@ var render = function render() {
     attrs: {
       "for": "total_amend_value"
     }
-  }, [_vm._v("Total L/C value")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("T L/C value")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_c("div", {
     staticClass: "row"
@@ -118114,7 +118202,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), Object.entries(_vm.inputField.pi).length == 0 ? _c("a", {
+  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-outline-success",
     attrs: {
       type: "button"
@@ -118124,7 +118212,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus bigger-120"
-  }), _vm._v(" Add New\n                    PI\n                ")]) : _vm._e(), _vm._v(" "), _c("div", {
+  }), _vm._v(" Add New\n                    PI\n                ")]), _vm._v(" "), _c("div", {
     staticClass: "row consignment-pi-table table-responsive",
     staticStyle: {
       height: "340px",
@@ -118156,10 +118244,10 @@ var render = function render() {
           return _vm.editPiInfo(pi_data, index);
         }
       }
-    }, [_vm._v("\n                                        " + _vm._s(pi_data.inv_no) + "\n                                    ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.inv_date) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.pi_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.f_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.value) + "\n                                ")])]);
+    }, [_vm._v("\n                                    " + _vm._s(pi_data.pi_no) + "\n                                    ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.f_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.value) + "\n                                ")])]);
   }), _vm._v(" "), _vm.inputField.pi.length > 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "4"
+      colspan: "2"
     }
   }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
     style: _vm.totalPiInputedQtyCheck ? "background: red;" : ""
@@ -118346,7 +118434,7 @@ var render = function render() {
   }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
     attrs: {
       persistent: "",
-      "max-width": "750px"
+      "max-width": "80%"
     },
     model: {
       value: _vm.pi_dialog,
@@ -118374,34 +118462,6 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.inv_no,
-      expression: "pi_input.inv_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.inv_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "inv_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "inv_no"
-    }
-  }, [_vm._v("Invoice No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("vue-autosuggest", {
     attrs: {
@@ -118448,34 +118508,6 @@ var render = function render() {
   }, [_vm._v("PI. No.")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.inv_date,
-      expression: "pi_input.inv_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.inv_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "inv_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "inv_date"
-    }
-  }, [_vm._v("Invoice Date")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -118535,36 +118567,7 @@ var render = function render() {
     attrs: {
       "for": "u_price"
     }
-  }, [_vm._v("Total PI Unit Price")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.value,
-      expression: "pi_input.value"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.pi_input.value
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "value", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "value"
-    }
-  }, [_vm._v("Total Invoice Value")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Total PI Unit Price")])])]), _vm._v(" "), _c("div", {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -118626,10 +118629,41 @@ var render = function render() {
     attrs: {
       "for": "total_inv_value"
     }
-  }, [_vm._v("Total PI Value")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row consignment-pi-table table-responsive",
+  }, [_vm._v("Total PI Value")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.pi_input.value,
+      expression: "pi_input.value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.pi_input.value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.pi_input, "value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "value"
+    }
+  }, [_vm._v("Total Invoice Value")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row consignment-pi-table table-responsive pt-0",
     staticStyle: {
-      height: "220px",
+      height: "350px",
       width: "auto"
     }
   }, [_c("table", {
@@ -118637,7 +118671,12 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("thead", [_c("tr", [_c("th", {
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-top",
+    staticStyle: {
+      background: "aliceblue"
+    }
+  }, [_c("th", {
     attrs: {
       scope: "col"
     }
@@ -118645,7 +118684,39 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Tape Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Length")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("PC Nine")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Brand")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -118657,23 +118728,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Pi U. PRICE")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PI PRICE")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Pi QTY")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PI QTY")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Pi VALUE")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                Previous Inv. Qty\n                                            ")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                Remaining qty\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PI VALUE")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "80px"
     },
@@ -118720,7 +118783,7 @@ var render = function render() {
           return _vm.calculatePiInfo(_vm.pi_information);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.previous_calan_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.remaining_qty ? pi_info_data.remaining_qty : pi_info_data.pi_qty - pi_info_data.previous_calan_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.mr_product_size_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tape_color) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pc_nine) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.brand) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -118792,14 +118855,6 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Inv. No.")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Inv. Date")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -119540,7 +119595,7 @@ var render = function render() {
     attrs: {
       "for": "pkg_value"
     }
-  }, [_vm._v("Consignment Value")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Consign Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 py-0 pl-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -119679,7 +119734,65 @@ var render = function render() {
     attrs: {
       "for": "acc_uom"
     }
-  }, [_vm._v("UOM")])], 1)])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("UOM")])], 1)])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.inv_no,
+      expression: "inputField.inv_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "inv_no",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.inv_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "inv_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "inv_no"
+    }
+  }, [_vm._v("Invoice No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.inv_date,
+      expression: "inputField.inv_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "inv_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.inv_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "inv_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "inv_date"
+    }
+  }, [_vm._v("Invoice Date")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-7"
   }, [_c("div", {
     staticClass: "row"
@@ -119751,7 +119864,7 @@ var render = function render() {
     attrs: {
       "for": "total_amend_value"
     }
-  }, [_vm._v("Total L/C value")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("T L/C value")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_c("div", {
     staticClass: "row"
@@ -119990,7 +120103,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), Object.entries(_vm.inputField.pi).length == 0 ? _c("a", {
+  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-outline-success",
     attrs: {
       type: "button"
@@ -120000,7 +120113,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus bigger-120"
-  }), _vm._v(" Add New\n                    PI\n                ")]) : _vm._e(), _vm._v(" "), _c("div", {
+  }), _vm._v(" Add New\n                    PI\n                ")]), _vm._v(" "), _c("div", {
     staticClass: "row consignment-pi-table table-responsive",
     staticStyle: {
       height: "340px",
@@ -120032,10 +120145,10 @@ var render = function render() {
           return _vm.editPiInfo(pi_data, index);
         }
       }
-    }, [_vm._v("\n                                        " + _vm._s(pi_data.inv_no) + "\n                                    ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.inv_date) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.pi_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.f_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.value) + "\n                                ")])]);
+    }, [_vm._v("\n                                        " + _vm._s(pi_data.pi_no) + "\n                                    ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.f_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.value) + "\n                                ")])]);
   }), _vm._v(" "), _vm.inputField.pi.length > 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "4"
+      colspan: "2"
     }
   }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
     style: _vm.totalPiInputedQtyCheck ? "background: red;" : ""
@@ -120222,7 +120335,7 @@ var render = function render() {
   }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
     attrs: {
       persistent: "",
-      "max-width": "750px"
+      "max-width": "80%"
     },
     model: {
       value: _vm.pi_dialog,
@@ -120250,34 +120363,6 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.inv_no,
-      expression: "pi_input.inv_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.inv_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "inv_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "inv_no"
-    }
-  }, [_vm._v("Invoice No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("vue-autosuggest", {
     attrs: {
@@ -120324,34 +120409,6 @@ var render = function render() {
   }, [_vm._v("PI. No.")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.inv_date,
-      expression: "pi_input.inv_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.inv_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "inv_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "inv_date"
-    }
-  }, [_vm._v("Invoice Date")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -120411,36 +120468,7 @@ var render = function render() {
     attrs: {
       "for": "u_price"
     }
-  }, [_vm._v("Total PI Unit Price")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.value,
-      expression: "pi_input.value"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.pi_input.value
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "value", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "value"
-    }
-  }, [_vm._v("Total Invoice Value")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Total PI Unit Price")])])]), _vm._v(" "), _c("div", {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -120502,10 +120530,41 @@ var render = function render() {
     attrs: {
       "for": "total_inv_value"
     }
-  }, [_vm._v("Total PI Value")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row consignment-pi-table table-responsive",
+  }, [_vm._v("Total PI Value")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.pi_input.value,
+      expression: "pi_input.value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.pi_input.value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.pi_input, "value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "value"
+    }
+  }, [_vm._v("Total Invoice Value")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row consignment-pi-table table-responsive pt-0",
     staticStyle: {
-      height: "220px",
+      height: "350px",
       width: "auto"
     }
   }, [_c("table", {
@@ -120513,7 +120572,12 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("thead", [_c("tr", [_c("th", {
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-top",
+    staticStyle: {
+      background: "aliceblue"
+    }
+  }, [_c("th", {
     attrs: {
       scope: "col"
     }
@@ -120521,7 +120585,39 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Tape Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Length")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("PC Nine")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Brand")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Tex")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -120533,23 +120629,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Pi U. PRICE")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PI PRICE")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Pi QTY")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PI QTY")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Pi VALUE")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                Previous Inv. Qty\n                                            ")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                Remaining qty\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PI VALUE")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "80px"
     },
@@ -120596,7 +120684,7 @@ var render = function render() {
           return _vm.calculatePiInfo(_vm.pi_information);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.previous_calan_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty - pi_info_data.previous_calan_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.mr_product_size_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tape_color) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pc_nine) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.brand) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -120668,14 +120756,6 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Inv. No.")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Inv. Date")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

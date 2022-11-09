@@ -824,7 +824,7 @@
                                     </td>
                                 </tr>
                                 <tr v-if="inputField.pi.length > 0">
-                                    <td colspan="4">Total</td>
+                                    <td colspan="2">Total</td>
                                     <td
                                         :style="
                                             totalPiInputedQtyCheck
@@ -988,7 +988,7 @@
             </v-dialog>
             <!-- container modal -->
             <!-- PI modal -->
-            <v-dialog v-model="pi_dialog" persistent max-width="850px">
+            <v-dialog v-model="pi_dialog" persistent max-width="80%">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -1132,13 +1132,13 @@
                                                 readonly
                                             />
                                             <label for="value"
-                                                >Total Inv Value</label
+                                                >Total Invoice Value</label
                                             >
                                         </div>
                                     </div>
                                 </div>
                                 <div
-                                    class="row consignment-pi-table table-responsive py-0"
+                                    class="row consignment-pi-table table-responsive pt-0"
                                     style="height: 350px; width: auto"
                                 >
                                     <table
@@ -1153,6 +1153,10 @@
                                                 <th scope="col">Size</th>
                                                 <th scope="col">Tape Color</th>
                                                 <th scope="col">Length</th>
+                                                <th scope="col">PC Nine</th>
+                                                <th scope="col">Shade</th>
+                                                <th scope="col">Brand</th>
+                                                <th scope="col">Tex</th>
                                                 <th scope="col">DESC.</th>
                                                 <th scope="col">CONS.</th>
                                                 <th scope="col">PI PRICE</th>
@@ -1209,7 +1213,19 @@
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.size_length }}
-                                                </td>                                                
+                                                </td>  
+                                                <td>
+                                                    {{ pi_info_data.pc_nine }}
+                                                </td> 
+                                                <td>
+                                                    {{ pi_info_data.shade_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.brand }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.tex_name }}
+                                                </td>                                             
                                                 <td>
                                                     {{
                                                         pi_info_data.stl_description

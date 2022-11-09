@@ -441,7 +441,7 @@
                                             @input="checkTotalvalue"
                                         />
                                         <label for="pkg_value"
-                                            >Consignment Value</label
+                                            >Consign Value</label
                                         >
                                     </div>
                                 </div>
@@ -675,7 +675,7 @@
                                             "
                                         />
                                         <label for="total_amend_value"
-                                            >Total L/C value</label
+                                            >T L/C value</label
                                         >
                                     </div>
                                 </div>
@@ -858,7 +858,7 @@
                                     </td>
                                 </tr>
                                 <tr v-if="inputField.pi.length > 0">
-                                    <td colspan="4">Total</td>
+                                    <td colspan="2">Total</td>
                                     <td
                                         :style="
                                             totalPiInputedQtyCheck
@@ -1023,7 +1023,7 @@
             </v-dialog>
             <!-- container modal -->
             <!-- PI modal -->
-            <v-dialog v-model="pi_dialog" persistent max-width="750px">
+            <v-dialog v-model="pi_dialog" persistent max-width="80%">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -1173,28 +1173,36 @@
                                     </div>
                                 </div>
                                 <div
-                                    class="row consignment-pi-table table-responsive"
-                                    style="height: 220px; width: auto"
+                                    class="row consignment-pi-table table-responsive pt-0"
+                                    style="height: 350px; width: auto"
                                 >
                                     <table
                                         class="table table-hover table-sm table-bordered"
                                         style="text-align: center"
                                     >
                                         <thead>
-                                            <tr>
+                                            <tr class="sticky-top" style="background: aliceblue;">
                                                 <th scope="col"></th>
+                                                <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
+                                                <th scope="col">Size</th>
+                                                <th scope="col">Tape Color</th>
+                                                <th scope="col">Length</th>
+                                                <th scope="col">PC Nine</th>
+                                                <th scope="col">Shade</th>
+                                                <th scope="col">Brand</th>
+                                                <th scope="col">Tex</th>
                                                 <th scope="col">DESC.</th>
                                                 <th scope="col">CONS.</th>
-                                                <th scope="col">Pi U. PRICE</th>
-                                                <th scope="col">Pi QTY</th>
-                                                <th scope="col">Pi VALUE</th>
-                                                <th scope="col">
+                                                <th scope="col">PI PRICE</th>
+                                                <th scope="col">PI QTY</th>
+                                                <th scope="col">PI VALUE</th>
+                                                <!-- <th scope="col">
                                                     Previous Inv. Qty
                                                 </th>
                                                 <th scope="col">
                                                     Remaining qty
-                                                </th>
+                                                </th> -->
                                                 <th
                                                     scope="col"
                                                     style="width: 80px"
@@ -1227,8 +1235,32 @@
                                                     />
                                                 </td>
                                                 <td>
+                                                    {{ pi_info_data.item_name }}
+                                                </td>
+                                                <td>
                                                     {{ pi_info_data.clr_name }}
                                                 </td>
+                                                <td>
+                                                    {{ pi_info_data.mr_product_size_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.tape_color }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.size_length }}
+                                                </td>  
+                                                <td>
+                                                    {{ pi_info_data.pc_nine }}
+                                                </td> 
+                                                <td>
+                                                    {{ pi_info_data.shade_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.brand }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.tex_name }}
+                                                </td>                                             
                                                 <td>
                                                     {{
                                                         pi_info_data.stl_description
@@ -1251,19 +1283,17 @@
                                                 <td>
                                                     {{ pi_info_data.pi_value }}
                                                 </td>
-                                                <td>
+                                                <!-- <td>
                                                     {{
                                                         pi_info_data.previous_calan_qty
                                                     }}
                                                 </td>
                                                 <td>
                                                     {{
-                                                        pi_info_data.remaining_qty
-                                                            ? pi_info_data.remaining_qty
-                                                            : pi_info_data.pi_qty -
-                                                              pi_info_data.previous_calan_qty
+                                                        pi_info_data.pi_qty -
+                                                        pi_info_data.previous_calan_qty
                                                     }}
-                                                </td>
+                                                </td> -->
                                                 <td>
                                                     <input
                                                         type="number"
@@ -2065,7 +2095,7 @@ export default {
             let f_qty = 0;
             let value = 0;
             let total_inv_value = 0;
-            pi_information.forEach(function (val) {
+            Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     u_price += val.pi_unit_price
                         ? parseFloat(val.pi_unit_price)

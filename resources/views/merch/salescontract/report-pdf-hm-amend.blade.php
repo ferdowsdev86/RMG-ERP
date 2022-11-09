@@ -104,9 +104,9 @@
       <table class="table table-bordered finish-goods" style="width:100%;">
          <thead>
             <tr>
-               <th style="width:15%; text-align: center;">DETAILS</th>
-               <th style="width:70%; text-align: center;">AMEND TO</th>
-               <th style="width:15%; text-align: center;">INSTEAD OF</th>
+               <th style="width:15% !important; text-align: center;">DETAILS</th>
+               <th style="width:50% !important; text-align: center;">AMEND TO</th>
+               <th style="width:15% !important; text-align: center;">INSTEAD OF</th>
             </tr>
          </thead>
          <tbody>
@@ -135,19 +135,19 @@
                   @foreach($sales_order as $saleOrd)
                      <p style="margin:0;padding:0; width:100%">
                         @php
-                           $ordNo = explode('-', $saleOrd->order_code);
+                           $ordNo = explode('-', $saleOrd['po_no']);
                         @endphp
                         <span style="text-align: left; width: 20%; white-space: wrap;">{{ $ordNo[0] }}
                         </span>
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>
                         <span style="text-align: right;width: 30%;  white-space: wrap;">
-                           <font style="" > {{ bn_money($saleOrd->order_qty) }} Pieces</font>
+                           <font style="" > {{ bn_money($saleOrd['order_qty']) }} Pieces</font>
                         </span>
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>
                         <span style="text-align: right;width: 20%; white-space: wrap;">
-                           US$ {{ $saleOrd->contract_fob }}
+                           US$ {{ $saleOrd['contract_fob'] }}
                         </span>
                      </p>
                      
@@ -163,12 +163,18 @@
                      </span>
                   </p>
                </td>  
-               <td></td>
+               <td>
+                  @foreach($removed_po as $remvPo)
+                  <p style="margin:0;padding:0; width:100%">
+                     <span style="text-align: left; width: 20%; white-space: wrap;">{{ $remvPo }}
+                  </p>
+                  @endforeach
+               </td>
             </tr>
             <tr>
                <td class="vertical-align-center">Total Quantity</td>
                <td>{{ bn_money($sales->total_qty) }} Pieces</td>
-               <td>{{ bn_money($lastAmend['contract_qty']??0) }} Pieces</td>
+               <td>{{ bn_money($secondLastAmend_contract_qty??0) }} Pieces</td>
             </tr>
             <tr>
                <td class="vertical-align-center">Unit Price</td>
@@ -200,7 +206,7 @@
                   US$ {{ bn_money(number_format((float)$sales->total_value,2,'.',',')) }}
                </td>
                <td>
-                  US$ {{ bn_money(number_format((float)$lastAmend['contract_value'],2,'.',',')) }}
+                  US$ {{ bn_money(number_format((float)$secondLastAmend_contract_value,2,'.',',')) }}
                </td>
             </tr>
             <tr>
@@ -233,7 +239,7 @@
             <tr>
                <td  style=" width:75%; ">
                <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
-     
+                  <img src="{{ public_path('assets/commercial/images/signature/HnMSigntature.png')}}" width="130" height="65" alt="No Image">
                </div>
                  <hr style="border: 1px dotted; black; width:23%; padding:0px; margin:0px;">
                   For and on behalf of :<br>

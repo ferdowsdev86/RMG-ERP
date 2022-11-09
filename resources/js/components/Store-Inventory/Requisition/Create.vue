@@ -92,7 +92,7 @@
                                                         :id="'item-'+i"
                                                     ></v-select>
                                                 </td>
-                                                <td :class="item.clr_id ? '' : 'table-danger'" style="width:150px;">
+                                                <td :class="item.clr_id ? '' : 'table-danger'" style="width:170px;">
                                                     <v-select
                                                         v-model="item.clr_id"
                                                         :options="item.color_list"
@@ -107,7 +107,7 @@
                                                 <td :class="item.uom_id ? '' : 'table-danger'" style="width:170px;">
                                                     <v-select v-model="item.uom_id" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
                                                 </td>
-                                                <td class="text-center">{{item.garment_qty}}</td>
+                                                <td class="text-center" style="width:100px;">{{item.garment_qty}}</td>
                                                 <td class="text-center" :class="!fields.requisition_type && !item.unit_consumption ? 'table-danger' : ''">
                                                     <input type="text" class="form-control text-center bg-white" @input="calculateQty(i,item)" :readonly="fields.requisition_type" v-model="item.unit_consumption" :id="`unit_consumption_${i}}`">
                                                 </td>
@@ -238,6 +238,29 @@
                         require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
                     ];
                 this.itemList = [];
+
+                let po_data = this.poList.filter((po) => parseInt(po.po_id) == parseInt(this.fields.po_id))[0];
+
+                if(!this.styleList.length)
+                {
+                    this.styleList = [];
+                    this.styleList.push({stl_id:po_data.stl_id,stl_no:po_data.stl_no});
+                }
+                if (!this.fields.order_id) {
+                    this.orderList = [];
+                    this.orderList.push({order_id:po_data.order_id,order_code:po_data.order_code});
+                }
+
+                if (!this.fields.buyer_id) {
+                    this.fields.buyer_id = po_data.buyer_id;
+                }
+                if (!this.fields.style_id) {
+                    this.fields.style_id = po_data.stl_id;
+                }
+                if (!this.fields.order_id) {
+                    this.fields.order_id = po_data.order_id;
+                }
+
                 axios
                     .get(this.url + "/store_inventory/requisition/stock-item-list",{
                          params: {

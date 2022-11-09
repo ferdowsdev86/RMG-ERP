@@ -114,17 +114,38 @@
 </div>
 @include('merch.common.right-modal')
 @include('common.drop-down-menu')
-
+<div class="modal fade apps-modal delete-pi-modal" id="piDeleteModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabelpi" aria-hidden="true" data-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height: auto; width: 45%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area p-4">
+                <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)" accept-charset="utf-8" enctype="multipart/form-data">
+                    @csrf
+                    <div class="col-md-12 text-center">
+                        <h5 class="font-weight-bold">Are you sure you to delete PI <span id="pi_no"></span>?</h5>
+                        <input type="hidden" id="pi_id" name="pi_id" />
+                    </div>
+                    <hr />
+                    <div class="submit-invoice invoice-save-btn text-center">
+                        <button type="button" onclick="$('.delete-pi-modal').modal('hide');" class="btn btn-outline-danger mr-3"><i class="lar la-times-circle"></i> Cancel</button>
+                        <button type="button" onclick="deletePI()" class="btn btn-outline-success"><i class="las la-check-circle"></i> Yes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 @push('js')
 <script type="text/javascript">
     var dt;
     $(document).ready(function() {
         var searchable = [1,2,3];
-        // var selectable = [2];
+        var selectable = [];
 
         dt = $('#example').DataTable({
             order: [], //reset auto order
+            lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
             processing: true,
             responsive: true,
             serverSide: true,
@@ -206,25 +227,26 @@
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
             initComplete: function () {
-                var api =  this.api();
+                var api = this.api();
 
                 // Apply the search
                 api.columns(searchable).every(function () {
                     var column = this;
                     var input = document.createElement("input");
-                    input.setAttribute('placeholder', $(column.header()).text());
-                    input.setAttribute('style', 'width: 110px; height:40px; border:1px solid whitesmoke;');
+                    input.setAttribute("placeholder", $(column.header()).text());
+                    input.setAttribute("style", "width: 110px; height:40px; border:1px solid whitesmoke;");
 
-                    $(input).appendTo($(column.header()).empty())
-                    .on('keyup', function () {
-                        column.search($(this).val(), false, false, true).draw();
-                    });
+                    $(input)
+                        .appendTo($(column.header()).empty())
+                        .on("keyup", function () {
+                            column.search($(this).val(), false, false, true).draw();
+                        });
 
-                    $('input', this.column(column).header()).on('click', function(e) {
+                    $("input", this.column(column).header()).on("click", function (e) {
                         e.stopPropagation();
                     });
                 });
-            }
+            },
         });
     });
 
@@ -429,5 +451,38 @@
             }
         });
     });
+    function rollBackPI(pi)
+    {
+        $('#pi_no').text(pi);
+        $('#pi_id').val(pi);
+        $('.delete-pi-modal').modal({
+            keyboard: false,
+                backdrop: 'static',
+        });
+
+    }
+
+    function deletePI()
+    {
+        if($('#pi_id').val())
+        {
+            $.ajax({
+                url: "{{ url('merch/pi-delete') }}/"+$('#pi_id').val(),
+                type: "GET",
+                success: function(response){
+                    
+                    if(response.type == 'success')
+                    {
+                        $('#pi_no').text('');
+                        $('#pi_id').val('');
+                        $('.delete-pi-modal').modal('hide');
+
+                    }
+                    $.notify(response.message,response.type);
+                    window.location.reload();
+                }
+            });
+        }
+    }
     </script>
 @endpush

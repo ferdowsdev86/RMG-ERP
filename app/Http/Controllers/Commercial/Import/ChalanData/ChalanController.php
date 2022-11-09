@@ -487,7 +487,7 @@ class ChalanController extends Controller
                 $q->check = true;
                 return $q;
             });
-
+            
             collect($data['import_child'])->map(function ($q, $k) use ($import_child_pi) {
                 $q->f_qty = $import_child_pi->where('import_child_id', $q->id)->sum('qty') ?? null;
                 $q->pi_no = $import_child_pi->where('import_child_id', $q->id)->first()->pi_no ?? null;

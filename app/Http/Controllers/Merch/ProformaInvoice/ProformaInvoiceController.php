@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch\ProformaInvoice;
 
 use App\User;
 use App\Models\Hr\Unit;
+use Barryvdh\DomPDF\Facade as PDF;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
@@ -193,7 +194,7 @@ class ProformaInvoiceController extends Controller
 					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
 				})
 				->editColumn('total_pi_value', function($data){
-					return number_format((float)$data->total_pi_value, 4, '.', '');
+					return number_format((float)$data->total_pi_value, 2, '.', '');
 				})
 				->addColumn('sales_contract_no', function($data)use($order_ids, $sales_contract){
 					$order_ids = $order_ids[$data->id]??[];
@@ -1370,6 +1371,7 @@ class ProformaInvoiceController extends Controller
         $pi_details_info = $data['pi_details_info'];
         $booking_order_id = $pi_details_info->order_id;
         $pIMaster = $data['piMaster'];
+		$pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data['piDetails'];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
 
@@ -1611,81 +1613,12 @@ class ProformaInvoiceController extends Controller
 
 
         if ($request->export == 'pdf') {
-            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','export'));
-            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
+            $pdf = PDF::loadView('merch.pi.pi_report_pdf', compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id'));
+            return $pdf->download('pi-report-'.$pi_no.'.pdf');
         }
 
 
-        if ($request->export == 'mesaurementPdf') {
-
-            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','export'));
-            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
-        }
-
-
-        if ($request->export == 'mesaurementExcel') {
-            // dd($getDetails);
-            $excel_data['bookingMaster'] = $bookingMaster;
-            $excel_data['booking_category'] = $booking_category;
-            $excel_data['styleWash'] = $styleWash;
-            $excel_data['userName'] = $userName;
-            $excel_data['item_name'] = $item_name;
-            $excel_data['product_no'] = $product_no;
-            $excel_data['buyer_id'] = $buyer_id;
-            $excel_data['booking_id'] = $booking_id;
-            $excel_data['zipper_uom'] = $zipper_uom;
-            $excel_data['bookingDetails'] = $bookingDetails;
-            $excel_data['uniqueBooking'] = $uniqueBooking;
-            $excel_data['orderQty'] = $orderQty;
-            $excel_data['getDetails'] = $getDetails;
-            $excel_data['color'] = $color;
-            $excel_data['size'] = $size;
-            $excel_data['tape_color'] = $tape_color;
-            $excel_data['booking_category'] = $booking_category;
-            $excel_data['brandList'] = $brandList;
-            $excel_data['getSeason'] = $getSeason;
-            $excel_data['article'] = $article;
-            $excel_data['greige_order_qty'] = $greige_order_qty;
-            $filename = 'order-po-booking-Report.xlsx';
-            return Excel::download(new OrderPOBookingReportExcel($excel_data), $filename);
-        }
-
-
-        if ($request->export == 'excel')
-         {
-            $excel_data['bookingMaster'] = $bookingMaster;
-            $excel_data['bookingMasterInformation'] = $bookingMasterInformation;
-            $excel_data['styleWash'] = $styleWash;
-            $excel_data['userName'] = $userName;
-            $excel_data['item_name'] = $item_name;
-            $excel_data['product_no'] = $product_no;
-            $excel_data['buyer_id'] = $buyer_id;
-            $excel_data['booking_id'] = $booking_id;
-            $excel_data['zipper_uom'] = $zipper_uom;
-            $excel_data['bookingDetails'] = $bookingDetails;
-            $excel_data['order_ref_no'] = $order_ref_no;
-            $excel_data['uniqueBooking'] = $uniqueBooking;
-            $excel_data['reportDetails'] = $reportDetails;
-            $excel_data['bookingDetails'] = $bookingDetails;
-            $excel_data['uniqueBooking'] = $uniqueBooking;
-            $excel_data['orderQty'] = $orderQty;
-            $excel_data['getDetails'] = $getDetails;
-            $excel_data['size'] = $size;
-            $excel_data['getTex'] = $getTex;
-            $excel_data['getShade'] = $getShade;
-            $excel_data['booking_category'] = $booking_category;
-            $excel_data['brandList'] = $brandList;
-            $excel_data['getSeason'] = $getSeason;
-            $excel_data['color'] = $color;
-            $excel_data['buyer_id'] = $buyer_id;
-            $excel_data['article'] = $article;
-            $excel_data['total_booking_qty_master'] = $total_booking_qty_master;
-            $excel_data['greige_order_qty'] = $greige_order_qty;
-            $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$total_booking_qty_master.'.xlsx';
-            return Excel::download(new OrderPOBookingReportThreadExcel($excel_data), $filename);
-        }
-
-        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType'));
+        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id'));
     }
 
 

@@ -159,12 +159,12 @@
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
                     </a> --}}
-                    {{-- <a class="inline btn btn-danger btn-sm"
-                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
+                    <a class="inline btn btn-danger btn-sm"
+                        href="/merch/proforma_invoice/pi_report/{{$pi_id}}?export=pdf" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
                         <i class="fa fa-file-pdf-o"></i>
                         </a>
-                    @if ($reportType == 'Zipper')
+                    {{-- @if ($reportType == 'Zipper')
 
 
 

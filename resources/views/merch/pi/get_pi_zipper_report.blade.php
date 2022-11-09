@@ -52,6 +52,8 @@
                 @php
                 $i =1;
                 $totalBooking = 0;
+                $totalPiPrice = 0;
+                $totalPiValue = 0;
                 @endphp
 
 
@@ -118,6 +120,8 @@
                         </tr>
                         @php
                         $totalBooking += $details->pi_qty;
+                        $totalPiPrice += $details->pi_price;
+                        $totalPiValue += $details->pi_value;
                         @endphp
                         @endforeach
                     @endforeach
@@ -130,8 +134,8 @@
                     @if ($buyer_id == 47)
                         <td colspan="7" class="text-right">Total</td>
                         <td>{{ $totalBooking }}</td>
-                        <td></td>
-                        <td></td>
+                        <td>{{number_format($totalPiPrice,2)}}</td>
+                        <td>{{number_format($totalPiValue ,2)}}</td>
                         <td></td> 
                     @else
                         <td colspan="8" class="text-right">Total</td>

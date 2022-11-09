@@ -252,7 +252,7 @@ class ProformaInvoiceController extends Controller
 							</a>
 
 
-							<a href=".url('merch/proforma_invoice/pi_report/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+							<a href=".url('merch/proforma_invoice/pi_report/'.$data->id).'?view_type=merchandising'." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 							<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
 							</a>";
@@ -1364,9 +1364,9 @@ class ProformaInvoiceController extends Controller
 
 	public function pIReport(Request $request,$pi_id)
     {
-
-
         $data = $this->pIReportData($pi_id);
+
+		$view_type = $request['view_type'];
 
         $pi_details_info = $data['pi_details_info'];
         $booking_order_id = $pi_details_info->order_id;
@@ -1618,7 +1618,7 @@ class ProformaInvoiceController extends Controller
         }
 
 
-        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id'));
+        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id','view_type'));
     }
 
 

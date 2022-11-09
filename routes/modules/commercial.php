@@ -156,7 +156,8 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
 
 // Export bill
 Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
-Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
+// Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
+Route::get('commercial/import/pi/view/{pi_id}','Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
 Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');

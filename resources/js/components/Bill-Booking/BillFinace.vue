@@ -247,9 +247,16 @@
                         filterable: true,
                         divider: true,
                     },
+                    {
+                        text: "GRN No",
+                        value: "id",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
 
                     {
-                        text: "Details",
+                        text: "Bill Type",
                         value: "bill.bill_type",
                         align: "center",
                         filterable: true,

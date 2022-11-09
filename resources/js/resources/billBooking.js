@@ -4,6 +4,7 @@ Vue.component('bill-recieve', require('../components/Bill-Booking/BillRecieve.vu
 Vue.component('bill-approval', require('../components/Bill-Booking/BillApproval.vue').default);
 Vue.component('bill-audit', require('../components/Bill-Booking/BillAudit.vue').default);
 Vue.component('bill-finace', require('../components/Bill-Booking/BillFinace.vue').default);
+Vue.component('bill-grir-pass', require('../components/Bill-Booking/GRIRPass.vue').default);
 //setup
 Vue.component('bill-type-setup', require('../components/Bill-Booking/Setup/TransportSetup.vue').default);
 

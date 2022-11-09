@@ -33,7 +33,7 @@ class StoreIssueController extends Controller
     {
         //
         $getRequisition = [];
-     
+
         return view('store_inventory.issue.list',compact('getRequisition'));
     }
 
@@ -49,7 +49,7 @@ class StoreIssueController extends Controller
             ->get();
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');
-       
+
         $getRequisition = collect($getRequisition)
             ->map(function($q)use($buyer, $itemCat, $user){
                 $q->buyer_name = $buyer[$q->buyer_id]->b_shortname??'';
@@ -63,7 +63,7 @@ class StoreIssueController extends Controller
         return (new Collection($getRequisition))->paginate($perPage);
     }
 
-    
+
 
     /**
      * Show the form for creating a new resource.
@@ -165,14 +165,21 @@ class StoreIssueController extends Controller
         try {
             $requisition = DB::table('mbm_store_inventory.st_requisition as r')
                 ->select('r.*', 's.stl_no', 'o.order_code')
-                ->where('r.id', $id)
+                ->leftJoin('mr_buyer as b', 'r.buyer_id', 'b.b_id')
                 ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+                ->leftJoin('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
+                ->where([['r.id', $id],['r.delivery_status','<>',1]])
                 ->first();
-            $itemCat = item_category_by_id();
-            $requisition->buyer_name = $buyer[$requisition->buyer_id]->b_shortname??'';
-            $requisition->item_category = $itemCat[$requisition->item_type]->mcat_name??'';
-            $requisition->details = DB::table('mbm_store_inventory.st_requisition_details')
+
+            $requisition->details = DB::table('mbm_store_inventory.st_requisition_details as rd')
+                ->leftJoin('mbm_store_inventory.st_requisition as r', 'rd.requisition_id', 'r.id')
+                ->leftJoin('mr_cat_item as i', 'rd.item_id', 'i.id')
+                ->leftJoin('mr_cat_item as i', 'rd.item_id', 'i.id')
+                ->leftJoin('mr_cat_item as i', 'rd.item_id', 'i.id')
+                ->leftJoin('mr_cat_item as i', 'rd.item_id', 'i.id')
+                ->leftJoin('mr_cat_item as i', 'rd.item_id', 'i.id')
+                ->leftJoin('mr_cat_item as i', 'rd.item_id', 'i.id')
                 ->where('requisition_id', $requisition->id)
                 ->get();
             return view('store_inventory.issue.pending', compact('requisition'));

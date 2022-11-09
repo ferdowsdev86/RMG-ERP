@@ -806,26 +806,38 @@ export default {
                     align: "center",
                     sortable: false,
                     value: "index",
-                    // width: "7%",
+                    width: "5%",
                     divider: true,
                     class: "custom-header font12",
+                },
+                {
+                    text: "File No.",
+                    value: "file_no",
+                    align: "center",
+                    width: "7%",
+                    filterable: true,
+                    divider: true,
+                    sortable: false,
+                    class:"font12"
                 },
                 {
                     text: "L/C Number",
                     value: "lc_number",
                     align: "left",
-                    // width: "15%",
+                    width: "12%",
                     filterable: true,
                     divider: true,
+                    sortable: false,
                     class:"font12"
                 },
                 {
                     text: "L/C Date",
                     value: "lc_date",
                     align: "center",
-                    // width: "15%",
+                    width: "8%",
                     filterable: true,
                     divider: true,
+                    sortable: false,
                     class:"font12"
                 },
                 {
@@ -835,35 +847,12 @@ export default {
                     // width: "15%",
                     filterable: true,
                     divider: true,
+                    sortable: false,
                     class:"font12"
                 },
-                {
-                    text: "L/C Value",
-                    value: "total_amend_amount",
-                    align: "right",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
-                {
-                    text: "File No.",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
-                {
-                    text: "Bank",
-                    value: "bank_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12"
-                },
+
+
+
                 {
                     text: "Item",
                     value: "item_name",
@@ -871,6 +860,7 @@ export default {
                     // width: "10%",
                     filterable: true,
                     divider: true,
+                    sortable: false,
                     class:"font12"
                 },
                 {
@@ -880,7 +870,28 @@ export default {
                     // width: "10%",
                     filterable: true,
                     divider: true,
+                    sortable: false,
                     // class:"hidden-print"
+                    class:"font12"
+                },
+                 {
+                    text: "Bank",
+                    value: "bank_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    sortable: false,
+                    class:"font12"
+                },
+                {
+                    text: "L/C Value",
+                    value: "total_amend_amount",
+                    align: "right",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                    sortable: false,
                     class:"font12"
                 },
                 {
@@ -891,82 +902,83 @@ export default {
                     filterable: true,
                     divider: true,
                     class:"font12",
+                    sortable: false,
                     // class:"hidden-print"
                 },
-                {
-                    text: "Period",
-                    value: "lc_period",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "From The Date Of",
-                    value: "from_date_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Interest Type",
-                    value: "interest",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "L/C Type",
-                    value: "lc_type_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Supplier Period",
-                    value: "supplier_period",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "BBK Ref. No.",
-                    value: "bbk_reference_no",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
-                {
-                    text: "Close Date",
-                    value: "close_date",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class:"font12",
-                    // class:"hidden-print"
-                },
+                // {
+                //     text: "Period",
+                //     value: "lc_period",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
+                // {
+                //     text: "From The Date Of",
+                //     value: "from_date_name",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
+                // {
+                //     text: "Interest Type",
+                //     value: "interest",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
+                // {
+                //     text: "L/C Type",
+                //     value: "lc_type_name",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
+                // {
+                //     text: "Supplier Period",
+                //     value: "supplier_period",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
+                // {
+                //     text: "BBK Ref. No.",
+                //     value: "bbk_reference_no",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
+                // {
+                //     text: "Close Date",
+                //     value: "close_date",
+                //     align: "center",
+                //     // width: "10%",
+                //     filterable: true,
+                //     divider: true,
+                //     class:"font12",
+                //     // class:"hidden-print"
+                // },
                 {
                     text: "Actions",
                     value: "actions",
-                    // width: "20%",
+                    width: "7%",
                     align: "center",
                     sortable: false,
                     divider: true,

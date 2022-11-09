@@ -441,7 +441,7 @@
                                             @input="checkTotalvalue"
                                         />
                                         <label for="pkg_value"
-                                            >Consignment Value</label
+                                            >Consign Value</label
                                         >
                                     </div>
                                 </div>
@@ -607,6 +607,28 @@
                                     </div>
                                 </div> -->
                             </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    id="inv_no"
+                                    v-model="inputField.inv_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="inv_no"
+                                    >Invoice No.</label
+                                >
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="date"
+                                    id="inv_date"
+                                    v-model="inputField.inv_date"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="inv_date">Invoice Date</label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -653,7 +675,7 @@
                                             "
                                         />
                                         <label for="total_amend_value"
-                                            >Total L/C value</label
+                                            >T L/C value</label
                                         >
                                     </div>
                                 </div>
@@ -765,7 +787,6 @@
                         type="button"
                         class="btn btn-sm btn-outline-success"
                         @click="addPiInfo"
-                        v-if="Object.entries(inputField.pi).length==0"
                     >
                         <i class="ace-icon fa fa-plus bigger-120"></i> Add New
                         PI
@@ -781,8 +802,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col"></th>
-                                    <th scope="col">Inv. No.</th>
-                                    <th scope="col">Inv. Date</th>
+                                    <!-- <th scope="col">Inv. No.</th>
+                                    <th scope="col">Inv. Date</th> -->
                                     <th scope="col">PI. No.</th>
                                     <!-- <th scope="col">U. Price</th> -->
                                     <th scope="col">Qty</th>
@@ -805,7 +826,7 @@
                                         </button>
                                     </td>
 
-                                    <td>
+                                    <!-- <td>
                                         <a
                                             href="#"
                                             @click="editPiInfo(pi_data, index)"
@@ -815,9 +836,14 @@
                                     </td>
                                     <td>
                                         {{ pi_data.inv_date }}
-                                    </td>
+                                    </td> -->
                                     <td>
+                                        <a
+                                            href="#"
+                                            @click="editPiInfo(pi_data, index)"
+                                        >
                                         {{ pi_data.pi_no }}
+                                        </a>                                        
                                     </td>
                                     <!-- <td>
                                         {{ pi_data.u_price }}
@@ -832,7 +858,7 @@
                                     </td>
                                 </tr>
                                 <tr v-if="inputField.pi.length > 0">
-                                    <td colspan="4">Total</td>
+                                    <td colspan="2">Total</td>
                                     <td
                                         :style="
                                             totalPiInputedQtyCheck
@@ -997,7 +1023,7 @@
             </v-dialog>
             <!-- container modal -->
             <!-- PI modal -->
-            <v-dialog v-model="pi_dialog" persistent max-width="750px">
+            <v-dialog v-model="pi_dialog" persistent max-width="80%">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -1010,7 +1036,7 @@
                             <div class="row" style="margin-top: 0px">
                                 <div class="row" style="margin-top: 8px">
                                     <div class="col">
-                                        <div
+                                        <!-- <div
                                             class="form-group has-required has-float-label"
                                         >
                                             <input
@@ -1022,7 +1048,7 @@
                                             <label for="inv_no"
                                                 >Invoice No.</label
                                             >
-                                        </div>
+                                        </div> -->
 
                                         <div
                                             class="form-group has-required has-float-label"
@@ -1063,7 +1089,7 @@
                                         </div>
                                     </div>
                                     <div class="col">
-                                        <div class="form-group has-float-label">
+                                        <!-- <div class="form-group has-float-label">
                                             <input
                                                 type="date"
                                                 v-model="pi_input.inv_date"
@@ -1073,7 +1099,7 @@
                                             <label for="inv_date"
                                                 >Invoice Date</label
                                             >
-                                        </div>
+                                        </div> -->
                                         <div class="form-group has-float-label">
                                             <input
                                                 type="number"
@@ -1099,19 +1125,7 @@
                                             <label for="u_price"
                                                 >Total PI Unit Price</label
                                             >
-                                        </div>
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="number"
-                                                v-model="pi_input.value"
-                                                class="form-control"
-                                                autocomplete="off"
-                                                readonly
-                                            />
-                                            <label for="value"
-                                                >Total Invoice Value</label
-                                            >
-                                        </div>
+                                        </div>                                        
                                     </div>
                                     <div class="col">
                                         <div class="form-group has-float-label">
@@ -1143,30 +1157,53 @@
                                             >
                                         </div>
                                     </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="pi_input.value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                readonly
+                                            />
+                                            <label for="value"
+                                                >Total Invoice Value</label
+                                            >
+                                        </div>
+                                    </div>
                                 </div>
                                 <div
-                                    class="row consignment-pi-table table-responsive"
-                                    style="height: 220px; width: auto"
+                                    class="row consignment-pi-table table-responsive pt-0"
+                                    style="height: 350px; width: auto"
                                 >
                                     <table
                                         class="table table-hover table-sm table-bordered"
                                         style="text-align: center"
                                     >
                                         <thead>
-                                            <tr>
+                                            <tr class="sticky-top" style="background: aliceblue;">
                                                 <th scope="col"></th>
+                                                <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
+                                                <th scope="col">Size</th>
+                                                <th scope="col">Tape Color</th>
+                                                <th scope="col">Length</th>
+                                                <th scope="col">PC Nine</th>
+                                                <th scope="col">Shade</th>
+                                                <th scope="col">Brand</th>
+                                                <th scope="col">Tex</th>
                                                 <th scope="col">DESC.</th>
                                                 <th scope="col">CONS.</th>
-                                                <th scope="col">Pi U. PRICE</th>
-                                                <th scope="col">Pi QTY</th>
-                                                <th scope="col">Pi VALUE</th>
-                                                <th scope="col">
+                                                <th scope="col">PI PRICE</th>
+                                                <th scope="col">PI QTY</th>
+                                                <th scope="col">UOM</th>
+                                                <th scope="col">PI VALUE</th>
+                                                <!-- <th scope="col">
                                                     Previous Inv. Qty
                                                 </th>
                                                 <th scope="col">
                                                     Remaining qty
-                                                </th>
+                                                </th> -->
                                                 <th
                                                     scope="col"
                                                     style="width: 80px"
@@ -1199,8 +1236,32 @@
                                                     />
                                                 </td>
                                                 <td>
+                                                    {{ pi_info_data.item_name }}
+                                                </td>
+                                                <td>
                                                     {{ pi_info_data.clr_name }}
                                                 </td>
+                                                <td>
+                                                    {{ pi_info_data.mr_product_size_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.tape_color }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.size_length }}
+                                                </td>  
+                                                <td>
+                                                    {{ pi_info_data.pc_nine }}
+                                                </td> 
+                                                <td>
+                                                    {{ pi_info_data.shade_name }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.brand }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.tex_name }}
+                                                </td>                                             
                                                 <td>
                                                     {{
                                                         pi_info_data.stl_description
@@ -1219,23 +1280,23 @@
                                                 <td>
                                                     {{ pi_info_data.pi_qty }}
                                                 </td>
-
+                                                <td>
+                                                    {{ pi_info_data.measurement_short_name }}
+                                                </td>
                                                 <td>
                                                     {{ pi_info_data.pi_value }}
                                                 </td>
-                                                <td>
+                                                <!-- <td>
                                                     {{
                                                         pi_info_data.previous_calan_qty
                                                     }}
                                                 </td>
                                                 <td>
                                                     {{
-                                                        pi_info_data.remaining_qty
-                                                            ? pi_info_data.remaining_qty
-                                                            : pi_info_data.pi_qty -
-                                                              pi_info_data.previous_calan_qty
+                                                        pi_info_data.pi_qty -
+                                                        pi_info_data.previous_calan_qty
                                                     }}
-                                                </td>
+                                                </td> -->
                                                 <td>
                                                     <input
                                                         type="number"
@@ -1366,8 +1427,8 @@ export default {
             },
             pi_input: [
                 {
-                    inv_no: "",
-                    inv_date: "",
+                    // inv_no: "",
+                    // inv_date: "",
                     pi_no: "",
                     u_price: "",
                     f_qty: "",
@@ -1478,6 +1539,8 @@ export default {
             this.resultData.import_master.mushok_filename;
         this.inputField.btma_filename =
             this.resultData.import_master.btma_filename;
+        this.inputField.inv_no = this.resultData.import_master.inv_no;
+        this.inputField.inv_date = this.resultData.import_master.inv_date;
     },
     computed: {
         filteredOptions() {
@@ -1549,8 +1612,8 @@ export default {
             }
         },
         addPiInfo() {
-            this.pi_input.inv_no = "";
-            this.pi_input.inv_date = "";
+            // this.pi_input.inv_no = "";
+            // this.pi_input.inv_date = "";
             this.pi_input.pi_no = "";
             this.pi_input.u_price = "";
             this.pi_input.f_qty = "";
@@ -1572,8 +1635,8 @@ export default {
             }
         },
         editPiInfo(pi_data, index) {
-            this.pi_input.inv_no = pi_data.inv_no;
-            this.pi_input.inv_date = pi_data.inv_date;
+            // this.pi_input.inv_no = pi_data.inv_no;
+            // this.pi_input.inv_date = pi_data.inv_date;
             this.pi_input.pi_no = pi_data.pi_no;
             this.pi_input.u_price = pi_data.u_price;
             this.pi_input.f_qty = pi_data.f_qty;
@@ -1590,11 +1653,15 @@ export default {
             this.pi_dialog = true;
         },
         savePiInfo(pi_information) {
+            // if (
+            //     this.pi_input.inv_no.trim() != "" &&
+            //     this.pi_input.pi_no.trim() != "" &&
+            //     this.pi_input.f_qty != ""
+            // ) 
             if (
-                this.pi_input.inv_no.trim() != "" &&
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
-            ) {
+            ){
                 var totalQty = 0;
                 var totalValue = 0;
                 this.inputField.pi.forEach((val) => {
@@ -1626,8 +1693,8 @@ export default {
                     });
 
                     this.inputField.pi.push({
-                        inv_no: this.pi_input.inv_no.trim(),
-                        inv_date: this.pi_input.inv_date,
+                        // inv_no: this.pi_input.inv_no.trim(),
+                        // inv_date: this.pi_input.inv_date,
                         pi_no: this.pi_input.pi_no,
                         f_qty: this.pi_input.f_qty,
                         value: this.pi_input.value,
@@ -1644,11 +1711,15 @@ export default {
             }
         },
         updatePiInfo(pi_information) {
+            // if (
+            //     this.pi_input.inv_no.trim() != "" &&
+            //     this.pi_input.pi_no.trim() != "" &&
+            //     this.pi_input.f_qty != ""
+            // ) 
             if (
-                this.pi_input.inv_no.trim() != "" &&
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
-            ) {
+            ){
                 var totalQty = 0;
                 var totalValue = 0;
                 var piFieldIndex = this.pi_field_edit_index;
@@ -1676,16 +1747,16 @@ export default {
                     var final_pi_info = [];
                     var self = this;
 
-                    pi_information.forEach(function (val) {
+                    Object.values(pi_information).forEach(function (val) {
                         if (val.check) {
                             final_pi_info.push(val);
                         }
                     });
 
-                    this.inputField.pi[this.pi_field_edit_index].inv_no =
-                        this.pi_input.inv_no.trim();
-                    this.inputField.pi[this.pi_field_edit_index].inv_date =
-                        this.pi_input.inv_date;
+                    // this.inputField.pi[this.pi_field_edit_index].inv_no =
+                    //     this.pi_input.inv_no.trim();
+                    // this.inputField.pi[this.pi_field_edit_index].inv_date =
+                    //     this.pi_input.inv_date;
                     this.inputField.pi[this.pi_field_edit_index].pi_no =
                         this.pi_input.pi_no;
                     this.inputField.pi[this.pi_field_edit_index].f_qty =
@@ -2027,7 +2098,7 @@ export default {
             let f_qty = 0;
             let value = 0;
             let total_inv_value = 0;
-            pi_information.forEach(function (val) {
+            Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     u_price += val.pi_unit_price
                         ? parseFloat(val.pi_unit_price)

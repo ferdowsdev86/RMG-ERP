@@ -33,7 +33,8 @@
                     @endif</th>
                     <th width="5%">PI qty<br> (in Piece)</th>
 
-                    
+                    <th width="4%">Pi Price</th>
+                    <th width="4%">Pi Value</th>
                     {{-- <th width="5%">UOM</th> --}}
 
                     {{-- <th width="5">Price</th> --}}
@@ -51,6 +52,8 @@
                 @php
                 $i =1;
                 $totalBooking = 0;
+                $totalPiPrice = 0;
+                $totalPiValue = 0;
                 @endphp
 
 
@@ -102,7 +105,8 @@
                             @endif
                             <td>{{ $details->size_length??'' }}</td>
                             <td>{{ $details->pi_qty??0 }}</td>
-
+                            <td>{{$details->pi_price??0}}</td>
+                            <td>{{$details->pi_value??0}}</td>
                             
                             {{-- <td>{{ $pi->uom??'' }}</td> --}}
 
@@ -110,11 +114,14 @@
                                 <td>{{ $details->pi_unit_consumption??0 }}</td>
                                 <td>{{ $details->qty??0 }}</td>
                             @endif
+                            
 
                            
                         </tr>
                         @php
                         $totalBooking += $details->pi_qty;
+                        $totalPiPrice += $details->pi_price;
+                        $totalPiValue += $details->pi_value;
                         @endphp
                         @endforeach
                     @endforeach
@@ -127,10 +134,14 @@
                     @if ($buyer_id == 47)
                         <td colspan="7" class="text-right">Total</td>
                         <td>{{ $totalBooking }}</td>
-                        <td></td>
+                        <td>{{number_format($totalPiPrice,2)}}</td>
+                        <td>{{number_format($totalPiValue ,2)}}</td>
+                        <td></td> 
                     @else
                         <td colspan="8" class="text-right">Total</td>
                         <td>{{ $totalBooking }}</td>
+                        <td></td>
+                        <td></td> 
                         <td></td>
                         <td></td>                        
                     @endif

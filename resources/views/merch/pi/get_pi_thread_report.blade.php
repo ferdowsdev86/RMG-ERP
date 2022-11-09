@@ -1,4 +1,5 @@
-@php $i =1;   $totalBooking = 0; @endphp
+@php $i =1;   $totalBooking = 0; $totalPiPrice = 0;
+$totalPiValue = 0; @endphp
 
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
@@ -28,6 +29,8 @@
                 <th width="5%">Thread Brand</th>
                 <th width="10%">Tex</th>
                 <th width="5%">PI QTY (in cone)</th>
+                <th width="5%">PI Price</th>
+                <th width="5%">PI Value</th>
                 
             </tr>
 
@@ -69,12 +72,16 @@
                                 {{-- <td>{{ $details->unit_consumption??0 }}</td> --}}
                                 {{-- <td>{{ $details->price??0 }}</td>                   --}}
                                 <td>{{ $details->pi_qty??0 }}</td>
+                                <td>{{ $details->pi_price??0 }}</td>
+                                <td>{{ $details->pi_value??0 }}</td>
                                 
                                
                                 
                             </tr>
                             @php
                                 $totalBooking += $details->pi_qty
+                                $totalPiPrice += $details->pi_price
+                                $totalPiValue += $details->pi_value
                             @endphp
                             @endforeach
                         @endforeach
@@ -86,6 +93,8 @@
             <tr class="font-bold text-center">
                 <td colspan="7" class="text-right">Total</td>
                 <td>{{$totalBooking}}</td>
+                <td>{{number_format($totalPiPrice,2)}}</td>
+                <td>{{number_format($totalPiValue ,2)}}</td>
                 
 
             </tr>

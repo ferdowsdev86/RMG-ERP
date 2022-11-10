@@ -575,8 +575,16 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Invoice No",
+                    text: "S. G. Invoice No",
                     value: "imp_code",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Invoice No",
+                    value: "inv_no",
                     align: "center",
                     // width: "20%",
                     filterable: true,

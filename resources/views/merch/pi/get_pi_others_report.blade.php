@@ -2,6 +2,8 @@
 $i =1;
 $totalBookingDetails = 0;
 $totalBooking = 0;
+$totalPiPrice = 0;
+$totalPiValue = 0;
 @endphp
 @foreach ($piDetails as $pi )
                     @php
@@ -9,6 +11,18 @@ $totalBooking = 0;
                             $totalBookingDetails += $pi->qty;
                         }else{
                             $totalBookingDetails += $pi->pi_qty;
+                        }
+
+                        if($pi->price != ''){
+                            $totalPiPrice += $pi->price;
+                        }else{
+                            $totalPiPrice += $pi->greige_unit_price;
+                        }
+
+                        if($pi->pi_value != ''){
+                            $totalPiValue += $pi->pi_value;
+                        }else{
+                            $totalPiValue += $pi->greige_pi_value;
                         }
                         
                     @endphp
@@ -73,18 +87,24 @@ $totalBooking = 0;
                                 {{-- @if ($buyer_id == 68)
                                     {{$details->pc_nine}} <br>
                                 @endif --}}
-                                @if (isset($pi->crl_id) && $pi->crl_id != '')
-                                    @if ($color[$pi->crl_id]->clr_addt_name != '')
-                                        {{$color[$pi->crl_id]->clr_addt_name??''}}
+
+                                @if (isset($pi->clr_id) && $pi->clr_id != '')
+                                    @if ($color[$pi->clr_id]->clr_addt_name != '')
+                                        {{$color[$pi->clr_id]->clr_addt_name??''}}
+                                        {{ $color[$pi->clr_id]->clr_name??'' }}
                                     @else
-                                        {{ $color[$pi->crl_id]->clr_name??'' }}
+                                    
+                                        {{ $color[$pi->clr_id]->clr_name??'' }}
                                     @endif 
                                     
                                 @else
                                     @if (isset($pi->material_clr_id) && $pi->material_clr_id != 0)
                                         @if ($color[$pi->material_clr_id]->clr_addt_name != '')
                                             {{$color[$pi->material_clr_id]->clr_addt_name??''}}
+                                            {{ $color[$pi->material_clr_id]->clr_name??'' }}
+
                                         @else
+                                        
                                             {{ $color[$pi->material_clr_id]->clr_name??'' }}
                                         @endif
                                     @endif
@@ -126,8 +146,8 @@ $totalBooking = 0;
                 </td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
-                    <td></td>
-                    <td></td>
+                    <td>{{number_format($totalPiPrice,2)}}</td>
+                    <td>{{number_format($totalPiValue ,2)}}</td>
                 @else
                     <td>{{ $totalBooking }}</td>
                     <td></td>

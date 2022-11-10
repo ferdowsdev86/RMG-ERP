@@ -270,18 +270,18 @@
                                                             <td class="text-right"> {{ item.qty }}</td>
 
                                                             <td class="table-warning" :class="item.consumption_status">
-                                                                <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,po.poSize, orderDeta.total_book_consum, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeMultiConsumption(k,orderDeta.orderPo,po.poSize, orderDeta.total_book_consum, orderDeta)">
                                                             </td>
 
                                                             <td class="table-warning" :class="item.price_status">
-                                                                <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changePrice(k,po.poSize, orderDeta.total_book_price, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changeMultiPrice(k,orderDeta.orderPo,po.poSize, orderDeta.total_book_price, orderDeta)">
                                                             </td>
                                                             <td>{{ item.total_booking_price }}</td>
                                                             <!-- <td>{{ item.variation_unit_price }}</td> -->
 
                                                             <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                             <td class="table-warning":class="item.qty_status">
-                                                                <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeQty(k,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                                <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeMultiQty(k,orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeMultiQty(k,orderDeta.orderPo,po.poSize, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                             </td>
 
                                                             <td class="text-right"> {{ item.booking_value }}</td>
@@ -556,6 +556,133 @@
                     }
                 });
 
+                itemSum.total_pi_req_qty = Math.round(bookingQty);
+                itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
+                itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(4);
+                itemSum.orderBom.booking_value = itemSum.total_pi_value;
+            },
+            changeMultiConsumption(key,multiItems, items, req, itemSum){
+                // console.log(key, items, req, itemSum)
+                let item = items[key];
+                let total = 0;
+                let bookingConsum = 0;
+                let bookingMaxQty = 0;
+                let piQty = 0;
+                let bookingValue = 0;
+                let totalPrice = 0;
+                let itemCount = 0;
+                $.each(multiItems, function(i, mitem){
+                    $.each(mitem.poSize, function(index, val){
+                        if(val.booking_consumption !== ''){
+                            itemCount += 1;
+                            val.booking_qty = Math.round(val.booking_consumption*val.qty)
+                            val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
+                            val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
+                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                            total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
+                            totalPrice += parseFloat(val.total_booking_price);
+                            piQty += parseFloat(val.booking_qty);
+                            bookingMaxQty += parseFloat(val.booking_max_qty);
+                            bookingValue += parseFloat(val.booking_value);
+                        }
+                    });
+                });
+                if(parseFloat(total) > 0){
+                    itemSum.total_pi_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
+                    itemSum.orderBom.total_pi_consumption = itemSum.total_pi_consum;
+                    itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
+                }
+                if(parseFloat(itemSum.total_pi_consum) > parseFloat(req)){
+                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
+                    this.comsumptionFlag = false;
+                    item.consumption_status = 'table-danger';
+                }else{
+                    this.comsumptionFlag = true;
+                    $.each(multiItems, function(i, mitem){
+                        $.each(mitem.poSize, function(index, val){
+                            val.consumption_status = 'table-warning';
+                        });
+                    });
+                }
+                if(parseFloat(totalPrice) > 0){
+                    itemSum.total_pi_price = parseFloat(totalPrice/itemCount).toFixed(4);
+                    itemSum.orderBom.pi_unit_price = itemSum.total_pi_price;
+                    // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
+                }
+                if(parseFloat(bookingMaxQty) > 0){
+                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
+                    itemSum.total_pi_req_qty = Math.round(piQty);
+                }
+
+                if(parseFloat(bookingValue) > 0){
+                    itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(4);
+                    itemSum.orderBom.booking_value = itemSum.total_pi_value;
+                }
+
+            },
+            changeMultiPrice(key,multiItems, items, req, itemSum){
+                // console.log(key, items, req, itemSum)
+                let item = items[key];
+                let total = 0;
+                let bookingValue = 0;
+                let totalPrice = 0;
+                let itemCount = 0;
+                $.each(multiItems, function(i, mitem){
+                        $.each(mitem.poSize, function(index, val){
+                        if(val.booking_unit_price !== ''){
+                            itemCount += 1;
+                            val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
+                            val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
+                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                            total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
+                            totalPrice += parseFloat(val.total_booking_price);
+                            bookingValue += parseFloat(val.booking_value);
+                        }
+                    });
+                });
+                if(parseFloat(totalPrice) > 0){
+                    itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
+                    // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
+
+                }
+                if(parseFloat(itemSum.total_pi_price) > parseFloat(req)){
+                    $.notify("The PI price can't exceed the booking price!", 'error');
+                    this.priceFlag = false;
+                    item.price_status = 'table-danger';
+                }else{
+                    this.priceFlag = true;
+                    $.each(items, function(index, val){
+                        val.price_status = 'table-warning';
+                    });
+                }
+
+                if(parseFloat(total) > 0){
+                    itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
+                    itemSum.total_pi_unit_price = itemSum.booking_unit_price;
+                    itemSum.orderBom.pi_unit_price = itemSum.booking_unit_price;
+                }
+
+                if(parseFloat(bookingValue) > 0){
+                    itemSum.total_pi_value = parseFloat(bookingValue).toFixed(4);
+                    itemSum.orderBom.booking_value = itemSum.total_pi_value;
+                }
+            },
+            changeMultiQty(key,multiItems, items, req, itemSum){
+                let item = items[key];
+                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
+                    item.booking_qty = item.booking_max_qty;
+                }
+                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
+                let bookingQty = 0;
+                $.each(multiItems, function(i, mitem){
+                    $.each(mitem.poSize, function(index, val){
+                        if(val.booking_qty !== ''){
+                            bookingQty += parseFloat(val.booking_qty);
+                        }
+                    });
+                });
                 itemSum.total_pi_req_qty = Math.round(bookingQty);
                 itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
                 itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(4);

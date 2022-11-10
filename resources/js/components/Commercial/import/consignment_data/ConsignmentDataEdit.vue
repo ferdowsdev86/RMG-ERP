@@ -2098,6 +2098,7 @@ export default {
             let f_qty = 0;
             let value = 0;
             let total_inv_value = 0;
+
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
                     u_price += val.pi_unit_price
@@ -2113,12 +2114,12 @@ export default {
                 }
             });
 
-            this.pi_input.u_price = u_price == 0 ? "" : u_price;
+            this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
             this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 
-            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value;
-            this.pi_input.total_inv_value = value == 0 ? "" : value;
+            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
+            this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
         },
         onBtmaFileChange(event) {
             this.inputField.btmafile = event.target.files[0];

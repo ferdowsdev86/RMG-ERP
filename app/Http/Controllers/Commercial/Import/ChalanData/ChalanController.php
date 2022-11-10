@@ -521,8 +521,8 @@ class ChalanController extends Controller
                     $total_pi_value += ($pi_item->pi_value ?? 0) ;
                 }
                 $q->pi_qty = $total_pi_qty;
-                $q->value = $total_inv_value;
-                $q->total_inv_value = $total_pi_value;
+                $q->value = round($total_inv_value, 2);
+                $q->total_inv_value = round($total_pi_value, 2);
                 $q->final_pi_info = $import_child_pi->where('import_child_id', $q->id) ?? null;
                 return $q;
             });
@@ -1102,7 +1102,6 @@ class ChalanController extends Controller
                 ->where('a.pi_no', $request->pi_no)
                 ->orderBy('a.pi_no', 'ASC')
                 ->get();
-          
             $details_size = DB::table('cm_pi_size_details as a')
                 ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                 ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')
@@ -1343,8 +1342,9 @@ class ChalanController extends Controller
                                 $item->pi_qty = $detail->sum('pi_qty')??null;
                                 $item->pi_value = $detail->sum('pi_value')??null;
                                 $item->pi_unit_price = $detail->avg('pi_price')??null;
-                                $new_pi[] = $item;
-                            }    
+                                $xy = clone $item;
+                                $new_pi[] = $xy;
+                            }  
                         }elseif($item->depends_on=='2'){
                             $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('size_id');
                             foreach($details as $detail){
@@ -1367,7 +1367,8 @@ class ChalanController extends Controller
                                 $item->pi_qty = $detail->sum('pi_qty')??null;
                                 $item->pi_value = $detail->sum('pi_value')??null;
                                 $item->pi_unit_price = $detail->avg('pi_price')??null;
-                                $new_pi[] = $item;
+                                $xy = clone $item;
+                                $new_pi[] = $xy;
                             }
                         }elseif($item->depends_on=='3'){
                             $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id','size_id');
@@ -1393,7 +1394,8 @@ class ChalanController extends Controller
                                     $item->pi_qty = $dtl->pi_qty??null;
                                     $item->pi_value = $dtl->pi_value??null;
                                     $item->pi_unit_price = $dtl->pi_price??null;
-                                    $new_pi[] = $item;
+                                    $xy = clone $item;
+                                    $new_pi[] = $xy;
                                 }
                             }
                         }

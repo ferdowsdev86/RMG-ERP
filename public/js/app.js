@@ -24525,6 +24525,10 @@ __webpack_require__.r(__webpack_exports__);
       var total_inv_value = 0;
       Object.values(pi_information).forEach(function (val) {
         if (val.check) {
+          if (val.qty == null) {
+            val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          }
+
           u_price += val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0;
           pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
           f_qty += val.qty ? parseFloat(val.qty) : 0;
@@ -24532,11 +24536,11 @@ __webpack_require__.r(__webpack_exports__);
           total_inv_value += (val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0);
         }
       });
-      this.pi_input.u_price = u_price == 0 ? "" : u_price;
+      this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
       this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
       this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
-      this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value;
-      this.pi_input.total_inv_value = value == 0 ? "" : value;
+      this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
+      this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
     },
     onBtmaFileChange: function onBtmaFileChange(event) {
       this.inputField.btmafile = event.target.files[0];
@@ -25121,8 +25125,12 @@ __webpack_require__.r(__webpack_exports__);
       var f_qty = 0;
       var value = 0;
       var total_inv_value = 0;
-      pi_information.forEach(function (val) {
+      Object.values(pi_information).forEach(function (val) {
         if (val.check) {
+          if (val.qty == null) {
+            val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          }
+
           u_price += val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0;
           pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
           f_qty += val.qty ? parseFloat(val.qty) : 0;
@@ -25130,11 +25138,11 @@ __webpack_require__.r(__webpack_exports__);
           total_inv_value += (val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0);
         }
       });
-      this.pi_input.u_price = u_price == 0 ? "" : u_price;
+      this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
       this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
       this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
-      this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value;
-      this.pi_input.total_inv_value = value == 0 ? "" : value;
+      this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
+      this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
     },
     onBtmaFileChange: function onBtmaFileChange(event) {
       this.inputField.btmafile = event.target.files[0];
@@ -25248,8 +25256,15 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Invoice No",
+        text: "S. G. Invoice No",
         value: "imp_code",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Invoice No",
+        value: "inv_no",
         align: "center",
         // width: "20%",
         filterable: true,
@@ -58848,17 +58863,7 @@ __webpack_require__.r(__webpack_exports__);
         pkg_uom_id: null,
         width: null
       },
-      fields: {
-        lc_number: null,
-        imp_code: null,
-        gate_in_code: null,
-        challan_no: null,
-        "package": null,
-        pkg_uom: null,
-        pkg_value: null,
-        shipping_mode_name: null,
-        transp_doc_no1: null
-      },
+      fields: {},
       errors: {}
     };
   },
@@ -58945,27 +58950,10 @@ __webpack_require__.r(__webpack_exports__);
     color_wise_insertion: function color_wise_insertion(item) {
       var _this2 = this;
 
-      this.fields.lc_number = item.lc_number;
-      this.fields.imp_code = item.imp_code;
-      this.fields.gate_in_code = item.gate_in_code;
-      this.fields.challan_no = item.challan_no;
-      this.fields["package"] = item["package"];
-      this.fields.pkg_uom = item.pkg_uom;
-      this.fields.pkg_value = item.pkg_value;
-      this.fields.shipping_mode_name = item.shipping_mode_name;
-      this.fields.transp_doc_no1 = item.transp_doc_no1;
+      this.fields = {};
       axios.get(this.url + "/store_inventory/initial_inventory/get_pi_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
         if (response.data.type == "success") {
-          _this2.inputField.pi_data = Object.values(response.data.child_data);
-          _this2.inputField.file_data = Object.values(response.data.file);
-          var master_data = response.data.master_data;
-          console.log(master_data);
-          _this2.inputField.gate_in_id = item.gate_in_id;
-          _this2.inputField.mr_cat_id = item.mr_cat_id;
-          _this2.inputField["package"] = item["package"];
-          _this2.inputField.import_master_id = item.id;
-          _this2.inputField.pkg_uom_id = item.pkg_uom_id;
-          _this2.inputField.width = item.width ? item.width : master_data.supplier_width;
+          _this2.fields = response.data.item_data;
           _this2.inputField.selected_index = _this2.tableData.indexOf(item);
           _this2.dialog = true;
         }
@@ -58981,18 +58969,18 @@ __webpack_require__.r(__webpack_exports__);
       //     alert('ok');
       //     $.notify("Width is Required!", "error");
       // } else {
-      axios.post("/store_inventory/initial_inventory", this.inputField).then(function (response) {
+      axios.post("/store_inventory/initial_inventory", this.fields).then(function (response) {
         if (response.data.type === "success") {
           $.notify(response.data.message, response.data.type);
           _this3.tableData[_this3.inputField.selected_index].gate_in_status = 2;
           _this3.tableData[_this3.inputField.selected_index].width = _this3.inputField.width;
           _this3.dialog = false;
 
-          if (_this3.inputField.gate_in_id) {
-            if (_this3.inputField.mr_cat_id.split(',').includes('1')) {
-              _this3.roll_entry_modal(_this3.inputField.gate_in_id);
+          if (_this3.fields.id) {
+            if (parseInt(_this3.fields.mr_cat_id) === 1) {
+              _this3.roll_entry_modal(_this3.fields.id);
             } else {
-              _this3.acc_entry_modal(_this3.inputField.gate_in_id);
+              _this3.acc_entry_modal(_this3.fields.id);
             }
           }
         }
@@ -76327,7 +76315,7 @@ var render = function render() {
     return _c("span", {
       key: exp_key
     }, [_vm._v("\n                                                    INV#" + _vm._s(exp_val.invoice_no) + "\n                                                    for\n                                                    " + _vm._s(exp_val.currency_name) + _vm._s(exp_val.currency_symbol) + "\n                                                    " + _vm._s(exp_val.total_invoice_value)), exp_key != Object.keys(_vm.item.child_data).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
-  }), _vm._v("\n                                                has been received by\n                                                yourselves. Further there is\n                                                a balance of\n                                                " + _vm._s(_vm.item.child_data[0].currency_name) + _vm._s(_vm.item.child_data[0].currency_symbol) + "\n                                                " + _vm._s(_vm.dad_amount) + " in our\n                                                MARGIN account against the\n                                                subject export L/C.\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to settle as\n                                                follows:\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                1. Credit\n                                                " + _vm._s(_vm.item.master_data.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer\n                                                " + _vm._s(_vm.item.master_data.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. Retain the balance amount\n                                                in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                4. Transfer\n                                                " + _vm._s(_vm.item.master_data.tax_at_source) + "% to our Tax At Source\n                                                account from our current\n                                                account. "), _c("br"), _vm._v("\n                                                5. Transfer\n                                                " + _vm._s(_vm.item.master_data.rmg_fund) + "% to Central fund account\n                                                (RMG Sector) from our\n                                                current account.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("img", {
+  }), _vm._v("\n                                                has been received by\n                                                yourselves. Further there is\n                                                a balance of\n                                                "), this.item.child_data.length != 0 ? _c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.child_data[0].currency_name) + _vm._s(_vm.item.child_data[0].currency_symbol) + "\n                                                ")]) : _vm._e(), _vm._v("\n                                               \n                                                " + _vm._s(_vm.dad_amount) + " in our\n                                                MARGIN account against the\n                                                subject export L/C.\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to settle as\n                                                follows:\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                1. Credit\n                                                " + _vm._s(_vm.item.master_data.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer\n                                                " + _vm._s(_vm.item.master_data.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. Retain the balance amount\n                                                in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                4. Transfer\n                                                " + _vm._s(_vm.item.master_data.tax_at_source) + "% to our Tax At Source\n                                                account from our current\n                                                account. "), _c("br"), _vm._v("\n                                                5. Transfer\n                                                " + _vm._s(_vm.item.master_data.rmg_fund) + "% to Central fund account\n                                                (RMG Sector) from our\n                                                current account.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("img", {
     staticStyle: {
       "max-height": "70px"
     },
@@ -120960,6 +120948,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
+      id: "f_qty",
       autocomplete: "off",
       readonly: ""
     },
@@ -121084,6 +121073,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
+      id: "value",
       autocomplete: "off",
       readonly: ""
     },
@@ -210111,19 +210101,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        ILC No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.lc_number) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        Invoice No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.inv_no) + "\n                                                    ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Invoice No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.imp_code) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        Gate In No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.gate_in_code) + "\n                                                    ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Gate In No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.gate_in_code) + "\n                                                    ")])]), _vm._v(" "), _c("tr", [_c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                        Challan No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.challan_no) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        Challan No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.challan_no) + "\n                                                    ")])]), _vm._v(" "), _c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
@@ -210131,11 +210117,11 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        PKG Uom\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.pkg_uom) + "\n                                                    ")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v("\n                                                        PKG Uom\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.pkg_uom) + "\n                                                    ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Value\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.pkg_value) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                        Value\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.pkg_value) + "\n                                                    ")])]), _vm._v(" "), _c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
@@ -210148,14 +210134,14 @@ var render = function render() {
     staticStyle: {
       "padding-bottom": "0px !important"
     }
-  }, [_vm.inputField.mr_cat_id.split(",").includes("1") ? _c("div", {
+  }, [parseInt(_vm.fields.mr_cat_id) === 1 ? _c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.width,
-      expression: "inputField.width"
+      value: _vm.fields.width,
+      expression: "fields.width"
     }],
     staticClass: "form-control",
     staticStyle: {
@@ -210167,13 +210153,13 @@ var render = function render() {
       placeholder: "Please Enter Width"
     },
     domProps: {
-      value: _vm.inputField.width
+      value: _vm.fields.width
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "width", $event.target.value);
+        _vm.$set(_vm.fields, "width", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -210198,107 +210184,85 @@ var render = function render() {
     staticStyle: {
       background: "aliceblue"
     }
-  }, [_vm.inputField.mr_cat_id.split(",").includes("2") || _vm.inputField.mr_cat_id.split(",").includes("3") ? _c("th", {
+  }, [_c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Item\n                                                        ")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Item\n                                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Color\n                                                        ")]), _vm._v(" "), _vm.inputField.mr_cat_id.split(",").includes("2") || _vm.inputField.mr_cat_id.split(",").includes("3") ? _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                            Article\n                                                        ")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Color\n                                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                            Challan Qty\n                                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            UOM\n                                                        ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            UOM\n                                                        ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+    staticClass: "text-center",
     staticStyle: {
       width: "105px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Qty\n                                                        ")]), _vm._v(" "), _vm.inputField.mr_cat_id.split(",").includes("1") ? _c("th", {
+  }, [_vm._v("\n                                                            Roll Qty\n                                                        ")]) : _c("th", {
+    staticClass: "text-center",
     staticStyle: {
       width: "105px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Roll Qty\n                                                        ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.pi_data == 0 ? _c("td", {
-    staticStyle: {
-      "text-align": "center"
-    },
-    attrs: {
-      colspan: "6"
-    }
-  }, [_vm._v("\n                                                            No Po Found\n                                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.pi_data, function (pi, index) {
+  }, [_vm._v("\n                                                            Qty\n                                                        ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.pi_data, function (item, j) {
     return _c("tr", {
-      key: index
-    }, [_vm.inputField.mr_cat_id.split(",").includes("2") || _vm.inputField.mr_cat_id.split(",").includes("3") ? _c("td", [_vm._v("\n                                                            " + _vm._s(pi.item_name) + "\n                                                        ")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(pi.clr_name) + "\n                                                        ")]), _vm._v(" "), _vm.inputField.mr_cat_id.split(",").includes("2") || _vm.inputField.mr_cat_id.split(",").includes("3") ? _c("td", [_vm._v("\n                                                            " + _vm._s(pi.art_name) + "\n                                                        ")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(pi.challan_qty) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.inputField.mr_cat_id.split(",").includes("1") ? pi.fab_uom : pi.acc_uom) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("input", {
+      key: j
+    }, [_c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pi_uom))]), _vm._v(" "), _c("td", {
+      "class": item.receive_qty ? "table-warning" : "table-danger"
+    }, [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: pi.qty,
-        expression: "\n                                                                    pi.qty\n                                                                "
+        value: item.receive_qty,
+        expression: "item.receive_qty"
       }],
-      staticClass: "form-control",
+      staticClass: "form-control text-center bg-white",
       staticStyle: {
         "text-align": "center"
       },
       attrs: {
-        type: "number",
+        type: "text",
         autocomplete: "off"
       },
       domProps: {
-        value: pi.qty
+        value: item.receive_qty
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
 
-          _vm.$set(pi, "qty", $event.target.value);
+          _vm.$set(item, "receive_qty", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _vm.inputField.mr_cat_id.split(",").includes("1") ? _c("td", [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: pi.roll_qty,
-        expression: "\n                                                                    pi.roll_qty\n                                                                "
-      }],
-      staticClass: "form-control",
-      staticStyle: {
-        "text-align": "center"
-      },
-      attrs: {
-        type: "number",
-        autocomplete: "off"
-      },
-      domProps: {
-        value: pi.roll_qty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(pi, "roll_qty", $event.target.value);
-        }
-      }
-    })]) : _vm._e()]);
-  })], 2)])])])]), _vm._v(" "), _c("div", {
+    })])]);
+  }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       "justify-content": "space-around"
     }
-  }, _vm._l(_vm.inputField.file_data, function (file, file_key) {
+  }, _vm._l(_vm.fields.files, function (file, file_key) {
     return _c("div", {
       key: file_key,
       staticClass: "col-4"

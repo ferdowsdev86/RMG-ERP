@@ -121,17 +121,17 @@
                                                 <thead></thead>
                                                 <tbody>
                                                     <tr>
-                                                        <th scope="col">
+                                                        <!-- <th scope="col">
                                                             ILC No
                                                         </th>
                                                         <td>
                                                             {{ fields.lc_number }}
-                                                        </td>
+                                                        </td> -->
                                                         <th scope="col">
                                                             Invoice No
                                                         </th>
                                                         <td>
-                                                            {{ fields.imp_code }}
+                                                            {{ fields.inv_no }}
                                                         </td>
                                                         <th scope="col">
                                                             Gate In No
@@ -139,14 +139,15 @@
                                                         <td>
                                                             {{ fields.gate_in_code }}
                                                         </td>
-                                                    </tr>
-                                                    <tr>
                                                         <th scope="col">
                                                             Challan No
                                                         </th>
                                                         <td>
                                                             {{ fields.challan_no }}
                                                         </td>
+                                                    </tr>
+                                                    <tr>
+
                                                         <th scope="col">
                                                             PKG Qty
                                                         </th>
@@ -159,14 +160,15 @@
                                                         <td>
                                                             {{ fields.pkg_uom }}
                                                         </td>
-                                                    </tr>
-                                                    <tr>
                                                         <th scope="col">
                                                             Value
                                                         </th>
                                                         <td>
                                                             {{ fields.pkg_value }}
                                                         </td>
+                                                    </tr>
+                                                    <tr>
+
                                                         <th scope="col">
                                                             Ship Mode
                                                         </th>
@@ -184,8 +186,8 @@
                                             </table>
                                         </div>
                                         <div class="col-12" style="padding-bottom: 0px !important;">
-                                            <div v-if="inputField.mr_cat_id.split(',').includes('1')" class="form-group has-float-label has-required">
-                                                <input type="number" v-model="inputField.width" class="form-control" id="width" placeholder="Please Enter Width" style="width: 225px;" />
+                                            <div v-if="parseInt(fields.mr_cat_id) === 1" class="form-group has-float-label has-required">
+                                                <input type="number" v-model="fields.width" class="form-control" id="width" placeholder="Please Enter Width" style="width: 225px;" />
                                                 <label for="width">Width :</label>
                                             </div>
                                         </div>
@@ -194,86 +196,55 @@
                                                 <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
                                                     <thead>
                                                         <tr class="sticky-top" style="background: aliceblue;">
-                                                            <th scope="col" v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
+                                                            <th scope="col" class="text-center">
                                                                 Item
                                                             </th>
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 Color
                                                             </th>
-                                                            <th scope="col" v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
-                                                                Article
-                                                            </th>
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 Challan Qty
                                                             </th>
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 UOM
                                                             </th>
-                                                            <th scope="col" style="width: 105px;">
-                                                                Qty
-                                                            </th>
-                                                            <th v-if="inputField.mr_cat_id.split(',').includes('1')" scope="col" style="width: 105px;">
+                                                            <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col" class="text-center" style="width: 105px;">
                                                                 Roll Qty
+                                                            </th>
+                                                            <th scope="col" style="width: 105px;" class="text-center" v-else>
+                                                                Qty
                                                             </th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr>
+
+
+
+                                                        <!-- <tr v-if="!Object.values(fields.pi_data).length">
                                                             <td
                                                                 colspan="6"
                                                                 style="text-align: center;"
-                                                                v-if="
-                                                                    inputField.pi_data ==
-                                                                    0
-                                                                "
+
                                                             >
                                                                 No Po Found
                                                             </td>
-                                                        </tr>
-                                                        <tr
-                                                            v-for="(
-                                                                pi, index
-                                                            ) in inputField.pi_data"
-                                                            :key="index"
-                                                        >
-                                                            <td v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
-                                                                {{ pi.item_name }}
-                                                            </td>
-                                                            <td>
-                                                                {{ pi.clr_name }}
-                                                            </td>
-                                                            <td v-if="inputField.mr_cat_id.split(',').includes('2')||inputField.mr_cat_id.split(',').includes('3')">
-                                                                {{ pi.art_name }}
-                                                            </td>
-                                                            <td>
-                                                                {{ pi.challan_qty }}
-                                                            </td>
-                                                            <td>
-                                                                {{ inputField.mr_cat_id.split(',').includes('1') ? pi.fab_uom : pi.acc_uom }}
-                                                            </td>
-                                                            <td>
-                                                                <input
-                                                                    type="number"
-                                                                    v-model="
-                                                                        pi.qty
-                                                                    "
-                                                                    class="form-control"
-                                                                    autocomplete="off"
-                                                                    style="text-align: center;"
-                                                                />
-                                                            </td>
-                                                            <td v-if="inputField.mr_cat_id.split(',').includes('1')">
-                                                                <input
-                                                                    type="number"
-                                                                    v-model="
-                                                                        pi.roll_qty
-                                                                    "
-                                                                    class="form-control"
-                                                                    autocomplete="off"
-                                                                    style="text-align: center;"
-                                                                />
-                                                            </td>
-                                                        </tr>
+                                                        </tr> -->
+                                                        <!-- <template v-if="parseInt(fields.pi_data.length) > 0"> -->
+                                                                <tr v-for="(item, j) in fields.pi_data" :key="j">
+                                                                    <td>{{ item.item_name }}</td>
+                                                                    <td class="text-center"> {{ item.clr_name }}</td>
+                                                                    <td class="text-center"> {{ item.pi_qty }}</td>
+                                                                    <td class="text-center">{{ item.pi_uom }}</td>
+                                                                    <td :class="item.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" v-model="item.receive_qty"
+                                                                            class="form-control text-center bg-white"
+                                                                            autocomplete="off"
+                                                                            style="text-align: center;"
+                                                                        />
+                                                                    </td>
+                                                                </tr>
+                                                        <!-- </template> -->
+
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -285,141 +256,14 @@
                                             class="col-4"
                                             v-for="(
                                                 file, file_key
-                                            ) in inputField.file_data"
+                                            ) in fields.files"
                                             :key="file_key"
                                         >
                                             <img class="" :src="url + file.file" alt="Image Not Found" style="max-height: 150px;" />
                                         </div>
                                     </div>
                                 </v-container>
-                                <!-- <v-container class="px-0">
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
-                                            v-model="inputField.width"
-                                            class="form-control"
-                                            id="width"
-                                            placeholder="Please Enter Width"
-                                            style="width: 225px"
-                                        />
-                                        <label for="width">Width :</label>
-                                    </div>
-                                    <div
-                                        class="w-100 table-responsive"
-                                        style="max-height: 385px"
-                                    >
-                                        <table
-                                            class="table table-sm table-bordered table-hover"
-                                            style="display: table"
-                                        >
-                                            <thead>
-                                                <tr
-                                                    class="sticky-top"
-                                                    style="
-                                                        background: aliceblue;
-                                                    "
-                                                >
-                                                    <th scope="col">Color</th>
-                                                    <th scope="col">
-                                                        Challan Qty
-                                                    </th>
-                                                    <th scope="col">UOM</th>
-                                                    <th
-                                                        scope="col"
-                                                        style="width: 105px"
-                                                    >
-                                                        Qty
-                                                    </th>
-                                                    <th
-                                                        scope="col"
-                                                        style="width: 105px"
-                                                    >
-                                                        Roll Qty
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td
-                                                        colspan="5"
-                                                        style="
-                                                            text-align: center;
-                                                        "
-                                                        v-if="
-                                                            inputField.pi_data ==
-                                                            0
-                                                        "
-                                                    >
-                                                        No Po Found
-                                                    </td>
-                                                </tr>
-                                                <tr
-                                                    v-for="(
-                                                        pi, index
-                                                    ) in inputField.pi_data"
-                                                    :key="index"
-                                                >
-                                                    <td>
-                                                        {{ pi.clr_name }}
-                                                    </td>
-                                                    <td>
-                                                        {{ pi.challan_qty }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            pi.measurement_short_name
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        <input
-                                                            type="number"
-                                                            v-model="pi.qty"
-                                                            class="form-control"
-                                                            autocomplete="off"
-                                                            style="
-                                                                text-align: center;
-                                                            "
-                                                        />
-                                                    </td>
-                                                    <td>
-                                                        <input
-                                                            type="number"
-                                                            v-model="
-                                                                pi.roll_qty
-                                                            "
-                                                            class="form-control"
-                                                            autocomplete="off"
-                                                            style="
-                                                                text-align: center;
-                                                            "
-                                                        />
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div
-                                        class="row"
-                                        style="justify-content: space-around"
-                                    >
-                                        <div
-                                            class="col-4"
-                                            v-for="(
-                                                file, file_key
-                                            ) in inputField.file_data"
-                                            :key="file_key"
-                                        >
-                                        <a :href="url + file.file" target="_blank">
-                                            <img
-                                                class=""
-                                                :src="url + file.file"
-                                                alt="Image Not Found"
-                                                style="max-height: 150px"
-                                            />
-                                        </a>
-                                        </div>
-                                    </div>
-                                </v-container> -->
+
                             </v-card-text>
                             <v-card-actions>
                                 <v-spacer></v-spacer>
@@ -640,17 +484,7 @@ export default {
                 pkg_uom_id: null,
                 width: null,
             },
-            fields: {
-                lc_number: null,
-                imp_code: null,
-                gate_in_code: null,
-                challan_no: null,
-                package: null,
-                pkg_uom: null,
-                pkg_value: null,
-                shipping_mode_name: null,
-                transp_doc_no1: null,
-            },
+            fields: { },
             errors: {},
         };
     },
@@ -731,15 +565,7 @@ export default {
                 });
         },
         color_wise_insertion(item) {
-            this.fields.lc_number = item.lc_number;
-            this.fields.imp_code = item.imp_code;
-            this.fields.gate_in_code = item.gate_in_code;
-            this.fields.challan_no = item.challan_no;
-            this.fields.package = item.package;
-            this.fields.pkg_uom = item.pkg_uom;
-            this.fields.pkg_value = item.pkg_value;
-            this.fields.shipping_mode_name = item.shipping_mode_name;
-            this.fields.transp_doc_no1 = item.transp_doc_no1;
+            this.fields = {};
             axios
                 .get(
                     this.url +
@@ -750,22 +576,8 @@ export default {
                 )
                 .then((response) => {
                     if (response.data.type == "success") {
-                        this.inputField.pi_data = Object.values(
-                            response.data.child_data
-                        );
-                        this.inputField.file_data = Object.values(
-                            response.data.file
-                        );
-                        let master_data = response.data.master_data;
-                        console.log(master_data);
-                        this.inputField.gate_in_id = item.gate_in_id;
-                        this.inputField.mr_cat_id = item.mr_cat_id;
-                        this.inputField.package = item.package;
-                        this.inputField.import_master_id = item.id;
-                        this.inputField.pkg_uom_id = item.pkg_uom_id;
-                        this.inputField.width = item.width ? item.width : master_data.supplier_width;
-                        this.inputField.selected_index =
-                        this.tableData.indexOf(item);
+                        this.fields = response.data.item_data;
+                        this.inputField.selected_index = this.tableData.indexOf(item);
                         this.dialog = true;
                     }
                 });
@@ -779,7 +591,7 @@ export default {
             //     $.notify("Width is Required!", "error");
             // } else {
                 axios
-                    .post("/store_inventory/initial_inventory", this.inputField)
+                    .post("/store_inventory/initial_inventory", this.fields)
                     .then((response) => {
                         if (response.data.type === "success") {
                             $.notify(response.data.message, response.data.type);
@@ -790,13 +602,13 @@ export default {
                                 this.inputField.selected_index
                             ].width = this.inputField.width;
                             this.dialog = false;
-                            if(this.inputField.gate_in_id)
+                            if(this.fields.id)
                             {
-                                if(this.inputField.mr_cat_id.split(',').includes('1'))
+                                if(parseInt(this.fields.mr_cat_id) === 1)
                                 {
-                                    this.roll_entry_modal(this.inputField.gate_in_id);
+                                    this.roll_entry_modal(this.fields.id);
                                 }else{
-                                    this.acc_entry_modal(this.inputField.gate_in_id);
+                                    this.acc_entry_modal(this.fields.id);
                                 }
 
                             }

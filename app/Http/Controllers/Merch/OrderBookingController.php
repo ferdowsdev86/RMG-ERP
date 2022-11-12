@@ -559,7 +559,7 @@ class OrderBookingController extends Controller
                                 return $op;
                             });
                         }
-                        
+
                         if(in_array($bd->depends_on, [2,3]) && count($getPo) > 0){
                             $poId = array_column($orderPo->toArray(), 'po_id');
                             $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
@@ -573,7 +573,7 @@ class OrderBookingController extends Controller
                             $poSizeData = [];
                             $bd_data->poSize = (object)[];
                         }
-                        
+
                         // $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
                             ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements){
@@ -922,7 +922,7 @@ class OrderBookingController extends Controller
                         $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
-                        
+
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
@@ -1386,7 +1386,7 @@ class OrderBookingController extends Controller
             DB::raw("'0' as booking_price"),DB::raw("'' as price_difference"),DB::raw("'0' as total_value"))
             ->get()
             ->groupBy('supplier_id', true);
-        $size_measurements = DB::table('mr_size_measurements')->get();
+        $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
 
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
         $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
@@ -1602,7 +1602,7 @@ class OrderBookingController extends Controller
                             })->sortBy('size_name')->values();
 
                             // dd($bd_data->orderPo[3]);
-                        
+
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                         $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
@@ -1613,7 +1613,7 @@ class OrderBookingController extends Controller
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
-                        
+
                         $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');
@@ -1650,13 +1650,13 @@ class OrderBookingController extends Controller
                     $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
                     $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
                     $check_size_integer = end($check_size);
-                    
+
                     if(!is_int($check_size_integer))
                     {
                         $size = $k;
                     }
-           
-                    // dd($style_reference,$size,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
+
+                    // dd($style_reference,$size,collect($size_measurements)->where('supplier_id',$booking_supplier_id),$size_measurements);
                     if($style_reference)
                     {
                         $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';
@@ -1673,6 +1673,7 @@ class OrderBookingController extends Controller
                         {
                             $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',$size)->first() : '';
                         }
+                        
                         if($bd->item_name == 'Hidden Zipper')
                         {
                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';
@@ -1681,7 +1682,7 @@ class OrderBookingController extends Controller
                         }
                     }else{
                         $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',$size)->first() : '';
-                        
+
                         if(!$measurement)
                         {
                             $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',$size)->first() : '';
@@ -1696,6 +1697,7 @@ class OrderBookingController extends Controller
                 }else{
                     $ps->size_length = '';
                 }
+
                 $ps->po_id = $pzs[0]->po_id;
                 $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
                 $ps->qty = collect($q)->sum('qty');
@@ -2026,7 +2028,7 @@ class OrderBookingController extends Controller
                     $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
-            
+
             $bookingID = $randOrder.date('ymd').$request->booking_supplier_id;
             $costingSupplier = is_array($request->supplier_id)?implode(",",$request->supplier_id):$request->supplier_id;
             // dd($request->data);

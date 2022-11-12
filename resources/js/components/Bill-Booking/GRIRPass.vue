@@ -33,16 +33,23 @@
 
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 8" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-             
+
                                             <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
 
+                                        <template #item.supplier="{ item }">
+                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.transport_name.transport_name}}</a>
+                                        </template>
+                                        <template #item.expense_head="{ item }">
+                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.acc_head!=null?item.acc_head.head_name:''}}</a>
+                                        </template>
+                                        <template #item.cost_center="{ item }">
+                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.costcenter!=null?item.costcenter.hr_department_name:''}}</a>
+                                        </template>
+
                                         <template v-slot:item.actions="{ item }">
-                                            <a class="btn btn-xs btn-warning text-white" @click="editbillReceive(item, tableData.indexOf(item))">
-                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                            </a>
                                             <a @click="viewBillRecieve(item, tableData.indexOf(item))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                             <a
                                                 v-if="item.file_path"
@@ -107,7 +114,7 @@
                                         <label for="Truck No">Truck No</label>
                                     </div>
                                     <div class="form-group has-float-label v-tag-custom-style" v-else>
-                                        <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required disabled/>
+                                        <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required disabled />
                                         <label for="commercial_invoice">Commercial Invoice</label>
                                     </div>
                                 </div>
@@ -119,7 +126,7 @@
                                 </div>
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;" disabled>
-                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required disabled/>
+                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required disabled />
                                         <label :for="'invoice'">Invoice</label>
                                     </div>
                                 </div>
@@ -133,8 +140,8 @@
 
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;" disabled>
-                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" disabled></textarea>
-                                            <label :for="'remarks'">Remarks</label>
+                                        <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" disabled></textarea>
+                                        <label :for="'remarks'">Remarks</label>
                                     </div>
                                 </div>
 
@@ -162,20 +169,19 @@
         </div>
         <!-- bill Receive modal -->
 
-   
-          <!-- Start :: confirm Dialog Modal -->
-          <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+        <!-- Start :: confirm Dialog Modal -->
+        <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Bill Receive Approval</h4>
+                        <h4 class="modal-title text-primary">GR/IR</h4>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row">
                                     <div class="col-3 text-right">
-                                        <b>Bill Approval &nbsp;&nbsp;: </b>
+                                        <b>GR/IR &nbsp;&nbsp;: </b>
                                     </div>
 
                                     <div class="col-1 text-right mr-0 pr-1">
@@ -214,6 +220,124 @@
             </div>
         </div>
         <!-- End :: confirm Dialog Modal -->
+
+        <!-- Start :: Expense Dialog Modal -->
+        <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Edit</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select v-model="fieldsConfirm.expense_head" :options="attributes.accountHead" label="head_name" :reduce="(account_head) => account_head.head_code" placeholder="Choose Head Code..."></v-select>
+                                            <label :for="'expense-head'">Expense Head</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <v-select
+                                                v-model="fieldsConfirm.cost_center"
+                                                :options="attributes.department"
+                                                label="hr_department_name"
+                                                :reduce="(hr_department_name) => hr_department_name.hr_department_id"
+                                                placeholder="Choose Department..."
+                                            ></v-select>
+                                            <label :for="'cost-center'">Cost Center</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
+
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Expense Dialog Modal -->
+
+         <!-- Start :: Journal Confirm Dialog Modal -->
+         <div id="splTrack-modal" v-if="journalConfirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Journal</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                            <v-select v-model="fieldsConfirm.expense_head" :options="attributes.accountHead" label="head_name" :reduce="(account_head) => account_head.head_code" placeholder="Choose Head Code..."></v-select>
+                                            <label :for="'expense-head'">Head Code</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                            <v-select
+                                                v-model="fieldsConfirm.cost_center"
+                                                :options="attributes.department"
+                                                label="hr_department_name"
+                                                :reduce="(hr_department_name) => hr_department_name.hr_department_id"
+                                                placeholder="Choose Department..."
+                                            ></v-select>
+                                            <label :for="'cost-center'">Cost Center</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+
+                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                            <v-select v-model="fieldsConfirm.expense" :options="statusList" label="value" :reduce="(expense) => expense.key" placeholder="Choose Expense..."></v-select>
+                                            <label :for="'expense'">Expense</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                            <v-select v-model="fieldsConfirm.gr_ir" :options="statusList" label="value" :reduce="(grir) => grir.key" placeholder="Choose GRIR..."></v-select>
+                                            <label :for="'grir'">GRIR</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" :id="'expense_amount'" v-model="fields.commercial_invoice" placeholder="Expense Amount" autocomplete="off" required />
+                                        <label for="expense_amount">Expense Amount</label>
+                                    </div>
+                                    </div>
+                                    <div class="col-6">
+                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control" :id="'grir_amount'" v-model="fields.commercial_invoice" placeholder="GRIR Amount" autocomplete="off" required />
+                                        <label for="grir_amount">GRIR Amount</label>
+                                    </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" ></textarea>
+                                        <label :for="'remarks'">Remarks</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Confirm" class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
+
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Close" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Journal Confirm Dialog Modal -->
 
         <!-- Start :: View Dialog Modal -->
         <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
@@ -281,7 +405,10 @@
         data() {
             return {
                 confirmButton: false,
-                commentBox: false, 
+                commentBox: false,
+                expenseDialog: false,
+                confirmDialog: false,
+                journalConfirmDialog: false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
@@ -292,7 +419,7 @@
                 billReceiveDialog: false,
                 billReceiveHistoryDialog: false,
                 dialogDelete: false,
-                confirmDialog: false,
+
                 dialog: false,
                 tags: [],
                 supplierList: [],
@@ -334,6 +461,8 @@
                     id: "",
                     receive_status: "",
                     status: "",
+                    expense_head: "",
+                    cost_center: "",
                 },
 
                 search_params: {
@@ -358,6 +487,20 @@
                         filterable: true,
                         divider: true,
                         sortable: false,
+                    },
+                    {
+                        text: "Expense Head",
+                        value: "expense_head",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Cost Center",
+                        value: "cost_center",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
                     },
                     {
                         text: "Bill Date",
@@ -398,14 +541,6 @@
                     },
 
                     {
-                        text: "Remarks",
-                        value: "remarks",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
                         text: "Status",
                         value: "status",
                         align: "center",
@@ -421,6 +556,10 @@
                         divider: true,
                     },
                 ],
+                statusList: [
+                    { key: 1, value: "Credit" },
+                    { key: 0, value: "Debit" }
+                ],
                 tableData: [],
                 billType: [],
                 transportNameList: [],
@@ -434,9 +573,9 @@
             this.billTypeList = this.attributes.billType;
             this.transportNameList = this.attributes.transportName;
 
+
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
-
 
             let self = this;
             self.urldata = "billReceive/excel";
@@ -473,11 +612,11 @@
                 let self = this;
                 const { sortBy, sortDesc, page, itemsPerPage } = this.options;
                 axios
-                .get(this.url + "/bill-receive-list", {
+                    .get(this.url + "/bill-receive-list", {
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1,8,2],
+                            status: [1, 8, 2, 3],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -503,6 +642,8 @@
                 this.commentBox = false;
                 this.confirmButton = false;
                 this.confirmDialog = false;
+                this.expenseDialog = false;
+                this.journalConfirmDialog = false;
             },
             selectBillStatus(status, element) {
                 if (element.target.checked && status == 2) {
@@ -530,7 +671,7 @@
                 this.fields.bill_receive_type = parseInt(data.bill_receive_type);
                 this.fields.previous_amount = data.amount;
                 this.fields.amount = data.amount;
-               
+
                 this.tags = edit_truck_no;
                 this.fields.remarks = data.remarks;
                 this.fields.commercial_invoice = data.commercial_invoice;
@@ -584,8 +725,23 @@
                 this.fieldsEdit.invoice = data.invoice;
                 this.fieldsEdit.index = k;
             },
-            confirmBillReceive(data, k) {
+            expenseCost(data, k, check) {
                 this.fieldsConfirm.id = data.id;
+                this.fieldsConfirm.expense_head = data.expense_head;
+                this.fieldsConfirm.cost_center = parseInt(data.cost_center);
+
+                this.fieldsConfirm.index = k;
+
+                this.expenseDialog = true;
+            },
+            confirmBillReceive(data, k) {
+               
+                this.fieldsConfirm.id = data.id;
+
+                this.fieldsConfirm.head_code = data.expense_head;
+                this.fieldsConfirm.cost_center = data.cost_center;
+                this.fieldsConfirm.amount = data.amount;
+              
                 this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
                 this.fieldsConfirm.status = data.bill_receive_history.status;
                 this.fieldsConfirm.index = k;
@@ -605,6 +761,33 @@
                 } catch (e) {
                     console.log(e);
                 }
+            },
+
+            expenseCostChange() {
+                axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    console.log(this.filteredData[this.fieldsConfirm.id]);
+
+                    if (response.data.status == "success") {
+                        this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+                        this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+                        this.filteredData[this.fieldsConfirm.index].acc_head = response.data.value.acc_head;
+                        this.filteredData[this.fieldsConfirm.index].costcenter = response.data.value.costcenter;
+                        $.notify("Successfully Done!", "success");
+                    } else {
+                        this.filteredData.splice(this.fieldsConfirm.index, 1);
+                        $.notify("Something Wrong !", "error");
+                    }
+
+                    this.expenseDialog = false;
+
+                    this.fieldsConfirm = {
+                        id: "",
+                        receive_status: "",
+                        status: "",
+                        expense_head: "",
+                        cost_center: "",
+                    };
+                });
             },
 
             statusChange() {
@@ -632,8 +815,6 @@
                 });
             },
 
-           
-
             update() {
                 this.fields.truck_no = this.tags;
                 try {
@@ -647,8 +828,8 @@
                     // for (var i = 0; i < this.inputField.files.length; i++) {
                     //     let file = this.inputField.files[i];
 
-                      //  formData.append("files", file);
-                   // }
+                    //  formData.append("files", file);
+                    // }
 
                     formData.append("fields", JSON.stringify(this.fields));
                     formData.append("_method", "PATCH");
@@ -711,7 +892,7 @@
                 this.fieldsEdit.bill_receive_file = data.bill_receive_file;
                 console.log(data.supplier_id);
                 this.fieldsEdit.supplier = parseInt(data.supplier_id);
-            this.viewDialog = true;
+                this.viewDialog = true;
             },
             save(e) {
                 if (this.inputField.files == null) {

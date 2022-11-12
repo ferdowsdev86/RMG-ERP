@@ -3,31 +3,10 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="row p-2">
-                    <div class="col-2">
-                        <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"><i class="fa fa-file-excel-o"></i></a>
+                    <div class="col-6"></div>
 
-                        <a :href="urldata2" target="_blank" class="btn btn-sm btn-danger hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="PDF Download"><i class="fa fa-file-pdf-o"></i></a>
-                        <div class="form-group has-required has-float-label" v-if="enableExcel">
-                            <input type="date" v-model="inputField.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
-                            <label for="from_date">From Date</label>
-                        </div>
-                    </div>
-                    <div class="col-2">
-                        <div class="form-group has-required has-float-label" v-if="enableExcel">
-                            <input type="date" v-model="inputField.to_date" @change="setToDate" class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d" autocomplete="off" />
-                            <label for="to_date">To Date</label>
-                        </div>
-                    </div>
-
-                    <div class="col-2">
-                        <div class="form-group has-required has-float-label" v-if="enableExcel">
-                            <input type="date" v-model="inputField.from_date" class="report_date datepicker form-control" id="from_date" placeholder="Y-m-d" autocomplete="off" />
-                            <label for="from_date">From Date</label>
-                        </div>
-                    </div>
-
-                    <div class="col-4 text-right"></div>
-                    <div class="col-md-2 text-right">
+                    <div class="col-3 text-right"></div>
+                    <div class="col-md-3 text-right">
                         <button class="btn btn-primary btn-sm" @click="addTrackingBooking"><i class="las la-plus-circle"></i> Add New</button>
                     </div>
                 </div>
@@ -58,6 +37,15 @@
                                             <a v-if="item.status == 6" data-toggle="tooltip" data-placement="top" title="" data-original-title="Warning for approval" @click="billReceiveHistory(item, tableData.indexOf(item))">
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
+                                            <a v-if="item.status == 7" data-toggle="tooltip" data-placement="top" title="" data-original-title="Approval Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                                <i class="las la-times-circle text-red f-25"></i>
+                                            </a>
+                                            <a v-if="item.status == 8" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending for grir pass" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                                <i class="las la-times-circle text-red f-25"></i>
+                                            </a>
+                                            <a v-if="item.status == 9" data-toggle="tooltip" data-placement="top" title="" data-original-title="Grir pass Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                                            </a>
                                             <a v-else-if="item.status==2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit process pending" @click="billReceiveHistory(item, tableData.indexOf(item))">
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
@@ -84,6 +72,13 @@
                                             </a>
                                             <a v-if="item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-trash"></i>
+                                            </a>
+                                            <a  class="btn btn-xs btn-danger text-white"
+                                            target="_blank"
+                                                :href="'billReceive/jounal-report/'+item.id" 
+                                            
+                                           >
+                                                <i class="fa fa-file-text"></i>
                                             </a>
                                             <a
                                                 v-if="item.file_path"
@@ -239,6 +234,42 @@
             </div>
         </div>
         <!-- End :: Add Edit Modal -->
+        <!-- Start :: Expense Dialog Modal -->
+        <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Edit</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'expense-head'" v-model="fieldsConfirm.expense_head" placeholder="Expense Head" autocomplete="off" required />
+                                            <label :for="'expense-head'">Expense Head</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'cost-center'" v-model="fieldsConfirm.cost_center" placeholder="Cost Center" autocomplete="off" required />
+                                            <label :for="'cost-center'">Cost Center</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
+
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Expense Dialog Modal -->
         <!-- bill Receive history modal -->
 
         <div id="right_modal_item" v-if="billReceiveHistoryDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
@@ -290,8 +321,6 @@
                                             <div class="d-inline-block w-100 text-success" v-if="history.status==0 && history.receive_status==0">{{history.comment}}</div>
                                             <div class="d-inline-block w-100 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.comment}}</div>
                                             <div class="d-inline-block w-100 text-success" v-else>{{history.comment}}</div>
-
-                                            <b></b>
                                         </li>
                                     </ul>
                                 </div>
@@ -309,16 +338,21 @@
         name: "billReceive",
         data() {
             return {
+                confirmButton: false,
+                commentBox: false,
+                expenseDialog: false,
+                confirmDialog: false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
                 options: {},
                 filterTypeInput: "",
+                expenseDialog: false,
                 enableExcel: false,
                 billReceiveDialog: false,
                 billReceiveHistoryDialog: false,
                 dialogDelete: false,
-                confirmDialog: false,
+
                 dialog: false,
                 tags: [],
                 supplierList: [],
@@ -359,6 +393,8 @@
                     id: "",
                     receive_status: "",
                     status: "",
+                    expense_head: "",
+                    cost_center: "",
                 },
 
                 search_params: {
@@ -375,7 +411,7 @@
                         divider: true,
                         class: "custom-header",
                     },
-                   
+
                     {
                         text: "Supplier",
                         value: "transport_name.transport_name",
@@ -385,8 +421,16 @@
                         sortable: false,
                     },
                     {
-                        text: "Bill Date",
-                        value: "bill_of_date",
+                        text: "Expense Head",
+                        value: "acc_head.head_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Cost Center",
+                        value: "costcenter.hr_department_name",
+
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -421,15 +465,6 @@
                         filterable: true,
                         divider: true,
                     },
-
-                    {
-                        text: "Remarks",
-                        value: "remarks",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
                     {
                         text: "Status",
                         value: "status",
@@ -451,6 +486,10 @@
                 transportNameList: [],
             };
         },
+        statusList: [
+                    { key: 1, value: "Yes" },
+                    { key: 0, value: "No" }
+                ],
         props: ["attributes"],
         created() {
             // this.tableData = this.attributes.billReceive;
@@ -516,6 +555,13 @@
                         console.log(error);
                     });
             },
+            expenseCost(data, k) {
+                this.fieldsConfirm.id = data.id;
+                this.fieldsConfirm.expense_head = data.expense_head;
+                this.fieldsConfirm.cost_center = data.cost_center;
+                this.fieldsConfirm.index = k;
+                this.expenseDialog = true;
+            },
             onFileChange(event) {
                 this.inputField.files = event.target.files;
             },
@@ -540,7 +586,37 @@
                     }
                 }
             },
-           
+            closeButton() {
+                this.commentBox = false;
+                this.confirmButton = false;
+                this.confirmDialog = false;
+                this.expenseDialog = false;
+            },
+            expenseCostChange() {
+                axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    console.log(this.filteredData[this.fieldsConfirm.id]);
+
+                    if (response.data.status == "success") {
+                        this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+                        this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+                        $.notify("Successfully Done!", "success");
+                    } else {
+                        this.filteredData.splice(this.fieldsConfirm.index, 1);
+                        $.notify("Something Wrong !", "error");
+                    }
+
+                    this.expenseDialog = false;
+
+                    this.fieldsConfirm = {
+                        id: "",
+                        receive_status: "",
+                        status: "",
+                        expense_head: "",
+                        cost_center: "",
+                    };
+                });
+            },
+
             addTrackingBooking() {
                 this.fields = {
                     id: "",
@@ -610,7 +686,7 @@
                 this.tags = edit_truck_no;
                 this.fields.remarks = data.remarks;
                 this.fields.commercial_invoice = data.commercial_invoice;
-                this.fields.supplier_id =parseInt(data.supplier_id);
+                this.fields.supplier_id = parseInt(data.supplier_id);
                 this.fields.bill_receive_file = data.bill_receive_file;
                 this.fields.index = k;
                 this.billReceiveDialog = true;
@@ -677,6 +753,9 @@
                 } catch (e) {
                     console.log(e);
                 }
+            },
+            journalReport(){
+       
             },
             save(e) {
                 if (this.inputField.files == null) {

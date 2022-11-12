@@ -8,6 +8,8 @@ use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\BillTracking\AccountHead;
+use App\Models\BillTracking\accountJournal;
 
 class BillFinaceController extends Controller
 {
@@ -25,6 +27,8 @@ class BillFinaceController extends Controller
         }
         $data['billType'] = $billType->pluck("bill_type", "id");
         $data['transportName'] = TransportName::pluck("transport_name", "id");
+        $data['department'] = collect(department_by_id())->values();
+        $data['accountHead'] = AccountHead::get();
         $data['billReceive'] = [];
         return view('bill-tracking.bill_finace',compact('data'));
     }
@@ -100,9 +104,22 @@ class BillFinaceController extends Controller
           $billReceiveHistory =  new  BillReceiveHistory();
           $billReceiveHistory->bill_recieve_id = $id;
           if($request->status==1){
+            
             $billReceiveHistory->receive_status = 2;
             $billReceiveHistory->status =1;
             $billReceiveHistory->comment = "Paid";
+
+            $accountJournal =  new accountJournal();
+            $accountJournal->bill_recieve_id = $id;
+            $accountJournal->date = date('Y-m-d');
+            $accountJournal->head_code = $request->head_code;
+            $accountJournal->cost_center = $request->cost_center;
+            $accountJournal->remarks = "Complete";
+            $accountJournal->gr_ir = 1;
+            $accountJournal->grir_amount = $request->amount;
+            $accountJournal->expense_amount = $request->amount;
+            $accountJournal->expense = 0;
+            $accountJournal->save();
           }
           if($request->status==5){
             $billReceiveHistory->receive_status = 0;

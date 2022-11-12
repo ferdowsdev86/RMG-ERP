@@ -404,7 +404,7 @@
                         },
                     })
                     .then((response) => {
-                        console.log(response.data)
+                        // console.log(response.data)
                         self.tableData = response.data;
                         self.totalPages = response.data.total;
                         self.loading = false;
@@ -499,7 +499,7 @@
                 axios
                     .post(this.url + "/store_inventory/final_inventory/fabric", this.fields)
                     .then((response) => {
-                        console.log(response.data);
+                        // console.log(response.data);
 
                         if (response.data.type === "success") {
                             var k = this.tableIndex;

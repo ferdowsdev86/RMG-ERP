@@ -132,15 +132,11 @@ $totalPiValue = 0;
             <tr class="font-bold text-center">
                 <td colspan="6" class="text-right">Total
                 </td>
-                @if(count($getDetails) > 0)
+               
                     <td>{{$totalBookingDetails}}</td>
                     <td>{{number_format($totalPiPrice,2)}}</td>
                     <td>{{number_format($totalPiValue ,2)}}</td>
-                @else
-                    <td>{{ $totalBooking }}</td>
-                    <td></td>
-                    <td></td>
-                @endif
+                
                 
                     
                 

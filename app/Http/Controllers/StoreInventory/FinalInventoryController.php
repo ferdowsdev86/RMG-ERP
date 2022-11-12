@@ -358,6 +358,8 @@ class FinalInventoryController extends Controller
             return $q;
         });
 
+        // dd($rol_list);
+
         return response()->json($rol_list);
         // return $this->commService->sortPaginate($query, $request);
 

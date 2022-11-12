@@ -9,6 +9,7 @@ use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\BillTracking\Setup\TransportName;
 use App\Models\BillTracking\GRIRPassModel;
+use App\Models\BillTracking\accountJournal;
 use DB;
 
 class BillAuditController extends Controller
@@ -104,6 +105,18 @@ class BillAuditController extends Controller
             $billReceive = BillReceive::findOrFail($id);
             $billReceive->amount = $input->amount;
             $billReceive->save();
+
+            $accountJournal =  new accountJournal();
+            $accountJournal->bill_recieve_id = $id;
+            $accountJournal->date = date('Y-m-d');
+            $accountJournal->head_code = $request->head_code;
+            $accountJournal->cost_center = $request->cost_center;
+            $accountJournal->remarks = "Send To Finance";
+            $accountJournal->gr_ir = 0;
+            $accountJournal->grir_amount = $input->previous_amount;
+            $accountJournal->expense_amount = $input->amount;
+            $accountJournal->expense = 1;
+            $accountJournal->save();
  
              $data['status'] = true;
              $data['message'] = 'Data Saved Successfully';
@@ -138,6 +151,18 @@ class BillAuditController extends Controller
             $billReceiveHistory->receive_status = 2;
             $billReceiveHistory->status = $request->status;
             $billReceiveHistory->comment = "Send To Finance";
+
+            $accountJournal =  new accountJournal();
+            $accountJournal->bill_recieve_id = $id;
+            $accountJournal->date = date('Y-m-d');
+            $accountJournal->head_code = $request->head_code;
+            $accountJournal->cost_center = $request->cost_center;
+            $accountJournal->remarks = "Send To Audit";
+            $accountJournal->gr_ir = 1;
+            $accountJournal->grir_amount = $request->amount;
+            $accountJournal->expense_amount = $request->amount;
+            $accountJournal->expense = 0;
+            $accountJournal->save();
           }
           if($request->status==4){
             $billReceiveHistory->receive_status = 0;

@@ -393,6 +393,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	Route::resource('supplier', 'SupplierController');
 	Route::get('supplier-list', 'SupplierController@list');
+	Route::patch('supplier_status_change/{id}', 'SupplierController@statusChange');
 	Route::post('supplier-update', 'SupplierController@update');
 
 

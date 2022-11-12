@@ -36,6 +36,14 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
+                                    <template #item.status="{ item }">
+                                        <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" data-original-title="Inactive" @click="statusChange(item, tableData.indexOf(item))">
+                                                <i class="lar la-times-circle text-red f-25"></i>
+                                        </a>
+                                        <a v-if="item.status == 1" data-toggle="tooltip" data-placement="top" data-original-title="Active" @click="statusChange(item, tableData.indexOf(item))">
+                                                <i class="las la-check-circle text-green f-25"></i>
+                                         </a>
+                                    </template>
                                     <template v-slot:item.actions="{ item }">
                                         <a v-if="attributes.edit" class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
                                         <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>
@@ -795,6 +803,44 @@
             </v-card>
         </v-dialog>
         <!-- delete modal -->
+        
+         <!-- Start :: Journal Confirm Dialog Modal -->
+         <div id="splTrack-modal" v-if="editStatusDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Edit Status</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                   
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                            <v-select
+                                                v-model="fieldsConfirm.status"
+                                                :options="statusList"
+                                                label="value"
+                                                :reduce="(status) => status.key"
+                                                placeholder="Choose Status..."
+                                            ></v-select>
+                                            <label :for="'status'">Status</label>
+                                        </div>
+                                    </div>
+                                 
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Confirm" class="btn btn-success btn-sm" @click="statusChangeMethod">Confirm</a>
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Close" class="btn btn-danger btn-sm" @click="editStatusDialog = false">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Journal Confirm Dialog Modal -->
     </div>
 </template>
 <script>
@@ -813,6 +859,7 @@ export default {
             supplierModal: false,
             dialogDelete: false,
             dialog: false,
+            editStatusDialog:false,
             modalType:'Add',
             modalTitle:'',
             step1:true,
@@ -820,6 +867,12 @@ export default {
             step3:false,
             step4:false,
             step5:false,
+            fieldsConfirm:{
+              status:'',
+              id:'',
+              sup_name:'',
+              index:''
+            },
             fields: {
                 id: "",
                 cnt_id:"",
@@ -862,6 +915,10 @@ export default {
             bank_guarantee: "",
             types: ["Foreign", "Local"],
             search: "",
+            statusList: [
+                    { key: 1, value: "Active" },
+                    { key: 0, value: "Inactive" }
+                ],
             headers: [
                 {
                     text: "SL",
@@ -880,7 +937,6 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                
                 {
                     text: "Email",
                     value: "sup_email",
@@ -919,6 +975,14 @@ export default {
                     align: "center",
                 //   width: "25%",
                     filterable: false,
+                    divider: true,
+                },
+                {
+                    text: "Status",
+                    value: "status",
+                    align: "center",
+                //   width: "20%",
+                    filterable: true,
                     divider: true,
                 },
                 {
@@ -1141,6 +1205,37 @@ export default {
                    })
                    .catch(err => console.log(err));
         },
+
+       // Route::get('supplier_status_change/{id}', 'SupplierController@statusChange');
+       statusChange(data,k){
+           this.fieldsConfirm.id = data.sup_id;
+           
+           this.fieldsConfirm.status = parseInt(data.status);
+           this.fieldsConfirm.sup_name = data.sup_name;
+           this.fieldsConfirm.index = k;
+           this.editStatusDialog=true;
+           
+       },
+        statusChangeMethod(){
+
+            
+            try{
+                axios.patch("/merch/setup/supplier_status_change/"+this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    if(response.data.status === true)
+                    {
+                        this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                        this.editStatusDialog=false;
+                        $.notify('Successfully Status Updated !!', 'success');
+                     }else{
+                            $.notify('Something Worng..!!!', 'error');
+                        }
+                     
+                    })
+            } catch (e){
+                console.log(e)
+            }
+
+        },
         editItem(data, k)
         {
              this.errors = {};
@@ -1265,6 +1360,7 @@ export default {
             this.fields.sup_name = data.sup_name;
             this.fields.index = k;
         },
+      
         deleteConfirm(){
             try{
                 axios.delete('/merch/setup/supplier/delete/'+this.fields.id)

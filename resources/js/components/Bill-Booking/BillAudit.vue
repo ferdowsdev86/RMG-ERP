@@ -28,19 +28,17 @@
                                             <a v-else-if="item.status==3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
-                                            <a v-else-if="item.status == 4" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))">
+                                            <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Cencel" @click="statusChange(item, tableData.indexOf(item))">
                                                 <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 5" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))">
-                                                <i class="lar la-times-circle text-red f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))">
-                                                <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
 
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
+                                        </template>
+
+                                        <template #item.supplier="{ item }">
+                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.transport_name?item.transport_name.transport_name:''}}</a>
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
@@ -125,6 +123,42 @@
                 </div>
             </div>
         </div>
+        <!-- Start :: Expense Dialog Modal -->
+        <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Edit</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'expense-head'" v-model="fieldsConfirm.expense_head" placeholder="Expense Head" autocomplete="off" required />
+                                            <label :for="'expense-head'">Expense Head</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'cost-center'" v-model="fieldsConfirm.cost_center" placeholder="Cost Center" autocomplete="off" required />
+                                            <label :for="'cost-center'">Cost Center</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
+
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Expense Dialog Modal -->
         <!-- End :: confirm Dialog Modal -->
         <div class="modal fade apps-modal" id="billReceiveDialog" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -148,7 +182,7 @@
                                         <label for="Truck No">Truck No</label>
                                     </div>
                                     <div class="form-group has-float-label v-tag-custom-style" v-else>
-                                        <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required disabled/>
+                                        <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required disabled />
                                         <label for="commercial_invoice">Commercial Invoice</label>
                                     </div>
                                 </div>
@@ -160,7 +194,7 @@
                                 </div>
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;" disabled>
-                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required disabled/>
+                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required disabled />
                                         <label :for="'invoice'">Invoice</label>
                                     </div>
                                 </div>
@@ -174,8 +208,8 @@
 
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;" disabled>
-                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" disabled></textarea>
-                                            <label :for="'remarks'">Remarks</label>
+                                        <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" disabled></textarea>
+                                        <label :for="'remarks'">Remarks</label>
                                     </div>
                                 </div>
 
@@ -231,7 +265,6 @@
                                             <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
                                             <td>{{ fieldsEdit.invoice }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
-                                           
                                         </tr>
                                     </tbody>
                                 </table>
@@ -242,10 +275,13 @@
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
                                         </tr>
                                         <tr>
-                                            <td colspan="3"><b>Files : </b> <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
-                                        <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
-                                        <br />
-                                    </li></td>
+                                            <td colspan="3">
+                                                <b>Files : </b>
+                                                <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
+                                                    <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                                    <br />
+                                                </li>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -266,12 +302,17 @@
         name: "BillAudit",
         data() {
             return {
+                confirmButton: false,
+                commentBox: false,
+                expenseDialog: false,
+                confirmDialog: false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
+                expenseDialog: false,
                 options: {},
                 billAuditDialog: false,
-                confirmDialog: false,
+
                 dialogDelete: false,
                 viewDialog: false,
                 dialogView: true,
@@ -300,8 +341,10 @@
 
                 fieldsConfirm: {
                     id: "",
+                    receive_status: "",
                     status: "",
-                    comment: "",
+                    expense_head: "",
+                    cost_center: "",
                 },
 
                 search_params: {
@@ -318,6 +361,29 @@
                         value: "index",
                         divider: true,
                         class: "custom-header",
+                    },
+                    {
+                        text: "Supplier",
+                        value: "transport_name.transport_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+
+                    {
+                        text: "Expense Head",
+                        value: "acc_head.head_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Cost Center",
+                        value: "costcenter.hr_department_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
                     },
                     {
                         text: "Bill Date",
@@ -356,15 +422,6 @@
                         filterable: true,
                         divider: true,
                     },
-
-                    {
-                        text: "Remarks",
-                        value: "remarks",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
                     {
                         text: "Status",
                         value: "status",
@@ -398,7 +455,6 @@
 
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
-
         },
         watch: {
             options: {
@@ -425,10 +481,7 @@
             },
         },
         methods: {
-
             editbillReceive(data, k) {
-
-               
                 const edit_truck_no = [];
                 for (let i = 0; i < Object.values(data.truck_no).length; i++) {
                     edit_truck_no.push(data.truck_no[i].truck_no);
@@ -438,7 +491,7 @@
                 this.fields.bill_receive_type = parseInt(data.bill_receive_type);
                 this.fields.previous_amount = data.amount;
                 this.fields.amount = data.amount;
-               
+
                 this.tags = edit_truck_no;
                 this.fields.remarks = data.remarks;
                 this.fields.commercial_invoice = data.commercial_invoice;
@@ -450,6 +503,30 @@
                 this.modalType = "Update";
                 this.modalTitle = `Edit Tracking Booking`;
             },
+            expenseCostChange() {
+                axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    console.log(this.filteredData[this.fieldsConfirm.id]);
+
+                    if (response.data.status == "success") {
+                        this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+                        this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+                        $.notify("Successfully Done!", "success");
+                    } else {
+                        this.filteredData.splice(this.fieldsConfirm.index, 1);
+                        $.notify("Something Wrong !", "error");
+                    }
+
+                    this.expenseDialog = false;
+
+                    this.fieldsConfirm = {
+                        id: "",
+                        receive_status: "",
+                        status: "",
+                        expense_head: "",
+                        cost_center: "",
+                    };
+                });
+            },
 
             getDataLoad() {
                 this.loading = true;
@@ -460,7 +537,7 @@
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1,2],
+                            status: [1, 2, 3],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -483,6 +560,13 @@
                 this.commentBox = false;
                 this.confirmButton = false;
                 this.confirmDialog = false;
+            },
+            expenseCost(data, k) {
+                this.fieldsConfirm.id = data.id;
+                this.fieldsConfirm.expense_head = data.expense_head;
+                this.fieldsConfirm.cost_center = data.cost_center;
+                this.fieldsConfirm.index = k;
+                this.expenseDialog = true;
             },
             selectBillStatus(status, element) {
                 if (element.target.checked && status == 2) {
@@ -518,9 +602,16 @@
                 this.viewDialog = true;
             },
             confirmBillAudit(data, k) {
-                this.confirmDialog = true;
                 this.fieldsConfirm.id = data.id;
-                this.fieldsConfirm.index = k;
+
+            this.fieldsConfirm.head_code = data.expense_head;
+            this.fieldsConfirm.cost_center = data.cost_center;
+            this.fieldsConfirm.amount = data.amount;
+
+            this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
+            this.fieldsConfirm.status = data.bill_receive_history.status;
+            this.fieldsConfirm.index = k;
+            this.confirmDialog = true;
             },
             statusChange() {
                 this.confirmDialog = false;
@@ -560,8 +651,8 @@
                     // for (var i = 0; i < this.inputField.files.length; i++) {
                     //     let file = this.inputField.files[i];
 
-                      //  formData.append("files", file);
-                   // }
+                    //  formData.append("files", file);
+                    // }
 
                     formData.append("fields", JSON.stringify(this.fields));
                     formData.append("_method", "PATCH");
@@ -606,8 +697,6 @@
                     console.log(e);
                 }
             },
-
-
         },
     };
 </script>

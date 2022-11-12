@@ -2,6 +2,8 @@
 $i =1;
 $totalBookingDetails = 0;
 $totalBooking = 0;
+$totalPiPrice = 0;
+$totalPiValue = 0;
 @endphp
 @foreach ($piDetails as $pi )
                     @php
@@ -10,7 +12,18 @@ $totalBooking = 0;
                         }else{
                             $totalBookingDetails += $pi->pi_qty;
                         }
-                        
+
+                        if($pi->price != ''){
+                            $totalPiPrice += $pi->price;
+                        }else{
+                            $totalPiPrice += $pi->greige_unit_price;
+                        }
+
+                        if($pi->pi_value != ''){
+                            $totalPiValue += $pi->pi_value;
+                        }else{
+                            $totalPiValue += $pi->greige_pi_value;
+                        }
                     @endphp
             @endforeach
 
@@ -32,6 +45,8 @@ $totalBooking = 0;
                 <th width="4%">PI qty @if (isset($uom[$pi_uom_id]->measurement_name))
                     <br>(in {{$uom[$pi_uom_id]->measurement_name}})
                 @endif</th>
+                <th width="4%">Pi Price</th>
+                <th width="4%">Pi Value</th>
                 
             </tr>
             
@@ -48,7 +63,7 @@ $totalBooking = 0;
                             
                             
                             <td>{{ $pi->item_name??''}}</td>
-                            <td>{{ isset($pi->art_id) ? $article[$pi->art_id]->art_name : ''}}</td>
+                            <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
                             
                             
                             
@@ -93,8 +108,21 @@ $totalBooking = 0;
                                     {{ $pi->pi_qty??0 }}
                                 @endif
                             </td>
-                            
-                                                                       
+                            <td>
+                                @if ($pi->price != '')
+                                    {{ $pi->price??0 }}
+                                @else
+                                    {{ $pi->greige_unit_price??0 }}
+                                @endif
+                            </td>
+                            <td>
+                                @if ($pi->pi_value != '')
+                                    {{ $pi->pi_value??0 }}
+                                @else
+                                    {{ $pi->greige_pi_value??0 }}
+                                @endif
+                            </td>
+                                                               
                             
                         </tr>
                         
@@ -106,8 +134,12 @@ $totalBooking = 0;
                 </td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
+                    <td>{{number_format($totalPiPrice,2)}}</td>
+                    <td>{{number_format($totalPiValue ,2)}}</td>
                 @else
                     <td>{{ $totalBooking }}</td>
+                    <td></td>
+                    <td></td>
                 @endif
                 
                     

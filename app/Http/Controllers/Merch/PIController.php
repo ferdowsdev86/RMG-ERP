@@ -110,7 +110,19 @@ class PIController extends Controller
     public function commonPiUpdate(Request $request)
     {
         $result['type'] = 'error';
-        
+        $validator = Validator::make($request->all(), [
+            'pi_no' => 'required | unique:cm_pi_master,pi_no,'.$request->id,
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required'
+        ]);
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
         return $this->bookingPiService->piCommonUpdateProcess($request);
     }
 
@@ -343,12 +355,20 @@ class PIController extends Controller
                     $q->po_size_details = $details;
                     $q->total_tex = count($supplier_texes);
                 }else{
-                    $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                    if($q->depends_on == 3){
+                        $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                        $q->po_size_details = collect($size_details)->groupBy('clr_name', true)
+                            ->map(function($z){
+                                return $z;
+                            });
+                    }else{
+                        $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                    }
                 }
             }
             return $q;
         })->filter();
-
+        
         $pi_master->piDetails = $piDetails;
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;

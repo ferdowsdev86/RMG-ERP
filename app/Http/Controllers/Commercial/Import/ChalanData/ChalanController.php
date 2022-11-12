@@ -97,7 +97,7 @@ class ChalanController extends Controller
 
     }
 
-    public function searchBtb(string $search_text)
+    public function searchBtb(Request $request)
     {
         $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
             ->select('btb.*', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
@@ -105,7 +105,7 @@ class ChalanController extends Controller
             ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
             ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
             ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
-            ->where('btb.lc_number',"LIKE","%{$search_text}%")
+            ->where('btb.lc_number',"LIKE","%{$request->search}%")
             ->whereNull('btb.close_date')
             ->orderByDesc('btb.id')
             ->get();
@@ -155,21 +155,7 @@ class ChalanController extends Controller
             return $q;
         });
 
-
-
-
-
-        // $files = DB::table('cm_sales_contract as sc')
-        // ->join('cm_file as f','sc.file_no_id','=','f.id')
-        // ->where('f.file_no',"LIKE","%{$search_text}%")
-        // ->where('f.status',1)
-        // ->select('f.id','f.file_no')
-        // ->orderBy('f.file_no')
-        // ->distinct()
-        // ->get();
-
         return $data['btb_list'];
-        return response()->json($data['btb_list']);
     }
 
     //generate import data auto code
@@ -302,6 +288,8 @@ class ChalanController extends Controller
                 'epz_id' => $inputField->epz_id ?? null,
                 'vessel_id' => $inputField->mother_vessel ?? null,
                 'vessel_id_1' => $inputField->mother_vessel1 ?? null,
+                'inv_no' => $inputField->inv_no ?? null,
+                'inv_date' => $inputField->inv_date ?? null,
                 'btma_path' => $btma_dir ?? null,
                 'mushok_path' => $mushok_dir ?? null,
                 'created_by' => auth()->user()->id,
@@ -312,19 +300,95 @@ class ChalanController extends Controller
                     $import_child_pi = [];
                     $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
                         'import_id' => $import_master_id,
-                        'inv_no' => $pi['inv_no'] ?? null,
-                        'inv_date' => $pi['inv_date'] ?? null,
+                        // 'inv_no' => $pi['inv_no'] ?? null,
+                        // 'inv_date' => $pi['inv_date'] ?? null,
+                        'cm_pi_master_id' => collect($pi['final_pi_info'])->first()['id']??null,
+                        'total_qty' => $pi['f_qty'] ?? null,
+                        'total_value' => $pi['value'] ?? null,
                         'created_by' => auth()->user()->id,
                     ]);
                     foreach ($pi['final_pi_info'] as $final_pi_info) {
                         $import_child_pi[] = [
                             'import_child_id' => $import_child_id,
+                            'cm_pi_master_id' => $final_pi_info['id'] ?? null,
+                            'mr_cat_item_id' => $final_pi_info['mr_cat_item_id'] ?? null,
+                            'clr_id' => $final_pi_info['clr_id'] ?? null,
+                            'mr_product_size_id' => $final_pi_info['mr_product_size_id'] ?? null,
+                            'mr_product_size_name' => $final_pi_info['mr_product_size_name'] ?? null,
+                            'tape_id' => $final_pi_info['tape_id'] ?? null,
+                            'size_length' => $final_pi_info['size_length'] ?? null,
+                            'pc_nine' => $final_pi_info['pc_nine'] ?? null,
+                            'shade_id' => $final_pi_info['shade_id'] ?? null,
+                            'brand' => $final_pi_info['brand'] ?? null,
+                            'brand_id' => $final_pi_info['brand_id'] ?? null,
+                            'stl_description' => $final_pi_info['stl_description'] ?? null,
+                            'tex_id' => $final_pi_info['tex_id'] ?? null,
+                            'pi_qty' => $final_pi_info['pi_qty'] ?? null,
+                            'pi_value' => $final_pi_info['pi_value'] ?? null,
+                            'pi_unit_price' => $final_pi_info['pi_unit_price'] ?? null,
                             'cm_pi_details_id' => $final_pi_info['cm_pi_details_id'] ?? null,
                             'qty' => $final_pi_info['qty'] ?? null,
+                            'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
+                            'uom' => $final_pi_info['uom'] ?? null,
+                            'depends_on' => $final_pi_info['depends_on'] ?? null,
+                            'order_id' => $final_pi_info['order_id'] ?? null,
                         ];
                     }
 
-                    DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
+                    // DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
+
+                    $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
+                    $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
+                    $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
+                    
+                    $new_import_child_pi = [];
+                    foreach($item_wise_pi as $pi_item){ 
+                        $pi_item = collect($pi_item);
+                        $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([                       
+                            'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
+                            'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
+                            'import_id' => $import_master_id??null,
+                            'import_child_id' => $import_child_id??null,
+                            'cm_pi_master_id' => $pi_item->first()['cm_pi_master_id']??null,
+                            'clr_id' => $pi_item->first()['clr_id']??null,
+                            'order_id' => $pi_item->first()['order_id']??null,
+                            'uom' => $pi_item->first()['uom']??null,
+                            'pi_qty' => $pi_item->sum('pi_qty')??null,
+                            'qty' => $pi_item->sum('qty')??null,
+                            'depends_on' => $pi_item->first()['depends_on']??null,
+                            'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id']??null,
+                        ]);
+
+                        foreach($pi_item as $pi_item){
+                            $new_import_child_pi[] = [
+                                'import_child_item_details_id' => $import_child_item_details_id,
+                                'import_child_id' => $import_child_id,
+                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                                'clr_id' => $pi_item['clr_id'] ?? null,
+                                'mr_product_size_id' => $pi_item['mr_product_size_id'] ?? null,
+                                'mr_product_size_name' => $pi_item['mr_product_size_name'] ?? null,
+                                'tape_id' => $pi_item['tape_id'] ?? null,
+                                'size_length' => $pi_item['size_length'] ?? null,
+                                'pc_nine' => $pi_item['pc_nine'] ?? null,
+                                'shade_id' => $pi_item['shade_id'] ?? null,
+                                'brand' => $pi_item['brand'] ?? null,
+                                'brand_id' => $pi_item['brand_id'] ?? null,
+                                'stl_description' => $final_pi_info['stl_description'] ?? null,
+                                'tex_id' => $pi_item['tex_id'] ?? null,
+                                'pi_qty' => $pi_item['pi_qty'] ?? null,
+                                'pi_value' => $pi_item['pi_value'] ?? null,
+                                'pi_unit_price' => $pi_item['pi_unit_price'] ?? null,
+                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                'qty' => $pi_item['qty'] ?? null,
+                                'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                                'uom' => $pi_item['uom'] ?? null,
+                                'depends_on' => $pi_item['depends_on'] ?? null,
+                                'order_id' => $pi_item['order_id'] ?? null,
+                            ];
+                        }
+                    }
+                    DB::table('mbmcomm.import_child_pi')->insert($new_import_child_pi);
                 }
 
                 $import_child_container = [];
@@ -456,23 +520,29 @@ class ChalanController extends Controller
 
             $data['import_child'] = DB::table('mbmcomm.import_child')
                 ->where('import_id', $id)->get();
-
+            
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', '=', 'b.id')
-                ->leftJoin('cm_pi_master as c', 'b.pi_id', '=', 'c.id')
-                ->leftJoin('mr_material_color as d', 'b.clr_id', 'd.clr_id')
-                ->leftJoin('mr_order_entry as e', 'b.order_id', 'e.order_id')
-                ->leftJoin('mr_style as f', 'e.mr_style_stl_id', 'f.stl_id')
+                ->leftJoin('cm_pi_master as c', 'a.cm_pi_master_id', '=', 'c.id')
+                ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
+                ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
+                ->leftJoin('mr_tape_color as f', 'a.tape_id', 'f.id')
                 ->leftJoin('mr_article as g', 'b.art_id', 'g.id')
+                ->leftJoin('mr_supplier_shades as h', 'a.shade_id', 'h.id')
+                ->leftJoin('mr_tex_count as i', 'a.tex_id', 'i.id')
+                ->leftJoin('uom as j', 'a.uom', 'j.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
+                ->select( 'a.*', 'c.pi_no', 'd.clr_name','e.item_name','f.tape_color', 'g.construction','h.shade_name','i.tex_name', 'j.measurement_short_name',)
                 ->get();
 
-            $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
+            
 
-            collect($import_child_pi)->map(function ($q, $k) use ($previous_calan_qty) {
-                $q->previous_calan_qty = ($previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0) - ($q->qty ?? 0);
-                $q->remaining_qty = ($q->pi_qty ?? 0) - (($q->previous_calan_qty ?? 0) + ($q->qty ?? 0));
+            // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
+
+            collect($import_child_pi)->map(function ($q, $k) {
+                // $q->previous_calan_qty = ($previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0) - ($q->qty ?? 0);
+                // $q->remaining_qty = ($q->pi_qty ?? 0) - (($q->previous_calan_qty ?? 0) + ($q->qty ?? 0));
+                $q->id = $q->cm_pi_master_id;
                 $q->check = true;
                 return $q;
             });
@@ -482,10 +552,16 @@ class ChalanController extends Controller
                 $q->pi_no = $import_child_pi->where('import_child_id', $q->id)->first()->pi_no ?? null;
                 $q->u_price = $import_child_pi->where('import_child_id', $q->id)->sum('pi_unit_price') ?? null;
                 $total_inv_value = 0;
+                $total_pi_qty = 0;
+                $total_pi_value = 0;
                 foreach ($import_child_pi->where('import_child_id', $q->id) as $pi_item) {
                     $total_inv_value += ($pi_item->qty ?? 0) * ($pi_item->pi_unit_price ?? 0);
+                    $total_pi_qty += ($pi_item->pi_qty ?? 0) ;
+                    $total_pi_value += ($pi_item->pi_value ?? 0) ;
                 }
-                $q->value = $total_inv_value;
+                $q->pi_qty = $total_pi_qty;
+                $q->value = round($total_inv_value, 2);
+                $q->total_inv_value = round($total_pi_value, 2);
                 $q->final_pi_info = $import_child_pi->where('import_child_id', $q->id) ?? null;
                 return $q;
             });
@@ -919,29 +995,112 @@ class ChalanController extends Controller
                 'mushok_path' => $mushok_dir ?? null,
                 'bank_guarantee_no' => $inputField->bank_guarantee_no ?? null,
                 'bank_guarantee_date' => $inputField->bank_guarantee_date ?? null,
+                'inv_no' => $inputField->inv_no ?? null,
+                'inv_date' => $inputField->inv_date ?? null,
             ]);
 
             $import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');
             DB::table('mbmcomm.import_child_pi')->whereIn('import_child_id', $import_child_ids)->delete();
             DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->delete();
-
+            DB::table('mbmcomm.import_child_item_details')->where('import_id', $import_master_id)->delete();
             foreach ($inputField->pi as $pi) {
                 $import_child_pi = [];
                 $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
                     'import_id' => $import_master_id,
-                    'inv_no' => $pi['inv_no'] ?? null,
-                    'inv_date' => $pi['inv_date'] ?? null,
+                    // 'inv_no' => $pi['inv_no'] ?? null,
+                    // 'inv_date' => $pi['inv_date'] ?? null,
+                    'cm_pi_master_id' => collect($pi['final_pi_info'])->first()['id']??null,
+                    'total_qty' => $pi['f_qty'] ?? null,
+                    'total_value' => $pi['value'] ?? null,
                     'created_by' => auth()->user()->id,
                 ]);
                 foreach ($pi['final_pi_info'] as $final_pi_info) {
                     $import_child_pi[] = [
+                        // 'import_child_id' => $import_child_id,
+                        // 'cm_pi_details_id' => $final_pi_info['cm_pi_details_id'] ?? null,
+                        // 'qty' => $final_pi_info['qty'] ?? null,
+
                         'import_child_id' => $import_child_id,
+                        'cm_pi_master_id' => $final_pi_info['id'] ?? null,
+                        'mr_cat_item_id' => $final_pi_info['mr_cat_item_id'] ?? null,
+                        'clr_id' => $final_pi_info['clr_id'] ?? null,
+                        'mr_product_size_id' => $final_pi_info['mr_product_size_id'] ?? null,
+                        'mr_product_size_name' => $final_pi_info['mr_product_size_name'] ?? null,
+                        'tape_id' => $final_pi_info['tape_id'] ?? null,
+                        'size_length' => $final_pi_info['size_length'] ?? null,
+                        'pc_nine' => $final_pi_info['pc_nine'] ?? null,
+                        'shade_id' => $final_pi_info['shade_id'] ?? null,
+                        'brand' => $final_pi_info['brand'] ?? null,
+                        'brand_id' => $final_pi_info['brand_id'] ?? null,
+                        'stl_description' => $final_pi_info['stl_description'] ?? null,
+                        'tex_id' => $final_pi_info['tex_id'] ?? null,
+                        'pi_qty' => $final_pi_info['pi_qty'] ?? null,
+                        'pi_value' => $final_pi_info['pi_value'] ?? null,
+                        'pi_unit_price' => $final_pi_info['pi_unit_price'] ?? null,
                         'cm_pi_details_id' => $final_pi_info['cm_pi_details_id'] ?? null,
                         'qty' => $final_pi_info['qty'] ?? null,
+                        'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
+                        'uom' => $final_pi_info['uom'] ?? null,
+                        'depends_on' => $final_pi_info['depends_on'] ?? null,
+                        'order_id' => $final_pi_info['order_id'] ?? null,
                     ];
                 }
 
-                DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
+                // DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
+
+                $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
+                $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
+                $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
+
+                $new_import_child_pi = [];
+
+                foreach($item_wise_pi as $pi_item){
+                    $pi_item = collect($pi_item);
+                    $import_child_item_details_id =  DB::table('mbmcomm.import_child_item_details')->insertGetId([
+                        'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
+                        'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
+                        'import_id' => $import_master_id??null,
+                        'import_child_id' => $import_child_id??null,
+                        'cm_pi_master_id' => $pi_item->first()['cm_pi_master_id']??null,
+                        'clr_id' => $pi_item->first()['clr_id']??null,
+                        'order_id' => $pi_item->first()['order_id']??null,
+                        'uom' => $pi_item->first()['uom']??null,
+                        'pi_qty' => $pi_item->sum('pi_qty')??null,
+                        'qty' => $pi_item->sum('qty')??null,
+                        'depends_on' => $pi_item->first()['depends_on']??null,
+                        'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id']??null,
+                    ]);
+
+                    foreach($pi_item as $pi_item){
+                        $new_import_child_pi[] = [
+                            'import_child_item_details_id' => $import_child_item_details_id,
+                            'import_child_id' => $import_child_id,
+                            'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                            'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                            'clr_id' => $pi_item['clr_id'] ?? null,
+                            'mr_product_size_id' => $pi_item['mr_product_size_id'] ?? null,
+                            'mr_product_size_name' => $pi_item['mr_product_size_name'] ?? null,
+                            'tape_id' => $pi_item['tape_id'] ?? null,
+                            'size_length' => $pi_item['size_length'] ?? null,
+                            'pc_nine' => $pi_item['pc_nine'] ?? null,
+                            'shade_id' => $pi_item['shade_id'] ?? null,
+                            'brand' => $pi_item['brand'] ?? null,
+                            'brand_id' => $pi_item['brand_id'] ?? null,
+                            'stl_description' => $final_pi_info['stl_description'] ?? null,
+                            'tex_id' => $pi_item['tex_id'] ?? null,
+                            'pi_qty' => $pi_item['pi_qty'] ?? null,
+                            'pi_value' => $pi_item['pi_value'] ?? null,
+                            'pi_unit_price' => $pi_item['pi_unit_price'] ?? null,
+                            'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                            'qty' => $pi_item['qty'] ?? null,
+                            'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                            'uom' => $pi_item['uom'] ?? null,
+                            'depends_on' => $pi_item['depends_on'] ?? null,
+                            'order_id' => $pi_item['order_id'] ?? null,
+                        ];
+                    }
+                }
+                DB::table('mbmcomm.import_child_pi')->insert($new_import_child_pi);
             }
 
             DB::table('mbmcomm.import_child_container')->where('import_id', $import_master_id)->delete();
@@ -989,37 +1148,375 @@ class ChalanController extends Controller
     public function getPiInformation(Request $request)
     {
         try {
-
+            
             $pi = DB::table('cm_pi_master as a')
                 ->join('cm_pi_details as b', 'a.id', 'b.pi_id')
                 ->join('mr_order_entry as f', 'b.order_id', 'f.order_id')
                 ->leftJoin('mr_style as h', 'f.mr_style_stl_id', 'h.stl_id')
+                ->leftJoin('uom as g', 'b.uom', 'g.id')
                 ->leftJoin('mr_article as i', 'b.art_id', 'i.id')
                 ->leftJoin('mr_material_color as c', 'b.clr_id', 'c.clr_id')
+                ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id', 'd.id')
+                ->leftJoin('mr_product_size as e', 'b.size', 'e.id')
                 ->select([
                     'a.*',
                     'b.id as cm_pi_details_id',
                     'b.pi_qty',
                     'b.pi_value',
                     'b.pi_unit_price',
-                    'c.clr_name',
+                    'b.depends_on',
+                    'b.mr_cat_item_id',
+                    'b.clr_id',
+                    'b.size as mr_product_size_id',
+                    'b.mr_cat_item_mcat_id',
+                    'b.uom',
+                    'b.order_id',
+                    // 'c.clr_name',
+                    DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+                    'd.item_name',
+                    'e.mr_product_pallete_name as mr_product_size_name',
+                    'g.measurement_short_name',
                     'h.stl_description',
                     'i.construction',
                 ])
                 ->where('a.pi_no', $request->pi_no)
                 ->orderBy('a.pi_no', 'ASC')
                 ->get();
-            $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
-            collect($pi)->map(function ($q, $k) use ($previous_calan_qty) {
-                $q->previous_calan_qty = $previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0;
-                return $q;
-            });
-            $data['value'] = $pi;
+            $details_size = DB::table('cm_pi_size_details as a')
+                ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
+                ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')
+                ->whereIn('cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
+                ->select([
+                    'a.*',
+                    // 'b.clr_name',
+                    DB::raw('CONCAT(b.clr_name, \' \', b.clr_addt_name) AS clr_name'),
+                    'c.mr_product_pallete_name as mr_product_size_name',
+                ])
+                ->get();
+            $pi_size_details = DB::table('cm_pi_size_details as sd')
+            ->leftJoin('mr_material_color as c', 'sd.clr_id', 'c.clr_id')
+            ->leftJoin('mr_product_size as s', 'sd.size_id', 's.id')
+            ->leftJoin('mr_purchase_order as mpo', 'sd.po_id', '=','mpo.po_id')
+            ->leftJoin('mr_supplier_shades as t', 'sd.shade_id', 't.id')
+            ->leftJoin('mr_thread_brand as b', 'sd.brand', 'b.id')
+            ->leftJoin('mr_tex_count as tx', 'sd.tex_id', 'tx.id')
+            ->select('sd.*'
+            // ,'c.clr_name'
+            ,'mpo.remarks as pc_nine', 
+            DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+            's.mr_product_pallete_name as size','t.shade_name','b.id as brand_id','b.name as brand','tx.tex_name','tx.length')
+            ->whereIn('sd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
+            ->get();
+    
+            if(!$pi_size_details->isEmpty())
+            {
+                $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id',true);
+            }
+        
+            $zipper_details = DB::table('cm_pi_zipper_details as zd')
+                ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
+                ->leftJoin('mr_tape_color as t', 'zd.tape_id', 't.id')
+                ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=','mpo.po_id')
+                ->select('zd.*',
+                // 'c.clr_name',
+                DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+
+                't.tape_color','mpo.remarks as pc_nine')
+                ->whereIn('zd.cm_pi_details_id',$pi->pluck('cm_pi_details_id'))
+                ->get();
+            if(!$zipper_details->isEmpty())
+            {
+                $zipper_details = collect($zipper_details)->groupBy('cm_pi_details_id',true);
+            }
+            $pi = $pi->toArray();
+            $new_pi = [];
+            foreach($pi as $item){
+                if($item->item_name == 'Thread'){
+                    $new_item = new \StdClass();
+                    $new_item = clone $item;
+                    $details = collect([]);
+                    $size_details = isset($pi_size_details[$new_item->cm_pi_details_id]) ? $pi_size_details[$new_item->cm_pi_details_id] : [];
+                    
+                    $with_color  = collect($size_details)->where('clr_id','<>',0);
+                    if(count($with_color) > 0)
+                    {
+                        $with_color = collect($with_color)->groupBy('clr_id')->map(function($q){
+                            $sd = (object)[];
+                            $sd->clr_id = collect($q)->first()->clr_id;
+                            $sd->clr_name = collect($q)->first()->clr_name;
+                            $sd->pc_nine = collect($q)->first()->pc_nine;
+                            $sd->garment_qty = collect($q)->first()->garment_qty;
+                            $sd->shades = collect($q)->map(function($sd){
+                                $sd->shade_text = $sd->shade_id.'_'.$sd->remarks;
+                                return $sd;
+                            })->groupBy('shade_text')->map(function($sd){
+                                $shade = (object)[];
+                                $shade->shade_id = collect($sd)->first()->shade_id;
+                                $shade->shade_name = collect($sd)->first()->shade_name;
+                                $shade->remarks = collect($sd)->first()->remarks;
+                                $shade->texes = collect($sd);
+                               
+                                $shade->total_qty = collect($sd)->sum('pi_qty');
+                                $shade->total_value = collect($sd)->sum('pi_value');
+                                $shade->rowSpan = count($shade->texes);
+                                return $shade;
+                            })->values();
+                            $sd->rowSpan = collect($sd->shades)->sum('rowSpan');
+                            return $sd;
+                        });
+                        $details = collect($details)->merge($with_color);
+                    }
+                   
+                    $without_color = collect($size_details)->where('clr_id',0);
+                    if(count($without_color) > 0)
+                    {
+                        $without_color = collect($without_color)->groupBy('garment_qty')->map(function($q){
+                            $sd = (object)[];
+                            $sd->clr_id ='';
+                            $sd->clr_name = '';
+                            $sd->pc_nine = '';
+                            $sd->garment_qty = collect($q)->first()->garment_qty;
+                            $sd->shades = collect($q)->map(function($sd){
+                                $sd->shade_text = $sd->shade_id.'_'.$sd->remarks;
+                                return $sd;
+                            })->groupBy('shade_text')->map(function($sd){
+                                $shade = (object)[];
+                                $shade->shade_id = collect($sd)->first()->shade_id;
+                                $shade->shade_name = collect($sd)->first()->shade_name;
+                                $shade->texes = collect($sd);
+                                $shade->total_qty = collect($sd)->sum('pi_qty');
+                                $shade->total_value = collect($sd)->sum('pi_value');
+                                $shade->rowSpan = count($shade->texes);
+                                return $shade;
+                            })->values();
+                            $sd->rowSpan = collect($sd->shades)->sum('rowSpan');
+                            return $sd;
+                        });
+                        $details = collect($details)->merge($without_color);
+                    }
+                    $new_item->pi_size_details = $details;
+                    foreach($new_item->pi_size_details as $dtl1){
+                        foreach($dtl1->shades as $dtl2){
+                            foreach($dtl2->texes as $dtl3){
+                                $new_item->clr_id = $dtl3->clr_id??null;
+                                $new_item->clr_name = $dtl3->clr_name??null;
+                                $new_item->tape_id = null;
+                                $new_item->tape_color = null;
+                                $new_item->size_length = $dtl3->length??null;
+                                $new_item->mr_product_size_name = $dtl3->size??null;
+                                $new_item->mr_product_size_id = $dtl3->size_id??null;
+                                $new_item->pi_qty = $dtl3->pi_qty??null;
+                                $new_item->pi_value = $dtl3->pi_value??null;
+                                $new_item->pi_unit_price = $dtl3->pi_price??null;
+                                $new_item->pc_nine = $dtl3->pc_nine??null;
+                                $new_item->zipper_details_id = null;
+                                $new_item->size_details_id = $dtl3->id??null;
+                                $new_item->stl_description = $dtl3->remarks??null;
+                                $new_item->shade_name = $dtl3->shade_name??null;
+                                $new_item->shade_id = $dtl3->shade_id??null;
+                                $new_item->brand = $dtl3->brand??null;
+                                $new_item->brand_id = $dtl3->brand_id??null;
+                                $new_item->tex_name = $dtl3->tex_name??null;
+                                $new_item->tex_id = $dtl3->tex_id??null;                               
+                                $new_item->qty = null;
+
+                                
+                                $xy = clone $new_item;
+                                $new_pi[] = $xy;
+                            }
+                        }
+                    }
+                    
+                }elseif($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper'){
+                    $new_item = new \StdClass();
+                    $new_item = clone $item;
+                    $size_dtls = isset($zipper_details[$new_item->cm_pi_details_id]) ? $zipper_details[$new_item->cm_pi_details_id] : [];
+                    $new_item->pi_size_details = collect($size_dtls)->groupBy('clr_id')->map(function($z){
+                        $color = (object)[];
+                        $color->clr_id = collect($z)->first()->clr_id;
+                        $color->clr_name = collect($z)->first()->clr_name;
+                        $color->pc_nine = collect($z)->first()->pc_nine;
+                        $color->tape = collect($z)->groupBy('tape_id')->map(function($t){
+                            $tape = (object)[];
+                            $tape->tape_id = collect($t)->first()->tape_id;
+                            $tape->tape_color = collect($t)->first()->tape_color;
+                            $tape->sizes = collect($t)->map(function($s){
+                                $product_size = explode(',',$s->mr_product_size_name);
+                                $sizes =  [];
+                                if(count($product_size) > 0){
+
+                                    foreach ($product_size as $key => $value) {
+                                        $size_name = preg_split("/(\/| \?|=|X|x|-)/", $value)[0];
+                                        $check_size = preg_split("/(\/| \?|=|X|x|-)/", $value);
+                                        $check_size_integer = end($check_size);
+                                        $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
+                                    }
+                                }
+
+                                $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
+
+                                return $s;
+                            });
+                            $tape->rowSpan = count($t);
+                            return $tape;
+                        })->values();
+                        $color->rowSpan = count($z);
+                        return $color;
+
+                    })->values();
+                    foreach($new_item->pi_size_details as $dtl1){
+                        foreach($dtl1->tape as $dtl2){
+                            foreach($dtl2->sizes as $dtl3){
+                                $new_item->clr_id = $dtl3->clr_id??null;
+                                $new_item->clr_name = $dtl3->clr_name??null;
+                                $new_item->tape_id = $dtl3->tape_id??null;
+                                $new_item->tape_color = $dtl3->tape_color??null;
+                                $new_item->size_length = $dtl3->size_length??null;
+                                $new_item->mr_product_size_name = $dtl3->size_name??null;
+                                $new_item->mr_product_size_id = null;
+                                $new_item->pi_qty = $dtl3->pi_qty??null;
+                                $new_item->pi_value = $dtl3->pi_value??null;
+                                $new_item->pi_unit_price = $dtl3->pi_price??null;
+                                $new_item->pc_nine = $dtl3->pc_nine??null;
+                                $new_item->zipper_details_id = $dtl3->id??null;
+                                $new_item->size_details_id = null;
+                                $new_item->shade_name = null;
+                                $new_item->shade_id = null;
+                                $new_item->brand = null;
+                                $new_item->brand_id = null;
+                                $new_item->tex_name = null;
+                                $new_item->tex_id = null;
+                                $new_item->qty = null;
+                                
+                                $xy = clone $new_item;
+                                $new_pi[] = $xy;
+                            }
+                        }
+                    }
+                }else{
+                    if($item->depends_on=='0'){
+                        $item->tape_id = null;
+                        $item->tape_color = null;
+                        $item->size_length = null;
+                        $item->pc_nine = null;
+                        $item->zipper_details_id = null;
+                        $item->size_details_id = null;
+                        $item->shade_name = null;
+                        $item->shade_id = null;
+                        $item->brand = null;
+                        $item->brand_id = null;
+                        $item->tex_name = null;
+                        $item->tex_id = null;
+                        $item->qty = null;
+                       
+                        $xy = clone $item;
+                        $new_pi[] = $xy;
+
+                    }else{
+                        if($item->depends_on=='1'){
+                            $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id');
+                            foreach($details as $detail){
+                                $item->clr_id = $detail->first()->clr_id??null;
+                                $item->clr_name = $detail->first()->clr_name??null;
+                                $item->tape_id = null;
+                                $item->tape_color = null;
+                                $item->size_length = null;
+                                $item->pc_nine = null;
+                                $item->zipper_details_id = null;
+                                $item->size_details_id = null;
+                                $item->shade_name = null;
+                                $item->shade_id = null;
+                                $item->brand = null;
+                                $item->brand_id = null;
+                                $item->tex_name = null;
+                                $item->tex_id = null;
+                                $item->mr_product_size_name = $detail->first()->mr_product_size_name??null;
+                                $item->mr_product_size_id = $detail->first()->size_id??null;
+                                $item->pi_qty = $detail->sum('pi_qty')??null;
+                                $item->pi_value = $detail->sum('pi_value')??null;
+                                $item->pi_unit_price = $detail->avg('pi_price')??null;
+                                $item->qty = null;
+
+                                $xy = clone $item;
+                                $new_pi[] = $xy;
+                            }  
+                        }elseif($item->depends_on=='2'){
+                            $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('size_id');
+                            foreach($details as $detail){
+                                $item->clr_id = $detail->first()->clr_id??null;
+                                $item->clr_name = $detail->first()->clr_name??null;
+                                $item->tape_id = null;
+                                $item->tape_color = null;
+                                $item->size_length = null;
+                                $item->pc_nine = null;
+                                $item->zipper_details_id = null;
+                                $item->size_details_id = null;
+                                $item->shade_name = null;
+                                $item->shade_id = null;
+                                $item->brand = null;
+                                $item->brand_id = null;
+                                $item->tex_name = null;
+                                $item->tex_id = null;
+                                $item->mr_product_size_name = $detail->first()->mr_product_size_name??null;
+                                $item->mr_product_size_id = $detail->first()->size_id??null;
+                                $item->pi_qty = $detail->sum('pi_qty')??null;
+                                $item->pi_value = $detail->sum('pi_value')??null;
+                                $item->pi_unit_price = $detail->avg('pi_price')??null;
+                                $item->qty = null;
+
+                                $xy = clone $item;
+                                $new_pi[] = $xy;
+                            }
+                        }elseif($item->depends_on=='3'){
+                            $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id','size_id');
+                            foreach($details as $detail){
+                                foreach($detail as $dtl){     
+                                                                  
+                                    $item->clr_id = $dtl->clr_id??null;
+                                    $item->clr_name = $dtl->clr_name??null;
+                                    $item->tape_id = null;
+                                    $item->tape_color = null;
+                                    $item->size_length = null;
+                                    $item->pc_nine = null;
+                                    $item->zipper_details_id = null;
+                                    $item->size_details_id = null;
+                                    $item->shade_name = null;
+                                    $item->shade_id = null;
+                                    $item->brand = null;
+                                    $item->brand_id = null;
+                                    $item->tex_name = null;
+                                    $item->tex_id = null;
+                                    $item->mr_product_size_name = $dtl->mr_product_size_name??null;
+                                    $item->mr_product_size_id = $dtl->size_id??null;
+                                    $item->pi_qty = $dtl->pi_qty??null;
+                                    $item->pi_value = $dtl->pi_value??null;
+                                    $item->pi_unit_price = $dtl->pi_price??null;
+                                    $item->qty = null;
+
+                                    $xy = clone $item;
+                                    $new_pi[] = $xy;
+                                }
+                            }
+                        }
+
+                    }
+
+                }
+                
+            }
+            // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', (collect($pi)->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
+            // collect($new_pi)->map(function ($q, $k) use ($previous_calan_qty) {
+            //     $q->previous_calan_qty = $previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0;
+            //     return $q;
+            // });
+            // dd($new_pi);
+            $data['value'] = $new_pi;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
             return $data;
         }
     }

@@ -235,7 +235,78 @@
                                                         <td class="text-right"> {{ item.pi_value }}</td>
                                                     </tr>
                                                 </template>
-                                                
+                                                <template v-if="details.depends_on === '2'" v-for="(item,k) in details.po_size_details">
+                                                    <tr>
+                                                        <td>
+                                                            <p>
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
+                                                                    {{ item.size }}
+                                                                </a>
+                                                            </p>
+                                                        </td>
+
+                                                        <td class="text-right"> {{ item.garment_qty }}</td>
+
+                                                        <td class="table-warning" :class="item.consumption_status">
+                                                            <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,details.po_size_details, details)">
+                                                        </td>
+
+                                                        <td class="table-warning" :class="item.price_status">
+                                                            <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changePrice(k,details.po_size_details, details)">
+                                                        </td>
+                                                        <td>{{ item.total_pi_price }}</td>
+                                                        <!-- <td>{{ item.variation_unit_price }}</td> -->
+
+                                                        <td class="text-right"> {{ item.bk_qty }}</td>
+                                                        <td class="table-warning":class="item.qty_status">
+                                                            <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeQty(k,details.po_size_details, details)">
+                                                        </td>
+
+                                                        <td class="text-right"> {{ item.pi_value }}</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-if="details.depends_on === '3'" v-for="(po,k) in details.po_size_details">
+                                                    <tr class="type-active top_fixed_area">
+                                                        <td colspan="8">
+                                                            <h4 class="capilize" >
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
+                                                                    {{ k }}
+                                                                </a>
+                                                            </h4>
+                                                        </td>
+                                                    </tr>
+                                                    <template v-for="(item, k) in po">
+                                                        <tr>
+                                                            <td>
+                                                                <p>
+                                                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Size"  class="number fwb">
+                                                                        {{ item.size }}
+                                                                    </a>
+                                                                </p>
+                                                            </td>
+
+
+                                                            <td class="text-right"> {{ item.garment_qty }}</td>
+
+                                                            <td class="table-warning" :class="item.consumption_status">
+                                                                <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeMultiConsumption(k,details.po_size_details, details)">
+                                                            </td>
+
+                                                            <td class="table-warning" :class="item.price_status">
+                                                                <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changeMultiPrice(k,details.po_size_details, details)">
+                                                            </td>
+                                                            <td>{{ item.total_pi_price }}</td>
+                                                            <!-- <td>{{ item.variation_unit_price }}</td> -->
+
+                                                            <td class="text-right"> {{ item.bk_qty }}</td>
+                                                            <td class="table-warning":class="item.qty_status">
+                                                                <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeMultiQty(k,details.po_size_details, po, details)">
+                                                            </td>
+
+                                                            <td class="text-right"> {{ item.pi_value }}</td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
                                                 <tr v-if="details.depends_on !== '' && details.depends_on > 0 ">
                                                     <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
                                                     <td class="fwb tsticky-bottom text-right">
@@ -267,6 +338,7 @@
                                                         <p v-else>{{ details.pi_value }}</p>
                                                     </td>
                                                 </tr>
+
                                             </tbody>
                                         </table>
                                     </div>
@@ -337,7 +409,6 @@
             
             changeConsumption(key, items, details){
                 let item = items[key];
-                console.log(key, items, item)
                 let total = 0;
                 let bookingConsum = 0;
                 let bookingMaxQty = 0;
@@ -431,6 +502,115 @@
                 
                 itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(4);
             },
+            changeMultiConsumption(key, items, details){
+                let item = items[key];
+                let total = 0;
+                let bookingConsum = 0;
+                let bookingMaxQty = 0;
+                let piQty = 0;
+                let piValue = 0;
+                let totalPrice = 0;
+                let itemCount = 0;
+                $.each(items, function(index, sitem){
+                    $.each(sitem, function(index, val){
+                        if(val.pi_unit_consumption !== ''){
+                            itemCount += 1;
+                            val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty)
+                            val.total_pi_price = parseFloat(val.pi_price*val.pi_unit_consumption).toFixed(4);
+                            
+                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(4);
+                            total += parseFloat(parseFloat(val.pi_unit_consumption).toFixed(4));
+                            totalPrice += parseFloat(val.total_pi_price);
+                            piQty += parseFloat(val.pi_qty);
+                            bookingMaxQty += parseFloat(val.bk_qty);
+                            piValue += parseFloat(val.pi_value);
+                        }
+                    });
+                });
+
+                if(parseFloat(total) > 0){
+                    details.consumption = parseFloat(parseFloat(total)/itemCount).toFixed(4);
+                }
+                if(parseFloat(details.consumption) > parseFloat(details.bk_consumption)){
+                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
+                    this.comsumptionFlag = false;
+                    item.consumption_status = 'table-danger';
+                }else{
+                    this.comsumptionFlag = true;
+                    $.each(items, function(index, sitem){
+                        $.each(sitem, function(index, val){
+                            val.consumption_status = 'table-warning';
+                        });
+                    });
+
+                }
+                if(parseFloat(totalPrice) > 0){
+                    details.total_pi_price = parseFloat(totalPrice/itemCount).toFixed(4);
+                }
+                if(parseFloat(piQty) > 0){
+                    details.pi_qty = Math.round(piQty);
+                }
+
+                if(parseFloat(piValue) > 0){
+                    details.pi_value = parseFloat(parseFloat(piValue)).toFixed(4);
+                }
+
+            },
+            changeMultiPrice(key, items, itemSum){
+                // console.log(key, items, req, itemSum)
+                let item = items[key];
+                let total = 0;
+                let piValue = 0;
+                let totalPrice = 0;
+                let itemCount = 0;
+                $.each(items, function(index, sitem){
+                    $.each(sitem, function(index, val){
+                        if(val.pi_price !== ''){
+                            itemCount += 1;
+                            val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
+                            
+                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(4);
+                            total += parseFloat(parseFloat(val.pi_price).toFixed(4));
+                            totalPrice += parseFloat(val.total_pi_price);
+                            piValue += parseFloat(val.pi_value);
+                        }
+                    });
+                });
+
+                if(parseFloat(totalPrice) > 0){
+                    itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
+                    
+
+                }
+                
+                if(parseFloat(total) > 0){
+                    itemSum.pi_unit_price = parseFloat(total/itemCount).toFixed(4);
+                }
+
+                if(parseFloat(piValue) > 0){
+                    itemSum.pi_value = parseFloat(piValue).toFixed(4);
+                }
+            },
+            changeMultiQty(key, multiItems, items, itemSum){
+                let item = items[key];
+                if(parseFloat(item.pi_qty) > parseFloat(item.bk_qty)){
+                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
+                    item.pi_qty = item.bk_qty;
+                }
+                item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(4);
+                let piQty = 0;
+                $.each(multiItems, function(index, sitem){
+                    $.each(sitem, function(index, val){
+                        if(val.pi_qty !== ''){
+                            piQty += parseFloat(val.pi_qty);
+                        }
+                    });
+                });
+
+                itemSum.pi_qty = Math.round(piQty);
+                
+                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(4);
+            },
             changeSummary(item){
                 item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(4);
             },
@@ -509,7 +689,7 @@
     }
 </script>
 <style scoped>
-.fixed_making{
+    .fixed_making{
         height: calc(45vh);
         overflow: auto;
     }
@@ -575,7 +755,7 @@
         background: #ceebee;
         position: -webkit-sticky;
         position: sticky;
-        top: -14px;
+        top: -16px;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
         z-index: 5;

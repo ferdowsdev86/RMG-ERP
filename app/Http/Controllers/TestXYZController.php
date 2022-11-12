@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->buyerSalaryProcess();
+        //return $this->buyerSalaryProcess();
         return "";
     }
 
@@ -3240,16 +3240,20 @@ class TestXYZController extends Controller
 
     public function buyerSalaryProcess($value='')
     {
-        $buyerId = 8; //3 = ceil2, 4 = ceil4, 8 =ceil
+        $buyerId = 3; //3 = ceil2, 4 = ceil4, 8 =ceil
         
         $insert = [
+            4544,
+            9830,
             14863,
             14563,
             12259,
             12350,
             24601,
             16360,
-            25405
+            25405,
+            22092,
+            21956
         ];
         $date = '2022-07-01';
 

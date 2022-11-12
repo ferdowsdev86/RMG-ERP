@@ -162,13 +162,16 @@
                                                     has been received by
                                                     yourselves. Further there is
                                                     a balance of
-                                                    {{
+                                                    <span v-if="this.item.child_data.length != 0">
+                                                        {{
                                                         item.child_data[0]
                                                             .currency_name
-                                                    }}{{
-                                                        item.child_data[0]
-                                                            .currency_symbol
-                                                    }}
+                                                        }}{{
+                                                            item.child_data[0]
+                                                                .currency_symbol
+                                                        }}
+                                                    </span>
+                                                   
                                                     {{ dad_amount }} in our
                                                     MARGIN account against the
                                                     subject export L/C.

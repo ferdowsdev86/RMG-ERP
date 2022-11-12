@@ -758,7 +758,9 @@ class BookingPiService
                 }else if(isset($bookingdetails->hs_code) && $bookingdetails->hs_code != ''){
                     $hsCode = $bookingdetails->hs_code;
                 }
+                
                 foreach($bookingdetails->orderDetails as $bookItemdetails){
+
                     $bookingdetail = $bookItemdetails->orderBom;
                     $total_pi_qty += $bookingdetail->booking_qty;
                     $total_pi_value += $bookingdetail->booking_value;

@@ -62220,7 +62220,8 @@ __webpack_require__.r(__webpack_exports__);
         sup_id: "",
         challan_no: "",
         stl_no: "",
-        clr_id: ""
+        clr_id: "",
+        inspection_data: {}
       },
       tableIndex: "",
       headers: [{
@@ -62237,14 +62238,8 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         sortable: false
       }, {
-        text: "Unit Name",
-        value: "hr_unit_short_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
         text: "Ware house",
-        value: "warehouse_name",
+        value: "ware_house_name",
         align: "center",
         filterable: false,
         divider: true
@@ -62255,45 +62250,8 @@ __webpack_require__.r(__webpack_exports__);
         filterable: false,
         divider: true
       }, {
-        text: "Buyer Name",
-        value: "b_shortname",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
         text: "Supplier",
         value: "sup_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Challan No",
-        value: "challan_no",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Order Code",
-        value: "order_code",
-        align: "center",
-        filterable: false,
-        divider: true
-      }, {
-        text: "Inspection Result",
-        value: "inspection_result",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Inspection Date",
-        value: "inspection_date",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Inspection Type",
-        value: "inspection_type",
         align: "center",
         filterable: true,
         divider: true
@@ -62306,12 +62264,6 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Receive Qty",
         value: "receive_qty",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Checked Qty",
-        value: "checked_qty",
         align: "center",
         filterable: true,
         divider: true
@@ -62337,6 +62289,7 @@ __webpack_require__.r(__webpack_exports__);
     this.sup_list = this.data.sup_list;
     this.color_list = this.data.color_list;
     this.tableData = this.data.accessoriers;
+    console.log(this.tableData);
   },
   computed: {
     //
@@ -62356,8 +62309,9 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     addFinalInventory: function addFinalInventory(data, k) {
+      console.log(data);
       this.tableIndex = k;
-      this.fields.item_inspection_id = data.item_inspection_id;
+      this.fields.item_inspection_id = data.id;
       this.fields.inspection_id = data.id;
       this.fields.warehouse_id = data.warehouse_id;
       this.fields.bin_id = data.bin_id;
@@ -62369,6 +62323,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.stl_no = data.stl_no;
       this.fields.clr_id = data.clr_id;
       this.fields.acc_code = data.acc_code;
+      this.fields.inspection_data = data;
       this.getWarehouseInfo();
       this.getBinInfo();
       this.dialog = true;
@@ -62980,7 +62935,7 @@ __webpack_require__.r(__webpack_exports__);
           itemsPerPage: itemsPerPage
         }
       }).then(function (response) {
-        console.log(response.data);
+        // console.log(response.data)
         self.tableData = response.data;
         self.totalPages = response.data.total;
         self.loading = false;
@@ -63071,8 +63026,7 @@ __webpack_require__.r(__webpack_exports__);
 
       // console.log(this.fields.ware_house_id);
       axios.post(this.url + "/store_inventory/final_inventory/fabric", this.fields).then(function (response) {
-        console.log(response.data);
-
+        // console.log(response.data);
         if (response.data.type === "success") {
           var k = _this6.tableIndex;
           console.log(_this6.tableData[k]);
@@ -215907,11 +215861,11 @@ var render = function render() {
     attrs: {
       width: "30%"
     }
-  }, [_c("b", [_vm._v("Supplier:")]), _vm._v(" " + _vm._s(_vm.fields.sup_id ? _vm.sup_list[_vm.fields.sup_id].sup_name : ""))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Supplier:")])])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       width: "70%"
     }
-  }, [_c("b", [_vm._v("Color:")]), _vm._v(" " + _vm._s(_vm.fields.clr_id ? _vm.color_list[_vm.fields.clr_id].clr_name : ""))]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Color:")])]), _vm._v(" "), _c("td", {
     attrs: {
       width: "30%"
     }
@@ -215919,7 +215873,7 @@ var render = function render() {
     attrs: {
       width: "70%"
     }
-  }, [_c("b", [_vm._v("Buyer:")]), _vm._v(" " + _vm._s(_vm.fields.buyer_id ? _vm.buyerList[_vm.fields.buyer_id].b_name : ""))]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Buyer:")])]), _vm._v(" "), _c("td", {
     attrs: {
       width: "30%"
     }

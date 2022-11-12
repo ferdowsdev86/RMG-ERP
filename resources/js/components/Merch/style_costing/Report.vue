@@ -26,6 +26,7 @@
 	                                    <tr>
 	                                        <th style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
 	                                        <th style="vertical-align: middle;" width="20%">Item</th>
+	                                        <th style="vertical-align: middle;" width="10%">Depends</th>
 	                                        <th style="vertical-align: middle;" width="10%">Supplier</th>
 	                                        <th style="vertical-align: middle;" width="10%">Article</th>
 	                                        <th style="vertical-align: middle;" width="10%">Consumption</th>
@@ -39,7 +40,7 @@
 	                                		<td colspan="2"> 
 	                                    		<h4 class="capilize">Fabric</h4> 
 	                                    	</td>
-	                                    	<td colspan="5">
+	                                    	<td colspan="6">
 	                                    		<div class="add_item_new">
 	                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('fabric')"><i class="ace-icon fa fa-plus f-16"></i> Add New Fabric</button>
 	                                    		</div>
@@ -67,6 +68,7 @@
 	                                    		<br>
 	                                    		{{ fab.item_description }}
 	                                    	</td>
+	                                    	<td v-html="dependsOn(fab)"></td>
 	                                    	<td> {{ fab.supplier.text }} </td>
 	                                    	<td> {{ fab.article.text }} </td>
 	                                    	<td> {{ fab.unit_consumption }} </td>
@@ -81,7 +83,7 @@
 	                                		<td colspan="2"> 
 	                                    		<h4 class="capilize">Trims</h4> 
 	                                    	</td>
-	                                    	<td colspan="5">
+	                                    	<td colspan="6">
 	                                    		<div class="add_item_new">
 	                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('trims')"><i class="ace-icon fa fa-plus f-16"></i> Add New Trims</button>
 	                                    		</div>
@@ -111,6 +113,7 @@
 	                                    		<br>
 	                                    		{{ trims.item_description }}
 	                                    	</td>
+	                                    	<td v-html="dependsOn(trims)"></td>
 	                                    	<td> {{ trims.supplier.text }} </td>
 	                                    	<td> {{ trims.article.text }} </td>
 	                                    	<td> {{ trims.unit_consumption }} </td>
@@ -295,14 +298,14 @@
 			                            </div>
 			                        </div>
 			                        <hr>
-			                        <!-- <div class="form-group mb-2 report-section-fixed1">
+			                        <div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
 			                                <input type="radio" :value="k" :id="'new'+k" class="custom-control-input bg-primary" name="new_dependent_on" v-model="newItem.depends_on"> 
 			                                <label :for="'new'+k" class="custom-control-label capitalize">{{ column }}</label>
 			                            </div>
-			                        </div> -->
+			                        </div>
 		                    	</div>
 		                    	<div class="col-10">
 		                    		<div class="row">
@@ -467,14 +470,14 @@
 			                            </div>
 			                        </div>
 			                        <hr>
-			                        <!-- <div class="form-group mb-2 report-section-fixed1">
+			                        <div class="form-group mb-2 report-section-fixed1">
 			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
 			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on"> 
 			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ column }}</label>
 			                            </div>
-			                        </div> -->
+			                        </div>
 		                    	</div>
 		                    	<div class="col-10">
 		                    		<div class="row">
@@ -692,7 +695,7 @@
                 mr_supplier_sup_id: '',
                 mr_article_id: '',
                 uom: '',
-                // depends_on: '0',
+                depends_on: '0',
                 extra_qty: '0',
                 unit_consumption: '0',
                 consumption: '0',
@@ -873,10 +876,11 @@
 	        },
 	        onSelected(item) {
 	        	if(item !== null){
+	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
 	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
 	        		this.newItem.mcat_id = item.item.mcat_id;
 	        		this.newItem.item_name = item.item.item_name;
-	        		// this.newItem.depends_on = item.item.dependent_on;
+	        		this.newItem.depends_on = item.item.dependent_on;
 	        	}
 	        	
 		    },
@@ -1211,6 +1215,20 @@
             },
             beforePageDestroyed: function (event) {
 		        console.log('beforePageDestroyed')
+		    },
+		    dependsOn(item){
+		    	if(typeof(item.depends_on) === 'undefined'){
+		    		return 'None';
+		    	}
+		    	if(item.depends_on === '1'){
+		    		return 'Color';
+		    	}else if(item.depends_on === '2'){
+		    		return 'Size';
+		    	}else if(item.depends_on === '3'){
+		    		return 'Color & Size';
+		    	}else{
+		    		return 'None';
+		    	}
 		    }
             
         },
@@ -1225,6 +1243,7 @@
     }
 </script>
 <style scoped>
+	
 	.type-active {
 	    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
 	    color: #000;
@@ -1286,5 +1305,8 @@
     .table.item-table-head th {
     	background: #eaeaea;
     }
+    .iq-top-navbar {
+	   z-index: 0 !important;
+	}
 
 </style>

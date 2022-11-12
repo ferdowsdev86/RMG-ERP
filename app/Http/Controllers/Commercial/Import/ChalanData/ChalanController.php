@@ -348,6 +348,7 @@ class ChalanController extends Controller
                             'pi_qty' => $pi_item->sum('pi_qty')??null,
                             'qty' => $pi_item->sum('qty')??null,
                             'depends_on' => $pi_item->first()['depends_on']??null,
+                            'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id']??null,
                         ]);
                     }
                 }
@@ -1021,6 +1022,7 @@ class ChalanController extends Controller
                         'pi_qty' => $pi_item->sum('pi_qty')??null,
                         'qty' => $pi_item->sum('qty')??null,
                         'depends_on' => $pi_item->first()['depends_on']??null,
+                        'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id']??null,
                     ]);
                 }
             }
@@ -1092,7 +1094,8 @@ class ChalanController extends Controller
                     'b.size as mr_product_size_id',
                     'b.mr_cat_item_mcat_id',
                     'b.uom',
-                    'c.clr_name',
+                    // 'c.clr_name',
+                    DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     'd.item_name',
                     'e.mr_product_pallete_name as mr_product_size_name',
                     'g.measurement_short_name',
@@ -1108,7 +1111,8 @@ class ChalanController extends Controller
                 ->whereIn('cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
                 ->select([
                     'a.*',
-                    'b.clr_name',
+                    // 'b.clr_name',
+                    DB::raw('CONCAT(b.clr_name, \' \', b.clr_addt_name) AS clr_name'),
                     'c.mr_product_pallete_name as mr_product_size_name',
                 ])
                 ->get();
@@ -1119,7 +1123,10 @@ class ChalanController extends Controller
             ->leftJoin('mr_supplier_shades as t', 'sd.shade_id', 't.id')
             ->leftJoin('mr_thread_brand as b', 'sd.brand', 'b.id')
             ->leftJoin('mr_tex_count as tx', 'sd.tex_id', 'tx.id')
-            ->select('sd.*','c.clr_name','mpo.remarks as pc_nine',
+            ->select('sd.*'
+            // ,'c.clr_name'
+            ,'mpo.remarks as pc_nine', 
+            DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
             's.mr_product_pallete_name as size','t.shade_name','b.id as brand_id','b.name as brand','tx.tex_name','tx.length')
             ->whereIn('sd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
             ->get();
@@ -1133,7 +1140,11 @@ class ChalanController extends Controller
                 ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
                 ->leftJoin('mr_tape_color as t', 'zd.tape_id', 't.id')
                 ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=','mpo.po_id')
-                ->select('zd.*','c.clr_name','t.tape_color','mpo.remarks as pc_nine')
+                ->select('zd.*',
+                // 'c.clr_name',
+                DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
+
+                't.tape_color','mpo.remarks as pc_nine')
                 ->whereIn('zd.cm_pi_details_id',$pi->pluck('cm_pi_details_id'))
                 ->get();
             if(!$zipper_details->isEmpty())
@@ -1230,6 +1241,7 @@ class ChalanController extends Controller
                                 $new_item->brand_id = $dtl3->brand_id??null;
                                 $new_item->tex_name = $dtl3->tex_name??null;
                                 $new_item->tex_id = $dtl3->tex_id??null;                               
+                                $new_item->qty = null;
 
                                 
                                 $xy = clone $new_item;
@@ -1297,6 +1309,7 @@ class ChalanController extends Controller
                                 $new_item->brand_id = null;
                                 $new_item->tex_name = null;
                                 $new_item->tex_id = null;
+                                $new_item->qty = null;
                                 
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
@@ -1317,7 +1330,10 @@ class ChalanController extends Controller
                         $item->brand_id = null;
                         $item->tex_name = null;
                         $item->tex_id = null;
-                        $new_pi[] = $item;
+                        $item->qty = null;
+                       
+                        $xy = clone $item;
+                        $new_pi[] = $xy;
 
                     }else{
                         if($item->depends_on=='1'){
@@ -1342,6 +1358,8 @@ class ChalanController extends Controller
                                 $item->pi_qty = $detail->sum('pi_qty')??null;
                                 $item->pi_value = $detail->sum('pi_value')??null;
                                 $item->pi_unit_price = $detail->avg('pi_price')??null;
+                                $item->qty = null;
+
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
                             }  
@@ -1367,6 +1385,8 @@ class ChalanController extends Controller
                                 $item->pi_qty = $detail->sum('pi_qty')??null;
                                 $item->pi_value = $detail->sum('pi_value')??null;
                                 $item->pi_unit_price = $detail->avg('pi_price')??null;
+                                $item->qty = null;
+
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
                             }
@@ -1394,6 +1414,8 @@ class ChalanController extends Controller
                                     $item->pi_qty = $dtl->pi_qty??null;
                                     $item->pi_value = $dtl->pi_value??null;
                                     $item->pi_unit_price = $dtl->pi_price??null;
+                                    $item->qty = null;
+
                                     $xy = clone $item;
                                     $new_pi[] = $xy;
                                 }

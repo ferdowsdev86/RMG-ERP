@@ -23689,6 +23689,9 @@ __webpack_require__.r(__webpack_exports__);
       var total_inv_value = 0;
       Object.values(pi_information).forEach(function (val) {
         if (val.check) {
+          if (val.qty == null) {
+            val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          }
           u_price += val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0;
           pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
           f_qty += val.qty ? parseFloat(val.qty) : 0;
@@ -24261,8 +24264,11 @@ __webpack_require__.r(__webpack_exports__);
       var f_qty = 0;
       var value = 0;
       var total_inv_value = 0;
-      pi_information.forEach(function (val) {
+      Object.values(pi_information).forEach(function (val) {
         if (val.check) {
+          if (val.qty == null) {
+            val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+          }
           u_price += val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0;
           pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
           f_qty += val.qty ? parseFloat(val.qty) : 0;
@@ -116996,6 +117002,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
+      id: "f_qty",
       autocomplete: "off",
       readonly: ""
     },
@@ -117116,6 +117123,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
+      id: "value",
       autocomplete: "off",
       readonly: ""
     },

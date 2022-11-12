@@ -117,7 +117,7 @@
                                                 </tbody>
                                             </table>
                                         </template>
-                                        <template v-if="item.item_name == 'Thread'">
+                                        <template v-else-if="item.item_name == 'Thread'">
                                              <table class="table table-sm table-bordered table-hover" style="display: table" :key="i">
                                                 <thead>
                                                     <tr class="sticky-top">

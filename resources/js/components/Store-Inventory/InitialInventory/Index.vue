@@ -196,25 +196,22 @@
                                                 <table class="table table-sm table-bordered table-hover" style="display: table; margin-bottom: 0rem;">
                                                     <thead>
                                                         <tr class="sticky-top" style="background: aliceblue;">
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 Item
                                                             </th>
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 Color
                                                             </th>
-                                                            <th scope="col">
-                                                                Article
-                                                            </th>
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 Challan Qty
                                                             </th>
-                                                            <th scope="col">
+                                                            <th scope="col" class="text-center">
                                                                 UOM
                                                             </th>
-                                                            <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col" style="width: 105px;">
+                                                            <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col" class="text-center" style="width: 105px;">
                                                                 Roll Qty
                                                             </th>
-                                                            <th scope="col" style="width: 105px;" v-else>
+                                                            <th scope="col" style="width: 105px;" class="text-center" v-else>
                                                                 Qty
                                                             </th>
                                                         </tr>
@@ -223,7 +220,7 @@
 
 
 
-                                                        <!-- <tr v-if="!fields.item_data.length">
+                                                        <!-- <tr v-if="!Object.values(fields.pi_data).length">
                                                             <td
                                                                 colspan="6"
                                                                 style="text-align: center;"
@@ -232,23 +229,20 @@
                                                                 No Po Found
                                                             </td>
                                                         </tr> -->
-                                                        <!-- <template v-if="parseInt(fields.item_data.length) > 0 && parseInt(fields.mr_cat_id) === 1"> -->
-                                                            <template v-for="(pi, i) in fields.item_data">
-                                                                <tr v-for="(item, j) in pi.invoice_details" :key="i+'_'+j">
-                                                                    <td>{{ pi.item_name }}</td>
-                                                                    <td> {{ item.clr_name }}</td>
-                                                                    <td>{{ item.art_name }}</td>
-                                                                    <td> {{ item.pi_qty }}</td>
-                                                                    <td>{{ item.uom }}</td>
-                                                                    <td>
+                                                        <!-- <template v-if="parseInt(fields.pi_data.length) > 0"> -->
+                                                                <tr v-for="(item, j) in fields.pi_data" :key="j">
+                                                                    <td>{{ item.item_name }}</td>
+                                                                    <td class="text-center"> {{ item.clr_name }}</td>
+                                                                    <td class="text-center"> {{ item.pi_qty }}</td>
+                                                                    <td class="text-center">{{ item.pi_uom }}</td>
+                                                                    <td :class="item.receive_qty ? 'table-warning' : 'table-danger'">
                                                                         <input type="text" v-model="item.receive_qty"
-                                                                            class="form-control"
+                                                                            class="form-control text-center bg-white"
                                                                             autocomplete="off"
                                                                             style="text-align: center;"
                                                                         />
                                                                     </td>
                                                                 </tr>
-                                                            </template>
                                                         <!-- </template> -->
 
                                                     </tbody>
@@ -583,21 +577,6 @@ export default {
                 .then((response) => {
                     if (response.data.type == "success") {
                         this.fields = response.data.item_data;
-                        console.log('Length = '+this.fields.item_data.length);
-                        // this.inputField.pi_data = Object.values(
-                        //     response.data.child_data
-                        // );
-                        // this.inputField.file_data = Object.values(
-                        //     response.data.file
-                        // );
-                        // let master_data = response.data.master_data;
-                        // console.log(master_data);
-                        // this.inputField.gate_in_id = item.gate_in_id;
-                        // this.inputField.mr_cat_id = item.mr_cat_id;
-                        // this.inputField.package = item.package;
-                        // this.inputField.import_master_id = item.id;
-                        // this.inputField.pkg_uom_id = item.pkg_uom_id;
-                        // this.inputField.width = item.width ? item.width : master_data.supplier_width;
                         this.inputField.selected_index = this.tableData.indexOf(item);
                         this.dialog = true;
                     }

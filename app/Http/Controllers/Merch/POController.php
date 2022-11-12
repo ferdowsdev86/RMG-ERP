@@ -219,7 +219,7 @@ class POController extends Controller
                 $sizeValue = collect($getSizeGroup)->pluck('value', 'mr_product_pallete_name');
             }
 
-            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks', 'sent_commercial'], 'desc');
+            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks', 'sent_commercial', 'lock_status'], 'desc');
             $poIds = collect($polist)->pluck('id');
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
 
@@ -369,7 +369,7 @@ class POController extends Controller
 
             $order = OrderEntry::orderInfoWithStyle($po->mr_order_entry_order_id);
 
-            $polist = PurchaseOrder::getPOListOrderIdWise($order->order_id, ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
+            $polist = PurchaseOrder::getPOListOrderIdWise($order->order_id, ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks', 'lock_status'], 'desc');
             $polist = collect($polist)->whereNotIn('id', [$id]);
 
             if ($order == null || $order->style == null) {
@@ -519,6 +519,7 @@ class POController extends Controller
                 ->select('po_id')
                 ->where('mr_order_entry_order_id', $request->order_id)
                 ->where('sent_commercial', '!=' , 1)
+                ->where('lock_status', '!=' , 1)
                 ->get();
             if(count($getPurchase) > 0){
                 foreach ($getPurchase as $key => $po) {

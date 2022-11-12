@@ -70,7 +70,8 @@
                             @endif
                         </td>
                         <td>
-                            @if($po->sent_commercial != 1)
+                            @if($po->sent_commercial != 1 && $po->lock_status != 1)
+                            
                                 <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
                                 @if(auth()->user()->canany(['PO Delete']))
                                 <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
@@ -83,6 +84,8 @@
                                     @method('delete')
                                 </form>
                                 @endif
+                            @elseif($po->lock_status == 1)
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Booking Completed"><i class="las la-check-circle text-green f-25"></i></a>
                             @else
                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                             @endif

@@ -73,10 +73,9 @@ class BTBFormRequest extends CustomFormRequest
         {
             foreach (request()->btb_child as $key => $value) {
                 $this->rules["btb_child.$key.pi_id"] = ['required','array'];
-                if($value['amend_reason'] == 'Decrease')
-                {
-                    $this->rules["btb_child.$key.pi_id"][0] = 'nullable';
-                }
+
+                $this->rules["btb_child.$key.pi_id"][0] = 'nullable';
+
                 $this->rules["btb_child.$key.amend_no"] = ['required'];
                 $this->rules["btb_child.$key.amend_date"] = ['required'];
                 $this->rules["btb_child.$key.amend_value"] = ['required'];

@@ -213,6 +213,8 @@ class AccessoriesController extends Controller
             ->orderByDesc("a.id")
             ->get();
 
+
+            
             
             $st_inventory_info = StInventory::where('inspection_type','Accessories')->get()->keyby('item_inspection_id');
 

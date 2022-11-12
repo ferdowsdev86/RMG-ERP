@@ -44183,7 +44183,7 @@ __webpack_require__.r(__webpack_exports__);
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 /* harmony default export */ __webpack_exports__["default"] = (_defineProperty({
-  name: "PIDetailsEdit",
+  name: "PIDetailsCreate",
   data: function data() {
     return {
       url: window.location.origin,
@@ -44218,6 +44218,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     summaryChangeData: function summaryChangeData() {
       $(".price-amount").each(function (index, el) {
         $(this).focus();
+        console.log($(this));
         return false;
       });
     },
@@ -62216,6 +62217,7 @@ __webpack_require__.r(__webpack_exports__);
         gate_in_id: "",
         style_id: "",
         buyer_id: "",
+        buyer_name: "",
         sup_id: "",
         challan_no: "",
         stl_no: "",
@@ -62284,9 +62286,6 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["data"],
   created: function created() {
-    this.buyerList = this.data.buyer_list;
-    this.sup_list = this.data.sup_list;
-    this.color_list = this.data.color_list;
     this.tableData = this.data.accessoriers;
     console.log(this.tableData);
   },
@@ -62317,6 +62316,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.gate_in_id = data.gate_in_id;
       this.fields.style_id = data.style_id;
       this.fields.buyer_id = data.buyer_id;
+      this.fields.buyer_id = data.buyer_name;
       this.fields.sup_id = data.sup_id;
       this.fields.challan_no = data.challan_no;
       this.fields.stl_no = data.stl_no;
@@ -173065,7 +173065,7 @@ var render = function render() {
             value: item.booking_qty,
             expression: "item.booking_qty"
           }],
-          staticClass: "form-control cursor-pointer",
+          staticClass: "form-control cursor-pointer price-amount",
           attrs: {
             type: "number",
             step: "any"
@@ -173080,7 +173080,10 @@ var render = function render() {
               _vm.$set(item, "booking_qty", $event.target.value);
             }, function ($event) {
               return _vm.changeQty(k, orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta);
-            }]
+            }],
+            focus: function focus($event) {
+              return _vm.changeQty(k, orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta);
+            }
           }
         })]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
@@ -215814,7 +215817,7 @@ var render = function render() {
     attrs: {
       width: "70%"
     }
-  }, [_c("b", [_vm._v("Buyer:")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Buyer:")]), _vm._v(" " + _vm._s(_vm.fields.buyer_name))]), _vm._v(" "), _c("td", {
     attrs: {
       width: "30%"
     }

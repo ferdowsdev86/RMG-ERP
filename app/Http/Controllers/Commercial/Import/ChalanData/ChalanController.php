@@ -335,14 +335,16 @@ class ChalanController extends Controller
                         ];
                     }
 
-                    DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
+                    // DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
 
                     $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
                     $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
                     $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
-                    foreach($item_wise_pi as $pi_item){
+                    
+                    $new_import_child_pi = [];
+                    foreach($item_wise_pi as $pi_item){ 
                         $pi_item = collect($pi_item);
-                        DB::table('mbmcomm.import_child_item_details')->insert([
+                        $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([                       
                             'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
                             'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
                             'import_id' => $import_master_id??null,
@@ -356,7 +358,37 @@ class ChalanController extends Controller
                             'depends_on' => $pi_item->first()['depends_on']??null,
                             'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id']??null,
                         ]);
+
+                        foreach($pi_item as $pi_item){
+                            $new_import_child_pi[] = [
+                                'import_child_item_details_id' => $import_child_item_details_id,
+                                'import_child_id' => $import_child_id,
+                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                                'clr_id' => $pi_item['clr_id'] ?? null,
+                                'mr_product_size_id' => $pi_item['mr_product_size_id'] ?? null,
+                                'mr_product_size_name' => $pi_item['mr_product_size_name'] ?? null,
+                                'tape_id' => $pi_item['tape_id'] ?? null,
+                                'size_length' => $pi_item['size_length'] ?? null,
+                                'pc_nine' => $pi_item['pc_nine'] ?? null,
+                                'shade_id' => $pi_item['shade_id'] ?? null,
+                                'brand' => $pi_item['brand'] ?? null,
+                                'brand_id' => $pi_item['brand_id'] ?? null,
+                                'stl_description' => $final_pi_info['stl_description'] ?? null,
+                                'tex_id' => $pi_item['tex_id'] ?? null,
+                                'pi_qty' => $pi_item['pi_qty'] ?? null,
+                                'pi_value' => $pi_item['pi_value'] ?? null,
+                                'pi_unit_price' => $pi_item['pi_unit_price'] ?? null,
+                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                'qty' => $pi_item['qty'] ?? null,
+                                'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                                'uom' => $pi_item['uom'] ?? null,
+                                'depends_on' => $pi_item['depends_on'] ?? null,
+                                'order_id' => $pi_item['order_id'] ?? null,
+                            ];
+                        }
                     }
+                    DB::table('mbmcomm.import_child_pi')->insert($new_import_child_pi);
                 }
 
                 $import_child_container = [];
@@ -1014,15 +1046,17 @@ class ChalanController extends Controller
                     ];
                 }
 
-                DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
+                // DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
 
                 $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
                 $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
                 $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
 
+                $new_import_child_pi = [];
+
                 foreach($item_wise_pi as $pi_item){
                     $pi_item = collect($pi_item);
-                    DB::table('mbmcomm.import_child_item_details')->insert([
+                    $import_child_item_details_id =  DB::table('mbmcomm.import_child_item_details')->insertGetId([
                         'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
                         'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
                         'import_id' => $import_master_id??null,
@@ -1036,7 +1070,37 @@ class ChalanController extends Controller
                         'depends_on' => $pi_item->first()['depends_on']??null,
                         'cm_pi_details_id' => $pi_item->first()['cm_pi_details_id']??null,
                     ]);
+
+                    foreach($pi_item as $pi_item){
+                        $new_import_child_pi[] = [
+                            'import_child_item_details_id' => $import_child_item_details_id,
+                            'import_child_id' => $import_child_id,
+                            'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                            'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                            'clr_id' => $pi_item['clr_id'] ?? null,
+                            'mr_product_size_id' => $pi_item['mr_product_size_id'] ?? null,
+                            'mr_product_size_name' => $pi_item['mr_product_size_name'] ?? null,
+                            'tape_id' => $pi_item['tape_id'] ?? null,
+                            'size_length' => $pi_item['size_length'] ?? null,
+                            'pc_nine' => $pi_item['pc_nine'] ?? null,
+                            'shade_id' => $pi_item['shade_id'] ?? null,
+                            'brand' => $pi_item['brand'] ?? null,
+                            'brand_id' => $pi_item['brand_id'] ?? null,
+                            'stl_description' => $final_pi_info['stl_description'] ?? null,
+                            'tex_id' => $pi_item['tex_id'] ?? null,
+                            'pi_qty' => $pi_item['pi_qty'] ?? null,
+                            'pi_value' => $pi_item['pi_value'] ?? null,
+                            'pi_unit_price' => $pi_item['pi_unit_price'] ?? null,
+                            'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                            'qty' => $pi_item['qty'] ?? null,
+                            'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                            'uom' => $pi_item['uom'] ?? null,
+                            'depends_on' => $pi_item['depends_on'] ?? null,
+                            'order_id' => $pi_item['order_id'] ?? null,
+                        ];
+                    }
                 }
+                DB::table('mbmcomm.import_child_pi')->insert($new_import_child_pi);
             }
 
             DB::table('mbmcomm.import_child_container')->where('import_id', $import_master_id)->delete();

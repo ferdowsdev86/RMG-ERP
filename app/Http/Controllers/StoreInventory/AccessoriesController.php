@@ -103,6 +103,8 @@ class AccessoriesController extends Controller
             ->orderByDesc("a.id")
             ->get();
 
+            // dd($data["accessoriers"]);
+
         return view("store_inventory.accessories_inventory", compact("data"));
     }
 
@@ -127,6 +129,7 @@ class AccessoriesController extends Controller
         //
 
         $input = $request->all();
+        // dd($input);
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [

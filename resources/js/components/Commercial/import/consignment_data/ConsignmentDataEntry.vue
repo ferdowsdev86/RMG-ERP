@@ -1068,6 +1068,7 @@
                                         <div class="form-group has-float-label">
                                             <input
                                                 type="number"
+                                                id="f_qty"
                                                 v-model="pi_input.f_qty"
                                                 class="form-control"
                                                 autocomplete="off"
@@ -1126,6 +1127,7 @@
                                         <div class="form-group has-float-label">
                                             <input
                                                 type="number"
+                                                id="value"
                                                 v-model="pi_input.value"
                                                 class="form-control"
                                                 autocomplete="off"
@@ -1990,9 +1992,13 @@ export default {
             let f_qty = 0;
             let value = 0;
             let total_inv_value = 0;
+
             
-            pi_information.forEach(function (val) {
+            Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
+                    if(val.qty==null){
+                        val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                    }
                     u_price += val.pi_unit_price
                         ? parseFloat(val.pi_unit_price)
                         : 0;
@@ -2011,6 +2017,7 @@ export default {
 
             this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+
         },
         onBtmaFileChange(event) {
             this.inputField.btmafile = event.target.files[0];

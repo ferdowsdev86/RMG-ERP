@@ -2101,6 +2101,9 @@ export default {
 
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
+                    if(val.qty==null){
+                        val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                    }
                     u_price += val.pi_unit_price
                         ? parseFloat(val.pi_unit_price)
                         : 0;

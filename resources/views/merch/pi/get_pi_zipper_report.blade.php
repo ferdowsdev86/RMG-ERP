@@ -140,8 +140,8 @@
                     @else
                         <td colspan="8" class="text-right">Total</td>
                         <td>{{ $totalBooking }}</td>
-                        <td></td>
-                        <td></td> 
+                        <td>{{number_format($totalPiPrice,2)}}</td>
+                        <td>{{number_format($totalPiValue ,2)}}</td> 
                         <td></td>
                         <td></td>                        
                     @endif

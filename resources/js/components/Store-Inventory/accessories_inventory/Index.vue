@@ -63,7 +63,7 @@
                                                     <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Buyer:</b> </td>
+                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_name}}</td>
 
                                                     <td width="30%"><b>Accessories Code:</b> {{fields.acc_code}}</td>
                                                 </tr>
@@ -127,6 +127,7 @@
                     gate_in_id: "",
                     style_id: "",
                     buyer_id: "",
+                    buyer_name: "",
                     sup_id: "",
                     challan_no: "",
                     stl_no: "",
@@ -206,9 +207,7 @@
         },
         props: ["data"],
         created() {
-            this.buyerList = this.data.buyer_list;
-            this.sup_list = this.data.sup_list;
-            this.color_list = this.data.color_list;
+
             this.tableData = this.data.accessoriers;
             console.log(this.tableData)
         },
@@ -239,6 +238,7 @@
                 this.fields.gate_in_id = data.gate_in_id;
                 this.fields.style_id = data.style_id;
                 this.fields.buyer_id = data.buyer_id;
+                this.fields.buyer_id = data.buyer_name;
                 this.fields.sup_id = data.sup_id;
                 this.fields.challan_no = data.challan_no;
                 this.fields.stl_no = data.stl_no;

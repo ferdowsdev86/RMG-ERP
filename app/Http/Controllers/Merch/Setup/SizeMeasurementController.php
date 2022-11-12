@@ -240,17 +240,17 @@ class SizeMeasurementController extends Controller
       }
       else{
        
-          if($request->supplier_id && DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->exists())
+          if($request->supplier_id && DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->whereNull('deleted_at')->exists())
           {
               $data["message"] = "This record already used!";
               return $data;
           }
-          if($request->style_id && DB::table('mr_size_measurements')->where([['style_id',$request->style_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->exists())
+          if($request->style_id && DB::table('mr_size_measurements')->where([['style_id',$request->style_id],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->whereNull('deleted_at')->exists())
           {
               $data["message"] = "This record already used!";
               return $data;
           }
-          if($request->style_id && DB::table('mr_size_measurements')->where([['style_reference',$request->style_reference],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->exists())
+          if($request->style_id && DB::table('mr_size_measurements')->where([['style_reference',$request->style_reference],['size',$request->size],['measurement',$request->measurement],['id','<>',$id]])->whereNull('deleted_at')->exists())
           {
               $data["message"] = "This record already used!";
               return $data;
@@ -328,6 +328,9 @@ class SizeMeasurementController extends Controller
 
             foreach ($SM[0] as  $x =>$getData) {
 
+                $supplier_id = !empty($getData[1])?Supplier::where(DB::raw('lower(sup_name)'), strtolower(($getData[1])))->value('sup_id'):null;
+                $style_id = !empty($getData[0])?Style::where(DB::raw('lower(stl_no)'), strtolower(($getData[0])))->value('stl_id'):null;
+
                 if($getData[0]==null && $getData[1]==null && $getData[2]==null)
                 {
                  continue;
@@ -348,14 +351,20 @@ class SizeMeasurementController extends Controller
                 {
                  continue;
                 }
+                elseif(DB::table('mr_size_measurements')
+                ->where([['style_id',$style_id],['supplier_id',$supplier_id],['style_reference',trim($getData[2])],['size',trim($getData[3])],['measurement',trim($getData[4])]])
+                ->whereNull('deleted_at')->exists())
+                {
+                    continue;
+                }
                 elseif($x==0)
                 {
                  continue;
                 }
                 else{
 
-                    $sizeMeasurement['style_id'] = Style::where(DB::raw('lower(stl_no)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('stl_id');
-                    $sizeMeasurement['supplier_id'] = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[1])?$getData[1]:null)))->value('sup_id');
+                    $sizeMeasurement['style_id'] = $style_id;
+                    $sizeMeasurement['supplier_id'] = $supplier_id;
                     $sizeMeasurement['style_reference'] =trim($getData[2]);
                     $sizeMeasurement['size'] = trim($getData[3]);
                     $sizeMeasurement['measurement'] = trim($getData[4]);
@@ -368,7 +377,7 @@ class SizeMeasurementController extends Controller
                 }
 
                 }
-
+           
                 $chunk = collect($collection)->chunk(20);
                 foreach ($chunk as $key => $n) {   
                     DB::table('mr_size_measurements')->insertOrIgnore(collect($n)->toArray());

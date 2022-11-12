@@ -1650,19 +1650,20 @@ class OrderBookingController extends Controller
                     $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
                     $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
                     $check_size_integer = end($check_size);
-
-                    if(!is_int($check_size_integer))
+                    
+                    if(!is_numeric($check_size_integer))
                     {
                         $size = $k;
                     }
 
-                    // dd($style_reference,$size,collect($size_measurements)->where('supplier_id',$booking_supplier_id),$size_measurements);
+                    // dd($size,$check_size,$check_size_integer);
+                    // dd($style_reference,$size,$size_measurements);
                     if($style_reference)
                     {
                         $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first() : '';
                         // if($size == '3XL')
                         // {
-                        //     dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference','A3627'),$size_measurements);
+                            // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
                         // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
                         // }
                         if(!$measurement)
@@ -1714,7 +1715,7 @@ class OrderBookingController extends Controller
                 $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
                 $check_size = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name);
                 $check_size_integer = end($check_size);
-                if(!is_int($check_size_integer))
+                if(!is_numeric($check_size_integer))
                 {
                     $size_name = $s[0]->size_name;
                 }

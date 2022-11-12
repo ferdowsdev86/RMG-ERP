@@ -393,14 +393,28 @@ class InitialInventoryController extends Controller
             ->leftJoin('mbm_store_inventory.st_accessories_inspection as acc', 'a.id', 'acc.gi_child_id')
             ->leftJoin('mr_cat_item as j', 'a.mr_cat_item_id', 'j.id')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'a.gate_in_id', 'g.id')
-            ->leftJoin('cm_pi_details as pid', 'a.cm_pi_details_id', 'pid.id')
+            ->leftJoin('mbmcomm.import_child_item_details as pid', 'a.import_child_details_id', 'pid.id')
             ->leftJoin('mr_material_color as c', 'pid.clr_id', 'c.clr_id')
-            ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
-            ->leftJoin('uom as i', 'pid.uom', 'i.id')
+            // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
+            ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
             ->select('a.*','acc.id as acc_inspection_id','acc.acc_code','j.item_name','g.challan_no','g.mr_buyer_b_id',
-            'c.clr_name','k.art_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','pid.booking_id','acc.received_qty')
+            'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty')
             ->where('a.gate_in_id', $gate_id)
             ->get();
+
+
+            $size_data = DB::table('mbmcomm.im as zd')
+                            ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
+                            ->leftJoin('mbm_store_inventory.st_accessories_details as acc', 'zd.id', 'acc.cm_pi_size_details_id')
+                            ->leftJoin('mr_supplier_shades as t', 'zd.shade_id', 't.id')
+                            ->leftJoin('mr_thread_brand as b', 'zd.brand', 'b.id')
+                            ->leftJoin('mr_tex_count as tx', 'zd.tex_id', 'tx.id')
+                            ->leftJoin('cm_pi_details as j', 'zd.cm_pi_details_id', 'j.id')
+                            ->leftJoin('mr_article as k', 'j.art_id', 'k.id')
+                            ->leftJoin('mr_purchase_order as mpo', 'zd.po_id', '=','mpo.po_id')
+                            ->where('zd.cm_pi_details_id', $item->cm_pi_details_id)
+                            ->select('zd.*','c.clr_name','t.shade_name','b.name as brand','tx.tex_name','tx.length','k.art_name','acc.receive_qty','mpo.remarks as pc_nine')
+                            ->get();
 
             foreach ($items as $item) {
                 if(in_array($item->item_name,$item_list))

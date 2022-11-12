@@ -155,10 +155,19 @@ class GateInController extends Controller
                 ->leftJoin('mbmcomm.import_child_pi as d', 'c.id', 'd.import_child_id')
                 ->leftJoin('cm_pi_details as e', 'd.cm_pi_details_id', 'e.id')
                 ->leftJoin('mr_order_entry as f', 'e.order_id', 'f.order_id')
-                ->leftJoin('mr_style as g', 'f.mr_style_stl_id', 'g.stl_id')
-                ->leftJoin('mr_article as h', 'e.art_id', 'h.id')
+                // ->leftJoin('mr_style as g', 'f.mr_style_stl_id', 'g.stl_id')
+                // ->leftJoin('mr_article as h', 'e.art_id', 'h.id')
 
-                ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id', 'c.inv_no', 'c.inv_date', 'e.pi_id', 'f.mr_style_stl_id', 'f.mr_buyer_b_id', 'f.unit_id', 'g.stl_description', 'h.construction')
+                ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id', 
+                // 'c.inv_no', 
+                // 'c.inv_date', 
+                // 'e.pi_id', 
+                // 'f.mr_style_stl_id', 
+                'f.mr_buyer_b_id', 
+                'f.unit_id', 
+                // 'g.stl_description', 
+                // 'h.construction'
+                )
                 ->where('a.id', $id)->first();
             $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
 
@@ -170,16 +179,16 @@ class GateInController extends Controller
                     'import_master_id' => $id,
                     'mr_cat_id' => $master_data->mr_cat_id ?? null,
                     'mr_supplier_id' => $master_data->mr_supplier_id ?? null,
-                    'mr_style_stl_id' => $master_data->mr_style_stl_id ?? null,
+                    // 'mr_style_stl_id' => $master_data->mr_style_stl_id ?? null,
                     'mr_buyer_b_id' => $master_data->mr_buyer_b_id ?? null,
                     'unit_id' => $master_data->unit_id ?? null,
-                    'pi_id' => $master_data->pi_id ?? null,
+                    // 'pi_id' => $master_data->pi_id ?? null,
                     'package' => $master_data->package ?? null,
                     'inv_no' => $master_data->inv_no ?? null,
                     'inv_date' => $master_data->inv_date ?? null,
                     'delivery' => $master_data->delivery ?? null,
-                    'stl_description' => $master_data->stl_description ?? null,
-                    'construction' => $master_data->construction ?? null,
+                    // 'stl_description' => $master_data->stl_description ?? null,
+                    // 'construction' => $master_data->construction ?? null,
                     'pkg_uom_id' => $master_data->pkg_uom_id ?? null,
                     'receive_date' => $request->receive_date,
                     'received_by' => auth()->user()->id,

@@ -119,7 +119,10 @@ $totalBooking = 0;
                     @endif --}}
                     @if (isset($booking->crl_id) && $booking->crl_id != '')
                         @if ($color[$booking->crl_id]->clr_addt_name != '')
+                            @if ($buyer_id == 68)
                             {{$color[$booking->crl_id]->clr_addt_name??''}}
+                            @endif
+                            {{ $color[$booking->crl_id]->clr_name??'' }}
                         @else
                             {{ $color[$booking->crl_id]->clr_name??'' }}
                         @endif 
@@ -127,7 +130,11 @@ $totalBooking = 0;
                     @else
                         @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
                             @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
+                                @if ($buyer_id == 68)
                                 {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
+                                @endif
+                                
+                                {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
                             @else
                                 {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
                             @endif
@@ -161,14 +168,29 @@ $totalBooking = 0;
             @endforeach
 
             <tr class="font-bold text-center">
-                <td @if ($buyer_id == 47) colspan="5" @else colspan="12" @endif class="text-right">Total</td>
-                @if(count($getDetails) > 0)
-                    <td>{{$totalBookingDetails}}</td>
-                @else
-                    <td>{{ $totalBooking }}</td>
+                @if ($buyer_id == 47) 
+
+                    <td  colspan="6"  class="text-right">Total</td>
+                    @if(count($getDetails) > 0)
+                        <td>{{$totalBookingDetails}}</td>
+                    @else
+                        <td>{{ $totalBooking }}</td>
+                    @endif
+                    <td></td>
+                    
+
+                @else 
+
+                    <td  colspan="12"  class="text-right">Total</td>
+                    @if(count($getDetails) > 0)
+                        <td>{{$totalBookingDetails}}</td>
+                    @else
+                        <td>{{ $totalBooking }}</td>
+                    @endif
+                    <td></td>
+                    <td></td>
                 @endif
-                <td></td>
-                <td></td>
+                
                 
             </tr>
 

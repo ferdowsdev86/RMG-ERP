@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Models\BillTracking;
+use App\Models\Hr\Department;
+use App\Models\BillTracking\AccountHead;
 
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\Merch\Supplier;
@@ -44,5 +46,14 @@ class BillReceive extends Model
         return $this->belongsTo(TransportName::class,'supplier_id','id');
     }
 
+    public function costcenter()
+    {
+        return $this->belongsTo(Department::class, 'cost_center', 'hr_department_id');
+    }
+
+    public function acc_head()
+    {
+        return $this->belongsTo(AccountHead::class, 'expense_head', 'head_code');
+    }
    
 }

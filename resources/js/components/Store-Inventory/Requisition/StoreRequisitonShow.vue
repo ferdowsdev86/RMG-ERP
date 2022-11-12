@@ -156,7 +156,7 @@
                                                     {{ data.color_name }}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{ data.qty }}
+                                                    {{ data.garment_qty}}
                                                 </td>
                                                 <td class="text-center">
 
@@ -170,7 +170,9 @@
                                                 <td class="text-center">
                                                     {{data.available_qty}}
                                                 </td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">
+                                                    {{ data.qty }}
+                                                </td>
                                                 <td class="text-center"></td>
                                                 <td class="text-center"></td>
                                                 <td class="text-center"></td>

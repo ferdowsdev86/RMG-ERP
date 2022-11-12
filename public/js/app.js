@@ -6389,119 +6389,120 @@ module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"descri
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "billAprovel",
   data: function data() {
-    return {
+    var _ref;
+    return _ref = {
+      confirmButton: false,
+      commentBox: false,
+      expenseDialog: false,
+      confirmDialog: false,
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
-      options: {},
-      billReceiveDialog: false,
-      confirmDialog: false,
-      dialogDelete: false,
-      viewDialog: false,
-      dialogView: true,
-      dialog: false,
-      confirmButton: false,
-      commentBox: false,
-      modalType: "Add",
-      modalTitle: "",
-      fields: {
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        truck_no: [],
-        truck: ""
-      },
-      fieldsEdit: {
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        truck_no: "",
-        truck: ""
-      },
-      fieldsConfirm: {
-        id: "",
-        status: "",
-        comment: ""
-      },
-      search_params: {
-        unit: [],
-        items: []
-      },
-      search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        //   width: "7%",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Bill Date",
-        value: "bill_of_date",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Invoice",
-        value: "invoice",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "GRN No",
-        value: "id",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Bill Type",
-        value: "bill.bill_type",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Amount",
-        value: "amount",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Remarks",
-        value: "remarks",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Status",
-        value: "status",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        //   width: "25%",
-        align: "center",
-        sortable: false,
-        divider: true
-      }],
-      tableData: [],
-      unitList: [],
-      errors: {}
-    };
+      options: {}
+    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "billReceiveDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "viewDialog", false), _defineProperty(_ref, "dialogView", true), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      truck_no: [],
+      truck: ""
+    }), _defineProperty(_ref, "fieldsEdit", {
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      truck_no: "",
+      truck: ""
+    }), _defineProperty(_ref, "fieldsConfirm", {
+      id: "",
+      receive_status: "",
+      status: "",
+      expense_head: "",
+      cost_center: ""
+    }), _defineProperty(_ref, "search_params", {
+      unit: [],
+      items: []
+    }), _defineProperty(_ref, "search", ""), _defineProperty(_ref, "headers", [{
+      text: "SL",
+      align: "center",
+      sortable: false,
+      value: "index",
+      //   width: "7%",
+      divider: true,
+      "class": "custom-header"
+    }, {
+      text: "Supplier",
+      value: "transport_name.transport_name",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Expense Head",
+      value: "acc_head.head_name",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Cost Center",
+      value: "costcenter.hr_department_name",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Date",
+      value: "bill_of_date",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Invoice",
+      value: "invoice",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "GRN No",
+      value: "id",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Type",
+      value: "bill.bill_type",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Amount",
+      value: "amount",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Status",
+      value: "status",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Actions",
+      value: "actions",
+      //   width: "25%",
+      align: "center",
+      sortable: false,
+      divider: true
+    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "unitList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
   props: ["attributes"],
   created: function created() {
@@ -6547,7 +6548,7 @@ __webpack_require__.r(__webpack_exports__);
         params: {
           search: self.search,
           columns: self.headers,
-          status: [1, 6, 8],
+          status: [1, 6, 8, 2, 3],
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
           page: page,
@@ -6621,30 +6622,59 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.supplier = parseInt(data.supplier_id);
       this.viewDialog = true;
     },
+    expenseCost: function expenseCost(data, k) {
+      this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.expense_head = data.expense_head;
+      this.fieldsConfirm.cost_center = data.cost_center;
+      this.fieldsConfirm.index = k;
+      this.expenseDialog = true;
+    },
     confirmBillReceive: function confirmBillReceive(data, k) {
       this.confirmDialog = true;
       this.fieldsConfirm.id = data.id;
       this.fieldsConfirm.index = k;
     },
-    statusChange: function statusChange() {
+    expenseCostChange: function expenseCostChange() {
       var _this2 = this;
+      axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
+        if (response.data.status == "success") {
+          _this2.filteredData[_this2.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+          _this2.filteredData[_this2.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+          $.notify("Successfully Done!", "success");
+        } else {
+          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
+          $.notify("Something Wrong !", "error");
+        }
+        _this2.expenseDialog = false;
+        _this2.fieldsConfirm = {
+          id: "",
+          receive_status: "",
+          status: "",
+          expense_head: "",
+          cost_center: ""
+        };
+      });
+    },
+    statusChange: function statusChange() {
+      var _this3 = this;
       this.confirmDialog = false;
       axios.patch("/bill-tracking-approval/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
-        console.log('first', response.data.value.status);
+        console.log(_this3.filteredData[_this3.fieldsConfirm.id]);
+        console.log("first", response.data.value.status);
         if (response.data.value.status == 9) {
-          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
+          _this3.filteredData.splice(_this3.fieldsConfirm.index, 1);
           $.notify("Bill Approval Fail !", "error");
-          console.log('fail', response.data.value.status);
+          console.log("fail", response.data.value.status);
         } else {
-          _this2.filteredData[_this2.fieldsConfirm.index].status = response.data.value.status;
+          _this3.filteredData[_this3.fieldsConfirm.index].status = response.data.value.status;
           $.notify("Bill Approval Successfully Complete!", "success");
-          console.log('pass', response.data.value.status);
+          console.log("pass", response.data.value.status);
         }
-        _this2.commentBox = false;
-        _this2.confirmButton = false;
-        _this2.confirmDialog = false;
-        _this2.fieldsConfirm = {
+        _this3.commentBox = false;
+        _this3.confirmButton = false;
+        _this3.confirmDialog = false;
+        _this3.fieldsConfirm = {
           id: "",
           status: "",
           comment: "",
@@ -6666,113 +6696,112 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BillAudit",
   data: function data() {
-    return {
-      url: window.location.origin,
-      loading: true,
-      totalDesserts: 0,
-      options: {},
-      billAuditDialog: false,
-      confirmDialog: false,
-      dialogDelete: false,
-      viewDialog: false,
-      dialogView: true,
-      dialog: false,
+    var _ref;
+    return _ref = {
       confirmButton: false,
       commentBox: false,
-      modalType: "Add",
-      modalTitle: "",
-      fields: {
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        truck_no: [],
-        truck: ""
-      },
-      fieldsEdit: {
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        truck_no: "",
-        truck: ""
-      },
-      fieldsConfirm: {
-        id: "",
-        status: "",
-        comment: ""
-      },
-      search_params: {
-        unit: [],
-        items: []
-      },
-      search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Bill Date",
-        value: "bill_of_date",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Invoice",
-        value: "invoice",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "GRN No",
-        value: "id",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Bill Type",
-        value: "bill.bill_type",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Amount",
-        value: "amount",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Remarks",
-        value: "remarks",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Status",
-        value: "status",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        align: "center",
-        sortable: false,
-        divider: true
-      }],
-      tableData: [],
-      supplierList: [],
-      billTypeList: [],
-      transportNameList: [],
-      errors: {}
-    };
+      expenseDialog: false,
+      confirmDialog: false,
+      url: window.location.origin,
+      loading: true,
+      totalDesserts: 0
+    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "options", {}), _defineProperty(_ref, "billAuditDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "viewDialog", false), _defineProperty(_ref, "dialogView", true), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      truck_no: [],
+      truck: ""
+    }), _defineProperty(_ref, "fieldsEdit", {
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      truck_no: "",
+      truck: ""
+    }), _defineProperty(_ref, "fieldsConfirm", {
+      id: "",
+      receive_status: "",
+      status: "",
+      expense_head: "",
+      cost_center: ""
+    }), _defineProperty(_ref, "search_params", {
+      unit: [],
+      items: []
+    }), _defineProperty(_ref, "search", ""), _defineProperty(_ref, "headers", [{
+      text: "SL",
+      align: "center",
+      sortable: false,
+      value: "index",
+      divider: true,
+      "class": "custom-header"
+    }, {
+      text: "Supplier",
+      value: "transport_name.transport_name",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Expense Head",
+      value: "acc_head.head_name",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Cost Center",
+      value: "costcenter.hr_department_name",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Date",
+      value: "bill_of_date",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Invoice",
+      value: "invoice",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "GRN No",
+      value: "id",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Type",
+      value: "bill.bill_type",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Amount",
+      value: "amount",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Status",
+      value: "status",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Actions",
+      value: "actions",
+      align: "center",
+      sortable: false,
+      divider: true
+    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "supplierList", []), _defineProperty(_ref, "billTypeList", []), _defineProperty(_ref, "transportNameList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
   props: ["attributes"],
   created: function created() {
@@ -6830,6 +6859,28 @@ __webpack_require__.r(__webpack_exports__);
       this.modalType = "Update";
       this.modalTitle = "Edit Tracking Booking";
     },
+    expenseCostChange: function expenseCostChange() {
+      var _this = this;
+      axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+        console.log(_this.filteredData[_this.fieldsConfirm.id]);
+        if (response.data.status == "success") {
+          _this.filteredData[_this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+          _this.filteredData[_this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+          $.notify("Successfully Done!", "success");
+        } else {
+          _this.filteredData.splice(_this.fieldsConfirm.index, 1);
+          $.notify("Something Wrong !", "error");
+        }
+        _this.expenseDialog = false;
+        _this.fieldsConfirm = {
+          id: "",
+          receive_status: "",
+          status: "",
+          expense_head: "",
+          cost_center: ""
+        };
+      });
+    },
     getDataLoad: function getDataLoad() {
       this.loading = true;
       var self = this;
@@ -6842,7 +6893,7 @@ __webpack_require__.r(__webpack_exports__);
         params: {
           search: self.search,
           columns: self.headers,
-          status: [1, 2],
+          status: [1, 2, 3],
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
           page: page,
@@ -6863,6 +6914,13 @@ __webpack_require__.r(__webpack_exports__);
       this.commentBox = false;
       this.confirmButton = false;
       this.confirmDialog = false;
+    },
+    expenseCost: function expenseCost(data, k) {
+      this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.expense_head = data.expense_head;
+      this.fieldsConfirm.cost_center = data.cost_center;
+      this.fieldsConfirm.index = k;
+      this.expenseDialog = true;
     },
     selectBillStatus: function selectBillStatus(status, element) {
       if (element.target.checked && status == 2) {
@@ -6896,26 +6954,31 @@ __webpack_require__.r(__webpack_exports__);
       this.viewDialog = true;
     },
     confirmBillAudit: function confirmBillAudit(data, k) {
-      this.confirmDialog = true;
       this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.head_code = data.expense_head;
+      this.fieldsConfirm.cost_center = data.cost_center;
+      this.fieldsConfirm.amount = data.amount;
+      this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
+      this.fieldsConfirm.status = data.bill_receive_history.status;
       this.fieldsConfirm.index = k;
+      this.confirmDialog = true;
     },
     statusChange: function statusChange() {
-      var _this = this;
+      var _this2 = this;
       this.confirmDialog = false;
       axios.patch("/bill-audit/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(_this.filteredData[_this.fieldsConfirm.id]);
+        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
         if (response.data.value.status == 4) {
-          _this.filteredData.splice(_this.fieldsConfirm.index, 1);
+          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
           $.notify("Bill Audit Fail !", "error");
         } else {
-          _this.filteredData[_this.fieldsConfirm.index].status = response.data.value.status;
+          _this2.filteredData[_this2.fieldsConfirm.index].status = response.data.value.status;
           $.notify("Bill Audit Successfully Complete!", "success");
         }
-        _this.commentBox = false;
-        _this.confirmButton = false;
-        _this.confirmDialog = false;
-        _this.fieldsConfirm = {
+        _this2.commentBox = false;
+        _this2.confirmButton = false;
+        _this2.confirmDialog = false;
+        _this2.fieldsConfirm = {
           id: "",
           status: "",
           comment: "",
@@ -6924,7 +6987,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     update: function update() {
-      var _this2 = this;
+      var _this3 = this;
       this.fields.truck_no = this.tags;
       try {
         var config = {
@@ -6944,19 +7007,19 @@ __webpack_require__.r(__webpack_exports__);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("/bill-audit/" + this.fields.id, formData, config).then(function (response) {
           if (response.data.status === true) {
-            var k = _this2.fields.index;
-            _this2.filteredData[k].invoice = response.data.value.invoice;
-            _this2.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-            _this2.filteredData[k].amount = response.data.value.amount;
-            _this2.filteredData[k].remarks = response.data.value.remarks;
-            _this2.filteredData[k].file_path = response.data.value.file_path;
-            _this2.filteredData[k].truck_no = response.data.value.truck_no;
-            _this2.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
-            _this2.filteredData[k].supplier_id = response.data.value.supplier_id;
-            _this2.filteredData[k].supplier = response.data.value.supplier;
-            _this2.filteredData[k].bill = response.data.value.bill;
-            _this2.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
-            _this2.fields = {
+            var k = _this3.fields.index;
+            _this3.filteredData[k].invoice = response.data.value.invoice;
+            _this3.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
+            _this3.filteredData[k].amount = response.data.value.amount;
+            _this3.filteredData[k].remarks = response.data.value.remarks;
+            _this3.filteredData[k].file_path = response.data.value.file_path;
+            _this3.filteredData[k].truck_no = response.data.value.truck_no;
+            _this3.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+            _this3.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this3.filteredData[k].supplier = response.data.value.supplier;
+            _this3.filteredData[k].bill = response.data.value.bill;
+            _this3.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
+            _this3.fields = {
               id: "",
               invoice: "",
               bill_receive_type: "",
@@ -6968,10 +7031,10 @@ __webpack_require__.r(__webpack_exports__);
               truck: [],
               files: []
             };
-            _this2.inputField = {
+            _this3.inputField = {
               files: []
             };
-            _this2.billReceiveDialog = false;
+            _this3.billReceiveDialog = false;
             $(".close").click();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -6994,110 +7057,113 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "billFinance",
   data: function data() {
-    return {
+    var _ref;
+    return _ref = {
+      confirmButton: false,
+      commentBox: false,
+      expenseDialog: false,
+      confirmDialog: false,
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
-      options: {},
-      billRecieveDialog: false,
-      confirmDialog: false,
-      dialogDelete: false,
-      viewDialog: false,
-      dialogView: true,
-      dialog: false,
-      confirmButton: false,
-      commentBox: false,
-      modalType: "Add",
-      modalTitle: "",
-      fields: {
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        truck_no: [],
-        truck: ""
-      },
-      fieldsEdit: {
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        truck_no: "",
-        truck: ""
-      },
-      fieldsConfirm: {
-        id: "",
-        status: ""
-      },
-      search_params: {
-        unit: [],
-        items: []
-      },
-      search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Bill Date",
-        value: "bill_of_date",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Invoice",
-        value: "invoice",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "GRN No",
-        value: "id",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Bill Type",
-        value: "bill.bill_type",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Amount",
-        value: "amount",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Remarks",
-        value: "remarks",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Status",
-        value: "status",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        align: "center",
-        sortable: false,
-        divider: true
-      }],
-      tableData: [],
-      unitList: [],
-      errors: {}
-    };
+      options: {}
+    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "billRecieveDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "viewDialog", false), _defineProperty(_ref, "dialogView", true), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      truck_no: [],
+      truck: ""
+    }), _defineProperty(_ref, "fieldsEdit", {
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      truck_no: "",
+      truck: ""
+    }), _defineProperty(_ref, "fieldsConfirm", {
+      id: "",
+      receive_status: "",
+      status: "",
+      expense_head: "",
+      cost_center: ""
+    }), _defineProperty(_ref, "search_params", {
+      unit: [],
+      items: []
+    }), _defineProperty(_ref, "search", ""), _defineProperty(_ref, "headers", [{
+      text: "SL",
+      align: "center",
+      sortable: false,
+      value: "index",
+      divider: true,
+      "class": "custom-header"
+    }, {
+      text: "Supplier",
+      value: "transport_name.transport_name",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Expense Head",
+      value: "expense_head",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Cost Center",
+      value: "cost_center",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Date",
+      value: "bill_of_date",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Invoice",
+      value: "invoice",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "GRN No",
+      value: "id",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Type",
+      value: "bill.bill_type",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Amount",
+      value: "amount",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Status",
+      value: "status",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Actions",
+      value: "actions",
+      align: "center",
+      sortable: false,
+      divider: true
+    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "unitList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
   props: ["attributes"],
   created: function created() {
@@ -7160,6 +7226,37 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
+    expenseCostChange: function expenseCostChange() {
+      var _this = this;
+      axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+        console.log(_this.filteredData[_this.fieldsConfirm.id]);
+        if (response.data.status == "success") {
+          _this.filteredData[_this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+          _this.filteredData[_this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+          _this.filteredData[_this.fieldsConfirm.index].acc_head = response.data.value.acc_head;
+          _this.filteredData[_this.fieldsConfirm.index].costcenter = response.data.value.costcenter;
+          $.notify("Successfully Done!", "success");
+        } else {
+          _this.filteredData.splice(_this.fieldsConfirm.index, 1);
+          $.notify("Something Wrong !", "error");
+        }
+        _this.expenseDialog = false;
+        _this.fieldsConfirm = {
+          id: "",
+          receive_status: "",
+          status: "",
+          expense_head: "",
+          cost_center: ""
+        };
+      });
+    },
+    expenseCost: function expenseCost(data, k) {
+      this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.expense_head = data.expense_head;
+      this.fieldsConfirm.cost_center = parseInt(data.cost_center);
+      this.fieldsConfirm.index = k;
+      this.expenseDialog = true;
+    },
     uploadFile: function uploadFile(e) {
       this.file1 = e.target.files[0];
       console.log(this.file1);
@@ -7168,6 +7265,7 @@ __webpack_require__.r(__webpack_exports__);
       this.commentBox = false;
       this.confirmButton = false;
       this.confirmDialog = false;
+      this.expenseDialog = false;
     },
     selectBillStatus: function selectBillStatus(status, element) {
       if (element.target.checked && status == 2) {
@@ -7201,26 +7299,31 @@ __webpack_require__.r(__webpack_exports__);
       this.viewDialog = true;
     },
     confirmBillRecieve: function confirmBillRecieve(data, k) {
-      this.confirmDialog = true;
       this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.head_code = data.expense_head;
+      this.fieldsConfirm.cost_center = data.cost_center;
+      this.fieldsConfirm.amount = data.amount;
+      this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
+      this.fieldsConfirm.status = data.bill_receive_history.status;
       this.fieldsConfirm.index = k;
+      this.confirmDialog = true;
     },
     statusChange: function statusChange() {
-      var _this = this;
+      var _this2 = this;
       this.confirmDialog = false;
       axios.patch("/bill-finace/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(_this.filteredData[_this.fieldsConfirm.id]);
+        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
         if (response.data.value.status == 5) {
-          _this.filteredData.splice(_this.fieldsConfirm.index, 1);
+          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
           $.notify("Bill Recieve Fail", "error");
         } else {
-          _this.filteredData[_this.fieldsConfirm.index].status = response.data.value.status;
+          _this2.filteredData[_this2.fieldsConfirm.index].status = response.data.value.status;
           $.notify("Bill Pass Successfully", "success");
         }
-        _this.commentBox = false;
-        _this.confirmButton = false;
-        _this.confirmDialog = false;
-        _this.fieldsConfirm = {
+        _this2.commentBox = false;
+        _this2.confirmButton = false;
+        _this2.confirmDialog = false;
+        _this2.fieldsConfirm = {
           id: "",
           status: "",
           comment: "",
@@ -7242,135 +7345,124 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "billReceive",
   data: function data() {
-    return {
+    var _ref;
+    return _ref = {
+      confirmButton: false,
+      commentBox: false,
+      expenseDialog: false,
+      confirmDialog: false,
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
       options: {},
-      filterTypeInput: "",
-      enableExcel: false,
-      billReceiveDialog: false,
-      billReceiveHistoryDialog: false,
-      dialogDelete: false,
-      confirmDialog: false,
-      dialog: false,
-      tags: [],
-      supplierList: [],
-      dialogBranch: false,
-      permission: false,
-      modalType: "Add",
-      modalTitle: "",
-      urldata: "",
-      urldata2: "",
-      billReceiveHistoryData: "",
-      selectedBill: "",
-      inputField: {
-        from_date: "",
-        to_date: ""
-      },
-      fields: {
-        id: "",
-        invoice: "",
-        bill_receive_type: "",
-        amount: "",
-        remarks: "",
-        commercial_invoice: "",
-        truck_no: [],
-        supplier_id: "",
-        truck: ""
-      },
-      fieldsEdit: {
-        invoice: "",
-        bill_receive_type: "",
-        commercial_invoice: "",
-        amount: "",
-        remarks: "",
-        truck_no: [],
-        supplier_id: "",
-        truck: ""
-      },
-      fieldsConfirm: {
-        id: "",
-        receive_status: "",
-        status: ""
-      },
-      search_params: {
-        unit: [],
-        items: []
-      },
-      search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Supplier",
-        value: "transport_name.transport_name",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Bill Date",
-        value: "bill_of_date",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Invoice",
-        value: "invoice",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "GRN No",
-        value: "id",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Bill Type",
-        value: "bill.bill_type",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
-      }, {
-        text: "Amount",
-        value: "amount",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Remarks",
-        value: "remarks",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Status",
-        value: "status",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        align: "center",
-        sortable: false,
-        divider: true
-      }],
-      tableData: [],
-      billType: [],
-      transportNameList: []
-    };
+      filterTypeInput: ""
+    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "enableExcel", false), _defineProperty(_ref, "billReceiveDialog", false), _defineProperty(_ref, "billReceiveHistoryDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "tags", []), _defineProperty(_ref, "supplierList", []), _defineProperty(_ref, "dialogBranch", false), _defineProperty(_ref, "permission", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "urldata", ""), _defineProperty(_ref, "urldata2", ""), _defineProperty(_ref, "billReceiveHistoryData", ""), _defineProperty(_ref, "selectedBill", ""), _defineProperty(_ref, "inputField", {
+      from_date: "",
+      to_date: ""
+    }), _defineProperty(_ref, "fields", {
+      id: "",
+      invoice: "",
+      bill_receive_type: "",
+      amount: "",
+      remarks: "",
+      commercial_invoice: "",
+      truck_no: [],
+      supplier_id: "",
+      truck: ""
+    }), _defineProperty(_ref, "fieldsEdit", {
+      invoice: "",
+      bill_receive_type: "",
+      commercial_invoice: "",
+      amount: "",
+      remarks: "",
+      truck_no: [],
+      supplier_id: "",
+      truck: ""
+    }), _defineProperty(_ref, "fieldsConfirm", {
+      id: "",
+      receive_status: "",
+      status: "",
+      expense_head: "",
+      cost_center: ""
+    }), _defineProperty(_ref, "search_params", {
+      unit: [],
+      items: []
+    }), _defineProperty(_ref, "search", ""), _defineProperty(_ref, "headers", [{
+      text: "SL",
+      align: "center",
+      sortable: false,
+      value: "index",
+      divider: true,
+      "class": "custom-header"
+    }, {
+      text: "Supplier",
+      value: "transport_name.transport_name",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Expense Head",
+      value: "acc_head.head_name",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Cost Center",
+      value: "costcenter.hr_department_name",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Invoice",
+      value: "invoice",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "GRN No",
+      value: "id",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Bill Type",
+      value: "bill.bill_type",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
+      text: "Amount",
+      value: "amount",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Status",
+      value: "status",
+      align: "center",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Actions",
+      value: "actions",
+      align: "center",
+      sortable: false,
+      divider: true
+    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "billType", []), _defineProperty(_ref, "transportNameList", []), _ref;
   },
+  statusList: [{
+    key: 1,
+    value: "Yes"
+  }, {
+    key: 0,
+    value: "No"
+  }],
   props: ["attributes"],
   created: function created() {
     // this.tableData = this.attributes.billReceive;
@@ -7435,6 +7527,13 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
+    expenseCost: function expenseCost(data, k) {
+      this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.expense_head = data.expense_head;
+      this.fieldsConfirm.cost_center = data.cost_center;
+      this.fieldsConfirm.index = k;
+      this.expenseDialog = true;
+    },
     onFileChange: function onFileChange(event) {
       this.inputField.files = event.target.files;
     },
@@ -7457,6 +7556,34 @@ __webpack_require__.r(__webpack_exports__);
           self.urldata2 = "/pdfDownload?" + query;
         }
       }
+    },
+    closeButton: function closeButton() {
+      this.commentBox = false;
+      this.confirmButton = false;
+      this.confirmDialog = false;
+      this.expenseDialog = false;
+    },
+    expenseCostChange: function expenseCostChange() {
+      var _this = this;
+      axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+        console.log(_this.filteredData[_this.fieldsConfirm.id]);
+        if (response.data.status == "success") {
+          _this.filteredData[_this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+          _this.filteredData[_this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+          $.notify("Successfully Done!", "success");
+        } else {
+          _this.filteredData.splice(_this.fieldsConfirm.index, 1);
+          $.notify("Something Wrong !", "error");
+        }
+        _this.expenseDialog = false;
+        _this.fieldsConfirm = {
+          id: "",
+          receive_status: "",
+          status: "",
+          expense_head: "",
+          cost_center: ""
+        };
+      });
     },
     addTrackingBooking: function addTrackingBooking() {
       this.fields = {
@@ -7490,13 +7617,13 @@ __webpack_require__.r(__webpack_exports__);
       this.confirmDialog = true;
     },
     deleteConfirm: function deleteConfirm() {
-      var _this = this;
+      var _this2 = this;
       try {
         axios["delete"]("/bill-receive/" + this.fieldsEdit.id).then(function (response) {
           if (response.data.type === "success") {
-            var k = _this.fieldsEdit.index;
-            _this.filteredData.splice(k, 1);
-            _this.dialogDelete = false;
+            var k = _this2.fieldsEdit.index;
+            _this2.filteredData.splice(k, 1);
+            _this2.dialogDelete = false;
           }
           $.notify(response.data.message, response.data.type);
         });
@@ -7505,12 +7632,12 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     statusChange: function statusChange() {
-      var _this2 = this;
+      var _this3 = this;
       this.confirmDialog = false;
       axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
         console.log(response.data);
-        _this2.filteredData[_this2.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
-        _this2.filteredData[_this2.fieldsConfirm.index].status = response.data.value.status;
+        _this3.filteredData[_this3.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+        _this3.filteredData[_this3.fieldsConfirm.index].status = response.data.value.status;
         $.notify("Bill Send To Approval Successfully", "success");
       });
     },
@@ -7535,7 +7662,7 @@ __webpack_require__.r(__webpack_exports__);
       this.modalTitle = "Edit Tracking Booking";
     },
     update: function update() {
-      var _this3 = this;
+      var _this4 = this;
       this.fields.truck_no = this.tags;
       try {
         var config = {
@@ -7553,19 +7680,19 @@ __webpack_require__.r(__webpack_exports__);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("/bill-receive/" + this.fields.id, formData, config).then(function (response) {
           if (response.data.status === true) {
-            var k = _this3.fields.index;
-            _this3.filteredData[k].invoice = response.data.value.invoice;
-            _this3.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-            _this3.filteredData[k].amount = response.data.value.amount;
-            _this3.filteredData[k].remarks = response.data.value.remarks;
-            _this3.filteredData[k].file_path = response.data.value.file_path;
-            _this3.filteredData[k].truck_no = response.data.value.truck_no;
-            _this3.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
-            _this3.filteredData[k].supplier_id = response.data.value.supplier_id;
-            _this3.filteredData[k].supplier = response.data.value.supplier;
-            _this3.filteredData[k].bill = response.data.value.bill;
-            _this3.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
-            _this3.fields = {
+            var k = _this4.fields.index;
+            _this4.filteredData[k].invoice = response.data.value.invoice;
+            _this4.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
+            _this4.filteredData[k].amount = response.data.value.amount;
+            _this4.filteredData[k].remarks = response.data.value.remarks;
+            _this4.filteredData[k].file_path = response.data.value.file_path;
+            _this4.filteredData[k].truck_no = response.data.value.truck_no;
+            _this4.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+            _this4.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this4.filteredData[k].supplier = response.data.value.supplier;
+            _this4.filteredData[k].bill = response.data.value.bill;
+            _this4.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
+            _this4.fields = {
               id: "",
               invoice: "",
               bill_receive_type: "",
@@ -7577,10 +7704,10 @@ __webpack_require__.r(__webpack_exports__);
               truck: [],
               files: []
             };
-            _this3.inputField = {
+            _this4.inputField = {
               files: []
             };
-            _this3.billReceiveDialog = false;
+            _this4.billReceiveDialog = false;
             $(".close").click();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -7589,8 +7716,9 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
+    journalReport: function journalReport() {},
     save: function save(e) {
-      var _this4 = this;
+      var _this5 = this;
       if (this.inputField.files == null) {
         $.notify("insert file first!", "error");
       } else {
@@ -7608,11 +7736,11 @@ __webpack_require__.r(__webpack_exports__);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("bill-receive", formData, config).then(function (response) {
           if (response.data.status === true) {
-            _this4.filteredData.unshift(response.data.value);
-            _this4.billReceiveDialog = false;
+            _this5.filteredData.unshift(response.data.value);
+            _this5.billReceiveDialog = false;
             $(".close").click();
           }
-          _this4.fields = {
+          _this5.fields = {
             id: "",
             invoice: "",
             bill_receive_type: "",
@@ -7624,7 +7752,7 @@ __webpack_require__.r(__webpack_exports__);
             files: [],
             truck: []
           };
-          _this4.inputField = {
+          _this5.inputField = {
             files: []
           };
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -7651,6 +7779,9 @@ __webpack_require__.r(__webpack_exports__);
     return {
       confirmButton: false,
       commentBox: false,
+      expenseDialog: false,
+      confirmDialog: false,
+      journalConfirmDialog: false,
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
@@ -7661,7 +7792,6 @@ __webpack_require__.r(__webpack_exports__);
       billReceiveDialog: false,
       billReceiveHistoryDialog: false,
       dialogDelete: false,
-      confirmDialog: false,
       dialog: false,
       tags: [],
       supplierList: [],
@@ -7702,7 +7832,9 @@ __webpack_require__.r(__webpack_exports__);
       fieldsConfirm: {
         id: "",
         receive_status: "",
-        status: ""
+        status: "",
+        expense_head: "",
+        cost_center: ""
       },
       search_params: {
         unit: [],
@@ -7723,6 +7855,18 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
+      }, {
+        text: "Expense Head",
+        value: "expense_head",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Cost Center",
+        value: "cost_center",
+        align: "center",
+        filterable: true,
+        divider: true
       }, {
         text: "Bill Date",
         value: "bill_of_date",
@@ -7755,12 +7899,6 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Remarks",
-        value: "remarks",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
         text: "Status",
         value: "status",
         align: "center",
@@ -7772,6 +7910,13 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         sortable: false,
         divider: true
+      }],
+      statusList: [{
+        key: 1,
+        value: "Credit"
+      }, {
+        key: 0,
+        value: "Debit"
       }],
       tableData: [],
       billType: [],
@@ -7828,7 +7973,7 @@ __webpack_require__.r(__webpack_exports__);
         params: {
           search: self.search,
           columns: self.headers,
-          status: [1, 8, 2],
+          status: [1, 8, 2, 3],
           sortBy: sortBy[0],
           sortDesc: sortDesc[0],
           page: page,
@@ -7852,6 +7997,8 @@ __webpack_require__.r(__webpack_exports__);
       this.commentBox = false;
       this.confirmButton = false;
       this.confirmDialog = false;
+      this.expenseDialog = false;
+      this.journalConfirmDialog = false;
     },
     selectBillStatus: function selectBillStatus(status, element) {
       if (element.target.checked && status == 2) {
@@ -7930,8 +8077,18 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.invoice = data.invoice;
       this.fieldsEdit.index = k;
     },
+    expenseCost: function expenseCost(data, k, check) {
+      this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.expense_head = data.expense_head;
+      this.fieldsConfirm.cost_center = parseInt(data.cost_center);
+      this.fieldsConfirm.index = k;
+      this.expenseDialog = true;
+    },
     confirmBillReceive: function confirmBillReceive(data, k) {
       this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.head_code = data.expense_head;
+      this.fieldsConfirm.cost_center = data.cost_center;
+      this.fieldsConfirm.amount = data.amount;
       this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
       this.fieldsConfirm.status = data.bill_receive_history.status;
       this.fieldsConfirm.index = k;
@@ -7952,22 +8109,46 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    statusChange: function statusChange() {
+    expenseCostChange: function expenseCostChange() {
       var _this2 = this;
+      axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
+        if (response.data.status == "success") {
+          _this2.filteredData[_this2.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+          _this2.filteredData[_this2.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+          _this2.filteredData[_this2.fieldsConfirm.index].acc_head = response.data.value.acc_head;
+          _this2.filteredData[_this2.fieldsConfirm.index].costcenter = response.data.value.costcenter;
+          $.notify("Successfully Done!", "success");
+        } else {
+          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
+          $.notify("Something Wrong !", "error");
+        }
+        _this2.expenseDialog = false;
+        _this2.fieldsConfirm = {
+          id: "",
+          receive_status: "",
+          status: "",
+          expense_head: "",
+          cost_center: ""
+        };
+      });
+    },
+    statusChange: function statusChange() {
+      var _this3 = this;
       this.confirmDialog = false;
       axios.patch("/bill-grir-pass/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
-        console.log(_this2.filteredData[_this2.fieldsConfirm.id]);
+        console.log(_this3.filteredData[_this3.fieldsConfirm.id]);
         if (response.data.value.status == 9) {
-          _this2.filteredData.splice(_this2.fieldsConfirm.index, 1);
+          _this3.filteredData.splice(_this3.fieldsConfirm.index, 1);
           $.notify("GRIR Approval Fail !", "error");
         } else {
-          _this2.filteredData[_this2.fieldsConfirm.index].status = response.data.value.status;
+          _this3.filteredData[_this3.fieldsConfirm.index].status = response.data.value.status;
           $.notify("GRIR Approval Successfully Complete!", "success");
         }
-        _this2.commentBox = false;
-        _this2.confirmButton = false;
-        _this2.confirmDialog = false;
-        _this2.fieldsConfirm = {
+        _this3.commentBox = false;
+        _this3.confirmButton = false;
+        _this3.confirmDialog = false;
+        _this3.fieldsConfirm = {
           id: "",
           status: "",
           comment: "",
@@ -7976,7 +8157,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     update: function update() {
-      var _this3 = this;
+      var _this4 = this;
       this.fields.truck_no = this.tags;
       try {
         var config = {
@@ -7996,19 +8177,19 @@ __webpack_require__.r(__webpack_exports__);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("/bill-grir-pass/" + this.fields.id, formData, config).then(function (response) {
           if (response.data.status === true) {
-            var k = _this3.fields.index;
-            _this3.filteredData[k].invoice = response.data.value.invoice;
-            _this3.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
-            _this3.filteredData[k].amount = response.data.value.amount;
-            _this3.filteredData[k].remarks = response.data.value.remarks;
-            _this3.filteredData[k].file_path = response.data.value.file_path;
-            _this3.filteredData[k].truck_no = response.data.value.truck_no;
-            _this3.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
-            _this3.filteredData[k].supplier_id = response.data.value.supplier_id;
-            _this3.filteredData[k].supplier = response.data.value.supplier;
-            _this3.filteredData[k].bill = response.data.value.bill;
-            _this3.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
-            _this3.fields = {
+            var k = _this4.fields.index;
+            _this4.filteredData[k].invoice = response.data.value.invoice;
+            _this4.filteredData[k].bill_receive_type = response.data.value.bill_receive_type;
+            _this4.filteredData[k].amount = response.data.value.amount;
+            _this4.filteredData[k].remarks = response.data.value.remarks;
+            _this4.filteredData[k].file_path = response.data.value.file_path;
+            _this4.filteredData[k].truck_no = response.data.value.truck_no;
+            _this4.filteredData[k].commercial_invoice = response.data.value.commercial_invoice;
+            _this4.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this4.filteredData[k].supplier = response.data.value.supplier;
+            _this4.filteredData[k].bill = response.data.value.bill;
+            _this4.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
+            _this4.fields = {
               id: "",
               invoice: "",
               bill_receive_type: "",
@@ -8020,10 +8201,10 @@ __webpack_require__.r(__webpack_exports__);
               truck: [],
               files: []
             };
-            _this3.inputField = {
+            _this4.inputField = {
               files: []
             };
-            _this3.billReceiveDialog = false;
+            _this4.billReceiveDialog = false;
             $(".close").click();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -8052,7 +8233,7 @@ __webpack_require__.r(__webpack_exports__);
       this.viewDialog = true;
     },
     save: function save(e) {
-      var _this4 = this;
+      var _this5 = this;
       if (this.inputField.files == null) {
         $.notify("insert file first!", "error");
       } else {
@@ -8070,11 +8251,11 @@ __webpack_require__.r(__webpack_exports__);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("bill-receive", formData, config).then(function (response) {
           if (response.data.status === true) {
-            _this4.filteredData.unshift(response.data.value);
-            _this4.billReceiveDialog = false;
+            _this5.filteredData.unshift(response.data.value);
+            _this5.billReceiveDialog = false;
             $(".close").click();
           }
-          _this4.fields = {
+          _this5.fields = {
             id: "",
             invoice: "",
             bill_receive_type: "",
@@ -8086,7 +8267,7 @@ __webpack_require__.r(__webpack_exports__);
             files: [],
             truck: []
           };
-          _this4.inputField = {
+          _this5.inputField = {
             files: []
           };
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -8118,15 +8299,17 @@ __webpack_require__.r(__webpack_exports__);
       filterTypeInput: "",
       dialogDelete: false,
       dialog: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
-        bill_type: '',
-        department_id: ''
+        bill_type: "",
+        department_id: "",
+        head_code: "",
+        cost_center: ""
       },
       fieldsEdit: {
-        bill_type: '',
-        department_id: ''
+        bill_type: "",
+        department_id: ""
       },
       search: "",
       headers: [{
@@ -8134,27 +8317,41 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         sortable: false,
         value: "index",
-        //   width: "7%",
+        width: "7%",
         divider: true,
         "class": "custom-header"
       }, {
         text: "Bill Type",
         value: "bill_type",
         align: "center",
-        //   width: "20%",
+        width: "20%",
         filterable: true,
         divider: true
       }, {
         text: "Department",
         value: "department.hr_department_name",
         align: "center",
-        //   width: "20%",
+        width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Head Code",
+        value: "acc_head.head_name",
+        align: "center",
+        width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Cost Center",
+        value: "costcenter.hr_department_name",
+        align: "center",
+        width: "20%",
         filterable: true,
         divider: true
       }, {
         text: "Actions",
         value: "actions",
-        //   width: "25%",
+        width: "25%",
         align: "center",
         sortable: false,
         divider: true
@@ -8207,17 +8404,19 @@ __webpack_require__.r(__webpack_exports__);
       var _item$type;
       return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
-    addtransportName: function addtransportName() {
+    addBillType: function addBillType() {
       this.fields = {
-        id: '',
-        bill_type: '',
-        department_id: ''
+        id: "",
+        bill_type: "",
+        department_id: "",
+        head_code: "",
+        cost_center: ""
       };
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.modalTitle = "Add Bill Type";
       this.dialog = true;
     },
-    deletetransportName: function deletetransportName(data, k) {
+    deleteBillType: function deleteBillType(data, k) {
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.bill_type = data.bill_type;
@@ -8226,8 +8425,8 @@ __webpack_require__.r(__webpack_exports__);
     deleteConfirm: function deleteConfirm() {
       var _this = this;
       try {
-        axios["delete"]('/bill_tracking/setup/bill_type/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/bill_tracking/setup/bill_type/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
             _this.filteredData.splice(k, 1);
             _this.dialogDelete = false;
@@ -8238,42 +8437,40 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    addShippingDocumentRow: function addShippingDocumentRow() {
-      this.fields.document.push({
-        documents_address: ''
-      });
-    },
-    removeShippingDocumentRow: function removeShippingDocumentRow(index) {
-      if (this.fields.document.length !== 1) {
-        this.fields.document.splice(index, 1);
-      }
-    },
-    edittransportName: function edittransportName(data, k) {
+    editBillType: function editBillType(data, k) {
       this.fields.id = this.filteredData[k].id;
       this.fields.bill_type = this.filteredData[k].bill_type;
-      this.fields.department_id = this.filteredData[k].department_id !== null && parseInt(this.filteredData[k].department_id) !== 0 ? parseInt(this.filteredData[k].department_id) : '';
+      this.fields.department_id = this.filteredData[k].department_id !== null && parseInt(this.filteredData[k].department_id) !== 0 ? parseInt(this.filteredData[k].department_id) : "";
+      this.fields.head_code = this.filteredData[k].head_code;
+      this.fields.cost_center = parseInt(this.filteredData[k].cost_center);
       this.fields.index = k;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Bill Type";
       this.dialog = true;
     },
     update: function update() {
       var _this2 = this;
       try {
-        axios.patch('/bill_tracking/setup/bill_type/' + this.fields.id, this.fields).then(function (response) {
+        axios.patch("/bill_tracking/setup/bill_type/" + this.fields.id, this.fields).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fields.index;
             _this2.filteredData[k].bill_type = response.data.value.bill_type;
             _this2.filteredData[k].department = response.data.value.department;
             _this2.filteredData[k].department_id = response.data.value.department_id;
+            _this2.filteredData[k].head_code = response.data.value.head_code;
+            _this2.filteredData[k].cost_center = response.data.value.cost_center;
+            _this2.filteredData[k].acc_head = response.data.value.acc_head;
+            _this2.filteredData[k].costcenter = response.data.value.costcenter;
             _this2.fields = {
-              id: '',
-              bill_type: '',
-              department_id: ''
+              id: "",
+              bill_type: "",
+              department_id: "",
+              head_code: "",
+              cost_center: ""
             };
             _this2.dialog = false;
           }
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -8285,13 +8482,15 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.status === true) {
           _this3.filteredData.unshift(response.data.value);
           _this3.fields = {
-            id: '',
-            bill_type: '',
-            department_id: ''
+            id: "",
+            bill_type: "",
+            department_id: "",
+            head_code: "",
+            cost_center: ""
           };
           _this3.dialog = false;
         }
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     }
   }
@@ -51522,6 +51721,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       supplierModal: false,
       dialogDelete: false,
       dialog: false,
+      editStatusDialog: false,
       modalType: 'Add',
       modalTitle: '',
       step1: true,
@@ -51529,6 +51729,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       step3: false,
       step4: false,
       step5: false,
+      fieldsConfirm: {
+        status: '',
+        id: '',
+        sup_name: '',
+        index: ''
+      },
       fields: {
         id: "",
         cnt_id: "",
@@ -51590,6 +51796,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       bank_guarantee: "",
       types: ["Foreign", "Local"],
       search: "",
+      statusList: [{
+        key: 1,
+        value: "Active"
+      }, {
+        key: 0,
+        value: "Inactive"
+      }],
       headers: [{
         text: "SL",
         align: "center",
@@ -51639,6 +51852,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         align: "center",
         //   width: "25%",
         filterable: false,
+        divider: true
+      }, {
+        text: "Status",
+        value: "status",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
         divider: true
       }, {
         text: "Actions",
@@ -51893,15 +52113,39 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return console.log(err);
       });
     },
-    editItem: function editItem(data, k) {
+    // Route::get('supplier_status_change/{id}', 'SupplierController@statusChange');
+    statusChange: function statusChange(data, k) {
+      this.fieldsConfirm.id = data.sup_id;
+      this.fieldsConfirm.status = parseInt(data.status);
+      this.fieldsConfirm.sup_name = data.sup_name;
+      this.fieldsConfirm.index = k;
+      this.editStatusDialog = true;
+    },
+    statusChangeMethod: function statusChangeMethod() {
       var _this3 = this;
+      try {
+        axios.patch("/merch/setup/supplier_status_change/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
+          if (response.data.status === true) {
+            _this3.filteredData[_this3.fieldsConfirm.index].status = response.data.value.status;
+            _this3.editStatusDialog = false;
+            $.notify('Successfully Status Updated !!', 'success');
+          } else {
+            $.notify('Something Worng..!!!', 'error');
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    editItem: function editItem(data, k) {
+      var _this4 = this;
       this.errors = {};
       try {
         axios.get('/merch/setup/supplier/' + data.sup_id + '/edit').then(function (response) {
           if (response.data.status === true) {
             var _ref3;
             // this.fields.index = k;
-            _this3.fields = {
+            _this4.fields = {
               id: response.data.supplier.id,
               cnt_id: parseInt(response.data.supplier.cnt_id),
               sup_name: response.data.supplier.sup_name,
@@ -51954,18 +52198,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
               index: k
             };
             if (response.data.supplier_bank) {
-              _this3.branchList();
+              _this4.branchList();
             }
-            _this3.supplier_photo = "";
-            _this3.bank_guarantee = "";
-            _this3.step1 = true;
-            _this3.step2 = false;
-            _this3.step3 = false;
-            _this3.step4 = false;
-            _this3.step5 = false;
-            _this3.modalType = 'Edit';
-            _this3.modalTitle = "Edit ".concat(_this3.fields.sup_name);
-            _this3.supplierModal = true;
+            _this4.supplier_photo = "";
+            _this4.bank_guarantee = "";
+            _this4.step1 = true;
+            _this4.step2 = false;
+            _this4.step3 = false;
+            _this4.step4 = false;
+            _this4.step5 = false;
+            _this4.modalType = 'Edit';
+            _this4.modalTitle = "Edit ".concat(_this4.fields.sup_name);
+            _this4.supplierModal = true;
           } else {
             $.notify(response.data.message, 'error');
           }
@@ -51975,7 +52219,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     update: function update() {
-      var _this4 = this;
+      var _this5 = this;
       var config = {
         headers: {
           'content-type': 'multipart/form-data'
@@ -51996,33 +52240,33 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.errors = {};
       axios.post("/merch/setup/supplier-update", formData, config).then(function (response) {
         if (response.data.status === true) {
-          var k = _this4.fields.index;
-          _this4.filteredData[k].sup_name = response.data.value.sup_name;
-          _this4.filteredData[k].sup_email = response.data.value.sup_email;
-          _this4.filteredData[k].phone = response.data.value.phone;
-          _this4.filteredData[k].mobile = response.data.value.mobile;
-          _this4.filteredData[k].sup_type = response.data.value.sup_type;
-          _this4.filteredData[k].cnt_name = response.data.value.cnt_name;
+          var k = _this5.fields.index;
+          _this5.filteredData[k].sup_name = response.data.value.sup_name;
+          _this5.filteredData[k].sup_email = response.data.value.sup_email;
+          _this5.filteredData[k].phone = response.data.value.phone;
+          _this5.filteredData[k].mobile = response.data.value.mobile;
+          _this5.filteredData[k].sup_type = response.data.value.sup_type;
+          _this5.filteredData[k].cnt_name = response.data.value.cnt_name;
           // this.filteredData[k].tin = response.data.value.tin;
           // this.filteredData[k].trade = response.data.value.trade;
           // this.filteredData[k].bin = response.data.value.bin;
           // this.filteredData[k].vat = response.data.value.vat;
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-          _this4.supplierModal = false;
+          _this5.supplierModal = false;
         } else {
-          _this4.errors = response.data.errors;
-          console.log(_this4.errors);
+          _this5.errors = response.data.errors;
+          console.log(_this5.errors);
         }
       })["catch"](function (err) {
         return console.log(err);
       });
     },
     viewItem: function viewItem(data) {
-      var _this5 = this;
+      var _this6 = this;
       try {
         axios.get('/merch/setup/supplier/' + data.sup_id).then(function (response) {
           if (response.data.status === true) {
-            _this5.viewData = response.data.value;
+            _this6.viewData = response.data.value;
           }
         })["catch"](function (err) {
           return console.log(err);
@@ -52038,13 +52282,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.index = k;
     },
     deleteConfirm: function deleteConfirm() {
-      var _this6 = this;
+      var _this7 = this;
       try {
         axios["delete"]('/merch/setup/supplier/delete/' + this.fields.id).then(function (response) {
           if (response.data.status === true) {
-            var k = _this6.fields.index;
-            _this6.filteredData.splice(k, 1);
-            _this6.dialogDelete = false;
+            var k = _this7.fields.index;
+            _this7.filteredData.splice(k, 1);
+            _this7.dialogDelete = false;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
@@ -65192,7 +65436,7 @@ var render = function render() {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "",
-            "data-original-title": "Bill Recieve Completed"
+            "data-original-title": "Completed"
           }
         }, [_c("i", {
           staticClass: "las la-check-circle text-green f-25"
@@ -65208,15 +65452,28 @@ var render = function render() {
         })])];
       }
     }, {
-      key: "item.index",
+      key: "item.supplier",
       fn: function fn(_ref2) {
         var item = _ref2.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.transport_name ? item.transport_name.transport_name : ""))])];
+      }
+    }, {
+      key: "item.index",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref3) {
-        var item = _ref3.item;
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
         return [_c("a", {
           staticClass: "btn btn-xs text-white article-update btn-info",
           on: {
@@ -65395,7 +65652,7 @@ var render = function render() {
     on: {
       click: _vm.closeButton
     }
-  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.expenseDialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -65417,6 +65674,136 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_vm._m(5), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.expense_head,
+      expression: "fieldsConfirm.expense_head"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "expense-head",
+      placeholder: "Expense Head",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.expense_head
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "expense_head", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense-head"
+    }
+  }, [_vm._v("Expense Head")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.cost_center,
+      expression: "fieldsConfirm.cost_center"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "cost-center",
+      placeholder: "Cost Center",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.cost_center
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "cost_center", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cost-center"
+    }
+  }, [_vm._v("Cost Center")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.expenseCostChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.closeButton
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(6), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -65538,6 +65925,14 @@ var staticRenderFns = [function () {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
+  }, [_vm._v("Edit")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
   }, [_vm._v("Bill Receive Approval")])]);
 }];
 render._withStripped = true;
@@ -65629,12 +66024,12 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "las la-check-circle text-green f-25"
-        })]) : item.status == 4 ? _c("a", {
+        })]) : _c("a", {
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "",
-            "data-original-title": "Bill Recieve Unfinished"
+            "data-original-title": "Bill Recieve Cencel"
           },
           on: {
             click: function click($event) {
@@ -65643,35 +66038,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "lar la-times-circle text-red f-25"
-        })]) : item.status == 5 ? _c("a", {
-          attrs: {
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "",
-            "data-original-title": "Bill Recieve Unfinished"
-          },
-          on: {
-            click: function click($event) {
-              _vm.statusChange(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "lar la-times-circle text-red f-25"
-        })]) : item.status == 1 ? _c("a", {
-          attrs: {
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "",
-            "data-original-title": "Bill Recieve Completed"
-          },
-          on: {
-            click: function click($event) {
-              _vm.statusChange(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "las la-check-circle text-green f-25"
-        })]) : _vm._e()];
+        })])];
       }
     }, {
       key: "item.index",
@@ -65680,9 +66047,22 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
-      key: "item.actions",
+      key: "item.supplier",
       fn: function fn(_ref3) {
         var item = _ref3.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.transport_name ? item.transport_name.transport_name : ""))])];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-warning text-white",
           on: {
@@ -65839,6 +66219,136 @@ var render = function render() {
     on: {
       click: _vm.closeButton
     }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.expenseDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(5), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.expense_head,
+      expression: "fieldsConfirm.expense_head"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "expense-head",
+      placeholder: "Expense Head",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.expense_head
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "expense_head", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense-head"
+    }
+  }, [_vm._v("Expense Head")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.cost_center,
+      expression: "fieldsConfirm.cost_center"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "cost-center",
+      placeholder: "Cost Center",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.cost_center
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "cost_center", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cost-center"
+    }
+  }, [_vm._v("Cost Center")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.expenseCostChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.closeButton
+    }
   }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal",
     attrs: {
@@ -65865,7 +66375,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "300px"
     }
-  }, [_vm._m(5), _vm._v(" "), _c("div", {
+  }, [_vm._m(6), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
@@ -66163,7 +66673,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(6), _vm._v(" "), _c("form", {
+  }, [_vm._m(7), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -66281,6 +66791,14 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Edit")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
   return _c("button", {
     staticClass: "close",
     attrs: {
@@ -66369,9 +66887,48 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
-      key: "item.status",
+      key: "item.supplier",
       fn: function fn(_ref2) {
         var item = _ref2.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.transport_name ? item.transport_name.transport_name : ""))])];
+      }
+    }, {
+      key: "item.expense_head",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.acc_head != null ? item.acc_head.head_name : ""))])];
+      }
+    }, {
+      key: "item.cost_center",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.costcenter != null ? item.costcenter.hr_department_name : ""))])];
+      }
+    }, {
+      key: "item.status",
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [item.status == 3 ? _c("a", {
           staticClass: "btn btn-xs btn-primary text-white",
           on: {
@@ -66413,8 +66970,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref3) {
-        var item = _ref3.item;
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("a", {
           staticClass: "btn btn-xs text-white article-update btn-info",
           on: {
@@ -66562,7 +67119,7 @@ var render = function render() {
     on: {
       click: _vm.closeButton
     }
-  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.expenseDialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -66584,6 +67141,120 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_vm._m(5), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.accountHead,
+      label: "head_name",
+      reduce: function reduce(account_head) {
+        return account_head.head_code;
+      },
+      placeholder: "Choose Head Code..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.expense_head,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "expense_head", $$v);
+      },
+      expression: "fieldsConfirm.expense_head"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense-head"
+    }
+  }, [_vm._v("Expense Head")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.department,
+      label: "hr_department_name",
+      reduce: function reduce(hr_department_name) {
+        return hr_department_name.hr_department_id;
+      },
+      placeholder: "Choose Department..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.cost_center,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "cost_center", $$v);
+      },
+      expression: "fieldsConfirm.cost_center"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cost-center"
+    }
+  }, [_vm._v("Cost Center")])], 1)])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.expenseCostChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.closeButton
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(6), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -66705,6 +67376,14 @@ var staticRenderFns = [function () {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
+  }, [_vm._v("Edit")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
   }, [_vm._v("Bill Recieve Finance")])]);
 }];
 render._withStripped = true;
@@ -66735,129 +67414,11 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row p-2"
   }, [_c("div", {
-    staticClass: "col-2"
-  }, [_c("a", {
-    staticClass: "btn btn-sm btn-info hidden-print",
-    attrs: {
-      href: _vm.urldata,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Excel Download"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o"
-  })]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-danger hidden-print",
-    attrs: {
-      href: _vm.urldata2,
-      target: "_blank",
-      id: "excel",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "PDF Download"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-pdf-o"
-  })]), _vm._v(" "), _vm.enableExcel ? _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.from_date,
-      expression: "inputField.from_date"
-    }],
-    staticClass: "report_date datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "from_date",
-      placeholder: "Y-m-d",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.from_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "from_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "from_date"
-    }
-  }, [_vm._v("From Date")])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-2"
-  }, [_vm.enableExcel ? _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.to_date,
-      expression: "inputField.to_date"
-    }],
-    staticClass: "report_date datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "to_date",
-      placeholder: "Y-m-d",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.to_date
-    },
-    on: {
-      change: _vm.setToDate,
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "to_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "to_date"
-    }
-  }, [_vm._v("To Date")])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-2"
-  }, [_vm.enableExcel ? _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.from_date,
-      expression: "inputField.from_date"
-    }],
-    staticClass: "report_date datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "from_date",
-      placeholder: "Y-m-d",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.from_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "from_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "from_date"
-    }
-  }, [_vm._v("From Date")])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-4 text-right"
+    staticClass: "col-6"
   }), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 text-right"
+    staticClass: "col-3 text-right"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 text-right"
   }, [_c("button", {
     staticClass: "btn btn-primary btn-sm",
     on: {
@@ -66932,6 +67493,48 @@ var render = function render() {
             "data-placement": "top",
             title: "",
             "data-original-title": "Warning for approval"
+          },
+          on: {
+            click: function click($event) {
+              _vm.billReceiveHistory(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "las la-exclamation-triangle text-yellow f-25"
+        })]) : _vm._e(), _vm._v(" "), item.status == 7 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Approval Cancel"
+          },
+          on: {
+            click: function click($event) {
+              _vm.billReceiveHistory(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "las la-times-circle text-red f-25"
+        })]) : _vm._e(), _vm._v(" "), item.status == 8 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Pending for grir pass"
+          },
+          on: {
+            click: function click($event) {
+              _vm.billReceiveHistory(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "las la-times-circle text-red f-25"
+        })]) : _vm._e(), _vm._v(" "), item.status == 9 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            title: "",
+            "data-original-title": "Grir pass Cancel"
           },
           on: {
             click: function click($event) {
@@ -67043,7 +67646,15 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "fa fa-trash"
-        })]) : _vm._e(), _vm._v(" "), item.file_path ? _c("a", {
+        })]) : _vm._e(), _vm._v(" "), _c("a", {
+          staticClass: "btn btn-xs btn-danger text-white",
+          attrs: {
+            target: "_blank",
+            href: "billReceive/jounal-report/" + item.id
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-file-text"
+        })]), _vm._v(" "), item.file_path ? _c("a", {
           staticClass: "btn btn-xs text-white article-update btn-success hidden-print",
           attrs: {
             type: "button",
@@ -67473,6 +68084,136 @@ var render = function render() {
         _vm.confirmDialog = false;
       }
     }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.expenseDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(3), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.expense_head,
+      expression: "fieldsConfirm.expense_head"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "expense-head",
+      placeholder: "Expense Head",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.expense_head
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "expense_head", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense-head"
+    }
+  }, [_vm._v("Expense Head")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsConfirm.cost_center,
+      expression: "fieldsConfirm.cost_center"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "cost-center",
+      placeholder: "Cost Center",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fieldsConfirm.cost_center
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsConfirm, "cost_center", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cost-center"
+    }
+  }, [_vm._v("Cost Center")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.expenseCostChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.closeButton
+    }
   }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.billReceiveHistoryDialog ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
@@ -67530,7 +68271,7 @@ var render = function render() {
     staticStyle: {
       height: "calc(100% - 10px)"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("div", {
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("ul", {
     staticClass: "iq-timeline"
@@ -67595,7 +68336,7 @@ var render = function render() {
       staticClass: "d-inline-block w-100 text-danger"
     }, [_vm._v(_vm._s(history.comment))]) : _c("div", {
       staticClass: "d-inline-block w-100 text-success"
-    }, [_vm._v(_vm._s(history.comment))]), _vm._v(" "), _c("b")]);
+    }, [_vm._v(_vm._s(history.comment))])]);
   }), 0)])])])])])])]) : _vm._e()]);
 };
 var staticRenderFns = [function () {
@@ -67634,6 +68375,14 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "col-12 text-center"
   }, [_c("h4", [_vm._v("Do you want to send for approval?")])])])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Edit")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -67734,19 +68483,49 @@ var render = function render() {
         })])];
       }
     }, {
-      key: "item.actions",
+      key: "item.supplier",
       fn: function fn(_ref3) {
         var item = _ref3.item;
         return [_c("a", {
-          staticClass: "btn btn-xs btn-warning text-white",
+          staticClass: "btn btn-xs btn-link",
           on: {
             click: function click($event) {
-              _vm.editbillReceive(item, _vm.tableData.indexOf(item));
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
             }
           }
-        }, [_c("i", {
-          staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]), _vm._v(" "), _c("a", {
+        }, [_vm._v(_vm._s(item.transport_name.transport_name))])];
+      }
+    }, {
+      key: "item.expense_head",
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.acc_head != null ? item.acc_head.head_name : ""))])];
+      }
+    }, {
+      key: "item.cost_center",
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.expenseCost(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.costcenter != null ? item.costcenter.hr_department_name : ""))])];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
+        return [_c("a", {
           staticClass: "btn btn-xs text-white article-update btn-info",
           on: {
             click: function click($event) {
@@ -68227,7 +69006,7 @@ var render = function render() {
     on: {
       click: _vm.closeButton
     }
-  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.expenseDialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -68249,6 +69028,390 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_vm._m(6), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.accountHead,
+      label: "head_name",
+      reduce: function reduce(account_head) {
+        return account_head.head_code;
+      },
+      placeholder: "Choose Head Code..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.expense_head,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "expense_head", $$v);
+      },
+      expression: "fieldsConfirm.expense_head"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense-head"
+    }
+  }, [_vm._v("Expense Head")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.department,
+      label: "hr_department_name",
+      reduce: function reduce(hr_department_name) {
+        return hr_department_name.hr_department_id;
+      },
+      placeholder: "Choose Department..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.cost_center,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "cost_center", $$v);
+      },
+      expression: "fieldsConfirm.cost_center"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cost-center"
+    }
+  }, [_vm._v("Cost Center")])], 1)])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.expenseCostChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.closeButton
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.journalConfirmDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(7), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.accountHead,
+      label: "head_name",
+      reduce: function reduce(account_head) {
+        return account_head.head_code;
+      },
+      placeholder: "Choose Head Code..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.expense_head,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "expense_head", $$v);
+      },
+      expression: "fieldsConfirm.expense_head"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense-head"
+    }
+  }, [_vm._v("Head Code")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.department,
+      label: "hr_department_name",
+      reduce: function reduce(hr_department_name) {
+        return hr_department_name.hr_department_id;
+      },
+      placeholder: "Choose Department..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.cost_center,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "cost_center", $$v);
+      },
+      expression: "fieldsConfirm.cost_center"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cost-center"
+    }
+  }, [_vm._v("Cost Center")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.statusList,
+      label: "value",
+      reduce: function reduce(expense) {
+        return expense.key;
+      },
+      placeholder: "Choose Expense..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.expense,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "expense", $$v);
+      },
+      expression: "fieldsConfirm.expense"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense"
+    }
+  }, [_vm._v("Expense")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.statusList,
+      label: "value",
+      reduce: function reduce(grir) {
+        return grir.key;
+      },
+      placeholder: "Choose GRIR..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.gr_ir,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "gr_ir", $$v);
+      },
+      expression: "fieldsConfirm.gr_ir"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "grir"
+    }
+  }, [_vm._v("GRIR")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.commercial_invoice,
+      expression: "fields.commercial_invoice"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "expense_amount",
+      placeholder: "Expense Amount",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.commercial_invoice
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "commercial_invoice", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "expense_amount"
+    }
+  }, [_vm._v("Expense Amount")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.commercial_invoice,
+      expression: "fields.commercial_invoice"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "grir_amount",
+      placeholder: "GRIR Amount",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.commercial_invoice
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "commercial_invoice", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "grir_amount"
+    }
+  }, [_vm._v("GRIR Amount")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.remarks,
+      expression: "fields.remarks"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      rows: "1",
+      id: "remarks"
+    },
+    domProps: {
+      value: _vm.fields.remarks
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "remarks", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "remarks"
+    }
+  }, [_vm._v("Remarks")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Confirm"
+    },
+    on: {
+      click: _vm.expenseCostChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Close"
+    },
+    on: {
+      click: _vm.closeButton
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(8), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -68359,13 +69522,13 @@ var staticRenderFns = [function () {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("Bill Receive Approval")])]);
+  }, [_vm._v("GR/IR")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col-3 text-right"
-  }, [_c("b", [_vm._v("Bill Approval   : ")])]);
+  }, [_c("b", [_vm._v("GR/IR   : ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -68382,6 +69545,22 @@ var staticRenderFns = [function () {
   }, [_c("b", {
     staticClass: "text-danger"
   }, [_vm._v("Fail ")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Edit")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Journal")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -68421,7 +69600,7 @@ var render = function render() {
   }, [_c("button", {
     staticClass: "btn btn-primary btn-sm",
     on: {
-      click: _vm.addtransportName
+      click: _vm.addBillType
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
@@ -68455,256 +69634,20 @@ var render = function render() {
       search: _vm.search
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                    " + _vm._s(header.text) + "\n                                    "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                            mdi-filter\n                                        ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
+      fn: function fn(_ref) {
+        var item = _ref.item;
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
             click: function click($event) {
-              _vm.edittransportName(item, _vm.tableData.indexOf(item));
+              _vm.editBillType(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -68713,7 +69656,7 @@ var render = function render() {
           staticClass: "btn btn-xs btn-danger text-white",
           on: {
             click: function click($event) {
-              _vm.deletetransportName(item, _vm.tableData.indexOf(item));
+              _vm.deleteBillType(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -68757,7 +69700,7 @@ var render = function render() {
     staticStyle: {
       display: "block",
       "padding-left": "0px",
-      background: "rgba(0,0,0,0.5)",
+      background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
     },
     attrs: {
@@ -68807,7 +69750,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -68837,7 +69780,57 @@ var render = function render() {
     attrs: {
       "for": "bill_type"
     }
-  }, [_vm._v("Bill Type")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bill Type")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.accountHead,
+      label: "head_name",
+      reduce: function reduce(account_head) {
+        return account_head.head_code;
+      },
+      placeholder: "Choose Head Code..."
+    },
+    model: {
+      value: _vm.fields.head_code,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "head_code", $$v);
+      },
+      expression: "fields.head_code"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "head_code"
+    }
+  }, [_vm._v("Head Code")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.department,
+      label: "hr_department_name",
+      reduce: function reduce(hr_department_name) {
+        return hr_department_name.hr_department_id;
+      },
+      placeholder: "Choose Department..."
+    },
+    model: {
+      value: _vm.fields.cost_center,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "cost_center", $$v);
+      },
+      expression: "fields.cost_center"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "department"
+    }
+  }, [_vm._v("Cost Center")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
@@ -68875,7 +69868,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
+  }, [_vm._v(_vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])]) : _vm._e()])]);
 };
 var staticRenderFns = [];
 render._withStripped = true;
@@ -185803,9 +186796,41 @@ var render = function render() {
         return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
       }
     }, {
-      key: "item.actions",
+      key: "item.status",
       fn: function fn(_ref2) {
         var item = _ref2.item;
+        return [item.status == 0 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            "data-original-title": "Inactive"
+          },
+          on: {
+            click: function click($event) {
+              _vm.statusChange(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "lar la-times-circle text-red f-25"
+        })]) : _vm._e(), _vm._v(" "), item.status == 1 ? _c("a", {
+          attrs: {
+            "data-toggle": "tooltip",
+            "data-placement": "top",
+            "data-original-title": "Active"
+          },
+          on: {
+            click: function click($event) {
+              _vm.statusChange(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "las la-check-circle text-green f-25"
+        })]) : _vm._e()];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [_vm.attributes.edit ? _c("a", {
           staticClass: "btn btn-xs btn-primary text-white",
           on: {
@@ -187550,7 +188575,96 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-check-circle"
-  }), _vm._v("Yes")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1)], 1);
+  }), _vm._v("Yes")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _vm.editStatusDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(6), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.statusList,
+      label: "value",
+      reduce: function reduce(status) {
+        return status.key;
+      },
+      placeholder: "Choose Status..."
+    },
+    model: {
+      value: _vm.fieldsConfirm.status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsConfirm, "status", $$v);
+      },
+      expression: "fieldsConfirm.status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "status"
+    }
+  }, [_vm._v("Status")])], 1)])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Confirm"
+    },
+    on: {
+      click: _vm.statusChangeMethod
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Close"
+    },
+    on: {
+      click: function click($event) {
+        _vm.editStatusDialog = false;
+      }
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -187610,6 +188724,14 @@ var staticRenderFns = [function () {
   }, [_c("h3", {
     staticClass: "mb-1 border-left-heading"
   }, [_vm._v("Item:")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Edit Status")])]);
 }];
 render._withStripped = true;
 
@@ -206473,7 +207595,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                                " + _vm._s(data.color_name) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                                " + _vm._s(data.qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                " + _vm._s(data.garment_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -206483,7 +207605,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                                " + _vm._s(data.available_qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                " + _vm._s(data.qty) + "\n                                            ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -243686,7 +244808,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

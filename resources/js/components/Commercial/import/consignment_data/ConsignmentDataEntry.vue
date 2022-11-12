@@ -1149,7 +1149,21 @@
                                     >
                                         <thead>
                                             <tr class="sticky-top" style="background: aliceblue;">
-                                                <th scope="col"></th>
+                                                <th scope="col">
+                                                    <input
+                                                        type="checkbox"
+                                                        id="check"
+                                                        v-model="
+                                                            check_all_pi
+                                                        "
+                                                        :value="false"
+                                                        @change="
+                                                            check_all_pi_data(
+                                                                pi_information
+                                                            )
+                                                        "
+                                                    />
+                                                </th>
                                                 <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
                                                 <th scope="col">Size</th>
@@ -1349,6 +1363,7 @@ export default {
             totalPiInputedQtyCheck: false,
             totalPiInputedValueCheck: false,
             totalPiValue: "",
+            check_all_pi: false,
             totalPiQuantity: 0,
             total_inputed_qty: 0,
             total_inputed_value: 0,
@@ -1485,6 +1500,7 @@ export default {
             this.inputField.container.splice(index, 1);
         },
         addPiInfo() {
+            this.check_all_pi = false;
             // this.pi_input.inv_no = "";
             // this.pi_input.inv_date = "";
             this.pi_input.pi_no = "";
@@ -1662,7 +1678,7 @@ export default {
                 totalValue += val.value ? parseFloat(val.value) : 0;
             });
             this.totalPiQuantity = totalQty;
-            this.totalPiValue = totalValue;
+            this.totalPiValue = totalValue.toFixed(2);
             this.checkPiQtyAndInputedQty();
             this.checkPiValueAndInputedValue();
         },
@@ -1985,6 +2001,49 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+        },
+        check_all_pi_data(pi_information){
+            let u_price = 0;
+            let pi_qty = 0;
+            let f_qty = 0;
+            let value = 0;
+            let total_inv_value = 0;
+
+            if(this.check_all_pi){
+                Object.values(pi_information).forEach(function (val) {
+                    
+                    val.check=true;
+                
+                
+                    if(val.qty==null){
+                        val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                    }
+                    u_price += val.pi_unit_price
+                        ? parseFloat(val.pi_unit_price)
+                        : 0;
+                    pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
+                    f_qty += val.qty ? parseFloat(val.qty) : 0;
+                    value += val.pi_value ? parseFloat(val.pi_value) : 0;
+                    total_inv_value +=
+                        (val.pi_unit_price
+                            ? parseFloat(val.pi_unit_price)
+                            : 0) * (val.qty ? parseFloat(val.qty) : 0);
+                });
+            }else{
+                Object.values(pi_information).forEach(function (val) {
+                    
+                    val.check=false;
+                
+                });
+
+            }
+            this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
+            this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
+            this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+
+            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
+            this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+
         },
         calculatePiInfo(pi_information) {
             let u_price = 0;

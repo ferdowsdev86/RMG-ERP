@@ -760,6 +760,93 @@ class SupplierController extends Controller
         
     }
 
+    public function statusChange(Request $request,$id)
+    {
+       
+      
+
+
+        $data['status'] = false;
+        DB::beginTransaction();
+        try {
+            DB::table("mr_supplier")
+            ->where("sup_id",$id)
+            ->update([
+              "status" => $request->status,
+             
+            ]);
+            $data['value'] =  DB::table("mr_supplier")->where("sup_id",$id)->first();
+            $data['status'] = true;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        
+        return response()->json($data);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        SupplierPaymentTerm::findOrFail($value->id)->update([
+            'mr_supplier_id' => $supplier->sup_id,
+            'type' => $value->type,
+            'payment_term_id' => $value->term, 
+            'payment_percent' => $value->percentage, 
+            'day_duration' => $value->days,
+            'updated_by'=>auth()->user()->id,
+            'updated_at' => date('Y-m-d H:i:s')
+        ]);
+       
+        
+    }
+
     public function store(Request $request)
     {
 

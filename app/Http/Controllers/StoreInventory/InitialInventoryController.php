@@ -71,16 +71,14 @@ class InitialInventoryController extends Controller
     {
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $total_roll_qty = 0;
             $total_receive_qty = 0;
             if($request->mr_cat_id == 1)
             {
-                foreach ($request->item_data as $item) {
-                    foreach ($item['invoice_details'] as $invoice_details) {
-                        $total_roll_qty += $invoice_details['receive_qty'];
-                        $total_receive_qty += $invoice_details['receive_qty'];
-                    }
+                foreach ($request->pi_data as $item) {
+                    $total_roll_qty += $item['receive_qty'];
+                    $total_receive_qty += $item['receive_qty'];
                 }
             }
 
@@ -96,27 +94,24 @@ class InitialInventoryController extends Controller
                 ]);
             $insId = $inspection->id;
 
-            foreach ($request->item_data as $item) {
-                foreach ($item['invoice_details'] as $details) {
+            foreach ($request->pi_data as $details) {
                     // $total_receive_qty += $item['qty'] ?? 0;
                     // $total_roll_qty += $item['roll_qty'] ?? 0;
 
                     $st_child_data = GateInDetails::updateOrCreate(
                         ['gate_in_id' => $request->id, 'import_master_id' => $request->import_master_id,
-                        'clr_id' => $details['clr_id'],'mr_cat_item_id' => $item['mr_cat_item_id'],
-                        'order_id' => $details['order_id']],
-
+                        'import_child_details_id' => $details['id']],
                         [
-                            // 'cm_pi_details_id' => $item['cm_pi_details_id'],
+                            'gate_in_id' => $request->id,
+                            'import_master_id' => $request->import_master_id,
                             'clr_id' => $details['clr_id'],
-                            // 'pi_unit_price' => $item['pi_unit_price'],
+                            'import_child_details_id' => $details['id'],
                             'import_child_pi_qty' => $details['pi_qty'],
                             'receive_qty' => $details['receive_qty'] ?? 0,
-                            'pi_uom_id' => $details['uom_id'],
+                            'pi_uom_id' => $details['pi_uom_id'],
                             'roll_qty' => $details['receive_qty'] ?? 0,
                             'mr_cat_item_id' => $item['mr_cat_item_id'] ?? null,
                             'order_id' => $details['order_id'] ?? null,
-                            'art_id' => $details['art_id'] ?? null,
                         ]);
                     if ($request->mr_cat_id != 1) {
                         DB::table('mbm_store_inventory.st_accessories_inspection')->updateOrInsert(
@@ -127,7 +122,6 @@ class InitialInventoryController extends Controller
                                 'acc_code' => substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd'),
                             ]);
                     }
-                }
             }
             DB::table('mbm_store_inventory.gate_in')->where('id', $request->id)
             ->update(['width' => $request->width, 'total_roll_qty' => $total_roll_qty,
@@ -147,51 +141,6 @@ class InitialInventoryController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 
     public function get_pi_info($import_master_id, $gate_id)
@@ -215,57 +164,96 @@ class InitialInventoryController extends Controller
 
             $gate_in_details =  DB::table('mbm_store_inventory.gate_in_details')->where('gate_in_id', $gate_id)->get();
 
-            $items  = DB::table('mbmcomm.import_child_item_details as icd')
+            $pi_data  = collect(DB::table('mbmcomm.import_child_item_details as icd')
             ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
+            ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
             ->where('icd.import_id',$gate_in_data->import_master_id)
-            ->select('icd.*','i.item_name')
-            ->get();
-
-            $item_details = DB::table('mbmcomm.import_child_pi as icp')
-            ->leftJoin('mr_material_color as c', 'icp.clr_id', 'c.clr_id')
-            ->leftJoin('mr_supplier_shades as s', 'icp.shade_id', 's.id')
-            ->leftJoin('mr_thread_brand as b', 'icp.brand', 'b.id')
-            ->leftJoin('mr_tex_count as tx', 'icp.tex_id', 'tx.id')
-            ->leftJoin('cm_pi_details as j', 'icp.cm_pi_details_id', 'j.id')
-            ->leftJoin('mr_article as k', 'j.art_id', 'k.id')
-            // ->leftJoin('mr_purchase_order as mpo', 'icp.po_id', '=','mpo.po_id')
-            ->leftJoin('mr_tape_color as t', 'icp.tape_id', 't.id')
-            ->select('icp.*','c.clr_name','s.shade_name','b.name as brand','tx.tex_name','tx.length','j.art_id','k.art_name','j.order_id','t.tape_color')
-            ->whereIn('icp.import_child_id',collect($items)->pluck('id')->all())
-            ->get();
-
-            $item_details = collect($item_details)->groupBy('import_child_id');
-
-            $gate_in_data->item_data = collect($items)->map(function($qi) use ($item_details,$gate_in_data,$gate_in_details){
-                $details = isset($item_details[$qi->id]) ? $item_details[$qi->id] : [];
-
-                if($qi->depends_on == 1)
+            ->select('icd.*','i.item_name','c.clr_name')
+            ->get())->map(function($q) use ($gate_in_data,$gate_in_details){
+                $receive_data = collect($gate_in_details)->where('import_master_id',$gate_in_data->import_master_id)
+                        ->where('import_child_details_id',$q->id);
+                if($q->mr_cat_item_id == 1)
                 {
-                    $qi->invoice_details = collect($details)->groupBy('clr_id')->map(function($q) use ($gate_in_data,$gate_in_details){
-
-                        $receive_data = collect($gate_in_details)->where('import_master_id',$gate_in_data->import_master_id)
-                        ->where('mr_cat_item_id', collect($q)->first()->mr_cat_item_id)->where('clr_id', collect($q)->first()->clr_id);
-                        $color = (object)[];
-                        $color->clr_id = collect($q)->first()->clr_id;
-                        $color->clr_name = collect($q)->first()->clr_name;
-                        $color->order_id = collect($q)->first()->order_id;
-                        $color->art_id = collect($q)->first()->art_id;
-                        $color->art_name = collect($q)->first()->art_name;
-                        $color->pi_qty = collect($q)->sum('pi_qty');
-                        $color->receive_qty = count($receive_data) > 0 ? $receive_data->first()->roll_qty : '';
-                        $color->uom_id = $gate_in_data->fab_uom_id ?? $gate_in_data->acc_uom_id;
-                        $color->pkg_uom_id = $gate_in_data->pkg_uom_id;
-                        $color->uom = $gate_in_data->fabric_uom ?? $gate_in_data->acc_uom;
-                        $color->pkg_uom = $gate_in_data->pkg_uom;
-                        return $color;
-                    })->values();
+                    $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->roll_qty : '';
+                }else{
+                    $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
                 }
-                return $qi;
-            })->values();
+                $q->pi_uom_id = $gate_in_data->fab_uom_id ?? $gate_in_data->acc_uom_id;
+                $q->pkg_uom_id = $gate_in_data->pkg_uom_id;
+                $q->pi_uom = $gate_in_data->fabric_uom ?? $gate_in_data->acc_uom;
+                $q->pkg_uom = $gate_in_data->pkg_uom;
+                return $q;
+            });
 
+            $gate_in_data->pi_data = $pi_data;
+
+
+            // $gate_in_data->pi_data = DB::table('mbmcomm.import_child_pi as icp')
+            // ->leftJoin('mr_material_color as c', 'icp.clr_id', 'c.clr_id')
+            // ->leftJoin('mr_supplier_shades as s', 'icp.shade_id', 's.id')
+            // ->leftJoin('mr_thread_brand as b', 'icp.brand', 'b.id')
+            // ->leftJoin('mr_tex_count as tx', 'icp.tex_id', 'tx.id')
+            // ->leftJoin('cm_pi_details as j', 'icp.cm_pi_details_id', 'j.id')
+            // ->leftJoin('mr_article as k', 'j.art_id', 'k.id')
+            // // ->leftJoin('mr_purchase_order as mpo', 'icp.po_id', '=','mpo.po_id')
+            // ->leftJoin('mr_tape_color as t', 'icp.tape_id', 't.id')
+            // ->select('icp.*','c.clr_name','s.shade_name','b.name as brand','tx.tex_name','tx.length','j.art_id','k.art_name','j.order_id','t.tape_color')
+            // ->whereIn('icp.import_child_id',collect($items)->pluck('id')->all())
+            // ->get();
+
+            // $item_details = collect($item_details)->groupBy('import_child_id');
+
+            // $item_data = collect($items)->map(function($qi) use ($item_details,$gate_in_data,$gate_in_details){
+            //     $details = isset($item_details[$qi->id]) ? $item_details[$qi->id] : [];
+
+            //     if($qi->depends_on == 1)
+            //     {
+            //         $qi->invoice_details = collect($details)->groupBy('clr_id')->map(function($q) use ($gate_in_data,$gate_in_details){
+
+            //             $receive_data = collect($gate_in_details)->where('import_master_id',$gate_in_data->import_master_id)
+            //             ->where('mr_cat_item_id', collect($q)->first()->mr_cat_item_id)->where('clr_id', collect($q)->first()->clr_id);
+            //             $color = (object)[];
+            //             $color->clr_id = collect($q)->first()->clr_id;
+            //             $color->clr_name = collect($q)->first()->clr_name;
+            //             $color->order_id = collect($q)->first()->order_id;
+            //             $color->art_id = collect($q)->first()->art_id;
+            //             $color->art_name = collect($q)->first()->art_name;
+            //             $color->pi_qty = collect($q)->sum('pi_qty');
+            //             $color->receive_qty = count($receive_data) > 0 ? $receive_data->first()->roll_qty : '';
+            //             $color->uom_id = $gate_in_data->fab_uom_id ?? $gate_in_data->acc_uom_id;
+            //             $color->pkg_uom_id = $gate_in_data->pkg_uom_id;
+            //             $color->uom = $gate_in_data->fabric_uom ?? $gate_in_data->acc_uom;
+            //             $color->pkg_uom = $gate_in_data->pkg_uom;
+            //             return $color;
+            //         })->values();
+            //     }else{
+
+            //         $receive_data = collect($gate_in_details)->where('import_master_id',$gate_in_data->import_master_id)
+            //             ->where('mr_cat_item_id', $qi->mr_cat_item_id);
+            //         $qi->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+            //     }
+            //     return $qi;
+            // })->values();
+            // $pi_data = [];
+
+            // foreach ($item_data as $item) {
+            //     $details_data = [];
+            //     if($item->depends_on == 1)
+            //     {
+            //         foreach ($item->invoice_details as $key => $details) {
+            //             $pidata = collect($item)->except('invoice_details');
+            //             $details_data[] = collect($pidata)->merge($details);
+            //         }
+            //     }else{
+            //         $details_data[] = collect($details_data)->merge($item);
+            //     }
+
+            //     $pi_data = collect($pi_data)->merge($details_data);
+            // }
+
+            // $gate_in_data->pi_data = $pi_data;
             $gate_in_data->files = DB::table('mbm_store_inventory.st_file')->where(['subject_id' => $gate_id, 'subject_type' => 'gate_in'])->get();
 
-            // dd($gate_in_data);
             // $data['child_data'] = DB::table('mbmcomm.import_child as a')
             //     ->join('mbmcomm.import_master as im', 'a.import_id', 'im.id')
             //     ->join('mbmcomm.import_child_pi as b', 'a.id', 'b.import_child_id')
@@ -298,7 +286,7 @@ class InitialInventoryController extends Controller
 
             $data['item_data'] = $gate_in_data;
             $data['type'] = 'success';
-            // dd($gate_in_data);
+
         } catch (\Exception $e) {
 
             $data['message'] = $e->getMessage();

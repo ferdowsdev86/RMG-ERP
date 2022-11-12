@@ -58904,21 +58904,6 @@ __webpack_require__.r(__webpack_exports__);
       axios.get(this.url + "/store_inventory/initial_inventory/get_pi_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
         if (response.data.type == "success") {
           _this2.fields = response.data.item_data;
-          console.log('Length = ' + _this2.fields.item_data.length); // this.inputField.pi_data = Object.values(
-          //     response.data.child_data
-          // );
-          // this.inputField.file_data = Object.values(
-          //     response.data.file
-          // );
-          // let master_data = response.data.master_data;
-          // console.log(master_data);
-          // this.inputField.gate_in_id = item.gate_in_id;
-          // this.inputField.mr_cat_id = item.mr_cat_id;
-          // this.inputField.package = item.package;
-          // this.inputField.import_master_id = item.id;
-          // this.inputField.pkg_uom_id = item.pkg_uom_id;
-          // this.inputField.width = item.width ? item.width : master_data.supplier_width;
-
           _this2.inputField.selected_index = _this2.tableData.indexOf(item);
           _this2.dialog = true;
         }
@@ -209959,26 +209944,27 @@ var render = function render() {
       background: "aliceblue"
     }
   }, [_c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                            Item\n                                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                            Color\n                                                        ")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                            Article\n                                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                            Challan Qty\n                                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                            UOM\n                                                        ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+    staticClass: "text-center",
     staticStyle: {
       width: "105px"
     },
@@ -209986,44 +209972,51 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                                            Roll Qty\n                                                        ")]) : _c("th", {
+    staticClass: "text-center",
     staticStyle: {
       width: "105px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                            Qty\n                                                        ")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.item_data, function (pi, i) {
-    return _vm._l(pi.invoice_details, function (item, j) {
-      return _c("tr", {
-        key: i + "_" + j
-      }, [_c("td", [_vm._v(_vm._s(pi.item_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.art_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.uom))]), _vm._v(" "), _c("td", [_c("input", {
-        directives: [{
-          name: "model",
-          rawName: "v-model",
-          value: item.receive_qty,
-          expression: "item.receive_qty"
-        }],
-        staticClass: "form-control",
-        staticStyle: {
-          "text-align": "center"
-        },
-        attrs: {
-          type: "text",
-          autocomplete: "off"
-        },
-        domProps: {
-          value: item.receive_qty
-        },
-        on: {
-          input: function input($event) {
-            if ($event.target.composing) return;
+  }, [_vm._v("\n                                                            Qty\n                                                        ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.pi_data, function (item, j) {
+    return _c("tr", {
+      key: j
+    }, [_c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pi_uom))]), _vm._v(" "), _c("td", {
+      "class": item.receive_qty ? "table-warning" : "table-danger"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.receive_qty,
+        expression: "item.receive_qty"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        "text-align": "center"
+      },
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: item.receive_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
 
-            _vm.$set(item, "receive_qty", $event.target.value);
-          }
+          _vm.$set(item, "receive_qty", $event.target.value);
         }
-      })])]);
-    });
-  })], 2)])])])]), _vm._v(" "), _c("div", {
+      }
+    })])]);
+  }), 0)])])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       "justify-content": "space-around"

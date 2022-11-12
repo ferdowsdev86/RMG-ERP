@@ -98,7 +98,7 @@ class OrderBookingController extends Controller
                 'created_at' => date('Y-m-d H:i:s')
             ]);
 
-
+            $poids = [];
             foreach ($request->data as $bookingdetails) {
                 $item_description = $bookingdetails['item_description'];
 
@@ -159,9 +159,6 @@ class OrderBookingController extends Controller
                                 DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
                             }
 
-
-
-
                         }
 
                         if($bookingdetail['item_name'] == 'Thread'){
@@ -181,6 +178,7 @@ class OrderBookingController extends Controller
                                             foreach ($shade['tex'] as $key => $value) {
                                                 if(!empty($value['unit_consumption']) && !empty($value['price']) && !empty($value['req_qty']))
                                                 {
+                                                    $poids[] = $po['po_id'];
                                                     DB::table('mr_booking_details')
                                                     ->insert([
                                                         'booking_id' => $id,
@@ -209,6 +207,7 @@ class OrderBookingController extends Controller
                             }
                         }else if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                $poids[] = $po['po_id'];
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
@@ -221,6 +220,7 @@ class OrderBookingController extends Controller
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
                             foreach ($bookItemdetails['poSize'] as $key => $po) {
+                                $poids[] = $po['po_id'];
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
@@ -240,6 +240,7 @@ class OrderBookingController extends Controller
 
                                             if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                             {
+                                                $poids[] = $po['po_id'];
                                                 DB::table('mr_booking_size_details')
                                                 ->insert([
                                                     'booking_id' => $id,
@@ -272,6 +273,7 @@ class OrderBookingController extends Controller
                                     foreach ($bookItemdetails['poSize'] as $key => $value) {
                                         if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                         {
+                                            $poids[] = $po['po_id'];
                                             DB::table('mr_booking_details')
                                             ->insert([
                                                 'booking_id' => $id,
@@ -303,9 +305,11 @@ class OrderBookingController extends Controller
                     }
 
                 }
-
-
-
+            }
+            // purchase order lock
+            if(count(array_filter($poids)) > 0){
+                $poids = array_filter(array_unique($poids));
+                DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['lock_status'=>1]);
             }
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
@@ -2030,6 +2034,7 @@ class OrderBookingController extends Controller
             // dd($request->data);
             $bookingRefId = null;
             $refDate = null;
+            $poids = [];
             foreach ($request->data as $bookingdetails) {
                 $item_description = $bookingdetails['item_description'];
                 foreach($bookingdetails['orderDetails'] as $bookItemdetails){
@@ -2083,6 +2088,7 @@ class OrderBookingController extends Controller
                         if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 if($po['qty'] > 0 && $po['booking_qty'] > 0){
+                                    $poids[] = $po['po_id'];
                                     DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
@@ -2099,6 +2105,7 @@ class OrderBookingController extends Controller
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
                             foreach ($bookItemdetails['poSize'] as $key => $po) {
+                                $poids[] = $po['po_id'];
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
@@ -2116,6 +2123,7 @@ class OrderBookingController extends Controller
                                 foreach ($po['poSize'] as $key => $value) {
                                     if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                     {
+                                        $poids[] = $value['po_id'];
                                         DB::table('mr_booking_details')
                                         ->insert([
                                             'booking_id' => $id,
@@ -2142,6 +2150,11 @@ class OrderBookingController extends Controller
 
 
                 }
+            }
+            // purchase order lock
+            if(count(array_filter($poids)) > 0){
+                $poids = array_filter(array_unique($poids));
+                DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['lock_status'=>1]);
             }
 
             $booking_master = DB::table('mr_booking_masters')

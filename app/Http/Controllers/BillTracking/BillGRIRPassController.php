@@ -9,6 +9,8 @@ use App\Models\BillTracking\BillReceiveHistory;
 use App\Models\BillTracking\GRIRPassModel;
 use App\Models\BillTracking\Setup\BillType;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\BillTracking\AccountHead;
+use App\Models\BillTracking\accountJournal;
 use App\User;
 use DB;
 
@@ -27,6 +29,8 @@ class BillGRIRPassController extends Controller
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
+        $data['department'] = collect(department_by_id())->values();
+        $data['accountHead'] = AccountHead::get();
         $data['billType'] = $billType->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['transportName'] = TransportName::get();
@@ -137,6 +141,20 @@ class BillGRIRPassController extends Controller
             $billReceiveHistory->receive_status = 1;
             $billReceiveHistory->status = $request->status;
             $billReceiveHistory->comment = "Send To Audit";
+
+            $accountJournal =  new accountJournal();
+            $accountJournal->bill_recieve_id = $id;
+            $accountJournal->date = date('Y-m-d');
+            $accountJournal->head_code = $request->head_code;
+            $accountJournal->cost_center = $request->cost_center;
+            $accountJournal->remarks = "Send To Audit";
+            $accountJournal->gr_ir = 1;
+            $accountJournal->grir_amount = $request->amount;
+            $accountJournal->expense_amount = $request->amount;
+            $accountJournal->expense = 0;
+            $accountJournal->save();
+
+
         }
         if($request->status==9){
             $billReceiveHistory->receive_status = 0;

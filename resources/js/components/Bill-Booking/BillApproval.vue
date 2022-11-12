@@ -22,16 +22,19 @@
                                 </div>
                                 <div class="panel-body">
                                     <v-data-table :headers="headers" :items="filteredData" :options.sync="options" :items-per-page="10" :search="search" :server-items-length="totalDesserts" :loading="loading" class="elevation-2">
-                                      
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 6" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
-          
-                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
+
+                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                             <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
+                                        </template>
+
+                                        <template #item.supplier="{ item }">
+                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.transport_name?item.transport_name.transport_name:''}}</a>
                                         </template>
 
                                         <template #item.index="{ item }">
@@ -132,6 +135,42 @@
             </div>
         </div>
         <!-- End :: confirm Dialog Modal -->
+        <!-- Start :: Expense Dialog Modal -->
+        <div id="splTrack-modal" v-if="expenseDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Edit</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'expense-head'" v-model="fieldsConfirm.expense_head" placeholder="Expense Head" autocomplete="off" required />
+                                            <label :for="'expense-head'">Expense Head</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'cost-center'" v-model="fieldsConfirm.cost_center" placeholder="Cost Center" autocomplete="off" required />
+                                            <label :for="'cost-center'">Cost Center</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="expenseCostChange">Confirm</a>
+
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Expense Dialog Modal -->
 
         <!-- Start :: View Dialog Modal -->
         <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
@@ -162,7 +201,6 @@
                                             <td>{{ fieldsEdit.supplier ? transportNameList[fieldsEdit.supplier]: "" }}</td>
                                             <td>{{ fieldsEdit.invoice }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
-                                           
                                         </tr>
                                     </tbody>
                                 </table>
@@ -173,10 +211,13 @@
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
                                         </tr>
                                         <tr>
-                                            <td colspan="3"><b>Files : </b> <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
-                                        <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
-                                        <br />
-                                    </li></td>
+                                            <td colspan="3">
+                                                <b>Files : </b>
+                                                <li v-for="(file,i) in fieldsEdit.bill_receive_file" :key="i">
+                                                    <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
+                                                    <br />
+                                                </li>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -197,13 +238,17 @@
         name: "billAprovel",
         data() {
             return {
+                confirmButton: false,
+                commentBox: false,
+                expenseDialog: false,
+                confirmDialog: false,
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
                 options: {},
-
+                expenseDialog: false,
                 billReceiveDialog: false,
-                confirmDialog: false,
+
                 dialogDelete: false,
                 viewDialog: false,
                 dialogView: true,
@@ -232,10 +277,11 @@
 
                 fieldsConfirm: {
                     id: "",
+                    receive_status: "",
                     status: "",
-                    comment: "",
+                    expense_head: "",
+                    cost_center: "",
                 },
-
                 search_params: {
                     unit: [],
                     items: [],
@@ -251,6 +297,28 @@
                         //   width: "7%",
                         divider: true,
                         class: "custom-header",
+                    },
+                    {
+                        text: "Supplier",
+                        value: "transport_name.transport_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
+                        text: "Expense Head",
+                        value: "acc_head.head_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Cost Center",
+                        value: "costcenter.hr_department_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
                     },
                     {
                         text: "Bill Date",
@@ -293,16 +361,6 @@
                         filterable: true,
                         divider: true,
                     },
-
-                    {
-                        text: "Remarks",
-                        value: "remarks",
-                        align: "center",
-                        //   width: "25%",
-                        filterable: true,
-                        divider: true,
-                    },
-
                     {
                         text: "Status",
                         value: "status",
@@ -368,7 +426,7 @@
                         params: {
                             search: self.search,
                             columns: self.headers,
-                            status: [1,6,8],
+                            status: [1, 6, 8, 2, 3],
                             sortBy: sortBy[0],
                             sortDesc: sortDesc[0],
                             page: page,
@@ -447,27 +505,58 @@
                 this.viewDialog = true;
             },
 
+            expenseCost(data, k) {
+                this.fieldsConfirm.id = data.id;
+                this.fieldsConfirm.expense_head = data.expense_head;
+                this.fieldsConfirm.cost_center = data.cost_center;
+                this.fieldsConfirm.index = k;
+                this.expenseDialog = true;
+            },
+
             confirmBillReceive(data, k) {
                 this.confirmDialog = true;
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.index = k;
+            },
+            expenseCostChange() {
+                axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+                    console.log(this.filteredData[this.fieldsConfirm.id]);
+
+                    if (response.data.status == "success") {
+                        this.filteredData[this.fieldsConfirm.index].expense_head = response.data.value.expense_head;
+                        this.filteredData[this.fieldsConfirm.index].cost_center = response.data.value.cost_center;
+                        $.notify("Successfully Done!", "success");
+                    } else {
+                        this.filteredData.splice(this.fieldsConfirm.index, 1);
+                        $.notify("Something Wrong !", "error");
+                    }
+
+                    this.expenseDialog = false;
+
+                    this.fieldsConfirm = {
+                        id: "",
+                        receive_status: "",
+                        status: "",
+                        expense_head: "",
+                        cost_center: "",
+                    };
+                });
             },
 
             statusChange() {
                 this.confirmDialog = false;
                 axios.patch("/bill-tracking-approval/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
                     console.log(this.filteredData[this.fieldsConfirm.id]);
-                    console.log('first',response.data.value.status);
+                    console.log("first", response.data.value.status);
                     if (response.data.value.status == 9) {
                         this.filteredData.splice(this.fieldsConfirm.index, 1);
                         $.notify("Bill Approval Fail !", "error");
-                        console.log('fail',response.data.value.status);
+                        console.log("fail", response.data.value.status);
                     } else {
-                       
                         this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
                         $.notify("Bill Approval Successfully Complete!", "success");
 
-                        console.log('pass',response.data.value.status);
+                        console.log("pass", response.data.value.status);
                     }
                     this.commentBox = false;
                     this.confirmButton = false;

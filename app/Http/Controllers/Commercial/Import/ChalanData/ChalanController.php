@@ -331,19 +331,25 @@ class ChalanController extends Controller
                             'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
                             'uom' => $final_pi_info['uom'] ?? null,
                             'depends_on' => $final_pi_info['depends_on'] ?? null,
+                            'order_id' => $final_pi_info['order_id'] ?? null,
                         ];
                     }
 
                     DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
 
-                    $item_wise_pi = collect($import_child_pi)->groupBy('mr_cat_item_id');
+                    $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
+                    $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
+                    $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
                     foreach($item_wise_pi as $pi_item){
+                        $pi_item = collect($pi_item);
                         DB::table('mbmcomm.import_child_item_details')->insert([
                             'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
                             'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
                             'import_id' => $import_master_id??null,
                             'import_child_id' => $import_child_id??null,
                             'cm_pi_master_id' => $pi_item->first()['cm_pi_master_id']??null,
+                            'clr_id' => $pi_item->first()['clr_id']??null,
+                            'order_id' => $pi_item->first()['order_id']??null,
                             'uom' => $pi_item->first()['uom']??null,
                             'pi_qty' => $pi_item->sum('pi_qty')??null,
                             'qty' => $pi_item->sum('qty')??null,
@@ -1004,20 +1010,26 @@ class ChalanController extends Controller
                         'mr_cat_item_mcat_id' => $final_pi_info['mr_cat_item_mcat_id'] ?? null,
                         'uom' => $final_pi_info['uom'] ?? null,
                         'depends_on' => $final_pi_info['depends_on'] ?? null,
+                        'order_id' => $final_pi_info['order_id'] ?? null,
                     ];
                 }
 
                 DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
 
-                
-                $item_wise_pi = collect($import_child_pi)->groupBy('mr_cat_item_id');
+                $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
+                $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
+                $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
+
                 foreach($item_wise_pi as $pi_item){
+                    $pi_item = collect($pi_item);
                     DB::table('mbmcomm.import_child_item_details')->insert([
                         'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
                         'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
                         'import_id' => $import_master_id??null,
                         'import_child_id' => $import_child_id??null,
                         'cm_pi_master_id' => $pi_item->first()['cm_pi_master_id']??null,
+                        'clr_id' => $pi_item->first()['clr_id']??null,
+                        'order_id' => $pi_item->first()['order_id']??null,
                         'uom' => $pi_item->first()['uom']??null,
                         'pi_qty' => $pi_item->sum('pi_qty')??null,
                         'qty' => $pi_item->sum('qty')??null,
@@ -1094,6 +1106,7 @@ class ChalanController extends Controller
                     'b.size as mr_product_size_id',
                     'b.mr_cat_item_mcat_id',
                     'b.uom',
+                    'b.order_id',
                     // 'c.clr_name',
                     DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     'd.item_name',

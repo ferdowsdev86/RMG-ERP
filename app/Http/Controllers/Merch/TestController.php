@@ -12,6 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
+        // return $this->poUpdate();
         // $this->check_activity();
         // $data = $this->garment_qty_update();
         //  $this->garment_qty_update();
@@ -21,64 +22,7 @@ class TestController extends Controller
     
 
     public function garment_qty_update(){
-        $changed_order = [
-            1909,
-            1913,
-            1914,
-            1985,
-            1983,
-            1995,
-            1994,
-            1971,
-            1912,
-            1911,
-            1910,
-            1970,
-            2010,
-            1967,
-            2009,
-            2008,
-            2007,
-            2005,
-            2003,
-            2002,
-            2001,
-            2000,
-            1999,
-            1998,
-            1997,
-            1996,
-            1993,
-            1992,
-            1991,
-            1989,
-            1988,
-            1987,
-            1986,
-            1984,
-            1982,
-            1980,
-            1979,
-            1978,
-            1977,
-            1975,
-            1974,
-            1973,
-            1972,
-            1969,
-            1968,
-            1966,
-            1965,
-            1964,
-            1963,
-            1962,
-            1961,
-            1960,
-            1959,
-            1958,
-            1976,
-
-        ];
+        $changed_order = [];
         // $changed_order_2 = [975,1528];
 
         for($i = 0; $i < sizeof($changed_order);$i++){
@@ -139,18 +83,7 @@ class TestController extends Controller
             
             
         }
-
-        
-
-        return $d;
-        // dd($reservation);
-        // dd(json_decode($activity_data[0]->properties));
-        // $properties = collect($data)->pluck('properties');
-        
-        
-
-        
-        
+        return $d;   
     }
     public function check_res_id_for_order(){
 
@@ -279,5 +212,16 @@ class TestController extends Controller
         }
         
         return (new FastExcel(collect($data)))->download('FOB missing.xlsx');
+    }
+
+    public function poUpdate($value='')
+    {
+        $getOrder = DB::table('mr_booking')
+            ->pluck('order_id')->toArray();
+        $orderIds = array_unique($getOrder);
+        DB::table('mr_purchase_order')
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->update(['lock_status'=>1]);
+        return 'done';
     }
 }

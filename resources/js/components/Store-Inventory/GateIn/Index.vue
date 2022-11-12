@@ -214,8 +214,8 @@
 
                                             <div class="show-photo" v-if="imageData.length > 0">
                                                 <div class="row">
-                                                  <div v-for="(img,k) in imageData" class="col p-0">
-                                                    <a style="vertical-align: 1px !important;border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" @click="deleteFile(img, k)" class="fa fa-times">
+                                                  <div v-for="(img,k) in imageData" class="col-2 p-0">
+                                                    <a style="vertical-align: 1px !important;border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important; position:relative; top: 20px;" type="button" @click="deleteFile(img, k)" class="fa fa-times">
                                                     </a>
                                                     <img :src="img" style="width:auto; height:50px; margin:5px;">
 

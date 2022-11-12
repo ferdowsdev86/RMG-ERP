@@ -203207,7 +203207,7 @@ var render = function render() {
     staticClass: "row"
   }, _vm._l(_vm.imageData, function (img, k) {
     return _c("div", {
-      staticClass: "col p-0"
+      staticClass: "col-2 p-0"
     }, [_c("a", {
       staticClass: "fa fa-times",
       staticStyle: {
@@ -203215,7 +203215,9 @@ var render = function render() {
         border: "1px solid red",
         "border-radius": "25px !important",
         background: "red !important",
-        color: "#fff !important"
+        color: "#fff !important",
+        position: "relative",
+        top: "20px"
       },
       attrs: {
         type: "button"

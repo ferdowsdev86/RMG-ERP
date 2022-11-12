@@ -426,7 +426,7 @@ class OrderPoBookingController extends Controller
 
         //  dd($suppliers,$getSupContact);
 
-        // dd($season,$stl_no);
+        // dd($reportType);
         $styleWash = $data['styleWash'];
         $poNo = $data['poNo'];
         $garment_exfactory_date = $data['garment_exfactory_date'];
@@ -701,16 +701,17 @@ class OrderPoBookingController extends Controller
 
         $styleId = $bookingDetails[0]->stl_id;
         $orderId = $bookingDetails[0]->order_id;
+        $orderId = collect($bookingDetails)->pluck('order_id')->unique();
 
         $poNo = DB::table('mr_purchase_order as a')
             ->select([
                 'a.po_no',
             ])
-            ->where('a.mr_order_entry_order_id', $orderId)
+            ->whereIn('a.mr_order_entry_order_id', $orderId)
             ->get()->pluck('po_no')->unique()->toArray();
 
         $poNo = implode(',', $poNo);
-
+    // dd($orderId,$poNo);
         $styleWash = DB::table('mr_stl_wash_type as a')
             ->select([
                 'b.wash_name',

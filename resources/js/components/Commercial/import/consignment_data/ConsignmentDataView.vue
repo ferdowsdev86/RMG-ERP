@@ -12,8 +12,8 @@
                                 <tbody>
                                     <!-- <tr v-if="!epz_ship_mode"> -->
                                     <tr>
-                                        <th >Ship Mode</th>
-                                        <td >{{inputField.ship_mode}}</td>
+                                        <th >LC No</th>
+                                        <td >{{inputField.ilc_nbr}}</td>
                                         <th >Country</th>
                                         <td >
                                             {{inputField.country !=null?resultData.countryList[inputField.country]:''}}

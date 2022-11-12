@@ -209177,7 +209177,7 @@ var render = function render() {
           displayValue: false
         }
       }
-    }), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.acc_code))])], 1)])])])] : _vm._e(), _vm._v(" "), item.item_name == "Thread" ? [_c("table", {
+    }), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.acc_code))])], 1)])])])] : item.item_name == "Thread" ? [_c("table", {
       key: i,
       staticClass: "table table-sm table-bordered table-hover",
       staticStyle: {

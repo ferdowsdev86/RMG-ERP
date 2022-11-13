@@ -55,15 +55,15 @@
                                                 <tr>
                                                     <td width="70%"><b>Style: </b>{{fields.stl_no}}</td>
 
-                                                    <td width="30%"><b>Supplier:</b> {{ fields.sup_id ? sup_list[fields.sup_id].sup_name: ''}}</td>
+                                                    <td width="30%"><b>Supplier:</b> </td>
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Color:</b> {{fields.clr_id ?color_list[fields.clr_id].clr_name: ''}}</td>
+                                                    <td width="70%"><b>Color:</b> </td>
 
                                                     <td width="30%"><b>Challan:</b> {{fields.challan_no}}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_id ?buyerList[fields.buyer_id].b_name: ''}}</td>
+                                                    <td width="70%"><b>Buyer:</b> {{fields.buyer_name}}</td>
 
                                                     <td width="30%"><b>Accessories Code:</b> {{fields.acc_code}}</td>
                                                 </tr>
@@ -127,10 +127,12 @@
                     gate_in_id: "",
                     style_id: "",
                     buyer_id: "",
+                    buyer_name: "",
                     sup_id: "",
                     challan_no: "",
                     stl_no: "",
                     clr_id: "",
+                    inspection_data:{}
                 },
                 tableIndex: "",
                 headers: [
@@ -150,15 +152,8 @@
                         sortable: false,
                     },
                     {
-                        text: "Unit Name",
-                        value: "hr_unit_short_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
                         text: "Ware house",
-                        value: "warehouse_name",
+                        value: "ware_house_name",
                         align: "center",
                         filterable: false,
                         divider: true,
@@ -171,57 +166,13 @@
                         divider: true,
                     },
                     {
-                        text: "Buyer Name",
-                        value: "b_shortname",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-                    {
                         text: "Supplier",
                         value: "sup_name",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
-                    {
-                        text: "Challan No",
-                        value: "challan_no",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Order Code",
-                        value: "order_code",
-                        align: "center",
-                        filterable: false,
-                        divider: true,
-                    },
-                    {
-                        text: "Inspection Result",
-                        value: "inspection_result",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Inspection Date",
-                        value: "inspection_date",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Inspection Type",
-                        value: "inspection_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
+                    
 
                     {
                         text: "Item Name",
@@ -233,13 +184,6 @@
                     {
                         text: "Receive Qty",
                         value: "receive_qty",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Checked Qty",
-                        value: "checked_qty",
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -263,10 +207,9 @@
         },
         props: ["data"],
         created() {
-            this.buyerList = this.data.buyer_list;
-            this.sup_list = this.data.sup_list;
-            this.color_list = this.data.color_list;
+
             this.tableData = this.data.accessoriers;
+            console.log(this.tableData)
         },
 
         computed: {
@@ -285,19 +228,23 @@
         },
         methods: {
             addFinalInventory(data, k) {
+
+                console.log(data)
                 this.tableIndex = k;
-                this.fields.item_inspection_id = data.item_inspection_id;
+                this.fields.item_inspection_id = data.id;
                 this.fields.inspection_id = data.id;
                 this.fields.warehouse_id = data.warehouse_id;
                 this.fields.bin_id = data.bin_id;
                 this.fields.gate_in_id = data.gate_in_id;
                 this.fields.style_id = data.style_id;
                 this.fields.buyer_id = data.buyer_id;
+                this.fields.buyer_id = data.buyer_name;
                 this.fields.sup_id = data.sup_id;
                 this.fields.challan_no = data.challan_no;
                 this.fields.stl_no = data.stl_no;
                 this.fields.clr_id = data.clr_id;
                 this.fields.acc_code = data.acc_code;
+                this.fields.inspection_data = data;
               
                 this.getWarehouseInfo();
                 this.getBinInfo();

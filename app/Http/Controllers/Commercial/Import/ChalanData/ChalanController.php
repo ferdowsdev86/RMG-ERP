@@ -340,11 +340,11 @@ class ChalanController extends Controller
                     $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id',1)->groupBy('clr_id')->toArray();
                     $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id','!=',1)->groupBy('mr_cat_item_id')->toArray();
                     $item_wise_pi = collect(array_merge($item_wise_pi1, $item_wise_pi2));
-                    
+
                     $new_import_child_pi = [];
-                    foreach($item_wise_pi as $pi_item){ 
+                    foreach($item_wise_pi as $pi_item){
                         $pi_item = collect($pi_item);
-                        $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([                       
+                        $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([
                             'mr_cat_item_id' => $pi_item->first()['mr_cat_item_id']??null,
                             'mr_cat_item_mcat_id' => $pi_item->first()['mr_cat_item_mcat_id']??null,
                             'import_id' => $import_master_id??null,
@@ -520,7 +520,7 @@ class ChalanController extends Controller
 
             $data['import_child'] = DB::table('mbmcomm.import_child')
                 ->where('import_id', $id)->get();
-            
+
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', '=', 'b.id')
                 ->leftJoin('cm_pi_master as c', 'a.cm_pi_master_id', '=', 'c.id')
@@ -535,7 +535,7 @@ class ChalanController extends Controller
                 ->select( 'a.*', 'c.pi_no', 'd.clr_name','e.item_name','f.tape_color', 'g.construction','h.shade_name','i.tex_name', 'j.measurement_short_name',)
                 ->get();
 
-            
+
 
             // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
 
@@ -555,7 +555,7 @@ class ChalanController extends Controller
                 $total_pi_qty = 0;
                 $total_pi_value = 0;
                 foreach ($import_child_pi->where('import_child_id', $q->id) as $pi_item) {
-                    $total_inv_value += ($pi_item->qty ?? 0) * ($pi_item->pi_unit_price ?? 0);
+                    $total_inv_value += sprintf("%.2f", ($pi_item->qty ?? 0) * ($pi_item->pi_unit_price ?? 0));
                     $total_pi_qty += ($pi_item->pi_qty ?? 0) ;
                     $total_pi_value += ($pi_item->pi_value ?? 0) ;
                 }
@@ -1148,7 +1148,7 @@ class ChalanController extends Controller
     public function getPiInformation(Request $request)
     {
         try {
-            
+
             $pi = DB::table('cm_pi_master as a')
                 ->join('cm_pi_details as b', 'a.id', 'b.pi_id')
                 ->join('mr_order_entry as f', 'b.order_id', 'f.order_id')
@@ -1202,17 +1202,17 @@ class ChalanController extends Controller
             ->leftJoin('mr_tex_count as tx', 'sd.tex_id', 'tx.id')
             ->select('sd.*'
             // ,'c.clr_name'
-            ,'mpo.remarks as pc_nine', 
+            ,'mpo.remarks as pc_nine',
             DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
             's.mr_product_pallete_name as size','t.shade_name','b.id as brand_id','b.name as brand','tx.tex_name','tx.length')
             ->whereIn('sd.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
             ->get();
-    
+
             if(!$pi_size_details->isEmpty())
             {
                 $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id',true);
             }
-        
+
             $zipper_details = DB::table('cm_pi_zipper_details as zd')
                 ->leftJoin('mr_material_color as c', 'zd.clr_id', 'c.clr_id')
                 ->leftJoin('mr_tape_color as t', 'zd.tape_id', 't.id')
@@ -1236,7 +1236,7 @@ class ChalanController extends Controller
                     $new_item = clone $item;
                     $details = collect([]);
                     $size_details = isset($pi_size_details[$new_item->cm_pi_details_id]) ? $pi_size_details[$new_item->cm_pi_details_id] : [];
-                    
+
                     $with_color  = collect($size_details)->where('clr_id','<>',0);
                     if(count($with_color) > 0)
                     {
@@ -1255,7 +1255,7 @@ class ChalanController extends Controller
                                 $shade->shade_name = collect($sd)->first()->shade_name;
                                 $shade->remarks = collect($sd)->first()->remarks;
                                 $shade->texes = collect($sd);
-                               
+
                                 $shade->total_qty = collect($sd)->sum('pi_qty');
                                 $shade->total_value = collect($sd)->sum('pi_value');
                                 $shade->rowSpan = count($shade->texes);
@@ -1266,7 +1266,7 @@ class ChalanController extends Controller
                         });
                         $details = collect($details)->merge($with_color);
                     }
-                   
+
                     $without_color = collect($size_details)->where('clr_id',0);
                     if(count($without_color) > 0)
                     {
@@ -1317,16 +1317,16 @@ class ChalanController extends Controller
                                 $new_item->brand = $dtl3->brand??null;
                                 $new_item->brand_id = $dtl3->brand_id??null;
                                 $new_item->tex_name = $dtl3->tex_name??null;
-                                $new_item->tex_id = $dtl3->tex_id??null;                               
+                                $new_item->tex_id = $dtl3->tex_id??null;
                                 $new_item->qty = null;
 
-                                
+
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
                             }
                         }
                     }
-                    
+
                 }elseif($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper'){
                     $new_item = new \StdClass();
                     $new_item = clone $item;
@@ -1387,7 +1387,7 @@ class ChalanController extends Controller
                                 $new_item->tex_name = null;
                                 $new_item->tex_id = null;
                                 $new_item->qty = null;
-                                
+
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
                             }
@@ -1408,7 +1408,7 @@ class ChalanController extends Controller
                         $item->tex_name = null;
                         $item->tex_id = null;
                         $item->qty = null;
-                       
+
                         $xy = clone $item;
                         $new_pi[] = $xy;
 
@@ -1439,7 +1439,7 @@ class ChalanController extends Controller
 
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
-                            }  
+                            }
                         }elseif($item->depends_on=='2'){
                             $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('size_id');
                             foreach($details as $detail){
@@ -1470,8 +1470,8 @@ class ChalanController extends Controller
                         }elseif($item->depends_on=='3'){
                             $details = $details_size->where('cm_pi_details_id', $item->cm_pi_details_id)->groupBy('clr_id','size_id');
                             foreach($details as $detail){
-                                foreach($detail as $dtl){     
-                                                                  
+                                foreach($detail as $dtl){
+
                                     $item->clr_id = $dtl->clr_id??null;
                                     $item->clr_name = $dtl->clr_name??null;
                                     $item->tape_id = null;
@@ -1502,7 +1502,7 @@ class ChalanController extends Controller
                     }
 
                 }
-                
+
             }
             // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', (collect($pi)->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
             // collect($new_pi)->map(function ($q, $k) use ($previous_calan_qty) {

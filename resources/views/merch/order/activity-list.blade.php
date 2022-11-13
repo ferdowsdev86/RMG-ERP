@@ -96,7 +96,7 @@ $(document).ready(function(){
         // '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
 
-    var exportCol = [0,1,2,3,5,6];
+    var exportCol = [0,1,2,3,5];
     dt = $('#example').DataTable({
         order: [], //reset auto order
         lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],

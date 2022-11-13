@@ -843,7 +843,7 @@
                                             @click="editPiInfo(pi_data, index)"
                                         >
                                         {{ pi_data.pi_no }}
-                                        </a>                                        
+                                        </a>
                                     </td>
                                     <!-- <td>
                                         {{ pi_data.u_price }}
@@ -1125,7 +1125,7 @@
                                             <label for="u_price"
                                                 >Total PI Unit Price</label
                                             >
-                                        </div>                                        
+                                        </div>
                                     </div>
                                     <div class="col">
                                         <div class="form-group has-float-label">
@@ -1263,10 +1263,10 @@
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.size_length }}
-                                                </td>  
+                                                </td>
                                                 <td>
                                                     {{ pi_info_data.pc_nine }}
-                                                </td> 
+                                                </td>
                                                 <td>
                                                     {{ pi_info_data.shade_name }}
                                                 </td>
@@ -1275,7 +1275,7 @@
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.tex_name }}
-                                                </td>                                             
+                                                </td>
                                                 <td>
                                                     {{
                                                         pi_info_data.stl_description
@@ -1673,7 +1673,7 @@ export default {
             //     this.pi_input.inv_no.trim() != "" &&
             //     this.pi_input.pi_no.trim() != "" &&
             //     this.pi_input.f_qty != ""
-            // ) 
+            // )
             if (
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
@@ -1731,7 +1731,7 @@ export default {
             //     this.pi_input.inv_no.trim() != "" &&
             //     this.pi_input.pi_no.trim() != "" &&
             //     this.pi_input.f_qty != ""
-            // ) 
+            // )
             if (
                 this.pi_input.pi_no.trim() != "" &&
                 this.pi_input.f_qty != ""
@@ -2117,10 +2117,10 @@ export default {
 
             if(this.check_all_pi){
                 Object.values(pi_information).forEach(function (val) {
-                    
+
                     val.check=true;
-                
-                
+
+
                     if(val.qty==null){
                         val.qty = val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     }
@@ -2130,25 +2130,22 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    total_inv_value +=
-                        (val.pi_unit_price
-                            ? parseFloat(val.pi_unit_price)
-                            : 0) * (val.qty ? parseFloat(val.qty) : 0);
+                    total_inv_value += parseFloat(((val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0)).toFixed(2));
                 });
             }else{
                 Object.values(pi_information).forEach(function (val) {
-                    
+
                     val.check=false;
-                
+
                 });
 
             }
-            this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
+            this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
             this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 
-            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
-            this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
+            this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
 
         },
         calculatePiInfo(pi_information) {
@@ -2169,19 +2166,17 @@ export default {
                     pi_qty += val.pi_qty ? parseFloat(val.pi_qty) : 0;
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
-                    total_inv_value +=
-                        (val.pi_unit_price
-                            ? parseFloat(val.pi_unit_price)
-                            : 0) * (val.qty ? parseFloat(val.qty) : 0);
+                    total_inv_value += parseFloat(((val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0)).toFixed(2));
+
                 }
             });
 
-            this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
+            this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
             this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
             this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
 
-            this.pi_input.value = total_inv_value == 0 ? "" : total_inv_value.toFixed(2);
-            this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
+            this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
         },
         onBtmaFileChange(event) {
             this.inputField.btmafile = event.target.files[0];

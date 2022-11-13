@@ -332,7 +332,9 @@ export default {
         this.inputField.feeder_voyage_no =
             this.resultData.import_master.feeder_voyage_vessel_no;
 
+       
         this.inputField.fab_qty = this.resultData.import_master.fab_qty;
+        this.inputField.pkg_value = this.resultData.import_master.pkg_value;
         this.inputField.f_uom = this.resultData.fab_uom;
         this.inputField.f_value = this.resultData.import_master.fab_value;
         this.inputField.f_currency = this.resultData.f_currency;

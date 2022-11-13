@@ -101,7 +101,15 @@
                 @if ($loop->parent->index == 0 && $loop->index == 0)
                 <td style="font-size: 11px; border: 1px solid black;" rowspan="{{$colorWise->colorRowSpan}}">
                     @if ($buyer_id == 68) {{$details->pc_nine}} <br />
-                    @endif @if (isset($details->crl_id)) @if ($color[$details->crl_id]->clr_addt_name != '') {{$color[$details->crl_id]->clr_addt_name??''}} @else {{ $color[$details->crl_id]->clr_name??'' }} @endif @endif
+                    @endif
+                    @if (isset($details->crl_id))
+                        @if ($color[$details->crl_id]->clr_addt_name != '') 
+                        {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                        {{ $color[$details->crl_id]->clr_name??'' }} 
+                        @else 
+                        {{ $color[$details->crl_id]->clr_name??'' }} 
+                        @endif 
+                    @endif
                 </td>
                 @endif @if ($loop->index == 0)
                 <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>

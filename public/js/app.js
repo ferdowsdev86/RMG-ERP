@@ -62958,8 +62958,6 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     getDataLoad: function getDataLoad() {
-      var _this = this;
-
       this.loading = true;
       var self = this;
       var _this$options = this.options,
@@ -62981,13 +62979,13 @@ __webpack_require__.r(__webpack_exports__);
         self.tableData = response.data;
         self.totalPages = response.data.total;
         self.loading = false;
+        console.log(self.search.length, self.tableData.length);
 
-        if (self.search.length === 9 && self.tableData.length === 1) {
-          var item = self.tableData[0];
-
-          if (parseInt(item.roll_no) === parseInt(self.search)) {
-            _this.addFinalInventory(item, 0);
-          }
+        if (self.search.length === 9) {
+          console.log(self.tableData.length); // let item = self.tableData[0];
+          // if(parseInt(item.roll_no) === parseInt(self.search)){
+          //     this.addFinalInventory(item, 0)
+          // }
         }
       })["catch"](function (error) {
         $(".app-loader").hide();
@@ -62996,9 +62994,8 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     addFinalInventory: function addFinalInventory(data, k) {
-      var _this2 = this;
+      var _this = this;
 
-      console.log(data);
       this.tableIndex = k;
       this.fields.roll_no = data.roll_no;
       this.fields.inspection_id = data.inspection_id;
@@ -63019,7 +63016,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.cm_pi_details_id = data.cm_pi_details_id; // console.log(this.fields.sup_id)
 
       axios.get(this.url + "/store_inventory/final_inventory/fabric_get_ware_house_list").then(function (response) {
-        _this2.wareHouseList = response.data;
+        _this.wareHouseList = response.data;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
@@ -63028,57 +63025,57 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
     },
     getBinInfo: function getBinInfo() {
-      var _this3 = this;
+      var _this2 = this;
 
       axios.get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list").then(function (response) {
-        _this3.binList = response.data;
+        _this2.binList = response.data;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     getBinInfoIdWise: function getBinInfoIdWise() {
-      var _this4 = this;
+      var _this3 = this;
 
       // console.log(this.fields.ware_house_id);
       var wareHouseId = this.fields.ware_house_id;
       axios.get(this.url + "/store_inventory/final_inventory/fabric_get_bin_list_id_wise/" + wareHouseId).then(function (response) {
-        _this4.binList = response.data;
-        _this4.fields.bin_id = "";
+        _this3.binList = response.data;
+        _this3.fields.bin_id = "";
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     getWareHouseInfoIdWise: function getWareHouseInfoIdWise() {
-      var _this5 = this;
+      var _this4 = this;
 
       // console.log(this.fields.ware_house_id);
       var binId = this.fields.bin_id;
       axios.get(this.url + "/store_inventory/final_inventory/fabric_get_warehouse_id_bin_wise/" + binId).then(function (response) {
         // console.log(response.data);
-        _this5.fields.ware_house_id = response.data.warehouse_id;
+        _this4.fields.ware_house_id = response.data.warehouse_id;
       })["catch"](function (error) {
         $.notify("Something wrong, please try again!", "error");
         console.log(error);
       });
     },
     addtoFinalInventory: function addtoFinalInventory() {
-      var _this6 = this;
+      var _this5 = this;
 
       // console.log(this.fields.ware_house_id);
       axios.post(this.url + "/store_inventory/final_inventory/fabric", this.fields).then(function (response) {
         // console.log(response.data);
         if (response.data.type === "success") {
-          var k = _this6.tableIndex;
-          console.log(_this6.tableData[k]);
-          _this6.tableData[k].ware_house_name = response.data.value.ware_house_name;
-          _this6.tableData[k].ware_house_id = response.data.value.ware_house_id;
-          _this6.tableData[k].bin_name = response.data.value.bin_name;
-          _this6.tableData[k].bin_id = response.data.value.bin_id;
-          _this6.dialog = false;
-          _this6.search = '';
-          _this6.fields = {
+          var k = _this5.tableIndex;
+          console.log(_this5.tableData[k]);
+          _this5.tableData[k].ware_house_name = response.data.value.ware_house_name;
+          _this5.tableData[k].ware_house_id = response.data.value.ware_house_id;
+          _this5.tableData[k].bin_name = response.data.value.bin_name;
+          _this5.tableData[k].bin_id = response.data.value.bin_id;
+          _this5.dialog = false;
+          _this5.search = '';
+          _this5.fields = {
             roll_no: "",
             ware_house_id: "",
             bin_id: "",

@@ -234,7 +234,7 @@
 
                                                         <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                         <td class="table-warning":class="item.qty_status">
-                                                            <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)">
+                                                            <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer price-amount" @input="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)" @focus="changeQty(k,orderDeta.orderPo, orderDeta.orderBom.total_booking_price, orderDeta)">
                                                         </td>
 
                                                         <td class="text-right"> {{ item.booking_value }}</td>
@@ -386,7 +386,7 @@
 <script>
 
     export default {
-        name: "PIDetailsEdit",
+        name: "PIDetailsCreate",
         data() {
             return {
                 url: window.location.origin,
@@ -418,6 +418,7 @@
             summaryChangeData(){
                 $(".price-amount").each(function(index, el) {
                     $(this).focus();
+                    console.log($(this))
                     return false;
                 });
             },

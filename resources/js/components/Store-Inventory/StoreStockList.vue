@@ -45,7 +45,7 @@
                                                     <th scope="col">Order</th>
                                                     <th scope="col">Item</th>
                                                     <th scope="col">Qty</th>
-                                                    <th scope="col">Deatils</th>
+                                                    <th scope="col">Details</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -72,7 +72,7 @@
                                     <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
-                                        :items-per-page="5"
+                                        :items-per-page="15"
                                         :search="search"
                                         class="elevation-2 table table-bordered table-hover table-head"
                                         id="printTable"

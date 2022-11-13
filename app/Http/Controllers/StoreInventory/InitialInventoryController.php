@@ -394,7 +394,7 @@ class InitialInventoryController extends Controller
             // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
             ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
             ->select('a.*','acc.id as acc_inspection_id','acc.acc_code','j.item_name','g.challan_no','g.mr_buyer_b_id',
-            'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty')
+            'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty','pid.garment_qty','pid.consumption')
             ->where('a.gate_in_id', $gate_id)
             ->get();
 
@@ -699,7 +699,6 @@ class InitialInventoryController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
             $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
@@ -726,6 +725,8 @@ class InitialInventoryController extends Controller
                                     'receive_qty' => $size['receive_qty'],
                                     'pi_uom_id' => $size['uom'],
                                     'depends_on' => $size['depends_on'],
+                                    'garments_qty' => $size['garment_qty'],
+                                    'consumption' => $size['consumption'],
                                     'created_at' => date('Y-m-d H:i:s'),
                                 ];
                             }
@@ -756,6 +757,8 @@ class InitialInventoryController extends Controller
                                     'order_id' => $tex['order_id'],
                                     'pi_uom_id' => $tex['uom'],
                                     'depends_on' => $tex['depends_on'],
+                                    'garments_qty' => $tex['garment_qty'],
+                                    'consumption' => $tex['consumption'],
                                     'remarks' => $shade['remarks'],
                                     'created_at' => date('Y-m-d H:i:s'),
                                 ];
@@ -783,6 +786,8 @@ class InitialInventoryController extends Controller
                                 'receive_qty' => $size['receive_qty'],
                                 'pi_uom_id' => $size['uom'],
                                 'depends_on' => $size['depends_on'],
+                                'garments_qty' => $size['garment_qty'],
+                                'consumption' => $size['consumption'],
                                 'created_at' => date('Y-m-d H:i:s'),
                             ];
                         }
@@ -799,6 +804,8 @@ class InitialInventoryController extends Controller
                             'receive_qty' => $acc_data['receive_qty'],
                             'pi_uom_id' => $acc_data['uom'],
                             'order_id' => $acc_data['order_id'],
+                            'garments_qty' => $acc_data['garment_qty'],
+                            'consumption' => $acc_data['consumption'],
                             'created_at' => date('Y-m-d H:i:s'),
                         ];
                     }

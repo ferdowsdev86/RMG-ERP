@@ -7,6 +7,7 @@ use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StoreInventoryRequisition;
 use App\Services\Common\CommonService;
 use App\Support\Collection;
+use App\Models\StoreInventory\StoreInventoryIssue;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
@@ -42,12 +43,14 @@ class StoreIssueController extends Controller
     {
         //
         $buyer = buyer_by_id();
-        $getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
-            ->select('r.*', 's.stl_no', 'o.order_code')
-            ->where('r.delivery_status', '=', 1)
-            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
-            ->get();
+
+        $getRequisition = DB::table('mbm_store_inventory.st_issue as i')
+        ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
+        ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+        ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+        ->select('r.*','i.issue_no','s.stl_no', 'o.order_code','i.id as i_id')
+        ->get();
+            
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');
 
@@ -84,6 +87,7 @@ class StoreIssueController extends Controller
      */
     public function store(Request $request)
     {
+
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -213,7 +217,98 @@ class StoreIssueController extends Controller
      */
     public function show($id)
     {
+      
         //
+        try {
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $item = store_item_by_id();
+            $color = material_color_by_id();
+            $department = department_by_id();
+
+             $issue = StoreInventoryIssue::with('details')->findOrFail($id);
+
+
+            // $unit_id_get= DB::table("mr_order_entry as me")->select(
+            //     "me.*")
+            //     ->where('order_id',$issue->order_id)
+            // ->first();
+
+            $po_get= DB::table("mr_purchase_order as mp")->select(
+                "mp.*")
+            ->where('po_id',$issue->po_id)
+            ->first();
+
+           
+            $buyer_get= DB::table("mr_buyer as mb")->select(
+                "mb.*")
+            ->where('b_id',$issue->buyer_id)
+            ->first();
+
+            $user = DB::table("users")
+                ->leftJoin(
+                    "mbm_store.issue as issue",
+                    "users.id",
+                    "=",
+                    "issue.created_by"
+                )
+                ->leftJoin(
+                    "hr_as_basic_info",
+                    "users.associate_id",
+                    "=",
+                    "hr_as_basic_info.associate_id"
+                )
+                ->leftJoin(
+                    "hr_designation",
+                    "hr_as_basic_info.as_designation_id",
+                    "=",
+                    "hr_designation.hr_designation_id"
+                )
+                ->leftJoin(
+                    "hr_department",
+                    "hr_as_basic_info.as_department_id",
+                    "=",
+                    "hr_department.hr_department_id"
+                )
+                ->select(
+                    "users.id as id",
+                    "users.name as name",
+                    "hr_designation.hr_designation_name as designation_name",
+                    "hr_department.hr_department_name as department_name",
+                    "issue.requisition_id as issue_requisition_id"
+                )
+                ->get();
+                $user =collect($user);
+                $issue->issued_by=$user->where('issue_requisition_id', $id)->first();
+                $issue->created_by=$user->where('id', $issue->created_by)->first();
+                $issue->approve_by=$user->where('id', $issue->approve_by)->first();
+              
+                $issue->buyer_name = $buyer_get->b_shortname??'';
+
+                // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+
+            $details = collect($issue->details)->map(function ($q) use (
+                $uom,
+                $item,
+                $color
+
+            ) {
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->color_name = $color[$q->clr_id]->clr_name??'';
+                return $q;
+
+                return $q;
+            });
+
+            return view(
+                "store_inventory.issue_view",
+                compact("issue")
+            );
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
     }
 
     /**

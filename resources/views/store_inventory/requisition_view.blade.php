@@ -1,5 +1,5 @@
 @extends('store_inventory.layout')
-@section('title', 'Requisition Create')
+@section('title', 'Requisition View')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">

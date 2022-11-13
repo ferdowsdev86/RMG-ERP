@@ -159,6 +159,7 @@ class FinalInventoryController extends Controller
                             'garment_qty' => $garment_qty,
                             'pi_consumption' => $pi_consumption,
                             'uom_id' => $input['uom_id'],
+                            'item_type' => 1,
                             'created_by' => auth()->user()->id
                         ]
                     );

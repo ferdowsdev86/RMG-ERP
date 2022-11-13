@@ -2131,6 +2131,7 @@ export default {
                     f_qty += val.qty ? parseFloat(val.qty) : 0;
                     value += val.pi_value ? parseFloat(val.pi_value) : 0;
                     total_inv_value += parseFloat(((val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0)).toFixed(2));
+                    console.log(((val.pi_unit_price ? parseFloat(val.pi_unit_price) : 0) * (val.qty ? parseFloat(val.qty) : 0)).toFixed(2));
                 });
             }else{
                 Object.values(pi_information).forEach(function (val) {

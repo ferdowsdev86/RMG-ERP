@@ -540,6 +540,7 @@ class ChalanController extends Controller
             // $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
 
             collect($import_child_pi)->map(function ($q, $k) {
+                $q->pi_value = round($q->pi_value,2);
                 // $q->previous_calan_qty = ($previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0) - ($q->qty ?? 0);
                 // $q->remaining_qty = ($q->pi_qty ?? 0) - (($q->previous_calan_qty ?? 0) + ($q->qty ?? 0));
                 $q->id = $q->cm_pi_master_id;
@@ -555,12 +556,13 @@ class ChalanController extends Controller
                 $total_pi_qty = 0;
                 $total_pi_value = 0;
                 foreach ($import_child_pi->where('import_child_id', $q->id) as $pi_item) {
-                    $total_inv_value += sprintf("%.2f", ($pi_item->qty ?? 0) * ($pi_item->pi_unit_price ?? 0));
+                    // $total_inv_value += number_format(($pi_item->qty ?? 0) * ($pi_item->pi_unit_price ?? 0), 2);
                     $total_pi_qty += ($pi_item->pi_qty ?? 0) ;
                     $total_pi_value += ($pi_item->pi_value ?? 0) ;
                 }
                 $q->pi_qty = $total_pi_qty;
-                $q->value = round($total_inv_value, 2);
+                // $q->value = round($total_inv_value, 2);
+                $q->value = round($q->total_value, 2);
                 $q->total_inv_value = round($total_pi_value, 2);
                 $q->final_pi_info = $import_child_pi->where('import_child_id', $q->id) ?? null;
                 return $q;

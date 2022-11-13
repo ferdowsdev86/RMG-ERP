@@ -102,12 +102,13 @@ class RequisitionController extends Controller
                 $query->where('item.mcat_id','<>',1);
             }
             $query = $query->get();
+
             $items = collect([]);
             if(!$query->isEmpty())
             {
                 $items = collect($query)->groupBy('item_id')->map(function($q) use ($order_id){
                     $item = (object)[];
-                    $item->item_id = collect($q)->first()->id;
+                    $item->item_id = collect($q)->first()->item_id;
                     $item->item_name = collect($q)->first()->item_name;
                     $item->colors = collect($q)->map(function($c) use ($order_id){
                         $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
@@ -120,7 +121,7 @@ class RequisitionController extends Controller
                     return $item;
                 })->values();
             }
-            // dd($items);
+ 
             $data['items'] = $items;
             $data['type'] = 'success';
 

@@ -72,8 +72,7 @@
                                                 <thead>
                                                     <tr class="sticky-top">
                                                         <th scope="col" class="bg-primary text-center">Tape Color</th>
-                                                        <th scope="col" class="bg-primary text-center">Size</th>
-                                                        <th scope="col" class="bg-primary text-center">Measurement</th>
+                                                        <th scope="col" class="bg-primary text-center">Size Measurement</th>
                                                         <th scope="col" class="bg-primary text-center">Teeth Color</th>
                                                         <th scope="col" class="bg-primary text-center">Puller Color</th>
                                                         <th scope="col" class="bg-primary text-center">Qty</th>
@@ -91,7 +90,6 @@
                                                                     <td v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
                                                                         {{t.tape_color}}
                                                                     </td>
-                                                                    <td class="text-center">{{s.size_name}}</td>
                                                                     <td class="text-center">{{s.size_length}}</td>
                                                                     <td>{{s.teeth_color}}</td>
                                                                     <td>{{s.puller_color}}</td>
@@ -175,9 +173,8 @@
                                                     <thead v-if="i === 0">
                                                         <tr class="sticky-top">
                                                             <th scope="col" class="bg-primary text-center" width="15%">Item</th>
-                                                            <th scope="col" class="bg-primary text-center" width="15%">Color</th>
-                                                            <th scope="col" class="bg-primary text-center" width="10%">Size</th>
-                                                            <th scope="col" class="bg-primary text-center" width="10%">Article</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%" v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3">Color</th>
+                                                            <th scope="col" class="bg-primary text-center" width="10%" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3">Size</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
                                                             <th scope="col" class="bg-primary text-center" width="15%"> Receive Qty</th>
@@ -187,15 +184,14 @@
                                                     <tbody>
                                                         <tr v-for="(s,sk)  in item.size_details" :key="sk">
                                                             <td width="15%" v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;">{{item.item_name}}</td>
-                                                            <td width="15%">
+                                                            <td width="15%"  v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3">
                                                                 <template v-if="s.clr_name">
                                                                     <span v-if="item.mr_buyer_b_id === '68'">{{ s.clr_name }} | {{ s.pc_nine }}</span>
                                                                      <span v-else>{{ s.clr_name }}</span>
                                                                 </template>
                                                             </td>
-                                                            <td width="10%" class="text-center">{{s.size}}</td>
-                                                            <td width="10%" class="text-center">{{s.art_name}}</td>
-                                                            <td width="10%" class="text-center">{{s.uom}}</td>
+                                                            <td width="10%" class="text-center" v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3">{{s.size_name}}</td>
+                                                            <td width="10%" class="text-center">{{s.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{s.pi_qty}}</td>
                                                             <td width="15%" :class="s.receive_qty ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext"  v-model="s.receive_qty" :id="`receive_qty_${i}`">
@@ -213,9 +209,6 @@
                                                     <thead v-if="i === 0">
                                                         <tr class="sticky-top">
                                                             <th scope="col" class="bg-primary text-center" width="15%">Item</th>
-                                                            <th scope="col" class="bg-primary text-center" width="15%">Color</th>
-                                                            <th scope="col" class="bg-primary text-center" width="10%">Size</th>
-                                                            <th scope="col" class="bg-primary text-center" width="10%">Article</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">UOM</th>
                                                             <th scope="col" class="bg-primary text-center" width="10%">Qty</th>
                                                             <th scope="col" class="bg-primary text-center" width="15%"> Receive Qty</th>
@@ -225,12 +218,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td width="15%">{{item.item_name}}</td>
-                                                            <td width="15%">
-                                                                <span v-if="item.clr_name">{{ item.clr_name }}</span>
-                                                            </td>
-                                                            <td width="10%" class="text-center">{{item.size}}</td>
-                                                            <td width="10%" class="text-center">{{item.art_name}}</td>
-                                                            <td width="10%" class="text-center">{{item.uom}}</td>
+                                                            <td width="10%" class="text-center">{{item.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{item.pi_qty}}</td>
                                                             <td width="15%" :class="item.receive_qty ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext"  v-model="item.receive_qty" :id="`receive_qty_${i}`">

@@ -1509,7 +1509,7 @@ class ChalanController extends Controller
             //     $q->previous_calan_qty = $previous_calan_qty->where('cm_pi_details_id', $q->cm_pi_details_id)->first()->previous_calan_qty ?? 0;
             //     return $q;
             // });
-            // dd($new_pi);
+            // dd($new_pi);  
             $data['value'] = $new_pi;
             $data['type'] = 'success';
             return $data;

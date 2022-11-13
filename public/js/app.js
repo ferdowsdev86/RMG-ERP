@@ -60421,6 +60421,13 @@ __webpack_require__.r(__webpack_exports__);
           unit_consumption: "",
           color_list: [],
           clr_id: "",
+          size_id: "",
+          tape_id: "",
+          size_length: "",
+          brand_id: '',
+          brand: '',
+          tex_id: '',
+          shade_id: '',
           require_qty: "",
           total_issue_qty: "",
           available_qty: "",
@@ -60555,6 +60562,7 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         if (response.data.type === 'success') {
           _this2.itemList = response.data.items;
+          console.log(_this2.itemList);
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -60584,18 +60592,42 @@ __webpack_require__.r(__webpack_exports__);
       item.available_qty = "";
       item.requisition_qty = "";
       item.uom = "";
-      var item_data = item.color_list.filter(function (clr) {
-        return parseInt(clr.clr_id) == parseInt(item.clr_id);
-      })[0];
-      console.log(item_data);
-      item.garment_qty = item_data.garment_qty;
-      item.unit_consumption = item_data.pi_consumption;
-      item.clr_id = item.clr_id;
-      item.require_qty = parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
-      item.total_issue_qty = item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
-      item.available_qty = item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
-      item.requisition_qty = "";
-      item.uom_id = item_data.uom_id ? item_data.uom_id : '';
+
+      if (this.fields.type == 1) {
+        var item_data = item.color_list.filter(function (clr) {
+          return parseInt(clr.clr_id) == parseInt(item.clr_id);
+        })[0];
+        item.garment_qty = item_data.garment_qty;
+        item.unit_consumption = item_data.pi_consumption;
+        item.clr_id = item.clr_id;
+        item.require_qty = parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+        item.total_issue_qty = item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
+        item.available_qty = item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
+        item.requisition_qty = "";
+        item.uom_id = item_data.uom_id ? item_data.uom_id : '';
+        item.depend_type = item_data.depends_on;
+      } else {
+        var _item_data = item.color_list.filter(function (clr) {
+          return clr.label_name == item.color;
+        })[0];
+        console.log(_item_data.depends_on, _item_data.acc_type);
+        item.garment_qty = _item_data.garment_qty;
+        item.unit_consumption = _item_data.pi_consumption;
+        item.clr_id = _item_data.clr_id;
+        item.require_qty = parseFloat((_item_data.garment_qty ? parseInt(_item_data.garment_qty) : 0) * (_item_data.pi_consumption ? parseFloat(_item_data.pi_consumption) : 0)).toFixed(2);
+        item.total_issue_qty = _item_data.total_issue_qty ? parseFloat(_item_data.total_issue_qty).toFixed(2) : 0;
+        item.available_qty = _item_data.qty ? parseFloat(_item_data.qty).toFixed(2) : 0;
+        item.requisition_qty = "";
+        item.uom_id = _item_data.uom_id ? _item_data.uom_id : '';
+        item.tape_id = _item_data.tape_id;
+        item.size_length = _item_data.size_length;
+        item.shade_id = _item_data.shade_id;
+        item.brand_id = _item_data.thread_brand;
+        item.tex_id = _item_data.tex_id;
+        item.size_id = _item_data.size_id;
+        item.depend_type = _item_data.depends_on;
+        item.remarks = _item_data.remarks;
+      }
     },
     calculateQty: function calculateQty(index, item) {
       var consumption = item.unit_consumption ? parseFloat(item.unit_consumption) : 0;
@@ -60610,11 +60642,18 @@ __webpack_require__.r(__webpack_exports__);
         unit_consumption: "",
         color_list: [],
         clr_id: "",
+        size_id: "",
+        tape_id: "",
+        size_length: "",
+        brand_id: '',
+        brand: '',
+        tex_id: '',
+        shade_id: '',
         require_qty: "",
         total_issue_qty: "",
         available_qty: "",
         requisition_qty: "",
-        uom: ""
+        uom_id: ""
       });
     },
     removeItemRow: function removeItemRow(index) {
@@ -60655,18 +60694,29 @@ __webpack_require__.r(__webpack_exports__);
       var _this5 = this;
 
       if (this.fields.items.length > 0) {
-        this.loading = true;
-        axios.post(this.url + "/store_inventory/requisition/requisition-operation", this.fields).then(function (response) {
-          if (response.data.type === "success") {
-            window.location.href = response.data.url;
+        var count = 0;
+        Object.values(this.fields.items).forEach(function (item) {
+          if (!item.requisition_qty) {
+            count++;
           }
-
-          _this5.loading = false;
-          $.notify(response.data.message, response.data.type);
-        })["catch"](function (error) {
-          $.notify("Something wrong, please try again!", "error");
-          console.log(error);
         });
+
+        if (count === 0) {
+          this.loading = true;
+          axios.post(this.url + "/store_inventory/requisition/requisition-operation", this.fields).then(function (response) {
+            if (response.data.type === "success") {
+              window.location.href = response.data.url;
+            }
+
+            _this5.loading = false;
+            $.notify(response.data.message, response.data.type);
+          })["catch"](function (error) {
+            $.notify("Something wrong, please try again!", "error");
+            console.log(error);
+          });
+        } else {
+          $.notify("Please insert item requisition quantity!", "error");
+        }
       } else {
         $.notify("Please add at least one requisition item!", "error");
       }
@@ -212841,19 +212891,19 @@ var render = function render() {
     staticClass: "vertical-align"
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Item")]), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Color")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v(_vm._s(_vm.fields.type === 1 ? "Color" : "Description"))]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("UOM")]), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Order Qty")]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
+  }, [_vm._v("Order Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Consumption")]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
+  }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Required Qty")]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 ? _c("th", {
+  }, [_vm._v("Required Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Total Issue Qty")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v("Total Issue Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Available Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
@@ -212863,7 +212913,7 @@ var render = function render() {
     return _c("tr", {
       key: i,
       staticClass: "text-center active"
-    }, [_c("td", [_c("button", {
+    }, [_c("td", [i !== 0 ? _c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
       on: {
         click: function click($event) {
@@ -212872,7 +212922,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+    })]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       "class": item.item_id ? "" : "table-danger",
       staticStyle: {
         width: "250px"
@@ -212901,10 +212951,12 @@ var render = function render() {
       }
     })], 1), _vm._v(" "), _c("td", {
       "class": item.clr_id ? "" : "table-danger",
-      staticStyle: {
+      style: _vm.fields.type === 1 ? {
         width: "170px"
+      } : {
+        width: "250px"
       }
-    }, [_c("v-select", {
+    }, [_vm.fields.type === 1 ? _c("v-select", {
       attrs: {
         options: item.color_list,
         label: "clr_name",
@@ -212925,6 +212977,28 @@ var render = function render() {
           _vm.$set(item, "clr_id", $$v);
         },
         expression: "item.clr_id"
+      }
+    }) : _c("v-select", {
+      attrs: {
+        options: item.color_list,
+        label: "label_name",
+        reduce: function reduce(clr) {
+          return clr.label_name;
+        },
+        placeholder: "Choose Description...",
+        id: "color-" + i
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setItemQtyData(i, item);
+        }
+      },
+      model: {
+        value: item.color,
+        callback: function callback($$v) {
+          _vm.$set(item, "color", $$v);
+        },
+        expression: "item.color"
       }
     })], 1), _vm._v(" "), _c("td", {
       "class": item.uom_id ? "" : "table-danger",

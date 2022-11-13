@@ -55,7 +55,7 @@
                                                 <tr>
                                                     <td width="70%"><b>Style: </b>{{fields.stl_no}}</td>
 
-                                                    <td width="30%"><b>Supplier:</b> </td>
+                                                    <td width="30%"><b>Supplier:</b> {{fields.sup_name}}</td>
                                                 </tr>
                                                 <tr>
                                                     <td width="70%"><b>Color:</b> </td>
@@ -129,6 +129,7 @@
                     buyer_id: "",
                     buyer_name: "",
                     sup_id: "",
+                    sup_name: "",
                     challan_no: "",
                     stl_no: "",
                     clr_id: "",
@@ -209,7 +210,7 @@
         created() {
 
             this.tableData = this.data.accessoriers;
-            console.log(this.tableData)
+            // console.log(this.tableData)
         },
 
         computed: {
@@ -229,21 +230,22 @@
         methods: {
             addFinalInventory(data, k) {
 
-                console.log(data)
+                // console.log(data)
                 this.tableIndex = k;
                 this.fields.item_inspection_id = data.id;
                 this.fields.inspection_id = data.id;
-                this.fields.warehouse_id = data.warehouse_id;
+                this.fields.warehouse_id = data.ware_house_id;
                 this.fields.bin_id = data.bin_id;
                 this.fields.gate_in_id = data.gate_in_id;
                 this.fields.style_id = data.style_id;
                 this.fields.buyer_id = data.buyer_id;
-                this.fields.buyer_id = data.buyer_name;
+                this.fields.buyer_name = data.buyer_name;
                 this.fields.sup_id = data.sup_id;
                 this.fields.challan_no = data.challan_no;
                 this.fields.stl_no = data.stl_no;
                 this.fields.clr_id = data.clr_id;
                 this.fields.acc_code = data.acc_code;
+                this.fields.sup_name = data.sup_name;
                 this.fields.inspection_data = data;
               
                 this.getWarehouseInfo();
@@ -305,16 +307,16 @@
                 axios
                     .post(this.url + "/store_inventory/final_inventory/accessories", this.fields)
                     .then((response) => {
-                        console.log(response.data.value);
+                        console.log(response.data);
 
                         if (response.data.type === "success") {
                             var k = this.tableIndex;
 
-                            console.log(response.data.value)
-                            this.tableData[k].warehouse_name = response.data.value.warehouse_name;
-                            this.tableData[k].bin_name = response.data.value.bin_name;
-                            this.tableData[k].warehouse_id = response.data.value.warehouse_id;
-                            this.tableData[k].bin_id = response.data.value.bin_id;
+
+                            this.tableData[k].ware_house_name = response.data.warehouse_name;
+                            this.tableData[k].bin_name = response.data.bin_name;
+                            this.tableData[k].warehouse_id = response.data.warehouse_id;
+                            this.tableData[k].bin_id = response.data.bin_id;
                           
                             this.dialog = false;
                             this.search = "";

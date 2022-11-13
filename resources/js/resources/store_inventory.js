@@ -39,3 +39,4 @@ Vue.component('store-inv-issue-list', require('./../components/Store-Inventory/I
 Vue.component('store-inv-issue-pending-create', require('./../components/Store-Inventory/Issue/PendingCreate.vue').default);
 
 Vue.component("store-inventory-stock-list",require("../components/Store-Inventory/StoreStockList.vue").default);
+Vue.component("store-inventory-issue-view",require("../components/Store-Inventory/Issue/StoreIusseShow.vue").default);

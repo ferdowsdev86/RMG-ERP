@@ -11,7 +11,7 @@
 
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Issue Pending List
+                                        Issue List
                                         <v-spacer></v-spacer>
                                         <v-text-field
                                             class="search-modify"
@@ -41,14 +41,14 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
-                                        <template v-slot:item.requisition_no="{ item }">
+                                        <template v-slot:item.issue_no="{ item }">
                                             
-                                            <a class="" :href="url+'/store_inventory/requisition/requisition-operation/' +
-                                                    item.id +
+                                            <a class="" :href="url+'/store_inventory/store-issue/' +
+                                                    item.i_id +
                                                     '?send=issue'
                                                 "
                                                 >
-                                                    {{ item.requisition_no }}
+                                                    {{ item.issue_no }}
                                                 </a>
                                         </template>
                                       
@@ -117,8 +117,8 @@ export default {
                     class: "custom-header-sl",
                 },
                 {
-                    text: "Requisition No",
-                    value: "requisition_no",
+                    text: "Issue No",
+                    value: "issue_no",
                     align: "center",
                     width: "10%",
                     filterable: true,

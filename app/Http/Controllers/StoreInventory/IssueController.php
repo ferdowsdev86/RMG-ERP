@@ -15,6 +15,12 @@ class IssueController extends Controller
     public function index()
     {
         //
+        $data["requisition"] = StoreInventoryRequisition::orderBy(
+            "id",
+            "desc"
+        )->get();
+
+        return view("store_inventory.requisition_list", compact("data"));
     }
 
     /**

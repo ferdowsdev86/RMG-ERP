@@ -1,4 +1,4 @@
-@extends('store.layout')
+@extends('store_inventory.layout')
 @section('title', 'Create Issue')
 @section('main-content')
 <div class="main-content">
@@ -22,7 +22,7 @@
             </ul>
         </div>
         <div class="page-content">
-            <store-inv-issue-pending-create :attributes="{{ json_encode($requisition)}}"></store-inv-issue-pending-create>
+            <store-inv-issue-pending-create :data="{{ json_encode($requisition)}}"></store-inv-issue-pending-create>
         </div><!-- /.page-content -->
     </div>
 </div>

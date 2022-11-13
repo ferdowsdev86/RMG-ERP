@@ -245,7 +245,7 @@ class ImportDataUpdateController extends Controller
                 'sg_no' => $request->sg_no,
                 'fab_qty' => $request->fab_qty,
                 'fab_uom_id' => $request->f_uom,
-                'transp_doc_date' => $request->doc_date,
+                'transp_doc_date' => $request->shipment_date,
                 'acc_qty' => $request->acc_qty,
                 'acc_uom_id' => $request->acc_uom,
                 'pkg_value' => $request->pkg_value,

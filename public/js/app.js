@@ -24518,7 +24518,7 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
       this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
-      this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).ToFixed(2);
+      this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
     },
     calculatePiInfo: function calculatePiInfo(pi_information) {
       var u_price = 0;

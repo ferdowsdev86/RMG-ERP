@@ -332,6 +332,8 @@ class ChalanController extends Controller
                             'uom' => $final_pi_info['uom'] ?? null,
                             'depends_on' => $final_pi_info['depends_on'] ?? null,
                             'order_id' => $final_pi_info['order_id'] ?? null,
+                            'consumption' => $final_pi_info['consumption'] ?? null,
+                            'garment_qty' => $final_pi_info['garment_qty'] ?? null,
                         ];
                     }
 
@@ -385,6 +387,8 @@ class ChalanController extends Controller
                                 'uom' => $pi_item['uom'] ?? null,
                                 'depends_on' => $pi_item['depends_on'] ?? null,
                                 'order_id' => $pi_item['order_id'] ?? null,
+                                'consumption' => $pi_item['consumption'] ?? null,
+                                'garment_qty' => $pi_item['garment_qty'] ?? null,
                             ];
                         }
                     }
@@ -1045,6 +1049,8 @@ class ChalanController extends Controller
                         'uom' => $final_pi_info['uom'] ?? null,
                         'depends_on' => $final_pi_info['depends_on'] ?? null,
                         'order_id' => $final_pi_info['order_id'] ?? null,
+                        'consumption' => $final_pi_info['consumption'] ?? null,
+                        'garment_qty' => $final_pi_info['garment_qty'] ?? null,
                     ];
                 }
 
@@ -1099,6 +1105,8 @@ class ChalanController extends Controller
                             'uom' => $pi_item['uom'] ?? null,
                             'depends_on' => $pi_item['depends_on'] ?? null,
                             'order_id' => $pi_item['order_id'] ?? null,
+                            'consumption' => $pi_item['consumption'] ?? null,
+                            'garment_qty' => $pi_item['garment_qty'] ?? null,
                         ];
                     }
                 }
@@ -1173,6 +1181,8 @@ class ChalanController extends Controller
                     'b.mr_cat_item_mcat_id',
                     'b.uom',
                     'b.order_id',
+                    'b.consumption',
+                    'b.garments_qty as garment_qty',
                     // 'c.clr_name',
                     DB::raw('CONCAT(c.clr_name, \' \', c.clr_addt_name) AS clr_name'),
                     'd.item_name',
@@ -1321,8 +1331,8 @@ class ChalanController extends Controller
                                 $new_item->tex_name = $dtl3->tex_name??null;
                                 $new_item->tex_id = $dtl3->tex_id??null;
                                 $new_item->qty = null;
-
-
+                                $new_item->garment_qty = $dtl3->garment_qty??null;
+                                $new_item->consumption = $dtl3->pi_unit_consumption??null;
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
                             }
@@ -1389,6 +1399,8 @@ class ChalanController extends Controller
                                 $new_item->tex_name = null;
                                 $new_item->tex_id = null;
                                 $new_item->qty = null;
+                                $new_item->garment_qty = $dtl3->qty??null;
+                                $new_item->consumption = $dtl3->pi_unit_consumption??null;
 
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
@@ -1438,6 +1450,8 @@ class ChalanController extends Controller
                                 $item->pi_value = $detail->sum('pi_value')??null;
                                 $item->pi_unit_price = $detail->avg('pi_price')??null;
                                 $item->qty = null;
+                                $item->garment_qty = $detail->first()->garment_qty??null;
+                                $item->consumption = $detail->first()->pi_unit_consumption??null;
 
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
@@ -1465,6 +1479,8 @@ class ChalanController extends Controller
                                 $item->pi_value = $detail->sum('pi_value')??null;
                                 $item->pi_unit_price = $detail->avg('pi_price')??null;
                                 $item->qty = null;
+                                $item->garment_qty = $detail->first()->garment_qty??null;
+                                $item->consumption = $detail->first()->pi_unit_consumption??null;
 
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
@@ -1494,6 +1510,8 @@ class ChalanController extends Controller
                                     $item->pi_value = $dtl->pi_value??null;
                                     $item->pi_unit_price = $dtl->pi_price??null;
                                     $item->qty = null;
+                                    $item->garment_qty = $dtl->garment_qty??null;
+                                    $item->consumption = $dtl->pi_unit_consumption??null;
 
                                     $xy = clone $item;
                                     $new_pi[] = $xy;

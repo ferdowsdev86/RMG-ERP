@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Support\Collection;
 use App\Models\StoreInventory\StoreInventoryRequisition;
+use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Models\StoreInventory\StoreInventoryIssue;
 use DB;
 use App\User;
@@ -208,15 +209,13 @@ class StoreIssueController extends Controller
             $item = store_item_by_id();
             $color = material_color_by_id();
             $department = department_by_id();
+            $tapeColor = tape_color_by_id();
+            $getShade =thread_shade_by_id();
+            $size = size_by_id();
 
-             $issue = StoreInventoryIssue::with('details')->findOrFail($id);
 
-
-            // $unit_id_get= DB::table("mr_order_entry as me")->select(
-            //     "me.*")
-            //     ->where('order_id',$issue->order_id)
-            // ->first();
-
+             $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
+          
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
             ->where('po_id',$issue->po_id)
@@ -268,19 +267,37 @@ class StoreIssueController extends Controller
               
                 $issue->buyer_name = $buyer_get->b_shortname??'';
 
+
+
+               // dd($requisitionDetails);
+
                 // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
 
             $details = collect($issue->details)->map(function ($q) use (
                 $uom,
                 $item,
-                $color
-
+                $color,
+                $tapeColor,
+                $getShade
+              
             ) {
-                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
-                $q->item_name = $item[$q->item_id]->item_name??'';
-                $q->color_name = $color[$q->clr_id]->clr_name??'';
-                return $q;
 
+                $requisitionDetails= StoreInventoryRequisitionDetails::where('id', $q->requisition_details_id)->first();
+                
+               
+                $q->item_name = $item[$requisitionDetails->item_id]->item_name??'';
+                $q->color_name = $color[$requisitionDetails->clr_id]->clr_name??'';
+                $q->order_qty = $requisitionDetails->garment_qty??'';
+                $q->issue_req_qty = $q->req_qty??'';
+                $q->total_issue_qty = $q->qty??'';
+                $q->available_qty = $requisitionDetails->available_qty??'';
+                $q->total_qty = $requisitionDetails->qty??'';
+                $q->today_issue = $q->qty??'';
+                $q->roll_qty = count(json_decode($q->qty_seg))??'';
+                $q->shade_name = $getShade[$requisitionDetails->shade_id]->shade_name??'';
+                $q->tape_color = $tapeColor[$requisitionDetails->tape_id]->tape_color??'';
+                $q->size_length = $requisitionDetails->size_length??'';
+                $q->remarks = $requisitionDetails->remarks??'';
                 return $q;
             });
 

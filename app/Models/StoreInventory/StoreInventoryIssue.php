@@ -3,6 +3,7 @@
 namespace App\Models\StoreInventory;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\StoreInventory\StoreInventoryRequisition;
 
 class StoreInventoryIssue extends Model
 {
@@ -16,5 +17,9 @@ class StoreInventoryIssue extends Model
     public function details()
     {
         return $this->hasMany(StoreInventoryIssueDetails::class, 'issue_id', 'id');
+    }
+    public function requisition()
+    {
+        return $this->hasMany(StoreInventoryRequisition::class, 'id', 'requisition_id');
     }
 }

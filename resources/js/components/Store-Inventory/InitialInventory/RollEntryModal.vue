@@ -65,14 +65,15 @@
                                                             <td class="text-center">
                                                                 {{ roll.roll_no }}
                                                             </td>
-                                                            <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`sup_roll_no_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'1')">
-                                                            </td>
+
                                                             <td :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                                <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'1')">
                                                             </td>
                                                             <td :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'3')">
+                                                                <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                            </td>
+                                                            <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`sup_roll_no_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'3')">
                                                             </td>
                                                             <td :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`inv_yds_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" @keydown.enter="focusNext($event,roll,'4')">

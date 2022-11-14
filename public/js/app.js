@@ -60740,7 +60740,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     calculateFinalQty: function calculateFinalQty(index, item) {
       var require_qty = item.require_qty ? parseFloat(item.require_qty) : 0;
-      var final_require_qty = parseFloat(item.require_qty) * (item.cutting_percentage > 0 ? parseFloat(item.cutting_percentage / 100) : 0);
+      var final_require_qty = parseFloat(item.require_qty) + parseFloat(item.garment_qty) * (item.cutting_percentage > 0 ? parseFloat(item.cutting_percentage / 100) : 0);
       item.final_require_qty = parseInt(final_require_qty);
     },
     addItemRow: function addItemRow() {
@@ -214034,11 +214034,11 @@ var render = function render() {
     staticClass: "vertical-align"
   }, [_vm._v("Total Req. Qty")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Total Issue Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Total Issued Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Available Qty")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Issue Qty")])])]), _vm._v(" "), _c("tbody", {
+  }, [_vm._v("Req Qty")])])]), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, _vm._l(_vm.fields.items, function (item, i) {
     return _c("tr", {

@@ -72,9 +72,9 @@
                                                 <th class="vertical-align">Required Qty</th>
                                                 <th class="vertical-align" v-if="fields.type === 1">Cutting <br> Percentage</th>
                                                 <th class="vertical-align" v-if="fields.type === 1">Total Req. Qty</th>
-                                                <th class="vertical-align">Total Issue Qty</th>
+                                                <th class="vertical-align">Total Issued Qty</th>
                                                 <th class="vertical-align">Available Qty</th>
-                                                <th class="vertical-align">Issue Qty</th>
+                                                <th class="vertical-align">Req Qty</th>
                                             </tr>
                                         </thead>
 
@@ -358,7 +358,7 @@
             calculateFinalQty(index,item)
             {
                 let require_qty = item.require_qty ? parseFloat(item.require_qty) : 0;
-                let final_require_qty = parseFloat(item.require_qty) * (item.cutting_percentage > 0 ? parseFloat(item.cutting_percentage/100) : 0);
+                let final_require_qty = parseFloat(item.require_qty) + parseFloat(item.garment_qty) * (item.cutting_percentage > 0 ? parseFloat(item.cutting_percentage/100) : 0);
                 item.final_require_qty = parseInt(final_require_qty);
             },
             addItemRow() {

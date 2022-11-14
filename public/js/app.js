@@ -58052,6 +58052,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Status",
+        value: "inspection_result",
+        //   width: "25%",
+        align: "center",
+        sortable: false,
+        divider: true
+      }, {
         text: "Receipt",
         value: "receipt",
         //   width: "25%",
@@ -63335,10 +63342,11 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Four Point Inspection",
         value: "four_point_inspection"
-      }, {
-        key: "Order Status",
-        value: "order_status"
-      }]
+      } // {
+      //     key: "Order Status",
+      //     value: "order_status",
+      // },
+      ]
     };
   },
   props: ["attributes"],
@@ -209481,6 +209489,16 @@ var render = function render() {
           }
         })])];
       }
+    }, {
+      key: "item.inspection_result",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [parseInt(item.inspection_result) === 1 ? _c("td", {
+          staticClass: "table-success text-white"
+        }, [_vm._v("Pass")]) : parseInt(item.inspection_result) === 2 ? _c("td", {
+          staticClass: "table-danger text-white"
+        }, [_vm._v("Fail")]) : _c("td")];
+      }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
     staticClass: "slippart",
@@ -255676,7 +255694,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

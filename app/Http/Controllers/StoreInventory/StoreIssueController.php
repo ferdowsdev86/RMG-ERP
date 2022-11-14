@@ -112,7 +112,7 @@ class StoreIssueController extends Controller
                 if($value['item_name'] == 'Zipper' || $value['item_name'] == 'Hidden Zipper'){
                     // stock get / update
                     $stock = DB::table('mbm_store_inventory.st_stocks')
-                        ->where('order_id', $value['order_id'])
+                        ->where('order_id', $request->order_id)
                         ->where('item_id', $value['item_id'])
                         ->where('clr_id', $value['clr_id'])
                         ->where('size_length', $value['size_length'])
@@ -120,7 +120,7 @@ class StoreIssueController extends Controller
                         ->first();
                     // st inventory update
                     $getStInv = DB::table('mbm_store_inventory.st_inventory')
-                        ->where('order_id', $value['order_id'])
+                        ->where('order_id', $request->order_id)
                         ->where('item_id', $value['item_id'])
                         ->where('clr_id', $value['clr_id'])
                         ->where('size_length', $value['size_length'])
@@ -155,7 +155,7 @@ class StoreIssueController extends Controller
                     $qty_inv_seg = $value['qty_inv_seg'];
                     // stock get / update
                     $stock = DB::table('mbm_store_inventory.st_stocks')
-                        ->where('order_id', $value['order_id'])
+                        ->where('order_id', $request->order_id)
                         ->where('item_id', $value['item_id'])
                         ->where('clr_id', $value['clr_id'])
                         ->where('item_type', $request->item_type)
@@ -168,7 +168,7 @@ class StoreIssueController extends Controller
                 }
                 $issueDetails = [
                     'issue_id' => $issueId,
-                    'order_id' => $value['order_id'],
+                    'order_id' => $request->order_id,
                     'item_id' => $value['item_id'],
                     'uom_id' => $value['uom_id'],
                     'qty' => $value['qty'],
@@ -406,6 +406,7 @@ class StoreIssueController extends Controller
                 $q->qty = 0;
                 $q->qty_inv_seg = (array)[];
                 $q->roll_count = 0;
+                $q->roll_lock = 0;
                 $q->tape_color_name = $q->tape_id != null?$tape_color[$q->tape_id]->tape_color:'';
                 return $q;
             });

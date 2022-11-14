@@ -103,6 +103,11 @@ export default {
     methods: {
         rollEntry(item){
             if(item.roll.length === 9){
+                if(item.roll_lock === 1){
+                    $.notify("Issue quantity cannot exists Requisition quantity", "error");
+                    item.roll = '';
+                    return false;
+                }
                 if(this.last_roll.includes(item.roll)){
                     $.notify("This roll already include", "error");
                     item.roll = '';
@@ -124,7 +129,11 @@ export default {
                             item.roll = '';
                             item.roll_count += parseFloat(1);
                             this.last_roll.push(response.data.value.roll);
+                            if(item.qty > item.req_qty){
+                                item.roll_lock = 1;
+                            }
                         }else{
+                            item.roll = '';
                             $.notify(response.data.message, response.data.type);
                         }
                     })

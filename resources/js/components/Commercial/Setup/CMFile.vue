@@ -30,7 +30,7 @@
 
                                         <template v-slot:item.status="{ item }">
                                             <i v-if="item.status==1" class="fa fa-check-circle-o text-success" style="font-size: 25px;" aria-hidden="true"></i>
-                                            <i v-if="item.status==2" class="fa fa-times-circle text-danger" style="font-size: 25px;" aria-hidden="true"></i>
+                                            <i v-if="item.status==0" class="fa fa-times-circle text-danger" style="font-size: 25px;" aria-hidden="true"></i>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -176,7 +176,7 @@
                 ],
                 status: [
                     { key: 1, value: "created" },
-                    { key: 2, value: "close" },
+                    { key: 0, value: "close" },
                 ],
                 search: "",
                 headers: [

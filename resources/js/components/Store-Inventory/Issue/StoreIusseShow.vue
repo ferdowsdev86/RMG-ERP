@@ -37,54 +37,11 @@
                                 </div>
                                 <div class="col-3 text-right">
                                     <p><b>Date of Issue :</b> &nbsp;</p>
-                                    <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition_no}}</p>
+                                    <p><b>REQ#NO :</b> &nbsp;{{tableData.requisition[0].requisition_no}}</p>
                                     <p><b>DATE :</b> &nbsp;{{currentDate()}}</p>
                                 </div>
                             </div>
-
-                            <div class="row mobile-view" style="display: none;">
-                                <div class="col">
-                                    <!-- <div class="table-responsive" > -->
-                                    <table class="table table-bordered" style="width: 100%; display: table;">
-                                        <thead class="table-head">
-                                            <tr>
-                                                <th class="text-50 text-center">
-                                                    Item
-                                                </th>
-                                                <th class="text-50 text-center">
-                                                    Machine
-                                                </th>
-                                                <th class="text-50 text-center" style="width: 30px;">
-                                                    Quantity
-                                                </th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody class="text-50 text-secondary-d3">
-                                            <tr></tr>
-                                            <tr v-if="table_length < 1">
-                                                <td colspan="7">
-                                                    <h4 class="text-center">
-                                                        No Data Found
-                                                    </h4>
-                                                </td>
-                                            </tr>
-                                            <tr v-for="(data, k) in items" :key="k" v-else>
-                                                <td>
-                                                    {{ data.item_name }}
-                                                </td>
-                                                <td>
-                                                    {{ data.machine_name }}
-                                                </td>
-
-                                                <td>
-                                                    {{ data.qty }}
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
+                          
 
                             <div class="row web-view ">
                                 <div class="col" style="padding:0px; margin:0px;">
@@ -102,7 +59,7 @@
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Color
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <th class="text-center"  style="width: 7% !important;">
                                                     Order Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
@@ -123,11 +80,17 @@
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Today Issue
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Roll Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Shade
+                                                </th>
+                                                <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
+                                                    Tape Color
+                                                </th>
+                                                <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
+                                                    Measurement Size
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Remarks
@@ -155,14 +118,14 @@
                                                 <td class="text-center">
                                                     {{ data.color_name }}
                                                 </td>
-                                                <td class="text-center">
-                                                    {{ data.garment_qty}}
+                                                <td class="text-center" >
+                                                    {{ data.order_qty}}
                                                 </td>
                                                 <td class="text-center">
-
+                                                 
                                                 </td>
                                                 <td class="text-center">
-                                                    {{data.total_require_qty}}
+                                                    {{ data.issue_req_qty}}
                                                 </td>
                                                 <td class="text-center">
                                                     {{data.total_issue_qty}}
@@ -171,12 +134,17 @@
                                                     {{data.available_qty}}
                                                 </td>
                                                 <td class="text-center">
-                                                    {{ data.qty }}
+                                                    {{data.total_qty}}
                                                 </td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center"></td>
-                                                <td class="text-center "></td>
+                                                <td class="text-center">
+                                                    {{ data.today_issue }}
+                                                </td>
+                                                <td class="text-center" v-if="tableData.type== 1">{{ data.roll_qty }}</td>
+                                                <td class="text-center" v-if="tableData.type== 1">{{data.shade_name}}</td>
+                                                <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
+                                                <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td>
+                                                <td class="text-center">{{data.remarks}}</td>
+                                             
                                             </tr>
                                         </tbody>
                                     </table>
@@ -283,7 +251,7 @@
 <script>
     import SimplePrint from "simple-print";
     export default {
-        name: "StoreRequisitionShow",
+        name: "StoreInventoryRequisitionShow",
         data() {
             return {
                 fields: {

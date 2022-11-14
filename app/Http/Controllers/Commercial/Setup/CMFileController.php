@@ -112,15 +112,22 @@ class CMFileController extends Controller
         DB::beginTransaction();
         try {
         $bank = CMFile::find($id);
-        $bank->update(collect($request->all())->except(['id','hr_unit','index'])->merge([
-            'updated_by'=>auth()->user()->id,
-            'updated_at'=> date('Y-m-d H:i:s'),
-            'close_date'=>date('Y-m-d H:i:s'),
-            'closed_by'=>auth()->user()->id, 
-        ])->all());
+        if($request->all()['status']==0){
+            $bank->update(collect($request->all())->except(['id','hr_unit','index'])->merge([
+                'updated_by'=>auth()->user()->id,
+                'updated_at'=> date('Y-m-d H:i:s'),
+                'close_date'=>date('Y-m-d H:i:s'),
+                'closed_by'=>auth()->user()->id, 
+            ])->all());
 
-
-            
+        }
+        else
+        {
+            $bank->update(collect($request->all())->except(['id','hr_unit','index'])->merge([
+                'updated_by'=>auth()->user()->id,
+                'updated_at'=> date('Y-m-d H:i:s')
+            ])->all());
+        }
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
             $data["value"] = CMFile::with('unit')->findOrFail($id);

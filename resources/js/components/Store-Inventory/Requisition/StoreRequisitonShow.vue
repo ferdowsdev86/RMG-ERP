@@ -129,6 +129,15 @@
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Shade
                                                 </th>
+                                                <th class="text-center"  v-if="tableData.item_type== 1" style="width: 7% !important;">
+                                                    Unit consumption
+                                                </th>
+                                                <th class="text-center"  v-if="tableData.item_type== 1" style="width: 7% !important;">
+                                                    Approved Consumption
+                                                </th>
+                                                <th class="text-center"  v-if="tableData.item_type== 1" style="width: 7% !important;">
+                                                    Cutting Percentage
+                                                </th>
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Remarks
                                                 </th>
@@ -176,7 +185,12 @@
                                                 <td class="text-center"></td>
                                                 <td class="text-center"></td>
                                                 <td class="text-center"></td>
+                                                <td class="text-center" v-if="tableData.item_type== 1"> {{ data.unit_consumption }}</td>
+                                                <td class="text-center" v-if="tableData.item_type== 1"> {{ data.approved_consumption}}</td>
+                                                <td class="text-center" v-if="tableData.item_type== 1"> {{ data.cutting_percentage}}</td>
+                                               
                                                 <td class="text-center "></td>
+                                                
                                             </tr>
                                         </tbody>
                                     </table>

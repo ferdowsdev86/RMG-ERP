@@ -13,7 +13,7 @@
                                     <v-card-title class="custom-header">
                                         Roll List
                                         <v-spacer></v-spacer>
-                                        <v-text-field autofocus class="search-modify" @input="onSearchInput()" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
+                                        <v-text-field ref="search" autofocus class="search-modify" @input="onSearchInput()" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body">
@@ -409,6 +409,8 @@
                         setTimeout(function () {
                             //self.fields.editable = 'edit';
                             $("#inspectionDialog").modal('hide');
+                            self.search = '';
+                            self.$refs.search.focus()
                         }, 300);
                     }
                     $.notify(response.data.message, response.data.type);

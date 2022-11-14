@@ -57430,27 +57430,28 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     save: function save() {
-      var _this3 = this;
-
+      var self = this;
       var flag = true;
 
-      if (!this.fields.sample_test_status && !this.fields.trim_card_test_status && !this.fields.light_box_test_status && !this.fields.metal_detector_test_status && !this.fields.nickel_test_status) {
+      if (!self.fields.sample_test_status && !self.fields.trim_card_test_status && !self.fields.light_box_test_status && !self.fields.metal_detector_test_status && !self.fields.nickel_test_status) {
         flag = false;
         $.notify('Please check all the test!', 'error');
       }
 
-      if (!this.fields.check_points[0].description) {
+      if (!self.fields.check_points[0].description) {
         flag = false;
         $.notify('Please enter at least one comments!', 'error');
       }
 
       if (flag) {
-        axios.post("/store_inventory/inspection/non-countable-inspection/store", this.fields).then(function (res) {
+        axios.post("/store_inventory/inspection/non-countable-inspection/store", self.fields).then(function (res) {
           if (res.data.type == 'success') {
-            _this3.getData();
-
-            _this3.barcode = '';
-            _this3.inspectionEditModal = false;
+            self.getData();
+            self.barcode = '';
+            self.inspectionEditModal = false;
+            setTimeout(function () {
+              self.$refs.barcode.focus();
+            }, 400);
           }
 
           $.notify(res.data.message, res.data.type);
@@ -57460,17 +57461,17 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     showInspectionDetails: function showInspectionDetails(data) {
-      var _this4 = this;
+      var _this3 = this;
 
       this.viewData = {};
       this.sample_plan_list = [];
       axios.get("/store_inventory/inspection/non-countable-inspection/".concat(data.acc_code)).then(function (response) {
-        _this4.viewData = response.data.inspection_data;
-        _this4.sample_plan_list = response.data.sample_plan_list;
-        _this4.viewModal = true;
+        _this3.viewData = response.data.inspection_data;
+        _this3.sample_plan_list = response.data.sample_plan_list;
+        _this3.viewModal = true;
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this3.errors = true;
       });
     },
     setSampleTestValue: function setSampleTestValue(status) {
@@ -57560,14 +57561,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.nc_defect_percentage = total_piece > 0 ? parseFloat(total_piece / this.fields.nc_checked_qty * 100).toFixed(2) : 0;
     },
     onSearchInvoice: function onSearchInvoice(search, loading) {
-      var _this5 = this;
+      var _this4 = this;
 
       loading(true);
       axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
-        _this5.challans = response.data;
+        _this4.challans = response.data;
       })["catch"](function (error) {
         console.log(error);
-        _this5.errors = true;
+        _this4.errors = true;
       })["finally"](function () {
         loading(false);
       });
@@ -57717,11 +57718,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     save: function save() {
-      var _this3 = this;
-
+      var self = this;
       var flag = true;
       var total_checked = 0;
-      Object.values(this.fields.check_points).forEach(function (acc) {
+      Object.values(self.fields.check_points).forEach(function (acc) {
         if (acc.checked === true) {
           total_checked++;
         }
@@ -57733,12 +57733,14 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (flag) {
-        axios.post("/store_inventory/inspection/aql-one-point-five-inspection/store", this.fields).then(function (res) {
+        axios.post("/store_inventory/inspection/aql-one-point-five-inspection/store", self.fields).then(function (res) {
           if (res.data.type == 'success') {
-            _this3.getData();
-
-            _this3.barcode = '';
-            _this3.inspectionEditModal = false;
+            self.getData();
+            self.barcode = '';
+            self.inspectionEditModal = false;
+            setTimeout(function () {
+              self.$refs.barcode.focus();
+            }, 400);
           }
 
           $.notify(res.data.message, res.data.type);
@@ -57748,17 +57750,17 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     showInspectionDetails: function showInspectionDetails(data) {
-      var _this4 = this;
+      var _this3 = this;
 
       this.viewData = {};
       this.sample_plan_list = [];
       axios.get("/store_inventory/inspection/aql-one-point-five-inspection/".concat(data.acc_code)).then(function (response) {
-        _this4.viewData = response.data.inspection_data;
-        _this4.sample_plan_list = response.data.sample_plan_list;
-        _this4.viewModal = true;
+        _this3.viewData = response.data.inspection_data;
+        _this3.sample_plan_list = response.data.sample_plan_list;
+        _this3.viewModal = true;
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this3.errors = true;
       });
     },
     setPointDefaultValue: function setPointDefaultValue(check_point) {
@@ -57853,14 +57855,14 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     onSearchInvoice: function onSearchInvoice(search, loading) {
-      var _this5 = this;
+      var _this4 = this;
 
       loading(true);
       axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
-        _this5.challans = response.data;
+        _this4.challans = response.data;
       })["catch"](function (error) {
         console.log(error);
-        _this5.errors = true;
+        _this4.errors = true;
       })["finally"](function () {
         loading(false);
       });
@@ -58354,32 +58356,33 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     save: function save() {
-      var _this3 = this;
-
+      var self = this;
       var flag = true;
 
-      if (!this.fabricInputs.fabric_length) {
+      if (!self.fabricInputs.fabric_length) {
         flag = false;
         $.notify('Fabric length is required', 'error');
       }
 
-      if (!this.fabricInputs.inspection_date) {
+      if (!self.fabricInputs.inspection_date) {
         flag = false;
         $.notify('Inspection date is required', 'error');
       }
 
-      if (!parseInt(this.fabricInputs.total_point) > 0) {
+      if (!parseInt(self.fabricInputs.total_point) > 0) {
         flag = false;
         $.notify('Please add at least one defect point', 'error');
       }
 
       if (flag) {
-        axios.post("/store_inventory/inspection/four-point-inspection/store", this.fabricInputs).then(function (res) {
+        axios.post("/store_inventory/inspection/four-point-inspection/store", self.fabricInputs).then(function (res) {
           if (res.data.type == 'success') {
-            _this3.getData();
-
-            _this3.barcode = '';
-            _this3.fabricEditModal = false;
+            self.getData();
+            self.barcode = '';
+            self.fabricEditModal = false;
+            setTimeout(function () {
+              self.$refs.barcode.focus();
+            }, 400);
           }
 
           $.notify(res.data.message, res.data.type);
@@ -58389,15 +58392,15 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     showInspectionDetails: function showInspectionDetails(fabric) {
-      var _this4 = this;
+      var _this3 = this;
 
       this.viewData = {};
       axios.get("/store_inventory/inspection/four-point-inspection/fabric-roll/".concat(fabric.roll_no)).then(function (response) {
-        _this4.viewData = response.data.inspection_fabrics;
-        _this4.viewModal = true;
+        _this3.viewData = response.data.inspection_fabrics;
+        _this3.viewModal = true;
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this3.errors = true;
       });
     },
     calculate_first_point: function calculate_first_point() {
@@ -58443,14 +58446,14 @@ __webpack_require__.r(__webpack_exports__);
       this.fabricInputs.avg_point = parseFloat(this.fabricInputs.total_point * 3600 / (actual_yds * actual_width)).toFixed(2);
     },
     onSearchInvoice: function onSearchInvoice(search, loading) {
-      var _this5 = this;
+      var _this4 = this;
 
       loading(true);
       axios.get("/store_inventory/reports/invoices?search_text=".concat(search)).then(function (response) {
-        _this5.challans = response.data;
+        _this4.challans = response.data;
       })["catch"](function (error) {
         console.log(error);
-        _this5.errors = true;
+        _this4.errors = true;
       })["finally"](function () {
         loading(false);
       });
@@ -62869,6 +62872,8 @@ __webpack_require__.r(__webpack_exports__);
           setTimeout(function () {
             //self.fields.editable = 'edit';
             $("#inspectionDialog").modal('hide');
+            self.search = '';
+            self.$refs.search.focus();
           }, 300);
         }
 
@@ -205470,6 +205475,7 @@ var render = function render() {
       value: _vm.barcode,
       expression: "barcode"
     }],
+    ref: "barcode",
     staticClass: "form-control float-right",
     staticStyle: {
       width: "250px"
@@ -208003,6 +208009,7 @@ var render = function render() {
       value: _vm.barcode,
       expression: "barcode"
     }],
+    ref: "barcode",
     staticClass: "form-control float-right",
     staticStyle: {
       width: "250px"
@@ -209811,11 +209818,13 @@ var render = function render() {
       value: _vm.barcode,
       expression: "barcode"
     }],
+    ref: "barcode",
     staticClass: "form-control float-right",
     staticStyle: {
       width: "250px"
     },
     attrs: {
+      autofocus: "",
       type: "text",
       placeholder: "Search By Barcode..."
     },
@@ -217499,6 +217508,7 @@ var render = function render() {
   }, [_c("v-card-title", {
     staticClass: "custom-header"
   }, [_vm._v("\n                                    Roll List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+    ref: "search",
     staticClass: "search-modify",
     attrs: {
       autofocus: "",

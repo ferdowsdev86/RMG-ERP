@@ -280,6 +280,121 @@ class AccessoriesController extends Controller
                                 'challan_no' => $input['inspection_data']['challan_no'],
                                 'order_id' => $input['inspection_data']['order_id'],
                                 'item_id' => $input['inspection_data']['mr_cat_item_id'],
+                                'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
+                                'qty' => $accesories_detail_info[$i]->receive_qty,
+                                'stock_qty' => $prev_stock_qty,
+                                'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
+                                'tape_id' => $accesories_detail_info[$i]->tape_id,
+                                'depends_on' => 3,
+                                'size_length' => $accesories_detail_info[$i]->size_length,
+                                'inspection_type' => 'Accessories',
+                                'created_by' => auth()->user()->id
+                            ]
+                        );
+
+                        if($accesories_detail_info[$i]->current_stock_data != null){
+                   
+                            $current_stock_qty = $accesories_detail_info[$i]->current_stock_qty ;
+                            $updated_stock_qty = $current_stock_qty + $accesories_detail_info[$i]->receive_qty;
+        
+                            StStocks::where('order_id',$input['inspection_data']['order_id'])
+                            ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
+                            ->where('clr_id',$input['inspection_data']['clr_id'])
+                            ->where('tape_id',$accesories_detail_info[$i]->tape_id)
+                            ->where('size_length',$accesories_detail_info[$i]->size_length)
+                            ->update(
+                                [
+                                    
+                                    'qty' => $updated_stock_qty,
+                                    'updated_by' => auth()->user()->id
+                                ]
+                            );
+        
+                        }else{
+                           
+                            StStocks::create(
+                                [
+                                    'order_id' => $input['inspection_data']['order_id'],
+                                    'item_id' => $input['inspection_data']['mr_cat_item_id'],
+                                    'clr_id' => $input['inspection_data']['clr_id'],
+                                    'qty' => $accesories_detail_info[$i]->receive_qty,
+                                    'garment_qty' => $accesories_detail_info[$i]->garments_qty,
+                                    'pi_consumption' => $accesories_detail_info[$i]->consumption,
+                                    'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
+                                    'tape_id' => $accesories_detail_info[$i]->tape_id,
+                                    'depends_on' => 3,
+                                    'size_length' => $accesories_detail_info[$i]->size_length,
+                                    'item_type' => 2,
+                                    'acc_type' => 1,
+                                    'created_by' => auth()->user()->id
+                                ]
+                            );
+                        }
+
+                    }
+                                 
+                }
+
+                $data["warehouse_id"] = $input['warehouse_id'];
+                $data["warehouse_name"] = $ware_house_list[$data["warehouse_id"]];
+                $data["bin_id"] = $input['bin_id'];
+                $data["bin_name"] =  $bin_list[$input['bin_id']];
+
+            }else if($item_id == 167){
+
+                $prev_stock_qty = 0;
+
+                dd($accesories_detail_info);
+
+                $accesories_detail_info = collect($accesories_detail_info)->map(function($q) use($input){
+                   
+                    $current_stock_data = StStocks::where('order_id',$input['inspection_data']['order_id'])
+                    ->where('item_id',$input['inspection_data']['mr_cat_item_id'])
+                    ->where('clr_id',$input['inspection_data']['clr_id'])
+                    ->where('tape_id',$q->tape_id)
+                    ->where('size_length',$q->size_length)
+                    ->first();
+
+                    $q->current_stock_data = $current_stock_data;
+                    $q->current_stock_qty = $current_stock_data != null? $current_stock_data->qty : 0;
+
+                    return $q;
+                });
+
+                // dd($accesories_detail_info);
+
+                if($current_st_inventory != null){
+                    // dd('no');
+                    
+                    $storeData = StInventory::where('item_inspection_id',$input['inspection_data']['st_inspection_id'])
+                    ->where('inspection_type','Accessories')
+                    ->update(
+                        [
+                            'ware_house_id' => $input['warehouse_id'],
+                            'bin_id' => $input['bin_id'],
+                            'updated_by' => auth()->user()->id
+                        ]
+                    );
+    
+                }else{
+
+                    for($i = 0; $i < count($accesories_detail_info); $i++){
+
+                        $storeData = StInventory::create(
+                            [
+                                'inspection_id' => $input['inspection_data']['st_inspection_id'],
+                                'acc_code' => $input['inspection_data']['acc_code'],
+                                'item_inspection_id' => $input['inspection_data']['st_inspection_id'],
+                                'ware_house_id' => $input['warehouse_id'],
+                                'bin_id' => $input['bin_id'],
+                                'gate_in_id' => $input['gate_in_id'],
+                                'clr_id' => $input['inspection_data']['clr_id'],
+                                'sup_id' => $input['inspection_data']['mr_supplier_id'],
+                                'style_id' => $input['inspection_data']['mr_style_stl_id'],
+                                'buyer_id' => $input['inspection_data']['mr_buyer_b_id'],
+                                'challan_no' => $input['inspection_data']['challan_no'],
+                                'order_id' => $input['inspection_data']['order_id'],
+                                'item_id' => $input['inspection_data']['mr_cat_item_id'],
                                 'uom_id' => $input['inspection_data']['st_inspection_id'],
                                 'qty' => $accesories_detail_info[$i]->receive_qty,
                                 'stock_qty' => $prev_stock_qty,
@@ -336,8 +451,6 @@ class AccessoriesController extends Controller
                 $data["warehouse_name"] = $ware_house_list[$data["warehouse_id"]];
                 $data["bin_id"] = $input['bin_id'];
                 $data["bin_name"] =  $bin_list[$input['bin_id']];
-
-            }else if($item_id == 167){
                
 
             }else{
@@ -389,7 +502,8 @@ class AccessoriesController extends Controller
                                     'challan_no' => $input['inspection_data']['challan_no'],
                                     'order_id' => $input['inspection_data']['order_id'],
                                     'item_id' => $input['inspection_data']['mr_cat_item_id'],
-                                    'uom_id' => $input['inspection_data']['st_inspection_id'],
+                                    'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
+                                    'depends_on' => $depends_on,
                                     'qty' => $accesories_detail_info[$i]->receive_qty,
                                     'stock_qty' => $prev_stock_qty,
                                     'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
@@ -491,7 +605,7 @@ class AccessoriesController extends Controller
                                     'challan_no' => $input['inspection_data']['challan_no'],
                                     'order_id' => $input['inspection_data']['order_id'],
                                     'item_id' => $input['inspection_data']['mr_cat_item_id'],
-                                    'uom_id' => $input['inspection_data']['st_inspection_id'],
+                                    'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
                                     'qty' => $accesories_detail_info[$i]->receive_qty,
                                     'stock_qty' => $prev_stock_qty,
                                     'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
@@ -593,7 +707,7 @@ class AccessoriesController extends Controller
                                     'challan_no' => $input['inspection_data']['challan_no'],
                                     'order_id' => $input['inspection_data']['order_id'],
                                     'item_id' => $input['inspection_data']['mr_cat_item_id'],
-                                    'uom_id' => $input['inspection_data']['st_inspection_id'],
+                                    'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
                                     'qty' => $accesories_detail_info[$i]->receive_qty,
                                     'stock_qty' => $prev_stock_qty,
                                     'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
@@ -628,7 +742,7 @@ class AccessoriesController extends Controller
                                         'qty' => $accesories_detail_info[$i]->receive_qty,
                                         'garment_qty' => $accesories_detail_info[$i]->garments_qty,
                                         'pi_consumption' => $accesories_detail_info[$i]->consumption,
-                                        'uom_id' => 7,
+                                        'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
                                         'size_id' => $accesories_detail_info[$i]->size_id,
                                         'depends_on' => $depends_on,
                                         'item_type' => 2,
@@ -696,7 +810,7 @@ class AccessoriesController extends Controller
                                     'challan_no' => $input['inspection_data']['challan_no'],
                                     'order_id' => $input['inspection_data']['order_id'],
                                     'item_id' => $input['inspection_data']['mr_cat_item_id'],
-                                    'uom_id' => $input['inspection_data']['st_inspection_id'],
+                                    'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
                                     'qty' => $accesories_detail_info[$i]->receive_qty,
                                     'stock_qty' => $prev_stock_qty,
                                     'remaining_qty' => $accesories_detail_info[$i]->receive_qty,
@@ -732,7 +846,7 @@ class AccessoriesController extends Controller
                                         'qty' => $accesories_detail_info[$i]->receive_qty,
                                         'garment_qty' => $accesories_detail_info[$i]->garments_qty,
                                         'pi_consumption' => $accesories_detail_info[$i]->consumption,
-                                        'uom_id' => 7,
+                                        'uom_id' => isset($accesories_detail_info[$i]->pi_uom_id) ? $accesories_detail_info[$i]->pi_uom_id : 0,
                                         'size_id' => $accesories_detail_info[$i]->size_id,
                                         'depends_on' => $depends_on,
                                         'item_type' => 2,

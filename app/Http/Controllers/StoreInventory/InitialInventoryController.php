@@ -124,7 +124,7 @@ class InitialInventoryController extends Controller
             'total_receive_qty' => $total_receive_qty, 'status' => 2]);
 
             $total_receive_qty = DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $request->import_master_id)->sum('total_receive_qty');
-            if ($total_receive_qty < $request->package) {
+            if ($request->mr_cat_id != 1 && ($total_receive_qty < $request->package)) {
                 DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['store_receive_status' => 2]);
             }
             DB::commit();
@@ -628,9 +628,10 @@ class InitialInventoryController extends Controller
         DB::beginTransaction();
         try {
             $counter = 0;
-
+            $totalPiQty = 0;
+            $totalActQty = 0;
             foreach ($request->data as $key => $color) {
-
+                $totalPiQty += $color['import_child_pi_qty']??0;
                 foreach($color['rolls'] as $roll)
                 {
                     $inspection_fabric = InspectionFabric::where([
@@ -646,6 +647,7 @@ class InitialInventoryController extends Controller
                     //         'roll_no' => $roll['roll_no'],
                     //     ]);
                     // }
+                    $totalActQty += $roll['act_yds'];
                     if($inspection_fabric)
                     {
                         $inspection_fabric->update([
@@ -681,12 +683,16 @@ class InitialInventoryController extends Controller
             }
 
             if($counter > 0){
+
                 $data['type'] = 'success';
                 $data['message'] = 'Data Has Been Saved Successfully';
             }else{
                 $data['message'] = 'Failed To Save Data';
             }
-
+            $importMasterId = $request->data[0]['color']['import_master_id']??'';
+            if ($importMasterId != '' && ($totalActQty < $totalPiQty)) {
+                DB::table('mbmcomm.import_master')->where('id', $importMasterId)->update(['store_receive_status' => 2]);
+            }
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

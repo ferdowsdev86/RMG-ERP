@@ -59377,7 +59377,11 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (index < inputs.length) {
-        inputs[index + 1].focus();
+        if (column == '3') {
+          inputs[index + 1].focus();
+        } else if (column == '4') {
+          inputs[index + 3].focus();
+        }
       }
     },
     save: function save() {

@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ceilBill();
+        return $this->ceilBill();
         return "";
     }
 
@@ -986,12 +986,13 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 01:00:00')
+            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
             //->where('m.out_time', '>', $day.' 23:59:59')
             //->where('m.out_time', '<=', $day.' 22:29:59')
             //->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 1)
+            //->where('s.hr_shift_night_flag', 1)
             ->where('b.as_location', 7)
+            ->whereIn('b.associate_id', ['13H065115K', '15E065106K'])
             //->whereNotIn('b.as_location', [12,13])
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)

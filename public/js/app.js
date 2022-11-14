@@ -212552,14 +212552,6 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("\n                                                            Supplier Roll No.\n                                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
     }, [_vm._v("\n                                                            Supplier Width\n                                                        ")]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
@@ -212569,6 +212561,14 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                                            Actual Width\n                                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                            Supplier Roll No.\n                                                        ")]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
         width: "110px"

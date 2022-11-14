@@ -35,14 +35,15 @@
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Factory Roll No.
                                                             </th>
-                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                                                Supplier Roll No.
-                                                            </th>
+
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Width
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Actual Width
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Supplier Roll No.
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Length (Yds.)

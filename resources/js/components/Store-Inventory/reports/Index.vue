@@ -246,10 +246,10 @@ export default {
                     key: "Four Point Inspection",
                     value: "four_point_inspection",
                 },
-                {
-                    key: "Order Status",
-                    value: "order_status",
-                },
+                // {
+                //     key: "Order Status",
+                //     value: "order_status",
+                // },
             ],
         };
     },
@@ -447,6 +447,7 @@ export default {
             this.fields.report_type = this.getType[0]["value"];
             this.reportChange();
         }
+
     },
 };
 </script>

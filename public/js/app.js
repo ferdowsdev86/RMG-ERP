@@ -59377,7 +59377,11 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (index < inputs.length) {
-        inputs[index + 1].focus();
+        if (column == '3') {
+          inputs[index + 1].focus();
+        } else if (column == '4') {
+          inputs[index + 3].focus();
+        }
       }
     },
     save: function save() {
@@ -212561,14 +212565,6 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("\n                                                            Supplier Roll No.\n                                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
     }, [_vm._v("\n                                                            Supplier Width\n                                                        ")]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
@@ -212578,6 +212574,14 @@ var render = function render() {
         scope: "col"
       }
     }, [_vm._v("\n                                                            Actual Width\n                                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                            Supplier Roll No.\n                                                        ")]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
         width: "110px"

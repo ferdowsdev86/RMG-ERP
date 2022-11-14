@@ -35,14 +35,15 @@
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Factory Roll No.
                                                             </th>
-                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                                                Supplier Roll No.
-                                                            </th>
+
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Width
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Actual Width
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Supplier Roll No.
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Length (Yds.)
@@ -167,9 +168,19 @@ export default {
             {
                 this.printSlip(roll.roll_no);
             }
-            if (index < inputs.length) {
-                inputs[index + 1].focus();
-            }
+
+                if (index < inputs.length) {
+                    if(column == '3')
+                    {
+                        inputs[index + 1].focus();
+
+                    }else if(column == '4')
+                    {
+                        inputs[index + 3].focus();
+                    }
+                }
+
+
         },
         save() {
             this.loading = true;

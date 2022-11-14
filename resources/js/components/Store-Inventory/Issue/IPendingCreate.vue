@@ -125,6 +125,7 @@ export default {
                             item.roll_count += parseFloat(1);
                             this.last_roll.push(response.data.value.roll);
                         }else{
+                            item.roll = '';
                             $.notify(response.data.message, response.data.type);
                         }
                     })

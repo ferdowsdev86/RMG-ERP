@@ -406,6 +406,7 @@ class StoreIssueController extends Controller
                 $q->qty = 0;
                 $q->qty_inv_seg = (array)[];
                 $q->roll_count = 0;
+                $q->roll_lock = 0;
                 $q->tape_color_name = $q->tape_id != null?$tape_color[$q->tape_id]->tape_color:'';
                 return $q;
             });

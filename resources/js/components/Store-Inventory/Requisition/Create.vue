@@ -64,21 +64,24 @@
                                                 </th>
                                                 <th class="vertical-align">SL</th>
                                                 <th class="vertical-align">Item</th>
-                                                <th class="vertical-align" v-if="fields.type === 1">Color</th>
+                                                <th class="vertical-align">{{ fields.type === 1 ? 'Color' : 'Description'}}</th>
                                                 <th class="vertical-align">UOM</th>
-                                                <th class="vertical-align" v-if="fields.type === 1">Order Qty</th>
-                                                <th class="vertical-align" v-if="fields.type === 1">Consumption</th>
-                                                <th class="vertical-align" v-if="fields.type === 1">Required Qty</th>
-                                                <th class="vertical-align" v-if="fields.type === 1">Total Issue Qty</th>
+                                                <th class="vertical-align">Order Qty</th>
+                                                <th class="vertical-align">Consumption</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Approved <br> Consumption</th>
+                                                <th class="vertical-align">Required Qty</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Cutting <br> Percentage</th>
+                                                <th class="vertical-align" v-if="fields.type === 1">Total Req. Qty</th>
+                                                <th class="vertical-align">Total Issued Qty</th>
                                                 <th class="vertical-align">Available Qty</th>
-                                                <th class="vertical-align">Issue Qty</th>
+                                                <th class="vertical-align">Req Qty</th>
                                             </tr>
                                         </thead>
 
                                         <tbody class="xyz-body">
                                             <tr v-for="(item,i) in fields.items" :key="i" class="text-center active">
                                                 <td>
-                                                    <button class="btn btn-xs btn-outline-danger" @click="removeItemRow(i)"><i class="ace-icon fa fa-trash"></i></button>
+                                                    <button v-if="i !== 0" class="btn btn-xs btn-outline-danger" @click="removeItemRow(i)"><i class="ace-icon fa fa-trash"></i></button>
                                                 </td>
                                                 <td>{{i+1}}</td>
                                                 <td :class="item.item_id ? '' : 'table-danger'" style="width:250px;">
@@ -92,8 +95,8 @@
                                                         :id="'item-'+i"
                                                     ></v-select>
                                                 </td>
-                                                <td :class="item.clr_id ? '' : 'table-danger'" style="width:170px;">
-                                                    <v-select
+                                                <td :class="item.clr_id ? '' : 'table-danger'" :style="fields.type === 1 ? {width:'170px'} : {width:'250px'}">
+                                                    <v-select v-if="fields.type === 1"
                                                         v-model="item.clr_id"
                                                         :options="item.color_list"
                                                         label="clr_name"
@@ -102,19 +105,33 @@
                                                         placeholder="Choose color..."
                                                         :id="'color-'+i"
                                                     ></v-select>
+                                                    <v-select v-else
+                                                        v-model="item.color"
+                                                        :options="item.color_list"
+                                                        label="label_name"
+                                                        :reduce="(clr) => clr.label_name"
+                                                        @input="setItemQtyData(i,item)"
+                                                        placeholder="Choose Description..."
+                                                        :id="'color-'+i"
+                                                    ></v-select>
                                                 </td>
 
                                                 <td :class="item.uom_id ? '' : 'table-danger'" style="width:170px;">
                                                     <v-select v-model="item.uom_id" :options="uomList" label="measurement_name" :reduce="(uom) => uom.id" placeholder="Choose UOM..." :id="'uom-'+i"></v-select>
                                                 </td>
                                                 <td class="text-center" style="width:100px;">{{item.garment_qty}}</td>
-                                                <td class="text-center" :class="!fields.requisition_type && !item.unit_consumption ? 'table-danger' : ''">
-                                                    <input type="text" class="form-control text-center bg-white" @input="calculateQty(i,item)" :readonly="fields.requisition_type" v-model="item.unit_consumption" :id="`unit_consumption_${i}}`">
+                                                <td class="text-center">{{item.unit_consumption}}</td>
+                                                <td v-if="fields.type === 1" class="text-center" :class="!item.approved_consumption ? 'table-danger' : ''">
+                                                    <input type="text" class="form-control text-center bg-white" @input="calculateQty(i,item)" v-model="item.approved_consumption" :id="`approved_consumption_${i}}`">
                                                 </td>
                                                 <td class="text-center">{{item.require_qty}}</td>
-                                                <td class="text-center">{{item.total_issue_qty}}</td>
-                                                <td class="text-center">{{item.available_qty}}</td>
-                                                <td style="width:100px;" :class="item.requisition_qty ? 'table-warning' : 'table-danger'"><input type="number" class="form-control text-center bg-white" v-model="item.requisition_qty" @input="qtyCheck(i)" /></td>
+                                                <td v-if="fields.type === 1" class="text-center" :class="!item.cutting_percentage ? 'table-danger' : ''">
+                                                    <input type="text" class="form-control text-center bg-white" @input="calculateFinalQty(i,item)" v-model="item.cutting_percentage" :id="`cutting_percentage_${i}}`">
+                                                </td>
+                                                <td class="text-center"  v-if="fields.type === 1">{{item.final_require_qty}}</td>
+                                                <td class="text-center">{{parseInt(item.total_issue_qty)}}</td>
+                                                <td class="text-center">{{parseInt(item.available_qty)}}</td>
+                                                <td style="width:100px;" :class="item.requisition_qty ? 'table-warning' : 'table-danger'"><input type="number" class="form-control text-center bg-white" v-model="item.requisition_qty" @input="qtyCheck(i,item)" /></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -160,7 +177,8 @@
                     remarks:"",
                     requisition_type:true,
                     items:[
-                        {item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
+                        {item_id:"",color:"",garment_qty:"",unit_consumption:"",approved_consumption:"",cutting_percentage:"",final_require_qty:"",color_list:[],clr_id:"",size_id:"",
+                        tape_id:"",size_length:"",brand_id:'',brand:'',tex_id:'',shade_id:'',
                         require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
                     ]
                 },
@@ -200,13 +218,10 @@
 
                 }
             },
-            qtyCheck(i) {
-                var available_qty = this.fields.item_list[i].available_qty;
-                var qty = this.fields.item_list[i].qty;
-
-                if (parseFloat(qty) >= parseFloat(available_qty)) {
-                    $.notify("Received qty must be less than or equal than available qty , please try again!", "error");
-                    this.fields.item_list[i].qty = null;
+            qtyCheck(i,item) {
+                if (parseFloat(item.requisition_qty) < 0) {
+                    $.notify("Requisition quantity must be greater than 0!", "error");
+                    item.requisition_qty = '';
                 }
             },
             onSearch(search,loading) {
@@ -234,7 +249,8 @@
             },
             getItemData() {
                 this.fields.items = [
-                        {item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
+                        {item_id:"",color:"",garment_qty:"",unit_consumption:"",approved_consumption:"",cutting_percentage:"",final_require_qty:"",color_list:[],clr_id:"",size_id:"",
+                        tape_id:"",size_length:"",brand_id:'',brand:'',tex_id:'',shade_id:'',
                         require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
                     ];
                 this.itemList = [];
@@ -271,6 +287,7 @@
                     .then((response) => {
                         if (response.data.type === 'success') {
                             this.itemList = response.data.items;
+                            console.log(this.itemList);
                         }else{
                             $.notify(response.data.message, response.data.type);
                         }
@@ -296,26 +313,58 @@
                 item.available_qty="";
                 item.requisition_qty="";
                 item.uom="";
-                let item_data = item.color_list.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
-                console.log(item_data);
-                item.garment_qty=item_data.garment_qty;
-                item.unit_consumption=item_data.pi_consumption;
-                item.clr_id=item.clr_id;
-                item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
-                item.total_issue_qty= item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
-                item.available_qty=item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
-                item.requisition_qty="";
-                item.uom_id=item_data.uom_id ? item_data.uom_id : '';
+
+                if(this.fields.type == 1){
+                    let item_data = item.color_list.filter((clr) => parseInt(clr.clr_id) == parseInt(item.clr_id))[0];
+                    item.garment_qty=item_data.garment_qty;
+                    item.unit_consumption=item_data.pi_consumption;
+                    item.clr_id=item.clr_id;
+                    item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+                    item.total_issue_qty= item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
+                    item.available_qty=item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
+                    item.requisition_qty="";
+                    item.uom_id=item_data.uom_id ? item_data.uom_id : '';
+                    item.depend_type = item_data.depends_on;
+                }else{
+                    let item_data = item.color_list.filter((clr) => clr.label_name == item.color)[0];
+                    console.log(item_data.depends_on,item_data.acc_type);
+                    item.garment_qty=item_data.garment_qty;
+                    item.unit_consumption=item_data.pi_consumption;
+                    item.clr_id=item_data.clr_id;
+                    item.require_qty=parseFloat((item_data.garment_qty ? parseInt(item_data.garment_qty) : 0) * (item_data.pi_consumption ? parseFloat(item_data.pi_consumption) : 0)).toFixed(2);
+                    item.total_issue_qty= item_data.total_issue_qty ? parseFloat(item_data.total_issue_qty).toFixed(2) : 0;
+                    item.available_qty=item_data.qty ? parseFloat(item_data.qty).toFixed(2) : 0;
+                    item.requisition_qty="";
+                    item.uom_id=item_data.uom_id ? item_data.uom_id : '';
+                    item.tape_id = item_data.tape_id;
+                    item.size_length = item_data.size_length;
+                    item.shade_id = item_data.shade_id;
+                    item.brand_id = item_data.thread_brand;
+                    item.tex_id = item_data.tex_id;
+                    item.size_id = item_data.size_id;
+                    item.depend_type = item_data.depends_on;
+                    item.remarks = item_data.remarks;
+
+                }
+
             },
+
             calculateQty(index,item)
             {
-                let consumption = item.unit_consumption ? parseFloat(item.unit_consumption) : 0;
-                let garment_qty = item.garment_qty ? parseFloat(item.garment_qty) : 0;
-                item.require_qty = parseFloat(consumption * garment_qty).toFixed(2);
+                let consumption = item.approved_consumption > 0 ? parseFloat(item.approved_consumption) : 0;
+                let garment_qty = item.garment_qty > 0 ? parseFloat(item.garment_qty) : 0;
+                item.require_qty = parseInt(consumption * garment_qty);
+            },
+            calculateFinalQty(index,item)
+            {
+                let require_qty = item.require_qty ? parseFloat(item.require_qty) : 0;
+                let final_require_qty = parseFloat(item.require_qty) + parseFloat(item.garment_qty) * (item.cutting_percentage > 0 ? parseFloat(item.cutting_percentage/100) : 0);
+                item.final_require_qty = parseInt(final_require_qty);
             },
             addItemRow() {
-                this.fields.items.push({item_id:"",color:"",garment_qty:"",unit_consumption:"",color_list:[],clr_id:"",
-                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom:""});
+                this.fields.items.push( {item_id:"",color:"",garment_qty:"",unit_consumption:"",approved_consumption:"",cutting_percentage:"",final_require_qty:"",color_list:[],clr_id:"",size_id:"",
+                        tape_id:"",size_length:"",brand_id:'',brand:'',tex_id:'',shade_id:'',
+                        require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""});
             },
             removeItemRow(index) {
                 if (this.fields.items.length !== 1) {
@@ -356,20 +405,33 @@
             saveInvoice() {
                 if(this.fields.items.length > 0)
                 {
-                    this.loading = true;
-                    axios
-                    .post(this.url + "/store_inventory/requisition/requisition-operation", this.fields)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            window.location.href = response.data.url;
+                    let count = 0;
+                    Object.values(this.fields.items).forEach((item) => {
+                        if(!item.requisition_qty)
+                        {
+                            count++;
                         }
-                        this.loading = false;
-                        $.notify(response.data.message, response.data.type);
                     })
-                    .catch((error) => {
-                        $.notify("Something wrong, please try again!", "error");
-                        console.log(error);
-                    });
+                    if(count === 0)
+                    {
+                        this.loading = true;
+                        axios
+                        .post(this.url + "/store_inventory/requisition/requisition-operation", this.fields)
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                window.location.href = response.data.url;
+                            }
+                            this.loading = false;
+                            $.notify(response.data.message, response.data.type);
+                        })
+                        .catch((error) => {
+                            $.notify("Something wrong, please try again!", "error");
+                            console.log(error);
+                        });
+                    }else{
+                        $.notify("Please insert item requisition quantity!", "error");
+                    }
+
                 }else{
                     $.notify("Please add at least one requisition item!", "error");
                 }

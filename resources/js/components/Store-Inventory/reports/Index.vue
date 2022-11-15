@@ -7,11 +7,11 @@
                     <div class="col-sm-8 report-top-section">
                         <div class="row">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="unitShow" class="sidepanel">
-                                  
+
                                     <div class="row">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" v-if="showAttributes.unit.show">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
@@ -19,13 +19,13 @@
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        
+
                     </div>
 
                     <!-- Left Side End:: Search Input Fields -->
@@ -57,8 +57,37 @@
                                 </v-select>
                                 <label for="challan_no">Challan No.</label>
                             </div>
-                            
-                            <div class="row mt-2" id="range-form">
+
+                            <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+                                <v-select v-model="fields.order_id"
+                                    :options="order_list"
+                                    :filterable="false"
+                                    @search="onSearchOrder"
+                                    label="order_no"
+                                    :reduce="(order) => order.order_id"
+                                    placeholder="Type To Search Challan No. ...">
+                                    <template slot="no-options"
+                                        >Type To Search Order No.
+                                        ...</template>
+                                </v-select>
+                                <label for="challan_no">Order No.</label>
+                            </div>
+                            <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+                                <v-select v-model="fields.po_id"
+                                    :options="po_list"
+                                    :filterable="false"
+                                    @search="onSearchPO"
+                                    label="order_no"
+                                    :reduce="(po) => po.po_id"
+                                    placeholder="Type To Search Challan No. ...">
+                                    <template slot="no-options"
+                                        >Type To Search PO No.
+                                        ...</template>
+                                </v-select>
+                                <label for="challan_no">PO No.</label>
+                            </div>
+
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'order_status'">
                                 <div class="col">
                                     <div class="form-group has-float-label">
                                         <input
@@ -92,7 +121,7 @@
                                     </div>
                                 </div>
                             </div>
-<!-- 
+<!--
                             <div class="form-group has-float-label" v-if="fields.report_type == 'four_point_inspection'">
                                 <textarea class="form-control" id="comment" style="min-height:100px;" v-model="fields.comment"></textarea>
                                 <label for="challan_no">Comment</label>
@@ -147,7 +176,7 @@
                 </div>
             </div>
         </div>
-       
+
         <div class="report-section" id="report-section-container">
             <router-view
                 :key="$route.path"
@@ -199,14 +228,16 @@ export default {
                 challans: [],
                 unit: [],
                 from_date: "",
+                order_id: "",
+                po_id: "",
                 to_date: "",
                 // comment:"",
                 columns: [
-                    
+
                 ],
             },
             availableColumn: [
-                
+
             ],
             reportWiseColumn: [],
             getType: [
@@ -215,6 +246,10 @@ export default {
                     key: "Four Point Inspection",
                     value: "four_point_inspection",
                 },
+                // {
+                //     key: "Order Status",
+                //     value: "order_status",
+                // },
             ],
         };
     },
@@ -295,7 +330,7 @@ export default {
             //         message = "Challan No required!";
             //     }
             // }
-            
+
             if (flag) {
                 this.reportShow = true;
                 this.$router.push({
@@ -313,9 +348,9 @@ export default {
             this.challans = [];
             this.fields.challans = [];
             this.fields.from_date = "";
-            this.fields.to_date = ""; 
+            this.fields.to_date = "";
             this.availableColumn = this.fields.columns;
-            
+
         },
         setFromDate() {
             if (this.fields.from_date) {
@@ -362,6 +397,40 @@ export default {
                     loading(false);
                 });
         },
+        onSearchOrder(search, loading) {
+            loading(true);
+            axios
+                .get(
+                    `/store_inventory/reports/invoices?search_text=${search}`
+                )
+                .then((response) => {
+                    this.challans = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+        },
+        onSearchInvoice(search, loading) {
+            loading(true);
+            axios
+                .get(
+                    `/store_inventory/reports/invoices?search_text=${search}`
+                )
+                .then((response) => {
+                    this.challans = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+        },
 
 
     },
@@ -378,6 +447,7 @@ export default {
             this.fields.report_type = this.getType[0]["value"];
             this.reportChange();
         }
+
     },
 };
 </script>

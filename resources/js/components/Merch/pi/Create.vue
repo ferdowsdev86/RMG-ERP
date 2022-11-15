@@ -79,7 +79,7 @@ import BookingDetails from './BookingDetails.vue';
 import ZipperComponent from './ZipperComponent.vue';
 
 export default {
-    name: "Booking-Create",
+    name: "PI-Create",
     components: {
         ThreadComponent, BookingDetails,ZipperComponent
     },

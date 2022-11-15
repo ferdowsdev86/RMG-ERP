@@ -408,10 +408,11 @@
                         self.tableData = response.data;
                         self.totalPages = response.data.total;
                         self.loading = false;
-                        if(self.search.length === 9 && self.tableData.length === 1){
-                            let item = self.tableData[0];
-                            if(parseInt(item.roll_no) === parseInt(self.search)){
-                                this.addFinalInventory(item, 0)
+                        // console.log(self.search.length,self.tableData.length)
+                        if(self.search.length === 9 ){
+                            let item = self.tableData.filter(m => m.roll_no === self.search);
+                            if(item.length > 0){
+                                this.addFinalInventory(item[0], 0)
                             }
 
                         }
@@ -423,7 +424,7 @@
                     });
             },
             addFinalInventory(data, k) {
-                console.log(data);
+                
                 this.tableIndex = k;
                 this.fields.roll_no = data.roll_no;
                 this.fields.inspection_id = data.inspection_id;

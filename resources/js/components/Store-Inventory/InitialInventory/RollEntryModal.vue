@@ -35,14 +35,15 @@
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Factory Roll No.
                                                             </th>
-                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                                                Supplier Roll No.
-                                                            </th>
+
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Width
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Actual Width
+                                                            </th>
+                                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                                                Supplier Roll No.
                                                             </th>
                                                             <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                 Supplier Length (Yds.)
@@ -65,14 +66,15 @@
                                                             <td class="text-center">
                                                                 {{ roll.roll_no }}
                                                             </td>
-                                                            <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`sup_roll_no_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'1')">
-                                                            </td>
+
                                                             <td :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                                <input type="text" :id="`inv_width_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'1')">
                                                             </td>
                                                             <td :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'3')">
+                                                                <input type="text" :id="`act_width_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                            </td>
+                                                            <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" :id="`sup_roll_no_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'3')">
                                                             </td>
                                                             <td :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`inv_yds_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" @keydown.enter="focusNext($event,roll,'4')">
@@ -166,9 +168,19 @@ export default {
             {
                 this.printSlip(roll.roll_no);
             }
-            if (index < inputs.length) {
-                inputs[index + 1].focus();
-            }
+
+                if (index < inputs.length) {
+                    if(column == '3')
+                    {
+                        inputs[index + 1].focus();
+
+                    }else if(column == '4')
+                    {
+                        inputs[index + 3].focus();
+                    }
+                }
+
+
         },
         save() {
             this.loading = true;

@@ -121,7 +121,7 @@
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0">
-                            <input autofocus class="form-control float-right" style="width: 250px" type="text"
+                            <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
                                 v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
@@ -1106,26 +1106,30 @@ export default {
             }
         },
         save(){
+            let self = this;
             let flag = true;
-            if(!this.fields.sample_test_status && !this.fields.trim_card_test_status && !this.fields.light_box_test_status &&
-                !this.fields.metal_detector_test_status && !this.fields.nickel_test_status
+            if(!self.fields.sample_test_status && !self.fields.trim_card_test_status && !self.fields.light_box_test_status &&
+                !self.fields.metal_detector_test_status && !self.fields.nickel_test_status
             ){
                 flag = false;
                 $.notify('Please check all the test!','error');
             }
-            if(!this.fields.check_points[0].description){
+            if(!self.fields.check_points[0].description){
                 flag = false;
                 $.notify('Please enter at least one comments!','error');
             }
             if(flag){
                 axios
-                .post(`/store_inventory/inspection/non-countable-inspection/store`,this.fields)
+                .post(`/store_inventory/inspection/non-countable-inspection/store`,self.fields)
                 .then(res => {
                     if(res.data.type == 'success')
                     {
-                        this.getData();
-                        this.barcode = '';
-                        this.inspectionEditModal = false;
+                        self.getData();
+                        self.barcode = '';
+                        self.inspectionEditModal = false;
+                        setTimeout(function () {
+                            self.$refs.barcode.focus()
+                        }, 400);
                     }
                     $.notify(res.data.message,res.data.type);
                 })

@@ -68,6 +68,8 @@ class RequisitionController extends Controller
                 ->when($search_po,function($q) use ($search_po){
                     $q->where("po.po_no", "like", "%" . $search_po . "%");
                 })
+                ->groupBy('po.po_no')
+                // ->distinct()
                 ->get();
         if ($request->stage == 1 && $request->buyer_id) {
             $data->style_list = DB::table("mr_style")
@@ -93,7 +95,13 @@ class RequisitionController extends Controller
             $query = DB::table("mbm_store_inventory.st_stocks as sto")
             ->leftJoin("mr_cat_item as item", "sto.item_id", "item.id")
             ->leftJoin('mr_material_color as c', 'sto.clr_id', 'c.clr_id')
-            ->select('sto.*','item.item_name','c.clr_name',DB::raw('null as total_issue_qty'))
+            ->leftJoin('mr_supplier_shades as s', 'sto.shade_id', 's.id')
+            ->leftJoin('mr_thread_brand as b', 'sto.thread_brand', 'b.id')
+            ->leftJoin('mr_tex_count as tx', 'sto.tex_id', 'tx.id')
+            ->leftJoin('mr_tape_color as t', 'sto.tape_id', 't.id')
+            ->leftJoin('mr_product_size as si', 'sto.size_id', 'si.id')
+            ->select('sto.*','item.item_name','c.clr_name','t.tape_color','s.shade_name','tx.tex_name','tx.length','si.mr_product_pallete_name as size_name',
+            DB::raw('null as total_issue_qty'))
             ->where('sto.order_id',$order_id);
             if($request->type == 1)
             {
@@ -110,18 +118,39 @@ class RequisitionController extends Controller
                     $item = (object)[];
                     $item->item_id = collect($q)->first()->item_id;
                     $item->item_name = collect($q)->first()->item_name;
-                    $item->colors = collect($q)->map(function($c) use ($order_id){
-                        $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
-                            ->leftJoin('mbm_store_inventory.st_requisition as sr','std.requisition_id','sr.id')
-                            ->where([['sr.order_id',$order_id],['std.item_id',$c->id],['std.clr_id',$c->clr_id],['sr.delivery_status',1]])
-                            ->sum('std.qty');
-                        $c->total_issue_qty = $issue_data ?? 0;
-                        return $c;
-                    });
+                    $item->item_type = collect($q)->first()->item_type;
+                    $item->acc_type = collect($q)->first()->acc_type;
+                    $item->depends_on = collect($q)->first()->depends_on;
+                    if($item->item_type == 1)
+                    {
+                        $item->colors = collect($q)->map(function($c) use ($order_id){
+                                $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
+                                ->leftJoin('mbm_store_inventory.st_requisition as sr','std.requisition_id','sr.id')
+                                ->where([['sr.order_id',$order_id],['std.item_id',$c->id],['std.clr_id',$c->clr_id],['sr.delivery_status',1]])
+                                ->sum('std.qty');
+                            $c->total_issue_qty = $issue_data ?? 0;
+                            return $c;
+                        });
+                    }else{
+                        if($item->acc_type == 1)
+                        {
+                            $item->colors =  collect($q)->map(function($c) use ($order_id){
+                                $c->label_name = $c->clr_name.' | '.$c->tape_color.' | '.$c->size_length;
+                                $issue_data = DB::table("mbm_store_inventory.st_requisition_details as std")
+                                ->leftJoin('mbm_store_inventory.st_requisition as sr','std.requisition_id','sr.id')
+                                ->where([['sr.order_id',$order_id],['std.item_id',$c->item_id],['std.clr_id',$c->clr_id],
+                                ['std.tape_id',$c->tape_id], ['std.size_length',$c->size_length],['sr.delivery_status',1]])
+                                ->sum('std.qty');
+                                $c->total_issue_qty = $issue_data ?? 0;
+                                return $c;
+                            })->values();
+
+                        }
+                    }
                     return $item;
                 })->values();
             }
- 
+
             $data['items'] = $items;
             $data['type'] = 'success';
 
@@ -160,6 +189,7 @@ class RequisitionController extends Controller
 
         DB::beginTransaction();
         try {
+
             $po_no = DB::table('mr_purchase_order')->where('po_id',$request->po_id)->value('po_no');
             $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['po_id','style_id',
             'order_id',
@@ -177,12 +207,13 @@ class RequisitionController extends Controller
             if ($requisition) {
                 $items = [];
                 foreach ($request->items as  $value) {
-                    $items[] = collect($value)->only([
-                        'item_id','uom_id','clr_id','garment_qty','unit_consumption','total_issue_qty','available_qty'
-                    ])->merge(['requisition_id'=>$requisition->id, "total_require_qty" => $value['require_qty'],
-                    'qty'=>$value['requisition_qty'],'created_by' => auth()->user()->id,'created_at' => date('Y-m-d')])->all();
+                        $items[] = collect($value)->only([
+                            'item_id','uom_id','clr_id','garment_qty','unit_consumption','total_issue_qty','available_qty',
+                            'approved_consumption','cutting_percentage','final_require_qty',
+                            'size_id','tape_id','size_length','remarks','brand_id','shade_id','text_id','depend_type',
+                        ])->except('color_list')->merge(['requisition_id'=>$requisition->id, "total_require_qty" => $value['require_qty'],
+                        'qty'=>$value['requisition_qty'],'created_by' => auth()->user()->id,'created_at' => date('Y-m-d')])->all();
                 }
-
                 if(count($items) > 0)
                 {
                     StoreInventoryRequisitionDetails::insert($items);

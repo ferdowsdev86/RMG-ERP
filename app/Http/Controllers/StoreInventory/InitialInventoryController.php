@@ -124,7 +124,7 @@ class InitialInventoryController extends Controller
             'total_receive_qty' => $total_receive_qty, 'status' => 2]);
 
             $total_receive_qty = DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $request->import_master_id)->sum('total_receive_qty');
-            if ($total_receive_qty < $request->package) {
+            if ($request->mr_cat_id != 1 && ($total_receive_qty < $request->package)) {
                 DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['store_receive_status' => 2]);
             }
             DB::commit();
@@ -394,7 +394,7 @@ class InitialInventoryController extends Controller
             // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
             ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
             ->select('a.*','acc.id as acc_inspection_id','acc.acc_code','j.item_name','g.challan_no','g.mr_buyer_b_id',
-            'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty')
+            'c.clr_name','i.measurement_short_name as uom','pid.pi_qty','pid.depends_on','acc.received_qty','pid.garment_qty','pid.consumption')
             ->where('a.gate_in_id', $gate_id)
             ->get();
 
@@ -628,9 +628,10 @@ class InitialInventoryController extends Controller
         DB::beginTransaction();
         try {
             $counter = 0;
-
+            $totalPiQty = 0;
+            $totalActQty = 0;
             foreach ($request->data as $key => $color) {
-
+                $totalPiQty += $color['import_child_pi_qty']??0;
                 foreach($color['rolls'] as $roll)
                 {
                     $inspection_fabric = InspectionFabric::where([
@@ -646,6 +647,7 @@ class InitialInventoryController extends Controller
                     //         'roll_no' => $roll['roll_no'],
                     //     ]);
                     // }
+                    $totalActQty += $roll['act_yds'];
                     if($inspection_fabric)
                     {
                         $inspection_fabric->update([
@@ -681,12 +683,16 @@ class InitialInventoryController extends Controller
             }
 
             if($counter > 0){
+
                 $data['type'] = 'success';
                 $data['message'] = 'Data Has Been Saved Successfully';
             }else{
                 $data['message'] = 'Failed To Save Data';
             }
-
+            $importMasterId = $request->data[0]['color']['import_master_id']??'';
+            if ($importMasterId != '' && ($totalActQty < $totalPiQty)) {
+                DB::table('mbmcomm.import_master')->where('id', $importMasterId)->update(['store_receive_status' => 2]);
+            }
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -699,7 +705,6 @@ class InitialInventoryController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-
             $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
@@ -726,6 +731,8 @@ class InitialInventoryController extends Controller
                                     'receive_qty' => $size['receive_qty'],
                                     'pi_uom_id' => $size['uom'],
                                     'depends_on' => $size['depends_on'],
+                                    'garments_qty' => $size['garment_qty'],
+                                    'consumption' => $size['consumption'],
                                     'created_at' => date('Y-m-d H:i:s'),
                                 ];
                             }
@@ -756,6 +763,8 @@ class InitialInventoryController extends Controller
                                     'order_id' => $tex['order_id'],
                                     'pi_uom_id' => $tex['uom'],
                                     'depends_on' => $tex['depends_on'],
+                                    'garments_qty' => $tex['garment_qty'],
+                                    'consumption' => $tex['consumption'],
                                     'remarks' => $shade['remarks'],
                                     'created_at' => date('Y-m-d H:i:s'),
                                 ];
@@ -783,6 +792,8 @@ class InitialInventoryController extends Controller
                                 'receive_qty' => $size['receive_qty'],
                                 'pi_uom_id' => $size['uom'],
                                 'depends_on' => $size['depends_on'],
+                                'garments_qty' => $size['garment_qty'],
+                                'consumption' => $size['consumption'],
                                 'created_at' => date('Y-m-d H:i:s'),
                             ];
                         }
@@ -799,6 +810,8 @@ class InitialInventoryController extends Controller
                             'receive_qty' => $acc_data['receive_qty'],
                             'pi_uom_id' => $acc_data['uom'],
                             'order_id' => $acc_data['order_id'],
+                            'garments_qty' => $acc_data['garment_qty'],
+                            'consumption' => $acc_data['consumption'],
                             'created_at' => date('Y-m-d H:i:s'),
                         ];
                     }

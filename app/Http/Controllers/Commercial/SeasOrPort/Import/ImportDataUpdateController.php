@@ -42,7 +42,7 @@ class ImportDataUpdateController extends Controller
             $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
             $data['uomList']= DB::table('uom')->get();
             $data['currencyList']= DB::table('currencies')->get();
-            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
+            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('id', 'name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
 
 
 
@@ -240,7 +240,7 @@ class ImportDataUpdateController extends Controller
                 'sg_no' => $request->sg_no,
                 'fab_qty' => $request->fab_qty,
                 'fab_uom_id' => $request->f_uom,
-                'transp_doc_date' => $request->doc_date,
+                'transp_doc_date' => $request->shipment_date,
                 'acc_qty' => $request->acc_qty,
                 'acc_uom_id' => $request->acc_uom,
                 'pkg_value' => $request->pkg_value,
@@ -250,18 +250,24 @@ class ImportDataUpdateController extends Controller
 
             ]);
 
-
-
-            DB::table('mbmcomm.import_child_container')->where('import_id',$import_master_id)->delete();
-            $import_child_container=[];
+            $import_child_container_ids = DB::table('mbmcomm.import_child_container')->where('import_id', $import_master_id)->pluck('id');
+            $new_import_child_container_ids = [];
             foreach($request->container as $container){
-                $import_child_container[]=[
-                    'import_id' => $import_master_id,
-                    'name' => $container['container_name']??null,
-                    'size' => $container['container_size']??null,
-                ];
+                if (isset($container['id'])) {
+                    $new_import_child_container_ids[] = $container['id'];
+                }
+                DB::table('mbmcomm.import_child_container')->updateOrInsert(
+                    ['id' => $container['id'] ?? null],
+                    [
+                        'import_id' => $import_master_id,
+                        'name' => $container['container_name'] ?? null,
+                        'size' => $container['container_size'] ?? null,
+                    ]
+                );
             }
-            DB::table('mbmcomm.import_child_container')->insert($import_child_container);
+            $removed_import_child_item_details_ids = array_diff($import_child_container_ids->toArray(), $new_import_child_container_ids);
+
+            DB::table('mbmcomm.import_child_container')->whereIn('id', $removed_import_child_item_details_ids)->delete();
 
             DB::commit();
             $data['type'] = 'success';

@@ -332,6 +332,8 @@ class OrderPoBookingController extends Controller
                     $color->description = collect($q)->first()->description;
                     $color->teeth_color = collect($q)->first()->teeth_color;
                     $color->puller_color = collect($q)->first()->puller_color;
+                    $color->teeth_color_reference = collect($q)->first()->teeth_color_reference;
+                    $color->puller_color_reference = collect($q)->first()->puller_color_reference;
                     $color->tape = collect($q)->groupBy('tape_id')->map(function($t){
                         $tape = (object)[];
                         $tape->tape_id = collect($t)->first()->tape_id;

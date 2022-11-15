@@ -121,7 +121,7 @@
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0">
-                            <input class="form-control float-right" style="width: 250px" type="text"
+                            <input class="form-control float-right" autofocus ref="barcode" style="width: 250px" type="text"
                                 v-model="barcode" @input="getfabricRollData" @keyup="getfabricRollData" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
@@ -691,29 +691,34 @@ export default {
 
         },
         save(){
+            let self = this;
             let flag = true;
-            if(!this.fabricInputs.fabric_length){
+            if(!self.fabricInputs.fabric_length){
                 flag = false;
                 $.notify('Fabric length is required','error');
             }
-            if(!this.fabricInputs.inspection_date){
+            if(!self.fabricInputs.inspection_date){
                 flag = false;
                 $.notify('Inspection date is required','error');
             }
-            if(!parseInt(this.fabricInputs.total_point) > 0)
+            if(!parseInt(self.fabricInputs.total_point) > 0)
             {
                 flag = false;
                 $.notify('Please add at least one defect point','error');
             }
+            
             if(flag){
                 axios
-                .post(`/store_inventory/inspection/four-point-inspection/store`,this.fabricInputs)
+                .post(`/store_inventory/inspection/four-point-inspection/store`,self.fabricInputs)
                 .then(res => {
                     if(res.data.type == 'success')
                     {
-                        this.getData();
-                        this.barcode = '';
-                        this.fabricEditModal = false;
+                        self.getData();
+                        self.barcode = '';
+                        self.fabricEditModal = false;
+                        setTimeout(function () {
+                            self.$refs.barcode.focus()
+                        }, 400);
                     }
                     $.notify(res.data.message,res.data.type);
                 })

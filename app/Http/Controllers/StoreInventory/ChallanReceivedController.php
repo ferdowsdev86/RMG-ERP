@@ -29,6 +29,7 @@ class ChallanReceivedController extends Controller
 
         $query = DB::table('mbmcomm.import_master AS a')
             ->join('mbm_store_inventory.gate_in AS gi', 'a.id', 'gi.import_master_id')
+            ->leftJoin('mbm_store_inventory.st_inspection_master AS im', 'gi.id', 'im.gi_id')
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->leftJoin('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
@@ -40,7 +41,8 @@ class ChallanReceivedController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->where('gi.status','>', 0)
             ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.challan_no', 'gi.gate_in_code');
+            ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
+             'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'gi.id as challan_id','gi.challan_no', 'gi.gate_in_code','im.inspection_result');
         return $this->commService->sortPaginate($query, $request);
     }
     /**

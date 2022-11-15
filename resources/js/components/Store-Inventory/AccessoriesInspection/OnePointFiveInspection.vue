@@ -121,7 +121,7 @@
                     </div>
                     <div class="col-md-4 pb-0 pr-4" v-if="!loader">
                         <div class="icon-input col-md-4 p-0">
-                            <input autofocus class="form-control float-right" style="width: 250px" type="text"
+                            <input autofocus ref="barcode" class="form-control float-right" style="width: 250px" type="text"
                                 v-model="barcode" @input="getInspectionData" @keyup="getInspectionData" placeholder="Search By Barcode..." />
                             <i class="fa fa-barcode"></i>
                         </div>
@@ -836,9 +836,10 @@ export default {
 
         },
         save(){
+            let self = this;
             let flag = true;
             let total_checked = 0;
-            Object.values(this.fields.check_points).forEach((acc) => {
+            Object.values(self.fields.check_points).forEach((acc) => {
                 if(acc.checked === true)
                 {
                     total_checked++;
@@ -850,13 +851,16 @@ export default {
             }
             if(flag){
                 axios
-                .post(`/store_inventory/inspection/aql-one-point-five-inspection/store`,this.fields)
+                .post(`/store_inventory/inspection/aql-one-point-five-inspection/store`,self.fields)
                 .then(res => {
                     if(res.data.type == 'success')
                     {
-                        this.getData();
-                        this.barcode = '';
-                        this.inspectionEditModal = false;
+                        self.getData();
+                        self.barcode = '';
+                        self.inspectionEditModal = false;
+                        setTimeout(function () {
+                            self.$refs.barcode.focus()
+                        }, 400);
                     }
                     $.notify(res.data.message,res.data.type);
                 })

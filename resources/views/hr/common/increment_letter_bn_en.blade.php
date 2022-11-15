@@ -88,11 +88,18 @@
                         @if($signature != '')
                             <img style="height: 40px;padding-top: -35px;" src='{{asset("$signature")}}'>
                         @endif
+
                         <br>
                         --------------------------------- <br>
                     @endif
                     
-                    <p><u>ব্যবস্থাপক (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)</u></p>
+                    <p><u>
+                        @if($inc->employee->as_unit_id == 2 && $inc->employee->as_emp_type_id == 3)
+                        উপ-মহাব্যবস্থাপক
+                        @else
+                        ব্যবস্থাপক 
+                        @endif
+                        (প্রশাসন, মানবসম্পদ ও কমপ্লায়েন্স)</u></p>
                     <br>
                     <p>অনুলিপিঃ</p>
                     <p>১। মানব সম্পদ ব্যবস্থাপনা বিভাগ</p>

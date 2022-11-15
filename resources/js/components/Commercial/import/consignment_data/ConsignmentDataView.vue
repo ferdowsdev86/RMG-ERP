@@ -1,6 +1,29 @@
 <template>
     <div class="panel panel-info">
-        <div class="panel-body">
+        <div class="row ">
+                        <div class="col-11">
+                      
+                        </div>
+                        <div class="col-1 text-center">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-primary hidden-print"
+                                @click="printFunction()"
+                                data-toggle="tooltip"
+                                data-placement="top"
+                                title=""
+                                data-original-title="Print Report"
+                                style="font-size: 14px;"
+                            >
+                                <i class="las la-print"></i>
+                            </button>
+                        </div>
+                        
+            
+                    </div>
+       
+        <div class="panel-body" id="printArea">
+            <h2 class="text-center">Progress Report</h2>
             	<div class="col-12">
                     <h3 class="border-left-heading">
                         Consignment:
@@ -200,6 +223,136 @@
                                    </table>
                              </div>
                                   </div>
+
+                                  <div class="row">
+                    	<div class="col-12">
+                                <h3 class="border-left-heading">
+                                    Container Status :
+                                </h3>
+                        </div>
+                     
+                	    <div class="col-12">
+                                   <table
+                                    class="table table-hover table-sm table-borderless"
+                                    style="text-align: center; width: 100%;"
+                                    >
+                                   
+                                    <tbody>
+                                        <tr>
+                                          
+                                          <td style=" width: 38%; text-align: left; font-size: 1.2em;">1. Document Entry By</td>
+                                          <td style=" width: 2%;">:</td>
+                                          <td style=" width: 60%;"></td>
+                                        </tr>
+                                      
+                                        <tr>
+                                         
+                                          <td style=" text-align: left; font-size: 1.2em;">2. Document Checked By</td>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                        <tr>
+                                         
+                                          <td style=" text-align: left; font-size: 1.2em;">3. Document prepared for Bank Submission by</td>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                        <tr>
+                                       
+                                          <td style=" text-align: left; font-size: 1.2em;">4. Document Bank Submission Date</td>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                        <tr>
+                                       
+                                          <td style=" text-align: left; font-size: 1.2em;">5. Document prepared for C & F agents by</td>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                        <tr>
+                                      
+                                          <th style=" text-align: left; font-size: 1.2em;">6. UD/UD AMENDMENT</th>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                        <tr>
+                                     
+                                          <td style=" text-align: left; font-size: 1.2em;">7. Shipping Guarantee No.</td>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                        <tr>
+                                         
+                                          <td style=" text-align: left; font-size: 1.2em;">8.  Dispatch Date</td>
+                                          <td style="">:</td>
+                                          <td style=""></td>
+                                        </tr>
+                                      
+                                    </tbody>
+                                   </table>
+                             </div>
+                             <div class="col-12 mb-0">
+                                <h5 class="m-1">
+                                   9. Document type & receipt date :
+                                </h5>
+                                <table
+                                    class="table table-hover table-sm table-bordered"
+                                    style="text-align: center; width: 100%;"
+                                    >
+                                   
+                                    <tbody>
+                                        <tr>
+                                          <td style="border:1px solid #000 !important;">Mail / Fax Document received date</td>
+                                          <td style="border:1px solid #000 !important;">N/N Document Receipt info</td>
+                                          
+                                        </tr>
+
+                                        <tr>
+                                          <td style="border:1px solid #000 !important;"></td>
+                                          <td style="border:1px solid #000 !important; text-align: left;">R. Dt.</td>
+                                        </tr>
+                                   
+                                   
+                                    </tbody>
+                                   </table>
+                            </div>
+                             <div class="col-12 mb-0">
+                                <h5 class="m-1">
+                                   10. Document Discrepancy :
+                                </h5>
+                                 <hr class="mt-4">
+                                 <hr class="mt-4">
+                                 <hr class="mt-4">
+                            </div>
+                             <div class="col-12 mt-0">
+                                <h5 class="m-1">
+                                   13. Vessel Status :
+                                </h5>
+                                   <table
+                                    class="table table-hover table-sm table-bordered"
+                                    style="text-align: center; width: 100%;"
+                                    >
+                                   
+                                    <tbody>
+                                        <tr>
+                                          <td style="border:1px solid #000 !important;">Feeder Name</td>
+                                          <td style="border:1px solid #000 !important;">ETA Bangladesh</td>
+                                          <td style="border:1px solid #000 !important;">ATA Bangladesh</td>
+                                          <td style="border:1px solid #000 !important;">Information From</td>
+                                        </tr>
+
+                                        <tr>
+                                          <td style="border:1px solid #000 !important;">Truck</td>
+                                          <td style="border:1px solid #000 !important;"></td>
+                                          <td style="border:1px solid #000 !important;"></td>
+                                          <td style="border:1px solid #000 !important;"></td>
+                                        </tr>
+                                   
+                                   
+                                    </tbody>
+                                   </table>
+                                   </div>
+                                  </div>
                                 </div>
                                 <v-app>
 
@@ -210,8 +363,9 @@
 </template>
 
 <script>
+ import SimplePrint from "simple-print";
 export default {
-    name: "Consignment_Data_Entry",
+    name: "Consignment_Data_View",
     data() {
         return {
             epz_ship_mode: true,
@@ -286,6 +440,7 @@ export default {
     props: ["data"],
 
     mounted() {},
+
     created() {
         this.resultData = this.data;
         this.inputField.import_code = this.resultData.importCode;
@@ -369,6 +524,15 @@ export default {
         },
     },
     methods: {
+            printFunction() {
+                var base_url = window.location.origin;
+                console.log(base_url + "/assets/css/your.css");
+                var print = new SimplePrint({
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/consignment-report.css"],
+                });
+
+                print.render(document.getElementById("printArea"));
+            },
             totalPiQty() {
             var totalQty = 0;
             var totalValue = 0;

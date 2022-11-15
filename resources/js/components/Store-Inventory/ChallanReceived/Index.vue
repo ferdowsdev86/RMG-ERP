@@ -55,6 +55,11 @@
                                                 <i class="fa fa-print" aria-hidden="true"></i>
                                             </button>
                                         </template>
+                                        <template #item.inspection_result="{ item }">
+                                            <td class="table-success text-white" v-if="parseInt(item.inspection_result) === 1">Pass</td>
+                                            <td class="table-danger text-white" v-else-if="parseInt(item.inspection_result) === 2">Fail</td>
+                                            <td v-else></td>
+                                        </template>
                                         <!-- <template
                                             v-slot:item.actions="{ item }"
                                         >
@@ -270,6 +275,14 @@ export default {
                     align: "center",
                     // width: "105px",
                     filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Status",
+                    value: "inspection_result",
+                    //   width: "25%",
+                    align: "center",
+                    sortable: false,
                     divider: true,
                 },
                 {

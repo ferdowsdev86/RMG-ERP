@@ -16,6 +16,7 @@ class ReportBuilderController extends Controller
     {
         ini_set('zlib.output_compression', 1);
     }
+    
 
     public function index(Request $request)
     {
@@ -74,7 +75,7 @@ class ReportBuilderController extends Controller
 
     public function four_point_inspection_report($input)
     {
-        
+
         $from_date = $to_date = '';
         if(isset($input['from_date']) && !empty($input['from_date']))
         {
@@ -98,7 +99,7 @@ class ReportBuilderController extends Controller
         'm.act_qty as total_yds','um.measurement_short_name as uom','m.package_qty as total_rolls','m.comment','m.inspection_result')
         ->where([['g.id',$input['challans']],['m.type',1]])
         ->first();
-        
+
         $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
         ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
         ->leftJoin('users as u','f.inspected_by','u.id')
@@ -113,7 +114,7 @@ class ReportBuilderController extends Controller
         })
         ->get();
 
-        
+
 
         $total_inspected_yds = $total_inspected_rolls = $total_point = $total_defect_points = $total_avg_width =  0;
         if(!$fabric_inspection->isEmpty())
@@ -152,11 +153,11 @@ class ReportBuilderController extends Controller
             $comment = '';
             $roll_comment = '';
             $defect_fabric_roll = collect($fabric_inspection)->where('avg_point','>',24)->sortByDesc('avg_point');
-           
+
             if(count($defect_fabric_roll) > 0)
             {
                 $highest_defect_fabric_roll = $defect_fabric_roll->first();
-               
+
                 if(!empty($highest_defect_fabric_roll))
                 {
                     $four_points = [
@@ -165,13 +166,13 @@ class ReportBuilderController extends Controller
                         'third_point' => $highest_defect_fabric_roll->total_third_pt,
                         'fourth_point' =>  $highest_defect_fabric_roll->total_fourth_pt,
                     ];
-                    
+
                     $highest_point =  array_keys($four_points, max($four_points));
                     $defect_names  = rtrim(implode(', ',collect($highest_defect_fabric_roll->defect_points)->where($highest_point[0],'<>',0)->pluck('name')->all()),',');
                     $roll_comment = "Because Roll No. ".$highest_defect_fabric_roll->roll_no." fail for $defect_names defect problem.";
                 }
             }
-            
+
             if($total_point > 18)
             {
                 $inspection_result = 2;
@@ -185,8 +186,8 @@ class ReportBuilderController extends Controller
                 DB::table('mbm_store_inventory.st_inspection_fabric')
                 ->where([['inspection_id',$inspection_master->id],['inspection_status',0]])
                 ->update(['result'=>1,'status'=>1]);
-            }   
-           
+            }
+
             $comment_update = DB::table('mbm_store_inventory.st_inspection_master')->where('id',$inspection_master->id)
                 ->update(['inspection_result'=>$inspection_result,'comment' => $comment]);
             if($comment_update)
@@ -297,7 +298,7 @@ class ReportBuilderController extends Controller
     {
         $data =  GateIn::whereHas('inspection_master')->where('challan_no','LIKE',"%{$request->search_text}%")
         ->select('id','challan_no')->get();
-        
+
         return response()->json($data);
     }
 

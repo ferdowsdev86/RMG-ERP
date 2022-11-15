@@ -333,10 +333,13 @@ class ChalanController extends Controller
                             'order_id' => $final_pi_info['order_id'] ?? null,
                             'consumption' => $final_pi_info['consumption'] ?? null,
                             'garment_qty' => $final_pi_info['garment_qty'] ?? null,
+                            'teeth_color' => $final_pi_info['teeth_color'] ?? null,
+                            'puller_color' => $final_pi_info['puller_color'] ?? null,
+                            'teeth_color_reference' => $final_pi_info['teeth_color_reference'] ?? null,
+                            'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
                         ];
                     }
 
-                    // DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
 
                     $item_wise_pi1 = collect($import_child_pi)->where('mr_cat_item_mcat_id', 1)->groupBy('clr_id')->toArray();
                     $item_wise_pi2 = collect($import_child_pi)->where('mr_cat_item_mcat_id', '!=', 1)->groupBy('mr_cat_item_id')->toArray();
@@ -388,6 +391,10 @@ class ChalanController extends Controller
                                 'order_id' => $pi_item['order_id'] ?? null,
                                 'consumption' => $pi_item['consumption'] ?? null,
                                 'garment_qty' => $pi_item['garment_qty'] ?? null,
+                                'teeth_color' => $pi_item['teeth_color'] ?? null,
+                                'puller_color' => $pi_item['puller_color'] ?? null,
+                                'teeth_color_reference' => $pi_item['teeth_color_reference'] ?? null,
+                                'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
                             ];
                         }
                     }
@@ -1056,6 +1063,10 @@ class ChalanController extends Controller
                         'order_id' => $final_pi_info['order_id'] ?? null,
                         'consumption' => $final_pi_info['consumption'] ?? null,
                         'garment_qty' => $final_pi_info['garment_qty'] ?? null,
+                        'teeth_color' => $final_pi_info['teeth_color'] ?? null,
+                        'puller_color' => $final_pi_info['puller_color'] ?? null,
+                        'teeth_color_reference' => $final_pi_info['teeth_color_reference'] ?? null,
+                        'puller_color_reference' => $final_pi_info['puller_color_reference'] ?? null,
                     ];
                 }
 
@@ -1117,6 +1128,10 @@ class ChalanController extends Controller
                                 'order_id' => $pi_item['order_id'] ?? null,
                                 'consumption' => $pi_item['consumption'] ?? null,
                                 'garment_qty' => $pi_item['garment_qty'] ?? null,
+                                'teeth_color' => $pi_item['teeth_color'] ?? null,
+                                'puller_color' => $pi_item['puller_color'] ?? null,
+                                'teeth_color_reference' => $pi_item['teeth_color_reference'] ?? null,
+                                'puller_color_reference' => $pi_item['puller_color_reference'] ?? null,
                             ]
                         );
                         if (isset($pi_item['import_child_pi_id'])) {
@@ -1370,6 +1385,10 @@ class ChalanController extends Controller
                                 $new_item->qty = null;
                                 $new_item->garment_qty = $dtl3->garment_qty ?? null;
                                 $new_item->consumption = $dtl3->pi_unit_consumption ?? null;
+                                $new_item->teeth_color =  null;
+                                $new_item->puller_color =  null;
+                                $new_item->teeth_color_reference =  null;
+                                $new_item->puller_color_reference =  null;
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
                             }
@@ -1436,6 +1455,10 @@ class ChalanController extends Controller
                                 $new_item->qty = null;
                                 $new_item->garment_qty = $dtl3->qty ?? null;
                                 $new_item->consumption = $dtl3->pi_unit_consumption ?? null;
+                                $new_item->teeth_color = $dtl3->teeth_color ?? null;
+                                $new_item->puller_color = $dtl3->puller_color ?? null;
+                                $new_item->teeth_color_reference = $dtl3->teeth_color_reference ?? null;
+                                $new_item->puller_color_reference = $dtl3->puller_color_reference ?? null;
 
                                 $xy = clone $new_item;
                                 $new_pi[] = $xy;
@@ -1457,6 +1480,10 @@ class ChalanController extends Controller
                         $item->tex_name = null;
                         $item->tex_id = null;
                         $item->qty = null;
+                        $item->teeth_color =  null;
+                        $item->puller_color =  null;
+                        $item->teeth_color_reference =  null;
+                        $item->puller_color_reference =  null;
 
                         $xy = clone $item;
                         $new_pi[] = $xy;
@@ -1486,6 +1513,10 @@ class ChalanController extends Controller
                                 $item->qty = null;
                                 $item->garment_qty = $detail->first()->garment_qty ?? null;
                                 $item->consumption = $detail->first()->pi_unit_consumption ?? null;
+                                $item->teeth_color =  null;
+                                $item->puller_color =  null;
+                                $item->teeth_color_reference =  null;
+                                $item->puller_color_reference =  null;
 
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
@@ -1515,6 +1546,10 @@ class ChalanController extends Controller
                                 $item->qty = null;
                                 $item->garment_qty = $detail->first()->garment_qty ?? null;
                                 $item->consumption = $detail->first()->pi_unit_consumption ?? null;
+                                $item->teeth_color =  null;
+                                $item->puller_color =  null;
+                                $item->teeth_color_reference =  null;
+                                $item->puller_color_reference =  null;
 
                                 $xy = clone $item;
                                 $new_pi[] = $xy;
@@ -1546,6 +1581,10 @@ class ChalanController extends Controller
                                     $item->qty = null;
                                     $item->garment_qty = $dtl->garment_qty ?? null;
                                     $item->consumption = $dtl->pi_unit_consumption ?? null;
+                                    $item->teeth_color =  null;
+                                    $item->puller_color =  null;
+                                    $item->teeth_color_reference =  null;
+                                    $item->puller_color_reference =  null;
 
                                     $xy = clone $item;
                                     $new_pi[] = $xy;

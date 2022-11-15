@@ -100,8 +100,8 @@
                 <td style="font-size: 11px; border: 1px solid black;">{{ $booking->uom??'' }}</td>
                 @if ($loop->parent->index == 0 && $loop->index == 0)
                 <td style="font-size: 11px; border: 1px solid black;" rowspan="{{$colorWise->colorRowSpan}}">
-                    @if ($buyer_id == 68) {{$details->pc_nine}} <br />
-                    @endif
+                    {{-- @if ($buyer_id == 68) {{$details->pc_nine}} <br />
+                    @endif --}}
                     @if (isset($details->crl_id))
                         @if ($color[$details->crl_id]->clr_addt_name != '') 
                         {{$color[$details->crl_id]->clr_addt_name??''}} <br>

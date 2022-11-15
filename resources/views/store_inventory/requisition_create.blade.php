@@ -17,3 +17,12 @@
         </div>
     </div><!--main-content-->
 @endsection
+
+@push('js')
+<script>
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+
+@endpush

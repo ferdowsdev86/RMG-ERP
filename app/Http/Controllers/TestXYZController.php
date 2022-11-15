@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        //return $this->buyerSalaryProcess();
+        return $this->ceilBill();
         return "";
     }
 
@@ -964,17 +964,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2022-09-';
+        $date = '2022-10-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-09-01', '2022-09-30'])
-            ->where('bill_type', 1)
+            ->whereBetween('bill_date', ['2022-10-01', '2022-10-31'])
+            ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 30; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -986,12 +986,13 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '<', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 23:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
+            //->where('m.out_time', '>', $day.' 23:59:59')
             //->where('m.out_time', '<=', $day.' 22:29:59')
-            ->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 0)
+            //->where('in_time', '>', $day.' 12:00:00')
+            //->where('s.hr_shift_night_flag', 1)
             ->where('b.as_location', 7)
+            ->whereIn('b.associate_id', ['13H065115K', '15E065106K'])
             //->whereNotIn('b.as_location', [12,13])
             ->where('m.remarks', '!=', 'DSI')
             ->where('b.as_subsection_id', '!=', 108)
@@ -1003,14 +1004,14 @@ class TestXYZController extends Controller
             ->toArray();
             //return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 2)){
 
                     //$data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 30,
+                        'bill_type' => 2,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1032,7 +1033,7 @@ class TestXYZController extends Controller
             }
 
         }
-        return ($data);
+        // return ($data);
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {        

@@ -95,7 +95,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     });
 
-      //Stock
+      // Stock
       Route::get('stock', 'StockController@index');
       Route::get('stock_qty_list', 'StockController@stockQty');
    
@@ -130,10 +130,10 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
 Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], function () {
     Route::get('store-issue-pending', 'StoreIssueController@issuePending');
     Route::get('store-issue-pending/{id}', 'StoreIssueController@pendingView');
+    Route::get('store-issue-get-roll', 'StoreIssueController@getRoll');
     Route::get('store-issue-pending-list', 'StoreIssueController@issuePendingList');
     Route::resource('store-issue', 'StoreIssueController');
-    // Route::get('issue-pending-list', 'IssuePendingController@list');
-    // Route::get('update-delivery-status','IssuePendingController@deliveryStatusUpdate');
+    
     Route::get('store-issue', 'StoreIssueController@issue');
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 });

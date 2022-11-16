@@ -263,6 +263,8 @@ class OrderBookingController extends Controller
                                                     'booking_value' => $value['booking_value'],
                                                     'teeth_color' => $value['teeth_color'],
                                                     'puller_color' => $value['puller_color'],
+                                                    'teeth_color_reference' => $value['teeth_color_reference'],
+                                                    'puller_color_reference' => $value['puller_color_reference'],
                                                     'description' => $request->description,
                                                     'size_length' => $value['size_length'],
                                                 ]);
@@ -523,9 +525,9 @@ class OrderBookingController extends Controller
                         $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->booking_unit_price, 4, '.', '');
                     }
                     if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
-                        $bd->total_booking_req_value = number_format((float)$bd->garments_qty * $bd->total_price, 4, '.', '');
+                        $bd->total_booking_req_value = number_format((float)$bd->garments_qty * $bd->total_price, 2, '.', '');
                     }else{
-                        $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
+                        $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 2, '.', '');
                     }
 
                     $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
@@ -734,7 +736,7 @@ class OrderBookingController extends Controller
                                         // $sg->booking_qty = $sg->req_qty;
                                         // $sg->booking_max_qty = $sg->req_qty;
                                         // $sg->price_variation = 0;
-                                        $sg->total_value = number_format($sg->booking_qty * $sg->booking_price, 4, '.', '');
+                                        $sg->total_value = number_format($sg->booking_qty * $sg->booking_price, 2, '.', '');
                                         $sg->total_require_value = number_format($sg->booking_max_qty * $sg->booking_price, 4, '.', '');
                                         $sg->booking_qty_status = false;
                                         $sg->unit_consumption_status = false;
@@ -801,7 +803,7 @@ class OrderBookingController extends Controller
 
                                 $cs->variation_unit_price = number_format($bd->precost_unit_price - $cs->booking_unit_price, 4, '.', '');
                                 $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
-                                $cs->booking_value = number_format( $cs->booking_unit_price * $cs->booking_qty, 4, '.', '');
+                                $cs->booking_value = number_format( $cs->booking_unit_price * $cs->booking_qty, 2, '.', '');
                                 // if($bd->depends_on == 3){
                                 //     $cs->poSize = $poSizeGroup;
                                 // }
@@ -1045,6 +1047,8 @@ class OrderBookingController extends Controller
                                 // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;
                                 $ps->teeth_color = $bdetails ? $bdetails->teeth_color : '';
                                 $ps->puller_color = $bdetails ? $bdetails->puller_color : '';
+                                $ps->teeth_color_reference = $bdetails ? $bdetails->teeth_color_reference : '';
+                                $ps->puller_color_reference = $bdetails ? $bdetails->puller_color_reference : '';
                                 return $ps;
                             })->sortBy('size_name')->values();
     }
@@ -1209,7 +1213,7 @@ class OrderBookingController extends Controller
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
 
                     $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
-                    $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
+                    $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->total_price, 2, '.', '');
                     $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : number_format((float)$bd->total_booking_qty * $bd->total_booking_price, 4, '.', '');
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
@@ -1288,6 +1292,8 @@ class OrderBookingController extends Controller
                                     $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
                                     $ps->teeth_color = '';
                                     $ps->puller_color = '';
+                                    $ps->teeth_color_reference = '';
+                                    $ps->puller_color_reference = '';
                                     return $ps;
                                 })->sortBy('size_name')->values();
                             }
@@ -1449,7 +1455,7 @@ class OrderBookingController extends Controller
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->precost_unit_price, 4, '.', '');
-                    $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->precost_unit_price, 4, '.', '');
+                    $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->precost_unit_price, 2, '.', '');
                     $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : $bd->total_req_value;
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
@@ -1650,7 +1656,7 @@ class OrderBookingController extends Controller
                     $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
                     $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
                     $check_size_integer = end($check_size);
-                    
+
                     if(!is_numeric($check_size_integer))
                     {
                         $size = $k;
@@ -1674,7 +1680,7 @@ class OrderBookingController extends Controller
                         {
                             $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',$size)->first() : '';
                         }
-                        
+
                         if($bd->item_name == 'Hidden Zipper')
                         {
                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';
@@ -1743,7 +1749,7 @@ class OrderBookingController extends Controller
                 $sg->booking_qty = $sg->req_qty;
                 $sg->booking_max_qty = $sg->req_qty;
                 $sg->price_variation = 0;
-                $sg->total_value = number_format((float)$sg->booking_qty * $sg->booking_price, 4, '.', '');
+                $sg->total_value = number_format((float)$sg->booking_qty * $sg->booking_price, 2, '.', '');
                 $sg->total_require_value = $sg->total_value;
                 $sg->booking_qty_status = false;
                 $sg->unit_consumption_status = false;
@@ -1753,7 +1759,9 @@ class OrderBookingController extends Controller
                 $sg->booking_value = $sg->total_value;
                 $sg->total_booking_price = number_format((float)$sg->booking_consumption * $sg->booking_unit_price, 4, '.', '');
                 $sg->teeth_color = '';
+                $sg->teeth_color_reference = '';
                 $sg->puller_color = '';
+                $sg->puller_color_reference = '';
                 return $sg;
             })->filter()->sortBy('size_length')->values();
             // dd($size_group);
@@ -1828,7 +1836,7 @@ class OrderBookingController extends Controller
 
                 $ps->booking_price = $b->precost_unit_price;
                 $ps->price_variation = 0;
-                $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 4, '.', '');
+                $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 2, '.', '');
                 $ps->total_require_value = $ps->total_value;
                 $ps->booking_qty_status = false;
                 $ps->unit_consumption_status = false;
@@ -1840,7 +1848,9 @@ class OrderBookingController extends Controller
                 $ps->booking_value = $ps->total_value;
                 $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
                 $ps->teeth_color = '';
+                $ps->teeth_color_reference = '';
                 $ps->puller_color = '';
+                $ps->puller_color_reference = '';
                 return $ps;
             })->sortBy('size_name')->values();
         }
@@ -2639,7 +2649,9 @@ class OrderBookingController extends Controller
                                                     'req_value' => $value['req_value'],
                                                     'booking_value' => $value['booking_value'],
                                                     'teeth_color' => $value['teeth_color'],
+                                                    'teeth_color_reference' => $value['teeth_color_reference'],
                                                     'puller_color' => $value['puller_color'],
+                                                    'puller_color_reference' => $value['puller_color_reference'],
                                                     'description' => $request->description,
                                                 ]);
                                             }else{
@@ -2665,6 +2677,8 @@ class OrderBookingController extends Controller
                                                     'booking_value' => $value['booking_value'],
                                                     'teeth_color' => $value['teeth_color'],
                                                     'puller_color' => $value['puller_color'],
+                                                    'teeth_color_reference' => $value['teeth_color_reference'],
+                                                    'puller_color_reference' => $value['puller_color_reference'],
                                                     'description' => $request->description,
                                                     'size_length' => $value['size_length'],
                                                 ]);

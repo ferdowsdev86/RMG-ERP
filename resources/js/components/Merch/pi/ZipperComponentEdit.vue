@@ -106,8 +106,10 @@
                         <th class="vertical-align">Tape Color </th>
                         <th class="vertical-align">Size </th>
                         <th class="vertical-align">Measurements</th>
-                        <th class="vertical-align">Teeth<br>Color</th>
+                         <th class="vertical-align">Teeth<br>Color</th>
+                        <th class="vertical-align" v-if="pidata.mr_buyer_b_id === '49'">Teeth<br>Color Reference</th>
                         <th class="vertical-align">Puller<br>Color</th>
+                        <th class="vertical-align" v-if="pidata.mr_buyer_b_id === '49'">Puller<br>Color Reference</th>
                          <th class="vertical-align">Garment Qty </th>
                         <th class="vertical-align">PI <br>Consumption</th>
                         <th class="vertical-align">PI Unit Price</th>
@@ -121,7 +123,7 @@
 
                 <tbody class="xyz-body" v-for="(orderDeta, k) in pidata.piDetails">
                     <tr :key="k+'_'+1">
-                        <td colspan="6" class="sticky-heading"></td>
+                        <td :colspan="pidata.mr_buyer_b_id === '49' ? 8 : 6" class="sticky-heading"></td>
                         <td class="text-center sticky-heading">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Unit Consumption" > {{ parseFloat(orderDeta.bk_consumption).toFixed(4) }}</a>
                         </td>
@@ -143,7 +145,7 @@
 
                     <template v-for="(d,ck) in orderDeta.po_size_details">
                         <tr :key="ck" class="sticky-heading-2">
-                            <td colspan="13" style="vertical-align: top !important;"> <span v-if="pidata.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span> </td>
+                            <td :colspan="pidata.mr_buyer_b_id === '49' ? 15 : 13" style="vertical-align: top !important;"> <span v-if="pidata.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span> </td>
                         </tr>
                         <template v-for="(t, tk) in d.tape">
                             <template v-for="(data, k) in t.sizes">
@@ -152,23 +154,29 @@
                                     <td v-if="k === 0" :rowspan="d.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
                                         <input type="text" class="form-control cursor-pointer bg-white" v-model="data.tape_color" readonly>
                                     </td>
-                                    <td style="padding-top: 15px;"> {{ data.size_name }} </td>
-                                    <td style="padding-top: 15px;" > {{data.size_length}}</td>
+                                    <td class="text-center" style="padding-top: 15px;"> {{ data.size_name }} </td>
+                                    <td class="text-center" style="padding-top: 15px;" > {{data.size_length}}</td>
                                     <td style="padding-top: 15px;">
                                         <input type="text" class="form-control cursor-pointer bg-white" v-model="data.teeth_color" readonly>
+                                    </td>
+                                    <td style="padding-top: 15px;" v-if="pidata.mr_buyer_b_id === '49'">
+                                        <input type="text" class="form-control cursor-pointer bg-white" v-model="data.teeth_color_reference" readonly>
                                     </td>
                                     <td style="padding-top: 15px;">
                                         <input type="text" class="form-control cursor-pointer bg-white" v-model="data.puller_color" readonly>
                                     </td>
-                                    <td style="padding-top: 15px;"> {{ parseInt(data.qty) }} </td>
+                                    <td style="padding-top: 15px;" v-if="pidata.mr_buyer_b_id === '49'">
+                                        <input type="text" class="form-control cursor-pointer bg-white" v-model="data.puller_color_reference" readonly>
+                                    </td>
+                                    <td class="text-center" style="padding-top: 15px;"> {{ parseInt(data.qty) }} </td>
                                     <td :class="data.pi_unit_consumption_status === true ? 'table-danger' : 'table-warning'"  style="padding-top: 15px;">
                                         <input type="text" step="any" class="form-control cursor-pointer text-right bg-white" v-model="data.pi_unit_consumption" @input="zipperBookingConsumption(data,data.qty,orderDeta,d)">
                                     </td>
                                     <td style="padding-top: 15px;" :class="data.pi_price === true ? 'table-danger' : 'table-warning'" >
                                         <input type="text" step="any" class="form-control cursor-pointer text-right bg-white" v-model="data.pi_price" @input="zipperBookingPrice(data,orderDeta,d)">
                                     </td>
-                                    <td  style="padding-top: 15px;"> {{ parseFloat(data.total_pi_price).toFixed(4) }} </td>
-                                    <td  style="padding-top: 15px;"> {{ parseFloat(data.pi_price_variation).toFixed(4) }} </td>
+                                    <td  class="text-right" style="padding-top: 15px;"> {{ parseFloat(data.total_pi_price).toFixed(4) }} </td>
+                                    <td class="text-right" style="padding-top: 15px;"> {{ parseFloat(data.pi_price_variation).toFixed(4) }} </td>
                                     <td  style="padding-top: 15px;" :class="data.pi_qty === true ? 'table-danger' : 'table-warning'">
                                         <input type="number" step="any" class="form-control cursor-pointer text-center bg-white" v-model="data.pi_qty"  @input="zipperBookingQty(data,orderDeta,d)">
                                     </td>
@@ -179,26 +187,26 @@
                     </template>
 
                      <tr>
-                        <td colspan="5" class="tsticky-bottom"><b>Total</b></td>
+                        <td :colspan="pidata.mr_buyer_b_id === '49' ? 7 : 5" class="tsticky-bottom"><b>Total</b></td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garment Quantity" > {{ parseInt(orderDeta.garments_qty) }}</a>
                         </td>
-                        <td class="text-center tsticky-bottom">
+                        <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold text-dark" :class="parseFloat(orderDeta.bk_consumption) < parseFloat(orderDeta.pi_consumption) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Consumption" > {{ parseFloat(orderDeta.pi_consumption).toFixed(4) }}</a>
                         </td>
-                        <td class="text-center tsticky-bottom">
+                        <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Unit Price" > {{ parseFloat(orderDeta.pi_unit_price).toFixed(4) }}</a>
                         </td>
-                        <td class="text-center tsticky-bottom">
+                        <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold" :class="parseFloat(orderDeta.total_booking_price) < parseFloat(orderDeta.total_pi_price) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Price" > {{ parseFloat(orderDeta.total_pi_price).toFixed(4) }}</a>
                         </td>
-                        <td class="text-center tsticky-bottom">
+                        <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price Variation" > {{ parseFloat(orderDeta.total_pi_price_variation).toFixed(4) }}</a>
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Qty" > {{ parseInt(Math.round(orderDeta.pi_qty)) }}</a>
                         </td>
-                        <td class="text-center tsticky-bottom">
+                        <td class="text-right tsticky-bottom">
                             <a class="font-weight-bold"
                             :class="parseFloat(orderDeta.bk_value) < parseFloat(orderDeta.pi_value) ? 'text-danger' : ''"
                             data-toggle="tooltip" data-placement="top" title="" data-original-title="Total PI Value" > {{ parseFloat(orderDeta.pi_value).toFixed(2) }}</a>

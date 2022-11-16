@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Models\Commercial\Import;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ImportChildItemDetail extends Model
+{
+	protected $table = 'mbmcomm.import_child_item_details';
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+}

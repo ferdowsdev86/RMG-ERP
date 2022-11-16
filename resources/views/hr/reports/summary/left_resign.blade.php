@@ -146,7 +146,7 @@
 			                @endif
 			                <tr>
 			                    <th style="width:20px;">Sl</th>
-			                    {{-- <th>Photo</th> --}}
+			                    <th>Photo</th>
 			                    <th style="width:50px;">ID</th>
 			                    <th style="width:100px;">Name & Phone</th>
 			                    <th style="width:8%;">DOJ & Length</th>
@@ -176,7 +176,7 @@
 			            	@endphp
 			            	<tr>
 			            		<td>{{ ++$i }}</td>
-				            	{{-- <td><img src="{{ emp_profile_picture($employee) }}" class='small-image' style="height: 40px; width: auto;"></td> --}}
+				            	<td><img src="{{ emp_profile_picture($employee) }}" class='small-image' style="height: 40px; width: auto;"></td>
 				            	<td>
 				            		<a href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id }}</a>
 				            		@if($employee->as_oracle_code != null)

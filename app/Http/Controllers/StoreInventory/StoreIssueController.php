@@ -51,6 +51,7 @@ class StoreIssueController extends Controller
         ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
         ->select('r.*','i.issue_no','s.stl_no', 'o.order_code','i.id as i_id')
         ->get();
+       
             
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');
@@ -64,7 +65,7 @@ class StoreIssueController extends Controller
             });
 
         $perPage = $request->itemsPerPage??10;
-        // dd($getRequisition);
+        
         return (new Collection($getRequisition))->paginate($perPage);
     }
 
@@ -218,7 +219,6 @@ class StoreIssueController extends Controller
      */
     public function show($id)
     {
-      
         //
         try {
             $uom = uom_by_id();
@@ -232,6 +232,8 @@ class StoreIssueController extends Controller
 
 
              $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
+
+             //d('start',$issue);
           
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
@@ -317,6 +319,8 @@ class StoreIssueController extends Controller
                 $q->remarks = $requisitionDetails->remarks??'';
                 return $q;
             });
+
+           // dd($issue);
 
             return view(
                 "store_inventory.issue_view",

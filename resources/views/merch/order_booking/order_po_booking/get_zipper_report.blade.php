@@ -83,9 +83,9 @@
 
                             @if ($index == 0)
                                 <td rowspan="{{$clr->rowSpan}}">
-                                    @if ($buyer_id == 68)
+                                    {{-- @if ($buyer_id == 68)
                                         {{$clr->pc_nine}} <br>
-                                    @endif
+                                    @endif --}}
                                     @if ($buyer_id == 47)
                                         @if (isset($clr->clr_id))
                                             {{$clr->teeth_color??''}} <br>

@@ -295,7 +295,7 @@ class PIController extends Controller
                                         $t->pi_price = $pi_tex ? $pi_tex->pi_price : '';
                                         $t->pi_unit_consumption = $pi_tex ? $pi_tex->pi_unit_consumption : '';
                                         $t->pi_qty = $pi_tex ? $pi_tex->pi_qty : 0;
-                                        $t->pi_value = $pi_tex ? $pi_tex->pi_value : 0;
+                                        $t->pi_value = $pi_tex ? number_format($pi_tex->pi_value,2,'.','') : 0;
 
                                         $shade->texes[$index] = $t;
                                     }
@@ -339,7 +339,7 @@ class PIController extends Controller
                                         $t->pi_price = $pi_tex ? $pi_tex->pi_price : '';
                                         $t->pi_unit_consumption = $pi_tex ? $pi_tex->pi_unit_consumption : '';
                                         $t->pi_qty = $pi_tex ? $pi_tex->pi_qty : 0;
-                                        $t->pi_value = $pi_tex ? $pi_tex->pi_value : 0;
+                                        $t->pi_value = $pi_tex ? number_format($pi_tex->pi_value,2,'.','') : 0;
                                         $shade->texes[$index] = $t;
                                     }
                                 }
@@ -368,7 +368,7 @@ class PIController extends Controller
             }
             return $q;
         })->filter();
-        
+
         $pi_master->piDetails = $piDetails;
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;

@@ -43,6 +43,10 @@
 
 
                     <th width="10%">Tape Color</th>
+                    @if ($buyer_id == 49)
+                    <th width="10%">Teeth Color</th>
+                    <th width="10%">Puller Color</th>
+                    @endif
                     <th width="5%">Size</th>
                     <th width="5%">Mesurement <br> (in {{$zipper_uom}})</th>
                     <th width="5%">Booking qty<br> (in Piece)</th>
@@ -96,23 +100,22 @@
                                             @if ($color[$clr->clr_id]->clr_addt_name != '')
                                                 {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
                                                 {{$color[$clr->clr_id]->clr_name??'' }}<br>
-                                                @if ($buyer_id == 49)
-                                                {{$clr->teeth_color??''}} <br>
-                                                {{$clr->puller_color??''}}
-                                                @endif
+                                               
                                             @else
                                                 {{$color[$clr->clr_id]->clr_name??'' }}<br>
-                                                @if ($buyer_id == 49)
-                                                {{$clr->teeth_color??''}} <br>
-                                                {{$clr->puller_color??''}}
-                                                @endif
+                                               
                                             @endif
                                         @endif
 
                                     @endif
 
                                 </td>
+                                
                                 <td rowspan="{{$tape->rowSpan}}">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
+                                @if ($buyer_id == 49)
+                                <td rowspan="{{$clr->rowSpan}}">{{$clr->teeth_color??''}} <br>{{$clr->teeth_color_reference??''}}</td>
+                                <td rowspan="{{$clr->rowSpan}}">{{$clr->puller_color??''}} <br> {{$clr->puller_color_reference??''}}</td>
+                                @endif
                             @endif
 
                             @if ($buyer_id == 47)

@@ -121489,7 +121489,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -121665,7 +121665,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -121829,7 +121829,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -121893,7 +121893,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "justify"
     }
-  }, [_vm._v("\n                                                We need a certificate on your letter head as per enclosed draft. This is required for obtaining UD Amendment from BGMEA.\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _vm._v(" "), _c("p", [_vm._v("                                                    \n                                                We shall appriciate if you kindly issue the same at the earliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                We need a certificate on your letter head as per enclosed draft. This is required for obtaining UD Amendment from BGMEA.\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We shall appriciate if you kindly issue the same at the earliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -122023,7 +122023,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -122087,7 +122087,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "justify"
     }
-  }, [_vm._v("\n                                                We need a certificate on your letter head as per enclosed draft. This is required for goods clearance purpose.\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _vm._v(" "), _c("p", [_vm._v("                                                    \n                                                We shall appriciate if you kindly issue the same at the earliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                We need a certificate on your letter head as per enclosed draft. This is required for goods clearance purpose.\n                                            ")]), _vm._v(" "), _c("br"), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We shall appriciate if you kindly issue the same at the earliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -122217,7 +122217,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {
@@ -122379,7 +122379,7 @@ var render = function render() {
       }
     }
   }, [_c("i", {
-    staticClass: "las la-chevron-right"
+    staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
     staticClass: "modal-title right-modal-title text-center capitalize",
     attrs: {

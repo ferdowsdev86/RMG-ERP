@@ -121,7 +121,7 @@
                             @if ($buyer_id == 47)
                             <td>{{ $details->mr_product_size_name??'' }}</td>
                             @else
-                            <td>{{ $details->size_name }} @if(($export != 'mesaurementPdf' || $export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif</td>
+                            <td>{{ $details->size_name }} @if($buyer_id != 49) @if(($export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif @endif</td>
                             @endif
                             <td>{{ $details->size_length??'' }}</td>
                             <td>{{ $details->booking_qty??0 }}</td>

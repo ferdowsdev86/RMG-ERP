@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="FOC Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -62,7 +62,7 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                               
+
                                                 <br />
                                                 <p>REF#</p>
                                                 <p> বরাবর,</p>
@@ -71,10 +71,10 @@
                                                 <p>ঢাকা।</p>
                                                 <br />
                                                 <br />
-                                               
-                                              
-                                             
-                                                
+
+
+
+
 
                                                 <h5 class="text-center "> প্রত্যয়ন পত্র</h5>
 
@@ -89,7 +89,7 @@
                                                  <p>ধন্যবাদান্তে,</p>
 
 
-                                            
+
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
@@ -137,7 +137,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -151,7 +151,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"

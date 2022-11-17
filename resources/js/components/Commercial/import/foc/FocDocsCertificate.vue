@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="FOC DOCS Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -87,7 +87,7 @@
                                                     We need a certificate on your letter head as per enclosed draft. This is required for goods clearance purpose.
                                                 </p>
                                                 <br><br>
-                                                <p>                                                    
+                                                <p>
                                                     We shall appriciate if you kindly issue the same at the earliest.
                                                 </p>
                                                 <br />
@@ -156,7 +156,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -170,7 +170,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"

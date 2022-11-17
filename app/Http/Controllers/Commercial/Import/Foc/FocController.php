@@ -222,7 +222,8 @@ class FocController extends Controller
         {
             foreach ($file_sales_contract as $sc) {
                 $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->orderByDesc('amend_no')->first();
+                $sc_value = $sc_value ? $sc_value->contract_value : '';
                 $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
             }
         }
@@ -255,7 +256,8 @@ class FocController extends Controller
         {
             foreach ($file_sales_contract as $sc) {
                 $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->orderByDesc('amend_no')->first();
+                $sc_value = $sc_value ? $sc_value->contract_value : '';
                 $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
                 $total_value[]=$sc_value;
             }

@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="FOC Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -99,7 +99,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -113,7 +113,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"

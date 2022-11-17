@@ -26919,7 +26919,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
   props: ['item'],
-  created: function created() {// console.log(this.item);    
+  created: function created() {// console.log(this.item);
   }
 });
 
@@ -27140,21 +27140,6 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return this.tableData;
-    },
-    poList: function poList() {
-      var _this = this;
-
-      var resultArray = this.po_list;
-
-      if (this.searchValue != "" && this.searchValue) {
-        resultArray = resultArray.filter(function (item) {
-          var _item$po_no, _item$order_no, _item$cnt_name, _item$stl_no;
-
-          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$stl_no = item.stl_no) === null || _item$stl_no === void 0 ? void 0 : _item$stl_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
-        });
-      }
-
-      return resultArray;
     }
   },
   methods: {
@@ -27164,22 +27149,22 @@ __webpack_require__.r(__webpack_exports__);
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterIlcNbrInput.toLowerCase());
     },
     onSearch: function onSearch(search, loading) {
-      var _this2 = this;
+      var _this = this;
 
       if (search.length) {
         loading(true);
         axios.get("/commercial/import/foc/file-list/".concat(search)).then(function (response) {
-          _this2.files = response.data;
+          _this.files = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this2.errors = true;
+          _this.errors = true;
         })["finally"](function () {
           loading(false);
         });
       }
     },
     getFileData: function getFileData() {
-      var _this3 = this;
+      var _this2 = this;
 
       this.sc_list = [];
       this.order_list = [];
@@ -27188,77 +27173,16 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.invoice_date = '';
       axios.get("/commercial/import/foc/file/".concat(this.fields.file_id, "/sales-contract-list")).then(function (response) {
         if (response.data.sc_list.length > 0) {
-          _this3.fields.invoice_no = response.data.invoice_no;
-          _this3.fields.invoice_date = response.data.invoice_date;
-          _this3.sc_list = response.data.sc_list;
+          _this2.fields.invoice_no = response.data.invoice_no;
+          _this2.fields.invoice_date = response.data.invoice_date;
+          _this2.sc_list = response.data.sc_list;
         } else {
           $.notify('No Sales Contract Data Found', 'error');
         }
       })["catch"](function (error) {
         console.log(error);
-        _this3.errors = true;
+        _this2.errors = true;
       });
-    },
-    getOrderListData: function getOrderListData() {
-      var _this4 = this;
-
-      this.po_list = [];
-      this.fields.po_list = [];
-      axios.get("/commercial/import/foc/sales-contract/".concat(this.fields.sales_contract_id, "/order-list")).then(function (response) {
-        _this4.po_list = response.data;
-        _this4.poListDataModal = true;
-      })["catch"](function (error) {
-        console.log(error);
-        _this4.errors = true;
-      });
-    },
-    checkAll: function checkAll() {
-      var _this5 = this;
-
-      this.isCheckAll = !this.isCheckAll;
-      this.checkedPO = [];
-
-      if (this.isCheckAll && this.po_list.length > 0) {
-        // Check all
-        Object.values(this.po_list).forEach(function (item) {
-          _this5.checkedPO.push(item);
-        });
-      }
-    },
-    updateCheckAll: function updateCheckAll() {
-      if (this.checkedPO.length === this.po_list.length) {
-        this.isCheckAll = true;
-      } else {
-        this.isCheckAll = false;
-      }
-    },
-    confirmSelectedPo: function confirmSelectedPo() {
-      var _this6 = this;
-
-      if (this.checkedPO.length > 0) {
-        this.fields.po_list = [];
-        Object.values(this.checkedPO).forEach(function (item) {
-          var po_data = _this6.po_list.filter(function (po) {
-            return parseInt(po.po_id) == parseInt(item);
-          })[0];
-
-          _this6.fields.po_list.push(po_data);
-        });
-        this.poListDataModal = false;
-      } else {
-        this.fields.po_list = [];
-        $.notify("Please checked at least one PO!", "error");
-      }
-    },
-    removePO: function removePO(index) {
-      var checked_po_array_index = this.checkedPO.indexOf(this.fields.po_list[index].po_id);
-
-      if (checked_po_array_index > -1) {
-        // only splice array when item is found
-        this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
-
-        this.fields.po_list.splice(index, 1);
-      }
     },
     addItem: function addItem() {
       this.loader = false;
@@ -27323,36 +27247,28 @@ __webpack_require__.r(__webpack_exports__);
       this.editIndex = '';
     },
     save: function save() {
-      var _this7 = this;
+      var _this3 = this;
 
-      if (this.fields.po_list.length > 0) {
-        axios.post("/commercial/import/foc", this.fields).then(function (res) {
-          if (res.data.type === 'success') {
-            _this7.filteredData.unshift(res.data.value);
+      axios.post("/commercial/import/foc", this.fields).then(function (res) {
+        if (res.data.type === 'success') {
+          _this3.filteredData.unshift(res.data.value);
 
-            $.notify(res.data.message, res.data.type);
-            _this7.focEntryModal = false;
-          } else {
-            _this7.errors = res.data.errors;
-          }
-        })["catch"](function (err) {
-          console.log(err);
-        });
-      } else {
-        $.notify('Please add at least one PO into table!', 'error');
-      }
+          $.notify(res.data.message, res.data.type);
+          _this3.focEntryModal = false;
+        } else {
+          _this3.errors = res.data.errors;
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
     },
     edit: function edit(item, index) {
-      var _this8 = this;
+      var _this4 = this;
 
       this.loader = true;
       this.sc_list = [];
-      this.order_list = [];
       this.errors = {};
       this.editIndex = index;
-      this.checkedPO = [];
-      this.isCheckAll = false;
-      this.searchValue = "";
       this.fields = {
         id: item.id,
         file_id: item.file_id,
@@ -27404,55 +27320,40 @@ __webpack_require__.r(__webpack_exports__);
       };
       axios.get("/commercial/import/foc/file/".concat(this.fields.file_id, "/sales-contract-list")).then(function (response) {
         if (response.data.sc_list.length > 0) {
-          _this8.sc_list = response.data.sc_list;
+          _this4.sc_list = response.data.sc_list;
         } else {
           $.notify('No Sales Contract Data Found', 'error');
         }
       })["catch"](function (error) {
         console.log(error);
-        _this8.errors = true;
+        _this4.errors = true;
       });
-
-      try {
-        axios.get("/commercial/import/foc/edit/" + item.id).then(function (response) {
-          _this8.checkedPO = response.data.checked_po_list;
-          _this8.po_list = response.data.po_list;
-
-          _this8.confirmSelectedPo();
-
-          setTimeout(function () {
-            _this8.loader = false;
-          }, 500);
-        });
-      } catch (e) {
-        console.log(e);
-      }
-
       this.modalType = 'Edit';
       this.focEntryModal = true;
       this.modalTitle = 'FOC Edit';
+      this.loader = false;
     },
     update: function update() {
-      var _this9 = this;
+      var _this5 = this;
 
       axios.post("/commercial/import/foc/update", this.fields).then(function (res) {
         if (res.data.type == 'success') {
-          var k = _this9.editIndex;
-          _this9.filteredData[k].invoice_no = res.data.value.invoice_no;
-          _this9.filteredData[k].file_no = res.data.value.file_no;
-          _this9.filteredData[k].hr_unit_short_name = res.data.value.hr_unit_short_name;
-          _this9.filteredData[k].shipping_mode_name = res.data.value.shipping_mode_name;
-          _this9.filteredData[k].item_name = res.data.value.item_name;
-          _this9.filteredData[k].bl_no = res.data.value.bl_no;
-          _this9.filteredData[k].hbl_no = res.data.value.hbl_no;
-          _this9.filteredData[k].bl_date = res.data.value.bl_date;
-          _this9.filteredData[k].value = res.data.value.value;
-          _this9.filteredData[k].value = res.data.value.quantity;
-          _this9.filteredData[k]["package"] = res.data.value["package"];
-          _this9.focEntryModal = false;
-          _this9.editIndex = "";
+          var k = _this5.editIndex;
+          _this5.filteredData[k].invoice_no = res.data.value.invoice_no;
+          _this5.filteredData[k].file_no = res.data.value.file_no;
+          _this5.filteredData[k].hr_unit_short_name = res.data.value.hr_unit_short_name;
+          _this5.filteredData[k].shipping_mode_name = res.data.value.shipping_mode_name;
+          _this5.filteredData[k].item_name = res.data.value.item_name;
+          _this5.filteredData[k].bl_no = res.data.value.bl_no;
+          _this5.filteredData[k].hbl_no = res.data.value.hbl_no;
+          _this5.filteredData[k].bl_date = res.data.value.bl_date;
+          _this5.filteredData[k].value = res.data.value.value;
+          _this5.filteredData[k].value = res.data.value.quantity;
+          _this5.filteredData[k]["package"] = res.data.value["package"];
+          _this5.focEntryModal = false;
+          _this5.editIndex = "";
         } else {
-          _this9.errors = res.data.errors;
+          _this5.errors = res.data.errors;
         }
 
         $.notify(res.data.message, res.data.type);
@@ -27461,95 +27362,95 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     viewFoc: function viewFoc(item) {
-      var _this10 = this;
+      var _this6 = this;
 
       this.focViewData = {};
 
       try {
         axios.get("/commercial/import/foc/show/" + item.id).then(function (response) {
-          _this10.focViewData = response.data;
-          _this10.focViewModal = true;
+          _this6.focViewData = response.data;
+          _this6.focViewModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocCertificate: function viewFocCertificate(item) {
-      var _this11 = this;
+      var _this7 = this;
 
       this.focCertificateData = {};
 
       try {
         axios.get("/commercial/import/foc/certificate/" + item.id).then(function (response) {
-          _this11.focCertificateData = response.data;
-          _this11.focCertificateModal = true;
+          _this7.focCertificateData = response.data;
+          _this7.focCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocBankCertificate: function viewFocBankCertificate(item) {
-      var _this12 = this;
+      var _this8 = this;
 
       this.focBankCertificateData = {};
 
       try {
         axios.get("/commercial/import/foc/bgmea_certificate/" + item.id).then(function (response) {
-          _this12.focBankCertificateData = response.data;
-          _this12.focBankCertificateModal = true;
+          _this8.focBankCertificateData = response.data;
+          _this8.focBankCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocDocsCertificate: function viewFocDocsCertificate(item) {
-      var _this13 = this;
+      var _this9 = this;
 
       this.focDocsCertificateData = {};
 
       try {
         axios.get("/commercial/import/foc/certificate/" + item.id).then(function (response) {
-          _this13.focDocsCertificateData = response.data;
-          _this13.focDocsCertificateModal = true;
+          _this9.focDocsCertificateData = response.data;
+          _this9.focDocsCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocBGMEACertificate: function viewFocBGMEACertificate(item) {
-      var _this14 = this;
+      var _this10 = this;
 
       this.focBGMEACertificateData = {};
 
       try {
         axios.get("/commercial/import/foc/bgmea_certificate/" + item.id).then(function (response) {
-          _this14.focBGMEACertificateData = response.data;
-          _this14.focBGMEACertificateModal = true;
+          _this10.focBGMEACertificateData = response.data;
+          _this10.focBGMEACertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewUDCertificate: function viewUDCertificate(item) {
-      var _this15 = this;
+      var _this11 = this;
 
       this.udCertificateData = {};
 
       try {
         axios.get("/commercial/import/foc/ud-certificate/" + item.id).then(function (response) {
-          _this15.udCertificateData = response.data;
-          _this15.udCertificateModal = true;
+          _this11.udCertificateData = response.data;
+          _this11.udCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     uploadFiles: function uploadFiles(item) {
-      var _this16 = this;
+      var _this12 = this;
 
       axios.get("/commercial/import/foc/getFiles/" + item.id).then(function (response) {
         if (response.data.type === "success") {
-          _this16.all_files = response.data.value;
+          _this12.all_files = response.data.value;
         }
       });
       $("#files").val(null);
@@ -126770,23 +126671,7 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  })])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 py-0"
-  }, [_c("div", {
-    staticClass: "panel-body py-0"
-  }, [_c("table", {
-    staticClass: "table table-bordered"
-  }, [_c("tbody", [_vm._m(26), _vm._v(" "), _vm._l(_vm.item.po_list, function (po, i) {
-    return _c("tr", {
-      directives: [{
-        name: "show",
-        rawName: "v-show",
-        value: _vm.item.po_list.length,
-        expression: "item.po_list.length"
-      }],
-      key: i
-    }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.cnt_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.delivery_date))])]);
-  })], 2)])])])])])])])]);
+  })])])])])])])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -126919,25 +126804,6 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("td", [_c("b", [_vm._v("Arive Date")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("tr", {
-    staticClass: "bg-primary"
-  }, [_c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Sl")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("PO No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Order No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Style No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Country")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Date")])]);
 }];
 render._withStripped = true;
 
@@ -127383,10 +127249,7 @@ var render = function render() {
       "padding-top": "20px"
     }
   }, [_c("div", {
-    staticClass: "container-fluid",
-    staticStyle: {
-      overflow: "scroll"
-    }
+    staticClass: "container-fluid"
   }, [_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(0)]) : _c("div", {
@@ -127475,9 +127338,6 @@ var render = function render() {
       },
       placeholder: "Choose Salse Contact #...",
       disabled: _vm.modalType == "Edit" ? true : false
-    },
-    on: {
-      input: _vm.getOrderListData
     },
     model: {
       value: _vm.fields.sales_contract_id,
@@ -128693,89 +128553,7 @@ var render = function render() {
     }
   }, [_vm._v("Challan No.")]), _vm._v(" "), _vm.errors.challan_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.challan_no[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
-    staticClass: "row pt-4 mb-5"
-  }, [_c("table", {
-    staticClass: "table table-bordered"
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.po_list, function (po, i) {
-    return _c("tr", {
-      directives: [{
-        name: "show",
-        rawName: "v-show",
-        value: _vm.fields.po_list.length,
-        expression: "fields.po_list.length"
-      }],
-      key: i
-    }, [_c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.cnt_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_c("button", {
-      staticClass: "btn btn-xs btn-danger",
-      attrs: {
-        type: "button",
-        "data-toggle": "tooltip",
-        "data-placement": "top",
-        title: "Remove",
-        "data-original-title": "Remove"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.removePO(i);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "ace-icon fa fa-trash"
-    })])])]);
-  }), _vm._v(" "), _c("tr", {
-    directives: [{
-      name: "show",
-      rawName: "v-show",
-      value: !_vm.fields.po_list.length,
-      expression: "!fields.po_list.length"
-    }]
-  }, [_c("td", {
-    staticClass: "text-center",
-    attrs: {
-      colspan: "8"
-    }
-  }, [_vm._v("\n                                                No Records\n                                            ")])]), _vm._v(" "), _c("tr", {
-    directives: [{
-      name: "show",
-      rawName: "v-show",
-      value: _vm.po_list.length > 0,
-      expression: "po_list.length > 0"
-    }]
-  }, [_c("td", {
-    attrs: {
-      colspan: "8"
-    }
-  }, [_c("button", {
-    staticClass: "btn btn-sm btn-success",
-    attrs: {
-      type: "button",
-      title: "Show PO List"
-    },
-    on: {
-      click: function click($event) {
-        _vm.poListDataModal = true;
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-list"
-  })])])])], 2)])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.challan_no[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -128803,258 +128581,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.poListDataModal ? _c("div", {
-    staticClass: "modal fade show",
-    staticStyle: {
-      display: "block",
-      "padding-left": "0px",
-      background: "rgba(0, 0, 0, 0.5)",
-      overflow: "scroll"
-    },
-    attrs: {
-      id: "splTrack-modal",
-      tabindex: "-1",
-      role: "dialog",
-      "aria-labelledby": "sizeLabel",
-      "aria-modal": "true"
-    }
-  }, [_c("div", {
-    staticClass: "modal-dialog modal-xl",
-    staticStyle: {
-      width: "1050px !important"
-    },
-    attrs: {
-      role: "document"
-    }
-  }, [_c("div", {
-    staticClass: "modal-content"
-  }, [_c("div", {
-    staticClass: "modal-header row m-0"
-  }, [_vm._m(2), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4 col-sm-4 p-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    attrs: {
-      multiple: "",
-      options: _vm.poList,
-      label: "po_no",
-      reduce: function reduce(po) {
-        return po.po_id;
-      },
-      id: "po_no",
-      placeholder: "Search PO No. ..."
-    },
-    model: {
-      value: _vm.checkedPO,
-      callback: function callback($$v) {
-        _vm.checkedPO = $$v;
-      },
-      expression: "checkedPO"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "po_no"
-    }
-  }, [_vm._v("PO No.")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "icon-input col-md-4 p-0"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.searchValue,
-      expression: "searchValue"
-    }],
-    staticClass: "form-control float-right",
-    staticStyle: {
-      width: "250px"
-    },
-    attrs: {
-      type: "text",
-      placeholder: "Search..."
-    },
-    domProps: {
-      value: _vm.searchValue
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.searchValue = $event.target.value;
-      }
-    }
-  }), _vm._v(" "), _c("i", {
-    staticClass: "fa fa-search"
-  })])]), _vm._v(" "), _c("form", {
-    attrs: {
-      id: "sampleModal"
-    }
-  }, [_c("div", {
-    staticClass: "modal-body",
-    staticStyle: {
-      padding: "0px",
-      height: "50vh",
-      overflow: "scroll"
-    }
-  }, [_c("div", {
-    staticClass: "container p-o"
-  }, [_c("table", {
-    staticClass: "table table-bordered m-0"
-  }, [_c("thead", [_c("tr", {
-    staticClass: "bg-primary"
-  }, [_c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Sl")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("PO No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Order No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Style No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Country")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("PO Qty")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Date")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.isCheckAll,
-      expression: "isCheckAll"
-    }],
-    attrs: {
-      type: "checkbox"
-    },
-    domProps: {
-      checked: Array.isArray(_vm.isCheckAll) ? _vm._i(_vm.isCheckAll, null) > -1 : _vm.isCheckAll
-    },
-    on: {
-      click: function click($event) {
-        return _vm.checkAll();
-      },
-      change: function change($event) {
-        var $$a = _vm.isCheckAll,
-            $$el = $event.target,
-            $$c = $$el.checked ? true : false;
-
-        if (Array.isArray($$a)) {
-          var $$v = null,
-              $$i = _vm._i($$a, $$v);
-
-          if ($$el.checked) {
-            $$i < 0 && (_vm.isCheckAll = $$a.concat([$$v]));
-          } else {
-            $$i > -1 && (_vm.isCheckAll = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-          }
-        } else {
-          _vm.isCheckAll = $$c;
-        }
-      }
-    }
-  })])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.poList, function (po, i) {
-    return _c("tr", {
-      directives: [{
-        name: "show",
-        rawName: "v-show",
-        value: _vm.po_list.length,
-        expression: "po_list.length"
-      }],
-      key: i
-    }, [_c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.cnt_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: _vm.checkedPO,
-        expression: "checkedPO"
-      }],
-      attrs: {
-        type: "checkbox",
-        name: "po_no",
-        id: "po_no_".concat(po.po_id)
-      },
-      domProps: {
-        value: po.po_id,
-        checked: Array.isArray(_vm.checkedPO) ? _vm._i(_vm.checkedPO, po.po_id) > -1 : _vm.checkedPO
-      },
-      on: {
-        change: [function ($event) {
-          var $$a = _vm.checkedPO,
-              $$el = $event.target,
-              $$c = $$el.checked ? true : false;
-
-          if (Array.isArray($$a)) {
-            var $$v = po.po_id,
-                $$i = _vm._i($$a, $$v);
-
-            if ($$el.checked) {
-              $$i < 0 && (_vm.checkedPO = $$a.concat([$$v]));
-            } else {
-              $$i > -1 && (_vm.checkedPO = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-            }
-          } else {
-            _vm.checkedPO = $$c;
-          }
-        }, function ($event) {
-          return _vm.updateCheckAll();
-        }]
-      }
-    })])]);
-  }), _vm._v(" "), _c("tr", {
-    directives: [{
-      name: "show",
-      rawName: "v-show",
-      value: !_vm.po_list.length,
-      expression: "!po_list.length"
-    }]
-  }, [_vm._v("No Data Found")])], 2)])])]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      "border-top": "1px solid #d7dbda",
-      padding: "10px",
-      "text-align": "right"
-    }
-  }, [_c("button", {
-    staticClass: "btn btn-danger btn-sm text-white mr-2",
-    attrs: {
-      type: "button",
-      "data-dismiss": "modal"
-    },
-    on: {
-      click: function click($event) {
-        _vm.poListDataModal = false;
-      }
-    }
-  }, [_vm._v("\n                            Close\n                        ")]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-primary btn-sm text-white",
-    attrs: {
-      type: "button",
-      id: "splTrackDone"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.confirmSelectedPo();
-      }
-    }
-  }, [_vm._v("\n                            Confirm\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.focViewModal ? _c("ViewModal", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.focViewModal ? _c("ViewModal", {
     attrs: {
       item: _vm.focViewData
     },
@@ -129163,40 +128690,6 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("thead", [_c("tr", {
-    staticClass: "bg-primary"
-  }, [_c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Sl")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("PO No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Order No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Style No.")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Country")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("PO Qty")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center"
-  }, [_vm._v("Date")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_c("i", {
-    staticClass: "ace-icon fa fa-trash text-white"
-  })])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "col-md-12 px-0"
-  }, [_c("h4", {
-    staticClass: "modal-title text-primary"
-  }, [_vm._v("\n                            PO List\n                        ")])]);
 }];
 render._withStripped = true;
 
@@ -253992,7 +253485,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-051a901a] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-051a901a] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n", ""]);
 
 // exports
 
@@ -254011,7 +253504,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-7ff03e5d] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-7ff03e5d] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7ff03e5d] {\r\n  position: fixed;\r\n  bottom: 0;\r\n  right: 0;\r\n  width:100%;\r\n  background-color: inherit;\r\n  z-index: 1055;\r\n  background: #fff;\n}\n.modal-footer[data-v-7ff03e5d] {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  justify-content: flex-end;\r\n  padding: 0.75rem;\r\n  border-top: 1px solid #dee2e6;\r\n  border-bottom-right-radius: calc(0.3rem - 1px);\r\n  border-bottom-left-radius: calc(0.3rem - 1px);\r\n  z-index: 99999;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-7ff03e5d] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-7ff03e5d] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-7ff03e5d] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-7ff03e5d] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n", ""]);
 
 // exports
 

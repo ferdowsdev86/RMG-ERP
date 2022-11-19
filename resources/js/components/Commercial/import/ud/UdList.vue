@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
                     <button class="btn btn-primary btn-sm" @click="addUd"><i class="las la-plus-circle"></i> Add New Ud</button>
-                    <button class="btn btn-success btn-sm" @click="addFoc"><i class="las la-plus-circle"></i> Add New Foc</button>
+                    <!-- <button class="btn btn-success btn-sm" @click="addFoc"><i class="las la-plus-circle"></i> Add New Foc</button> -->
                 </div>
                 <v-app>
                     <v-main>

@@ -159,7 +159,7 @@
 
       selectItem() {
         if (this.checkedItems.length > 0) {
-          this.$emit('sendItems',this.checkedItems)
+          this.$emit('sendPiItems',this.checkedItems)
           this.$emit('hidePiInfoModal');
           this.uniqueItemsOnChange();
           

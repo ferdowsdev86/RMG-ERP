@@ -419,7 +419,7 @@
                         </button>
                     </div>
                     <div class="modal-body py-2" style="padding-top: 20px">
-                        <div class="container-fluid" style="overflow:scroll;">
+                        <div class="container-fluid">
                             <div class="row" v-if="loader">
                                 <div class="col">
                                     <div class="panel">
@@ -464,7 +464,7 @@
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <v-select id="sales_contract_id"  class="select-data" v-model="fields.sales_contract_id"
-                                                :options="sc_list" @input="getOrderListData"
+                                                :options="sc_list"
                                                 label="lc_contract_no" :reduce="(sc) => sc.id"
                                                 placeholder="Choose Salse Contact #..." :disabled="modalType == 'Edit' ? true : false"
                                             ></v-select>
@@ -916,65 +916,6 @@
                                             </div>
                                     </div>
                                 </div>
-                                <div class="row pt-4 mb-5">
-                                    <table class="table table-bordered">
-                                            <thead>
-                                            <tr class="bg-primary">
-                                                <td class="text-center">Sl</td>
-                                                <td class="text-center">PO No.</td>
-                                                <td class="text-center">Order No.</td>
-                                                <td class="text-center">Style No.</td>
-                                                <td class="text-center">Country</td>
-                                                <td class="text-center">PO Qty</td>
-                                                <td class="text-center">Date</td>
-                                                <th class="text-center">
-                                                    <i class="ace-icon fa fa-trash text-white"></i>
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-show="fields.po_list.length" v-for="(po,i) in fields.po_list" :key="i">
-                                                <td class="text-center">{{ i+1 }}</td>
-                                                <td class="text-center">{{ po.po_no }}</td>
-                                                <td class="text-center">{{ po.order_code }}</td>
-                                                <td class="text-center">{{ po.stl_no }}</td>
-                                                <td class="text-center">{{ po.cnt_name }}</td>
-                                                <td class="text-center">{{ po.po_qty }}</td>
-                                                <td class="text-center">{{ po.po_ex_fty }}</td>
-                                                <td class="text-center">
-                                                    <button type="button" data-toggle="tooltip"
-                                                        data-placement="top" title="Remove"
-                                                        data-original-title="Remove"
-                                                        class="btn btn-xs btn-danger" @click="
-                                                            removePO(
-                                                                i
-                                                            )
-                                                        ">
-                                                        <i class="ace-icon fa fa-trash">
-                                                        </i>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                            <tr v-show="!fields.po_list.length">
-                                                <td
-                                                    colspan="8"
-                                                    class="text-center"
-                                                >
-                                                    No Records
-                                                </td>
-                                            </tr>
-                                            <tr v-show="po_list.length > 0">
-                                                <td colspan="8">
-                                                    <button  type="button"
-                                                        class="btn btn-sm btn-success"
-                                                        title="Show PO List" @click="poListDataModal = true">
-                                                        <i class="fa fa-list"></i>
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -1001,98 +942,6 @@
         </div>
         <!-- End :: FOC Modal -->
 
-        <!-- PO List Modal -->
-        <div id="splTrack-modal" v-if="poListDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
-            class="modal fade show" style="
-                display: block;
-                padding-left: 0px;
-                background: rgba(0, 0, 0, 0.5);
-                overflow: scroll;
-            " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important">
-                <div class="modal-content">
-                    <div class="modal-header row m-0">
-                        <div class="col-md-12 px-0">
-                            <h4 class="modal-title text-primary">
-                                PO List
-                            </h4>
-                        </div>
-
-                        <div class="col-md-4 col-sm-4 p-0" >
-                            <div class="form-group has-float-label">
-                                <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
-                                        (po) => po.po_id"  id="po_no" placeholder="Search PO No. ...">
-                                </v-select>
-                                <label for="po_no">PO No.</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4"></div>
-                        <div class="icon-input col-md-4 p-0">
-                            <input class="form-control float-right" style="width: 250px" type="text"
-                                v-model="searchValue" placeholder="Search..." />
-                            <i class="fa fa-search"></i>
-                        </div>
-                    </div>
-                    <form id="sampleModal">
-                        <div class="modal-body" style="
-                                padding: 0px;
-                            height: 50vh;overflow: scroll;
-                            ">
-                            <div class="container p-o">
-                                <table class="table table-bordered m-0">
-                                    <thead>
-                                        <tr class="bg-primary">
-                                            <td class="text-center">Sl</td>
-                                            <td class="text-center">PO No.</td>
-                                            <td class="text-center">Order No.</td>
-                                            <td class="text-center">Style No.</td>
-                                            <td class="text-center">Country</td>
-                                            <td class="text-center">PO Qty</td>
-                                            <td class="text-center">Date</td>
-                                            <td class="text-center">
-                                                <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>
-                                            </td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-
-                                        <tr v-show="po_list.length" v-for="(po,i) in poList" :key="i">
-                                            <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-center">{{ po.po_no }}</td>
-                                            <td class="text-center">{{ po.order_code }}</td>
-                                            <td class="text-center">{{ po.stl_no }}</td>
-                                            <td class="text-center">{{ po.cnt_name }}</td>
-                                            <td class="text-center">{{ po.po_qty }}</td>
-                                            <td class="text-center">{{ po.po_ex_fty }}</td>
-                                            <td class="text-center">
-                                                <input type="checkbox" v-model="checkedPO" :value="po.po_id"
-                                            name="po_no" :id="`po_no_${po.po_id}`" @change="updateCheckAll()" />
-
-                                            </td>
-                                        </tr>
-                                        <tr v-show="!po_list.length">No Data Found</tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div style="
-                                border-top: 1px solid #d7dbda;
-                                padding: 10px;
-                                text-align: right;
-                            ">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="poListDataModal = false">
-                                Close
-                            </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="confirmSelectedPo()">
-                                Confirm
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
 
         <ViewModal
             v-if="focViewModal"
@@ -1339,28 +1188,7 @@ export default {
             }
             return this.tableData;
         },
-        poList() {
-            let resultArray = this.po_list;
-            if (this.searchValue != "" && this.searchValue) {
-                resultArray = resultArray.filter((item) => {
-                    return (
-                        item.po_no
-                            ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim()) ||
-                        item.order_no
-                            ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim()) ||
-                        item.cnt_name
-                            ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim()) ||
-                        item.stl_no
-                            ?.toLowerCase()
-                            .includes(this.searchValue.toLowerCase().trim())
-                    );
-                });
-            }
-            return resultArray;
-        },
+
     },
     methods: {
         filterIlcNbr(item) {
@@ -1408,63 +1236,7 @@ export default {
                     this.errors = true
                 });
         },
-        getOrderListData()
-        {
-            this.po_list = [];
-            this.fields.po_list = [];
-            axios.get(`/commercial/import/foc/sales-contract/${this.fields.sales_contract_id}/order-list`)
-                .then(response => {
-                    this.po_list = response.data;
-                    this.poListDataModal = true;
-                })
-                .catch(error => {
-                    console.log(error)
-                    this.errors = true
-                });
-        },
-        checkAll(){
-            this.isCheckAll = !this.isCheckAll;
-            this.checkedPO = [];
-            if(this.isCheckAll && this.po_list.length > 0){ // Check all
-                Object.values(this.po_list).forEach((item) => {
-                    this.checkedPO.push(item);
-                });
-            }
-        },
-        updateCheckAll(){
-            if(this.checkedPO.length === this.po_list.length){
 
-                this.isCheckAll = true;
-            }else{
-                this.isCheckAll = false;
-            }
-        },
-        confirmSelectedPo() {
-            if (this.checkedPO.length > 0) {
-                this.fields.po_list = [];
-                Object.values(this.checkedPO).forEach((item) => {
-                    let po_data = this.po_list.filter((po) => {
-                        return parseInt(po.po_id) == parseInt(item);
-                    })[0];
-                    this.fields.po_list.push(po_data);
-                });
-                this.poListDataModal = false;
-            } else {
-                this.fields.po_list = [];
-                $.notify("Please checked at least one PO!", "error");
-            }
-        },
-        removePO(index) {
-            const checked_po_array_index = this.checkedPO.indexOf(
-                this.fields.po_list[index].po_id
-            );
-            if (checked_po_array_index > -1) {
-                // only splice array when item is found
-                this.checkedPO.splice(checked_po_array_index, 1); // 2nd parameter means remove one item only
-                this.fields.po_list.splice(index, 1);
-            }
-
-        },
         addItem()
         {
             this.loader = false;
@@ -1530,36 +1302,27 @@ export default {
             this.editIndex = '';
         },
         save() {
-            if (this.fields.po_list.length > 0)
-            {
-                axios
-                .post("/commercial/import/foc", this.fields)
-                .then((res) => {
-                    if (res.data.type === 'success') {
-                        this.filteredData.unshift(res.data.value);
-                        $.notify(res.data.message,res.data.type);
-                        this.focEntryModal = false;
-                    } else {
-                        this.errors = res.data.errors;
-                    }
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
-            }else{
-                $.notify('Please add at least one PO into table!','error');
-            }
+            axios
+            .post("/commercial/import/foc", this.fields)
+            .then((res) => {
+                if (res.data.type === 'success') {
+                    this.filteredData.unshift(res.data.value);
+                    $.notify(res.data.message,res.data.type);
+                    this.focEntryModal = false;
+                } else {
+                    this.errors = res.data.errors;
+                }
+            })
+            .catch((err) => {
+                console.log(err);
+            });
         },
         edit(item,index)
         {
             this.loader = true;
             this.sc_list = [];
-            this.order_list = [];
             this.errors={};
             this.editIndex= index;
-            this.checkedPO=[];
-            this.isCheckAll=false;
-            this.searchValue="";
             this.fields = {
                 id:item.id,
                 file_id:item.file_id,
@@ -1625,24 +1388,10 @@ export default {
                     this.errors = true
                 });
 
-            try {
-                axios
-                    .get("/commercial/import/foc/edit/" + item.id)
-                    .then((response) => {
-                        this.checkedPO = response.data.checked_po_list;
-                        this.po_list = response.data.po_list;
-                        this.confirmSelectedPo();
-                        setTimeout(() => {
-                            this.loader = false;
-                        }, 500);
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-
             this.modalType = 'Edit';
             this.focEntryModal = true;
             this.modalTitle = 'FOC Edit';
+            this.loader = false;
         },
         update() {
             axios

@@ -471,7 +471,9 @@ class BookingPiService
                                                 'total_bk_price' => $value->total_booking_price,
                                                 'bk_value' => $value->booking_value,
                                                 'teeth_color' => $value->teeth_color,
+                                                'teeth_color_reference' => $value->teeth_color_reference,
                                                 'puller_color' => $value->puller_color,
+                                                'puller_color_reference' => $value->puller_color_reference,
                                                 'pi_unit_consumption' => $value->pi_unit_consumption,
                                                 'pi_qty' => $value->pi_qty,
                                                 'pi_price' => $value->pi_price,
@@ -758,7 +760,7 @@ class BookingPiService
                 }else if(isset($bookingdetails->hs_code) && $bookingdetails->hs_code != ''){
                     $hsCode = $bookingdetails->hs_code;
                 }
-                
+
                 foreach($bookingdetails->orderDetails as $bookItemdetails){
 
                     $bookingdetail = $bookItemdetails->orderBom;
@@ -952,7 +954,7 @@ class BookingPiService
                                 'pi_value' => $value['pi_value'],
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
-                            
+
                         }
 
                     }
@@ -1653,7 +1655,7 @@ class BookingPiService
                     }else{
                         $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('size_id',$pzs[0]->mr_product_size_id)->first();
                     }
-                    
+
                     if($bdetails)
                     {
                         $ps->size_length = $bdetails ? $bdetails->size_length : '';
@@ -1725,7 +1727,9 @@ class BookingPiService
                     $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
                     // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;
                     $ps->teeth_color = $bdetails ? $bdetails->teeth_color : '';
+                    $ps->teeth_color_reference = $bdetails ? $bdetails->teeth_color_reference : '';
                     $ps->puller_color = $bdetails ? $bdetails->puller_color : '';
+                    $ps->puller_color_reference = $bdetails ? $bdetails->puller_color_reference : '';
                     return $ps;
                 })->sortBy('size_name')->values();
     }

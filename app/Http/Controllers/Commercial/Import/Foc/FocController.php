@@ -55,14 +55,14 @@ class FocController extends Controller
         ->whereNull('f.close_date')
         ->orderBy('f.file_no','asc')
         ->get();
-        
+
         // DB::table('cm_file')
         // ->where('file_no',"LIKE","%{$search_text}%")
         // ->where('status',1)
         // ->select('id','file_no')
         // ->orderBy('file_no','asc')
         // ->get();
-      
+
         return response()->json($files);
     }
 
@@ -79,30 +79,6 @@ class FocController extends Controller
         return response()->json($data);
     }
 
-    public function sales_contract_orders(int $sales_contract_id)
-    {
-        $foc_po = DB::table('mbmcomm.import_foc_child as c')
-        ->join('mbmcomm.import_foc as f','c.foc_import_id','=','f.id')
-        ->where('f.sales_contract_id',$sales_contract_id)
-        ->select('c.*')->get();
-        $foc_po = !$foc_po->isEmpty() ? collect($foc_po)->plcuk('po_id') : [];
-        $purchase_order =  DB::table('mr_purchase_order as po')
-        ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
-        ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
-        ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
-        ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
-        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-        ->when(count($foc_po) > 0,function($q) use ($foc_po){
-            $q->whereNotIn('po.po_id',$foc_po);
-        })
-        ->select(
-            'po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.country_fob as upx','po.po_qty', 'ord.order_id',
-             'ord.order_code', 'st.stl_no', 'c.cnt_name'
-        )
-        ->get();
-        return response()->json($purchase_order);
-    }
-
 
     public function store(FocFormRequest $request)
     {
@@ -114,21 +90,6 @@ class FocController extends Controller
             $import_foc = ImportFoc::create($collection);
             if($import_foc)
             {
-                if($request->has('po_list') && count($request->po_list) > 0)
-                {
-                    $foc_import_child = [];
-                    foreach($request->po_list as $po)
-                    {
-                        $foc_import_child[] = [
-                            'foc_import_id'=>$import_foc->id,
-                            'po_id'=>$po['po_id'],
-                        ];
-                    }
-                    if(count($foc_import_child) > 0)
-                    {
-                        ImportFocChild::insert($foc_import_child);
-                    }
-                }
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
@@ -153,49 +114,6 @@ class FocController extends Controller
         return response()->json($data);
     }
 
-    public function edit($id)
-    {
-        $import_foc_po = DB::table('mbmcomm.import_foc_child as c')
-        ->join('mbmcomm.import_foc as f','c.foc_import_id','=','f.id')
-        ->join('mr_purchase_order as po','c.po_id','po.po_id')
-        ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
-        ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
-        ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
-        ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
-        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-        ->where('c.foc_import_id',$id)
-        ->select(
-            'po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.country_fob as upx','po.po_qty', 'ord.order_id',
-             'ord.order_code', 'st.stl_no', 'c.cnt_name'
-        )
-        ->get();
-
-        $foc_po = !$import_foc_po->isEmpty() ? collect($import_foc_po)->pluck('po_id') : [];
-        $purchase_order =  DB::table('mr_purchase_order as po')
-        ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
-        ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
-        ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
-        ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
-        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-        ->when(count($foc_po) > 0,function($q) use ($foc_po){
-            $q->whereNotIn('po.po_id',$foc_po);
-        })
-        ->select(
-            'po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.country_fob as upx','po.po_qty', 'ord.order_id',
-             'ord.order_code', 'st.stl_no', 'c.cnt_name'
-        )
-        ->get();
-
-        if(!$purchase_order->isEmpty())
-        {
-            $import_foc_po = collect($import_foc_po)->merge($purchase_order)->sortBy('po_id');
-        }
-        $data['checked_po_list'] = $foc_po;
-        $data['po_list'] = collect($import_foc_po)->values()->all();
-        return response()->json($data);
-
-    }
-
     public function update(FocFormRequest $request)
     {
         $data['type'] = 'error';
@@ -205,22 +123,6 @@ class FocController extends Controller
             $import_foc = ImportFoc::findOrFail($request->id)->update($collection);
             if($import_foc)
             {
-                if($request->has('po_list') && count($request->po_list) > 0)
-                {
-                    ImportFocChild::where('foc_import_id',$request->id)->delete();
-                    $foc_import_child = [];
-                    foreach($request->po_list as $po)
-                    {
-                        $foc_import_child[] = [
-                            'foc_import_id'=>$request->id,
-                            'po_id'=>$po['po_id'],
-                        ];
-                    }
-                    if(count($foc_import_child) > 0)
-                    {
-                        ImportFocChild::insert($foc_import_child);
-                    }
-                }
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
@@ -276,22 +178,6 @@ class FocController extends Controller
         ->where('fc.id',$id)
         ->first();
 
-        $import_foc_po = DB::table('mbmcomm.import_foc_child as c')
-        ->join('mbmcomm.import_foc as f','c.foc_import_id','=','f.id')
-        ->join('mr_purchase_order as po','c.po_id','po.po_id')
-        ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
-        ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
-        ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
-        ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
-        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-        ->where('c.foc_import_id',$id)
-        ->select(
-            'po.po_id', 'po.po_no', DB::raw('DATE_FORMAT(po.po_ex_fty,"%d-%m-%Y") as delivery_date'), 'po.country_fob as upx','po.po_qty', 'ord.order_id',
-             'ord.order_code', 'st.stl_no', 'c.cnt_name'
-        )
-        ->get();
-
-        $import_foc->po_list = $import_foc_po;
         return response()->json($import_foc);
     }
 
@@ -336,7 +222,8 @@ class FocController extends Controller
         {
             foreach ($file_sales_contract as $sc) {
                 $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->orderByDesc('amend_no')->first();
+                $sc_value = $sc_value ? $sc_value->contract_value : '';
                 $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
             }
         }
@@ -369,7 +256,8 @@ class FocController extends Controller
         {
             foreach ($file_sales_contract as $sc) {
                 $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->orderByDesc('amend_no')->first();
+                $sc_value = $sc_value ? $sc_value->contract_value : '';
                 $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
                 $total_value[]=$sc_value;
             }

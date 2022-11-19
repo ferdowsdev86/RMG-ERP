@@ -87,9 +87,9 @@
 
                             @if ($index == 0)
                                 <td rowspan="{{$clr->rowSpan}}">
-                                    @if ($buyer_id == 68)
+                                    {{-- @if ($buyer_id == 68)
                                         {{$clr->pc_nine}} <br>
-                                    @endif
+                                    @endif --}}
                                     @if ($buyer_id == 47)
                                         @if (isset($clr->clr_id))
                                             {{$clr->teeth_color??''}} <br>
@@ -121,7 +121,7 @@
                             @if ($buyer_id == 47)
                             <td>{{ $details->mr_product_size_name??'' }}</td>
                             @else
-                            <td>{{ $details->size_name }} @if(($export != 'mesaurementPdf' || $export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif</td>
+                            <td>{{ $details->size_name }} @if($buyer_id != 49) @if(($export != 'pdf') && !empty($details->mr_product_size_name))<br>({{ $details->mr_product_size_name }}) @endif @endif</td>
                             @endif
                             <td>{{ $details->size_length??'' }}</td>
                             <td>{{ $details->booking_qty??0 }}</td>

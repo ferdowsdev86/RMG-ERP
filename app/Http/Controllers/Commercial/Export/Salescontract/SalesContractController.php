@@ -380,7 +380,8 @@ class SalesContractController extends Controller
         $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
 
         $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile) {
-            $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('contract_qty')->sum();
+            // $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('contract_qty')->sum();
+            $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??null;
             $q->elc_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->pluck('elc_amend_date')->max();
 
             $q->file_exists = false;
@@ -922,8 +923,10 @@ class SalesContractController extends Controller
 
         $data['amend'] = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
-        $data['total_qty'] = collect($data['amend'])->sum('contract_qty');
-        $data['total_value'] = collect($data['amend'])->sum('contract_value');
+        // $data['total_qty'] = collect($data['amend'])->sum('contract_qty');
+        // $data['total_value'] = collect($data['amend'])->sum('contract_value');
+        $data['total_qty'] = collect($data['amend'])->last()->contract_qty;
+        $data['total_value'] = collect($data['amend'])->last()->contract_value;
 
         $data['sales_order'] = DB::table('cm_sales_contract_order AS co')
             ->select([
@@ -946,7 +949,7 @@ class SalesContractController extends Controller
             $q->details = $data['sales_order'][$q->id] ?? [];
             return $q;
         });
-
+        // dd($data);
         return view('commercial.export.salescontract.salescontract_view', compact('data'));
     }
     public function insert_bank_and_file_data(Request $request)
@@ -1094,10 +1097,10 @@ class SalesContractController extends Controller
         ->select('amend_no','contract_value')
         ->where('cm_sales_contract_id',$id)
         ->get();
-
         $sales_contract->code = $sales_contract->file_no.'/'.date('Y');
         $sales_contract->current_date = date('F d, Y');
-        $sales_contract->value = collect($sales_contract_amend)->groupBy('amend_no')->first()->sum('contract_value');
+        // $sales_contract->value = collect($sales_contract_amend)->groupBy('amend_no')->first()->sum('contract_value');
+        $sales_contract->value = $sales_contract_amend->last()->contract_value??0;
         // dd($id,$sales_contract,$sales_contract_amend);
         return response()->json($sales_contract);
     }
@@ -1141,15 +1144,18 @@ class SalesContractController extends Controller
         $sales_contract->amends = [];
         foreach($amend_list as $key => $amend)
         {
+            $preAmendData =  collect($sales_contract_amend)->where('amend_no',$amend-1);
             $amendData =  collect($sales_contract_amend)->where('amend_no',$amend);
+            $amend_value = abs(($preAmendData->first()->contract_value??0) - ($amendData->first()->contract_value??0));
             $sales_contract->amends[$key]['amend_no'] = sprintf("%02d", $amend);;
             $sales_contract->amends[$key]['amend_date'] = $amendData->count() > 0 ? $amendData->first()->amend_date : '';
-            $sales_contract->amends[$key]['amend_value'] = $amendData->count() > 0 ? number_format($amendData->sum('contract_value'),2,'.',',') : 0;
-            $sales_contract->amends[$key]['after_amend_currenct_value'] = $amendData->count() > 0 ?  number_format(collect($sales_contract_amend)->where('amend_no','<=',$amend)->sum('contract_value'),2,'.',',') : 0;
+            // $sales_contract->amends[$key]['amend_value'] = $amendData->count() > 0 ? number_format($amendData->sum('contract_value'),2,'.',',') : 0;
+            $sales_contract->amends[$key]['amend_value'] = $amendData->count() > 0 ? number_format($amend_value,2,'.',',') : 0;
+            // $sales_contract->amends[$key]['after_amend_currenct_value'] = $amendData->count() > 0 ?  number_format(collect($sales_contract_amend)->where('amend_no','<=',$amend)->sum('contract_value'),2,'.',',') : 0;
+            $sales_contract->amends[$key]['after_amend_currenct_value'] = $amendData->count() > 0 ? number_format($amendData->sum('contract_value'),2,'.',',') : 0;
         }
         $sales_contract->amend_list = rtrim(implode(', ',collect($sales_contract->amends)->pluck('amend_no')->all()),',')  ;
 
-        // dd($sales_contract,$sales_contract_amend,$amend_list);
         return response()->json($sales_contract);
     }
     public function scbg_letter($id)

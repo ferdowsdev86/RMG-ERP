@@ -51588,11 +51588,6 @@ __webpack_require__.r(__webpack_exports__);
   name: "buyerWiseItem",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
       dialogDelete: false,
       dialogExcel: false,
       dialog: false,
@@ -51659,26 +51654,6 @@ __webpack_require__.r(__webpack_exports__);
     filteredData: function filteredData() {
       var conditions = [];
 
-      if (this.filterNameInput) {
-        conditions.push(this.filterName);
-      }
-
-      if (this.filterPhoneInput) {
-        conditions.push(this.filterPhone);
-      }
-
-      if (this.filterShortCodeInput) {
-        conditions.push(this.filterShortCode);
-      }
-
-      if (this.filterEmailInput) {
-        conditions.push(this.filterEmail);
-      }
-
-      if (this.filterTypeInput) {
-        conditions.push(this.filterType);
-      }
-
       if (conditions.length > 0) {
         return this.tableData.filter(function (data) {
           return conditions.every(function (condition) {
@@ -51691,34 +51666,12 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    filterName: function filterName(item) {
-      var _item$bank_name;
-
-      return (_item$bank_name = item.bank_name) === null || _item$bank_name === void 0 ? void 0 : _item$bank_name.toLowerCase().includes(this.filterNameInput.toLowerCase());
-    },
-    filterShortCode: function filterShortCode(item) {
-      var _item$short_code;
-
-      return (_item$short_code = item.short_code) === null || _item$short_code === void 0 ? void 0 : _item$short_code.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-    },
-    filterType: function filterType(item) {
-      var _item$type;
-
-      return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-    },
-    excelDataUpload: function excelDataUpload() {
-      this.dialogExcel = true;
-    },
-    onExcelFile: function onExcelFile(e) {
-      this.file_upload = e.target.files[0];
-      console.log(this.file_upload);
-    },
     addqtySeg: function addqtySeg() {
       this.fields = {
         buyer_id: "",
         item_id: "",
         qtySeg: [{
-          form_qty: "",
+          form_qty: 1,
           to_qty: "",
           extra_qty: ""
         }]
@@ -51743,11 +51696,19 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.index = k;
     },
     addqtySegRow: function addqtySegRow() {
-      this.fields.qtySeg.push({
-        form_qty: "",
-        to_qty: "",
-        extra_qty: ""
-      });
+      if (isNaN(parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 1]["to_qty"]))) {
+        $.notify("To Qty Null", "error");
+      } else if (parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 1]["to_qty"]) < parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 1]["form_qty"])) {
+        $.notify("Form Qty greater than To Qty", "error");
+        this.fields.qtySeg[this.fields.qtySeg.length - 1]["to_qty"] = "";
+      } else {
+        this.fields.qtySeg.push({
+          form_qty: "",
+          to_qty: "",
+          extra_qty: ""
+        });
+        this.fields.qtySeg[this.fields.qtySeg.length - 1]["form_qty"] = parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 2]["to_qty"]) + 1;
+      }
     },
     removeqtySegRow: function removeqtySegRow(index) {
       if (this.fields.qtySeg.length !== 1) {
@@ -51774,9 +51735,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editqtySeg: function editqtySeg(data, k) {
-      this.fields.supplier_id = parseInt(data.supplier_id);
+      this.fields.buyer_id = parseInt(data.buyer_id);
+      this.fields.item_id = parseInt(data.item_id);
+      this.fields.qtySeg = JSON.parse(data.qty_seg);
       this.fields.id = data.id;
-      this.fields.tape_color = data.tape_color;
       this.fields.index = k;
       this.dialog = true;
       this.modalType = "Update";
@@ -51792,9 +51754,11 @@ __webpack_require__.r(__webpack_exports__);
 
           if (response.data.status === true) {
             _this2.filteredData[k].id = response.data.value.id;
-            _this2.filteredData[k].tape_color = response.data.value.tape_color;
-            _this2.filteredData[k].supplier = response.data.value.supplier;
-            _this2.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this2.filteredData[k].buyer = response.data.value.buyer;
+            _this2.filteredData[k].item = response.data.value.item;
+            _this2.filteredData[k].buyer_id = response.data.value.buyer_id;
+            _this2.filteredData[k].item_id = response.data.value.item_id;
+            _this2.filteredData[k].qty_seg = response.data.value.qty_seg;
             _this2.fields = {
               buyer_id: "",
               item_id: "",
@@ -190104,40 +190068,117 @@ var render = function render() {
     }
   }, [_vm._v("Item")])], 1)]), _vm._v(" "), _vm.modalType === "Update" ? _c("div", {
     staticClass: "col-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.tape_color,
-      expression: "fields.tape_color"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "tape_color",
-      placeholder: "Buyer Wise Item",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.tape_color
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "tape_color", $event.target.value);
+  }, _vm._l(_vm.fields.qtySeg, function (qtySeg, index) {
+    return _c("div", {
+      key: index,
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label",
+      staticStyle: {
+        "margin-bottom": "0px"
       }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "tape_color"
-    }
-  }, [_vm._v("Buyer Wise Item")])])]) : _vm._e(), _vm._v(" "), _vm.modalType === "Add" ? _c("div", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: qtySeg.form_qty,
+        expression: "qtySeg.form_qty"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "form_qty-" + index,
+        placeholder: "Form Qty",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: qtySeg.form_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(qtySeg, "form_qty", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "form_qty-" + index
+      }
+    }, [_vm._v("Form Qty")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: qtySeg.to_qty,
+        expression: "qtySeg.to_qty"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "to_qty-" + index,
+        placeholder: "To Qty",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: qtySeg.to_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(qtySeg, "to_qty", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "to_qty-" + index
+      }
+    }, [_vm._v("To Qty")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: qtySeg.extra_qty,
+        expression: "qtySeg.extra_qty"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "extra_qty-" + index,
+        placeholder: "Extra Qty",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: qtySeg.extra_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(qtySeg, "extra_qty", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "extra_qty-" + index
+      }
+    }, [_vm._v("Extra Qty")])])])]);
+  }), 0) : _vm._e(), _vm._v(" "), _vm.modalType === "Add" ? _c("div", {
     staticClass: "col-12"
   }, _vm._l(_vm.fields.qtySeg, function (qtySeg, index) {
     return _c("div", {

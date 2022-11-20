@@ -79,9 +79,25 @@
                                             </div>
 
                                             <div class="col-12" v-if="modalType === 'Update'">
-                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                    <input type="text" class="form-control" id="tape_color" v-model="fields.tape_color" placeholder="Buyer Wise Item" autocomplete="off" />
-                                                    <label for="tape_color">Buyer Wise Item</label>
+                                                <div class="row" v-for="(qtySeg,index) in fields.qtySeg" :key="index">
+                                                    <div class="col">
+                                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                            <input type="text" class="form-control" :id="'form_qty-'+index" v-model="qtySeg.form_qty" placeholder="Form Qty" autocomplete="off" />
+                                                            <label :for="'form_qty-'+index">Form Qty</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col">
+                                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                            <input type="text" class="form-control" :id="'to_qty-'+index" v-model="qtySeg.to_qty" placeholder="To Qty" autocomplete="off" />
+                                                            <label :for="'to_qty-'+index">To Qty</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col">
+                                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                            <input type="text" class="form-control" :id="'extra_qty-'+index" v-model="qtySeg.extra_qty" placeholder="Extra Qty" autocomplete="off" />
+                                                            <label :for="'extra_qty-'+index">Extra Qty</label>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="col-12" v-if="modalType === 'Add'">
@@ -136,11 +152,6 @@
         name: "buyerWiseItem",
         data() {
             return {
-                filterNameInput: "",
-                filterPhoneInput: "",
-                filterShortCodeInput: "",
-                filterEmailInput: "",
-                filterTypeInput: "",
                 dialogDelete: false,
                 dialogExcel: false,
                 dialog: false,
@@ -211,21 +222,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterNameInput) {
-                    conditions.push(this.filterName);
-                }
-                if (this.filterPhoneInput) {
-                    conditions.push(this.filterPhone);
-                }
-                if (this.filterShortCodeInput) {
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {
@@ -237,27 +233,11 @@
             },
         },
         methods: {
-            filterName(item) {
-                return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-            },
-            filterShortCode(item) {
-                return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-            },
-            filterType(item) {
-                return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-            },
-            excelDataUpload() {
-                this.dialogExcel = true;
-            },
-            onExcelFile(e) {
-                this.file_upload = e.target.files[0];
-                console.log(this.file_upload);
-            },
             addqtySeg() {
                 this.fields = {
                     buyer_id: "",
                     item_id: "",
-                    qtySeg: [{ form_qty: "", to_qty: "", extra_qty: "" }],
+                    qtySeg: [{ form_qty: 1, to_qty: "", extra_qty: "" }],
                 };
                 this.dialog = true;
                 this.modalType = "Add";
@@ -275,7 +255,15 @@
                 this.fields.index = k;
             },
             addqtySegRow() {
-                this.fields.qtySeg.push({ form_qty: "", to_qty: "", extra_qty: "" });
+                if (isNaN(parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 1]["to_qty"]))) {
+                    $.notify("To Qty Null", "error");
+                } else if (parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 1]["to_qty"]) < parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 1]["form_qty"])) {
+                    $.notify("Form Qty greater than To Qty", "error");
+                    this.fields.qtySeg[this.fields.qtySeg.length - 1]["to_qty"] = "";
+                } else {
+                    this.fields.qtySeg.push({ form_qty: "", to_qty: "", extra_qty: "" });
+                    this.fields.qtySeg[this.fields.qtySeg.length - 1]["form_qty"] = parseInt(this.fields.qtySeg[this.fields.qtySeg.length - 2]["to_qty"]) + 1;
+                }
             },
             removeqtySegRow(index) {
                 if (this.fields.qtySeg.length !== 1) {
@@ -301,9 +289,10 @@
                 }
             },
             editqtySeg(data, k) {
-                this.fields.supplier_id = parseInt(data.supplier_id);
+                this.fields.buyer_id = parseInt(data.buyer_id);
+                this.fields.item_id = parseInt(data.item_id);
+                this.fields.qtySeg = JSON.parse(data.qty_seg);
                 this.fields.id = data.id;
-                this.fields.tape_color = data.tape_color;
                 this.fields.index = k;
                 this.dialog = true;
                 this.modalType = "Update";
@@ -317,10 +306,11 @@
                         console.log(response.data.value);
                         if (response.data.status === true) {
                             this.filteredData[k].id = response.data.value.id;
-                            this.filteredData[k].tape_color = response.data.value.tape_color;
-                            this.filteredData[k].supplier = response.data.value.supplier;
-                            this.filteredData[k].supplier_id = response.data.value.supplier_id;
-
+                            this.filteredData[k].buyer = response.data.value.buyer;
+                            this.filteredData[k].item = response.data.value.item;
+                            this.filteredData[k].buyer_id = response.data.value.buyer_id;
+                            this.filteredData[k].item_id = response.data.value.item_id;
+                            this.filteredData[k].qty_seg = response.data.value.qty_seg;
                             this.fields = {
                                 buyer_id: "",
                                 item_id: "",

@@ -95,30 +95,6 @@
                                 </table>
                             </div>
                         </div>
-                        <div class="col-sm-12 py-0">
-                            <div class="panel-body py-0">
-                                <table class="table table-bordered">
-                                    <tbody>
-                                        <tr class="bg-primary">
-                                            <td class="text-center">Sl</td>
-                                            <td class="text-center">PO No.</td>
-                                            <td class="text-center">Order No.</td>
-                                            <td class="text-center">Style No.</td>
-                                            <td class="text-center">Country</td>
-                                            <td class="text-center">Date</td>
-                                        </tr>
-                                        <tr v-show="item.po_list.length" v-for="(po,i) in item.po_list" :key="i">
-                                            <td>{{ i+1 }}</td>
-                                            <td>{{ po.po_no }}</td>
-                                            <td>{{ po.order_code }}</td>
-                                            <td>{{ po.stl_no }}</td>
-                                            <td>{{ po.cnt_name }}</td>
-                                            <td>{{ po.delivery_date }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -131,9 +107,9 @@ export default {
     name:"ViewModal",
     props:['item'],
     created(){
-        // console.log(this.item);    
+        // console.log(this.item);
     },
-    
+
 }
 </script>
 

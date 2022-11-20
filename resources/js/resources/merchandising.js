@@ -28,6 +28,8 @@ Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierSha
 Vue.component('size-measurement', require('./../components/Merch/setup/SizeMeasurement.vue').default);
 Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue').default);
 Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.vue').default);
+Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
+
 
 
 

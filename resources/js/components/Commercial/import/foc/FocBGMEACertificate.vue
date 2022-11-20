@@ -19,7 +19,7 @@
                         title=""
                         data-original-title="FOC Certificate"
                     >
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5
                         class="modal-title right-modal-title text-center capitalize"
@@ -71,10 +71,10 @@
                                                 <p>বিজিএমইএ কমপে¬ক্স,</p>
                                                 <p>৭/৭এ, সেক্টর-১৭, ব্লক-এইচ১,</p>
                                                 <p>উত্তরা , ঢাকা-১২৩০।</p>
-                                              
+
                                                 <br />
                                                 <br />
-                                           
+
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
@@ -97,7 +97,7 @@
                                                  <p>ধন্যবাদান্তে,</p>
 
 
-                                            
+
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
@@ -145,7 +145,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -159,7 +159,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"
@@ -219,7 +219,7 @@ export default {
 
  .p{
    text-align: justify !important;
- }   
+ }
 .bt-1 {
     border-top: 1px solid #000;
     width: 137px !important;

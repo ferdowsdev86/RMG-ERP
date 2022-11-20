@@ -338,10 +338,10 @@ class IssuePendingController extends Controller
                         $mail_notification_data['btn_link'] = url('store/requisition');
                         $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> is on process.';
                         $user = User::find($requisition->created_by);
-                        if($user)
-                        {
-                            $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                        }
+                        // if($user)
+                        // {
+                        //     $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        // }
                     }
                     
                 }

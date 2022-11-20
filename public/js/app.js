@@ -8629,39 +8629,34 @@ __webpack_require__.r(__webpack_exports__);
   name: "trackingBooking",
   data: function data() {
     return {
-      filterNameInput: "",
-      filterPhoneInput: "",
-      filterShortCodeInput: "",
-      filterEmailInput: "",
-      filterTypeInput: "",
       trackingBookingDialog: false,
       dialogDelete: false,
       dialog: false,
       previousInfomation: [],
       dialogBranch: false,
       permission: false,
-      modalType: 'Add',
-      modalTitle: '',
+      modalType: "Add",
+      modalTitle: "",
       fields: {
         tracking_booking: [{
-          unit_id: '',
-          transport_name: '',
-          booking_date: '',
-          vehicle_sl: '',
-          destination: '',
-          amount: '',
-          remarks: ''
+          unit_id: "",
+          transport_name: "",
+          booking_date: "",
+          vehicle_sl: "",
+          destination: "",
+          amount: "",
+          remarks: ""
         }]
       },
       fieldsEdit: {
-        id: '',
-        unit_id: '',
-        transport_name: '',
-        vehicle_sl: '',
-        booking_date: '',
-        destination: '',
-        amount: '',
-        remarks: ''
+        id: "",
+        unit_id: "",
+        transport_name: "",
+        vehicle_sl: "",
+        booking_date: "",
+        destination: "",
+        amount: "",
+        remarks: ""
       },
       search: "",
       headers: [{
@@ -8811,17 +8806,17 @@ __webpack_require__.r(__webpack_exports__);
     addTrackingBooking: function addTrackingBooking() {
       this.fields = {
         tracking_booking: [{
-          unit_id: '',
-          transport_name: '',
-          booking_date: '',
-          vehicle_sl: '',
-          destination: '',
-          amount: '',
-          remarks: ''
+          unit_id: "",
+          transport_name: "",
+          booking_date: "",
+          vehicle_sl: "",
+          destination: "",
+          amount: "",
+          remarks: ""
         }]
       };
       this.trackingBookingDialog = true;
-      this.modalType = 'Add';
+      this.modalType = "Add";
       this.modalTitle = "Tracking Booking";
     },
     deleteTrackingBooking: function deleteTrackingBooking(data, k) {
@@ -8834,8 +8829,8 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       try {
-        axios["delete"]('/tracking-booking/' + this.fieldsEdit.id).then(function (response) {
-          if (response.data.type === 'success') {
+        axios["delete"]("/tracking-booking/" + this.fieldsEdit.id).then(function (response) {
+          if (response.data.type === "success") {
             var k = _this.fieldsEdit.index;
 
             _this.filteredData.splice(k, 1);
@@ -8860,26 +8855,26 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.remarks = data.remarks;
       this.fieldsEdit.index = k;
       this.trackingBookingDialog = true;
-      this.modalType = 'Update';
+      this.modalType = "Update";
       this.modalTitle = "Edit Tracking Booking";
     },
     addTrackingBookingRow: function addTrackingBookingRow() {
       var startlenght = this.fields.tracking_booking.length; //    console.log(startlenght-1);
       // document.getElementById('unit_id-'+(startlenght-1)).disabled = true;
 
-      document.getElementById('booking_date-' + (startlenght - 1)).readOnly = true;
+      document.getElementById("booking_date-" + (startlenght - 1)).readOnly = true;
       this.fields.tracking_booking.push({
-        unit_id: '',
-        transport_name: '',
-        booking_date: '',
-        vehicle_sl: '',
-        destination: '',
-        amount: '',
-        remarks: ''
+        unit_id: "",
+        transport_name: "",
+        booking_date: "",
+        vehicle_sl: "",
+        destination: "",
+        amount: "",
+        remarks: ""
       });
     },
     removeTrackingBookingRow: function removeTrackingBookingRow(index) {
-      document.getElementById('booking_date-' + (index - 1)).readOnly = false;
+      document.getElementById("booking_date-" + (index - 1)).readOnly = false;
 
       if (this.fields.tracking_booking.length !== 1) {
         this.fields.tracking_booking.splice(index, 1);
@@ -8891,7 +8886,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fieldsEdit);
 
       try {
-        axios.patch('/tracking-booking/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
+        axios.patch("/tracking-booking/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
             var k = _this2.fieldsEdit.index;
             console.log(_this2.filteredData[k]);
@@ -8904,18 +8899,18 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].amount = response.data.value.amount;
             _this2.filteredData[k].remarks = response.data.value.remarks;
             _this2.fieldsEdit = {
-              id: '',
-              unit_id: '',
-              transport_name: '',
-              booking_date: '',
-              destination: '',
-              amount: '',
-              remarks: ''
+              id: "",
+              unit_id: "",
+              transport_name: "",
+              booking_date: "",
+              destination: "",
+              amount: "",
+              remarks: ""
             };
           }
 
           _this2.trackingBookingDialog = false;
-          $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+          $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
         console.log(e);
@@ -8934,19 +8929,19 @@ __webpack_require__.r(__webpack_exports__);
 
           _this3.fields = {
             tracking_booking: [{
-              unit_id: '',
-              transport_name: '',
-              booking_date: '',
-              vehicle_sl: '',
-              destination: '',
-              amount: '',
-              remarks: ''
+              unit_id: "",
+              transport_name: "",
+              booking_date: "",
+              vehicle_sl: "",
+              destination: "",
+              amount: "",
+              remarks: ""
             }]
           };
           _this3.trackingBookingDialog = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     },
     resetRow: function resetRow(data, key) {
@@ -8956,9 +8951,9 @@ __webpack_require__.r(__webpack_exports__);
     vehicle_sl: function vehicle_sl(data, key) {
       var dataF = Object.values(this.fields.tracking_booking);
       var filters = [{
-        "unit_id": data.unit_id
+        unit_id: data.unit_id
       }, {
-        "booking_date": data.booking_date
+        booking_date: data.booking_date
       }];
       var matchData = filter(dataF, filters);
 
@@ -72756,251 +72751,15 @@ var render = function render() {
       search: _vm.search
     },
     scopedSlots: _vm._u([{
-      key: "header.bank_name",
-      fn: function fn(_ref) {
-        var header = _ref.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref2) {
-              var on = _ref2.on,
-                  attrs = _ref2.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterNameInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the bank name"
-          },
-          model: {
-            value: _vm.filterNameInput,
-            callback: function callback($$v) {
-              _vm.filterNameInput = $$v;
-            },
-            expression: "filterNameInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterNameInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.mobile",
-      fn: function fn(_ref3) {
-        var header = _ref3.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref4) {
-              var on = _ref4.on,
-                  attrs = _ref4.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterShortCodeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "200px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the short code"
-          },
-          model: {
-            value: _vm.filterShortCodeInput,
-            callback: function callback($$v) {
-              _vm.filterShortCodeInput = $$v;
-            },
-            expression: "filterShortCodeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterShortCodeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_email",
-      fn: function fn(_ref5) {
-        var header = _ref5.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref6) {
-              var on = _ref6.on,
-                  attrs = _ref6.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterEmailInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the type"
-          },
-          model: {
-            value: _vm.filterEmailInput,
-            callback: function callback($$v) {
-              _vm.filterEmailInput = $$v;
-            },
-            expression: "filterEmailInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterEmailInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
-      key: "header.bank_type",
-      fn: function fn(_ref7) {
-        var header = _ref7.header;
-        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
-          attrs: {
-            "offset-y": "",
-            "close-on-content-click": false
-          },
-          scopedSlots: _vm._u([{
-            key: "activator",
-            fn: function fn(_ref8) {
-              var on = _ref8.on,
-                  attrs = _ref8.attrs;
-              return [_c("v-btn", _vm._g(_vm._b({
-                attrs: {
-                  icon: ""
-                }
-              }, "v-btn", attrs, false), on), [_c("v-icon", {
-                attrs: {
-                  small: "",
-                  color: _vm.filterTypeInput ? "#089bab" : ""
-                }
-              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
-            }
-          }], null, true)
-        }, [_vm._v(" "), _c("div", {
-          staticStyle: {
-            "background-color": "white",
-            width: "280px"
-          }
-        }, [_c("v-text-field", {
-          staticClass: "pa-4",
-          attrs: {
-            autofocus: "",
-            type: "text",
-            label: "Enter the search term"
-          },
-          model: {
-            value: _vm.filterTypeInput,
-            callback: function callback($$v) {
-              _vm.filterTypeInput = $$v;
-            },
-            expression: "filterTypeInput"
-          }
-        }), _vm._v(" "), _c("v-btn", {
-          staticClass: "ml-2 mb-2",
-          attrs: {
-            small: "",
-            text: "",
-            color: "primary"
-          },
-          on: {
-            click: function click($event) {
-              _vm.filterTypeInput = "";
-            }
-          }
-        }, [_vm._v("Clean")])], 1)])];
-      }
-    }, {
       key: "item.index",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
+      fn: function fn(_ref) {
+        var item = _ref.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -73035,7 +72794,7 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete\n                            " + _vm._s(_vm.fieldsEdit.transport_name) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Are you sure you want to delete " + _vm._s(_vm.fieldsEdit.transport_name) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -73057,7 +72816,7 @@ var render = function render() {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
-      background: "rgba(0,0,0,0.5)"
+      background: "rgba(0, 0, 0, 0.5)"
     },
     attrs: {
       id: "right_modal_item",
@@ -73095,7 +72854,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(" " + _vm._s(_vm.modalTitle) + " ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v(_vm._s(_vm.modalTitle))]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -73637,7 +73396,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-floppy-o"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])], 2)])])])]) : _vm._e()]);
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])], 2)])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [];
@@ -252648,7 +252407,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
 
 // exports
 

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Merch\Setup;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use DB,Validator;
+use DB, Validator;
 use App\Models\Merch\BuyerWiseItem;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\McatItem;
@@ -18,10 +18,14 @@ class BuyerWiseItemController extends Controller
      */
     public function index()
     {
-      $data['buyerWiseItem'] = BuyerWiseItem::with('buyer','item')->get();
-      $data['buyer'] = Buyer::get();
-      $data['item'] = McatItem::get();
-        return view('merch.setup.buyer_wise_item',compact('data'));
+        $data["buyerWiseItem"] = BuyerWiseItem::with("buyer", "item")->get();
+        $data["buyer"] = Buyer::get();
+        $data["item"] = McatItem::where("mcat_id", "<>", 1)
+            ->where("item_name", "<>", "Zipper")
+            ->where("item_name", "<>", "Thread")
+            ->get();
+
+        return view("merch.setup.buyer_wise_item", compact("data"));
     }
 
     /**
@@ -46,12 +50,11 @@ class BuyerWiseItemController extends Controller
 
         $input = $request->all();
 
-      
-        $data['status'] = false;
+        $data["status"] = false;
 
         $validator = Validator::make($request->all(), [
-            "buyer_id" => 'required',
-            "item_id" => 'required'
+            "buyer_id" => "required",
+            "item_id" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -63,32 +66,37 @@ class BuyerWiseItemController extends Controller
 
         DB::beginTransaction();
         try {
-           
+            if (
+                DB::table("mr_buyer_items")
+                    ->where([
+                        ["buyer_id", $request->buyer_id],
+                        ["item_id", $request->item_id],
+                    ])
+                    ->whereNull("deleted_at")
+                    ->exists()
+            ) {
+                $data["message"] = "This record already used!";
+                return $data;
+            }
 
-                if(DB::table('mr_buyer_items')->where([['buyer_id',$request->buyer_id],['item_id',$request->item_id]])->exists())
-                {
-                    $data["message"] = "This record already used!";
-                    return $data;
-                }
-                
-                $buyerWiseItem = new BuyerWiseItem();
-                $buyerWiseItem->buyer_id = $request->buyer_id;
-                $buyerWiseItem->item_id = $request->item_id;
-                $buyerWiseItem->qty_seg = json_encode($request->qtySeg);
-                $buyerWiseItem->created_by = auth()->user()->id;
-                $buyerWiseItem->created_at = date('Y-m-d H:i:s');
-               
-                $buyerWiseItem->save();
-            
-            $data['status'] = true;
-            $data['message'] = 'Data Saved Successfully';
-            $data["value"] = BuyerWiseItem::with('buyer','item')
-            ->where('id',$buyerWiseItem->id)
-            ->get();
+            $buyerWiseItem = new BuyerWiseItem();
+            $buyerWiseItem->buyer_id = $request->buyer_id;
+            $buyerWiseItem->item_id = $request->item_id;
+            $buyerWiseItem->qty_seg = json_encode($request->qtySeg);
+            $buyerWiseItem->created_by = auth()->user()->id;
+            $buyerWiseItem->created_at = date("Y-m-d H:i:s");
+
+            $buyerWiseItem->save();
+
+            $data["status"] = true;
+            $data["message"] = "Data Saved Successfully";
+            $data["value"] = BuyerWiseItem::with("buyer", "item")
+                ->where("id", $buyerWiseItem->id)
+                ->get();
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
-            $data['message'] = $th->getMessage();
+            $data["message"] = $th->getMessage();
         }
         return response()->json($data);
     }
@@ -124,13 +132,13 @@ class BuyerWiseItemController extends Controller
      */
     public function update(Request $request, $id)
     {
-          //
-          $input = $request->all();
-          $data['status'] = false;
+        //
+        $input = $request->all();
+        $data["status"] = false;
 
         $validator = Validator::make($request->all(), [
-            "notify_party_id" => 'required',
-            "name" => 'required'
+            "buyer_id" => "required",
+            "item_id" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -138,29 +146,44 @@ class BuyerWiseItemController extends Controller
                 $data["message"][] = $message;
             }
             return $data;
-        }
-        else{
-            if(DB::table('mr_notify_party_contacts')->where([['name',$request->name],['notify_party_id',$request->notify_party_id],['id','<>',$id]])->exists())
-            {
+        } else {
+            if (
+                DB::table("mr_buyer_items")
+                    ->where([
+                        ["buyer_id", $request->buyer_id],
+                        ["item_id", $request->item_id],
+                        ["id", "<>", $id],
+                    ])
+                    ->whereNull("deleted_at")
+                    ->exists()
+            ) {
                 $data["message"] = "This record already used!";
                 return $data;
             }
         }
-          DB::beginTransaction();
-          try {
-              $notifyPartyContact = MrNotifyPartyContact::find($id);
-              $notifyPartyContact->update(collect($request->all())->except(['id','index'])->merge([
-                  'updated_by'=>auth()->user()->id
-              ])->all());
-              $data['status'] = true;
-              $data['message'] = 'Data Update Successfully';
-              $data["value"] = MrNotifyPartyContact::with('notify_party')->findOrFail($notifyPartyContact->id);
-              DB::commit();
-          } catch (\Throwable $th) {
-              DB::rollback();
-              $data['message'] = $th->getMessage();
-          }
-          return response()->json($data);
+        DB::beginTransaction();
+        try {
+            $buyerWiseItem = BuyerWiseItem::find($id);
+            $buyerWiseItem->update(
+                collect($request->all())
+                    ->except(["id", "index", "qtySeg"])
+                    ->merge([
+                        "updated_by" => auth()->user()->id,
+                        "qty_seg" => json_encode($request->qtySeg),
+                    ])
+                    ->all()
+            );
+            $data["status"] = true;
+            $data["message"] = "Data Update Successfully";
+            $data["value"] = BuyerWiseItem::with("buyer", "item")->findOrFail(
+                $buyerWiseItem->id
+            );
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**

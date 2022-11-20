@@ -15,5 +15,10 @@ Vue.component(
     require("../components/Production/Challan/Index.vue").default
 );
 
-Vue.component("truck-recieve-list",require("../components/Production/Challan/TruckRecieve.vue").default);
+Vue.component(
+    "challan-report",
+    require("../components/Production/Challan/Report/Index.vue").default
+);
+
+Vue.component("truck-recieve-list", require("../components/Production/Challan/TruckRecieve.vue").default);
 

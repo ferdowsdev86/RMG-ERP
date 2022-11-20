@@ -63,12 +63,12 @@
                                     </div>
                                 </div>
                                 <div class="panel-body web-view" id="printArea">
-                                    <div class="col-md-12">
+                                    <!-- <div class="col-md-12">
                                         <div style="text-align: center; width: 100%;" class="report-header">
                                             <h5 style="margin: 0;"><b>Store Stock Report</b></h5>
                                             <b>Date:{{ currentDate() }}</b>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
@@ -170,22 +170,28 @@
                                                             <thead>
                                                                 <tr>
                                                                     <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Warehouse</th>
                                                                     <th scope="col" style="background-color: #e5faff;">Bin No</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                    <th scope="col" style="background-color: #e5faff;">Shade</th>
                                                                     <th scope="col" style="background-color: #e5faff;">Qty</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
                                                                 <tr v-for="(item,i) in binList" :key="i">
                                                                     <td>{{i=i+1}}</td>
+                                                                    <td>{{item.warehouse_name !=null ? item.warehouse_name:''}}</td>
                                                                     <td>{{item.bin_name !=null ? item.bin_name:''}}</td>
+                                                                    <td>{{item.clr_name !=null ? item.clr_name:''}}</td>
+                                                                    <td>{{item.shade !=null ? item.shade:''}}</td>
                                                                     <td>{{item.remaining_qty !=null ? item.remaining_qty:''}}</td>
                                                                 </tr>
                                                                 <tr v-if="binList != 0">
-                                                                    <td colspan="2"><b>Total</b></td>
+                                                                    <td colspan="5"><b>Total</b></td>
                                                                     <td>{{total !=null ? total:''}}</td>
                                                                 </tr>
                                                                 <tr v-if="binList == 0">
-                                                                    <td colspan="3">No Record Found</td>
+                                                                    <td colspan="6">No Record Found</td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>

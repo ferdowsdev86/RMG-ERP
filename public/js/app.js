@@ -53705,7 +53705,59 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
     };
   },
   props: ["challan_data", 'loader'],
-  methods: {},
+  methods: {
+    printFunction: function printFunction() {
+      var print = new SimplePrint({
+        styles: [this.base_url + "/assets/css/bootstrap-5-2-0.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    excelDownload: function excelDownload() {
+      // step-1
+      // var result =
+      //     "data:application/vnd.ms-excel," +
+      //     encodeURIComponent($("#printArea").html());
+      // var link = document.createElement("a");
+      // document.body.appendChild(link);
+      // link.download = "download.xls"; //You need to change file_name here.
+      // link.href = result;
+      // link.click();
+      // step-2
+      // var myWindow = window.open(
+      //     "data:application/vnd.ms-excel," + $("#printArea").html()
+      // );
+      // myWindow.document.title = "mywindow";
+      // e.preventDefault();
+      // step-3
+      // var url =
+      //     "data:application/vnd.ms-excel," +
+      //     encodeURIComponent($("#printArea").html());
+      // location.href = url;
+      // return false;
+
+      // step-4
+      var tab_text = '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+      tab_text = tab_text + "<head><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>";
+      tab_text = tab_text + "<x:Name>Test Sheet</x:Name>";
+      tab_text = tab_text + "<x:WorksheetOptions><x:Panes></x:Panes></x:WorksheetOptions></x:ExcelWorksheet>";
+      tab_text = tab_text + "</x:ExcelWorksheets></x:ExcelWorkbook></xml></head><body>";
+      tab_text = tab_text + "<table border='1px'>";
+      var exportTable = $("#printArea").clone();
+      exportTable.find("input").each(function (index, elem) {
+        $(elem).remove();
+      });
+      tab_text = tab_text + exportTable.html();
+      tab_text = tab_text + "</table></body></html>";
+      var fileName = name + "_" + parseInt(Math.random() * 10000000000) + ".xlsx";
+
+      //Save the file
+      var blob = new Blob([tab_text], {
+        type: "application/vnd.ms-excel;charset=utf-8"
+      });
+      var link = window.URL.createObjectURL(blob);
+      window.location = link;
+    }
+  },
   mounted: function mounted() {
     console.log(this.challan_data, _typeof(this.challan_data));
   }
@@ -54010,7 +54062,14 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/production/challanview.css"]
       });
-      print.render(document.getElementById("printArea"));
+      if (this.resultData.master_data.challan_type == 1) {
+        var combined = document.createElement('div');
+        combined.innerHTML = document.getElementById("printArea").outerHTML + "<hr/>" + document.getElementById("printArea").outerHTML;
+        combined.id = 'new';
+        print.render(combined);
+      } else {
+        print.render(document.getElementById("printArea"));
+      }
     }
   }
 });
@@ -196731,8 +196790,55 @@ var render = function render() {
     _c = _vm._self._c;
   return _vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(0)]) : _c("div", {
+  }, [_vm._m(0)]) : _c("div", [_c("div", {
     staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group text-center pull-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printFunction();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.excelDownload();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    attrs: {
+      id: "printArea"
+    }
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
@@ -196741,7 +196847,7 @@ var render = function render() {
     staticClass: "table table-bordered table-hover table-sm"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [Object.values(_vm.challan_data).length == 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "4"
+      colspan: "22"
     }
   }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.challan_data, function (cd, ck) {
     return [cd.no_of_data == 0 ? [_c("tr", [_c("th", {
@@ -196752,20 +196858,20 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                    " + _vm._s(cd.challan_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.challan_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.vehicle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.lock_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.shipping_mode_name))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])] : [_vm._l(cd.child_data, function (ch_d, ch_k) {
+    }, [_vm._v("\n                                        " + _vm._s(cd.challan_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.challan_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.vehicle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.lock_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.shipping_mode_name))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])] : [_vm._l(cd.child_data, function (ch_d, ch_k) {
       return [ch_k == 0 ? _c("tr", [_c("th", {
         attrs: {
           rowspan: cd.no_of_data,
           scope: "row"
         }
-      }, [_vm._v(_vm._s(ck + 1) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(ck + 1) + "\n                                        ")]), _vm._v(" "), _c("td", {
         staticStyle: {
           "white-space": "nowrap"
         },
         attrs: {
           rowspan: cd.no_of_data
         }
-      }, [_vm._v("\n                                        " + _vm._s(cd.challan_date) + " ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v("\n                                            " + _vm._s(cd.challan_date) + " ")]), _vm._v(" "), _c("td", {
         attrs: {
           rowspan: cd.no_of_data
         }
@@ -196785,9 +196891,9 @@ var render = function render() {
         attrs: {
           rowspan: cd.no_of_data
         }
-      }, [_vm._v(" " + _vm._s(cd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])]) : _c("tr", [_c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])])];
+      }, [_vm._v(" " + _vm._s(cd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])]) : _c("tr", [_c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])])];
     })]];
-  })], 2)])])])]);
+  })], 2)])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -196894,11 +197000,35 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Shipped Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Shipped Qty")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("CTN Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("CTN Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Order Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Cut Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Short/Excess Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Depot")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Unit price")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Amount")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -197272,7 +197402,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                    Challan View\n                ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                        Challan View\n                    ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
     staticClass: "btn btn-sm btn-primary",
     staticStyle: {
       "font-size": "14px"
@@ -197340,29 +197470,29 @@ var render = function render() {
     staticStyle: {
       width: "50%"
     }
-  }, [_vm._v("\n                                Factory Address :"), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_name)), _c("br"), _vm._v(_vm._s(_vm.resultData.master_data.factory_information.hr_unit_address)), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_telephone) + "\n                            ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                    Factory Address :"), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_name)), _c("br"), _vm._v(_vm._s(_vm.resultData.master_data.factory_information.hr_unit_address)), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_telephone) + "\n                                ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       width: "50%",
       "border-left": "1px solid",
       "padding-left": "35px"
     }
-  }, [_vm._v("\n                                To Address : "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.to_address) + "\n                            ")])])]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                    To Address : "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.to_address) + "\n                                ")])])]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "margin-top": "12px",
       "font-weight": "800"
     }
-  }, [_vm._v("\n                        Delivery Challan\n                    ")]), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                            Delivery Challan\n                        ")]), _vm._v(" "), _c("table", {
     staticClass: "w-100",
     staticStyle: {
       display: "table",
       "line-height": "19px"
     }
-  }, [_c("tr", [_c("td", [_vm._v("\n                                Challan No :\n                                " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Name :\n                                " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Shiping Mode :\n                                " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Transport Name :\n                                " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Drever Licence No :\n                                " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Challan Date :\n                                " + _vm._s(_vm.resultData.master_data.created_at) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Lock No :\n                                " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Contact No :\n                                " + _vm._s(_vm.resultData.master_data.contact) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Vechicle No :\n                                " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("tr", [_c("td", [_vm._v("\n                                    Challan No :\n                                    " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Driver Name :\n                                    " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Shiping Mode :\n                                    " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                    Transport Name :\n                                    " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Drever Licence No :\n                                    " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Challan Date :\n                                    " + _vm._s(_vm.resultData.master_data.created_at) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                    Lock No :\n                                    " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Driver Contact No :\n                                    " + _vm._s(_vm.resultData.master_data.contact) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Vechicle No :\n                                    " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "3"
     }
-  }, [_vm._v("\n                                Destination :\n                                " + _vm._s(_vm.resultData.master_data.destination) + "\n                            ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
+  }, [_vm._v("\n                                    Destination :\n                                    " + _vm._s(_vm.resultData.master_data.destination) + "\n                                ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
     staticClass: "table table-sm table-bordered table-hover mt-2",
     staticStyle: {
       display: "table"
@@ -197372,15 +197502,15 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "11"
+      colspan: "12"
     }
-  }, [_vm._v("\n                                    No Po Found\n                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
+  }, [_vm._v("\n                                        No Po Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.order_code) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.invoice) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.clr_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.cnt_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.shift_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.carton_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.remarks) + "\n                                ")])]);
+    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.order_code) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.invoice) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.clr_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.cnt_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.shift_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.carton_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.remarks) + "\n                                    ")])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
-      colspan: "7"
+      colspan: "8"
     }
   }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td")])], 2)]) : _vm._e(), _vm._v(" "), _vm.resultData.master_data.challan_type == 1 ? _c("table", {
     staticClass: "table table-sm table-bordered table-hover mt-2",
@@ -197392,17 +197522,21 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "11"
+      colspan: "12"
     }
-  }, [_vm._v("\n                                    No Po Found\n                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
+  }, [_vm._v("\n                                        No Po Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.item_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.order_code) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.clr_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.cnt_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.shift_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.carton_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.remarks) + "\n                                ")])]);
+    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.order_code) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.clr_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.cnt_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.shift_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.carton_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.remarks) + "\n                                    ")])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
-      colspan: "7"
+      colspan: "8"
     }
-  }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td")])], 2)]) : _vm._e(), _vm._v(" "), _vm._m(3)])])])]), _vm._v(" "), _c("v-app")], 1);
+  }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td")])], 2)]) : _vm._e(), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("div", {
+    staticClass: "w-100 footer-part"
+  }, [_vm._m(3), _vm._v(" "), _vm._m(4)]) : _c("div", {
+    staticClass: "w-100"
+  }, [_vm._m(5)])])])])]), _vm._v(" "), _c("v-app")], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -197561,20 +197695,33 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("div", {
-    staticClass: "w-100 footer-part"
-  }, [_c("ul", {
+  return _c("ul", {
     staticStyle: {
       "line-height": "26px"
     }
-  }, [_c("li", [_vm._v("Sample")]), _vm._v(" "), _c("li", [_vm._v("Gum Tape")]), _vm._v(" "), _c("li", [_vm._v("Empty Ctn =")]), _vm._v(" "), _c("li", [_vm._v("Ok to shift Certificate")])]), _vm._v(" "), _c("table", {
+  }, [_c("li", [_vm._v("Sample")]), _vm._v(" "), _c("li", [_vm._v("Gum Tape")]), _vm._v(" "), _c("li", [_vm._v("Empty Ctn =")]), _vm._v(" "), _c("li", [_vm._v("Ok to shift Certificate")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("table", {
     staticClass: "w-100",
     staticStyle: {
       display: "table",
       "text-align": "center",
       "margin-top": "50px"
     }
-  }, [_c("tr", [_c("td", [_vm._v("Receive By")]), _vm._v(" "), _c("td", [_vm._v("Check By")]), _vm._v(" "), _c("td", [_vm._v("Authorised By")])])])]);
+  }, [_c("tr", [_c("td", [_vm._v("Receive By")]), _vm._v(" "), _c("td", [_vm._v("Check By")]), _vm._v(" "), _c("td", [_vm._v("Authorised By")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("table", {
+    staticClass: "w-100",
+    staticStyle: {
+      display: "table",
+      "text-align": "center",
+      "margin-top": "50px"
+    }
+  }, [_c("tr", [_c("td", [_vm._v("Receive By")]), _vm._v(" "), _c("td", [_vm._v("Check By")]), _vm._v(" "), _c("td", [_vm._v("Authorised By")])])]);
 }];
 render._withStripped = true;
 

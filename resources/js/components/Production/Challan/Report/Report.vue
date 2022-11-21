@@ -38,10 +38,10 @@
         </div>
         <div class="row" id="printArea">
             <div class="col">
-                <div class="table-responsive">
+                <div class="table-responsive" style="height: 150px;">
                     <table class="table table-bordered table-hover table-sm">
                         <thead>
-                            <tr style="background: aliceblue;">
+                            <tr style="background: aliceblue;" class="sticky-top">
                                 <th scope="col">S.L</th>
                                 <th scope="col">Date</th>
                                 <th scope="col">Challan&nbsp;#</th>

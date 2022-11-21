@@ -196601,7 +196601,10 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "table-responsive"
+    staticClass: "table-responsive",
+    staticStyle: {
+      height: "150px"
+    }
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-sm"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [Object.values(_vm.challan_data).length == 0 ? _c("tr", [_c("td", {
@@ -196700,6 +196703,7 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", {
+    staticClass: "sticky-top",
     staticStyle: {
       background: "aliceblue"
     }

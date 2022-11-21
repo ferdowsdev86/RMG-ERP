@@ -3,59 +3,54 @@
         <div class="page-content content-show table-section-content" id="booking-details">
             <div class="panel panel-info border-panel">
                 <div class="panel-heading">Order Booking For - <b>{{ summary.supplier_name }}</b></div>
-                <div class="col-xs-12 col-sm-2">
-                <div class="form-group has-float-label has-required">
-                    <input type="text" class="form-control" id="pi-no"
-                        placeholder="Enter PI Number..." v-model="fields.pi_no" required
-                        autocomplete="off" />
-                    <label for="pi-no">PI No.</label>
-                </div>
-            </div>
-            <div class="col-xs-12 col-sm-2">
-                <div class="form-group has-float-label has-required">
-                    <input type="date" class="form-control" id="piDate" placeholder="PI Date"
-                        v-model="fields.pi_date" required />
-                    <label for="piDate">PI Date</label>
-                </div>
-            </div>
-            <div class="col-sm-2">
-                <div class="form-group has-float-label has-required">
-                    <v-select v-model="fields.pi_category" :options="pi_categories"
-                        placeholder="Choose PI Category..." id="pi-category"> </v-select>
-                    <label for="pi-category">PI Category </label>
-                </div>
-            </div>
-            <div class="col-sm-2" style="z-index: 9999999;">
-                <div class="form-group has-float-label has-required">
-                    <v-select v-model="fields.ship_mode" :options="ship_modes"
-                        label="shipping_mode_name"
-                        :reduce="shipping_mode_name=>shipping_mode_name.id"
-                        placeholder="Choose shipping mode..." id="ship-mode">
-                        <template slot="option.id" slot-scope="option">
-                            <div style="display: flex; align-items: baseline;">
-                                <p>{{ option.shipping_mode_name }}</p>
-                            </div>
-                        </template>
-                    </v-select>
-                    <label for="ship-mode">Ship Mode </label>
-                </div>
-            </div>
-
-            <div class="col-xs-12 col-sm-2">
-                <div class="form-group has-float-label mb-0">
-                    <input type="file" class="form-control" id="pi-file" placeholder="PI file"
-                        @change="fileChange" />
-                    <label for="pi-file">PI Upload</label>
-                </div>
-            </div>
-            <div class="col-xs-12 col-sm-2">
-                <div class="form-group has-float-label mb-0">
-                    <input type="text" class="form-control" id="hs_code"
-                        v-model="fields.hs_code" />
-                    <label for="hs_code">HS Code</label>
-                </div>
-            </div>
                 <div class="panel-body">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="text" class="form-control" id="pi-no"
+                                    placeholder="Enter PI Number..." v-model="fields.pi_no" required
+                                    autocomplete="off" />
+                                <label for="pi-no">PI No.</label>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" class="form-control" id="piDate" placeholder="PI Date"
+                                    v-model="fields.pi_date" required />
+                                <label for="piDate">PI Date</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="fields.pi_category" :options="pi_categories"
+                                    placeholder="Choose PI Category..." id="pi-category"> </v-select>
+                                <label for="pi-category">PI Category </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2" style="z-index: 9999999;">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="fields.ship_mode" :options="ship_modes"
+                                    label="shipping_mode_name"
+                                    :reduce="shipping_mode_name=>shipping_mode_name.id"
+                                    placeholder="Choose shipping mode..." id="ship-mode">
+                                    <template slot="option.id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline;">
+                                            <p>{{ option.shipping_mode_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="ship-mode">Ship Mode </label>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label mb-0">
+                                <input type="file" class="form-control" id="pi-file" placeholder="PI file"
+                                    @change="fileChange" />
+                                <label for="pi-file">PI Upload</label>
+                            </div>
+                        </div>
+                    </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
                             <div class="panel border-1">
@@ -95,8 +90,8 @@
                                                         <label for="width">Width</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-3">
-                                                    <div class="form-group has-float-label mb-0">
+                                                <div class="col-sm-2">
+                                                    <div class="form-group has-float-label mb-3">
                                                         <input type="text" class="form-control" id="hs_code"
                                                             v-model="details.hs_code" />
                                                         <label for="hs_code">HS Code</label>
@@ -371,7 +366,7 @@
                                     </div>
                                 </div>
 
-                                <div class='col-xs-12 col-sm-2 pr0'>
+                                <div class='col-xs-12 col-sm-6 pr0'>
 
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
@@ -399,7 +394,7 @@
                 qtyFlag: true
             }
         },
-        props:['getdata', 'summary', 'fields', 'suppliers'],
+        props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -720,7 +715,7 @@
                     $('.app-loader').show();
                     this.fields.data = this.getdata;
                     // this.fields.booking_supplier_id = this.booking_supplier_id;
-                    axios.post(this.url+'/merch/order-common-booking', this.fields)
+                    axios.post(this.url+'/merch/manual-pi-common-store', this.fields)
                     .then(response => {
                         $('.app-loader').hide();
                         // console.log(response.data)

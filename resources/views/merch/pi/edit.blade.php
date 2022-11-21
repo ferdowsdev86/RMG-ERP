@@ -18,7 +18,7 @@
                 <li class="active">Edit</li>
                 <li class="top-nav-btn">
 
-                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/proforma_invoice') }}"><i class="las la-list"></i> List</a>
+                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PI List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/proforma_invoice') }}"><i class="las la-list"></i> List</a>
 
                 </li>
             </ul><!-- /.breadcrumb -->

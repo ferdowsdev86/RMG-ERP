@@ -13,11 +13,33 @@ class TestController extends Controller
     public function check()
     {
         // return $this->poUpdate();
-        // $this->check_activity();
+        // $this->update_bom_id_booking();
         // $data = $this->garment_qty_update();
         //  $this->garment_qty_update();
         // dd($data);
         // return view("merch.test", compact("data"));
+    }
+
+    public function update_bom_id_booking(){
+        $booking_info = DB::table('mr_booking')
+        ->select('id', 'mr_booking_id','mr_order_bom_costing_booking_id', DB::raw("concat_ws('',order_id,mr_cat_item_id,art_id,mr_material_color_id,size) as order_item"), 'order_id', 'mr_cat_item_id')
+        //->where('created_at', '>', '2022-09-01 00:00:00')
+        ->where('booking_type','order_costing')
+        //->where('mr_cat_item_id', '!=', 167)
+        ->get();
+        $order_costing = DB::table('mr_order_bom_costing_booking')
+            ->select('id', DB::raw("concat_ws('',order_id,mr_cat_item_id,mr_article_id,clr_id,size) as order_item"), 'order_id', 'mr_cat_item_id')
+            ->get();
+        $order_costing = collect($order_costing)->pluck('id', 'order_item');
+        $d = [];
+        foreach($booking_info as $i){
+            if(isset($order_costing[$i->order_item]) && $order_costing[$i->order_item] != $i->mr_order_bom_costing_booking_id){
+                $id = $order_costing[$i->order_item];
+                DB::table('mr_booking')->where('id', $i->id)
+                ->update(['mr_order_bom_costing_booking_id'=>$id]);
+            }
+        }
+        // dd($d);
     }
     
 

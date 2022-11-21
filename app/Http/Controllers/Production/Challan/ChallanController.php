@@ -188,6 +188,12 @@ class ChallanController extends Controller
             if ($data['child_data']->count() != 0) {
                 collect($data['child_data'])->map(function ($q, $k) use ($data) {
                     $po_order = $data['po_order']->where('po_id', $q->po_id)->first();
+                    if ($po_order) {
+                        $po_order->check = true;
+                    }
+                    $q->shift_uom_name = $data['uomList']->where('id', $q->shift_uom_id)->first()->measurement_short_name ?? null;
+                    $q->carton_uom_name = $data['uomList']->where('id', $q->uom_id)->first()->measurement_short_name ?? null;
+
                     $q->po_no = $po_order->po_no ?? null;
                     $q->order_code = $po_order->order_code ?? null;
                     $q->stl_no = $po_order->stl_no ?? null;
@@ -197,18 +203,25 @@ class ChallanController extends Controller
                     $q->cnt_name = $po_order->cnt_name ?? null;
                     return $q;
                 });
-                foreach ($data['child_data'] as $child) {
-                    $po_order = $data['po_order']->where('po_id', $child->po_id)->first();
-                    if ($po_order) {
-                        $po_order->check = true;
-                    }
-                }
+                // foreach ($data['child_data'] as $child) {
+                //     $po_order = $data['po_order']->where('po_id', $child->po_id)->first();
+                //     if ($po_order) {
+                //         $po_order->check = true;
+                //     }
+                // }
             }
             $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general as a')
                 ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
                 ->where('a.pr_challan_master_id', $id)
                 ->select('a.*', 'b.item_name')
                 ->get();
+
+            collect($data['child_general_data'])->map(function ($q, $k) use ($data) {
+                $q->shift_uom_name = $data['uomList']->where('id', $q->shift_uom_id)->first()->measurement_short_name ?? null;
+                $q->carton_uom_name = $data['uomList']->where('id', $q->uom_id)->first()->measurement_short_name ?? null;
+
+                return $q;
+            });
 
 
             $data['value'] = $data;
@@ -416,7 +429,7 @@ class ChallanController extends Controller
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
-                // ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
+                ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
                 // ->where('a.sent_commercial', 1)
                 ->where('b.unit_id', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id)
@@ -428,21 +441,21 @@ class ChallanController extends Controller
                     'd.clr_name',
                     'b.unit_id',
                     'b.mr_buyer_b_id'
-                    // ,'e.cnt_name'
+                    ,'e.cnt_name'
                 )
                 ->get();
 
-            $exp_data = DB::table('mbmcomm.export_child_po_info as a')
-                ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
-                ->leftJoin('mr_country as c', 'b.country_id', 'c.cnt_id')
-                ->whereIn('a.mr_purchase_order_id', $data['value']->pluck('po_id')->unique())
-                ->select('a.mr_purchase_order_id', 'c.cnt_name')
-                ->get();
+            // $exp_data = DB::table('mbmcomm.export_child_po_info as a')
+            //     ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
+            //     ->leftJoin('mr_country as c', 'b.country_id', 'c.cnt_id')
+            //     ->whereIn('a.mr_purchase_order_id', $data['value']->pluck('po_id')->unique())
+            //     ->select('a.mr_purchase_order_id', 'c.cnt_name')
+            //     ->get();
 
-            collect($data['value'])->map(function ($q) use ($exp_data) {
-                $q->cnt_name = $exp_data->where('mr_purchase_order_id', $q->po_id)->last()->cnt_name ?? null;
-                return $q;
-            });
+            // collect($data['value'])->map(function ($q) use ($exp_data) {
+            //     $q->cnt_name = $exp_data->where('mr_purchase_order_id', $q->po_id)->last()->cnt_name ?? null;
+            //     return $q;
+            // });
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

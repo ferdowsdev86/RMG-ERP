@@ -20,8 +20,8 @@
         </div>
     </div>
     <div v-else>
-        <div class="row">
-            <div class="col">
+        <div class="row py-0 my-0">
+            <div class="col py-0 my-0">
                 <div class="form-group text-center pull-right">
                     <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printFunction()"
                         data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
@@ -36,9 +36,9 @@
                 </div>
             </div>
         </div>
-        <div class="row" id="printArea">
-            <div class="col">
-                <div class="table-responsive" style="height: 150px;">
+        <div class="row py-0 my-0" id="printArea">
+            <div class="col ">
+                <div class="table-responsive" style="max-height: calc(100vh - 170px);">
                     <table class="table table-bordered table-hover table-sm">
                         <thead>
                             <tr style="background: aliceblue;" class="sticky-top">
@@ -203,7 +203,8 @@ export default {
     methods: {
         printFunction() {
             var print = new SimplePrint({
-                styles: [this.base_url + "/assets/css/bootstrap-5-2-0.css"
+                styles: [this.base_url + "/assets/css/bootstrap-5-2-0.css",
+                this.base_url + "/assets/css/print/production/challan-report.css",
                 ],
             });
             print.render(document.getElementById("printArea"));

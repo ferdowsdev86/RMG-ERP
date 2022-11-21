@@ -48,8 +48,25 @@
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col">
+                <div class="row py-0 my-0">
+                    <div class="col-2 py-0 my-0">
+                        <div class="form-group has-float-label has-required">
+                            <v-select id="challan_type" class="select-data has-required" v-model="fields.challan_type"
+                                :options="[
+                                    {
+                                        key: 0,
+                                        label: 'Export',
+                                    },
+                                    {
+                                        key: 1,
+                                        label: 'General',
+                                    },
+                                ]" label="label" :reduce="(label) => label.key" placeholder="Select Challan Type...">
+                            </v-select>
+                            <label for="challan_type">Challan Type</label>
+                        </div>
+                    </div>
+                    <div class="col-10 py-0 my-0">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate
@@ -60,7 +77,7 @@
             </div>
         </div>
         <div class="panel" id="reportSection" v-if="ReportSection">
-            <div class="panel-body panel-info">
+            <div class="panel-body panel-info"  >
                 <Report :challan_data="challan_data" :loader="loader" />
             </div>
         </div>
@@ -91,6 +108,7 @@ export default {
                 vehicle_no: "",
                 lock_no: "",
                 buyer_id: [],
+                challan_type: null,
             }
 
         };

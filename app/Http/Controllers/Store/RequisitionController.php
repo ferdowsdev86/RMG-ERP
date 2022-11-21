@@ -316,12 +316,12 @@ class RequisitionController extends Controller
                 $mail_notification_data['btn_link'] = url('store/issue-pending');
                 $mail_notification_data['email_body'] = 'This is to inform you that a new Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved for deliver. Click the below button to deliver it.';
                 $users = User::permission('Manage Store')->get();
-                if(!$users->isEmpty())
-                {
-                    foreach ($users as $user) {
-                        $user->notify((new RequisitionApprovedNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                    }
-                }
+                // if(!$users->isEmpty())
+                // {
+                //     foreach ($users as $user) {
+                //         $user->notify((new RequisitionApprovedNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                //     }
+                // }
 
                 //Requisition Sender Notification
                 $mail_notification_data['subject'] = 'Requisition Approved - '.$requisition->requisition_no;
@@ -330,10 +330,10 @@ class RequisitionController extends Controller
                 $mail_notification_data['btn_link'] = url('store/requisition');
                 $mail_notification_data['email_body'] = 'This is to inform you that your Requisition <b>"'.$requisition->requisition_no.'"</b> has been approved.';
                 $user = User::find($requisition->created_by);
-                if($user)
-                {
-                    $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                }
+                // if($user)
+                // {
+                //     $user->notify((new RequisitionAlertNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                // }
             }
 
             $data['type'] = 'success';

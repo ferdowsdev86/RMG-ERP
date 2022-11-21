@@ -1,53 +1,24 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block; background: rgba(0, 0, 0, 0.5)"
-    >
-        <div class="modal-dialog modal-lg right-modal-width" role="document" >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+        <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Back to List"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Back to List">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-primary"
-                        @click="printFunction()"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Print Report"
-                        style="font-size: 14px"
-                    >
+                    <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                         <i class="las la-print"></i>
                     </button>
 
-                    <button
-                        type="button"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                        class="close"
-                        @click="$emit('hideModal', '')"
-                    >
+                    <button type="button" data-dismiss="modal" aria-label="Close" class="close"
+                        @click="$emit('hideModal', '')">
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
@@ -75,71 +46,50 @@
                     <div class="px-4" v-else id="printArea">
                         <div class="d-flex flex-row-reverse">
                             <div>
-                                <img
-                                    class="unit-logo"
-                                    style="height: 80px"
-                                    :src="
-                                        '../../..' +
-                                        resultData.master_data
-                                            .factory_information.hr_unit_logo
-                                    "
-                                    :alt="
-                                        resultData.master_data
-                                            .factory_information
-                                            .hr_unit_short_name
-                                    "
-                                />
+                                <img class="unit-logo" style="height: 80px"
+                                    :src="'../../..' + resultData.master_data.factory_information.hr_unit_logo"
+                                    :alt="resultData.master_data.factory_information.hr_unit_short_name" />
                             </div>
                         </div>
 
-                        <table
-                            class="w-100"
-                            style="display: table; line-height: 19px"
-                        >
+                        <table class="w-100"
+                            style="display: table; line-height: 19px;font-weight: 600;font-size: 14px;">
                             <tr>
                                 <td style="width: 50%">
                                     Factory Address :<br />
                                     {{
-                                        resultData.master_data
-                                            .factory_information.hr_unit_name
-                                    }}<br />{{
-                                        resultData.master_data
-                                            .factory_information
-                                            .hr_unit_address
-                                    }}<br />
+                                            resultData.master_data.factory_information.hr_unit_name
+                                    }}
+                                    <br />
                                     {{
-                                        resultData.master_data
-                                            .factory_information
-                                            .hr_unit_telephone
+                                            resultData.master_data.factory_information.hr_unit_address
+                                    }}
+                                    <br />
+                                    {{
+                                            resultData.master_data.factory_information.hr_unit_telephone
                                     }}
                                 </td>
-                                <td
-                                    style="
+                                <td style="
                                         width: 50%;
                                         border-left: 1px solid;
                                         padding-left: 35px;
-                                    "
-                                >
+                                    ">
                                     To Address : <br />
                                     {{ resultData.master_data.to_address }}
                                 </td>
                             </tr>
                         </table>
-                        <p
-                            style="
+                        <p style="
                                 text-align: center;
                                 margin-top: 12px;
                                 font-weight: 800;
-                            "
-                        >
+                                font-size: large;
+                            ">
                             Delivery Challan
                         </p>
-                        <table
-                            class="w-100"
-                            style="display: table; line-height: 19px"
-                        >
+                        <table class="w-100" style="display: table; line-height: 19px">
                             <tr>
-                                <td>
+                                <td style="font-weight: 800;">
                                     Challan No :
                                     {{ resultData.master_data.challan_no }}
                                 </td>
@@ -150,8 +100,8 @@
                                 <td>
                                     Shiping Mode :
                                     {{
-                                        resultData.master_data
-                                            .shipping_mode_name
+                                            resultData.master_data
+                                                .shipping_mode_name
                                     }}
                                 </td>
                             </tr>
@@ -190,11 +140,8 @@
                                 </td>
                             </tr>
                         </table>
-                        <table
-                            v-if="resultData.master_data.challan_type == 0"
-                            class="table table-sm table-bordered table-hover mt-2"
-                            style="display: table"
-                        >
+                        <table v-if="resultData.master_data.challan_type == 0"
+                            class="table table-sm table-bordered table-hover mt-2" style="display: table">
                             <thead>
                                 <tr style="background: aliceblue">
                                     <th scope="col">SL#</th>
@@ -207,26 +154,22 @@
                                     <th scope="col">Color</th>
                                     <th scope="col">Country</th>
                                     <th scope="col">Shift Qty</th>
+                                    <th scope="col">UOM</th>
                                     <th scope="col">Carton Qty</th>
+                                    <th scope="col">UOM</th>
                                     <th scope="col">Remarks</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td
-                                        colspan="11"
-                                        style="text-align: center"
-                                        v-if="resultData.child_data.length == 0"
-                                    >
+                                    <td colspan="14" style="text-align: center"
+                                        v-if="resultData.child_data.length == 0">
                                         No Po Found
                                     </td>
                                 </tr>
-                                <tr
-                                    v-for="(
+                                <tr v-for="(
                                         order_item, index
-                                    ) in resultData.child_data"
-                                    :key="index"
-                                >
+                                    ) in resultData.child_data" :key="index">
                                     <td>{{ index + 1 }}</td>
                                     <td>
                                         {{ order_item.order_code }}
@@ -251,27 +194,30 @@
                                         {{ order_item.shift_qty }}
                                     </td>
                                     <td>
+                                        {{ order_item.shift_uom_name }}
+                                    </td>
+                                    <td>
                                         {{ order_item.carton_qty }}
                                     </td>
-
+                                    <td>
+                                        {{ order_item.carton_uom_name }}
+                                    </td>
                                     <td>
                                         {{ order_item.remarks }}
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="7"></td>
+                                    <td colspan="8"></td>
                                     <td>Total</td>
                                     <td>{{ total_shift_qty }}</td>
-                                    <td>{{ total_carton_qty }}</td>
                                     <td></td>
+                                    <td>{{ total_carton_qty }}</td>
+                                    <td colspan="2"></td>
                                 </tr>
                             </tbody>
                         </table>
-                        <table
-                            v-if="resultData.master_data.challan_type == 1"
-                            class="table table-sm table-bordered table-hover mt-2"
-                            style="display: table"
-                        >
+                        <table v-if="resultData.master_data.challan_type == 1"
+                            class="table table-sm table-bordered table-hover mt-2" style="display: table">
                             <thead>
                                 <tr style="background: aliceblue">
                                     <th scope="col">SL#</th>
@@ -284,26 +230,22 @@
                                     <th scope="col">Color</th>
                                     <th scope="col">Country</th>
                                     <th scope="col">Shift Qty</th>
+                                    <th scope="col">UOM</th>
                                     <th scope="col">Carton Qty</th>
+                                    <th scope="col">UOM</th>
                                     <th scope="col">Remarks</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td
-                                        colspan="11"
-                                        style="text-align: center"
-                                        v-if="resultData.child_data.length == 0"
-                                    >
+                                    <td colspan="14" style="text-align: center"
+                                        v-if="resultData.child_data.length == 0">
                                         No Po Found
                                     </td>
                                 </tr>
-                                <tr
-                                    v-for="(
+                                <tr v-for="(
                                         order_item, index
-                                    ) in resultData.child_data"
-                                    :key="index"
-                                >
+                                    ) in resultData.child_data" :key="index">
                                     <td>{{ index + 1 }}</td>
                                     <td>
                                         {{ order_item.item_name }}
@@ -329,43 +271,60 @@
                                         {{ order_item.shift_qty }}
                                     </td>
                                     <td>
+                                        {{ order_item.shift_uom_name }}
+                                    </td>
+                                    <td>
                                         {{ order_item.carton_qty }}
                                     </td>
-
+                                    <td>
+                                        {{ order_item.carton_uom_name }}
+                                    </td>
                                     <td>
                                         {{ order_item.remarks }}
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="7"></td>
+                                    <td colspan="8"></td>
                                     <td>Total</td>
                                     <td>{{ total_shift_qty }}</td>
-                                    <td>{{ total_carton_qty }}</td>
                                     <td></td>
+                                    <td>{{ total_carton_qty }}</td>
+                                    <td colspan="2"></td>
                                 </tr>
                             </tbody>
                         </table>
-                        <div class="w-100 footer-part">
+                        <div class="w-100 footer-part" v-if="resultData.master_data.challan_type == 0">
                             <ul style="line-height: 26px">
                                 <li>Sample</li>
                                 <li>Gum Tape</li>
                                 <li>Empty Ctn =</li>
                                 <li>Ok to shift Certificate</li>
                             </ul>
-                            <table
-                                class="w-100"
-                                style="
+                            <table class="w-100" style="
                                     display: table;
                                     text-align: center;
                                     margin-top: 50px;
-                                "
-                            >
+                                ">
                                 <tr>
                                     <td>Receive By</td>
                                     <td>Check By</td>
                                     <td>Authorised By</td>
                                 </tr>
                             </table>
+                        </div>
+                        <div class="w-100 " v-else>
+                            <table class="w-100" style="
+                                    display: table;
+                                    text-align: center;
+                                    margin-top: 50px;
+                                ">
+                                <tr>
+                                    <td>Receive By</td>
+                                    <td>Check By</td>
+                                    <td>Authorised By</td>
+                                </tr>
+                            </table>
+                           
                         </div>
                     </div>
                 </div>
@@ -380,49 +339,57 @@ import SimplePrint from "simple-print";
 
 export default {
     name: "Challan_View",
-    props: ["data"],
+    props: ["data", "challan_id"],
     data() {
         return {
+            loader: true,
             resultData: null,
             total_shift_qty: null,
             total_carton_qty: null,
         };
     },
     created() {
-        this.loader = false;
-        this.resultData = this.data.value;
-        Object.entries(this.resultData.child_general_data).forEach(
-            ([key, value]) => {
-                this.resultData.child_data.push({
-                    id: value.id,
-                    item: value.mr_cat_item_id,
-                    item_name: value.item_name,
-                    po_no: value.po_no,
-                    order_code: value.order_code,
-                    stl_no: value.stl_no,
-                    stl_description: value.stl_description,
-                    clr_name: value.clr_name,
-                    po_qty: value.po_qty,
-                    shift_qty: value.shift_qty,
-                    carton_qty: value.carton_qty,
-                    uom: value.uom_id,
-                    invoice: value.invoice,
-                    remarks: value.remarks,
-                });
-            }
-        );
-        if (this.resultData.child_data.length != 0) {
-            Object.entries(this.resultData.child_data).forEach(
-                ([key, value]) => {
-                    if (value.shift_qty) {
-                        this.total_shift_qty += parseFloat(value.shift_qty);
+
+        axios
+            .get("/production/challan/list/" + this.challan_id)
+            .then((response) => {
+                if (response.data.type === "success") {
+                    this.resultData = response.data.value;
+                    Object.entries(this.resultData.child_general_data).forEach(
+                        ([key, value]) => {
+                            this.resultData.child_data.push({
+                                id: value.id,
+                                item: value.mr_cat_item_id,
+                                item_name: value.item_name,
+                                po_no: value.po_no,
+                                order_code: value.order_code,
+                                stl_no: value.stl_no,
+                                stl_description: value.stl_description,
+                                clr_name: value.clr_name,
+                                po_qty: value.po_qty,
+                                shift_qty: value.shift_qty,
+                                carton_qty: value.carton_qty,
+                                uom: value.uom_id,
+                                invoice: value.invoice,
+                                remarks: value.remarks,
+                            });
+                        }
+                    );
+                    if (this.resultData.child_data.length != 0) {
+                        Object.entries(this.resultData.child_data).forEach(
+                            ([key, value]) => {
+                                if (value.shift_qty) {
+                                    this.total_shift_qty += parseFloat(value.shift_qty);
+                                }
+                                if (value.carton_qty) {
+                                    this.total_carton_qty += parseFloat(value.carton_qty);
+                                }
+                            }
+                        );
                     }
-                    if (value.carton_qty) {
-                        this.total_carton_qty += parseFloat(value.carton_qty);
-                    }
+                    this.loader = false;
                 }
-            );
-        }
+            });
     },
     computed: {},
     methods: {
@@ -431,14 +398,27 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/fontawesome.css",
                     base_url + "/assets/css/print/production/challanview.css",
                 ],
             });
 
-            print.render(document.getElementById("printArea"));
+            if (this.resultData.master_data.challan_type == 1) {
+                var combined = document.createElement('div');
+                combined.innerHTML = document.getElementById("printArea").outerHTML + '<br/> <p style="white-space: nowrap;text-align:center;"><i class="fa fa-scissors" aria-hidden="true" style="font-size:16px"></i>--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</p> <br/><br/>' + document.getElementById("printArea").outerHTML;
+                combined.id = 'new';
+                print.render(combined);
+            } else {
+
+                print.render(document.getElementById("printArea"));
+            }
+
+
         },
     },
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+
+</style>

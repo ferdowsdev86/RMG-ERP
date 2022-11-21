@@ -17,9 +17,9 @@
                 </li>
                 <li class="active">Manual</li>
                 <li class="top-nav-btn">
-                    
+
                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Proforma Invoice List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/proforma_invoice') }}"><i class="las la-list"></i> List</a>
-                    
+
                 </li>
             </ul><!-- /.breadcrumb -->
 
@@ -30,7 +30,7 @@
                 <div class="col">
                   <manual-pi-create :attributes="{{ json_encode($data) }}"></manual-pi-create>
                 </div>
-                </div>
+            </div>
         </div><!-- /.page-content -->
     </div>
 </div>

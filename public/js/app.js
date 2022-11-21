@@ -53014,6 +53014,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   props: ["data"],
   data: function data() {
     return {
+      loader: true,
       transports: [],
       transports_sl: [],
       resultData: null,
@@ -53035,15 +53036,24 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     };
   },
   created: function created() {
-    this.resultData = this.data;
+    var _this = this;
+    this.resultData = [];
+    axios.get("/production/challan/list/create").then(function (response) {
+      if (response.data.type === "success") {
+        _this.resultData = response.data.value;
+        _this.loader = false;
+      }
+    });
+    // this.resultData = this.data;
   },
+
   computed: {
     filteredPoData: function filteredPoData() {
-      var _this = this;
+      var _this2 = this;
       var filteredPo = this.order;
       if (this.filter_po_no && this.filter_po_no.lenght != 0) {
         filteredPo = filteredPo.filter(function (value) {
-          return value.po_no.search(_this.filter_po_no.trim()) != -1;
+          return value.po_no.search(_this2.filter_po_no.trim()) != -1;
         });
       }
       return filteredPo;
@@ -53051,7 +53061,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   },
   methods: {
     get_challan_no: function get_challan_no() {
-      var _this2 = this;
+      var _this3 = this;
       this.transports = [];
       this.inputField.transport_name = null;
       this.inputField.tracking_id = null;
@@ -53067,19 +53077,19 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         this.inputField.challan_date_time = new Date().toLocaleString();
         axios.get("/production/challan/getTransport/" + this.inputField.unit + "/" + this.inputField.challan_date).then(function (response) {
           if (response.data.type === "success") {
-            _this2.transports = response.data.value;
+            _this3.transports = response.data.value;
           }
         });
       }
     },
     get_transport_sl: function get_transport_sl() {
-      var _this3 = this;
+      var _this4 = this;
       this.transports_sl = [];
       this.inputField.tracking_id = null;
       if (this.inputField.transport_name) {
         axios.get("/production/challan/getTransportSl/" + this.inputField.unit + "/" + this.inputField.challan_date + "/" + this.inputField.transport_name).then(function (response) {
           if (response.data.type === "success") {
-            _this3.transports_sl = response.data.value;
+            _this4.transports_sl = response.data.value;
           }
         });
       }
@@ -53093,7 +53103,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     addOrder: function addOrder() {
-      var _this4 = this;
+      var _this5 = this;
       if (this.inputField.unit == null) {
         $.notify("Provide Unit First!", "error");
       } else if (this.inputField.buyer == null) {
@@ -53102,9 +53112,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         if (this.order.length == 0) {
           axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
             if (response.data.type === "success") {
-              _this4.order = response.data.value;
+              _this5.order = response.data.value;
             } else {
-              _this4.order = [];
+              _this5.order = [];
             }
           });
         }
@@ -53112,7 +53122,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     done: function done() {
-      var _this5 = this;
+      var _this6 = this;
       var inputOrderCount = this.inputField.order.length;
       var po_id = [];
       Object.entries(this.order).forEach(function (_ref) {
@@ -53121,11 +53131,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
           value = _ref2[1];
         if (value.check == true) {
           if (inputOrderCount == 0) {
-            _this5.inputField.order.push(value);
+            _this6.inputField.order.push(value);
           } else {
             var match = false;
             po_id.push(value.po_id);
-            Object.entries(_this5.inputField.order).forEach(function (_ref3) {
+            Object.entries(_this6.inputField.order).forEach(function (_ref3) {
               var _ref4 = _slicedToArray(_ref3, 2),
                 inputkey = _ref4[0],
                 inputvalue = _ref4[1];
@@ -53134,7 +53144,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               }
             });
             if (!match) {
-              _this5.inputField.order.push(value);
+              _this6.inputField.order.push(value);
             }
           }
         }
@@ -53145,7 +53155,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             ikey = _ref6[0],
             ivalue = _ref6[1];
           if (po_id.includes(ivalue.po_id) == false) {
-            _this5.inputField.order.splice(ikey, 1);
+            _this6.inputField.order.splice(ikey, 1);
           }
         });
       }
@@ -53177,14 +53187,14 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     changeChalanType: function changeChalanType() {
-      var _this6 = this;
+      var _this7 = this;
       this.inputField.order = [];
       if (this.inputField.challan_type == 1 && this.cat_item.length == 0) {
         axios.get("/production/challan/getCatItem/").then(function (response) {
           if (response.data.type === "success") {
-            _this6.cat_item = response.data.value;
+            _this7.cat_item = response.data.value;
           } else {
-            _this6.cat_item = [];
+            _this7.cat_item = [];
           }
         });
         this.inputField.order.push({
@@ -53244,11 +53254,12 @@ function _iterableToArrayLimit(arr, i) { var _i = arr == null ? null : typeof Sy
 function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_Edit",
-  props: ["data"],
+  props: ["data", "challan_id"],
   data: function data() {
     return {
+      loader: true,
       resultData: null,
-      challan_id: null,
+      // challan_id: null,
       transports: [],
       transports_sl: [],
       inputField: {
@@ -53267,68 +53278,68 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     };
   },
   created: function created() {
-    var _master_data$hr_unit_,
-      _master_data$b_name,
-      _master_data$challan_,
-      _master_data$challan_2,
-      _master_data$ship_mod,
-      _parseInt,
-      _master_data$licence_,
-      _master_data$lock_no,
-      _master_data$transpor,
-      _master_data$driver_n,
-      _master_data$contact,
-      _master_data$destinat,
-      _master_data$vehicle_,
-      _this = this;
-    this.resultData = this.data;
-    this.challan_id = this.resultData.challan_id;
-    var master_data = this.resultData.master_data;
-    this.inputField.unit = (_master_data$hr_unit_ = master_data.hr_unit_short_name) !== null && _master_data$hr_unit_ !== void 0 ? _master_data$hr_unit_ : null;
-    this.inputField.buyer = (_master_data$b_name = master_data.b_name) !== null && _master_data$b_name !== void 0 ? _master_data$b_name : null;
-    this.inputField.challan_no = (_master_data$challan_ = master_data.challan_no) !== null && _master_data$challan_ !== void 0 ? _master_data$challan_ : null;
-    this.inputField.challan_date = (_master_data$challan_2 = master_data.challan_date) !== null && _master_data$challan_2 !== void 0 ? _master_data$challan_2 : null;
-    this.inputField.ship_mode = (_master_data$ship_mod = master_data.ship_mode_id) !== null && _master_data$ship_mod !== void 0 ? _master_data$ship_mod : null;
-    this.inputField.challan_type = (_parseInt = parseInt(master_data.challan_type)) !== null && _parseInt !== void 0 ? _parseInt : null;
-    this.inputField.challan_type_name = "General";
-    if (this.inputField.challan_type == 0) {
-      this.inputField.challan_type_name = "Export";
-    }
-    this.inputField.licence_no = (_master_data$licence_ = master_data.licence_no) !== null && _master_data$licence_ !== void 0 ? _master_data$licence_ : null;
-    this.inputField.lock_no = (_master_data$lock_no = master_data.lock_no) !== null && _master_data$lock_no !== void 0 ? _master_data$lock_no : null;
-    this.inputField.transport_name = (_master_data$transpor = master_data.transport_name) !== null && _master_data$transpor !== void 0 ? _master_data$transpor : null;
-    this.inputField.driver_name = (_master_data$driver_n = master_data.driver_name) !== null && _master_data$driver_n !== void 0 ? _master_data$driver_n : null;
-    this.inputField.contact = (_master_data$contact = master_data.contact) !== null && _master_data$contact !== void 0 ? _master_data$contact : null;
-    this.inputField.destination = (_master_data$destinat = master_data.destination) !== null && _master_data$destinat !== void 0 ? _master_data$destinat : null;
-    this.inputField.vehicle_no = (_master_data$vehicle_ = master_data.vehicle_no) !== null && _master_data$vehicle_ !== void 0 ? _master_data$vehicle_ : null;
-    this.order = this.resultData.po_order;
-    this.inputField.order = this.resultData.child_data;
-    this.cat_item = this.resultData.cat_item;
-    Object.entries(this.resultData.child_general_data).forEach(function (_ref) {
-      var _ref2 = _slicedToArray(_ref, 2),
-        key = _ref2[0],
-        value = _ref2[1];
-      _this.inputField.order.push({
-        id: value.id,
-        item: value.mr_cat_item_id,
-        po_no: value.po_no,
-        order_code: value.order_code,
-        stl_no: value.stl_no,
-        stl_description: value.stl_description,
-        clr_name: value.clr_name,
-        po_qty: value.po_qty,
-        shift_qty: value.shift_qty,
-        shift_uom_id: value.shift_uom_id,
-        carton_qty: value.carton_qty,
-        uom: value.uom_id,
-        invoice: value.invoice,
-        rmks: value.remarks
-      });
+    var _this = this;
+    // let self = this;
+    this.resultData = [];
+    axios.get("/production/challan/list/" + this.challan_id + "/edit").then(function (response) {
+      if (response.data.type === "success") {
+        var _master_data$hr_unit_, _master_data$b_name, _master_data$challan_, _master_data$challan_2, _master_data$ship_mod, _parseInt, _master_data$licence_, _master_data$lock_no, _master_data$transpor, _master_data$driver_n, _master_data$contact, _master_data$destinat, _master_data$vehicle_;
+        _this.resultData = response.data;
+
+        // this.challan_id = this.resultData.challan_id;
+
+        var master_data = _this.resultData.master_data;
+        _this.inputField.unit = (_master_data$hr_unit_ = master_data.hr_unit_short_name) !== null && _master_data$hr_unit_ !== void 0 ? _master_data$hr_unit_ : null;
+        _this.inputField.buyer = (_master_data$b_name = master_data.b_name) !== null && _master_data$b_name !== void 0 ? _master_data$b_name : null;
+        _this.inputField.challan_no = (_master_data$challan_ = master_data.challan_no) !== null && _master_data$challan_ !== void 0 ? _master_data$challan_ : null;
+        _this.inputField.challan_date = (_master_data$challan_2 = master_data.challan_date) !== null && _master_data$challan_2 !== void 0 ? _master_data$challan_2 : null;
+        _this.inputField.ship_mode = (_master_data$ship_mod = master_data.ship_mode_id) !== null && _master_data$ship_mod !== void 0 ? _master_data$ship_mod : null;
+        _this.inputField.challan_type = (_parseInt = parseInt(master_data.challan_type)) !== null && _parseInt !== void 0 ? _parseInt : null;
+        _this.inputField.challan_type_name = "General";
+        if (_this.inputField.challan_type == 0) {
+          _this.inputField.challan_type_name = "Export";
+        }
+        _this.inputField.licence_no = (_master_data$licence_ = master_data.licence_no) !== null && _master_data$licence_ !== void 0 ? _master_data$licence_ : null;
+        _this.inputField.lock_no = (_master_data$lock_no = master_data.lock_no) !== null && _master_data$lock_no !== void 0 ? _master_data$lock_no : null;
+        _this.inputField.transport_name = (_master_data$transpor = master_data.transport_name) !== null && _master_data$transpor !== void 0 ? _master_data$transpor : null;
+        _this.inputField.driver_name = (_master_data$driver_n = master_data.driver_name) !== null && _master_data$driver_n !== void 0 ? _master_data$driver_n : null;
+        _this.inputField.contact = (_master_data$contact = master_data.contact) !== null && _master_data$contact !== void 0 ? _master_data$contact : null;
+        _this.inputField.destination = (_master_data$destinat = master_data.destination) !== null && _master_data$destinat !== void 0 ? _master_data$destinat : null;
+        _this.inputField.vehicle_no = (_master_data$vehicle_ = master_data.vehicle_no) !== null && _master_data$vehicle_ !== void 0 ? _master_data$vehicle_ : null;
+        _this.order = _this.resultData.po_order;
+        _this.inputField.order = _this.resultData.child_data;
+        _this.cat_item = _this.resultData.cat_item;
+        Object.entries(_this.resultData.child_general_data).forEach(function (_ref) {
+          var _ref2 = _slicedToArray(_ref, 2),
+            key = _ref2[0],
+            value = _ref2[1];
+          _this.inputField.order.push({
+            id: value.id,
+            item: value.mr_cat_item_id,
+            po_no: value.po_no,
+            order_code: value.order_code,
+            stl_no: value.stl_no,
+            stl_description: value.stl_description,
+            clr_name: value.clr_name,
+            po_qty: value.po_qty,
+            shift_qty: value.shift_qty,
+            shift_uom_id: value.shift_uom_id,
+            carton_qty: value.carton_qty,
+            uom: value.uom_id,
+            invoice: value.invoice,
+            rmks: value.remarks
+          });
+        });
+        _this.inputField.vehicle_sl = master_data.vehicle_sl;
+        _this.inputField.to_address = master_data.to_address;
+        _this.inputField.tracking_booking_id = master_data.tracking_booking_id;
+        _this.loader = false;
+      }
     });
-    this.inputField.vehicle_sl = master_data.vehicle_sl;
-    this.inputField.to_address = master_data.to_address;
-    this.inputField.tracking_booking_id = master_data.tracking_booking_id;
+
+    // this.resultData = this.data;
   },
+
   computed: {
     filteredPoData: function filteredPoData() {
       var _this2 = this;
@@ -53441,6 +53452,8 @@ __webpack_require__.r(__webpack_exports__);
   },
   data: function data() {
     return {
+      viewChallanId: null,
+      editChallanId: null,
       viewModal: false,
       viewData: {},
       createModal: false,
@@ -53537,48 +53550,52 @@ __webpack_require__.r(__webpack_exports__);
       return (_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(this.filterPoNOInput.toLowerCase());
     },
     create: function create() {
-      var _this = this;
-      axios.get("/production/challan/list/create").then(function (response) {
-        if (response.data.type === "success") {
-          _this.createData = response.data.value;
-        } else {
-          _this.createData = [];
-        }
-        _this.createModal = true;
-      });
+      // axios.get("/production/challan/list/create").then((response) => {
+      //     if (response.data.type === "success") {
+      //         this.createData = response.data.value;
+      //     } else {
+      //         this.createData = [];
+      //     }
+      // });
+      this.createModal = true;
     },
     edit: function edit(challan_id) {
-      var _this2 = this;
-      var self = this;
-      this.editData = [];
-      try {
-        axios.get("/production/challan/list/" + challan_id + "/edit").then(function (response) {
-          if (response.data.type === "success") {
-            _this2.editData = response.data;
-            self.editModal = true;
-          }
-        });
-      } catch (e) {
-        console.log(e);
-      }
+      this.editChallanId = challan_id;
+      this.editModal = true;
+      // let self = this;
+      // this.editData = [];
+      // try {
+      //     axios
+      //         .get("/production/challan/list/" + challan_id + "/edit")
+      //         .then((response) => {
+      //             if (response.data.type === "success") {
+      //                 this.editData = response.data;
+      //                 self.editModal = true;
+      //             }
+      //         });
+      // } catch (e) {
+      //     console.log(e);
+      // }
     },
     deleteChallan: function deleteChallan(challan_id, index) {
-      var _this3 = this;
+      var _this = this;
       if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
         $.notify("SuccessFully Challan delete", "success");
-        _this3.tableData.splice(index, 1);
+        _this.tableData.splice(index, 1);
       })["catch"](function (error) {
         console.log(error);
       });
     },
     view: function view(challan_id) {
-      var _this4 = this;
+      var _this2 = this;
+      this.viewChallanId = challan_id;
+      this.viewModal = true;
       var self = this;
       this.viewData = [];
       try {
         axios.get("/production/challan/list/" + challan_id).then(function (response) {
           if (response.data.type === "success") {
-            _this4.viewData = response.data;
+            _this2.viewData = response.data;
             self.viewModal = true;
           }
         });
@@ -54004,9 +54021,10 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_View",
-  props: ["data"],
+  props: ["data", "challan_id"],
   data: function data() {
     return {
+      loader: true,
       resultData: null,
       total_shift_qty: null,
       total_carton_qty: null
@@ -54014,53 +54032,57 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   },
   created: function created() {
     var _this = this;
-    this.loader = false;
-    this.resultData = this.data.value;
-    Object.entries(this.resultData.child_general_data).forEach(function (_ref) {
-      var _ref2 = _slicedToArray(_ref, 2),
-        key = _ref2[0],
-        value = _ref2[1];
-      _this.resultData.child_data.push({
-        id: value.id,
-        item: value.mr_cat_item_id,
-        item_name: value.item_name,
-        po_no: value.po_no,
-        order_code: value.order_code,
-        stl_no: value.stl_no,
-        stl_description: value.stl_description,
-        clr_name: value.clr_name,
-        po_qty: value.po_qty,
-        shift_qty: value.shift_qty,
-        carton_qty: value.carton_qty,
-        uom: value.uom_id,
-        invoice: value.invoice,
-        remarks: value.remarks
-      });
+    axios.get("/production/challan/list/" + this.challan_id).then(function (response) {
+      if (response.data.type === "success") {
+        _this.resultData = response.data.value;
+        Object.entries(_this.resultData.child_general_data).forEach(function (_ref) {
+          var _ref2 = _slicedToArray(_ref, 2),
+            key = _ref2[0],
+            value = _ref2[1];
+          _this.resultData.child_data.push({
+            id: value.id,
+            item: value.mr_cat_item_id,
+            item_name: value.item_name,
+            po_no: value.po_no,
+            order_code: value.order_code,
+            stl_no: value.stl_no,
+            stl_description: value.stl_description,
+            clr_name: value.clr_name,
+            po_qty: value.po_qty,
+            shift_qty: value.shift_qty,
+            carton_qty: value.carton_qty,
+            uom: value.uom_id,
+            invoice: value.invoice,
+            remarks: value.remarks
+          });
+        });
+        if (_this.resultData.child_data.length != 0) {
+          Object.entries(_this.resultData.child_data).forEach(function (_ref3) {
+            var _ref4 = _slicedToArray(_ref3, 2),
+              key = _ref4[0],
+              value = _ref4[1];
+            if (value.shift_qty) {
+              _this.total_shift_qty += parseFloat(value.shift_qty);
+            }
+            if (value.carton_qty) {
+              _this.total_carton_qty += parseFloat(value.carton_qty);
+            }
+          });
+        }
+        _this.loader = false;
+      }
     });
-    if (this.resultData.child_data.length != 0) {
-      Object.entries(this.resultData.child_data).forEach(function (_ref3) {
-        var _ref4 = _slicedToArray(_ref3, 2),
-          key = _ref4[0],
-          value = _ref4[1];
-        if (value.shift_qty) {
-          _this.total_shift_qty += parseFloat(value.shift_qty);
-        }
-        if (value.carton_qty) {
-          _this.total_carton_qty += parseFloat(value.carton_qty);
-        }
-      });
-    }
   },
   computed: {},
   methods: {
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/production/challanview.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/fontawesome.css", base_url + "/assets/css/print/production/challanview.css"]
       });
       if (this.resultData.master_data.challan_type == 1) {
         var combined = document.createElement('div');
-        combined.innerHTML = document.getElementById("printArea").outerHTML + "<hr/> <br/>" + document.getElementById("printArea").outerHTML;
+        combined.innerHTML = document.getElementById("printArea").outerHTML + '<br/> <p style="white-space: nowrap;text-align:center;"><i class="fa fa-scissors" aria-hidden="true" style="font-size:16px"></i>--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------</p> <br/><br/>' + document.getElementById("printArea").outerHTML;
         combined.id = 'new';
         print.render(combined);
       } else {
@@ -193191,7 +193213,9 @@ var render = function render() {
     attrs: {
       role: "document"
     }
-  }, [_c("div", {
+  }, [_vm.loader ? _c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(0)]) : _c("div", {
     staticClass: "modal-content"
   }, [_c("div", {
     staticClass: "modal-header py-1"
@@ -193740,7 +193764,7 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.order.length == 0 ? _c("td", {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.order.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -194414,7 +194438,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Save\n                        ")])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+  }), _vm._v(" Save\n                        ")])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
     attrs: {
       persistent: "",
       "max-width": "800px"
@@ -194500,7 +194524,14 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                            Style No\n                                        ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                    Style No\n                                                ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "95px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                    Country\n                                                ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -194517,9 +194548,9 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "7"
+      colspan: "8"
     }
-  }, [_vm._v("\n                                            No Po Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredPoData, function (order_item, index) {
+  }, [_vm._v("\n                                                    No Po Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredPoData, function (order_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -194560,7 +194591,7 @@ var render = function render() {
           }
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(order_item.stl_description) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_qty))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.cnt_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_qty))])]);
   })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -194571,7 +194602,7 @@ var render = function render() {
         _vm.dialog = false;
       }
     }
-  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                                Close\n                            ")]), _vm._v(" "), _c("v-btn", {
     staticStyle: {
       color: "white"
     },
@@ -194581,9 +194612,53 @@ var render = function render() {
     on: {
       click: _vm.done
     }
-  }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1)], 1)], 1);
+  }, [_vm._v("\n                                Done\n                            ")])], 1)], 1)], 1)], 1)], 1)])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", {
@@ -194691,7 +194766,9 @@ var render = function render() {
     attrs: {
       role: "document"
     }
-  }, [_c("div", {
+  }, [_vm.loader ? _c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(0)]) : _c("div", {
     staticClass: "modal-content"
   }, [_c("div", {
     staticClass: "modal-header py-1"
@@ -195225,7 +195302,7 @@ var render = function render() {
     staticStyle: {
       display: "table"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.order.length == 0 ? _c("td", {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", [_vm.inputField.order.length == 0 ? _c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -195899,7 +195976,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Update\n                        ")])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+  }), _vm._v(" Update\n                        ")])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
     attrs: {
       persistent: "",
       "max-width": "800px"
@@ -195982,7 +196059,11 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                            Style No\n                                        ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                    Style No\n                                                ")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Country")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -195999,9 +196080,9 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "7"
+      colspan: "8"
     }
-  }, [_vm._v("\n                                            No Po Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredPoData, function (order_item, index) {
+  }, [_vm._v("\n                                                    No Po Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredPoData, function (order_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("input", {
@@ -196035,7 +196116,7 @@ var render = function render() {
           }
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(order_item.stl_description) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_qty))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(order_item.stl_description) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_qty))])]);
   })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -196046,7 +196127,7 @@ var render = function render() {
         _vm.dialog = false;
       }
     }
-  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                                Close\n                            ")]), _vm._v(" "), _c("v-btn", {
     staticStyle: {
       color: "white"
     },
@@ -196056,9 +196137,53 @@ var render = function render() {
     on: {
       click: _vm.done
     }
-  }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1)], 1)], 1);
+  }, [_vm._v("\n                                Done\n                            ")])], 1)], 1)], 1)], 1)], 1)])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])])]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", {
@@ -196261,7 +196386,8 @@ var render = function render() {
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.viewModal ? _c("ViweModal", {
     attrs: {
-      data: _vm.viewData
+      data: _vm.viewData,
+      challan_id: _vm.viewChallanId
     },
     on: {
       hideModal: function hideModal($event) {
@@ -196279,7 +196405,8 @@ var render = function render() {
     }
   }) : _vm._e(), _vm._v(" "), _vm.editModal ? _c("EditModal", {
     attrs: {
-      data: _vm.editData
+      data: _vm.editData,
+      challan_id: _vm.editChallanId
     },
     on: {
       hideModal: function hideModal($event) {
@@ -197198,7 +197325,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                        Challan View\n                    ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                    Challan View\n                ")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
     staticClass: "btn btn-sm btn-primary",
     staticStyle: {
       "font-size": "14px"
@@ -197260,35 +197387,42 @@ var render = function render() {
     staticClass: "w-100",
     staticStyle: {
       display: "table",
-      "line-height": "19px"
+      "line-height": "19px",
+      "font-weight": "600",
+      "font-size": "14px"
     }
   }, [_c("tr", [_c("td", {
     staticStyle: {
       width: "50%"
     }
-  }, [_vm._v("\n                                    Factory Address :"), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_name)), _c("br"), _vm._v(_vm._s(_vm.resultData.master_data.factory_information.hr_unit_address)), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_telephone) + "\n                                ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                Factory Address :"), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_name) + "\n                                "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_address) + "\n                                "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.factory_information.hr_unit_telephone) + "\n                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       width: "50%",
       "border-left": "1px solid",
       "padding-left": "35px"
     }
-  }, [_vm._v("\n                                    To Address : "), _c("br"), _vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.to_address) + "\n                                ")])])]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                To Address : "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.to_address) + "\n                            ")])])]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "margin-top": "12px",
-      "font-weight": "800"
+      "font-weight": "800",
+      "font-size": "large"
     }
-  }, [_vm._v("\n                            Delivery Challan\n                        ")]), _vm._v(" "), _c("table", {
+  }, [_vm._v("\n                        Delivery Challan\n                    ")]), _vm._v(" "), _c("table", {
     staticClass: "w-100",
     staticStyle: {
       display: "table",
       "line-height": "19px"
     }
-  }, [_c("tr", [_c("td", [_vm._v("\n                                    Challan No :\n                                    " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Driver Name :\n                                    " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Shiping Mode :\n                                    " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                    Transport Name :\n                                    " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Drever Licence No :\n                                    " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Challan Date :\n                                    " + _vm._s(_vm.resultData.master_data.created_at) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                    Lock No :\n                                    " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Driver Contact No :\n                                    " + _vm._s(_vm.resultData.master_data.contact) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    Vechicle No :\n                                    " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("tr", [_c("td", {
+    staticStyle: {
+      "font-weight": "800"
+    }
+  }, [_vm._v("\n                                Challan No :\n                                " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Name :\n                                " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Shiping Mode :\n                                " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Transport Name :\n                                " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Drever Licence No :\n                                " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Challan Date :\n                                " + _vm._s(_vm.resultData.master_data.created_at) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Lock No :\n                                " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Contact No :\n                                " + _vm._s(_vm.resultData.master_data.contact) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Vechicle No :\n                                " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "3"
     }
-  }, [_vm._v("\n                                    Destination :\n                                    " + _vm._s(_vm.resultData.master_data.destination) + "\n                                ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
+  }, [_vm._v("\n                                Destination :\n                                " + _vm._s(_vm.resultData.master_data.destination) + "\n                            ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
     staticClass: "table table-sm table-bordered table-hover mt-2",
     staticStyle: {
       display: "table"
@@ -197298,17 +197432,21 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "12"
+      colspan: "14"
     }
-  }, [_vm._v("\n                                        No Po Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
+  }, [_vm._v("\n                                    No Po Found\n                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.order_code) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.invoice) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.clr_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.cnt_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.shift_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.carton_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.remarks) + "\n                                    ")])]);
+    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.order_code) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.invoice) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.clr_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.cnt_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.shift_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.shift_uom_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.carton_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.carton_uom_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.remarks) + "\n                                ")])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "8"
     }
-  }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td")])], 2)]) : _vm._e(), _vm._v(" "), _vm.resultData.master_data.challan_type == 1 ? _c("table", {
+  }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  })])], 2)]) : _vm._e(), _vm._v(" "), _vm.resultData.master_data.challan_type == 1 ? _c("table", {
     staticClass: "table table-sm table-bordered table-hover mt-2",
     staticStyle: {
       display: "table"
@@ -197318,17 +197456,21 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "12"
+      colspan: "14"
     }
-  }, [_vm._v("\n                                        No Po Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
+  }, [_vm._v("\n                                    No Po Found\n                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.resultData.child_data, function (order_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.order_code) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.clr_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.cnt_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.shift_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.carton_qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(order_item.remarks) + "\n                                    ")])]);
+    }, [_c("td", [_vm._v(_vm._s(index + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.item_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.order_code) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(_vm.resultData.master_data.b_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.stl_description))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(order_item.po_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.clr_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.cnt_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.shift_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.shift_uom_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.carton_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.carton_uom_name) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(order_item.remarks) + "\n                                ")])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "8"
     }
-  }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td")])], 2)]) : _vm._e(), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("div", {
+  }), _vm._v(" "), _c("td", [_vm._v("Total")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_shift_qty))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.total_carton_qty))]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  })])], 2)]) : _vm._e(), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("div", {
     staticClass: "w-100 footer-part"
   }, [_vm._m(3), _vm._v(" "), _vm._m(4)]) : _c("div", {
     staticClass: "w-100"
@@ -197427,7 +197569,15 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Carton Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -197483,7 +197633,15 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Carton Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

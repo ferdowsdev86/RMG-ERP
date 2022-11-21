@@ -8,7 +8,30 @@
         style="display: block"
     >
         <div class="modal-dialog modal-lg right-modal-width" role="document">
-            <div class="modal-content">
+            <div v-if="loader" class="modal-content">
+
+                <div class="row">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="modal-content">
                 <div class="modal-header py-1">
                     <a
                         class="view prev_btn-job"
@@ -843,133 +866,140 @@
                         </div>
                     </form>
                 </div>
+                <v-app>
+                    <!-- start addOrder modal -->
+                    <v-dialog v-model="dialog" persistent max-width="800px">
+                        <v-card>
+                            <v-card-title class="modal-card-title">
+                                <div
+                                    class="d-flex justify-content-between"
+                                    style="
+                                        align-items: center;
+                                        padding-bottom: 5px;
+                                        width: 100%;
+                                    "
+                                >
+                                    <div>
+                                        <h6>Order</h6>
+                                    </div>
+                                    <div>
+                                        <input
+                                            v-model="filter_po_no"
+                                            type="text"
+                                            name="filter"
+                                            id="filter_po_no"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            placeholder="Filter Po No"
+                                        />
+                                    </div>
+                                </div>
+                            </v-card-title>
+
+                            <v-card-text class="card-padding">
+                                <v-container class="px-0"
+                                    ><div
+                                        class="w-100 table-responsive"
+                                        style="height: 385px"
+                                    >
+                                        <table
+                                            class="table table-sm table-bordered table-hover"
+                                            style="display: table"
+                                        >
+                                            <thead>
+                                                <tr
+                                                    class="sticky-top"
+                                                    style="background: aliceblue"
+                                                >
+                                                    <th scope="col"></th>
+                                                    <th scope="col">Po NO</th>
+                                                    <th scope="col">Order Code</th>
+                                                    <th scope="col" style="width: 95px">
+                                                        Style No
+                                                    </th>
+                                                    <th scope="col">Country</th>
+                                                    <th scope="col">Description</th>
+                                                    <th scope="col">Color</th>
+                                                    <th scope="col">Po Qty</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td
+                                                        colspan="8"
+                                                        style="text-align: center"
+                                                        v-if="order.length == 0"
+                                                    >
+                                                        No Po Found
+                                                    </td>
+                                                </tr>
+                                                <tr
+                                                    v-for="(
+                                                        order_item, index
+                                                    ) in filteredPoData"
+                                                    :key="index"
+                                                >
+                                                    <td>
+                                                        <input
+                                                            type="checkbox"
+                                                            v-model="order_item.check"
+                                                        />
+                                                    </td>
+                                                    <td>{{ order_item.po_no }}</td>
+                                                    <td>{{ order_item.order_code }}</td>
+                                                    <td>{{ order_item.stl_no }}</td>
+                                                    <td>
+                                                        {{ order_item.cnt_name }}
+                                                    </td>
+                                                    <td>
+                                                        {{ order_item.stl_description }}
+                                                    </td>
+                                                    
+                                                    <td>{{ order_item.clr_name }}</td>
+
+                                                    <td>{{ order_item.po_qty }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </v-container>
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <v-btn
+                                    color="blue darken-1"
+                                    text
+                                    @click="dialog = false"
+                                >
+                                    Close
+                                </v-btn>
+                                <v-btn
+                                    color="blue darken-1"
+                                    @click="done"
+                                    style="color: white"
+                                >
+                                    Done
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- end addOrder modal -->
+                </v-app>
             </div>
         </div>
-        <v-app>
-            <!-- start addOrder modal -->
-            <v-dialog v-model="dialog" persistent max-width="800px">
-                <v-card>
-                    <v-card-title class="modal-card-title">
-                        <div
-                            class="d-flex justify-content-between"
-                            style="
-                                align-items: center;
-                                padding-bottom: 5px;
-                                width: 100%;
-                            "
-                        >
-                            <div>
-                                <h6>Order</h6>
-                            </div>
-                            <div>
-                                <input
-                                    v-model="filter_po_no"
-                                    type="text"
-                                    name="filter"
-                                    id="filter_po_no"
-                                    class="form-control"
-                                    autocomplete="off"
-                                    placeholder="Filter Po No"
-                                />
-                            </div>
-                        </div>
-                    </v-card-title>
-
-                    <v-card-text class="card-padding">
-                        <v-container class="px-0"
-                            ><div
-                                class="w-100 table-responsive"
-                                style="height: 385px"
-                            >
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
-                                    <thead>
-                                        <tr
-                                            class="sticky-top"
-                                            style="background: aliceblue"
-                                        >
-                                            <th scope="col"></th>
-                                            <th scope="col">Po NO</th>
-                                            <th scope="col">Order Code</th>
-                                            <th scope="col" style="width: 95px">
-                                                Style No
-                                            </th>
-                                            <th scope="col">Description</th>
-                                            <th scope="col">Color</th>
-                                            <th scope="col">Po Qty</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td
-                                                colspan="7"
-                                                style="text-align: center"
-                                                v-if="order.length == 0"
-                                            >
-                                                No Po Found
-                                            </td>
-                                        </tr>
-                                        <tr
-                                            v-for="(
-                                                order_item, index
-                                            ) in filteredPoData"
-                                            :key="index"
-                                        >
-                                            <td>
-                                                <input
-                                                    type="checkbox"
-                                                    v-model="order_item.check"
-                                                />
-                                            </td>
-                                            <td>{{ order_item.po_no }}</td>
-                                            <td>{{ order_item.order_code }}</td>
-                                            <td>{{ order_item.stl_no }}</td>
-                                            <td>
-                                                {{ order_item.stl_description }}
-                                            </td>
-                                            <td>{{ order_item.clr_name }}</td>
-
-                                            <td>{{ order_item.po_qty }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </v-container>
-                    </v-card-text>
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialog = false"
-                        >
-                            Close
-                        </v-btn>
-                        <v-btn
-                            color="blue darken-1"
-                            @click="done"
-                            style="color: white"
-                        >
-                            Done
-                        </v-btn>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog>
-            <!-- end addOrder modal -->
-        </v-app>
+        
     </div>
 </template>
 
 <script>
 export default {
     name: "Challan_Edit",
-    props: ["data"],
+    props: ["data","challan_id"],
     data() {
         return {
+            loader: true,
             resultData: null,
-            challan_id: null,
+            // challan_id: null,
             transports: [],
             transports_sl: [],
             inputField: {
@@ -988,57 +1018,71 @@ export default {
         };
     },
     created() {
-        this.resultData = this.data;
-        this.challan_id = this.resultData.challan_id;
+        // let self = this;
+        this.resultData  = [];
+        
+        axios
+            .get("/production/challan/list/" + this.challan_id + "/edit")
+            .then((response) => {
+                if (response.data.type === "success") {
+                    this.resultData = response.data;
 
-        let master_data = this.resultData.master_data;
-        this.inputField.unit = master_data.hr_unit_short_name ?? null;
-        this.inputField.buyer = master_data.b_name ?? null;
-        this.inputField.challan_no = master_data.challan_no ?? null;
-        this.inputField.challan_date = master_data.challan_date ?? null;
-        this.inputField.ship_mode = master_data.ship_mode_id ?? null;
-        this.inputField.challan_type =
-            parseInt(master_data.challan_type) ?? null;
+                    // this.challan_id = this.resultData.challan_id;
 
-        this.inputField.challan_type_name = "General";
-        if (this.inputField.challan_type == 0) {
-            this.inputField.challan_type_name = "Export";
-        }
+                    let master_data = this.resultData.master_data;
+                    this.inputField.unit = master_data.hr_unit_short_name ?? null;
+                    this.inputField.buyer = master_data.b_name ?? null;
+                    this.inputField.challan_no = master_data.challan_no ?? null;
+                    this.inputField.challan_date = master_data.challan_date ?? null;
+                    this.inputField.ship_mode = master_data.ship_mode_id ?? null;
+                    this.inputField.challan_type =
+                        parseInt(master_data.challan_type) ?? null;
 
-        this.inputField.licence_no = master_data.licence_no ?? null;
-        this.inputField.lock_no = master_data.lock_no ?? null;
-        this.inputField.transport_name = master_data.transport_name ?? null;
-        this.inputField.driver_name = master_data.driver_name ?? null;
-        this.inputField.contact = master_data.contact ?? null;
-        this.inputField.destination = master_data.destination ?? null;
-        this.inputField.vehicle_no = master_data.vehicle_no ?? null;
+                    this.inputField.challan_type_name = "General";
+                    if (this.inputField.challan_type == 0) {
+                        this.inputField.challan_type_name = "Export";
+                    }
 
-        this.order = this.resultData.po_order;
-        this.inputField.order = this.resultData.child_data;
-        this.cat_item = this.resultData.cat_item;
-        Object.entries(this.resultData.child_general_data).forEach(
-            ([key, value]) => {
-                this.inputField.order.push({
-                    id: value.id,
-                    item: value.mr_cat_item_id,
-                    po_no: value.po_no,
-                    order_code: value.order_code,
-                    stl_no: value.stl_no,
-                    stl_description: value.stl_description,
-                    clr_name: value.clr_name,
-                    po_qty: value.po_qty,
-                    shift_qty: value.shift_qty,
-                    shift_uom_id: value.shift_uom_id,
-                    carton_qty: value.carton_qty,
-                    uom: value.uom_id,
-                    invoice: value.invoice,
-                    rmks: value.remarks,
-                });
-            }
-        );
-        this.inputField.vehicle_sl = master_data.vehicle_sl;
-        this.inputField.to_address = master_data.to_address;
-        this.inputField.tracking_booking_id = master_data.tracking_booking_id;
+                    this.inputField.licence_no = master_data.licence_no ?? null;
+                    this.inputField.lock_no = master_data.lock_no ?? null;
+                    this.inputField.transport_name = master_data.transport_name ?? null;
+                    this.inputField.driver_name = master_data.driver_name ?? null;
+                    this.inputField.contact = master_data.contact ?? null;
+                    this.inputField.destination = master_data.destination ?? null;
+                    this.inputField.vehicle_no = master_data.vehicle_no ?? null;
+
+                    this.order = this.resultData.po_order;
+                    this.inputField.order = this.resultData.child_data;
+                    this.cat_item = this.resultData.cat_item;
+                    Object.entries(this.resultData.child_general_data).forEach(
+                        ([key, value]) => {
+                            this.inputField.order.push({
+                                id: value.id,
+                                item: value.mr_cat_item_id,
+                                po_no: value.po_no,
+                                order_code: value.order_code,
+                                stl_no: value.stl_no,
+                                stl_description: value.stl_description,
+                                clr_name: value.clr_name,
+                                po_qty: value.po_qty,
+                                shift_qty: value.shift_qty,
+                                shift_uom_id: value.shift_uom_id,
+                                carton_qty: value.carton_qty,
+                                uom: value.uom_id,
+                                invoice: value.invoice,
+                                rmks: value.remarks,
+                            });
+                        }
+                    );
+                    this.inputField.vehicle_sl = master_data.vehicle_sl;
+                    this.inputField.to_address = master_data.to_address;
+                    this.inputField.tracking_booking_id = master_data.tracking_booking_id;
+                    this.loader = false;
+                }
+            });
+        
+        // this.resultData = this.data;
+        
     },
     computed: {
         filteredPoData: function () {

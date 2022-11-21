@@ -593,6 +593,8 @@ class ChallanController extends Controller
                 ->select(
                     'a.*',
                     'b.po_no',
+                    'b.po_qty',
+                    'b.country_fob',
                     'c.order_code',
                     'd.stl_no',
                     'd.stl_description',
@@ -604,7 +606,7 @@ class ChallanController extends Controller
 
             $challan_child_general = DB::table('mbm_production.pr_challan_child_general as a')
                 ->whereIn('a.pr_challan_master_id', $general_challan_master_ids)
-                ->select('a.*', DB::raw('@cnt_name := "" AS cnt_name'))
+                ->select('a.*', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
                 ->get();
             collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general) {
                 $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;

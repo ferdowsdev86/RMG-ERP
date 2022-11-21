@@ -54059,7 +54059,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       });
       if (this.resultData.master_data.challan_type == 1) {
         var combined = document.createElement('div');
-        combined.innerHTML = document.getElementById("printArea").outerHTML + "<hr/>" + document.getElementById("printArea").outerHTML;
+        combined.innerHTML = document.getElementById("printArea").outerHTML + "<hr/> <br/>" + document.getElementById("printArea").outerHTML;
         combined.id = 'new';
         print.render(combined);
       } else {
@@ -196650,7 +196650,7 @@ var render = function render() {
         attrs: {
           rowspan: cd.no_of_data
         }
-      }, [_vm._v(" " + _vm._s(cd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])]) : _c("tr", [_c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])])];
+      }, [_vm._v(" " + _vm._s(cd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty - ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.country_fob) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(ch_d.country_fob == null ? "" : (ch_d.country_fob * ch_d.shift_qty).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])]) : _c("tr", [_c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty - ch_d.shift_qty))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.country_fob) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(ch_d.country_fob == null ? "" : (ch_d.country_fob * ch_d.shift_qty).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])])];
     })]];
   })], 2)])])])])]);
 };
@@ -196759,14 +196759,6 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Shipped Qty")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("CTN Qty")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
   }, [_vm._v("Order Qty")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
@@ -196775,7 +196767,15 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
+  }, [_vm._v("Shipped Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
   }, [_vm._v("Short/Excess Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("CTN Qty")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

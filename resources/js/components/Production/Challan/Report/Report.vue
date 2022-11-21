@@ -55,11 +55,11 @@
                                 <th scope="col">Country</th>
                                 <th scope="col">Color&nbsp;#</th>
                                 <th scope="col">PO&nbsp;#</th>
-                                <th scope="col">Shipped Qty</th>
-                                <th scope="col">CTN Qty</th>
                                 <th scope="col">Order Qty</th>
                                 <th scope="col">Cut Qty</th>
+                                <th scope="col">Shipped Qty</th>
                                 <th scope="col">Short/Excess Qty</th>
+                                <th scope="col">CTN Qty</th>
                                 <th scope="col">Depot</th>
                                 <th scope="col">Unit price</th>
                                 <th scope="col">Total Amount</th>
@@ -131,14 +131,18 @@
                                             <td> {{ ch_d.cnt_name }} </td>
                                             <td> {{ ch_d.clr_name }} </td>
                                             <td> {{ ch_d.po_no }} </td>
+                                            <td> {{ ch_d.po_qty }} </td>
+                                            <td></td>
                                             <td> {{ ch_d.shift_qty }} </td>
+                                            <td> {{ ch_d.po_qty - ch_d.shift_qty }} </td>
                                             <td> {{ ch_d.carton_qty }} </td>
                                             <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <td> {{ ch_d.country_fob }} </td>
+                                            <td>
+                                                {{ ch_d.country_fob == null ? '' : (ch_d.country_fob *
+                                                        ch_d.shift_qty).toFixed(2)
+                                                }}
+                                            </td>
                                             <td> {{ ch_d.remarks }} </td>
                                         </tr>
                                         <tr v-else>
@@ -148,14 +152,18 @@
                                             <td> {{ ch_d.cnt_name }} </td>
                                             <td> {{ ch_d.clr_name }} </td>
                                             <td> {{ ch_d.po_no }} </td>
+                                            <td> {{ ch_d.po_qty }} </td>
+                                            <td></td>
                                             <td> {{ ch_d.shift_qty }} </td>
+                                            <td> {{ ch_d.po_qty - ch_d.shift_qty }}</td>
                                             <td> {{ ch_d.carton_qty }} </td>
                                             <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <td> {{ ch_d.country_fob }} </td>
+                                            <td>
+                                                {{ ch_d.country_fob == null ? '' : (ch_d.country_fob *
+                                                        ch_d.shift_qty).toFixed(2)
+                                                }}
+                                            </td>
                                             <td> {{ ch_d.remarks }} </td>
                                         </tr>
 

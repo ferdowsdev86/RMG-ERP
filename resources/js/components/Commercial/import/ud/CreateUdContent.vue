@@ -130,6 +130,7 @@
                         >
                             <thead>
                             <tr>
+                                <th style="vertical-align: middle" width="10%">Order No</th>
                                 <th style="vertical-align: middle" width="10%">PI No</th>
                                 <th style="vertical-align: middle" width="10%">Category</th>
                                 <th style="vertical-align: middle" width="10%">Item</th>
@@ -145,6 +146,7 @@
                             </thead>
                             <tbody>
                             <tr v-for="(item, k) in piInfo" v-bind:key="k">
+                                <td>{{item.order_code}}</td>
                                 <td>{{item.pi_no}}</td>
                                 <td>
                                 {{ item.mcat_name }}

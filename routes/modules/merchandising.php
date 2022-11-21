@@ -738,6 +738,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
     Route::get('manual-pi-order-get-item', 'ManualPIController@getItem');
     Route::post('selected-order-item-manual-pi', 'ManualPIController@seletedItem');
     Route::post('manual-pi-store', 'ManualPIController@store');
+    Route::post('manual-pi-common-store', 'ManualPIController@commonStore');
 });
 
 //Costing History

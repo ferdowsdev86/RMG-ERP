@@ -687,7 +687,7 @@ class ManualPIController extends Controller
                         {
                             $uom = 8;
                         }else{
-                            $uom = DB::table()->where('measurement_name',$bookingdetail->uom)->value('id');
+                            $uom = DB::table()->where('measurement_name',$bookingdetail['uom'])->value('id');
                         }
 
                         $pi_details_id = DB::table('cm_pi_details')->insertGetId([
@@ -895,7 +895,7 @@ class ManualPIController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
-
+        // dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -915,9 +915,59 @@ class ManualPIController extends Controller
             $bookingRefId = null;
             $refDate = null;
             $poids = [];
+            $booking_master = MrBookingMaster::create([
+                'mr_booking_id' => $bookingID,
+                'mr_buyer_b_id' => $request->buyer_id,
+                'unit_id' => $request->unit_id,
+                'mr_supplier_sup_id' => $costingSupplier,
+                'booking_supplier_id' => $request->booking_supplier_id,
+                'delivery_date' => $request->shipment_date,
+                'mr_team_id' => null,
+                'remarks' => $request->remarks,
+                'total_booking_qty' => $total_booking_qty,
+                'total_booking_value' => $total_booking_value,
+                'created_by' => auth()->user()->id,
+                'ref_date' => $refDate,
+                'booking_ref_id' => $bookingRefId,
+            ]);
+
+            $pi_master = collect($input)->only([
+                "pi_no","ship_mode","pi_date","pi_category","remarks",
+            ])->merge(["total_pi_qty" => $total_booking_qty,
+                "total_pi_value" => $total_booking_value,
+                "unit_id" => $request->unit_id,
+                "booking_master_id" => $booking_master->id,
+                "mr_buyer_b_id" => $request->buyer_id,
+                "mr_supplier_sup_id" => $costingSupplier,
+                "pi_status" => "Active",
+                'created_by'=>auth()->user()->id])->all();
+            $getUom = uom_by_id();
+
+            // process pi master
+            $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            // $pi_master_id = 1;
+            // file upload
+            if ($request->hasFile("files")) {
+                $filePath = $this->fileProcess($request->file('files'));
+                $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
+            }
+
+            if($pi_master_id)
+            {
+                DB::table('mr_booking_masters as bm')->where('id',$booking_master->id)->update(['status'=>1]);
+            }
+            $flag = 0;
+            $hsCode = '';
             foreach ($request->data as $bookingdetails) {
                 $item_description = $bookingdetails['item_description'];
                 foreach($bookingdetails['orderDetails'] as $bookItemdetails){
+
+                    if($flag == 0 && isset($bookingdetails['hs_code'])){
+                        $flag = 1;
+                        $hsCode = $bookingdetails['hs_code'];
+                    }else if(isset($bookingdetails['hs_code']) && $bookingdetails['hs_code'] != ''){
+                        $hsCode = $bookingdetails['hs_code'];
+                    }
                     $bookingdetail = $bookItemdetails['orderBom'];
                     if($bookingdetail['booking_qty'] > 0){
                         // $bookingID = $randOrder . $request->booking_supplier_id;
@@ -945,6 +995,33 @@ class ManualPIController extends Controller
                             'booking_type' => $bookingdetail['booking_type'],
                             'description' => $item_description
                         ]);
+                        $pi_details_id = DB::table('cm_pi_details')->insertGetId([
+                            'pi_id'=>$pi_master_id,
+                            'booking_id'=>$id,
+                            'hs_code'=>$hsCode,
+                            'order_id'=>$bookingdetail['order_id'],
+                            'mr_supplier_sup_id'=>$request->booking_supplier_id,
+                            'mr_order_bom_costing_booking_id'=>$bookingdetail['id'],
+                            'mr_cat_item_mcat_id'=>$bookingdetail['mr_material_category_mcat_id'],
+                            'mr_cat_item_id'=>$bookingdetail['mr_cat_item_id'],
+                            'depends_on'=>$bookingdetail['depends_on'],
+                            'clr_id'=> $bookingdetail['clr_id'],
+                            'art_id'=>$bookingdetail['mr_article_id'],
+                            'size'=>$bookingdetail['size'],
+                            'consumption'=>$bookingdetail['total_booking_consumption'],
+                            'bk_consumption'=>$bookingdetail['total_booking_consumption'],
+                            'uom'=>collect($getUom)->where('measurement_name', $bookingdetail['uom'])->pluck('id')->first()??'',
+                            'req_qty'=>$bookingdetail['total_booking_require_qty'],
+                            'booking_qty'=>$bookingdetail['booking_qty'],
+                            'currency'=> $bookingdetail['currency'],
+                            'delivery_date'=>$request->shipment_date,
+                            'pi_qty'=> $bookingdetail['booking_qty'],
+                            'pi_unit_price'=> $bookingdetail['booking_unit_price'],
+                            'bk_unit_price'=> $bookingdetail['booking_unit_price'],
+                            'bk_value'=> $bookingdetail['total_booking_value'],
+                            'pi_value'=> $bookingdetail['total_booking_value'],
+                            'garments_qty' => $bookingdetail['garments_qty']
+                        ]);
                         $booking_status = 1;
                         if($bookingdetail['booking_type'] == 'po_costing')
                             {
@@ -952,19 +1029,19 @@ class ManualPIController extends Controller
                         }else{
                             DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingID]);
                         }
-                        // if Greige have than Greige status change
-                        if($bookingdetail['greige_booking_status'] == '1' && $bookingdetail['booking_ref_id'] != null){
-                            $bookingRefId = $bookingdetail['booking_ref_id'];
-                            DB::table('mr_booking_masters')
-                                ->where('mr_booking_id', $bookingdetail['booking_ref_id'])
-                                ->update(['booking_ref_id'=> $bookingID]);
+                        // // if Greige have than Greige status change
+                        // if($bookingdetail['greige_booking_status'] == '1' && $bookingdetail['booking_ref_id'] != null){
+                        //     $bookingRefId = $bookingdetail['booking_ref_id'];
+                        //     DB::table('mr_booking_masters')
+                        //         ->where('mr_booking_id', $bookingdetail['booking_ref_id'])
+                        //         ->update(['booking_ref_id'=> $bookingID]);
 
-                            $refDate = DB::table('mr_booking_masters')
-                                ->select('ref_date')
-                                ->where('mr_booking_id', '157Greige6575015')
-                                ->pluck('ref_date')
-                                ->first()??'';
-                        }
+                        //     $refDate = DB::table('mr_booking_masters')
+                        //         ->select('ref_date')
+                        //         ->where('mr_booking_id', '157Greige6575015')
+                        //         ->pluck('ref_date')
+                        //         ->first()??'';
+                        // }
                         if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 if($po['qty'] > 0 && $po['booking_qty'] > 0){
@@ -979,6 +1056,24 @@ class ManualPIController extends Controller
                                         'garment_qty' => $po['qty'],
                                         'price' => $po['booking_unit_price'],
                                         'description' => $item_description
+                                    ]);
+
+                                    DB::table('cm_pi_size_details')
+                                    ->insert([
+                                        'cm_pi_master_id'=>$pi_master_id,
+                                        'cm_pi_details_id'=>$pi_details_id,
+                                        'garment_qty' => $po['qty'],
+                                        'po_id' => $po['po_id'],
+                                        'clr_id' => $po['clr_id'],
+                                        'bk_unit_consumption' => $po['booking_consumption'],
+                                        'pi_unit_consumption' => $po['booking_consumption'],
+                                        'bk_unit_price' =>  $po['booking_unit_price'],
+                                        'pi_price' =>  $po['booking_unit_price'],
+                                        'bk_qty' => $po['booking_qty'],
+                                        'pi_qty' => $po['booking_qty'],
+                                        'bk_value' => number_format($po['booking_unit_price'] * $po['booking_qty'],2,'.',''),
+                                        'pi_value' => number_format($po['booking_unit_price'] * $po['booking_qty'],2,'.',''),
+                                        'created_at' => date('Y-m-d H:i:s'),
                                     ]);
                                 }
 
@@ -996,6 +1091,23 @@ class ManualPIController extends Controller
                                         'garment_qty' => $po['qty'],
                                         'price' => $po['booking_unit_price'],
                                         'description' => $item_description
+                                    ]);
+                                    DB::table('cm_pi_size_details')
+                                    ->insert([
+                                        'cm_pi_master_id'=>$pi_master_id,
+                                        'cm_pi_details_id'=>$pi_details_id,
+                                        'garment_qty' => $po['qty'],
+                                        'po_id' => $po['po_id'],
+                                        'size_id' => $po['mr_product_size_id'],
+                                        'bk_unit_consumption' => $po['booking_consumption'],
+                                        'pi_unit_consumption' => $po['booking_consumption'],
+                                        'bk_unit_price' =>  $po['booking_unit_price'],
+                                        'pi_price' =>  $po['booking_unit_price'],
+                                        'bk_qty' => $po['booking_qty'],
+                                        'pi_qty' => $po['booking_qty'],
+                                        'bk_value' => number_format($po['booking_unit_price'] * $po['booking_qty'],2,'.',''),
+                                        'pi_value' => number_format($po['booking_unit_price'] * $po['booking_qty'],2,'.',''),
+                                        'created_at' => date('Y-m-d H:i:s'),
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
@@ -1017,6 +1129,24 @@ class ManualPIController extends Controller
                                             'price' => $value['booking_price'],
                                             'description' => $item_description
                                         ]);
+                                        DB::table('cm_pi_size_details')
+                                        ->insert([
+                                            'cm_pi_master_id'=>$pi_master_id,
+                                            'cm_pi_details_id'=>$pi_details_id,
+                                            'garment_qty' => $po['qty'],
+                                            'po_id' => $po['po_id'],
+                                            'clr_id' => $po['clr_id'],
+                                            'size_id' => $po['mr_product_size_id'],
+                                            'bk_unit_consumption' => $po['booking_consumption'],
+                                            'pi_unit_consumption' => $po['booking_consumption'],
+                                            'bk_unit_price' =>  $po['booking_unit_price'],
+                                            'pi_price' =>  $po['booking_unit_price'],
+                                            'bk_qty' => $po['booking_qty'],
+                                            'pi_qty' => $po['booking_qty'],
+                                            'bk_value' => number_format($po['booking_unit_price'] * $po['booking_qty'],2,'.',''),
+                                            'pi_value' => number_format($po['booking_unit_price'] * $po['booking_qty'],2,'.',''),
+                                            'created_at' => date('Y-m-d H:i:s'),
+                                        ]);
                                     }
                                 }
 
@@ -1037,25 +1167,10 @@ class ManualPIController extends Controller
                 DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['lock_status'=>1]);
             }
 
-            $booking_master = DB::table('mr_booking_masters')
-            ->insert([
-                'mr_booking_id' => $bookingID,
-                'mr_buyer_b_id' => $request->buyer_id,
-                'unit_id' => $request->unit_id,
-                'mr_supplier_sup_id' => $costingSupplier,
-                'booking_supplier_id' => $request->booking_supplier_id,
-                'delivery_date' => $request->shipment_date,
-                'mr_team_id' => null,
-                'remarks' => $request->remarks,
-                'total_booking_qty' => $total_booking_qty,
-                'total_booking_value' => $total_booking_value,
-                'created_by' => auth()->user()->id,
-                'ref_date' => $refDate,
-                'booking_ref_id' => $bookingRefId,
-            ]);
+
 
             $result['type'] = 'success';
-            $result['url'] = url('merch/order_po_booking');
+            $result['url'] = url('merch/proforma_invoice');
             $result['message'] = "Booking create successfully!";
             DB::commit();
             return response()->json($result);

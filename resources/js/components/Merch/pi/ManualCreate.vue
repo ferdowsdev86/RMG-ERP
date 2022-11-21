@@ -215,7 +215,7 @@
                     </div>
                 </div>
                 <div v-else>
-                    <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :pi_categories="pi_categories" :ship_modes="ship_modes" :suppliers="attributes.supplier"></bookingDetails>
+                    <BookingDetailsManualCreate v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :pi_categories="pi_categories" :ship_modes="ship_modes" :suppliers="attributes.supplier"></BookingDetailsManualCreate>
                 </div>
             </div>
         </div>
@@ -224,13 +224,13 @@
 <script>
 import moment from 'moment'
 import ThreadComponentManualCreate from './ThreadComponentManualCreate.vue';
-import bookingDetails from './BookingDetails.vue';
+import BookingDetailsManualCreate from './BookingDetailsManualCreate.vue';
 import ZipperComponentManualCreate from './ZipperComponentManualCreate.vue';
 
 export default {
     name: "Booking-Create",
     components: {
-        ThreadComponentManualCreate, bookingDetails,ZipperComponentManualCreate
+        ThreadComponentManualCreate, BookingDetailsManualCreate,ZipperComponentManualCreate
     },
     props:['attributes'],
     data() {
@@ -496,7 +496,7 @@ export default {
         formSubmit(){
             $('.app-loader').show();
             this.fields.data = this.getdata;
-            axios.post(this.url+'/merch/order-booking', this.fields)
+            axios.post(this.url+'/merch/manual-pi-common-store', this.fields)
             .then(response => {
                 $('.app-loader').hide();
                 console.log(response.data)

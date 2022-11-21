@@ -507,6 +507,12 @@
                         </li>
                     @endif
 
+                    @if($user->can('Buyer Wise Item') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='buyer_wise_item') active @endif">
+                            <a href="{{ url('merch/setup/buyer_wise_item') }}"><i class="las la-folder-plus"></i>Buyer Wise Item</a>
+                        </li>
+                    @endif
+
 
                 </ul>
             </li>

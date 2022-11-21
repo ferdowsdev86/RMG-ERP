@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Production\Challan;
 
 use App\Http\Controllers\Controller;
 use App\Models\BillTracking\TrackingBooking;
-use Validator,DB;
+use Validator, DB;
 use Illuminate\Http\Request;
 
 class ChallanController extends Controller
@@ -34,7 +34,7 @@ class ChallanController extends Controller
             return $q;
         });
         // dd($pr_challan_master);
-       $data = $pr_challan_master;
+        $data = $pr_challan_master;
 
         return view('production.challan.list', compact('data'));
     }
@@ -417,22 +417,29 @@ class ChallanController extends Controller
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
                 ->leftJoin('mr_material_color as d', 'a.clr_id', 'd.clr_id')
                 // ->leftJoin('mr_country as e', 'a.po_delivery_country', 'e.cnt_id')
-            // ->where('a.sent_commercial', 1)
+                // ->where('a.sent_commercial', 1)
                 ->where('b.unit_id', $unit_id)
                 ->where('b.mr_buyer_b_id', $buyer_id)
-                ->select('a.*', 'b.order_code', 'c.stl_no', 'c.stl_description', 'd.clr_name', 'b.unit_id', 'b.mr_buyer_b_id'
-                // ,'e.cnt_name'
+                ->select(
+                    'a.*',
+                    'b.order_code',
+                    'c.stl_no',
+                    'c.stl_description',
+                    'd.clr_name',
+                    'b.unit_id',
+                    'b.mr_buyer_b_id'
+                    // ,'e.cnt_name'
                 )
                 ->get();
 
             $exp_data = DB::table('mbmcomm.export_child_po_info as a')
-            ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
-            ->leftJoin('mr_country as c', 'b.country_id', 'c.cnt_id')
-            ->whereIn('a.mr_purchase_order_id', $data['value']->pluck('po_id')->unique())
-            ->select('a.mr_purchase_order_id', 'c.cnt_name')
-            ->get();
+                ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
+                ->leftJoin('mr_country as c', 'b.country_id', 'c.cnt_id')
+                ->whereIn('a.mr_purchase_order_id', $data['value']->pluck('po_id')->unique())
+                ->select('a.mr_purchase_order_id', 'c.cnt_name')
+                ->get();
 
-            collect($data['value'])->map(function($q) use ($exp_data){
+            collect($data['value'])->map(function ($q) use ($exp_data) {
                 $q->cnt_name = $exp_data->where('mr_purchase_order_id', $q->po_id)->last()->cnt_name ?? null;
                 return $q;
             });
@@ -443,7 +450,6 @@ class ChallanController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-
     }
 
     public function getCatItem()
@@ -457,7 +463,6 @@ class ChallanController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-
     }
 
     public function getTransport($unit_id, $date)
@@ -471,7 +476,6 @@ class ChallanController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-
     }
 
     public function getTransportSl($unit_id, $date, $transport_name)
@@ -485,39 +489,38 @@ class ChallanController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-
     }
 
     public function truckReceiveList()
     {
-     //return "hi";
+        //return "hi";
 
-     $pr_challan_master=DB::table('mbm_production.pr_challan_master as a')
-     ->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')
-     ->select('a.*', 'b.*','a.id as aid')
-     ->whereNotNull('a.tracking_booking_id')
-     ->orderBy('a.id', 'DESC')
-     ->get();
+        $pr_challan_master = DB::table('mbm_production.pr_challan_master as a')
+            ->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')
+            ->select('a.*', 'b.*', 'a.id as aid')
+            ->whereNotNull('a.tracking_booking_id')
+            ->orderBy('a.id', 'DESC')
+            ->get();
 
-     $unit = unit_by_id();
-     $buyer = buyer_by_id();
-     $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $unit = unit_by_id();
+        $buyer = buyer_by_id();
+        $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
 
-     collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode) {
-         $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
-         $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
-         $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
-         $q->challan_type_name = null;
-         if ($q->challan_type == "0") {
-             $q->challan_type_name = 'Export';
-         } elseif ($q->challan_type == "1") {
-             $q->challan_type_name = 'General';
-         }
-         return $q;
-     });
+        collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode) {
+            $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+            $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
+            $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
+            $q->challan_type_name = null;
+            if ($q->challan_type == "0") {
+                $q->challan_type_name = 'Export';
+            } elseif ($q->challan_type == "1") {
+                $q->challan_type_name = 'General';
+            }
+            return $q;
+        });
 
-     $data = $pr_challan_master;
-     return view('production.challan.truck_recieve_list', compact('data'));
+        $data = $pr_challan_master;
+        return view('production.challan.truck_recieve_list', compact('data'));
     }
 
     public function truckReceiveApporve(Request $request)
@@ -527,11 +530,11 @@ class ChallanController extends Controller
 
         DB::beginTransaction();
         try {
-        $trackingBooking = TrackingBooking::findOrFail($request->id);
-        $trackingBooking->truck_unload_date = date('Y-m-d');
-        $trackingBooking->updated_by = auth()->user()->id;
-        $trackingBooking->updated_at = date('Y-m-d H:i:s');
-        $trackingBooking->save();
+            $trackingBooking = TrackingBooking::findOrFail($request->id);
+            $trackingBooking->truck_unload_date = date('Y-m-d');
+            $trackingBooking->updated_by = auth()->user()->id;
+            $trackingBooking->updated_at = date('Y-m-d H:i:s');
+            $trackingBooking->save();
 
             $data['status'] = true;
             $data['message'] = 'Unloading data Successfully Updated!';
@@ -544,4 +547,87 @@ class ChallanController extends Controller
         return response()->json($data);
     }
 
+    public function report(Request $request)
+    {
+        $data['buyer'] = buyer_by_id();
+        return view('production.challan.report', compact('data'));
+    }
+
+    public function get_challan_data(Request $request)
+    {
+        try {
+            $input = json_decode($request->fields);
+            $challan_master = DB::table('mbm_production.pr_challan_master as a')
+                ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as c', 'a.ship_mode_id', 'c.id')
+                ->when($input->from_date != '' && $input->to_date != '', function ($q) use ($input) {
+                    $q->whereBetween('a.challan_date', [$input->from_date, $input->to_date]);
+                })
+                ->when(trim($input->challan_no) != "", function ($q) use ($input) {
+                    $q->where('a.challan_no', 'like', '%' . trim($input->challan_no) . '%');
+                })
+                ->when(trim($input->vehicle_no) != "", function ($q) use ($input) {
+                    $q->where('a.vehicle_no', 'like', '%' . trim($input->vehicle_no) . '%');
+                })
+                ->when(trim($input->lock_no) != "", function ($q) use ($input) {
+                    $q->where('a.lock_no', 'like', '%' . trim($input->lock_no) . '%');
+                })
+                ->when(!empty($input->buyer_id), function ($q) use ($input) {
+                    $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
+                })
+                ->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
+                ->get();
+
+            $export_challan_master_ids = $challan_master->where('challan_type', 0)->pluck('id');
+            $general_challan_master_ids = $challan_master->where('challan_type', 1)->pluck('id');
+
+            $challan_child = DB::table('mbm_production.pr_challan_child as a')
+                ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
+                ->leftJoin('mr_order_entry as c', 'b.mr_order_entry_order_id', 'c.order_id')
+                ->leftJoin('mr_style as d', 'c.mr_style_stl_id', 'd.stl_id')
+                ->leftJoin('mr_material_color as e', 'b.clr_id', 'e.clr_id')
+                ->leftJoin('mr_country as f', 'b.po_delivery_country', 'f.cnt_id')
+
+
+                ->whereIn('a.pr_challan_master_id', $export_challan_master_ids)
+                ->select(
+                    'a.*',
+                    'b.po_no',
+                    'b.po_qty',
+                    'b.country_fob',
+                    'c.order_code',
+                    'd.stl_no',
+                    'd.stl_description',
+                    'e.clr_name',
+                    'f.cnt_name'
+                )
+                ->get();
+
+
+            $challan_child_general = DB::table('mbm_production.pr_challan_child_general as a')
+                ->whereIn('a.pr_challan_master_id', $general_challan_master_ids)
+                ->select('a.*', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
+                ->get();
+            collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general) {
+                $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
+                if ($q->challan_type == "0") {
+                    $q->child_data = $challan_child->where('pr_challan_master_id', $q->id)->values();
+                    $q->no_of_data = $q->child_data->count();
+                } elseif ($q->challan_type == "1") {
+                    $q->child_data = $challan_child_general->where('pr_challan_master_id', $q->id)->values();
+                    $q->no_of_data = $q->child_data->count();
+                }
+                return $q;
+            });
+
+            $data['status'] = true;
+            $data['message'] = 'success';
+            $data["value"] = $challan_master;
+        } catch (\Throwable $th) {
+            $data['status'] = False;
+            $data['message'] = $th->getMessage();
+            $data["value"] = [];
+        }
+        return response()->json($data);
+    }
 }

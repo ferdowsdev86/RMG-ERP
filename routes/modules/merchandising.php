@@ -522,6 +522,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Thread brand
     Route::resource('thread_brand','ThreadBrandController');
+
+	//Buyer Wise Item
+	Route::resource('buyer_wise_item','BuyerWiseItemController');
 });
 
 

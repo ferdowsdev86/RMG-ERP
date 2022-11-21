@@ -575,6 +575,9 @@ class ChallanController extends Controller
                 ->when(!empty($input->buyer_id), function ($q) use ($input) {
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
                 })
+                ->when(isset($input->challan_type), function ($q) use ($input) {
+                    $q->where('a.challan_type',  $input->challan_type);
+                })
                 ->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
                 ->get();
 

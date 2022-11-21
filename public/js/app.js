@@ -57295,7 +57295,8 @@ __webpack_require__.r(__webpack_exports__);
         challan_no: "",
         vehicle_no: "",
         lock_no: "",
-        buyer_id: []
+        buyer_id: [],
+        challan_type: null
       }
     };
   },
@@ -57383,7 +57384,7 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
   methods: {
     printFunction: function printFunction() {
       var print = new SimplePrint({
-        styles: [this.base_url + "/assets/css/bootstrap-5-2-0.css"]
+        styles: [this.base_url + "/assets/css/bootstrap-5-2-0.css", this.base_url + "/assets/css/print/production/challan-report.css"]
       });
       print.render(document.getElementById("printArea"));
     },
@@ -206043,9 +206044,41 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Buyer")])], 1)])]), _vm._v(" "), _c("div", {
-    staticClass: "row"
+    staticClass: "row py-0 my-0"
   }, [_c("div", {
-    staticClass: "col"
+    staticClass: "col-2 py-0 my-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data has-required",
+    attrs: {
+      id: "challan_type",
+      options: [{
+        key: 0,
+        label: "Export"
+      }, {
+        key: 1,
+        label: "General"
+      }],
+      label: "label",
+      reduce: function reduce(label) {
+        return label.key;
+      },
+      placeholder: "Select Challan Type..."
+    },
+    model: {
+      value: _vm.fields.challan_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "challan_type", $$v);
+      },
+      expression: "fields.challan_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "challan_type"
+    }
+  }, [_vm._v("Challan Type")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-10 py-0 my-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
   }, [_c("button", {
@@ -206099,9 +206132,9 @@ var render = function render() {
   return _vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(0)]) : _c("div", [_c("div", {
-    staticClass: "row"
+    staticClass: "row py-0 my-0"
   }, [_c("div", {
-    staticClass: "col"
+    staticClass: "col py-0 my-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
   }, [_c("button", {
@@ -206143,7 +206176,7 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
   })])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row",
+    staticClass: "row py-0 my-0",
     attrs: {
       id: "printArea"
     }
@@ -206152,7 +206185,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "table-responsive",
     staticStyle: {
-      height: "150px"
+      "max-height": "calc(100vh - 170px)"
     }
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-sm"

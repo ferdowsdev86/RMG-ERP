@@ -1,0 +1,5 @@
+.table-responsive {
+    height: auto;
+    max-height: auto;
+    overflow: unset;
+}

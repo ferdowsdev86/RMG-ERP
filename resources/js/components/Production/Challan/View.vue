@@ -385,7 +385,7 @@ export default {
 
             if (this.resultData.master_data.challan_type == 1) {
                 var combined = document.createElement('div');
-                combined.innerHTML = document.getElementById("printArea").outerHTML + "<hr/>" + document.getElementById("printArea").outerHTML;
+                combined.innerHTML = document.getElementById("printArea").outerHTML + "<hr/> <br/>" + document.getElementById("printArea").outerHTML;
                 combined.id = 'new';
                 print.render(combined);
             } else {

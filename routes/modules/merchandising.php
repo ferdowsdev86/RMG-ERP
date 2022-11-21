@@ -724,13 +724,20 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('selected-booking-info', 'PIController@selectedBook');
 	Route::get('pi-wise-files/{id}', 'PIController@piFile');
 	Route::post('pi-wise-files-store', 'PIController@piFileStore');
-	Route::get('manual-pi', 'PIController@manual_pi');
-	Route::get('manual-pi-get-item', 'PIController@getItem');
-	Route::post('selected-manual-pi-item-booking', 'PIController@seletedItem');
-	Route::post('selected-manual-pi-group-item-booking', 'PIController@seletedGroupItem');
-	Route::post('manual-pi-booking', 'PIController@manual_pi_store');
+	// Route::get('manual-pi', 'PIController@manual_pi');
+
+	// Route::post('selected-manual-pi-item-booking', 'PIController@seletedItem');
+	// Route::post('selected-manual-pi-group-item-booking', 'PIController@seletedGroupItem');
+	// Route::post('manual-pi-booking', 'PIController@manual_pi_store');
 	Route::post('common-pi-booking', 'PIController@commonStore');
 
+});
+
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+    Route::get('manual-pi', 'ManualPIController@create');
+    Route::get('manual-pi-order-get-item', 'ManualPIController@getItem');
+    Route::post('selected-order-item-manual-pi', 'ManualPIController@seletedItem');
+    Route::post('manual-pi-store', 'ManualPIController@store');
 });
 
 //Costing History

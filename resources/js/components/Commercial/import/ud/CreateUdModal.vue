@@ -51,7 +51,7 @@
             </button>
           </div>
           <UdContent v-if="UdContent" :filesUd="UdData" @sendBtbId="sendBtbIdToUdlist"  :piInfo="detailsInfo" :gmtQty="gmt_qty"/>
-          <FocContent v-if="FocContent" :invoiceNo="focData" @sendFocId="sendFocIdToFocInfo" :focInfo="checkedFocInfo" :focQty="focQty"/>
+          <FocContent v-if="FocContent" :catItemInfo="itemData" :uomInfo="uomData" :invoiceNo="focData"  :focInfo="checkedFocInfo" :focQty="focQty"/>
           
           <div class="modal-footer">
             
@@ -67,7 +67,7 @@
         </div>
       </div>
     </div>
-    <FocItemInfoModal v-if="FocItemInfoModal" :focInfo="focInfo" @hideFocInfoModal="FocItemInfoModal = false" @sendFocItems="setFocItem" @totalFocQty="setFocQty"/>
+    
       <!--Add Ud Modal End -->
     </div>
   </template>
@@ -75,13 +75,12 @@
   <script>
     import FocContent from './CreateFocContent';
     import UdContent from './CreateUdContent';
-    import FocItemInfoModal from './FocItemInfoModal';
+
   export default {
     name: "CreateUdModal",
     components: {
       UdContent,
-      FocContent,
-      FocItemInfoModal
+      FocContent
     },
     data() {
       return {
@@ -89,7 +88,6 @@
         change_ud_to_foc:true,
         UdContent:true,
         FocContent:false,
-        FocItemInfoModal:false,
         fields: {
           ud_no:'' ,
           ud_date:'' ,
@@ -103,6 +101,8 @@
         file_id: "",
         UdData:[],
         focData:[],
+        itemData:[],
+        uomData:[],
         focInfo:[],
         checkedFocInfo:[]
     
@@ -136,6 +136,8 @@
               .then((response) => {
                 
                 this.focData = response.data.foc_info;
+                this.itemData = response.data.item_info;
+                this.uomData = response.data.uom;
                 
               })
               .catch((error) => {
@@ -153,20 +155,7 @@
         sendBtbIdToUdlist(btbMasterId){
           this.$emit('getBtbId',btbMasterId)
         },
-        sendFocIdToFocInfo(focId){
-          axios.get(`/commercial/import/ud/get_child_foc_info/${focId}`)
-          .then((response) => {
-
-              this.focInfo = response.data.foc_child_info;
-              console.log(this.focInfo)
-              this.FocItemInfoModal = true;
-              
-          })
-          .catch((error) => {
-          console.log(error);
-          this.errors = true;
-          });
-        },
+        
         setFocItem(foc_info){
           this.checkedFocInfo = foc_info;
         },

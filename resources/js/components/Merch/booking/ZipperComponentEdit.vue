@@ -279,11 +279,11 @@ export default {
         submitForm()
         {
             let flag = 0;
-            if(!this.comsumptionFlag){
+            if(this.comsumptionFlag){
                 $.notify("The booking consumption can't exceed the unit consumption!", 'error');
                 flag = 1;
             }
-            if(!this.priceFlag){
+            if(this.priceFlag){
                 $.notify("The booking price can't exceed the unit price!", 'error');
                 flag = 1;
             }
@@ -498,6 +498,7 @@ export default {
             // console.log('bk_value = '+this.bookingValue);
             if (parseFloat(total_bk_consumption).toFixed(4) > parseFloat(order_consumption).toFixed(4)) {
                 this.comsumptionFlag = true;
+                // console.log(total_bk_consumption+' > '+order_consumption);
                     // $.notify("Total booking consumption must be less than or equal to total unit consumption!", "error");
             }else{
                 this.comsumptionFlag = false;

@@ -14,7 +14,7 @@ Vue.component('merch-supplier', require('./../components/Merch/setup/supplier/In
 
 Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').default);
 Vue.component('pi-edit', require('./../components/Merch/pi/Edit.vue').default);
-// Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
+Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
 
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);

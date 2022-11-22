@@ -295,13 +295,13 @@
                         class: "custom-header",
                     },
                     {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
+                        text: "GRN No",
+                        value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
-                        sortable: false,
                     },
+
                     {
                         text: "Expense Head",
                         value: "expense_head",
@@ -317,6 +317,14 @@
                         divider: true,
                     },
                     {
+                        text: "Bill Type",
+                        value: "bill.bill_type",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Bill Date",
                         value: "bill_of_date",
                         align: "center",
@@ -324,27 +332,19 @@
                         divider: true,
                     },
                     {
+                        text: "Supplier",
+                        value: "transport_name.transport_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Invoice",
                         value: "invoice",
                         align: "center",
                         filterable: true,
                         divider: true,
-                    },
-                    {
-                        text: "GRN No",
-                        value: "id",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
                     },
                     {
                         text: "Amount",
@@ -514,7 +514,6 @@
                 this.viewDialog = true;
             },
             confirmBillRecieve(data, k) {
-                
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.head_code = data.expense_head;
                 this.fieldsConfirm.cost_center = data.cost_center;

@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
                     <button class="btn btn-primary btn-sm" @click="addUd"><i class="las la-plus-circle"></i> Add New Ud</button>
-                    <button class="btn btn-success btn-sm" @click="addFoc"><i class="las la-plus-circle"></i> Add New Foc</button>
+                    <!-- <button class="btn btn-success btn-sm" @click="addFoc"><i class="las la-plus-circle"></i> Add New Foc</button> -->
                 </div>
                 <v-app>
                     <v-main>
@@ -163,20 +163,21 @@
     <!--Pi Info Start -->
     <PiItemInfoModal v-if="PiItemInfoModal"   @hidePiInfoModal="PiItemInfoModal = false"  :piInfo="piData" @sendPiItems="setPiItems" @totalGmtQty="sendGmtQty"/>
     <!-- Pi Info Modal End-->
-    <FocModal v-if="FocModal" :item="focData" @hideModal="FocModal = false"  />
+    
     </div>
 </template>
 
 <script>
-  import FocModal from './FocModal';
+
   import CreateUdModal from './CreateUdModal';
+  import CreateUdAmendModal from './CreateUdAmendModal';
   import PiItemInfoModal from './PiItemInfoModal';
   
 export default {
     name: "UdList",
     components: {
-      FocModal,
       CreateUdModal,
+      CreateUdAmendModal,
       PiItemInfoModal
     },
     data() {
@@ -288,25 +289,7 @@ export default {
           this.CreateUdModal= true;
             
         },
-        addFoc(){
-          this.FocModal= true;
-          axios({
-              url: '/commercial/import/ud/get_foc_info',
-              method: 'post',
-             
-            })
-          .then((response) => {
-            
-            this.focData = response.data.foc_info;
-            
-          })
-          .catch((error) => {
-            console.log(error);
-            this.errors = true;
-          });
-
-
-        },
+        
         
       searchPI(btb_master_id) {          
         this.PiItemInfoModal = true;
@@ -330,6 +313,19 @@ export default {
         },
         sendGmtQty(gmtQty){
           this.garment_qty = gmtQty;
+        },
+        amendUd(item_id){
+
+            axios.get(`/commercial/import/ud/amendment/${item_id}`)
+            .then((response) => {
+            // this.piData = response.data;
+            // console.log(this.piData);
+            })
+            .catch((error) => {
+            console.log(error);
+            this.errors = true;
+            });
+            
         }
       },
     

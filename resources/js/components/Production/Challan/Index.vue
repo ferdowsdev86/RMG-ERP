@@ -155,6 +155,7 @@
                 <ViweModal
                     v-if="viewModal"
                     :data="viewData"
+                    :challan_id="viewChallanId"
                     @hideModal="viewModal = false"
                 />
                 <!-- end view -->
@@ -169,6 +170,7 @@
                 <EditModal
                     v-if="editModal"
                     :data="editData"
+                    :challan_id = "editChallanId"
                     @hideModal="editModal = false"
                 />
                 <!-- end edit -->
@@ -191,6 +193,8 @@ export default {
     },
     data() {
         return {
+            viewChallanId: null,
+            editChallanId: null,
             viewModal: false,
             viewData: {},
             createModal: false,
@@ -299,30 +303,32 @@ export default {
                 .includes(this.filterPoNOInput.toLowerCase());
         },
         create() {
-            axios.get("/production/challan/list/create").then((response) => {
-                if (response.data.type === "success") {
-                    this.createData = response.data.value;
-                } else {
-                    this.createData = [];
-                }
-                this.createModal = true;
-            });
+            // axios.get("/production/challan/list/create").then((response) => {
+            //     if (response.data.type === "success") {
+            //         this.createData = response.data.value;
+            //     } else {
+            //         this.createData = [];
+            //     }
+            // });
+            this.createModal = true;
         },
         edit(challan_id) {
-            let self = this;
-            this.editData = [];
-            try {
-                axios
-                    .get("/production/challan/list/" + challan_id + "/edit")
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.editData = response.data;
-                            self.editModal = true;
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
-            }
+            this.editChallanId = challan_id;
+            this.editModal = true;
+            // let self = this;
+            // this.editData = [];
+            // try {
+            //     axios
+            //         .get("/production/challan/list/" + challan_id + "/edit")
+            //         .then((response) => {
+            //             if (response.data.type === "success") {
+            //                 this.editData = response.data;
+            //                 self.editModal = true;
+            //             }
+            //         });
+            // } catch (e) {
+            //     console.log(e);
+            // }
         },
         deleteChallan(challan_id, index) {
             if (confirm("are you sure?"))
@@ -337,6 +343,10 @@ export default {
                     });
         },
         view(challan_id) {
+            this.viewChallanId = challan_id;
+
+            this.viewModal = true;
+
             let self = this;
             this.viewData = [];
             try {

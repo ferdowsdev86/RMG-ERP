@@ -250,8 +250,8 @@
             </div>
         </div>
         <!-- End:: Edit Dialog Modal -->
-        <!-- Start :: View Dialog Modal -->
-        <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+         <!-- Start :: View Dialog Modal -->
+         <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -273,10 +273,10 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeList[fieldsEdit.bill_receive_type]: "" }}</td>
+                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeViewList[fieldsEdit.bill_receive_type]: "" }}</td>
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
-                                            <td>{{ fieldsEdit.supplier ? transportNameList[fieldsEdit.supplier]: "" }}</td>
+                                            <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
                                             <td>{{ fieldsEdit.invoice }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>

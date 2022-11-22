@@ -70490,7 +70490,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeViewList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameViewList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
   }, [_c("tbody", [_c("tr", [_c("td", {
     attrs: {
@@ -223645,181 +223645,63 @@ var render = function render() {
     staticClass: "las la-print"
   })])])])]), _vm._v(" "), _c("h4", {
     staticClass: "text-center"
-  }, [_vm._v("\n                        Fabric Inventory & Inspection Status Report\n                    ")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "report-gsp-fixed",
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("table", {
-    staticClass: "table table-borderless table-sm"
-  }, [_vm.data.master_data != null ? _c("tbody", [_c("tr", [_c("td", [_c("b", [_vm._v("Rcvd Date: ")]), _vm._v(_vm._s(_vm.data.master_data.receive_date) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Item: ")]), _vm._v(_vm._s(_vm.data.master_data.item) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Buyer Name: ")]), _vm._v(_vm._s(_vm.data.master_data.b_shortname) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Package: ")]), _vm._v(_vm._s(_vm.data.master_data.package_qty) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Invoice No: ")]), _vm._v(_vm._s(_vm.data.master_data.inv_no) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Fabric Construction: ")]), _vm._v(_vm._s(_vm.data.master_data.construction) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("File #: ")]), _vm._v(_vm._s(_vm.data.master_data.file_no) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("b", [_vm._v("Fabric Content: ")]), _vm._v(_vm._s(_vm.data.master_data.construction) + "\n                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_c("b", [_vm._v("Supplier: ")]), _vm._v(_vm._s(_vm.data.master_data.sup_name) + "\n                                        ")]), _vm._v(" "), _c("td")])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "table-responsive"
-  }, [_c("table", {
-    staticClass: "table table-bordered table-sm"
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm.data.child_data.length == 0 ? _c("tr", [_vm._m(1)]) : _vm._e(), _vm._v(" "), _vm._l(_vm.data.child_data, function (item, key) {
-    return _c("tr", {
-      key: key
-    }, [_c("td", [_vm._v("\n                                                " + _vm._s(_vm.data.master_data.stl_no) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.roll_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_yds))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lot_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.act_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.before_wash_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.length_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_2))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.width_3))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.avg_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_length))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_width))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shrinkage_group))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.shade))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.remarks))])]);
-  })], 2)])])])])])])])])]);
+  }, [_vm._v("\n                        Fabric Inventory & Inspection Status Report\n                        " + _vm._s(_vm.data) + "\n                    ")]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._m(0)])])])])]);
 };
 
 var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("thead", [_c("tr", [_c("th", {
+  return _c("div", {
+    staticClass: "report-gsp-fixed",
     attrs: {
-      scope: "col",
-      colspan: "5",
-      rowspan: "2"
+      id: "printArea"
     }
-  }, [_vm._v("STORE")]), _vm._v(" "), _c("th", {
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_c("thead", [_c("tr", {
+    staticClass: "success"
+  }, [_c("th", {
     attrs: {
-      scope: "col",
-      rowspan: "2"
+      width: "5%"
     }
-  }, [_vm._v("CUTTING")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("SL.")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      colspan: "2",
-      rowspan: "2"
+      width: "10%"
     }
-  }, [_vm._v("STORE")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      colspan: "12"
+      width: "10%"
     }
-  }, [_vm._v("QUALITY")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      rowspan: "2"
+      width: "10%"
     }
-  }, [_vm._v("CAD")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      rowspan: "2"
+      width: "10%"
     }
-  }, [_vm._v("QUALITY")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      rowspan: "2"
+      width: "10%"
     }
-  })]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      colspan: "2"
+      width: "10%"
     }
-  }, [_vm._v("Before Wash")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col",
-      colspan: "10"
+      width: "10%"
     }
-  }, [_vm._v("After Wash")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v("Total Price")]), _vm._v(" "), _c("th", {
     attrs: {
-      scope: "col"
+      width: "10%"
     }
-  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Invoice Roll")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Factory Roll No.")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Invoice Yds")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("LOT")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Invoice width")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Actual Width")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Length")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Width")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Length-1")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Length-2")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Length-3")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Width-1")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Width-2")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Width-3")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Average  Length")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Average width")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Shrinkage Length %")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Shrinkage Width %")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Shrinkage  Group")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Shade")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Remarks")])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    attrs: {
-      colspan: "23"
-    }
-  }, [_c("p", {
-    staticClass: "text-center"
-  }, [_vm._v("\n                                                    No Data Found!\n                                                ")])]);
+  }, [_vm._v("Booking Status")])])]), _vm._v(" "), _c("tbody")])])])]);
 }];
 render._withStripped = true;
 

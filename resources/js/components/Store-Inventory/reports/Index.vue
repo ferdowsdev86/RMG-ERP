@@ -43,7 +43,7 @@
                         <div class="report_format_section">
                             <hr />
 
-                            <div class="form-group has-float-label select-search-group capitalize has-required">
+                            <div  v-if="fields.report_type != 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.challans"
                                     :options="challans"
                                     :filterable="false"
@@ -63,9 +63,9 @@
                                     :options="order_list"
                                     :filterable="false"
                                     @search="onSearchOrder"
-                                    label="order_no"
+                                    label="order_code"
                                     :reduce="(order) => order.order_id"
-                                    placeholder="Type To Search Challan No. ...">
+                                    placeholder="Type To Search Order No. ...">
                                     <template slot="no-options"
                                         >Type To Search Order No.
                                         ...</template>
@@ -77,9 +77,9 @@
                                     :options="po_list"
                                     :filterable="false"
                                     @search="onSearchPO"
-                                    label="order_no"
+                                    label="po_no"
                                     :reduce="(po) => po.po_id"
-                                    placeholder="Type To Search Challan No. ...">
+                                    placeholder="Type To Search PO No. ...">
                                     <template slot="no-options"
                                         >Type To Search PO No.
                                         ...</template>
@@ -178,6 +178,7 @@
         </div>
 
         <div class="report-section" id="report-section-container">
+           
             <router-view
                 :key="$route.path"
                 :attributes="attributes"
@@ -222,6 +223,8 @@ export default {
                 unit:{'show':false},
             },
             challans: [],
+            order_list: [],
+            po_list: [],
             dialog:false,
             fields: {
                 report_type: "four_point_inspection",
@@ -246,10 +249,10 @@ export default {
                     key: "Four Point Inspection",
                     value: "four_point_inspection",
                 },
-                // {
-                //     key: "Order Status",
-                //     value: "order_status",
-                // },
+                {
+                    key: "Order Status",
+                    value: "order_status",
+                },
             ],
         };
     },
@@ -318,6 +321,7 @@ export default {
             let data = $.param(this.fields);
             let flag = true;
             let message = '';
+          
             // if(this.fields.report_type == 'four_point_inspection')
             // {
                 if(!this.fields.challans){
@@ -330,13 +334,15 @@ export default {
             //         message = "Challan No required!";
             //     }
             // }
-
+           
             if (flag) {
+              
                 this.reportShow = true;
                 this.$router.push({
                     name: "filterStoreInventoryReport",
                     params: { report_type: data },
                 });
+            
             }else{
                 $.notify(message, "error");
             }
@@ -350,7 +356,6 @@ export default {
             this.fields.from_date = "";
             this.fields.to_date = "";
             this.availableColumn = this.fields.columns;
-
         },
         setFromDate() {
             if (this.fields.from_date) {
@@ -397,14 +402,33 @@ export default {
                     loading(false);
                 });
         },
+        onSearchPO(search, loading) {
+
+            loading(true);
+            axios
+                .get(
+                    `/store_inventory/reports/po-search?search_text=${search}`
+                )
+                .then((response) => {
+                    this.po_list = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+
+        },
         onSearchOrder(search, loading) {
             loading(true);
             axios
                 .get(
-                    `/store_inventory/reports/invoices?search_text=${search}`
+                    `/store_inventory/reports/order-search?search_text=${search}`
                 )
                 .then((response) => {
-                    this.challans = response.data;
+                    this.order_list = response.data;
                 })
                 .catch((error) => {
                     console.log(error);

@@ -14,7 +14,7 @@ Vue.component('merch-supplier', require('./../components/Merch/setup/supplier/In
 
 Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').default);
 Vue.component('pi-edit', require('./../components/Merch/pi/Edit.vue').default);
-// Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
+Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
 
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);
@@ -28,6 +28,8 @@ Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierSha
 Vue.component('size-measurement', require('./../components/Merch/setup/SizeMeasurement.vue').default);
 Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue').default);
 Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.vue').default);
+Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
+
 
 
 

@@ -471,7 +471,9 @@ class BookingPiService
                                                 'total_bk_price' => $value->total_booking_price,
                                                 'bk_value' => $value->booking_value,
                                                 'teeth_color' => $value->teeth_color,
+                                                'teeth_color_reference' => $value->teeth_color_reference,
                                                 'puller_color' => $value->puller_color,
+                                                'puller_color_reference' => $value->puller_color_reference,
                                                 'pi_unit_consumption' => $value->pi_unit_consumption,
                                                 'pi_qty' => $value->pi_qty,
                                                 'pi_price' => $value->pi_price,
@@ -758,7 +760,7 @@ class BookingPiService
                 }else if(isset($bookingdetails->hs_code) && $bookingdetails->hs_code != ''){
                     $hsCode = $bookingdetails->hs_code;
                 }
-                
+
                 foreach($bookingdetails->orderDetails as $bookItemdetails){
 
                     $bookingdetail = $bookItemdetails->orderBom;
@@ -952,7 +954,7 @@ class BookingPiService
                                 'pi_value' => $value['pi_value'],
                                 'updated_at' => date('Y-m-d H:i:s')
                             ]);
-                            
+
                         }
 
                     }
@@ -1202,27 +1204,29 @@ class BookingPiService
                 ->select('stl_id', 'clr_id')
                 ->get()
                 ->groupBy('stl_id', true);
-
-
-
+            $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $booking_master->mr_buyer_b_id)->get()->keyBy('item_id');
             $booking_supplier_id = $booking_master->booking_supplier_id;
             $getColor = $color;
             $bookItems = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($booking_details,$zipper_details,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $booking_master, $styleColor){
+            ->map(function($s)use($booking_details,$zipper_details,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $booking_master, $styleColor, $byrItems){
 
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
                 $b->total_value = number_format((float)$s->sum('precost_value'), 2, '.', '');;
                 $b->precost_req_qty = number_format((float)$s->sum('precost_req_qty'), 4, '.', '');
+                if($b->uom == 'Gross'){
+                    $b->precost_unit_price = number_format((float)$b->precost_unit_price * 144, 4, '.', '');
+                    $b->precost_req_qty = number_format((float)$b->precost_req_qty / 144, 4, '.', '');
+                }
                 $b->garments_qty = $s->sum('garments_qty')??0;
                 $b->booking_qty = $b->precost_req_qty;
-                $b->total_booking_value = 0;//Arman
-                $b->total_booking_qty = 0;//Arman
+                $b->total_booking_value = 0;
+                $b->total_booking_qty = 0;
 
                 unset($b->item_group);
 
-                $b->orderDetails = collect($s)->map(function($bd)use($booking_details,$zipper_details,$poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id, $booking_master, $styleColor){
+                $b->orderDetails = collect($s)->map(function($bd)use($booking_details,$zipper_details,$poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id, $booking_master, $styleColor,$byrItems){
 
                     $bd_data = (object)[];
                     $rowspan = 1;
@@ -1230,6 +1234,18 @@ class BookingPiService
                     $bd->total_price = number_format((float)$bd->precost_unit_price * $bd->unit_consumption, 4, '.', '');
                     if($booking_master->category == 'Assort' && ($bd->depends_on == '0' || $bd->depends_on == '')){
                         $bd->booking_qty = $bd->booking_quantity;
+                    }
+                    if($bd->uom == 'Gross'){
+                        $bd->precost_unit_price = number_format((float)$bd->precost_unit_price * 144, 4, '.', '');
+                        $bd->precost_req_qty = number_format((float)$bd->precost_req_qty / 144, 4, '.', '');
+                        $bd->booking_qty = number_format((float)$bd->precost_req_qty, 2, '.', '');
+                    }else{
+                        $bd->booking_qty = round($bd->precost_req_qty);
+                    }
+                    $bd->increase_status = isset($byrItems[$bd->mr_cat_item_id])?1:0;
+                    $bd->buyer_items = [];
+                    if($bd->increase_status == 1){
+                        $bd->buyer_items = json_decode($byrItems[$bd->mr_cat_item_id]->qty_seg);
                     }
                     $bd->total_booking_price = $bd->total_price;
                     $bd->total_pi_price = $bd->total_price;
@@ -1298,7 +1314,7 @@ class BookingPiService
                                 return $pza;
                             });
                             if($bd->depends_on == 2){
-                                $bd_data->poSize = $this->poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id);
+                                $bd_data->poSize = $this->poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems);
                             }
                         }else{
                             $poSizeData = [];
@@ -1306,7 +1322,7 @@ class BookingPiService
                         }
 
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements){
+                            ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements, $byrItems){
 
 
                                 $cs = (object)[];
@@ -1342,11 +1358,15 @@ class BookingPiService
                                 $cs->thread_brand = '';
                                 $cs->po_id =  $cns[0]->po_id;
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
-                                $cs->req_qty = (int) round($cs->qty * $bd->unit_consumption);
+                                if($bd->uom == 'Gross'){
+                                    $cs->req_qty = number_format((float)($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0))/144,2, '.', '');
+                                }else{
+                                    $cs->req_qty = (int) round($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0));
+                                }
 
                                 $cs->booking_qty = $bdetails ? $bdetails->qty : 0;
                                 $cs->bk_qty = $cs->booking_qty;
-                                $cs->booking_max_qty = (int) round($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0));
+                                $cs->booking_max_qty = $cs->req_qty;
                                 $cs->booking_consumption = $bdetails ? number_format($bdetails->unit_consumption, 4, '.', '') : 0;
                                 $cs->bk_unit_consumption = $cs->booking_consumption;
                                 $cs->booking_unit_price = $bdetails ? number_format($bdetails->price, 4, '.', '') : 0;
@@ -1440,7 +1460,7 @@ class BookingPiService
 
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
 
-                                    $poSizeGroup =  $this->poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $cs->clr_id);
+                                    $poSizeGroup =  $this->poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $cs->clr_id);
                                 }
                                 if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
 
@@ -1599,12 +1619,24 @@ class BookingPiService
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
-                        $bd_data->total_pi_req_qty = $bd_data->total_book_req_qty;
+                        
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
                         $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
                         $bd_data->total_pi_value = $bd_data->total_book_value;
+                        if($bd->uom == 'Gross' && in_array($bd->depends_on, [0])){
+                            $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty/144, 2, '.', '');
+                            $bd_data->total_book_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
+                            $bd_data->total_book_value = number_format((float)$bd_data->total_book_req_qty *$bd->precost_unit_price, 2, '.', '');
+                            $bd_data->total_req_value = number_format((float)$bd_data->total_req_qty *$bd->precost_unit_price, 2, '.', '');
+                            $bd_data->total_book_max_req_qty = number_format((float)$bd_data->total_book_max_req_qty/144, 2, '.', '');
+                        }else if($bd->uom == 'Gross'){
+                            $bd_data->total_book_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
+                            $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty, 2, '.', '');
+                            $bd_data->total_book_max_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
+                        }
+                        $bd_data->total_pi_req_qty = $bd_data->total_book_req_qty;
                         // dd($bd_data);
                     }else{
                         $bd_data->total_req_qty =  $bd->booking_quantity;
@@ -1641,92 +1673,113 @@ class BookingPiService
     }
 
 
-    public function poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $clrId = null)
+    public function poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $clrId = null)
     {
         return collect($poSizeData)->groupBy('size_name', true)
-                ->map(function ($q, $k) use($booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $clrId){
-                    $ps = (object)[];
-                    $pzs = array_values($q->toArray());
-                    $ps->size_name = $k;
-                    if($bd->depends_on == '3'){
-                        $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('size_id',$pzs[0]->mr_product_size_id)->where('crl_id', $clrId)->first();
-                    }else{
-                        $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('size_id',$pzs[0]->mr_product_size_id)->first();
-                    }
-                    
-                    if($bdetails)
+        ->map(function ($q, $k) use($booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $clrId, $byrItems){
+            $ps = (object)[];
+            $pzs = array_values($q->toArray());
+            $ps->size_name = $k;
+            if($bd->depends_on == '3'){
+                $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('size_id',$pzs[0]->mr_product_size_id)->where('crl_id', $clrId)->first();
+            }else{
+                $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('size_id',$pzs[0]->mr_product_size_id)->first();
+            }
+
+            if($bdetails)
+            {
+                $ps->size_length = $bdetails ? $bdetails->size_length : '';
+            }else{
+
+                $style_reference = DB::table('mr_style')->where('stl_id',$bd->mr_style_stl_id)->value('stl_product_name');
+                if($style_reference)
+                {
+                    $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                    if(!$measurement)
                     {
-                        $ps->size_length = $bdetails ? $bdetails->size_length : '';
-                    }else{
-
-                        $style_reference = DB::table('mr_style')->where('stl_id',$bd->mr_style_stl_id)->value('stl_product_name');
-                        if($style_reference)
-                        {
-                            $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
-                            if(!$measurement)
-                            {
-                                $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
-                            }
-                            if(!$measurement)
-                            {
-                                $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
-                            }
-                            if($bd->item_name == 'Hidden Zipper')
-                            {
-                                $ps->size_length = $measurement ? $measurement->additional_measurement : '';
-                            }else{
-                                $ps->size_length = $measurement ? $measurement->measurement : '';
-                            }
-                        }else{
-                            $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
-                            if(!$measurement)
-                            {
-                                $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
-                            }
-                            if($bd->item_name == 'Hidden Zipper')
-                            {
-                                $ps->size_length = $measurement ? $measurement->additional_measurement : '';
-                            }else{
-                                $ps->size_length = $measurement ? $measurement->measurement : '';
-                            }
-                        }
+                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                     }
+                    if(!$measurement)
+                    {
+                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                    }
+                    if($bd->item_name == 'Hidden Zipper')
+                    {
+                        $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                    }else{
+                        $ps->size_length = $measurement ? $measurement->measurement : '';
+                    }
+                }else{
+                    $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                    if(!$measurement)
+                    {
+                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                    }
+                    if($bd->item_name == 'Hidden Zipper')
+                    {
+                        $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                    }else{
+                        $ps->size_length = $measurement ? $measurement->measurement : '';
+                    }
+                }
+            }
 
-                    $ps->details_id =  $bdetails ?  $bdetails->id : '';
-                    $ps->tex_count = '';
-                    $ps->thread_brand = '';
-                    $ps->po_id = $pzs[0]->po_id;
-                    $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
-                    $ps->qty = $bdetails ? $bdetails->garment_qty : collect($q)->sum('qty');
-                    $ps->req_qty = (int) round($ps->qty * $bd->unit_consumption);
+            $ps->details_id =  $bdetails ?  $bdetails->id : '';
+            $ps->tex_count = '';
+            $ps->thread_brand = '';
+            $ps->po_id = $pzs[0]->po_id;
+            $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
+            $ps->qty = $bdetails ? $bdetails->garment_qty : collect($q)->sum('qty');
+            $ps->req_qty = (int) round($ps->qty * $bd->unit_consumption);
 
-                    $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
-                    $ps->booking_consumption = $bdetails ? $bdetails->unit_consumption : 0;
-                    $ps->bk_unit_consumption = $ps->booking_consumption;
-                    $ps->booking_qty = $bdetails ? $bdetails->qty : 0;
-                    $ps->bk_qty = $ps->booking_qty;
-                    $ps->booking_price = $bdetails ? $bdetails->price : 0;
-                    $ps->price_variation = $b->total_price - ($ps->booking_price *  $ps->booking_consumption);
-                    $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 2, '.', '');
+            $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+            $ps->booking_consumption = $bdetails ? $bdetails->unit_consumption : 0;
+            $ps->bk_unit_consumption = $ps->booking_consumption;
+            $ps->booking_qty = $bdetails ? $bdetails->qty : 0;
+            $ps->bk_qty = $ps->booking_qty;
+            $ps->booking_price = $bdetails ? $bdetails->price : 0;
+            $ps->price_variation = $b->total_price - ($ps->booking_price *  $ps->booking_consumption);
+            $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 2, '.', '');
 
-                    $ps->booking_qty_status = false;
-                    $ps->unit_consumption_status = false;
-                    $ps->booking_price_status = false;
-                    // additional info
+            $ps->booking_qty_status = false;
+            $ps->unit_consumption_status = false;
+            $ps->booking_price_status = false;
+            // additional info
 
-                    $ps->booking_unit_price = $bdetails ? $bdetails->price : 0;
-                    $ps->bk_unit_price = $ps->booking_unit_price;
-                    $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
-                    $ps->booking_max_qty = (int) round($ps->booking_consumption * $ps->qty);
-                    $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_price, 2, '.', '');
-                    $ps->req_value = $ps->total_value;
-                    $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_price, 2, '.', '');
-                    $ps->bk_value = $ps->booking_value;
-                    $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
-                    // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;
-                    $ps->teeth_color = $bdetails ? $bdetails->teeth_color : '';
-                    $ps->puller_color = $bdetails ? $bdetails->puller_color : '';
-                    return $ps;
-                })->sortBy('size_name')->values();
+            $ps->booking_unit_price = $bdetails ? $bdetails->price : 0;
+            $ps->bk_unit_price = $ps->booking_unit_price;
+            $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
+            $ps->req_qty = (int) round($ps->booking_consumption * $ps->qty);
+            if($b->uom == 'Gross'){
+                $ps->req_qty = number_format((float)($ps->unit_consumption * $ps->qty) / 144, 2, '.', '');
+            }
+            if(isset($byrItems[$bd->mr_cat_item_id])){
+                
+                $qtySeq = json_decode($byrItems[$bd->mr_cat_item_id]->qty_seg);
+                
+                foreach ($qtySeq as $key => $value) {
+                    $toQty = $value->to_qty != null?$value->to_qty:100000;
+                    if ( in_array((float)$ps->req_qty, range((float)$value->form_qty,(float)$toQty)) ) {
+                        $ps->req_qty = (float)$ps->req_qty + (float)$value->extra_qty;
+                        break;
+                    }
+                }
+            }
+            $ps->booking_max_qty = $ps->req_qty;
+            $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_price, 2, '.', '');
+            $ps->req_value = $ps->total_value;
+            $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_price, 2, '.', '');
+            $ps->bk_value = $ps->booking_value;
+            $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
+            // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;
+            if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper')
+                {
+                $ps->teeth_color = $bdetails ? $bdetails->teeth_color : '';
+                $ps->teeth_color_reference = $bdetails ? $bdetails->teeth_color_reference : '';
+                $ps->puller_color = $bdetails ? $bdetails->puller_color : '';
+                $ps->puller_color_reference = $bdetails ? $bdetails->puller_color_reference : '';
+            }
+            return $ps;
+        })->sortBy('size_name')->values();
     }
 }

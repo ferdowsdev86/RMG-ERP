@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-        <title>Document</title>
+        <title>Thread Excel Report</title>
     </head>
     <body>
         <table class="table table-bordered" style="width: 100%;">
@@ -115,7 +115,7 @@
                 <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
                 @endif
                 <td style="font-size: 11px; border: 1px solid black;">{{ $details->remarks??'' }}</td>
-                <td style="font-size: 11px; border: 1px solid black;">{{ $details->brand??'' }}</td>
+                <td style="font-size: 11px; border: 1px solid black;">{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>
                 <td style="font-size: 11px; border: 1px solid black;">{{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}</td>
                 <td style="font-size: 11px; border: 1px solid black;">{{ $details->unit_consumption??0 }}</td>
                 {{--

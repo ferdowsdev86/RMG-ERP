@@ -1782,8 +1782,10 @@ class ReportBuilderController extends Controller
                     $rQty = $q[$x]->r_qty??0;
                     $orders = $getOrders[$ukey][$bkey]??[];
                     // $bId = $q[$x]->b_id??'';
-                    $bId = $q[$x]->b_id??$bryShortCode[$bkey];
-
+                    // $bId = $q[$x]->b_id??$bryShortCode[$bkey];
+                    $obId = $bryShortCode[$bkey]??'';
+                    $bId = $q[$x]->b_id??$obId;
+                    
                     if(count($orders) > 0){
                         $ordQty = (collect($orders)->where('monthyear', $x)->sum('order_qty') ?? 0);
                         $ordSah = round(collect($orders)->where('monthyear', $x)->sum('order_sah') ?? 0);

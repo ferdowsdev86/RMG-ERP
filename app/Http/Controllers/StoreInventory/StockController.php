@@ -70,24 +70,20 @@ class StockController extends Controller
     }
     public function stockQty(Request $request)
     {
-        //
-       // dd($request->order_id,$request->item_id);
-       $collection  =StInventory::where('order_id',$request->order_id)
-        ->where('item_id',$request->item_id)
-        ->where('remaining_qty', '<>' , 0)
-        ->where('remaining_qty', '<>' , null);
+        $data['value']  = DB::table('mbm_store_inventory.st_inventory as a')
+            ->leftJoin('mbm_store_inventory.st_warehouse as b', 'a.ware_house_id', 'b.id')
+            ->leftJoin('mbm_store_inventory.st_bin as c', 'a.bin_id', 'c.id')
+            ->leftJoin('mbm_store_inventory.st_inspection_fabric as d', 'a.roll', 'd.roll_no')
+            ->leftJoin('mr_material_color as e', 'a.clr_id', 'e.clr_id')
+            ->where('a.order_id',$request->order_id)
+            ->where('a.item_id',$request->item_id)
+            ->where('a.remaining_qty', '<>' , 0)
+            ->where('a.remaining_qty', '<>' , null)
+            ->select('a.*', 'b.name as warehouse_name', 'c.name as bin_name','d.shade','e.clr_name')
+            ->get();
       
-        $data['sum']= $collection->sum('remaining_qty');
-        $collection = $collection->get();
-
-        $data['value'] = $collection->map(function ($item, $key) { 
-          
-            $bin = Bin::pluck("name", "id");
-            $item->bin_name = $item->bin_id ? $bin[(int) $item->bin_id]: "";
-            $item->bin_sum = $item->bin_id ? $bin[(int) $item->bin_id]: "";
-            return $item;
-        });
-       
+        $data['sum']= $data['value']->sum('remaining_qty');
+        
         return response()->json($data);
        
        

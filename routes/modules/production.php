@@ -1,7 +1,7 @@
 <?php
 
-Route::group(['prefix' => 'production'], function(){
-    Route::group(['namespace' => 'Production'], function(){
+Route::group(['prefix' => 'production'], function () {
+    Route::group(['namespace' => 'Production'], function () {
 
         Route::get('/reports/builder', 'DashboardController@search');
         Route::get('/', 'DashboardController@index');
@@ -10,32 +10,35 @@ Route::group(['prefix' => 'production'], function(){
         Route::post('/export-invoice/challan-upload', 'ExportInvoiceController@challan_upload');
 
         // operation
-        Route::group(['prefix' => 'operation','namespace' => 'Operation'], function(){
+        Route::group(['prefix' => 'operation', 'namespace' => 'Operation'], function () {
             Route::resource('/daily-production', 'DailyProduction');
             Route::get('/production-unit-date-wise', 'DailyProduction@getProDate');
         });
     });
 
-    Route::group(['prefix' => 'packing','namespace' => 'Commercial\Export\Packing'], function(){
+    Route::group(['prefix' => 'packing', 'namespace' => 'Commercial\Export\Packing'], function () {
         Route::resource('entry', PackingController::class);
         Route::get('getPackingPoData', 'PackingController@getPoData');
         Route::get('list', 'PackingController@list');
         Route::post('uploadFiles', 'PackingController@uploadFiles');
-	    Route::get('downloadFile/{id}', 'PackingController@download');
-	    Route::delete('deleteFile/{id}', 'PackingController@deleteFile');
-	    Route::get('edit/{id}', 'PackingController@editPacking');
-	    Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
-	    Route::get('view/{packing_no}', 'PackingController@viewPacking');
+        Route::get('downloadFile/{id}', 'PackingController@download');
+        Route::delete('deleteFile/{id}', 'PackingController@deleteFile');
+        Route::get('edit/{id}', 'PackingController@editPacking');
+        Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
+        Route::get('view/{packing_no}', 'PackingController@viewPacking');
         Route::post('sent_to_commercial/{packing_no}', 'PackingController@sent_to_commercial');
-    }); 
-    Route::group(['prefix' => 'challan','namespace' => 'Production\Challan'], function(){
+    });
+    Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
         Route::resource('list', ChallanController::class);
-	    Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
-	    Route::get('getCatItem', 'ChallanController@getCatItem');
-	    Route::get('getTransport/{unit_id}/{date}', 'ChallanController@getTransport');
-	    Route::get('getTransportSl/{unit_id}/{date}/{transport_name}', 'ChallanController@getTransportSl');
+        Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
+        Route::get('getCatItem', 'ChallanController@getCatItem');
+        Route::get('getTransport/{unit_id}/{date}', 'ChallanController@getTransport');
+        Route::get('getTransportSl/{unit_id}/{date}/{transport_name}', 'ChallanController@getTransportSl');
         Route::get('truck_receive', 'ChallanController@truckReceiveList');
         Route::post('truck_receive_apporve', 'ChallanController@truckReceiveApporve');
+        Route::group(['prefix' => 'report'], function () {
+            Route::get('/', 'ChallanController@report');
+            Route::get('get_challan_data', 'ChallanController@get_challan_data');
+        });
     });
 });
-

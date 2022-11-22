@@ -332,6 +332,8 @@ class OrderPoBookingController extends Controller
                     $color->description = collect($q)->first()->description;
                     $color->teeth_color = collect($q)->first()->teeth_color;
                     $color->puller_color = collect($q)->first()->puller_color;
+                    $color->teeth_color_reference = collect($q)->first()->teeth_color_reference;
+                    $color->puller_color_reference = collect($q)->first()->puller_color_reference;
                     $color->tape = collect($q)->groupBy('tape_id')->map(function($t){
                         $tape = (object)[];
                         $tape->tape_id = collect($t)->first()->tape_id;
@@ -530,6 +532,7 @@ class OrderPoBookingController extends Controller
             $excel_data['getSeason'] = $getSeason;
             $excel_data['color'] = $color;
             $excel_data['article'] = $article;
+            $excel_data['thread_brand'] = $thread_brand;
             $excel_data['total_booking_qty_master'] = $total_booking_qty_master;
             $excel_data['greige_order_qty'] = $greige_order_qty;
             $filename = $item_name.'_'.$stl_no.'_'.$bookingMaster[0]->delivery_date.'_'.$order_ref_no.'_'.$greige_order_qty.'.xlsx';

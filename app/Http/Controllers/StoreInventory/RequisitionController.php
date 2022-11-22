@@ -362,7 +362,6 @@ class RequisitionController extends Controller
                 $q->color_name = $color[$q->clr_id]->clr_name??'';
                 return $q;
 
-                return $q;
             });
 
          // dd($requisition);

@@ -1,6 +1,6 @@
 <template>
     <div>
-        
+
         <div class="row">
             <div class="col-sm-12">
                 <div class="panel">
@@ -28,118 +28,28 @@
                         </div>
                         <h4 class="text-center">
                             Fabric Inventory & Inspection Status Report
+                            {{data}}
                         </h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea">
                             <div class="col">
-                                <table class="table table-borderless table-sm">
-                                    <tbody v-if="data.master_data != null">
-                                        <tr>
-                                            <td>
-                                                <b>Rcvd Date: </b
-                                                >{{
-                                                    data.master_data
-                                                        .receive_date
-                                                }}
-                                            </td>
-                                            <td>
-                                                <b>Item: </b
-                                                >{{ data.master_data.item }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <b>Buyer Name: </b
-                                                >{{
-                                                    data.master_data.b_shortname
-                                                }}
-                                            </td>
-                                            <td>
-                                                <b>Package: </b
-                                                >{{
-                                                    data.master_data.package_qty
-                                                }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <b>Invoice No: </b
-                                                >{{ data.master_data.inv_no }}
-                                            </td>
-                                            <td>
-                                                <b>Fabric Construction: </b
-                                                >{{
-                                                    data.master_data
-                                                        .construction
-                                                }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <b>File #: </b
-                                                >{{ data.master_data.file_no }}
-                                            </td>
-                                            <td>
-                                                <b>Fabric Content: </b
-                                                >{{
-                                                    data.master_data
-                                                        .construction
-                                                }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <b>Supplier: </b
-                                                >{{ data.master_data.sup_name }}
-                                            </td>
-                                            <td></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
                                 <div class="table-responsive">
                                     <table class="table table-bordered table-sm">
                                         <thead>
-                                            <tr>
-                                                <th scope="col" colspan="5" rowspan="2">STORE</th>
-                                                <th scope="col" rowspan="2">CUTTING</th>
-                                                <th scope="col" colspan="2" rowspan="2">STORE</th>
-                                                <th scope="col" colspan="12">QUALITY</th>
-                                                <th scope="col" rowspan="2">CAD</th>
-                                                <th scope="col" rowspan="2">QUALITY</th>
-                                                <th scope="col" rowspan="2"></th>
-                                            </tr>
-                                            <tr>
-                                                <th scope="col" colspan="2">Before Wash</th>
-                                                <th scope="col" colspan="10">After Wash</th>
-                                            </tr>
-                                            <tr>
-                                                <th scope="col">Style</th>
-                                                <th scope="col">Invoice Roll</th>
-                                                <th scope="col">Factory Roll No.</th>
-                                                <th scope="col">Color</th>
-                                                <th scope="col">Invoice Yds</th>
-                                                <th scope="col">LOT</th>
-                                                <th scope="col">Invoice width</th>
-                                                <th scope="col">Actual Width</th>
-                                                <th scope="col">Length</th>
-                                                <th scope="col">Width</th>
-                                                <th scope="col">Length-1</th>
-                                                <th scope="col">Length-2</th>
-                                                <th scope="col">Length-3</th>
-                                                <th scope="col">Width-1</th>
-                                                <th scope="col">Width-2</th>
-                                                <th scope="col">Width-3</th>
-                                                <th scope="col">Average  Length</th>
-                                                <th scope="col">Average width</th>
-                                                <th scope="col">Shrinkage Length %</th>
-                                                <th scope="col">Shrinkage Width %</th>
-                                                <th scope="col">Shrinkage  Group</th>
-                                                <th scope="col">Shade</th>
-                                                <th scope="col">Remarks</th>
+                                            <tr class="success">
+                                                <th width="5%">SL.</th>
+                                                <th width="10%">Item</th>
+                                                <th width="10%">Supplier</th>
+                                                <th width="10%">Article</th>
+                                                <th width="10%">Consumption</th>
+                                                <th width="10%">UOM</th>
+                                                <th width="10%">Unit Price</th>
+                                                <th width="10%">Total Price</th>
+                                                <th width="10%">Booking Status</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
-                                            <tr v-if="data.child_data.length==0">
+                                       <tbody>
+                                           <!--  <tr v-if="data.child_data.length==0">
                                                 <td colspan="23">
                                                     <p class="text-center">
                                                         No Data Found!
@@ -172,8 +82,8 @@
                                                 <td>{{item.shrinkage_group}}</td>
                                                 <td>{{item.shade}}</td>
                                                 <td>{{item.remarks}}</td>
-                                            </tr>
-                                        </tbody>
+                                            </tr>-->
+                                        </tbody> 
                                     </table>
                                 </div>
                             </div>

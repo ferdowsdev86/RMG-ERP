@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class ReportBuilderController extends Controller
 {
@@ -302,80 +303,63 @@ class ReportBuilderController extends Controller
 
     public function order_status($input)
     {
-
-        $from_date = $to_date = '';
-        if(isset($input['from_date']) && !empty($input['from_date']))
-        {
-            $from_date = $input['from_date'];
-        }
-        if(isset($input['to_date']) && !empty($input['to_date']))
-        {
-            $to_date = $input['to_date'];
-        }
-        $inspection_master = DB::table('mbm_store_inventory.st_inspection_master as m')
-        ->leftJoin('mbm_store_inventory.gate_in AS g', 'm.gi_id', 'g.id')
-        ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
-        ->leftJoin('mbmcomm.btb_master AS btb', 'im.btb_master_id', 'btb.id')
-        ->join('cm_file as file', 'btb.file_id', '=', 'file.id')
-        ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
-        ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
-        ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
-        ->leftJoin('uom AS um', 'm.uom', 'um.id')
-        ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-        ->select('m.id','m.package_qty', 'm.type','g.construction','g.stl_description','g.construction','g.receive_date','file.file_no','m.width','m.weight','h.hr_unit_name',
-        'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
-        'm.qty','um.measurement_short_name as uom','g.total_receive_qty')
-        ->where('g.id',$input['challans'])
-        ->when($from_date && $to_date,function($q) use ($from_date,$to_date){
-            $q->whereBetween('g.receive_date',[$from_date,$to_date]);
-        })
-        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
-            $q->whereIn('g.unit_id',$input['unit']);
-        })
-        ->first();
-        if($inspection_master){
-
-            $inspection_master->item='';
-
-            $mr_cat_ids = explode(',', $inspection_master->type??null);
-
-
-            $numItems = count($mr_cat_ids);
-            $i = 0;
-            foreach ($mr_cat_ids as $key => $cat_id) {
-                if ($cat_id == '1') {
-                    $inspection_master->item .= 'Fabric';
-                } else {
-                    $inspection_master->item .= 'Accessories';
-                }
-                if (++$i != $numItems) {
-                    $inspection_master->item .= ', ';
-                }
-
+        $getSupplier = supplier_by_id();
+        $getArticle = article_by_id();
+        $getUom = uom_by_id();
+        $getColor = material_color_by_id();
+        $items = item_by_id();
+        $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM((int)$input['order_id']);
+        $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor){
+            $supplier = [];
+            if($q->mr_supplier_sup_id != null){
+                $supplier = (object)[];
+                $supplier->id = $q->mr_supplier_sup_id;
+                $supplier->text = $getSupplier[$q->mr_supplier_sup_id]->sup_name??'';
             }
-        }
-        $data['master_data']=$inspection_master;
+            $article = [];
+            if($q->mr_article_id != null){
+                $article = (object)[];
+                $article->id = $q->mr_article_id;
+                $article->text = $getArticle[$q->mr_article_id]->art_name??'';
+            }
+            $unitOfMeasuremant = [];
+            if($q->uom != null){
+                $unitOfMeasuremant = (object)[];
+                $unitOfMeasuremant->id = collect($getUom)->where('measurement_name', $q->uom)->pluck('id')->first();
+                $unitOfMeasuremant->measurement_name = $q->uom;
+            }
+            $color = [];
+            if($q->clr_id != null){
+                $color = (object)[];
+                $color->id = $q->clr_id;
+                $color->text = $getColor[$q->clr_id]->clr_name??'';
+            }
+            $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
+            $q->supplier = $supplier;
+            $q->article = $article;
+            $q->color = $color;
+            $q->unit_of_measurement = $unitOfMeasuremant;
+            $extraQty = ($q->consumption * $q->extra_percent)/100;
+            $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+            $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
+            $q->required_qty = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
+            $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
+            $q->total_value = number_format((float)$q->precost_unit_price * $q->required_qty, 4, '.', '');
 
+            return $q;
+        });
+        
+        $data['fabrics'] = collect($getOrderCosting)->where('mcat_id', 1)->values();
+        $data['trims'] = collect($getOrderCosting)->whereNotIn('mcat_id', [1])->values();
 
-        $fabric_inspection = DB::table('mbm_store_inventory.st_inspection_fabric as f')
-        ->leftJoin('mr_material_color as c','f.clr_id','c.clr_id')
-        ->leftJoin('users as u','f.inspected_by','u.id')
-        ->select('f.id','f.roll_no','f.sup_roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','f.before_wash_length','f.before_wash_width','f.length_1','f.length_2','f.length_3','f.avg_length','f.width_1','f.width_2','f.width_3','f.avg_width','f.shrinkage_length','f.shrinkage_width','f.shrinkage_group','f.shade','f.remarks','c.clr_name','u.name',
-        DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
-        WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
-        'f.total_point','f.avg_point',
-        'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt')
-        ->where([['f.inspection_id',$inspection_master->id??null]])
-        ->get();
-        $data['child_data']=$fabric_inspection;
+        $data['getBooking'] = DB::table('mr_booking as b')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'b.mr_cat_item_id', 'b.created_at', 'b.qty', 'b.booking_qty', 'b.req_qty')
+            ->where('b.order_id', (int)$input['order_id'])
+            ->orderBy('b.id', 'desc')
+            ->get()
+            ->keyBy('mr_cat_item_id');
 
-        if($from_date && $to_date)
-        {
-            $data['date'] = date('d-M-Y',strtotime($from_date)).' To '.date('d-M-Y',strtotime($to_date));
-        }else{
-            $data['date'] = date('d-M-Y');
-        }
-        return $data;
+            return $data;
     }
 
     public function invoice_list(Request $request)

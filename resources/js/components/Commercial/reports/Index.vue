@@ -20,7 +20,7 @@
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
                                     'manufacturers_decleration' &&
-                                fields.report_type !== 'ldc'
+                                fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting'
                             "
                         >
                             <div class="col-sm-3">
@@ -173,7 +173,7 @@
                                     'manufacturers_decleration' &&
                                 fields.report_type !== 'ldc' &&
                                 fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission'
+                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting'
                             "
                         >
                             <div class="col-sm-3">
@@ -432,7 +432,7 @@
                                         'manufacturers_decleration' &&
                                     fields.report_type !== 'ldc' &&
                                     fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission'
+                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting'
                                 "
                             >
                                 <div class="col">
@@ -455,7 +455,7 @@
                                             "
                                         >
                                             <label for="from_date"
-                                                >From Due Date</label
+                                                >From Accept Date</label
                                             >
                                         </template>
                                         <template
@@ -497,7 +497,7 @@
                                             "
                                         >
                                             <label for="to_date"
-                                                >To Due Date</label
+                                                >To Accept Date</label
                                             >
                                         </template>
                                         <template
@@ -518,14 +518,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                class="row mt-2"
-                                id="range-form"
-                                v-if="
-                                    fields.report_type ===
-                                    'import_bill_due_summary'
-                                "
-                            >
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'import_bill_due_summary'">
                                 <div class="col">
                                     <div class="form-group has-float-label">
                                         <input
@@ -555,6 +548,36 @@
                                         />
                                         <label for="to_due_date"
                                             >To Due Date</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'budgeting_and_forcasting'">
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required">
+                                        <input
+                                            type="month"
+                                            v-model="fields.from_month_year" @input="setFromMonthYear"
+                                            class="report_date datepicker form-control"
+                                            id="from_month_year"
+                                            autocomplete="off"
+                                        />
+                                        <label for="from_month_year"
+                                            >From Month</label
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required">
+                                        <input
+                                            type="month"
+                                            v-model="fields.to_month_year" @input="setToMonthYear"
+                                            class="report_date datepicker form-control"
+                                            id="to_month_year"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_month_year"
+                                            >To Month</label
                                         >
                                     </div>
                                 </div>
@@ -794,6 +817,8 @@ export default {
                 to_due_date: "",
                 from_bill_date: "",
                 to_bill_date: "",
+                from_month_year: "",
+                to_month_year: "",
                 date_type: "year",
                 columns: [
                     { sl: 1, name: "file_no" },
@@ -838,14 +863,7 @@ export default {
                     key: "Import Bill Due Summary",
                     value: "import_bill_due_summary",
                 },
-                {
-                    key: "LCAF",
-                    value: "lcaf",
-                },
-                {
-                    key: "Application for L/C",
-                    value: "lc",
-                },
+
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 {
                     key: "Export Bill Receive Summary",
@@ -860,6 +878,19 @@ export default {
                     value: "fund_position_summary",
                 },
                 {
+                    key: "Budgeting And Forcasting",
+                    value: "budgeting_and_forcasting",
+                },
+                { key: "DAD Transaction", value: "dad_transaction" },
+                {
+                    key: "LCAF",
+                    value: "lcaf",
+                },
+                {
+                    key: "Application for L/C",
+                    value: "lc",
+                },
+                {
                     key: "Certificate Of Origin",
                     value: "certificate_of_origin",
                 },
@@ -867,7 +898,7 @@ export default {
                     key: "Chile's Certificate Of Origin",
                     value: "chiles_certificate_of_origin",
                 },
-                { key: "DAD Transaction", value: "dad_transaction" },
+
                 { key: "GSP", value: "GSP" },
                 { key: "B255E", value: "B255E" },
                 {
@@ -963,6 +994,17 @@ export default {
                     flag = true;
                 }
             }
+            if (this.fields.report_type === "budgeting_and_forcasting") {
+                if (!this.fields.from_month_year) {
+                    flag = false;
+                    $.notify("From Month Field Is Required!", "error");
+                } else if (!this.fields.to_month_year) {
+                    flag = false;
+                    $.notify("To Month Field Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
             if (
                 this.fields.report_type === "certificate_of_origin" ||
                 this.fields.report_type === "chiles_certificate_of_origin" ||
@@ -992,7 +1034,7 @@ export default {
             ) {
                 if (this.fields.btb.length==0) {
                     flag = false;
-                    $.notify("L/C  Is Required!", "error");
+                    $.notify("L/C Is Required!", "error");
                 } else {
                     flag = true;
                 }
@@ -1186,6 +1228,8 @@ export default {
                 this.supplierSection = true;
             } else if (this.fields.report_type === "fund_position_summary") {
                 this.columnSection = false;
+            } else if (this.fields.report_type === "budgeting_and_forcasting") {
+                this.columnSection = false;
             } else if (this.fields.report_type === "certificate_of_origin") {
                 this.columnSection = false;
             } else if (
@@ -1267,6 +1311,25 @@ export default {
                         "To date must be greater than or equal from bill date",
                         "error"
                     );
+                }
+            }
+        },
+        setFromMonthYear() {
+            if (this.fields.from_month_year) {
+                this.fields.to_month_year = this.fields.from_month_year;
+            }
+        },
+        setToMonthYear() {
+            if (this.fields.from_month_year && this.fields.to_month_year) {
+                if (
+                    Date.parse(this.fields.to_month_year+'-01') <
+                    Date.parse(this.fields.from_month_year+'-01')
+                ) {
+                    $.notify(
+                        "To month must be greater than or equal from month",
+                        "error"
+                    );
+                    this.setFromMonthYear();
                 }
             }
         },

@@ -715,6 +715,7 @@ class ReportBuilderController extends Controller
             // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
+                ->where('a.order_type', 1)
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
                 })
@@ -1071,6 +1072,7 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
+                ->where('a.order_type', 1)
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get())->all();
@@ -1282,72 +1284,72 @@ class ReportBuilderController extends Controller
             $to_date = date('Y-m-d', strtotime($input['to_date']));
         }
         // dd($input);
-        if (empty($brand) && count($brand) == 0) {
+        // if (empty($brand) && count($brand) == 0) {
 
-            $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
-                    ->join('mbm_order as o', 'po.mbm_order', '=', 'o.mbm_order')
-                    ->join('style_information as s', 'o.auto_code', '=', 's.auto_code')
-                    ->join('byr_info as b', 'o.byr', '=', 'b.byr')
-                    ->select(DB::raw("CASE
-                        WHEN  o.company = 'CEG'
-                        THEN  'CEIL'
-                        ELSE o.company
-                    END AS unit"),
-                        'po.mbm_order as order_no', 'o.erp_id',
-                        'po.mbm_order',
-                        'o.byr as buyer',
-                        'b.erp_id as b_id',
-                        'o.br1 as buyer_style',
-                        'po.po_nbr as po_no',
-                        'po.country',
-                        'po.qty as po_qty',
-                        DB::raw('null as color_name'),
-                        DB::raw('null as brand'),
-                        'po.qty as color_qty',
-                        DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') as final_inspection_date"),
-                        DB::raw("to_char(po.po_gdd + NUMTODSINTERVAL('1','DAY'),'yyyy-mm-dd') as tod"),
-                        DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') as po_ex_fty"),
-                        DB::raw('null as wash_type'),
-                        DB::raw('null as wash_type_data'),
-                        's.cm',
-                        'po.po_fob as fob',
-                        's.smv',
-                        's.wsh',
-                        's.wsh as wash',
-                        'o.yr as year',
-                        'o.mon as month')
-                    ->whereNotNull('po.po_nbr')
-                    ->whereNotNull('po.qty')
-                    ->whereNull('o.erp_id')
-                    ->when(count($unit) > 0, function ($q) use ($unit) {
-                        $q->whereIn('o.company', $unit);
-                    })
-                    ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
-                        $q->whereIn('b.erp_id', $input['buyer']);
-                    })
-                // ->when(isset($input['brand']) && count($input['brand']) > 0,function($q) use ($input){
-                //     $q->whereIn('b.erp_id', $input['brand'])
-                // })
-                    ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
-                        $q->whereIn('o.br1', $input['style']);
-                    })
-                    ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
-                        $q->where('po.mbm_order', $input['order']);
-                    })
-                    ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
-                        $q->where('po.po_nbr', $input['po_no']);
-                    })
-                    ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+        //     $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
+        //             ->join('mbm_order as o', 'po.mbm_order', '=', 'o.mbm_order')
+        //             ->join('style_information as s', 'o.auto_code', '=', 's.auto_code')
+        //             ->join('byr_info as b', 'o.byr', '=', 'b.byr')
+        //             ->select(DB::raw("CASE
+        //                 WHEN  o.company = 'CEG'
+        //                 THEN  'CEIL'
+        //                 ELSE o.company
+        //             END AS unit"),
+        //                 'po.mbm_order as order_no', 'o.erp_id',
+        //                 'po.mbm_order',
+        //                 'o.byr as buyer',
+        //                 'b.erp_id as b_id',
+        //                 'o.br1 as buyer_style',
+        //                 'po.po_nbr as po_no',
+        //                 'po.country',
+        //                 'po.qty as po_qty',
+        //                 DB::raw('null as color_name'),
+        //                 DB::raw('null as brand'),
+        //                 'po.qty as color_qty',
+        //                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') as final_inspection_date"),
+        //                 DB::raw("to_char(po.po_gdd + NUMTODSINTERVAL('1','DAY'),'yyyy-mm-dd') as tod"),
+        //                 DB::raw("to_char(po.po_gdd,'yyyy-mm-dd') as po_ex_fty"),
+        //                 DB::raw('null as wash_type'),
+        //                 DB::raw('null as wash_type_data'),
+        //                 's.cm',
+        //                 'po.po_fob as fob',
+        //                 's.smv',
+        //                 's.wsh',
+        //                 's.wsh as wash',
+        //                 'o.yr as year',
+        //                 'o.mon as month')
+        //             ->whereNotNull('po.po_nbr')
+        //             ->whereNotNull('po.qty')
+        //             ->whereNull('o.erp_id')
+        //             ->when(count($unit) > 0, function ($q) use ($unit) {
+        //                 $q->whereIn('o.company', $unit);
+        //             })
+        //             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+        //                 $q->whereIn('b.erp_id', $input['buyer']);
+        //             })
+        //         // ->when(isset($input['brand']) && count($input['brand']) > 0,function($q) use ($input){
+        //         //     $q->whereIn('b.erp_id', $input['brand'])
+        //         // })
+        //             ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
+        //                 $q->whereIn('o.br1', $input['style']);
+        //             })
+        //             ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
+        //                 $q->where('po.mbm_order', $input['order']);
+        //             })
+        //             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
+        //                 $q->where('po.po_nbr', $input['po_no']);
+        //             })
+        //             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
 
-                        $q->whereRaw("to_char(po.po_gdd,'yyyy-mm-dd') BETWEEN ? AND ?", [$from_date, $to_date]);
-                        // $q->whereBetween('po.po_gdd', [$from_date, $to_date]);
-                    })
-                    ->orderByDesc('po.po_gdd')
-                    ->get());
-        } else {
+        //                 $q->whereRaw("to_char(po.po_gdd,'yyyy-mm-dd') BETWEEN ? AND ?", [$from_date, $to_date]);
+        //                 // $q->whereBetween('po.po_gdd', [$from_date, $to_date]);
+        //             })
+        //             ->orderByDesc('po.po_gdd')
+        //             ->get());
+        // } else {
             $oracleOrderList = collect([]);
-        }
-
+        // }
+        // dd($oracleOrderList);
         // $oracleOrders = collect($oracleOrderList)->whereNotNull('erp_id')->pluck('order_no')->all();
         $erpOrderList = collect(DB::table('mr_purchase_order as a')
                 ->select(
@@ -1494,6 +1496,7 @@ class ReportBuilderController extends Controller
                 $item->smv == $input['global_search'];
             });
         }
+        // dd($orderListData);
         return $orderListData;
     }
 
@@ -1703,6 +1706,7 @@ class ReportBuilderController extends Controller
             ->where('a.unit_id', '<>', 8)
             ->where(DB::raw("CONCAT_WS('-', order_year, order_month)"), '>=', date('Y-m', strtotime($fromDate)))
             ->where('a.order_qty', '>', 0)
+            ->where('a.order_type', 1)
             ->orderBy('a.unit_id', 'asc')
             ->orderBy('a.mr_buyer_b_id', 'asc')
             ->orderBy('a.order_year', 'desc')
@@ -2034,6 +2038,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('hr_unit as c', 'a.unit_id', '=', 'c.hr_unit_id')
             ->whereNotNull('a.mr_buyer_b_id')
             ->where('a.order_year', '=', $input['year'])
+            ->where('a.order_type', 1)
             ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
             ->orderBy('a.order_month', 'asc')
             ->get();
@@ -2856,6 +2861,7 @@ class ReportBuilderController extends Controller
                     ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                     ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                     ->where('a.unit_id', '<>', 8)
+                    ->where('a.order_type', 1)
                     ->where('a.order_qty', '>', 0)
                     ->when(count($unit) > 0, function ($q) use ($unit) {
                         $q->whereIn('e.hr_unit_short_name', $unit);

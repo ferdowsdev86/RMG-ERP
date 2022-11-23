@@ -99,7 +99,9 @@ class UDController extends Controller
                             'item_id' => $request->items[$i]['item_id'],
                             'mcat_id' => $request->items[$i]['mcat_id'],
                             'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                            'sales_contact_id' => $request->items[$i]['cm_sales_contract_id'],
                             'ud_amend_id' => $amendId,
+                            'ud_type' => 1,
                             'created_by' => auth()->user()->id,
 
                         ]);
@@ -217,7 +219,6 @@ class UDController extends Controller
             'a.*',
             'ud.import_foc_id',
             'b.*',
-
             'd.lc_contract_no',
             'e.order_code',
             'e.order_id',
@@ -256,6 +257,7 @@ class UDController extends Controller
                 ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
                 ->leftJoin('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
                 ->leftJoin('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+                ->leftJoin('cm_sales_contract_order as csco', 'moe.order_id', '=', 'csco.mr_order_entry_order_id')
                 ->leftJoin('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
                 ->whereIn('pid.pi_id', $cm_pi_master_id)
                 ->where('pid.cm_ud_status', '!=', 1)
@@ -264,10 +266,12 @@ class UDController extends Controller
                 ->select(
                     'pim.id as pi_id', 'pid.id as pi_details_id','mobcb.garments_qty as req_garment_qty', 'btbcpi.btb_master_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
                     'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'mobcb.extra_percent', 'mobcb.garments_qty',
-                    'moe.order_delivery_date', 'moe.order_qty', 'pid.pi_unit_price', 'pid.consumption', 'pid.uom', 'm.measurement_name',
-                    'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'))
+                    'moe.order_delivery_date', 'moe.order_qty','moe.order_code', 'pid.pi_unit_price', 'pid.consumption', 'pid.uom', 'm.measurement_name',
+                    'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'),'csco.cm_sales_contract_id')
 
                 ->get();
+
+                // dd($data['pi_data']);
 
             return response()->json($data);
         } catch (\Exception $e) {
@@ -278,11 +282,26 @@ class UDController extends Controller
     }
     
 
+
+
+
+    public function amendmentForm($id)
+    {
+
+       
+        $data = $this->amendmentData($id);
+
+        // dd($data);
+        return response($data);
+        // return view('commercial.import.ud.amend', compact('data'));
+    }
+
     public function amendmentData($id)
     {
 
         $data['type'] = 'error';
         try {
+
             $data['file_no'] = CmFile::get();
             $data['btb_master_id'] = UdChild::select('btb_master_id')
                 ->distinct()
@@ -343,20 +362,14 @@ class UDController extends Controller
             )->join('mr_order_entry as moe', 'uc.order_id', '=', 'moe.order_id')->distinct()->get();
             
             $data['type'] = 'success';
+
+            dd($data['amendData']);
             return $data;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return $data;
         }
 
-    }
-
-
-    public function amendmentForm($id)
-    {
-        $data = $this->amendmentData($id);
-        return response($data);
-        // return view('commercial.import.ud.amend', compact('data'));
     }
 
     public function amendmentStore(Request $request)
@@ -478,8 +491,10 @@ class UDController extends Controller
         $data['type'] = 'error';
         try {
             $data['foc_info'] = DB::table('mbmcomm.import_foc')
-            
             ->get();
+
+            $data['item_info'] = collect(item_by_id())->values();
+            $data['uom'] = collect(uom_by_id())->values();
             
             
             $data['type'] = 'success';
@@ -493,31 +508,29 @@ class UDController extends Controller
 
     public function focChildInfo($foc_id){
 
+
+
         $data['type'] = 'error';
         try {
-            $data['foc_child_info'] = DB::table('mbmcomm.import_foc_child as a')
-            ->leftJoin('mbmcomm.import_foc as b','a.foc_import_id','b.id')
-            ->leftJoin('mr_purchase_order as c','a.po_id','c.po_id')
+            $data['foc_child_info'] = DB::table('mbmcomm.import_foc as b')
             ->leftJoin('cm_sales_contract as d','b.sales_contract_id','d.id')
-            ->leftJoin('mr_order_entry as e','c.mr_order_entry_order_id','e.order_id')
-            ->leftJoin('mr_style as f','e.mr_style_stl_id','f.stl_id')
             ->leftJoin('mr_supplier as g','b.supplier_sup_id','g.sup_id')
             ->leftJoin('uom as h','b.uom_id','h.id')
             ->select(
-                'a.*',
-                'b.*',
-                'a.id as import_foc_child_id',
-                'c.po_no',
+                'b.id',
+                'b.delivery_date',
+                'b.quantity',
+                'b.value',
+                'b.uom_id',
+                'b.supplier_sup_id',
+                'b.sales_contract_id',
+                'b.file_id',
                 'd.lc_contract_no',
-                'e.order_code',
-                'e.order_id',
-                'e.order_delivery_date',
-                'f.stl_no',
                 'g.sup_name',
                 'h.measurement_name',
 
             )
-            ->where('foc_import_id',$foc_id)
+            ->where('b.id',$foc_id)
             ->get();
             
             
@@ -564,7 +577,7 @@ class UDController extends Controller
             $amendId = UdAmend::insertGetId([
                 'amend_no' => 0,
                 'amend_date' => date('Y-m-d'),
-                'amend_qty' => $request->ud_amend_qty,
+                'amend_qty' => $request->ud_foc_qty,
                 'ud_master_id' => $last_id,
                 'created_by' => auth()->user()->id,
             ]);
@@ -574,13 +587,13 @@ class UDController extends Controller
                     for ($i = 0; $i < sizeof($request->items); $i++) {
                         DB::table('mbmcomm.ud_child')->insert([
                             'ud_id' => $last_id,
-                            
                             'ud_consumption' => $request->items[$i]['consumption'],
-                            'ud_garment_qty' => $request->items[$i]['quantity'],
-                            'order_id' => $request->items[$i]['order_id'],
+                            'ud_garment_qty' => $request->ud_foc_qty,
+                            'item_qty' => $request->items[$i]['quantity'],
                             'item_id' => $request->items[$i]['item_id'],
                             'sup_id' => $request->items[$i]['supplier_sup_id'],
                             'ud_amend_id' => $amendId,
+                            'ud_type' => 2,
                             'created_by' => auth()->user()->id,
 
                         ]);

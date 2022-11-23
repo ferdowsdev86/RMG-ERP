@@ -10,6 +10,9 @@ use App\Models\BillTracking\Setup\TransportName;
 use Illuminate\Http\Request;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\ChildAccountHead;
+use App\Models\BillTracking\GRIRPassModel;
+use App\Models\BillTracking\accountJournal;
+use DB;
 
 
 class BillApprovalController extends Controller
@@ -26,8 +29,12 @@ class BillApprovalController extends Controller
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
-        $data['billType'] = $billType->pluck("bill_type", "id");
-        $data['transportName'] = TransportName::pluck("transport_name", "id");
+        $data['billType'] = $billType->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['transportName'] = TransportName::get();
+      
+        $data['billTypeView'] = $billType->pluck("bill_type", "id");
+        $data['transportNameView'] = TransportName::pluck("transport_name", "id");
         $data['billReceive'] = [];
         return view('bill-tracking.bill_approval',compact('data'));
     }
@@ -84,7 +91,45 @@ class BillApprovalController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $input = json_decode($request->fields);
+
+        DB::beginTransaction();
+        try {
+           $grirPass =  new  GRIRPassModel();
+           $grirPass->bill_recieve_id = $id;
+           $grirPass->amount = $input->amount;
+           $grirPass->previous_amount = $input->previous_amount;
+           $grirPass->created_by = auth()->user()->id;
+           $grirPass->created_at = date('Y-m-d H:i:s');
+           $grirPass->save();
+
+           $billReceive = BillReceive::findOrFail($id);
+           $billReceive->amount = $input->amount;
+           $billReceive->save();
+
+           $accountJournal =  new accountJournal();
+           $accountJournal->bill_recieve_id = $id;
+           $accountJournal->date = date('Y-m-d');
+           $accountJournal->head_code = $request->head_code;
+           $accountJournal->cost_center = $request->cost_center;
+           $accountJournal->remarks = "Send To GR/IR";
+           $accountJournal->gr_ir = 0;
+           $accountJournal->grir_amount = $input->previous_amount;
+           $accountJournal->expense_amount = $input->amount;
+           $accountJournal->expense = 1;
+           $accountJournal->save();
+
+            $data['status'] = true;
+            $data['message'] = 'Data Saved Successfully';
+
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history','bill')->findOrFail($id);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**

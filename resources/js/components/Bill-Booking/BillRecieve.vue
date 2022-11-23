@@ -7,7 +7,7 @@
 
                     <div class="col-3 text-right"></div>
                     <div class="col-md-3 text-right">
-                        <button class="btn btn-primary btn-sm" @click="addTrackingBooking"><i class="las la-plus-circle"></i> Add New</button>
+                        <button class="btn btn-primary btn-sm" @click="addBillReceive"><i class="las la-plus-circle"></i> Add New</button>
                     </div>
                 </div>
 
@@ -31,34 +31,91 @@
                                         </template>
 
                                         <template #item.status="{ item }">
-                                            <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Initial Stage" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a v-if="item.status == 0" class="iq-waves-effect" data-toggle="tooltip" data-placement="top" title="Initial Stage" data-original-title="Initial Stage" @click="billReceiveHistory(item, tableData.indexOf(item))">
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                            <a v-if="item.status == 6" data-toggle="tooltip" data-placement="top" title="" data-original-title="Warning for approval" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                      
+                                            <a
+                                                v-if="item.status == 6"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Warning for approval"
+                                                data-original-title="Warning for approval"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                            <a v-if="item.status == 7" data-toggle="tooltip" data-placement="top" title="" data-original-title="Approval Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a v-if="item.status == 7" class="iq-waves-effect" data-toggle="tooltip" data-placement="top" title="Approval Cancel" data-original-title="Approval Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
                                                 <i class="las la-times-circle text-red f-25"></i>
                                             </a>
-                                            <a v-if="item.status == 8" data-toggle="tooltip" data-placement="top" title="" data-original-title="Pending for grir pass" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-if="item.status == 8"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Pending for grir pass"
+                                                data-original-title="Pending for grir pass"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
+                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
+                                            </a>
+                                            <a v-if="item.status == 9" class="iq-waves-effect" data-toggle="tooltip" data-placement="top" title="Grir pass Cancel" data-original-title="Grir pass Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
                                                 <i class="las la-times-circle text-red f-25"></i>
                                             </a>
-                                            <a v-if="item.status == 9" data-toggle="tooltip" data-placement="top" title="" data-original-title="Grir pass Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-else-if="item.status==2"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Audit process pending"
+                                                data-original-title="Audit process pending"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                            <a v-else-if="item.status==2" data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit process pending" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-else-if="item.status==3"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Finace process pending"
+                                                data-original-title="Finace process pending"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                            <a v-else-if="item.status==3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace process pending" @click="billReceiveHistory(item, tableData.indexOf(item))">
-                                                <i class="las la-exclamation-triangle text-yellow f-25"></i>
-                                            </a>
-                                            <a v-else-if="item.status == 4" data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Return Bill" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-else-if="item.status == 4"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Audit Return Bill"
+                                                data-original-title="Audit Return Bill"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="lar la-times-circle text-red f-25"></i>
                                             </a>
-                                            <a v-else-if="item.status == 5" data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace Return Bill" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-else-if="item.status == 5"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Finace Return Bill"
+                                                data-original-title="Finace Return Bill"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="lar la-times-circle text-red f-25"></i>
                                             </a>
-                                            <a v-else-if="item.status == 1" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Receive Completed" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-else-if="item.status == 1"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Bill Receive Completed"
+                                                data-original-title="Bill Receive Completed"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
@@ -73,11 +130,7 @@
                                             <a v-if="item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-trash"></i>
                                             </a>
-                                            <a  class="btn btn-xs btn-danger text-white"
-                                            target="_blank"
-                                                :href="'billReceive/jounal-report/'+item.id" 
-                                            
-                                           >
+                                            <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
                                                 <i class="fa fa-file-text"></i>
                                             </a>
                                             <a
@@ -411,10 +464,16 @@
                         divider: true,
                         class: "custom-header",
                     },
-
                     {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
+                        text: "GRN No",
+                        value: "id",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Bill Type",
+                        value: "bill.bill_type",
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -436,28 +495,21 @@
                         divider: true,
                     },
                     {
+                        text: "Supplier",
+                        value: "transport_name.transport_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Invoice",
                         value: "invoice",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
-                    {
-                        text: "GRN No",
-                        value: "id",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
 
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
                     {
                         text: "Amount",
                         value: "amount",
@@ -487,9 +539,9 @@
             };
         },
         statusList: [
-                    { key: 1, value: "Yes" },
-                    { key: 0, value: "No" }
-                ],
+            { key: 1, value: "Yes" },
+            { key: 0, value: "No" },
+        ],
         props: ["attributes"],
         created() {
             // this.tableData = this.attributes.billReceive;
@@ -617,7 +669,7 @@
                 });
             },
 
-            addTrackingBooking() {
+            addBillReceive() {
                 this.fields = {
                     id: "",
                     invoice: "",
@@ -754,9 +806,7 @@
                     console.log(e);
                 }
             },
-            journalReport(){
-       
-            },
+            journalReport() {},
             save(e) {
                 if (this.inputField.files == null) {
                     $.notify("insert file first!", "error");

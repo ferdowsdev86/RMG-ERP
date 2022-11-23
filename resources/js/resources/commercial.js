@@ -32,8 +32,6 @@ Vue.component('consignment-on-port', require('./../components/Commercial/import/
 Vue.component('high-seas-port-list', require('./../components/Commercial/import/import_data_update/HighSeasPortList.vue').default);
 Vue.component('high-seas-port-view', require('./../components/Commercial/import/import_data_update/HighSeasPortView.vue').default);
 Vue.component('passbook-and-volume-list', require('./../components/Commercial/import/passbook_and_volume/List.vue').default);
-Vue.component('ud-create', require('./../components/Commercial/import/ud/Create.vue').default);
-Vue.component('ud-amend', require('./../components/Commercial/import/ud/UdAmend.vue').default);
 Vue.component('ud-amend-view', require('./../components/Commercial/import/ud/UdAmendView.vue').default);
 Vue.component('ud-list', require('./../components/Commercial/import/ud/UdList.vue').default);
 Vue.component('document-receive-from-bank-list', require('./../components/Commercial/import/doc_receive_from_bank/List.vue').default);

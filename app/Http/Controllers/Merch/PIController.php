@@ -56,9 +56,6 @@ class PIController extends Controller
         return view('merch.pi.create', compact('data'));
     }
 
-
-
-
     /**
      * Store a newly created resource in storage.
      *
@@ -188,8 +185,6 @@ class PIController extends Controller
         ->where('sd.cm_pi_master_id',$id)
         ->get();
 
-
-
         if(!$pi_size_details->isEmpty())
         {
             $pi_size_details = collect($pi_size_details)->groupBy('cm_pi_details_id',true);
@@ -206,8 +201,8 @@ class PIController extends Controller
         {
             $pi_zipper_details = collect($pi_zipper_details)->groupBy('cm_pi_details_id',true);
         }
-
-        $piDetails = collect($piDetails)->map(function($q)use($supplier_texes, $item, $color, $article, $season,$pi_master,$pi_size_details,$pi_zipper_details){
+        $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $pi_master->mr_buyer_b_id)->get()->keyBy('item_id');
+        $piDetails = collect($piDetails)->map(function($q)use($supplier_texes, $item, $color, $article, $season,$pi_master,$pi_size_details,$pi_zipper_details,$byrItems){
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
             $q->article_name = isset($article[$q->art_id]) ? $article[$q->art_id]->art_name : '';
             $q->composition = isset($article[$q->art_id]) ? $article[$q->art_id]->composition : '';
@@ -221,6 +216,11 @@ class PIController extends Controller
             $q->item_group = $q->order_id.'-'.$q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size;
             $q->season_name = isset($season[$q->mr_season_se_id]) ? $season[$q->mr_season_se_id]->se_name : '';
             $q->currency = "USD";
+            $q->increase_status = isset($byrItems[$q->mr_cat_item_id])?1:0;
+            $q->buyer_items = [];
+            if($q->increase_status == 1){
+                $q->buyer_items = json_decode($byrItems[$q->mr_cat_item_id]->qty_seg);
+            }
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
 
             if(in_array($q->depends_on,[1,2,3]))

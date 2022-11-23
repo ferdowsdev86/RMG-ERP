@@ -341,21 +341,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterNameInput) {
-                    conditions.push(this.filterName);
-                }
-                if (this.filterPhoneInput) {
-                    conditions.push(this.filterPhone);
-                }
-                if (this.filterShortCodeInput) {
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {

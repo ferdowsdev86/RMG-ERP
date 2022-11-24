@@ -110,8 +110,7 @@
                                             </div> -->
                                             
                                             <div class="form-group has-float-label mb-0">
-                                                <input type="text" class="form-control" id="hs_code"
-                                                    v-model="details.hs_code" />
+                                                <input type="text" class="form-control" id="hs_code" v-model="details.hs_code" autocomplete="off" />
                                                 <label for="hs_code">HS Code</label>
                                             </div>
                                         </div>
@@ -418,7 +417,7 @@
             summaryChangeData(){
                 $(".price-amount").each(function(index, el) {
                     $(this).focus();
-                    console.log($(this))
+                    // console.log($(this))
                     return false;
                 });
             },
@@ -456,10 +455,25 @@
                 let totalPrice = 0;
                 $.each(items, function(index, val){
                     if(val.booking_consumption !== ''){
-                        val.booking_qty = Math.round(val.booking_consumption*val.qty)
+                        val.booking_qty = Math.round(val.booking_consumption*val.qty);
+                        if(itemSum.orderBom.uom === 'Gross'){
+                            val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                            val.booking_qty = val.booking_max_qty;
+                        }
+                        if(typeof itemSum.orderBom.increase_status !== 'undefined' && itemSum.orderBom.increase_status === 1){
+                            $.each(itemSum.orderBom.buyer_items, function(index, el) {
+                                let toQty = el.to_qty !== null?el.to_qty:100000;
+                                if (val.booking_qty >= el.form_qty && val.booking_qty <= toQty) {
+                                    val.booking_qty = parseFloat(val.booking_qty) + parseFloat(el.extra_qty);
+                                    // break;
+                                    return false;
+                                }
+                            });
+                        }
+                        
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                        val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                        val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(2);
                         total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
                         totalPrice += parseFloat(val.total_booking_price);
                         piQty += parseFloat(val.booking_qty);
@@ -488,13 +502,18 @@
                     // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(bookingMaxQty) > 0){
-                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    if(itemSum.orderBom.uom === 'Gross'){
+                       itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
+                       itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
+                    }else{
+                        itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                        itemSum.total_pi_req_qty = Math.round(piQty);
+                    }
                     itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
-                    itemSum.total_pi_req_qty = Math.round(piQty);
                 }
 
                 if(parseFloat(bookingValue) > 0){
-                    itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(4);
+                    itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
                     itemSum.orderBom.booking_value = itemSum.total_pi_value;
                 }
 
@@ -509,7 +528,7 @@
                     if(val.booking_unit_price !== ''){
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                        val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                        val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(2);
                         total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
                         totalPrice += parseFloat(val.total_booking_price);
                         bookingValue += parseFloat(val.booking_value);
@@ -539,7 +558,7 @@
                 }
 
                 if(parseFloat(bookingValue) > 0){
-                    itemSum.total_pi_value = parseFloat(bookingValue).toFixed(4);
+                    itemSum.total_pi_value = parseFloat(bookingValue).toFixed(2);
                     itemSum.orderBom.booking_value = itemSum.total_pi_value;
                 }
             },
@@ -549,17 +568,20 @@
                     $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     item.booking_qty = item.booking_max_qty;
                 }
-                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
+                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 $.each(items, function(index, val){
                     if(val.booking_qty !== ''){
                         bookingQty += parseFloat(val.booking_qty);
                     }
                 });
-
-                itemSum.total_pi_req_qty = Math.round(bookingQty);
+                if(itemSum.orderBom.uom === 'Gross'){
+                    itemSum.total_pi_req_qty = parseFloat(bookingQty).toFixed(2);
+                }else{
+                    itemSum.total_pi_req_qty = Math.round(bookingQty);
+                }
                 itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
-                itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(4);
+                itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(2);
                 itemSum.orderBom.booking_value = itemSum.total_pi_value;
             },
             changeMultiConsumption(key,multiItems, items, req, itemSum){
@@ -576,10 +598,14 @@
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_consumption !== ''){
                             itemCount += 1;
-                            val.booking_qty = Math.round(val.booking_consumption*val.qty)
+                            val.booking_qty = Math.round(val.booking_consumption*val.qty);
+                            if(itemSum.orderBom.uom === 'Gross'){
+                                val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                                val.booking_qty = val.booking_max_qty;
+                            }
                             val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                             val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(2);
                             total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
                             totalPrice += parseFloat(val.total_booking_price);
                             piQty += parseFloat(val.booking_qty);
@@ -611,13 +637,18 @@
                     // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(bookingMaxQty) > 0){
-                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    if(itemSum.orderBom.uom === 'Gross'){
+                       itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
+                       itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
+                    }else{
+                        itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                        itemSum.total_pi_req_qty = Math.round(piQty);
+                    }
                     itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
-                    itemSum.total_pi_req_qty = Math.round(piQty);
                 }
 
                 if(parseFloat(bookingValue) > 0){
-                    itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(4);
+                    itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
                     itemSum.orderBom.booking_value = itemSum.total_pi_value;
                 }
 
@@ -635,7 +666,7 @@
                             itemCount += 1;
                             val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                             val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
+                            val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(2);
                             total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
                             totalPrice += parseFloat(val.total_booking_price);
                             bookingValue += parseFloat(val.booking_value);
@@ -665,7 +696,7 @@
                 }
 
                 if(parseFloat(bookingValue) > 0){
-                    itemSum.total_pi_value = parseFloat(bookingValue).toFixed(4);
+                    itemSum.total_pi_value = parseFloat(bookingValue).toFixed(2);
                     itemSum.orderBom.booking_value = itemSum.total_pi_value;
                 }
             },
@@ -675,22 +706,33 @@
                     $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     item.booking_qty = item.booking_max_qty;
                 }
-                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
+                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
+                let bookingMaxQty = 0;
                 $.each(multiItems, function(i, mitem){
                     $.each(mitem.poSize, function(index, val){
+                        if(itemSum.orderBom.uom === 'Gross'){
+                            val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                        }else{
+                            val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        }
+                        bookingMaxQty += parseFloat(val.booking_max_qty);
                         if(val.booking_qty !== ''){
                             bookingQty += parseFloat(val.booking_qty);
                         }
                     });
                 });
-                itemSum.total_pi_req_qty = Math.round(bookingQty);
+                if(itemSum.orderBom.uom === 'Gross'){
+                    itemSum.total_pi_req_qty = parseFloat(bookingQty).toFixed(2);
+                }else{
+                    itemSum.total_pi_req_qty = Math.round(bookingQty);
+                }
                 itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
-                itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(4);
+                itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(2);
                 itemSum.orderBom.booking_value = itemSum.total_pi_value;
             },
             changeSummary(item){
-                item.booking_value = parseFloat(item.pi_unit_price * item.booking_qty).toFixed(4);
+                item.booking_value = parseFloat(item.pi_unit_price * item.booking_qty).toFixed(2);
             },
             changeSinConsumption(item){
                 // console.log(item)
@@ -699,6 +741,10 @@
                     item.total_pi_consumption = item.total_booking_consumption;
                 }
                 item.booking_qty = parseFloat(item.total_pi_consumption*item.garments_qty).toFixed(4);
+                if(item.uom === 'Gross'){
+                    item.booking_qty = parseFloat((item.total_pi_consumption*item.garments_qty)/144).toFixed(2);
+                }
+                
                 this.changeSummary(item);
             },
             changeSinPrice(item){
@@ -842,7 +888,7 @@
         background: #ceebee;
         position: -webkit-sticky;
         position: sticky;
-        top: -14px;
+        top: -16px;
         box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
         color: #000;
         z-index: 5;

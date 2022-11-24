@@ -158,11 +158,7 @@
             <!-- End :: Import Due Summary Report -->
 
             <!-- Start :: Chiles Certificate Of Origin Report -->
-            <div
-                v-else-if="
-                    fields.report_type === 'chiles_certificate_of_origin'
-                "
-            >
+            <div v-else-if="fields.report_type === 'chiles_certificate_of_origin'">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -1005,6 +1001,134 @@
                                                         <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_receive) }} k</b></td>
                                                         <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_balance) }} k</b></td>
                                                         <td style="background:#a5d6a7;text-align:right;"><b>{{ (parseFloat(resultData.grand_total_balance) + parseFloat(resultData.grand_total_receive) - parseFloat(resultData.grand_total_due)) }} k</b></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Fund Position Summary Report -->
+
+            <!-- Start :: Fund Position Summary Report -->
+            <div v-else-if="fields.report_type === 'budgeting_and_forcasting'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printCustomReport()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                @click="excelDownload()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                        </div>
+                                        <div class="col-sm-6" style="width: 50%; float: left;text-align:center;">
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                            <p><b>Month:</b> {{resultData.start_month}} - {{resultData.end_month}}</p>
+                                        </div>
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="report-section-fixed" v-on:scroll="onScroll">
+                                    <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
+                                        <tbody>
+                                            <tr v-if="resultData.data.length === 0">
+                                                <td colspan="10">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <tr>
+                                                    <td style="text-align:center;"><b>Month</b></td>
+                                                    <td style="text-align:center;"><b>Planed EXF Qty</b></td>
+                                                    <td style="text-align:center;"><b>Expected Payment Received Amount</b></td>
+                                                    <td style="text-align:center;"><b>B2B Liability</b></td>
+                                                    <td style="text-align:center;"><b>Opening DAD Balance</b></td>
+                                                    <td style="text-align:center;"><b>Monthly Expense</b></td>
+                                                    <td style="text-align:center;"><b>Month End Balance</b></td>
+                                                </tr>
+                                                <template v-for="(data, k) in resultData.data">
+                                                    <tr :key="k">
+                                                        <td style="text-align:center;">{{k}}</td>
+                                                        <td style="text-align:right;">{{data.planed_exp_qty}} Pcs</td>
+                                                        <td style="text-align:right;">$ {{data.expected_receive_amount}}</td>
+                                                        <td style="text-align:right;">$ {{data.payable_amount}}</td>
+                                                        <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
+                                                        <td style="text-align:right;">$ {{data.expense_amount}}</td>
+                                                        <td style="text-align:right;">$ {{data.current_balance}}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td style="text-align:center;"><b>Total</b></td>
+                                                    <td style="text-align:right;"><b>{{resultData.total_planed_exp_qty}} Pcs</b></td>
+                                                    <td style="text-align:right;"><b>$ {{resultData.total_expected_receive_amount}}</b></td>
+                                                    <td style="text-align:right;"><b>$ {{resultData.total_btb_payable_amount}}</b></td>
+                                                    <td></td>
+                                                    <td style="text-align:right;"><b>$ {{resultData.total_expense_amount}}</b></td>
+                                                    <td></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -2837,7 +2961,8 @@ export default {
                 "btb_certificate",
                 'lcaf',
                 'lc',
-                "Shipping_Guarantee_Submission"
+                "Shipping_Guarantee_Submission",
+                "budgeting_and_forcasting"
             ],
             previous_balance: 0,
             current_balance: 0,

@@ -67,10 +67,14 @@
                                                     {{ item.import_master.file_no }}
                                                 </p>
                                                 <br />
-                                                <p>{{ item.unit.hr_unit_name }}</p>
+                                                <p>{{item.cnf_agent.agent_name}}</p>
+                                                <p>{{item.cnf_agent.person_name}}</p>
+                                                <p>{{item.cnf_agent.address}}</p>
+                                                <p>{{item.cnf_agent.contact_no}}</p>
+
+                                                <!-- <p>{{ item.unit.hr_unit_name }}</p>
                                                 <p>{{item.import_master.bank_name}}</p>
-                                                <p>{{ item.import_master.bank_address}}</p>
-                                                <p style="margin:15px 0;">Dear Sirs,</p>
+                                                <p>{{ item.import_master.bank_address}}</p> -->
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr style="border-bottom:1px solid #ddd;">
@@ -80,6 +84,7 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
+                                                <p style="margin:15px 0;">Dear Sir,</p>
                                                 <p>
                                                     We are forwarding here with the following documents for clearance of our import consignment arrived per : {{ item.import_master.sup_name }}
                                                 </p>

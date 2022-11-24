@@ -1874,7 +1874,7 @@ export default {
                                 if (
                                     value1.shipping_mode_name
                                         .toLowerCase()
-                                        .trim() === "sea"
+                                        .trim() === "sea/ship"
                                 ) {
                                     this.inputField.ship_mode = value1.id;
                                     this.shipModeWiseBlDateNameAndField();
@@ -1941,7 +1941,7 @@ export default {
             } else if (shipping_mode_name == "truck") {
                 this.truck_ship_mode = true;
                 this.doc_date = "Tr. Dt";
-            } else if (shipping_mode_name == "road") {
+            } else if (shipping_mode_name == "land/road") {
                 this.road_ship_mode = true;
                 this.doc_date = "Road Dt";
             } else if (shipping_mode_name == "epz") {

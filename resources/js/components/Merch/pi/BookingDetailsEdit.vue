@@ -417,10 +417,23 @@
                 let totalPrice = 0;
                 $.each(items, function(index, val){
                     if(val.pi_unit_consumption !== ''){
-                        val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty)
+                        val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty);
+                        if(details.uom_name === 'gross'){
+                            val.pi_qty = parseFloat((val.pi_unit_consumption*val.garment_qty)/144).toFixed(2);
+                        }
+                        if(typeof details.increase_status !== 'undefined' && details.increase_status === 1){
+                            $.each(details.buyer_items, function(index, el) {
+                                let toQty = el.to_qty !== null?el.to_qty:100000;
+                                if (val.pi_qty >= el.form_qty && val.pi_qty <= toQty) {
+                                    val.pi_qty = parseFloat(val.pi_qty) + parseFloat(el.extra_qty);
+                                    // break;
+                                    return false;
+                                }
+                            });
+                        }
                         val.total_pi_price = parseFloat(val.pi_price*val.pi_unit_consumption).toFixed(4);
                         
-                        val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(4);
+                        val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                         total += parseFloat(parseFloat(val.pi_unit_consumption).toFixed(4));
                         totalPrice += parseFloat(val.total_pi_price);
                         piQty += parseFloat(val.pi_qty);
@@ -445,11 +458,15 @@
                     details.total_pi_price = parseFloat(totalPrice/items.length).toFixed(4);
                 }
                 if(parseFloat(piQty) > 0){
-                    details.pi_qty = Math.round(piQty);
+                    if(details.uom_name === 'gross'){
+                        details.pi_qty = parseFloat(piQty).toFixed(2);
+                    }else{
+                        details.pi_qty = Math.round(piQty);
+                    }
                 }
 
                 if(parseFloat(piValue) > 0){
-                    details.pi_value = parseFloat(parseFloat(piValue)).toFixed(4);
+                    details.pi_value = parseFloat(parseFloat(piValue)).toFixed(2);
                 }
 
             },
@@ -463,7 +480,7 @@
                     if(val.pi_price !== ''){
                         val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
                         
-                        val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(4);
+                        val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                         total += parseFloat(parseFloat(val.pi_price).toFixed(4));
                         totalPrice += parseFloat(val.total_pi_price);
                         piValue += parseFloat(val.pi_value);
@@ -481,7 +498,7 @@
                 }
 
                 if(parseFloat(piValue) > 0){
-                    itemSum.pi_value = parseFloat(piValue).toFixed(4);
+                    itemSum.pi_value = parseFloat(piValue).toFixed(2);
                 }
             },
             changeQty(key, items, itemSum){
@@ -490,17 +507,21 @@
                     $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     item.pi_qty = item.bk_qty;
                 }
-                item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(4);
+                item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(2);
                 let piQty = 0;
                 $.each(items, function(index, val){
                     if(val.pi_qty !== ''){
                         piQty += parseFloat(val.pi_qty);
                     }
                 });
-
-                itemSum.pi_qty = Math.round(piQty);
+                if(itemSum.uom_name === 'gross'){
+                    itemSum.pi_qty = parseFloat(piQty).toFixed(2)
+                }else{
+                    itemSum.pi_qty = Math.round(piQty);
+                }
                 
-                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(4);
+                
+                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
             },
             changeMultiConsumption(key, items, details){
                 let item = items[key];
@@ -515,10 +536,13 @@
                     $.each(sitem, function(index, val){
                         if(val.pi_unit_consumption !== ''){
                             itemCount += 1;
-                            val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty)
+                            val.pi_qty = Math.round(val.pi_unit_consumption*val.garment_qty);
+                            if(details.uom_name === 'gross'){
+                                val.pi_qty = parseFloat((val.pi_unit_consumption*val.garment_qty)/144).toFixed(2);
+                            }
                             val.total_pi_price = parseFloat(val.pi_price*val.pi_unit_consumption).toFixed(4);
                             
-                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(4);
+                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                             total += parseFloat(parseFloat(val.pi_unit_consumption).toFixed(4));
                             totalPrice += parseFloat(val.total_pi_price);
                             piQty += parseFloat(val.pi_qty);
@@ -548,11 +572,15 @@
                     details.total_pi_price = parseFloat(totalPrice/itemCount).toFixed(4);
                 }
                 if(parseFloat(piQty) > 0){
-                    details.pi_qty = Math.round(piQty);
+                    if(details.uom_name === 'gross'){
+                        details.pi_qty = parseFloat(piQty).toFixed(2);
+                    }else{
+                        details.pi_qty = Math.round(piQty);
+                    }
                 }
 
                 if(parseFloat(piValue) > 0){
-                    details.pi_value = parseFloat(parseFloat(piValue)).toFixed(4);
+                    details.pi_value = parseFloat(parseFloat(piValue)).toFixed(2);
                 }
 
             },
@@ -569,7 +597,7 @@
                             itemCount += 1;
                             val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
                             
-                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(4);
+                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
                             total += parseFloat(parseFloat(val.pi_price).toFixed(4));
                             totalPrice += parseFloat(val.total_pi_price);
                             piValue += parseFloat(val.pi_value);
@@ -588,7 +616,7 @@
                 }
 
                 if(parseFloat(piValue) > 0){
-                    itemSum.pi_value = parseFloat(piValue).toFixed(4);
+                    itemSum.pi_value = parseFloat(piValue).toFixed(2);
                 }
             },
             changeMultiQty(key, multiItems, items, itemSum){
@@ -597,7 +625,7 @@
                     $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     item.pi_qty = item.bk_qty;
                 }
-                item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(4);
+                item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(2);
                 let piQty = 0;
                 $.each(multiItems, function(index, sitem){
                     $.each(sitem, function(index, val){
@@ -606,13 +634,16 @@
                         }
                     });
                 });
-
-                itemSum.pi_qty = Math.round(piQty);
+                if(itemSum.uom_name === 'gross'){
+                    itemSum.pi_qty = parseFloat(piQty).toFixed(2);
+                }else{
+                    itemSum.pi_qty = Math.round(piQty);
+                }
                 
-                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(4);
+                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
             },
             changeSummary(item){
-                item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(4);
+                item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(2);
             },
             changeSinConsumption(item){
                 if(parseFloat(item.consumption) > parseFloat(item.bk_consumption)){
@@ -620,6 +651,10 @@
                     item.consumption = item.bk_consumption;
                 }
                 item.pi_qty = Math.round(item.consumption*item.garments_qty);
+
+                if(item.uom_name === 'gross'){
+                    item.pi_qty = parseFloat((item.consumption*item.garments_qty)/144).toFixed(2);
+                }
                 this.changeSummary(item);
             },
             changeSinPrice(item){

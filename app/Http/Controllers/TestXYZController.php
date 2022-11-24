@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->billUpdate();
+        // return $this->shiftRoasterUpdate();
         return "";
     }
 
@@ -752,18 +752,18 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $date = '2022-10-';
+        $date = '2022-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-10-16', '2022-10-31'])
+            ->whereBetween('bill_date', ['2022-11-01', '2022-11-15'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 16;
-        $end = 31;
+        $start = 01;
+        $end = 15;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -970,7 +970,7 @@ class TestXYZController extends Controller
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
             ->whereBetween('bill_date', ['2022-10-01', '2022-10-31'])
-            ->where('bill_type', 1)
+            ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -986,11 +986,11 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            //->where('m.out_time', '>', $addEndDate.' 04:44:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
-            ->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
+            //->where('m.out_time', '>', $day.' 22:59:59')
+            //->where('m.out_time', '<=', $day.' 22:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 0)
+            ->where('s.hr_shift_night_flag', 1)
             ->where('b.as_location', 7)
             //->whereIn('b.associate_id', ['13H065115K', '15E065106K'])
             //->whereNotIn('b.as_location', [12,13])
@@ -998,20 +998,20 @@ class TestXYZController extends Controller
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
             // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
-            ->whereIn('m.hr_shift_code', ['TWODE'])  // TWODETWODE C1 TWODE
+            //->whereIn('m.hr_shift_code', ['TWODE', 'C1'])  // TWODETWODE C1 TWODE
             ->get()
             ->keyBy('asdate')
             ->toArray();
             //return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 2)){
 
                     //$data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 30,
+                        'bill_type' => 2,
+                        'amount' => 50,
                         'pay_status' => 0
                     ];
                 
@@ -1227,12 +1227,12 @@ class TestXYZController extends Controller
         })
         //->whereIn('b.associate_id', ['10L000398A','10M000397A','15H000395A','17L090029M','18K000392A','21A090031M','19J000390A','18L000391A','18K000393A','21A090030M'])
         ->whereIn('t.bill_type', [1,2])
-        ->whereIn('b.as_unit_id', [3])
+        ->whereIn('b.as_unit_id', [1,4,5])
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-10-01')
-        ->where('t.bill_date', '<=', '2022-10-31')
+        ->where('t.bill_date', '>=', '2022-11-01')
+        ->where('t.bill_date', '<=', '2022-11-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -1264,9 +1264,9 @@ class TestXYZController extends Controller
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
-        ->where('t.amount', 15)
+        ->where('t.amount', 30)
         //->get();
-        ->update(['amount' => 25]);
+        ->update(['amount' => 40]);
         return ($getBill);
 
     }
@@ -5197,6 +5197,30 @@ class TestXYZController extends Controller
         return $d;
         return (new FastExcel(collect($d)))->download($aunit.'-Ot missing.xlsx');
         
+    }
+
+    public function shiftRoasterUpdate()
+    {
+        $data = DB::table('hr_shift_roaster as r')
+            ->select('r.*')
+            ->join('hr_as_basic_info as b', 'r.shift_roaster_associate_id', 'b.associate_id')
+            ->whereIn('b.as_status', [1,6])
+            ->where('r.shift_roaster_year', 2022)
+            ->where('r.shift_roaster_month', '11')
+            ->get();
+        $da = [];
+        foreach ($data as $key => $d) {
+            for ($i=1; $i < 31; $i++) { 
+                $day= "day_".$i;
+                if(isset($d->$day) && $d->$day == 'NIGHT'){
+                    // $x = DB::table('hr_shift_roaster')
+                    // ->where('shift_roaster_id', $d->shift_roaster_id)
+                    // ->update([$day => 'Night']);
+                    $da[] = $x;
+                }
+            }
+        }
+        dd($da);
     }
 } 
 

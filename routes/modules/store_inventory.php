@@ -5,6 +5,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'reports', 'namespace' => 'Reports'], function () {
         Route::get('builder', 'ReportBuilderController@index');
         Route::get('builder/data', 'ReportBuilderController@report_data');
+        
     });
 
     // search
@@ -123,6 +124,8 @@ Route::group(['prefix' => 'store_inventory/reports'], function () {
         Route::get('data', 'StoreInventory\Reports\ReportBuilderController@report_data');
     });
     Route::get('invoices', 'StoreInventory\Reports\ReportBuilderController@invoice_list');
+    Route::get('po-search', 'StoreInventory\Reports\ReportBuilderController@po_search');
+    Route::get('order-search', 'StoreInventory\Reports\ReportBuilderController@order_search');
     Route::get('invoice-comment/{gate_in_id}', 'StoreInventory\Reports\ReportBuilderController@inspection_comment');
 });
 

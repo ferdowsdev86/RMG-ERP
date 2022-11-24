@@ -25,11 +25,15 @@
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 2" class="btn btn-xs btn-primary text-white" @click="confirmBillAudit(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
 
-                                            <a v-else-if="item.status==3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))">
+                                            <a
+                                                v-else-if="item.status==3 || item.status==1"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Bill Recieve Completed"
+                                                @click="statusChange(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-check-circle text-green f-25"></i>
-                                            </a>
-                                            <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Cencel" @click="statusChange(item, tableData.indexOf(item))">
-                                                <i class="lar la-times-circle text-red f-25"></i>
                                             </a>
                                         </template>
 
@@ -363,6 +367,22 @@
                         class: "custom-header",
                     },
                     {
+                        text: "GRN No",
+                        value: "id",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+
+                    {
+                        text: "Bill Type",
+                        value: "bill.bill_type",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Supplier",
                         value: "transport_name.transport_name",
                         align: "center",
@@ -399,22 +419,7 @@
                         filterable: true,
                         divider: true,
                     },
-                    {
-                        text: "GRN No",
-                        value: "id",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
 
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
                     {
                         text: "Amount",
                         value: "amount",
@@ -604,14 +609,14 @@
             confirmBillAudit(data, k) {
                 this.fieldsConfirm.id = data.id;
 
-            this.fieldsConfirm.head_code = data.expense_head;
-            this.fieldsConfirm.cost_center = data.cost_center;
-            this.fieldsConfirm.amount = data.amount;
+                this.fieldsConfirm.head_code = data.expense_head;
+                this.fieldsConfirm.cost_center = data.cost_center;
+                this.fieldsConfirm.amount = data.amount;
 
-            this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
-            this.fieldsConfirm.status = data.bill_receive_history.status;
-            this.fieldsConfirm.index = k;
-            this.confirmDialog = true;
+                this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
+                this.fieldsConfirm.status = data.bill_receive_history.status;
+                this.fieldsConfirm.index = k;
+                this.confirmDialog = true;
             },
             statusChange() {
                 this.confirmDialog = false;
@@ -648,12 +653,6 @@
                     };
 
                     let formData = new FormData();
-                    // for (var i = 0; i < this.inputField.files.length; i++) {
-                    //     let file = this.inputField.files[i];
-
-                    //  formData.append("files", file);
-                    // }
-
                     formData.append("fields", JSON.stringify(this.fields));
                     formData.append("_method", "PATCH");
                     formData.append("fields", JSON.stringify(this.fields));

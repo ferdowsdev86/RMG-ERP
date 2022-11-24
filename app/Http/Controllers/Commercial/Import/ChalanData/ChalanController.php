@@ -2113,6 +2113,11 @@ class ChalanController extends Controller
                 $import_master->sales_contract_list = [];
                 $import_master->ud_list = [];
             }
+            $data['cnf_agent'] = DB::table('mbmcomm.setup_cnf_agent_child as a')
+                ->leftJoin('mbmcomm.setup_cnf_agent_master as b', 'a.agent_master_id', 'b.id')
+                ->select('a.*', 'b.agent_name')
+                ->where('a.id', $import_master->cnf_agent_child_id)
+                ->first();
 
             $data['import_master'] = $import_master;
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;

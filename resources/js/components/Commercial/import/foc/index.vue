@@ -464,6 +464,7 @@
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <v-select id="sales_contract_id"  class="select-data" v-model="fields.sales_contract_id"
+                                                @input="get_booking_list"
                                                 :options="sc_list"
                                                 label="lc_contract_no" :reduce="(sc) => sc.id"
                                                 placeholder="Choose Salse Contact #..." :disabled="modalType == 'Edit' ? true : false"
@@ -918,6 +919,9 @@
                                 </div>
                             </div>
                         </div>
+                        <div v-if="fields.sales_contract_id">
+                            <button @click="booking_dialog = true" type="button" class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top" title="Booking List"><i class="fa fa-list" aria-hidden="true"></i></button>
+                        </div>
                         <div class="modal-footer">
                             <button
                                 type="button"
@@ -940,7 +944,236 @@
                 </div>
             </div>
         </div>
+        
         <!-- End :: FOC Modal -->
+
+        <!-- start addBooking modal -->
+        <v-dialog v-model="booking_dialog" v-if="fields.sales_contract_id" persistent max-width="800px" style="z-index: 1111;">
+            <v-card>
+                <v-card-title class="modal-card-title">
+                    <div
+                        class="d-flex justify-content-between"
+                        style="
+                            align-items: center;
+                            padding-bottom: 5px;
+                            width: 100%;
+                        "
+                    >
+                        <div>
+                            <h6>Booking List</h6>
+                        </div>
+                        <!-- <div>
+                            <input
+                                v-model="filter_po_no"
+                                type="text"
+                                name="filter"
+                                id="filter_po_no"
+                                class="form-control"
+                                autocomplete="off"
+                                placeholder="Filter Po No"
+                            />
+                        </div> -->
+                    </div>
+                </v-card-title>
+
+                <v-card-text class="card-padding">
+                    <v-container class="px-0"
+                        ><div
+                            class="w-100 table-responsive"
+                            style="height: 385px"
+                        >
+                            <table
+                                class="table table-sm table-bordered table-hover"
+                                style="display: table"
+                            >
+                                <thead>
+                                    <tr
+                                        class="sticky-top"
+                                        style="background: aliceblue"
+                                    >
+                                        <th scope="col"></th>
+                                        <th scope="col">Booking NO</th>
+                                        <th scope="col">Item</th>
+                                        <th scope="col" >Color</th>
+                                        <th scope="col">Composition</th>
+                                        <th scope="col">Construction</th>
+                                        <th scope="col">Booking Qty</th>
+                                        <th scope="col">Booking Unit Price</th>
+                                        <th scope="col">Booking Value</th>
+                                        <th scope="col">Currency</th>
+                                        <th scope="col">Import Qty</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td
+                                            colspan="8"
+                                            style="text-align: center"
+                                            v-if="fields.booking_data.length == 0"
+                                        >
+                                            No Po Found
+                                        </td>
+                                    </tr>
+                                    <template v-for="(bk_d, bk_i) in fields.booking_data">
+                                        <tr v-if="bk_d.depends_on==0">
+                                            <td>
+                                                <input
+                                                    type="checkbox"
+                                                    v-model="bk_d.checked"
+                                                />                                            
+                                            </td>
+                                            <td>
+                                                {{bk_d.mr_booking_id}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.item_name}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.clr_name}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.composition}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.construction}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.booking_qty}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.booking_unit_price}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.booking_value}}
+                                            </td>
+                                            <td>
+                                                {{bk_d.currency}}
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    
+                                                    v-model="
+                                                        bk_d.import_qty
+                                                    "
+                                                    class="form-control"
+                                                    autocomplete="off"
+                                                    :readonly="
+                                                        bk_d.checked
+                                                            ? false
+                                                            : true
+                                                    "
+                                                />
+                                            </td>                                            
+                                        </tr>
+                                        <template v-if="bk_d.depends_on==1">
+                                            <tr v-for="(fab_d, fab_i) in bk_d.fab_detail" :key="fab_i">
+                                                <td>
+                                                    <input
+                                                        type="checkbox"
+                                                        v-model="fab_d.checked"
+                                                    />1111111
+                                                </td>
+                                                <td>
+                                                    {{bk_d.mr_booking_id}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.item_name}}
+                                                </td>
+                                                <td>
+                                                    {{fab_d.clr_name}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.composition}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.construction}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.qty}}
+                                                    {{bk_d.req_qty}}
+                                                    {{bk_d.booking_qty}}
+                                                    {{fab_d.qty}}
+                                                    {{fab_d.garment_qty}}
+
+                                                </td>
+                                                <td>
+                                                    {{fab_d.booking_unit_price}}
+                                                </td>
+                                                <td>
+                                                    {{fab_d.booking_value}}
+                                                </td>
+                                                <td>
+                                                    {{fab_d.currency}}
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        type="number"
+                                                        
+                                                        v-model="
+                                                            fab_d.import_qty
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        :readonly="
+                                                            fab_d.checked
+                                                                ? false
+                                                                : true
+                                                        "
+                                                    />
+                                                </td>                                            
+                                            </tr>
+                                        </template>
+                                        
+                                    </template>
+                                    <!-- <tr
+                                        
+                                    >
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                v-model="bk_d.check"
+                                            />
+                                        </td>
+                                        <td>{{ bk_d.po_no }}</td>
+                                        <td>{{ bk_d.order_code }}</td>
+                                        <td>{{ bk_d.stl_no }}</td>
+                                        <td>
+                                            {{ bk_d.cnt_name }}
+                                        </td>
+                                        <td>
+                                            {{ bk_d.stl_description }}
+                                        </td>
+                                        
+                                        <td>{{ order_item.clr_name }}</td>
+
+                                        <td>{{ order_item.po_qty }}</td>
+                                    </tr> -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </v-container>
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <v-btn
+                        color="blue darken-1"
+                        text
+                        @click="booking_dialog = false"
+                    >
+                        Close
+                    </v-btn>
+                    <v-btn
+                        color="blue darken-1"
+                        style="color: white"
+                    >
+                        Done
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+        <!-- end addBooking modal -->
 
 
         <ViewModal
@@ -1148,7 +1381,7 @@ export default {
             searchValue:"",
             inputField: { files: null, selected_foc_id: null },
             all_files: [],
-
+            booking_dialog: false,
         };
     },
 
@@ -1214,6 +1447,8 @@ export default {
         },
         getFileData()
         {
+            this.fields.booking_data = [];
+            this.fields.sales_contract_id = null;
             this.sc_list = [];
             this.order_list = [];
             this.fields.order_id = [];
@@ -1293,7 +1528,8 @@ export default {
                 vsl_berth:'',
                 // container_unstaff_date:'',
                 // goods_unstaff_date:'',
-                po_list:[]
+                po_list:[],
+                booking_data:[]
             };
             this.modalType = 'Add';
             this.focEntryModal = true;
@@ -1604,6 +1840,19 @@ export default {
         //         console.log(e);
         //     }
         // },
+        get_booking_list(){
+            this.fields.booking_data = [];
+            if(this.fields.sales_contract_id){
+                axios
+                .get("/commercial/import/foc/get_booking_list/" + this.fields.sales_contract_id)
+                .then((response) => {
+                    if(response.data.type=='success'){
+                        this.fields.booking_data = Object.values(response.data.value);
+                        this.booking_dialog = true;
+                    }
+                });
+            }
+        }
 
 
     },

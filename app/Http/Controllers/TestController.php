@@ -104,14 +104,14 @@ class TestController extends Controller
         $endDate = date('Y-m-t', strtotime($startDate));
         
         try{
-            $data = DB::table('hr_attendance_ceil as a')
+            $data = DB::table('hr_attendance_mbm as a')
             ->select('b.associate_id', DB::raw('max(in_date) as in_date'))
             ->leftJoin('hr_as_basic_info as b','b.as_id','a.as_id')
             ->where('in_date', '>=', $startDate)
             ->where('in_date', '<=', $endDate)
             ->whereIn('b.as_status',[2,5])
             ->where('b.as_status_date', '<=', $endDate)
-            //->whereIn('b.associate_id',['21L027056E'])
+            ->whereIn('b.associate_id',['22E119272N'])
             ->groupBy('a.as_id')
             ->pluck('in_date','associate_id');
             

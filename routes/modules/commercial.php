@@ -96,6 +96,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('show/{id}', 'FocController@show');
         Route::get('file-list/{search_text}', 'FocController@file_list');
         Route::get('file/{file_id}/sales-contract-list', 'FocController@file_wise_sales_contract_list');
+        Route::get('edit/file/{file_id}/{foc_id}/sales-contract-list', 'FocController@edit_file_wise_sales_contract_list');
         Route::get('certificate/{id}', 'FocController@foc_certificate');
         Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
         Route::get('bgmea_certificate/{id}', 'FocController@foc_bgmea_certificate');

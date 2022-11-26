@@ -924,7 +924,7 @@
                         </div>
                         <div
                             class="w-100 mt-1 table-responsive"
-                            style="height: 385px"
+                            style="height: 385px;margin-bottom: 60px;"
                             v-if="fields.sales_contract_id"
                         >
                             <table
@@ -956,7 +956,7 @@
                                             style="text-align: center"
                                             v-if="fields.booking_data.length == 0"
                                         >
-                                            No Po Found
+                                            No Booking Data Found
                                         </td>
                                     </tr>
                                     <template v-for="(bk_d, bk_i) in fields.booking_data">
@@ -1132,7 +1132,7 @@
                                             style="text-align: center"
                                             v-if="fields.booking_data.length == 0"
                                         >
-                                            No Po Found
+                                            No Booking Data Found
                                         </td>
                                     </tr>
                                     <template v-for="(bk_d, bk_i) in filteredBookingData">
@@ -1277,7 +1277,7 @@
 
         <ViewModal
             v-if="focViewModal"
-            :item="focViewData"
+            :item="focViewData" :booking="focViewBookingData"
             @hideModal="focViewModal = false"
         />
         <FocCertificate
@@ -1348,6 +1348,7 @@ export default {
             modalTitle:'',
             fields: {},
             focViewData: {},
+            focViewBookingData:[],
             focCertificateData: {},
             focBankCertificateData: {},
             focDocsCertificateData: {},
@@ -1620,7 +1621,6 @@ export default {
                 assesment_date:'',
                 delivery_date:'',
                 fac_arrive_date:'',
-
                 cbm:'',
                 shipment_date:'',
                 feeder_vessel:'',
@@ -1717,15 +1717,19 @@ export default {
                 vsl_berth:item.vsl_berth,
                 // container_unstaff_date:item.container_unstaff_date,
                 // goods_unstaff_date:item.goods_unstaff_date,
-                po_list:[]
+                po_list:[],
+                booking_data:[],
+                all_checked: false,
             };
+            this.filter_booking_id = "";
 
 
-            axios.get(`/commercial/import/foc/file/${this.fields.file_id}/sales-contract-list`)
+            axios.get(`/commercial/import/foc/edit/file/${this.fields.file_id}/${item.id}/sales-contract-list`)
                 .then(response => {
                     if(response.data.sc_list.length > 0)
                     {
                         this.sc_list = response.data.sc_list;
+                        this.fields.booking_data = Object.values(response.data.booking_list);
                     }else{
                         $.notify('No Sales Contract Data Found','error');
                     }
@@ -1739,6 +1743,7 @@ export default {
             this.focEntryModal = true;
             this.modalTitle = 'FOC Edit';
             this.loader = false;
+            console.log(this.fields.sales_contract_id);
         },
         update() {
             axios
@@ -1785,6 +1790,8 @@ export default {
                     .get("/commercial/import/foc/show/" + item.id)
                     .then((response) => {
                         this.focViewData = response.data;
+                        console.log(response.data.booking_data);
+                        this.focViewBookingData = Object.values(response.data.booking_data);
                         this.focViewModal = true;
 
                     });

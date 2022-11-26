@@ -94,9 +94,122 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <div class="panel-body py-0 panel-heading page-headline-bar"><h5>Booking Information</h5></div>
+                            <div
+                                class="panel-body py-0 mt-1 table-responsive"
+                                style="max-height: 385px;"
+                            >
+                                <table
+                                    class="table table-sm table-bordered table-hover"
+                                    style="display: table"
+                                >
+                                    <thead>
+                                        <tr
+                                            class="sticky-top"
+                                            style="background: aliceblue"
+                                        >
+                                            <th scope="col">Booking NO</th>
+                                            <th scope="col">Item</th>
+                                            <th scope="col" >Color</th>
+                                            <th scope="col">Composition</th>
+                                            <th scope="col">Construction</th>
+                                            <th scope="col">Booking Qty</th>
+                                            <th scope="col">Booking Unit Price</th>
+                                            <th scope="col">Booking Value</th>
+                                            <th scope="col">Currency</th>
+                                            <th scope="col">Import Qty</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td
+                                                colspan="10"
+                                                style="text-align: center"
+                                                v-if="booking.length == 0"
+                                            >
+                                                No Booking Data Found
+                                            </td>
+                                        </tr>
+                                        <template v-for="(bk_d, bk_i) in booking">
+                                            <tr v-if="bk_d.depends_on==0 && bk_d.checked==true">
+                                                
+                                                <td>
+                                                    {{bk_d.mr_booking_id}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.item_name}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.clr_name}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.composition}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.construction}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.booking_qty}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.booking_unit_price}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.booking_value}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.currency}}
+                                                </td>
+                                                <td>
+                                                    {{bk_d.import_qty}}
+                                                </td>                                            
+                                            </tr>
+                                            <template v-if="bk_d.depends_on==1">
+                                                <template v-for="(fab_d, fab_i) in bk_d.fab_detail">
+                                                    <tr  v-if="fab_d.checked">
+                                                        <td>
+                                                            {{bk_d.mr_booking_id}}
+                                                        </td>
+                                                        <td>
+                                                            {{bk_d.item_name}}
+                                                        </td>
+                                                        <td>
+                                                            {{fab_d.clr_name}}
+                                                        </td>
+                                                        <td>
+                                                            {{bk_d.composition}}
+                                                        </td>
+                                                        <td>
+                                                            {{bk_d.construction}}
+                                                        </td>
+                                                        <td>
+                                                            {{fab_d.qty}}
+                                                        </td>
+                                                        <td>
+                                                            {{fab_d.price}}
+                                                        </td>
+                                                        <td>
+                                                            {{parseFloat(fab_d.qty*fab_d.price).toFixed(2)}}
+                                                        </td>
+                                                        <td>
+                                                            {{bk_d.currency}}
+                                                        </td>
+                                                        <td >
+                                                            {{fab_d.import_qty}}
+                                                        </td>                                            
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
+                
             </div>
         </div>
     </div>
@@ -105,7 +218,7 @@
 <script>
 export default {
     name:"ViewModal",
-    props:['item'],
+    props:['item','booking'],
     created(){
         // console.log(this.item);
     },

@@ -28,6 +28,12 @@ class ReportBuilderController extends Controller
         $data['banks']                      = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['export_master']              = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         $data['lc_no']                      = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
+
+        // $query = "SELECT SUM(elc_amount) AS elc_amount
+        // FROM ELC_AMND
+        // WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = 'GB918' AND bbbnk= 'HBC')";
+        // $imports = DB::connection('oracle')->select($query);
+        // dd($imports);
         return view('commercial.reports.index', compact('data'));
     }
 

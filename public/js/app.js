@@ -116173,7 +116173,24 @@ var render = function render() {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v("(P. COPY)")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("1 copy")])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm._m(10)], 2)])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("(P. COPY)")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("1 copy")])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "5"
+    }
+  }, [_c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "capitalize !important"
+    }
+  }, [_vm._v("\n                                                                For "), _c("span", {
+    staticStyle: {
+      "text-transform": "capitalize !important"
+    },
+    domProps: {
+      innerHTML: _vm._s(_vm.item.unit.hr_unit_name)
+    }
+  })]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticClass: "bt-1"
+  }, [_vm._v("\n                                                                (Authorized Signature)\n                                                            ")])]), _vm._v(" "), _vm._m(9)])], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
   }, [_c("div", {
     staticClass: "row bb-2",
@@ -116184,7 +116201,7 @@ var render = function render() {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(11)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(10)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -116327,22 +116344,10 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("td", {
-    attrs: {
-      colspan: "7"
-    }
-  }, [_vm._v("\n                                                            Thanking you"), _c("br"), _vm._v("\n                                                            Yours truly,\n                                                        ")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("tr", [_c("td", {
-    attrs: {
-      colspan: "5"
-    }
-  }), _vm._v(" "), _c("td", {
+  return _c("td", {
     staticStyle: {
       "text-align": "center",
-      "padding-top": "70px !important"
+      "vertical-align": "bottom"
     },
     attrs: {
       colspan: "2"
@@ -116352,7 +116357,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       margin: "0 auto"
     }
-  }, [_vm._v("\n                                                            Prepared By\n                                                        ")])])]);
+  }, [_vm._v("\n                                                            Prepared By\n                                                        ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

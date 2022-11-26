@@ -44,7 +44,10 @@ class ImportDataUpdateController extends Controller
             $data['currencyList']= DB::table('currencies')->get();
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('id', 'name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
 
-
+            $data['cnf_agent'] = DB::table('mbmcomm.setup_cnf_agent_child as a')
+                ->leftJoin('mbmcomm.setup_cnf_agent_master as b', 'a.agent_master_id', 'b.id')
+                ->select('a.*', DB::raw("CONCAT(b.agent_name, '-',a.person_name) AS label"),'b.agent_name')
+                ->get();
 
 
 
@@ -247,6 +250,7 @@ class ImportDataUpdateController extends Controller
                 'pkg_currency_id' => $request->pkg_currency_id,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->feeder_vessel,
+                'cnf_agent_child_id' => $request->cnf_agent_child_id ?? null,
 
             ]);
 

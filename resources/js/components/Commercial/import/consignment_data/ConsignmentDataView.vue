@@ -1,10 +1,22 @@
 <template>
     <div class="panel panel-info">
         <div class="row ">
-                        <div class="col-11">
+                        <div class="col-10">
                       
                         </div>
-                        <div class="col-1 text-center">
+
+                        <div class="col-2 text-center">
+                            <a
+                            type="button"
+                            class="btn btn-sm btn-info hidden-print"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title="Consignment Edit"
+                            :href="url+'/commercial/import/local_chalan/edit/'+resultData.id"
+                            ><i
+                                class="ace-icon fa fa-pencil"
+                            ></i>
+                          </a>
                             <button
                                 type="button"
                                 class="btn btn-sm btn-primary hidden-print"
@@ -17,6 +29,7 @@
                             >
                                 <i class="las la-print"></i>
                             </button>
+
                         </div>
                         
             
@@ -35,73 +48,75 @@
                                 <tbody>
                                     <!-- <tr v-if="!epz_ship_mode"> -->
                                     <tr>
-                                        <th style="border:1px solid #000 !important;">LC No :</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.ilc_nbr}}</td>
-                                        <th style="border:1px solid #000 !important;">LC Type :</th>
+                                        <th style="border:1px solid #000 !important;">LC&nbsp;No&nbsp;:</th>
+                                        <td style="border:1px solid #000 !important;"><b>{{inputField.lc_number}}</b></td>
+                                        <th style="border:1px solid #000 !important;">LC&nbsp;Type&nbsp;:</th>
                                         <td  style="border:1px solid #000 !important;">{{inputField.lc_status}}</td>
-                                        <th  style="border:1px solid #000 !important;">Country :</th>
+                                        <th  style="border:1px solid #000 !important;">Country&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">
                                             {{inputField.country !=null?resultData.countryList[inputField.country]:''}}
                                         </td>
-                                        <th style="border:1px solid #000 !important;">Port :</th>
-                                        <td style="border:1px solid #000 !important;">{{port_list_single.port_name}}</td>
+                                        <th style="border:1px solid #000 !important;">Port&nbsp;:</th>
+                                        <td style="border:1px solid #000 !important;">
+                                            {{inputField.port !=null?resultData.portList[inputField.port]:''}}
+                                        </td>
                                         
                                        
                                         
                                     </tr>
                                         <tr>
-                                        <th style="border:1px solid #000 !important;">Ship Mode :</th>
+                                        <th style="border:1px solid #000 !important;">Ship&nbsp;Mode&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.ship_mode}}</td>
-                                        <th style="border:1px solid #000 !important;">Shipping Company :</th>
+                                        <th style="border:1px solid #000 !important;">Shipping&nbsp;Company&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.ship_co}}</td>
-                                        <th style="border:1px solid #000 !important;">Freight :</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.freight}}</td>
-                                        <th style="border:1px solid #000 !important;">Doc Type :</th>
+                                        <th style="border:1px solid #000 !important;">Freight&nbsp;:</th>
+                                        <td style="border:1px solid #000 !important;"><b>{{inputField.freight}}</b></td>
+                                        <th style="border:1px solid #000 !important;">Doc&nbsp;Type&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.doc_type}}</td>
                                         
                                         
                                     </tr>
                                         <tr>
-                                        <th style="border:1px solid #000 !important;">Mother Vessel :</th>
+                                        <th style="border:1px solid #000 !important;">Mother&nbsp;Vessel&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.mother_vessel!=null?inputField.mother_vessel.vessel_name:''}}</td>
-                                        <th style="border:1px solid #000 !important;">Mother voyage No :</th>
+                                        <th style="border:1px solid #000 !important;">Mother&nbsp;voyage&nbsp;No&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.mother_voyage_no}}</td>
-                                        <th style="border:1px solid #000 !important;">Feeder Vessel :</th>
+                                        <th style="border:1px solid #000 !important;">Feeder&nbsp;Vessel&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.feeder_vessel!=null?inputField.feeder_vessel.vessel_name:''}}</td>
-                                        <th style="border:1px solid #000 !important;">Feeder voyage No :</th>
+                                        <th style="border:1px solid #000 !important;">Feeder&nbsp;voyage&nbsp;No&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.feeder_voyage_no}}</td>
                                        
                                     </tr>
                                     <tr>
-                                        <th style="border:1px solid #000 !important;">Docoument Received Date :</th>
+                                        <th style="border:1px solid #000 !important;">Docoument&nbsp;Received&nbsp;Date&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.rcv_date}}</td>
-                                        <th style="border:1px solid #000 !important;">Master BL NO :</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.transport_doc_no}}</td>
-                                        <th style="border:1px solid #000 !important;">House BL No :</th>
-                                        <td style="border:1px solid #000 !important;">{{inputField.transport_doc_ref}}</td>
+                                        <th style="border:1px solid #000 !important;">Master&nbsp;BL&nbsp;NO&nbsp;:</th>
+                                        <td style="border:1px solid #000 !important;"> <b>{{inputField.transport_doc_no}}</b></td>
+                                        <th style="border:1px solid #000 !important;">House&nbsp;BL&nbsp;No&nbsp;:</th>
+                                        <td style="border:1px solid #000 !important;"><b>{{inputField.transport_doc_ref}}</b></td>
                                         
-                                        <th style="border:1px solid #000 !important;">Weight(KG) :</th>
+                                        <th style="border:1px solid #000 !important;">Weight(KG)&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.weight}}</td>
                                     </tr>
                                    
                                         <tr v-if="Fabric_field">
-                                        <th style="border:1px solid #000 !important;">CBM :</th>
+                                        <th style="border:1px solid #000 !important;">CBM&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.cbm}}</td>
-                                        <th style="border:1px solid #000 !important;">Package :</th>
+                                        <th style="border:1px solid #000 !important;">Package&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.package}}</td>
-                                        <th style="border:1px solid #000 !important;">Fab Qty :</th>
+                                        <th style="border:1px solid #000 !important;">Fab&nbsp;Qty&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.fab_qty}}</td>
-                                        <th style="border:1px solid #000 !important;">Fab UOM :</th>
+                                        <th style="border:1px solid #000 !important;">Fab&nbsp;UOM&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.f_uom!=null?inputField.f_uom.measurement_short_name:''}}</td>
                                     </tr>
                                         <tr v-if="Accessories_field">
-                                            <th style="border:1px solid #000 !important;">CBM :</th>
+                                            <th style="border:1px solid #000 !important;">CBM&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.cbm}}</td>
-                                        <th style="border:1px solid #000 !important;">Package :</th>
+                                        <th style="border:1px solid #000 !important;">Package&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.package}}</td>
-                                        <th style="border:1px solid #000 !important;">Acc Qty :</th>
+                                        <th style="border:1px solid #000 !important;">Acc&nbsp;Qty&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.acc_qty}}</td>
-                                        <th style="border:1px solid #000 !important;">Acc UOM :</th>
+                                        <th style="border:1px solid #000 !important;">Acc&nbsp;UOM&nbsp;:</th>
                                         <td style="border:1px solid #000 !important;">{{inputField.acc_uom!=null?inputField.acc_uom.measurement_short_name:''}}</td>
                                     </tr>
                                         
@@ -116,29 +131,27 @@
                                     <tbody>
                                         <tr>
                                            
-                                            <th style="border:1px solid #000 !important;">Total Qty :</th>
+                                            <th style="border:1px solid #000 !important;">Total&nbsp;Qty&nbsp;:</th>
                                             <td style="border:1px solid #000 !important;">{{inputField.total_amend_amount}}</td>
-                                            <th style="border:1px solid #000 !important;">T L/C Value :</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.total_amend_amount}}</td>
-                                            <th style="border:1px solid #000 !important;">File :</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.file}}</td>
-                                            <th style="border:1px solid #000 !important;">Unit :</th>
+                                            <th style="border:1px solid #000 !important;">T&nbsp;L/C&nbsp;Value&nbsp;:</th>
+                                            <td style="border:1px solid #000 !important;"><b>{{inputField.total_amend_value}}</b></td>
+                                            <th style="border:1px solid #000 !important;">File&nbsp;:</th>
+                                            <td style="border:1px solid #000 !important;"><b>{{inputField.file}}</b></td>
+                                            <th style="border:1px solid #000 !important;">Unit&nbsp;:</th>
                                             <td style="border:1px solid #000 !important;">{{inputField.unit}}</td>
-                                            <th style="border:1px solid #000 !important;">Item :</th>
+                                            <th style="border:1px solid #000 !important;">Item&nbsp;:</th>
                                             <td style="border:1px solid #000 !important;">{{inputField.item}}</td>
                                         </tr>
                                             <tr>
-                                            <th style="border:1px solid #000 !important;">Bank :</th>
+                                            <th style="border:1px solid #000 !important;">Bank&nbsp;:</th>
                                             <td style="border:1px solid #000 !important;">{{inputField.bank}}</td>
-                                            <th style="border:1px solid #000 !important;">BD Bank Ref. NO</th>
+                                            <th style="border:1px solid #000 !important;">BD&nbsp;Bank&nbsp;Ref.&nbsp;NO</th>
                                             <td style="border:1px solid #000 !important;">{{inputField.bbk_reference_no}}</td>
-                                            <th style="border:1px solid #000 !important;">Insurance Cover No.</th>
+                                            <th style="border:1px solid #000 !important;">Insurance&nbsp;Cover&nbsp;No.</th>
                                             <td style="border:1px solid #000 !important;">{{inputField.insurance_cover_no}}</td>
-                                            <th style="border:1px solid #000 !important;">Supplier :</th>
-                                            <td style="border:1px solid #000 !important;">{{inputField.supplier}}</td>
+                                            <th style="border:1px solid #000 !important;">Supplier&nbsp;:</th>
+                                            <td style="border:1px solid #000 !important;"><b>{{inputField.supplier}}</b></td>
                                         </tr>
-                                   
-                                      
                                     </tbody>
                                         </table>
                                        </div>
@@ -204,7 +217,6 @@
                                     <thead>
                                     <tr>
                                     <th scope="col" style="border:1px solid #000 !important;">PI. No.</th>
-                                    <th scope="col" style="border:1px solid #000 !important;">U. Price</th>
                                     <th scope="col" style="border:1px solid #000 !important;">Qty</th>
                                     <th scope="col" style="border:1px solid #000 !important;">Value</th>
                                     </tr>
@@ -215,9 +227,8 @@
                                          :key="index"
                                         >
                                           <td style="border:1px solid #000 !important;">{{pi_data.pi_no}}</td>
-                                          <td style="border:1px solid #000 !important;">{{pi_data.u_price}}</td>
                                           <td style="border:1px solid #000 !important;">{{pi_data.f_qty}}</td>
-                                          <td style="border:1px solid #000 !important;">{{pi_data.value.toFixed(2)}}</td>
+                                          <td style="border:1px solid #000 !important;"><b>{{pi_data.value.toFixed(2)}}</b></td>
                                         </tr>
                                     </tbody>
                                    </table>
@@ -368,6 +379,7 @@ export default {
     name: "Consignment_Data_View",
     data() {
         return {
+            url: window.location.origin,
             epz_ship_mode: true,
             doc_date: "B.L. Date",
             dialog: false,
@@ -447,6 +459,8 @@ export default {
         this.inputField.import_master_id = this.resultData.import_master.id;
 
         this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
+        this.inputField.lc_number = this.resultData.btb_list[0].lc_number;
+        this.inputField.lc_status = this.resultData.btb_list[0].lc_status;
         this.setIlcWiseBtbInfo();
         this.inputField.country =
             this.resultData.import_master.country_id != 0

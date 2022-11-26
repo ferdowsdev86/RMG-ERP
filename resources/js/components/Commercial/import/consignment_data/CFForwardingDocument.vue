@@ -204,14 +204,21 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="7">
-                                                                Thanking you<br>
-                                                                Yours truly,
+                                                            <td colspan="5">
+                                                                <p>Thanking you,</p>
+                                                                <p>Yours truly,</p>
+                                                                <p style="text-transform: capitalize !important;">
+                                                                    For <span style="text-transform: capitalize !important;" v-html="item.unit.hr_unit_name"></span>
+                                                                </p>
+                                                                <br />
+                                                                <br />
+                                                                <br />
+
+                                                                <p class="bt-1">
+                                                                    (Authorized Signature)
+                                                                </p>
                                                             </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="5"></td>
-                                                            <td colspan="2" style="text-align:center;padding-top: 70px !important;"><p class="bt-1" style="margin:0 auto;">
+                                                            <td colspan="2" style="text-align:center;vertical-align: bottom;"><p class="bt-1" style="margin:0 auto;">
                                                                 Prepared By
                                                             </p></td>
                                                         </tr>
@@ -219,7 +226,7 @@
                                                 </table>
 
 
-                                                
+
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
@@ -269,7 +276,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -283,7 +290,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"

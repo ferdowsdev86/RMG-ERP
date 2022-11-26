@@ -26035,7 +26035,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
-  props: ['item'],
+  props: ['item', 'booking'],
   created: function created() {
     // console.log(this.item);
   }
@@ -26095,6 +26095,7 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: '',
       fields: {},
       focViewData: {},
+      focViewBookingData: [],
       focCertificateData: {},
       focBankCertificateData: {},
       focDocsCertificateData: {},
@@ -26438,11 +26439,15 @@ __webpack_require__.r(__webpack_exports__);
         vsl_berth: item.vsl_berth,
         // container_unstaff_date:item.container_unstaff_date,
         // goods_unstaff_date:item.goods_unstaff_date,
-        po_list: []
+        po_list: [],
+        booking_data: [],
+        all_checked: false
       };
-      axios.get("/commercial/import/foc/file/".concat(this.fields.file_id, "/sales-contract-list")).then(function (response) {
+      this.filter_booking_id = "";
+      axios.get("/commercial/import/foc/edit/file/".concat(this.fields.file_id, "/").concat(item.id, "/sales-contract-list")).then(function (response) {
         if (response.data.sc_list.length > 0) {
           _this5.sc_list = response.data.sc_list;
+          _this5.fields.booking_data = Object.values(response.data.booking_list);
         } else {
           $.notify('No Sales Contract Data Found', 'error');
         }
@@ -26454,6 +26459,7 @@ __webpack_require__.r(__webpack_exports__);
       this.focEntryModal = true;
       this.modalTitle = 'FOC Edit';
       this.loader = false;
+      console.log(this.fields.sales_contract_id);
     },
     update: function update() {
       var _this6 = this;
@@ -26487,6 +26493,8 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.get("/commercial/import/foc/show/" + item.id).then(function (response) {
           _this7.focViewData = response.data;
+          console.log(response.data.booking_data);
+          _this7.focViewBookingData = Object.values(response.data.booking_data);
           _this7.focViewModal = true;
         });
       } catch (e) {
@@ -124761,7 +124769,28 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  })])])])])])])])])])]);
+  })])])])]), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("div", {
+    staticClass: "panel-body py-0 mt-1 table-responsive",
+    staticStyle: {
+      "max-height": "385px"
+    }
+  }, [_c("table", {
+    staticClass: "table table-sm table-bordered table-hover",
+    staticStyle: {
+      display: "table"
+    }
+  }, [_vm._m(27), _vm._v(" "), _c("tbody", [_c("tr", [_vm.booking.length == 0 ? _c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "10"
+    }
+  }, [_vm._v("\n                                            No Booking Data Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.booking, function (bk_d, bk_i) {
+    return [bk_d.depends_on == 0 && bk_d.checked == true ? _c("tr", [_c("td", [_vm._v("\n                                                " + _vm._s(bk_d.mr_booking_id) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.composition) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.currency) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.import_qty) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), bk_d.depends_on == 1 ? [_vm._l(bk_d.fab_detail, function (fab_d, fab_i) {
+      return [fab_d.checked ? _c("tr", [_c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.mr_booking_id) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.item_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.clr_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.composition) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.qty) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.price) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(parseFloat(fab_d.qty * fab_d.price).toFixed(2)) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.currency) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.import_qty) + "\n                                                    ")])]) : _vm._e()];
+    })] : _vm._e()];
+  })], 2)])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -124867,6 +124896,61 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("td", [_c("b", [_vm._v("Arive Date")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "panel-body py-0 panel-heading page-headline-bar"
+  }, [_c("h5", [_vm._v("Booking Information")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "sticky-top",
+    staticStyle: {
+      background: "aliceblue"
+    }
+  }, [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Booking NO")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Composition")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Construction")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Booking Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Booking Unit Price")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Booking Value")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Currency")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Import Qty")])])]);
 }];
 render._withStripped = true;
 
@@ -126611,7 +126695,8 @@ var render = function render() {
   })])]) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_id ? _c("div", {
     staticClass: "w-100 mt-1 table-responsive",
     staticStyle: {
-      height: "385px"
+      height: "385px",
+      "margin-bottom": "60px"
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover",
@@ -126625,7 +126710,7 @@ var render = function render() {
     attrs: {
       colspan: "10"
     }
-  }, [_vm._v("\n                                        No Po Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.booking_data, function (bk_d, bk_i) {
+  }, [_vm._v("\n                                        No Booking Data Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.booking_data, function (bk_d, bk_i) {
     return [bk_d.depends_on == 0 && bk_d.checked == true ? _c("tr", [_c("td", [_vm._v("\n                                            " + _vm._s(bk_d.mr_booking_id) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.item_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.clr_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.composition) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.construction) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.booking_qty) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.booking_unit_price) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.booking_value) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.import_qty) + "\n                                        ")])]) : _vm._e(), _vm._v(" "), bk_d.depends_on == 1 ? [_vm._l(bk_d.fab_detail, function (fab_d, fab_i) {
       return [fab_d.checked ? _c("tr", [_c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.mr_booking_id) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.item_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.composition) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.price) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(parseFloat(fab_d.qty * fab_d.price).toFixed(2)) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.currency) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.import_qty) + "\n                                                ")])]) : _vm._e()];
     })] : _vm._e()];
@@ -126812,7 +126897,7 @@ var render = function render() {
     attrs: {
       colspan: "11"
     }
-  }, [_vm._v("\n                                        No Po Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredBookingData, function (bk_d, bk_i) {
+  }, [_vm._v("\n                                        No Booking Data Found\n                                    ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredBookingData, function (bk_d, bk_i) {
     return [bk_d.depends_on == 0 ? _c("tr", [_c("td", [_c("input", {
       directives: [{
         name: "model",
@@ -126966,7 +127051,8 @@ var render = function render() {
     }
   }, [_vm._v("\n                    Done\n                ")])], 1)], 1)], 1) : _vm._e(), _vm._v(" "), _vm.focViewModal ? _c("ViewModal", {
     attrs: {
-      item: _vm.focViewData
+      item: _vm.focViewData,
+      booking: _vm.focViewBookingData
     },
     on: {
       hideModal: function hideModal($event) {

@@ -691,6 +691,8 @@ class ChalanController extends Controller
                 return $q;
             });
 
+            $data['id'] = $id;
+
             $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')
                 ->where('id', $data['import_master']->ship_mode_id)
                 ->first();
@@ -702,6 +704,7 @@ class ChalanController extends Controller
             $data['document_type'] = document_type();
 
             $data['countryList'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+            $data['portList'] = DB::table('mr_port')->pluck('port_name','id');
 
             $data['importCode'] = $data['import_master']->imp_code;
 

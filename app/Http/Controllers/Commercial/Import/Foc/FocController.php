@@ -397,5 +397,50 @@ class FocController extends Controller
     //     return response()->json($import_foc);
     // }
 
+    public function get_booking_list($salseContractId){
+        try {
+            $orderIds = DB::table('cm_sales_contract_order')->where('cm_sales_contract_id',$salseContractId)->pluck('mr_order_entry_order_id');
+
+            $mr_booking = DB::table('mr_booking as a')
+            ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
+            ->leftJoin('mr_material_color as c', 'a.mr_material_color_id', 'c.clr_id')
+            ->leftJoin('mr_article as d', 'a.art_id', 'd.id')
+
+            ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
+            ->whereIn('a.order_id', $orderIds)
+            ->get();
+            $bookingIds = $mr_booking->pluck('id');
+
+            $mr_booking_details = DB::table('mr_booking_details as a')
+                ->leftJoin('mr_material_color as b', 'a.crl_id', 'b.clr_id')
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', DB::raw('@import_qty := null AS import_qty'))
+                ->whereIn('a.booking_id', $bookingIds)
+                ->get();
+
+            $mr_booking = $mr_booking->map(function($q) use($mr_booking_details){
+                $booking_detail = $mr_booking_details->where('booking_id',$q->id);
+                $p = null;
+                if( $booking_detail->count()==0){
+                    $q->depends_on = 0;
+                    $p = $q;
+                }elseif($q->mr_cat_item_mcat_id == '1'){
+                    $q->depends_on = 1;
+                    $q->fab_detail = $booking_detail;
+                    $p = $q;
+                }
+                return $p;
+            })->filter()->values();
+
+
+            $data['type'] = 'success';
+            $data['value'] = $mr_booking;
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
 
 }

@@ -315,7 +315,7 @@
                                     :filterable="false"
                                     @search="onSearchSupplier"
                                     :options="suppliers"
-                                    label="cod"
+                                    label="cod" id="supplier"
                                     :reduce="(supplier) => supplier.cod"
                                     placeholder="Type To Search Supplier ..."
                                 >
@@ -1342,21 +1342,26 @@ export default {
             return month + "/" + day + "/" + year;
         },
         onSearchSupplier(search, loading) {
-            loading(true);
-            axios
-                .get(
-                    `/commercial/reports/supplier-list/oracle?search_text=${search}`
-                )
-                .then((response) => {
-                    this.suppliers = response.data;
-                })
-                .catch((error) => {
-                    console.log(error);
-                    this.errors = true;
-                })
-                .finally(() => {
-                    loading(false);
-                });
+            if(search.length > 0)
+            {
+                loading(true);
+                axios
+                    .get(
+                        `/commercial/reports/supplier-list/oracle?search_text=${search}`
+                    )
+                    .then((response) => {
+                        this.suppliers = [];
+                        this.suppliers = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+
         },
         onSearchFile(search, loading) {
             loading(true);

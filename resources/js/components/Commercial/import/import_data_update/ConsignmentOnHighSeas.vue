@@ -369,6 +369,18 @@
                         />
                         <label for="value">Vessel Berth</label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <v-select
+                            class="select-data"
+                            v-model="inputField.cnf_agent_child_id"
+                            :options="resultData.cnf_agent"
+                            label="label"
+                            :reduce="(label) => label.id"
+                            placeholder="Choose C&F Agent..."
+                        ></v-select>
+
+                        <label for="cnf_agent">C&F Agent</label>
+                    </div>
                 </div>
             </div>
             <div class="row my-0">
@@ -527,6 +539,7 @@ export default {
                 f_uom: "",
                 pkg_currency_id:"",
                 acc_uom: "",
+                cnf_agent_child_id: '',
                 loading_port: "",
                 orig_s_g: "",
                 container: [],
@@ -597,6 +610,8 @@ export default {
         this.Accessories_field = this.resultData.acc_item;
         this.inputField.doc_recv_date =
             this.resultData.import_master.doc_recv_date;
+    this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id? this.resultData.import_master.cnf_agent_child_id
+            : "";
     },
     computed: {},
     methods: {

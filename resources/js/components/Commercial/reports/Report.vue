@@ -2686,17 +2686,31 @@
                                             </h4>
                                             <h5
                                                 v-if="
-                                                    fields.report_type ===
-                                                    'order_details'
+                                                    (fields.report_type ===
+                                                    'import_bill_due_monitoring' || fields.report_type === 'export_bill_receive') && getData.date_range
                                                 "
                                                 style="text-align: center"
                                             >
-                                                Total Order
+                                                Date
                                                 <b
                                                     >:
-                                                    {{ getData.total_order }}</b
+                                                    {{ getData.date_range }}</b
                                                 >
                                             </h5>
+                                            <h5
+                                                v-if="
+                                                    fields.report_type ===
+                                                    'import_bill_due_monitoring' || fields.report_type === 'export_bill_receive'
+                                                "
+                                                style="text-align: center"
+                                            >
+                                                Total Value
+                                                <b
+                                                    >:
+                                                    $ {{ getData.total_value }}</b
+                                                >
+                                            </h5>
+
                                         </div>
                                         <div
                                             class="col-sm-3"

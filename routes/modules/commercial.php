@@ -104,6 +104,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 	    Route::get('downloadFile/{id}', 'FocController@downloadFiles');
 	    Route::delete('deleteFile/{id}', 'FocController@deleteFile');
         // Route::get('ud-certificate-bank/{id}', 'FocController@foc_ud_certificate_bank');
+        Route::get('get_booking_list/{id}', 'FocController@get_booking_list');
     });
 });
 

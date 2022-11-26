@@ -26676,6 +26676,7 @@ __webpack_require__.r(__webpack_exports__);
         bk_d.qty = total_qty;
         bk_d.booking_qty = total_booking_qty;
         bk_d.import_qty = total_import_qty;
+        bk_d.booking_value = parseFloat(total_booking_qty * bk_d.booking_unit_price).toFixed(2);
       }
     },
     calculateOtherNullInfo: function calculateOtherNullInfo(bk_d) {

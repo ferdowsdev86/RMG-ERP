@@ -91,6 +91,69 @@ class FocController extends Controller
             if($import_foc)
             {
 
+                foreach($request->booking_data as $booking_data){
+                    if($booking_data['checked']==null||$booking_data['checked']==false){
+                        continue;
+                    }
+                    $import_foc_booking_id = DB::table('mbmcomm.import_foc_booking')->insertGetId([
+                        'import_foc_id' => $import_foc->id,
+                        'mr_booking_id' => $booking_data['id']??null,
+                        'mr_booking_no' => $booking_data['mr_booking_id']??null,
+                        'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id']??null,
+                        'booking_type' => $booking_data['booking_type']??null,
+                        'mr_cat_item_id' => $booking_data['mr_cat_item_id']??null,
+                        'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id']??null,
+                        'mr_material_color_id' => $booking_data['mr_material_color_id']??null,
+                        'size' => $booking_data['size']??null,
+                        'qty' => $booking_data['qty']??null,
+                        'booking_qty' => $booking_data['booking_qty']??null,
+                        'booking_value' => $booking_data['booking_value']??null,
+                        'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id']??null,
+                        'delivery_date' => $booking_data['delivery_date']??null,
+                        'order_id' => $booking_data['order_id']??null,
+                        'currency' => $booking_data['currency']??null,
+                        'booking_unit_price' => $booking_data['booking_unit_price']??null,
+                        'art_id' => $booking_data['art_id']??null,
+                        'tex_count' => $booking_data['tex_count']??null,
+                        'description' => $booking_data['description']??null,
+                        'booking_consumption' => $booking_data['booking_consumption']??null,
+                        'depends_on' => $booking_data['depends_on']??null,
+                        'import_qty' => $booking_data['import_qty']??null,
+                    ]);
+                    if(isset($booking_data['fab_detail'])){
+                        foreach($booking_data['fab_detail'] as $fab_detail){
+                            if($fab_detail['checked']==null||$fab_detail['checked']==false){
+                                continue;
+                            }
+                            DB::table('mbmcomm.import_foc_booking_details')->insert([
+                                'import_foc_id' => $import_foc->id,
+                                'import_foc_booking_id' => $import_foc_booking_id, 
+                                'mr_booking_id' => $fab_detail['booking_id']??null,
+                                'mr_booking_details_id' => $fab_detail['id']??null,
+                                'crl_id' => $fab_detail['crl_id']??null,
+                                'size_id' => $fab_detail['size_id']??null,
+                                'shade_id' => $fab_detail['shade_id']??null,
+                                'size_length' => $fab_detail['size_length']??null,
+                                'tex_id' => $fab_detail['tex_id']??null,
+                                'qty' => $fab_detail['qty']??null,
+                                'unit_consumption' => $fab_detail['unit_consumption']??null,
+                                'brand' => $fab_detail['brand']??null,
+                                'po_id' => $fab_detail['po_id']??null,
+                                'price' => $fab_detail['price']??null,
+                                'description' => $fab_detail['description']??null,
+                                'tape_id' => $fab_detail['tape_id']??null,
+                                'garment_qty' => $fab_detail['garment_qty']??null,
+                                'teeth_color' => $fab_detail['teeth_color']??null,
+                                'puller_color' => $fab_detail['puller_color']??null,
+                                'remarks' => $fab_detail['remarks']??null,
+                                'import_qty' => $fab_detail['import_qty']??null,
+                            ]);
+                        }
+
+                    }
+
+                }
+
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
                     ->leftJoin('cm_file as f','a.file_id','=','f.id')

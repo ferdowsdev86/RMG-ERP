@@ -354,7 +354,6 @@
                                             <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                            <th scope="col">Invoice</th>
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
@@ -364,7 +363,7 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.invoice }}</td>
+                                        
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
@@ -521,13 +520,7 @@
                         filterable: true,
                         divider: true,
                     },
-                    {
-                        text: "Invoice",
-                        value: "invoice",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
+                   
                     {
                         text: "Amount",
                         value: "amount",

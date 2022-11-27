@@ -173,7 +173,6 @@
         <!-- End :: Expense Dialog Modal -->
 
         <!-- Start :: Edit Dialog Modal -->
-
         <div class="modal fade apps-modal" id="billReceiveDialog" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height: auto; width: 65%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 300px;">
@@ -206,13 +205,6 @@
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;" disabled>
-                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required disabled />
-                                        <label :for="'invoice'">Invoice</label>
-                                    </div>
-                                </div>
-
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required />
@@ -260,14 +252,13 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm text-center">
+                                <table class="table table-bordered table-sm text-center border border-dark">
                                     <thead>
                                         <tr>
                                             <th scope="col">Bill Type</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
+                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1 ||fieldsEdit.bill_receive_type == 2 ||fieldsEdit.bill_receive_type == 3">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                            <th scope="col">Invoice</th>
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
@@ -277,7 +268,6 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.invoice }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
@@ -297,8 +287,24 @@
                                                 </li>
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <td colspan="3">
+                                             Invoice Information  
+                                            </td>
+
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                             Invoice  
+                                            </td>
+                                            <td>
+                                             Date  
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
+
+                             
                             </div>
                         </div>
                         <div class="modal-footer text-right">
@@ -410,14 +416,6 @@
                     {
                         text: "Bill Date",
                         value: "bill_of_date",
-                        align: "center",
-                        //   width: "20%",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "Invoice",
-                        value: "invoice",
                         align: "center",
                         //   width: "20%",
                         filterable: true,

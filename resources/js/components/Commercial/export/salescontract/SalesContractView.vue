@@ -39,6 +39,47 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-sm-12 ">
+            <div class="panel panel-info">
+                <div class="panel-heading page-headline-bar"><h5>Bank Information</h5> </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="panel-body">
+                            <table class="table table-bordered">
+                                <tr class="border-bottom-none">
+                                    <th class="border-right-none">File</th>
+                                    <td class="border-left-none">: {{ resultData.file[resultData.sales.file_no_id] }} </td>
+                                    <th class="border-right-none margin-right">Buyer Bank</th>
+                                    <td class="border-right-none">: {{resultData.bank[resultData.sales.btb_bank_id] }} </td>
+                                    <th class="border-right-none">Buyer Bank Branch</th>
+                                    <td class="border-left-none">: {{resultData.branch[resultData.sales.buyer_bank_branch_id]}}</td>
+                                    <th class="border-right-none">Lean Bank</th>
+                                    <td class="border-left-none">: {{resultData.bank[resultData.sales.lc_open_bank_id]}} </td>
+                                    <th class="border-right-none">Lean Bank Branch</th>
+                                    <td class="border-left-none">: {{resultData.branch[resultData.sales.lc_bank_branch_id]}} </td>
+                                </tr>
+                                <tr class="">
+                                    <th class="border-right-none margin-right">Value</th>
+                                    <td class="border-right-none">: {{resultData.sales.initial_value}} </td>
+                                    <th class="border-right-none">Currency</th>
+                                    <td class="border-left-none">: {{resultData.currency_mode[resultData.sales.currency_id]}}</td>
+                                    <th class="border-right-none">UD NO.</th>
+                                    <td class="border-left-none">: {{resultData.sales.ud_no}}</td>
+                                    <th class="border-right-none">UD Date</th>
+                                    <td class="border-left-none">: {{resultData.sales.ud_date}}</td>
+                                </tr>
+
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </div>
+        </div>
+    </div>
     <div class="panel panel-info" v-for="item in resultData.amendData">
 	     <div class="panel-heading page-headline-bar">
                         <table class="table borderless">
@@ -119,6 +160,8 @@ export default {
 
     created() {
         this.resultData = this.data;
+        this.buyer_bank_branch_id = this.data.branch;
+        this.lc_bank_branch_id = this.data.branch;
     },
 
     methods: {

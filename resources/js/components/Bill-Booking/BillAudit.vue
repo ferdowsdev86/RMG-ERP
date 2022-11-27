@@ -413,14 +413,6 @@
                         divider: true,
                     },
                     {
-                        text: "Invoice",
-                        value: "invoice",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
                         text: "Amount",
                         value: "amount",
                         align: "center",

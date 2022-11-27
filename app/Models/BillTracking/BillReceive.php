@@ -8,6 +8,7 @@ use App\Models\BillTracking\Setup\BillType;
 use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\BillTracking\Setup\TransportName;
+use App\Models\Hr\Unit;
 
 class BillReceive extends Model
 {
@@ -54,6 +55,20 @@ class BillReceive extends Model
     public function acc_head()
     {
         return $this->belongsTo(AccountHead::class, 'expense_head', 'head_code');
+    }
+
+    public function invoice()
+    {
+        return $this->hasMany(BtInvoice::class,'bill_recieve_id','id');
+    }
+    public function com_invoice()
+    {
+        return $this->hasMany(BtCommercialInvoice::class,'bill_recieve_id','id');
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
    
 }

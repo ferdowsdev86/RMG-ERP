@@ -78,7 +78,7 @@
                                 placeholder="Choose Bank..."
                                 @input="bankToBranch(inputField.buyer_bank,1)"
                             ></v-select>
-                            <label for="buyer_bank"> Buyer Bank </label>
+                            <label for="buyer_bank">Buyer Bank</label>
                         </div>
                     </div>
                        <div class="col-4">
@@ -90,7 +90,6 @@
                                 :options="buyer_bank_branch_id"
                                 label="branch_name"
                                 :reduce="(branch_name) => branch_name.id"
-                                
                             ></v-select>
 
                             <label for="buyer_bank_branch_id">Buyer Bank Branch</label>

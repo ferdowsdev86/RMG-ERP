@@ -992,10 +992,10 @@ class EmployeeController extends Controller
             ->leftJoin('hr_med_info AS m', 'm.med_as_id', '=', 'b.associate_id')
             ->leftJoin('hr_employee_bengali AS bn', 'bn.hr_bn_associate_id', '=', 'b.associate_id')
             ->where("b.associate_id", $associate_id)
-            ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('b.as_location', auth()->user()->location_permissions())
+            // ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
+            // ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->first();
-
+            
             $infocount=0; $totalinfo=0;
             foreach ($info as $key =>$infovalue)
             {

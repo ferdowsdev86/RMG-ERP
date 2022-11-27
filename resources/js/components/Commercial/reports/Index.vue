@@ -47,9 +47,7 @@
                                         "
                                         v-model="fields.file_no"
                                         multiple
-                                        :options="files"
-                                        :filterable="false"
-                                        @search="onSearchFile"
+                                        :options="attributes.erp_files"
                                         label="file_no"
                                         :reduce="(file) => file.id"
                                         placeholder="Type To Search File No. ..."
@@ -66,10 +64,8 @@
                                             fields.report_type === 'Shipping_Guarantee_Submission'
                                         "
                                         v-model="fields.file_no"
-                                        :options="files"
-                                        :filterable="false"
+                                        :options="attributes.erp_files"
                                         @input="select_btb_lc"
-                                        @search="onSearchFile"
                                         label="file_no"
                                         :reduce="(file) => file.id"
                                         placeholder="Type To Search File No. ..."
@@ -83,9 +79,7 @@
                                         v-else
                                         v-model="fields.file_no"
                                         multiple
-                                        :options="files"
-                                        :filterable="false"
-                                        @search="onSearchFile"
+                                        :options="attributes.oracle_files"
                                         label="fno"
                                         :reduce="(file) => file.fno"
                                         placeholder="Type To Search File No. ..."
@@ -432,7 +426,7 @@
                                         'manufacturers_decleration' &&
                                     fields.report_type !== 'ldc' &&
                                     fields.report_type !== 'btb_certificate' &&
-                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting'
+                                fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary'
                                 "
                             >
                                 <div class="col">
@@ -1436,7 +1430,7 @@ export default {
         // this.fields.year = this.attributes.year;
         // this.fields.year_month    = this.attributes.yearMonth;
         // this.brands               = this.attributes.brands;
-        // this.files = this.attributes.import_files;
+        this.files = this.attributes.oracle_files;
         // this.styles               = this.attributes.styles;
         // this.orders               = this.attributes.orders;
         // this.fields.ex_factory_date = this.attributes.date;

@@ -285,17 +285,19 @@ class AbsentPresentListController extends Controller
           $date = $dt->format('Y-m-d');
           // check att/holiday/leave/absent
           $attData = [];
-          if(isset($getLeave[$associate]) && in_array($date, $getLeave[$associate])){
-              continue;
-          }else if(isset($getAtt[$asId]) && in_array($date, array_keys($getAtt[$asId]))){
-              continue;
-          }else if(isset($rosterHoliday[$associate]) && in_array($date, $rosterHoliday[$associate])){
-              $q->holidays[] = $date;
-          }else if($q->shift_roaster_status == 0 && isset($getHoliday[$q->as_unit_id]) && in_array($date, $getHoliday[$q->as_unit_id])){
-              $q->holidays[] = $date;
-          }else{
-            // $q->absenteeism[] = date('d/m', strtotime($date));
-            $q->absenteeism[] = $date;
+          if(strtotime($date) >= strtotime($q->as_doj)){
+            if(isset($getLeave[$associate]) && in_array($date, $getLeave[$associate])){
+                continue;
+            }else if(isset($getAtt[$asId]) && in_array($date, array_keys($getAtt[$asId]))){
+                continue;
+            }else if(isset($rosterHoliday[$associate]) && in_array($date, $rosterHoliday[$associate])){
+                $q->holidays[] = $date;
+            }else if($q->shift_roaster_status == 0 && isset($getHoliday[$q->as_unit_id]) && in_array($date, $getHoliday[$q->as_unit_id])){
+                $q->holidays[] = $date;
+            }else{
+              // $q->absenteeism[] = date('d/m', strtotime($date));
+              $q->absenteeism[] = $date;
+            }
           } 
         }
         $q->absenteeism = array_merge($q->absenteeism, $q->holidays);

@@ -131,9 +131,22 @@
                                                 ></i
                                             ></a>
                                         
-                                            <a 
+                                            <!-- <a 
                                                 
                                                 @click="amendUd(item.id)"
+                                                type="button"
+                                                class="btn btn-xs btn-primary text-white article-update"
+                                                data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend"
+                                                ><i
+                                                    class="ace-icon fa fa-pencil bigger-120"
+                                                ></i
+                                            ></a> -->
+                                            <a 
+                                                
+                                            :href="
+                                                    '/commercial/import/ud/amendment/' +
+                                                    item.id
+                                                "
                                                 type="button"
                                                 class="btn btn-xs btn-primary text-white article-update"
                                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Ud Amend"
@@ -154,6 +167,7 @@
         </div>
         <!--Add Ud Modal Start -->
         <CreateUdModal v-if="CreateUdModal" :item="data.file_no" :detailsInfo="checkedPiItems" :gmt_qty="garment_qty" @hideCreateUdModal="CreateUdModal = false"  @getBtbId="searchPI" />
+        <CreateUdAmendModal v-if="CreateUdAmendModal"  @hideCreateUdAmendModal="CreateUdAmendModal = false" :amendUdData="amendUdData" />
         <!--Add Ud Modal End -->
     
     <!--Add Ud Amend Modal Start -->
@@ -184,12 +198,11 @@ export default {
         return {
           filterFileNo: "",
           search: "",
-
-          FocModal:false,
           CreateUdModal:false,
+          CreateUdAmendModal:false,
           PiItemInfoModal:false,
-          focData:[],
           piData: [],
+          amendUdData: [],
           garment_qty:'',
           checkedPiItems: [],
           headers: [
@@ -308,6 +321,8 @@ export default {
 
 
         },
+
+        
         setPiItems(piItem){
           this.checkedPiItems = piItem;
         },
@@ -318,8 +333,9 @@ export default {
 
             axios.get(`/commercial/import/ud/amendment/${item_id}`)
             .then((response) => {
-            // this.piData = response.data;
-            // console.log(this.piData);
+            // this.CreateUdAmendModal = true;
+            // this.amendUdData = response.data;
+            // console.log(response.data);
             })
             .catch((error) => {
             console.log(error);

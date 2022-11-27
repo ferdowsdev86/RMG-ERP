@@ -130849,7 +130849,11 @@ var render = function render() {
       key: "item.actions",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_c("a", {
+        return [_c("div", {
+          staticStyle: {
+            "white-space": "nowrap"
+          }
+        }, [_c("a", {
           staticClass: "btn btn-xs btn-success text-white",
           attrs: {
             type: "button",
@@ -130884,7 +130888,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
-        })])];
+        })])])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]);

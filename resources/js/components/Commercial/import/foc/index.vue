@@ -15,236 +15,131 @@
                                     <v-card-title class="custom-header">
                                         Foc List
                                         <v-spacer></v-spacer>
-                                        <v-text-field
-                                            class="search-modify"
-                                            v-model="search"
-                                            append-icon="mdi-magnify"
-                                            label="Search"
-                                            single-line
-                                            hide-details
-                                        ></v-text-field>
+                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                            label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
 
                                 <div class="panel-body">
-                                    <v-data-table
-                                        :headers="headers"
-                                        :items="filteredData"
-                                        :items-per-page="5"
-                                        :search="search"
-                                        class="elevation-2"
-                                    >
+                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="5"
+                                        :search="search" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
-                                        <template
-                                            v-slot:header.lc_number="{ header }"
-                                        >
+                                        <template v-slot:header.lc_number="{ header }">
                                             {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{ on, attrs }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterIlcNbrInput
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
+                                            <v-menu offset-y :close-on-content-click="false">
+                                                <template v-slot:activator="{ on, attrs }">
+                                                    <v-btn icon v-bind="attrs" v-on="on">
+                                                        <v-icon small :color="
+                                                            filterIlcNbrInput
+                                                                ? '#089bab'
+                                                                : ''
+                                                        ">
                                                             mdi-filter
                                                         </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div
-                                                    style="
+                                                <div style="
                                                         background-color: white;
                                                         width: 280px;
-                                                    "
-                                                >
-                                                    <v-text-field
-                                                        v-model="filterIlcNbrInput"
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                    ></v-text-field>
-                                                    <v-btn
-                                                        @click="
-                                                            filterIlcNbrInput = ''
-                                                        "
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
+                                                    ">
+                                                    <v-text-field v-model="filterIlcNbrInput" autofocus class="pa-4"
+                                                        type="text" label="Enter the search term"></v-text-field>
+                                                    <v-btn @click="
+                                                        filterIlcNbrInput = ''
+                                                    " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
                                                 </div>
                                             </v-menu>
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
                                             <div class="btn-group">
-                                                <a
-                                                    type="button"
-                                                    class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    title="Action"
-                                                >
-                                                    <i
-                                                        class="las la-cog action-icon-group"
-                                                    ></i>
+                                                <a type="button" class="action-btn dropdown-toggle"
+                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                                    title="Action">
+                                                    <i class="las la-cog action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu">
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="Consignment View"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="Consignment View" @click="
                                                             viewFoc(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="ace-icon fa fa-eye bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >View</span
-                                                        >
+                                                        "><i class="ace-icon fa fa-eye bigger-120"></i>
+                                                        <span class="text-black">View</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="Consignment Edit"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="Consignment Edit" @click="
                                                             edit(
-                                                                item,tableData.indexOf(
+                                                                item, tableData.indexOf(
                                                                     item
                                                                 )
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="ace-icon fa fa-pencil bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Edit</span
-                                                        >
+                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                        <span class="text-black">Edit</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="uploadFiles(item)"
-                                                        ><i
-                                                            class="ace-icon fa fa-upload bigger-120"
-                                                        ></i>
+                                                        @click="uploadFiles(item)"><i
+                                                            class="ace-icon fa fa-upload bigger-120"></i>
                                                         <span class="text-black">Upload</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="FOC Certificate"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="FOC Certificate" @click="
                                                             viewFocCertificate(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >FOC Certificate</span
-                                                        >
+                                                        "><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">FOC Certificate</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="Foc Docs Certificate"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="Foc Docs Certificate" @click="
                                                             viewFocDocsCertificate(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Foc Docs Certificate</span
-                                                        >
+                                                        "><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">Foc Docs Certificate</span>
                                                     </a>
 
 
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="UD Certificate For BGMEA"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="UD Certificate For BGMEA" @click="
                                                             viewUDCertificate(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >UD Certificate For BGMEA</span
-                                                        >
+                                                        "><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">UD Certificate For BGMEA</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="Foc Bank Certificate"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="Foc Bank Certificate" @click="
                                                             viewFocBankCertificate(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >FOC Bank Certificate</span
-                                                        >
+                                                        "><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">FOC Bank Certificate</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title="FOC BGMEA Certificate"
-                                                        @click="
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="FOC BGMEA Certificate" @click="
                                                             viewFocBGMEACertificate(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-file bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >FOC BGMEA Certificate</span
-                                                        >
+                                                        "><i class="text-warning fa fa-file bigger-120"></i>
+                                                        <span class="text-black">FOC BGMEA Certificate</span>
                                                     </a>
 
 
@@ -281,14 +176,10 @@
                             <v-card-title class="modal-card-title">
                                 <h6>{{ dialog_title }} - Foc Files</h6>
                                 <v-spacer></v-spacer>
-                                <button
-                                    type="button"
-                                    class="close"
-                                    @click="
-                                        inputField.files = null;
-                                        dialog = false;
-                                    "
-                                >
+                                <button type="button" class="close" @click="
+                                    inputField.files = null;
+                                dialog = false;
+                                ">
                                     <i class="fa fa-times"></i>
                                 </button>
                             </v-card-title>
@@ -297,63 +188,36 @@
                                 <v-container>
                                     <div class="form-group file-zone">
                                         <label>Packing Upload</label>
-                                        <input
-                                            @change="onFileChange($event)"
-                                            type="file"
-                                            id="files"
-                                            ref="files"
-                                            multiple="multiple"
-                                        />
+                                        <input @change="onFileChange($event)" type="file" id="files" ref="files"
+                                            multiple="multiple" />
                                     </div>
-                                    <table
-                                        class="table table-borderless"
-                                        style="margin-bottom: 0 !important"
-                                    >
+                                    <table class="table table-borderless" style="margin-bottom: 0 !important">
                                         <tbody>
-                                            <tr
-                                                v-for="(items, index) in all_files"
-                                                :key="index"
-                                            >
-                                                <td
-                                                    v-for="(
+                                            <tr v-for="(items, index) in all_files" :key="index">
+                                                <td v-for="(
                                                         filedata, filedataindex
-                                                    ) in items"
-                                                    :key="filedataindex"
-                                                >
-                                                    <a
-                                                        :href="
-                                                            '/commercial/import/foc/downloadFile/' +
-                                                            filedata.id
-                                                        "
-                                                        target="blank"
-                                                        data-placement="bottom"
-                                                        data-toggle="tooltip"
-                                                        :title="filedata.filename"
-                                                    >
-                                                        <i
-                                                            style="color: cadetblue"
-                                                            class="fa fa-file fa-2x"
-                                                        ></i>
+                                                    ) in items" :key="filedataindex">
+                                                    <a :href="
+                                                        '/commercial/import/foc/downloadFile/' +
+                                                        filedata.id
+                                                    " target="blank" data-placement="bottom" data-toggle="tooltip"
+                                                        :title="filedata.filename">
+                                                        <i style="color: cadetblue" class="fa fa-file fa-2x"></i>
                                                     </a>
 
-                                                    <a
-                                                        style="
+                                                    <a style="
                                                             vertical-align: 5px !important;
                                                             border: 1px solid red;
                                                             border-radius: 25px !important;
                                                             background: red !important;
                                                             color: #fff !important;
-                                                        "
-                                                        type="button"
-                                                        class="fa fa-times"
-                                                        @click="
+                                                        " type="button" class="fa fa-times" @click="
                                                             deleteFile(
                                                                 filedata.id,
                                                                 index,
                                                                 filedataindex
                                                             )
-                                                        "
-                                                    >
+                                                        ">
                                                     </a>
                                                 </td>
                                             </tr>
@@ -364,11 +228,7 @@
                             <v-card-actions>
                                 <v-spacer></v-spacer>
 
-                                <v-btn
-                                    color="cyan darken-1"
-                                    style="color: white"
-                                    @click="saveFile"
-                                >
+                                <v-btn color="cyan darken-1" style="color: white" @click="saveFile">
                                     Save
                                 </v-btn>
                             </v-card-actions>
@@ -380,41 +240,20 @@
         </div>
 
         <!-- Start :: FOC Modal -->
-        <div v-if="focEntryModal"
-            id="right_modal_item"
-            role="dialog"
-            aria-labelledby="right_modal_item"
-            class="modal right fade show"
-            aria-modal="true"
-            style="display: block; background: rgba(0, 0, 0, 0.5)"
-            >
+        <div v-if="focEntryModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a
-                            class="view prev_btn-job"
-                            @click="focEntryModal = false"
-                            data-toggle="tooltip"
-                            data-dismiss="modal"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Payment Planning"
-                        >
+                        <a class="view prev_btn-job" @click="focEntryModal = false" data-toggle="tooltip"
+                            data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
                             <i class="las la-chevron-right"></i>
                         </a>
-                        <h5
-                            class="modal-title right-modal-title text-center capitalize"
-                            id="modal-title-right"
-                        >
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                             {{ modalTitle }}
                         </h5>
-                        <button
-                            type="button"
-                            class="close"
-                            @click="focEntryModal = false"
-                            data-dismiss="modal"
-                            aria-label="Close"
-                        >
+                        <button type="button" class="close" @click="focEntryModal = false" data-dismiss="modal"
+                            aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -444,78 +283,89 @@
                                 <div class="row pt-4">
                                     <div class="col-md-2 p-1" v-if="modalType == 'Add'">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
-                                                :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ...">
-                                            <template slot="no-options">
-                                            Type to search File No. ...
-                                            </template>
+                                            <v-select v-model="fields.file_id" :filterable="false" @input="getFileData"
+                                                :options="files" label="file_no" :reduce="file => file.id"
+                                                @search="onSearch" id="file_no"
+                                                placeholder="Type to search File No. ...">
+                                                <template slot="no-options">
+                                                    Type to search File No. ...
+                                                </template>
                                             </v-select>
-                                            <label for="file_no" >File No.</label>
-                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                            <label for="file_no">File No.</label>
+                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1" v-else>
                                         <div class="form-group has-required has-float-label">
-                                            <input type="text" v-model="fields.file_no" class="form-control" id="file_no" readonly>
-                                            <label for="file_no" >File No.</label>
-                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                            <input type="text" v-model="fields.file_no" class="form-control"
+                                                id="file_no" readonly>
+                                            <label for="file_no">File No.</label>
+                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select id="sales_contract_id"  class="select-data" v-model="fields.sales_contract_id"
-                                                @input="get_booking_list"
-                                                :options="sc_list"
-                                                label="lc_contract_no" :reduce="(sc) => sc.id"
-                                                placeholder="Choose Salse Contact #..." :disabled="modalType == 'Edit' ? true : false"
-                                            ></v-select>
+                                            <v-select id="sales_contract_id" class="select-data"
+                                                v-model="fields.sales_contract_id" @input="get_booking_list"
+                                                :options="sc_list" label="lc_contract_no" :reduce="(sc) => sc.id"
+                                                placeholder="Choose Salse Contact #..."
+                                                :disabled="modalType == 'Edit' ? true : false"></v-select>
 
                                             <label for="sales_contract_id">
                                                 Salse Contact
                                             </label>
-                                            <small v-if="errors.sales_contract_id" class="text-danger">{{ errors.sales_contract_id[0] }}</small>
+                                            <small v-if="errors.sales_contract_id" class="text-danger">{{
+                                                    errors.sales_contract_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <input type="text" class="form-control" id="invoice_no" v-model="fields.invoice_no">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" class="form-control" id="invoice_no"
+                                                v-model="fields.invoice_no">
                                             <label for="invoice_no">Invoice No.</label>
-                                            <small v-if="errors.invoice_no" class="text-danger">{{ errors.invoice_no[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.invoice_no" class="text-danger">{{ errors.invoice_no[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <input type="date" class="form-control" id="invoice_date" v-model="fields.invoice_date">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="date" class="form-control" id="invoice_date"
+                                                v-model="fields.invoice_date">
                                             <label for="invoice_date">Invoice Date</label>
-                                            <small v-if="errors.invoice_date" class="text-danger">{{ errors.invoice_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.invoice_date" class="text-danger">{{
+                                                    errors.invoice_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="ship_mode_id"  class="select-data" v-model="fields.ship_mode_id"
-                                                :options="shipping_modes"
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="ship_mode_id" class="select-data"
+                                                v-model="fields.ship_mode_id" :options="shipping_modes"
                                                 label="shipping_mode_name" :reduce="(sm) => sm.id"
-                                                placeholder="Choose Ship Mode ..."
-                                            ></v-select>
+                                                placeholder="Choose Ship Mode ..."></v-select>
 
                                             <label for="ship_mode_id">
                                                 Shipping Mode
                                             </label>
-                                            <small v-if="errors.ship_mode_id" class="text-danger">{{ errors.ship_mode_id[0] }}</small>
+                                            <small v-if="errors.ship_mode_id" class="text-danger">{{
+                                                    errors.ship_mode_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2  p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="item_id"  class="select-data" v-model="fields.item_id"
-                                                :options="items"
-                                                label="item_name" :reduce="(item) => item.id"
-                                                placeholder="Choose Item ..."
-                                            ></v-select>
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="item_id" class="select-data" v-model="fields.item_id"
+                                                :options="items" label="item_name" :reduce="(item) => item.id"
+                                                placeholder="Choose Item ..."></v-select>
 
                                             <label for="item_id">
                                                 Item
                                             </label>
-                                            <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0] }}</small>
+                                            <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
 
@@ -524,34 +374,38 @@
                                             <input type="text" class="form-control" id="bl_no" v-model="fields.bl_no">
                                             <label for="bl_no">B/L No.</label>
                                             <small v-if="errors.bl_no" class="text-danger">{{ errors.bl_no[0] }}</small>
-                                            </div>
+                                        </div>
                                     </div>
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-float-label">
                                             <input type="text" class="form-control" id="hbl_no" v-model="fields.hbl_no">
                                             <label for="hbl_no">H B/L No.</label>
-                                            <small v-if="errors.hbl_no" class="text-danger">{{ errors.hbl_no[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.hbl_no" class="text-danger">{{ errors.hbl_no[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <input type="date" class="form-control" id="bl_date" v-model="fields.bl_date">
+                                            <input type="date" class="form-control" id="bl_date"
+                                                v-model="fields.bl_date">
                                             <label for="bl_date">B/L Date</label>
-                                            <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2  p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="supplier_sup_id"  class="select-data" v-model="fields.supplier_sup_id"
-                                                :options="suppliers"
-                                                label="sup_name" :reduce="(supplier) => supplier.sup_id"
-                                                placeholder="Choose Supplier ..."
-                                            ></v-select>
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="supplier_sup_id" class="select-data"
+                                                v-model="fields.supplier_sup_id" :options="suppliers" label="sup_name"
+                                                :reduce="(supplier) => supplier.sup_id"
+                                                placeholder="Choose Supplier ..."></v-select>
 
                                             <label for="supplier_sup_id">
                                                 Supplier
                                             </label>
-                                            <small v-if="errors.supplier_sup_id" class="text-danger">{{ errors.supplier_sup_id[0] }}</small>
+                                            <small v-if="errors.supplier_sup_id" class="text-danger">{{
+                                                    errors.supplier_sup_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2  p-1">
@@ -559,272 +413,248 @@
                                             <input type="text" class="form-control" id="value" v-model="fields.value">
                                             <label for="value">Value</label>
                                             <small v-if="errors.value" class="text-danger">{{ errors.value[0] }}</small>
-                                            </div>
+                                        </div>
                                     </div>
                                     <div class="col-md-2  p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="currency_id"  class="select-data" v-model="fields.currency_id"
-                                                :options="currencies"
-                                                label="currency_name" :reduce="(currency) => currency.id"
-                                                placeholder="Choose Currency ..."
-                                            ></v-select>
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="currency_id" class="select-data" v-model="fields.currency_id"
+                                                :options="currencies" label="currency_name"
+                                                :reduce="(currency) => currency.id" placeholder="Choose Currency ...">
+                                            </v-select>
 
                                             <label for="currency_id">
                                                 Currency
                                             </label>
-                                            <small v-if="errors.currency_id" class="text-danger">{{ errors.currency_id[0] }}</small>
+                                            <small v-if="errors.currency_id" class="text-danger">{{
+                                                    errors.currency_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <input type="text" class="form-control" id="quantity" v-model="fields.quantity">
+                                            <input type="text" class="form-control" id="quantity"
+                                                v-model="fields.quantity">
                                             <label for="quantity">Quantity</label>
-                                            <small v-if="errors.quantity" class="text-danger">{{ errors.quantity[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.quantity" class="text-danger">{{ errors.quantity[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="uom_id"  class="select-data" v-model="fields.uom_id"
-                                                :options="uoms"
-                                                label="uom_name" :reduce="(uom) => uom.id"
-                                                placeholder="Choose UOM ..."
-                                            ></v-select>
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="uom_id" class="select-data" v-model="fields.uom_id"
+                                                :options="uoms" label="uom_name" :reduce="(uom) => uom.id"
+                                                placeholder="Choose UOM ..."></v-select>
 
                                             <label for="uom_id">
                                                 UOM
                                             </label>
-                                            <small v-if="errors.uom_id" class="text-danger">{{ errors.uom_id[0] }}</small>
+                                            <small v-if="errors.uom_id" class="text-danger">{{ errors.uom_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <input type="text" class="form-control" id="weight" v-model="fields.weight">
                                             <label for="weight">Weight</label>
-                                            <small v-if="errors.weight" class="text-danger">{{ errors.weight[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.weight" class="text-danger">{{ errors.weight[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="text" class="form-control" id="cbm" v-model="fields.cbm">
                                             <label for="cbm">CBM</label>
                                             <small v-if="errors.cbm" class="text-danger">{{ errors.cbm[0] }}</small>
-                                            </div>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <input type="text" class="form-control" id="package" v-model="fields.package">
+                                            <input type="text" class="form-control" id="package"
+                                                v-model="fields.package">
                                             <label for="package">Package</label>
-                                            <small v-if="errors.package" class="text-danger">{{ errors.package[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.package" class="text-danger">{{ errors.package[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
-                                            <div class="form-group has-required has-float-label">
-                                            <v-select id="uom_id"  class="select-data" v-model="fields.doc_type"
-                                                :options="doc_types"
-                                                placeholder="Choose Doc Type ..."
-                                            ></v-select>
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="uom_id" class="select-data" v-model="fields.doc_type"
+                                                :options="doc_types" placeholder="Choose Doc Type ..."></v-select>
 
                                             <label for="uom_id">
                                                 Doc Type
                                             </label>
-                                            <small v-if="errors.doc_type" class="text-danger">{{ errors.doc_type[0] }}</small>
+                                            <small v-if="errors.doc_type" class="text-danger">{{ errors.doc_type[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="doc_date" v-model="fields.doc_date">
+                                            <input type="date" class="form-control" id="doc_date"
+                                                v-model="fields.doc_date">
                                             <label for="doc_date">Doc Date</label>
-                                            <small v-if="errors.doc_date" class="text-danger">{{ errors.doc_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.doc_date" class="text-danger">{{ errors.doc_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="doc_dispatch_date" v-model="fields.doc_dispatch_date">
+                                            <input type="date" class="form-control" id="doc_dispatch_date"
+                                                v-model="fields.doc_dispatch_date">
                                             <label for="doc_dispatch_date">Doc Dispatch Date</label>
-                                            <small v-if="errors.doc_dispatch_date" class="text-danger">{{ errors.doc_dispatch_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.doc_dispatch_date" class="text-danger">{{
+                                                    errors.doc_dispatch_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="berth_date" v-model="fields.berth_date">
+                                            <input type="date" class="form-control" id="berth_date"
+                                                v-model="fields.berth_date">
                                             <label for="berth_date">Berth Date</label>
-                                            <small v-if="errors.berth_date" class="text-danger">{{ errors.berth_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.berth_date" class="text-danger">{{ errors.berth_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="examine_date" v-model="fields.examine_date">
+                                            <input type="date" class="form-control" id="examine_date"
+                                                v-model="fields.examine_date">
                                             <label for="examine_date">Examine Date</label>
-                                            <small v-if="errors.examine_date" class="text-danger">{{ errors.examine_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.examine_date" class="text-danger">{{
+                                                    errors.examine_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="delivery_date" v-model="fields.delivery_date">
+                                            <input type="date" class="form-control" id="delivery_date"
+                                                v-model="fields.delivery_date">
                                             <label for="delivery_date">Delivery Date</label>
-                                            <small v-if="errors.delivery_date" class="text-danger">{{ errors.delivery_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.delivery_date" class="text-danger">{{
+                                                    errors.delivery_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="noting_date" v-model="fields.noting_date">
+                                            <input type="date" class="form-control" id="noting_date"
+                                                v-model="fields.noting_date">
                                             <label for="noting_date">Noting Date</label>
-                                            <small v-if="errors.noting_date" class="text-danger">{{ errors.noting_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.noting_date" class="text-danger">{{
+                                                    errors.noting_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="assesment_date" v-model="fields.assesment_date">
+                                            <input type="date" class="form-control" id="assesment_date"
+                                                v-model="fields.assesment_date">
                                             <label for="assesment_date">Assesment Date</label>
-                                            <small v-if="errors.assesment_date" class="text-danger">{{ errors.assesment_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.assesment_date" class="text-danger">{{
+                                                    errors.assesment_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="fac_arrive_date" v-model="fields.fac_arrive_date">
+                                            <input type="date" class="form-control" id="fac_arrive_date"
+                                                v-model="fields.fac_arrive_date">
                                             <label for="fac_arrive_date">Arv. Date</label>
-                                            <small v-if="errors.fac_arrive_date" class="text-danger">{{ errors.fac_arrive_date[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.fac_arrive_date" class="text-danger">{{
+                                                    errors.fac_arrive_date[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.shipment_date"
-                                                class="datepicker form-control"
-                                                id="doc_date"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.shipment_date"
+                                                class="datepicker form-control" id="doc_date" autocomplete="off" />
                                             <label for="doc_date">Shipment Date</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="fields.feeder_vessel"
-                                                :options="data.vesselList"
-                                                label="vessel_name"
+                                            <v-select class="select-data" v-model="fields.feeder_vessel"
+                                                :options="data.vesselList" label="vessel_name"
                                                 :reduce="(vessel_name) => vessel_name.id"
-                                                placeholder="Choose Feeder Vessel..."
-                                            ></v-select>
+                                                placeholder="Choose Feeder Vessel..."></v-select>
 
                                             <label for="vessel_name"> Feeder Vessel </label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="fields.mother_vessel"
-                                                :options="data.vesselList"
-                                                label="vessel_name"
+                                            <v-select class="select-data" v-model="fields.mother_vessel"
+                                                :options="data.vesselList" label="vessel_name"
                                                 :reduce="(vessel_name) => vessel_name.id"
-                                                placeholder="Choose Mother Vessel..."
-                                            ></v-select>
+                                                placeholder="Choose Mother Vessel..."></v-select>
 
                                             <label for="vessel_name"> Mother Vessel </label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="fields.loading_port"
-                                                :options="data.portList"
-                                                label="port_name"
+                                            <v-select class="select-data" v-model="fields.loading_port"
+                                                :options="data.portList" label="port_name"
                                                 :reduce="(port_name) => port_name.id"
-                                                placeholder="Choose Port of Loading..."
-                                            ></v-select>
+                                                placeholder="Choose Port of Loading..."></v-select>
 
                                             <label for="port_name">Port of Loading</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                v-model="fields.shipped_by"
-                                                class="form-control"
-                                            />
+                                            <input type="text" v-model="fields.shipped_by" class="form-control" />
                                             <label for="value">Goods Shipped By</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.doc_recv_date"
-                                                class="datepicker form-control"
-                                                id="doc_recv_date"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.doc_recv_date"
+                                                class="datepicker form-control" id="doc_recv_date" autocomplete="off" />
                                             <label for="doc_recv_date">Docoument Received Date</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.outer_vsl"
-                                                class="datepicker form-control"
-                                                id="vsl_of_outer"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.outer_vsl"
+                                                class="datepicker form-control" id="vsl_of_outer" autocomplete="off" />
                                             <label for="vsl_of_outer">Vsl of Outer</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="fields.priority"
-                                                :options="[1, 2, 3]"
-                                                placeholder="Choose Priority..."
-                                            ></v-select>
+                                            <v-select class="select-data" v-model="fields.priority" :options="[1, 2, 3]"
+                                                placeholder="Choose Priority..."></v-select>
 
                                             <label for="priority">Priority</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.bank_sub_date"
-                                                class="datepicker form-control"
-                                                id="doc_date"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.bank_sub_date"
+                                                class="datepicker form-control" id="doc_date" autocomplete="off" />
                                             <label for="doc_date">Bank Sub. Date</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.eta_ctg"
-                                                class="form-control"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.eta_ctg" class="form-control"
+                                                autocomplete="off" />
                                             <label for="eta_ctg">ETA. Ctg</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-3 p-1">
-                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="fields.orig_s_g"
-                                                :options="[
-                                                    { label: 'Original', value: 1 },
-                                                    { label: 'Shipping Guarantee', value: 0 },
-                                                ]"
-                                                label="label"
-                                                :reduce="(label) => label.value"
-                                                placeholder="Choose Orig/Shipping Guarantee..."
-                                            ></v-select>
+                                        <div class="form-group has-float-label">
+                                            <v-select class="select-data" v-model="fields.orig_s_g" :options="[
+                                                { label: 'Original', value: 1 },
+                                                { label: 'Shipping Guarantee', value: 0 },
+                                            ]" label="label" :reduce="(label) => label.value"
+                                                placeholder="Choose Orig/Shipping Guarantee..."></v-select>
 
                                             <label for="orig_s_g">Orig/Shipping Guarantee</label>
                                         </div>
@@ -832,37 +662,24 @@
 
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                v-model="fields.sg_no"
-                                                class="form-control"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" v-model="fields.sg_no" class="form-control"
+                                                autocomplete="off" />
                                             <label for="s_g">Shipping Guarantee No</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.sg_date"
-                                                class="datepicker form-control"
-                                                id="s_g_date"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.sg_date" class="datepicker form-control"
+                                                id="s_g_date" autocomplete="off" />
                                             <label for="s_g_date">Shipping Guarantee date</label>
                                         </div>
                                     </div>
 
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="fields.vsl_berth"
-                                                class="form-control"
-                                                autocomplete="off"
-                                            />
+                                            <input type="date" v-model="fields.vsl_berth" class="form-control"
+                                                autocomplete="off" />
                                             <label for="value">Vessel Berth</label>
                                         </div>
                                     </div>
@@ -897,48 +714,42 @@
 
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-float-label">
-                                            <v-select id="unit_id"  class="select-data" v-model="fields.unit_id"
-                                                :options="units"
-                                                label="unit_name" :reduce="(unit) => unit.id"
-                                                placeholder="Choose unit ..."
-                                            ></v-select>
+                                            <v-select id="unit_id" class="select-data" v-model="fields.unit_id"
+                                                :options="units" label="unit_name" :reduce="(unit) => unit.id"
+                                                placeholder="Choose unit ..."></v-select>
 
                                             <label for="unit_id">
                                                 Delivered To
                                             </label>
-                                            <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
+                                            <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0]
+                                            }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-2  p-1">
-                                            <div class="form-group has-float-label">
-                                            <input type="text" class="form-control" id="challan_no" v-model="fields.challan_no">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" class="form-control" id="challan_no"
+                                                v-model="fields.challan_no">
                                             <label for="challan_no">Challan No.</label>
-                                            <small v-if="errors.challan_no" class="text-danger">{{ errors.challan_no[0] }}</small>
-                                            </div>
+                                            <small v-if="errors.challan_no" class="text-danger">{{ errors.challan_no[0]
+                                            }}</small>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div v-if="fields.sales_contract_id">
-                            <button @click="booking_dialog = true; filter_booking_id='';" type="button" class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top" title="Booking List"><i class="fa fa-list" aria-hidden="true"></i></button>
+                            <button @click="booking_dialog = true; filter_booking_id = '';" type="button"
+                                class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top"
+                                title="Booking List"><i class="fa fa-list" aria-hidden="true"></i></button>
                         </div>
-                        <div
-                            class="w-100 mt-1 table-responsive"
-                            style="height: 385px;margin-bottom: 60px;"
-                            v-if="fields.sales_contract_id"
-                        >
-                            <table
-                                class="table table-sm table-bordered table-hover"
-                                style="display: table"
-                            >
+                        <div class="w-100 mt-1 table-responsive" style="height: 385px;margin-bottom: 60px;"
+                            v-if="fields.sales_contract_id">
+                            <table class="table table-sm table-bordered table-hover" style="display: table">
                                 <thead>
-                                    <tr
-                                        class="sticky-top"
-                                        style="background: aliceblue"
-                                    >
+                                    <tr class="sticky-top" style="background: aliceblue">
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
-                                        <th scope="col" >Color</th>
+                                        <th scope="col">Color</th>
                                         <th scope="col">Composition</th>
                                         <th scope="col">Construction</th>
                                         <th scope="col">Booking Qty</th>
@@ -950,105 +761,94 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td
-                                            colspan="10"
-                                            style="text-align: center"
-                                            v-if="fields.booking_data.length == 0"
-                                        >
+                                    <tr v-if="fields.booking_data.length == 0">
+                                        <td colspan="10" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
-                                    <template v-for="(bk_d, bk_i) in fields.booking_data">
-                                        <tr v-if="bk_d.depends_on==0 && bk_d.checked==true">
-                                           
-                                            <td>
-                                                {{bk_d.mr_booking_id}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.item_name}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.clr_name}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.composition}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.construction}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.booking_qty}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.booking_unit_price}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.booking_value}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.currency}}
-                                            </td>
-                                            <td>
-                                                {{bk_d.import_qty}}
-                                            </td>                                            
-                                        </tr>
-                                        <template v-if="bk_d.depends_on==1">
-                                            <template v-for="(fab_d, fab_i) in bk_d.fab_detail">
-                                                <tr  v-if="fab_d.checked">
-                                                    <td>
-                                                        {{bk_d.mr_booking_id}}
-                                                    </td>
-                                                    <td>
-                                                        {{bk_d.item_name}}
-                                                    </td>
-                                                    <td>
-                                                        {{fab_d.clr_name}}
-                                                    </td>
-                                                    <td>
-                                                        {{bk_d.composition}}
-                                                    </td>
-                                                    <td>
-                                                        {{bk_d.construction}}
-                                                    </td>
-                                                    <td>
-                                                        {{fab_d.qty}}
-                                                    </td>
-                                                    <td>
-                                                        {{fab_d.price}}
-                                                    </td>
-                                                    <td>
-                                                        {{parseFloat(fab_d.qty*fab_d.price).toFixed(2)}}
-                                                    </td>
-                                                    <td>
-                                                        {{bk_d.currency}}
-                                                    </td>
-                                                    <td >
-                                                        {{fab_d.import_qty}}
-                                                    </td>                                            
-                                                </tr>
+                                    <template>
+                                        <template v-for="(bk_d, bk_i) in fields.booking_data">
+                                            <tr v-if="bk_d.depends_on == 0 && bk_d.checked == true">
+
+                                                <td>
+                                                    {{ bk_d.mr_booking_id }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.item_name }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.clr_name }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.composition }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.construction }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.booking_qty }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.booking_unit_price }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.booking_value }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.currency }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.import_qty }}
+                                                </td>
+                                            </tr>
+                                            <template v-if="bk_d.depends_on == 1">
+                                                <template v-for="(fab_d, fab_i) in bk_d.fab_detail">
+                                                    <tr v-if="fab_d.checked">
+                                                        <td>
+                                                            {{ bk_d.mr_booking_id }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.item_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.clr_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.composition }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.construction }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.qty }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.price }}
+                                                        </td>
+                                                        <td>
+                                                            {{ parseFloat(fab_d.qty * fab_d.price).toFixed(2) }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.currency }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.import_qty }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
                                             </template>
                                         </template>
-                                        
                                     </template>
                                 </tbody>
                             </table>
                         </div>
                         <div class="modal-footer">
-                            <button
-                                type="button"
-                                data-dismiss="modal"
-                                class="btn btn-danger btn-sm text-white mr-2"
-                                @click="focEntryModal = false"
-                            >
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="focEntryModal = false">
                                 <i class="las la-times"></i> Close
                             </button>
-                            <button
-                                type="button"
-                                id="splTrackDone"
-                                class="btn btn-primary btn-sm text-white"
-                                @click="modalType === 'Add' ? save() : update()"
-                            >
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="modalType === 'Add' ? save() : update()">
                                 <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
                             </button>
                         </div>
@@ -1056,65 +856,42 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- End :: FOC Modal -->
 
         <!-- start addBooking modal -->
-        <v-dialog v-model="booking_dialog" v-if="fields.sales_contract_id" persistent max-width="1000px" style="z-index: 1111;">
+        <v-dialog v-model="booking_dialog" v-if="fields.sales_contract_id" persistent max-width="1000px"
+            style="z-index: 1111;">
             <v-card>
                 <v-card-title class="modal-card-title">
-                    <div
-                        class="d-flex justify-content-between"
-                        style="
+                    <div class="d-flex justify-content-between" style="
                             align-items: center;
                             padding-bottom: 5px;
                             width: 100%;
-                        "
-                    >
+                        ">
                         <div>
                             <h6>Booking List</h6>
                         </div>
                         <div>
-                            <input
-                                v-model="filter_booking_id"
-                                type="text"
-                                name="filter"
-                                id="filter_booking_id"
-                                class="form-control"
-                                autocomplete="off"
-                                placeholder="Filter Booking No"
-                            />
+                            <input v-model="filter_booking_id" type="text" name="filter" id="filter_booking_id"
+                                class="form-control" autocomplete="off" placeholder="Filter Booking No" />
                         </div>
                     </div>
                 </v-card-title>
 
                 <v-card-text class="card-padding">
-                    <v-container class="px-0"
-                        ><div
-                            class="w-100 table-responsive"
-                            style="height: 385px"
-                        >
-                            <table
-                                class="table table-sm table-bordered table-hover"
-                                style="display: table"
-                            >
+                    <v-container class="px-0">
+                        <div class="w-100 table-responsive" style="height: 385px">
+                            <table class="table table-sm table-bordered table-hover" style="display: table">
                                 <thead>
-                                    <tr
-                                        class="sticky-top"
-                                        style="background: aliceblue"
-                                    >
+                                    <tr class="sticky-top" style="background: aliceblue">
                                         <th scope="col" style="text-align: center;">
-                                            <input
-                                                v-if="filter_booking_id.trim().length==0"
-                                                type="checkbox"
-                                                v-model="fields.all_checked"
-                                                @change="all_checked"
-
-                                            /> 
+                                            <input v-if="filter_booking_id.trim().length == 0" type="checkbox"
+                                                v-model="fields.all_checked" @change="all_checked" />
                                         </th>
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
-                                        <th scope="col" >Color</th>
+                                        <th scope="col">Color</th>
                                         <th scope="col">Composition</th>
                                         <th scope="col">Construction</th>
                                         <th scope="col">Booking Qty</th>
@@ -1126,127 +903,100 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td
-                                            colspan="11"
-                                            style="text-align: center"
-                                            v-if="fields.booking_data.length == 0"
-                                        >
+                                    <tr v-if="fields.booking_data.length == 0">
+                                        <td colspan="11" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
                                     <template v-for="(bk_d, bk_i) in filteredBookingData">
-                                        <tr v-if="bk_d.depends_on==0">
+                                        <tr v-if="bk_d.depends_on == 0">
                                             <td>
-                                                <input
-                                                    type="checkbox"
-                                                    v-model="bk_d.checked"
-                                                    @change="calculateOtherNullInfo(bk_d)"
-
-                                                />                                            
+                                                <input type="checkbox" v-model="bk_d.checked"
+                                                    @change="calculateOtherNullInfo(bk_d)" />
                                             </td>
                                             <td>
-                                                {{bk_d.mr_booking_id}}
+                                                {{ bk_d.mr_booking_id }}
                                             </td>
                                             <td>
-                                                {{bk_d.item_name}}
+                                                {{ bk_d.item_name }}
                                             </td>
                                             <td>
-                                                {{bk_d.clr_name}}
+                                                {{ bk_d.clr_name }}
                                             </td>
                                             <td>
-                                                {{bk_d.composition}}
+                                                {{ bk_d.composition }}
                                             </td>
                                             <td>
-                                                {{bk_d.construction}}
+                                                {{ bk_d.construction }}
                                             </td>
                                             <td>
-                                                {{bk_d.booking_qty}}
+                                                {{ bk_d.booking_qty }}
                                             </td>
                                             <td>
-                                                {{bk_d.booking_unit_price}}
+                                                {{ bk_d.booking_unit_price }}
                                             </td>
                                             <td>
-                                                {{bk_d.booking_value}}
+                                                {{ bk_d.booking_value }}
                                             </td>
                                             <td>
-                                                {{bk_d.currency}}
+                                                {{ bk_d.currency }}
                                             </td>
                                             <td class=" p-0">
-                                                <input
-                                                    type="number"
-                                                    @input="calculateOtherNullInfo(bk_d)"
-                                                    v-model="
-                                                        bk_d.import_qty
-                                                    "
-                                                    class="form-control p-0"
-                                                    style="text-align: center;"
-                                                    autocomplete="off"
-                                                    :readonly="
+                                                <input type="number" @input="calculateOtherNullInfo(bk_d)" v-model="
+                                                    bk_d.import_qty
+                                                " class="form-control p-0" style="text-align: center;"
+                                                    autocomplete="off" :readonly="
                                                         bk_d.checked
                                                             ? false
                                                             : true
-                                                    "
-                                                />
-                                            </td>                                            
+                                                    " />
+                                            </td>
                                         </tr>
-                                        <template v-if="bk_d.depends_on==1">
+                                        <template v-if="bk_d.depends_on == 1">
                                             <tr v-for="(fab_d, fab_i) in bk_d.fab_detail" :key="fab_i">
                                                 <td>
-                                                    <input
-                                                        type="checkbox"
-                                                        v-model="fab_d.checked"
-                                                        @change="calculateFabInfo( bk_d)"
-                                                    />
+                                                    <input type="checkbox" v-model="fab_d.checked"
+                                                        @change="calculateFabInfo(bk_d)" />
                                                 </td>
                                                 <td>
-                                                    {{bk_d.mr_booking_id}}
+                                                    {{ bk_d.mr_booking_id }}
                                                 </td>
                                                 <td>
-                                                    {{bk_d.item_name}}
+                                                    {{ bk_d.item_name }}
                                                 </td>
                                                 <td>
-                                                    {{fab_d.clr_name}}
+                                                    {{ fab_d.clr_name }}
                                                 </td>
                                                 <td>
-                                                    {{bk_d.composition}}
+                                                    {{ bk_d.composition }}
                                                 </td>
                                                 <td>
-                                                    {{bk_d.construction}}
+                                                    {{ bk_d.construction }}
                                                 </td>
                                                 <td>
-                                                    {{fab_d.qty}}
+                                                    {{ fab_d.qty }}
                                                 </td>
                                                 <td>
-                                                    {{fab_d.price}}
+                                                    {{ fab_d.price }}
                                                 </td>
                                                 <td>
-                                                    {{parseFloat(fab_d.qty*fab_d.price).toFixed(2)}}
+                                                    {{ parseFloat(fab_d.qty * fab_d.price).toFixed(2) }}
                                                 </td>
                                                 <td>
-                                                    {{bk_d.currency}}
+                                                    {{ bk_d.currency }}
                                                 </td>
                                                 <td class=" p-0">
-                                                    <input
-                                                        type="number"
-                                                        
-                                                        v-model="
-                                                            fab_d.import_qty
-                                                        "
-                                                        style="text-align: center;"
-                                                        @input="calculateFabInfo( bk_d)"
-                                                        class="form-control p-0"
-                                                        autocomplete="off"
-                                                        :readonly="
+                                                    <input type="number" v-model="
+                                                        fab_d.import_qty
+                                                    " style="text-align: center;" @input="calculateFabInfo(bk_d)"
+                                                        class="form-control p-0" autocomplete="off" :readonly="
                                                             fab_d.checked
                                                                 ? false
                                                                 : true
-                                                        "
-                                                    />
-                                                </td>                                            
+                                                        " />
+                                                </td>
                                             </tr>
                                         </template>
-                                        
                                     </template>
                                 </tbody>
                             </table>
@@ -1255,18 +1005,10 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn
-                        color="blue darken-1"
-                        text
-                        @click="booking_dialog = false"
-                    >
+                    <v-btn color="blue darken-1" text @click="booking_dialog = false">
                         Close
                     </v-btn>
-                    <v-btn
-                        color="blue darken-1"
-                        style="color: white"
-                        @click="booking_dialog = false"
-                    >
+                    <v-btn color="blue darken-1" style="color: white" @click="booking_dialog = false">
                         Done
                     </v-btn>
                 </v-card-actions>
@@ -1275,42 +1017,20 @@
         <!-- end addBooking modal -->
 
 
-        <ViewModal
-            v-if="focViewModal"
-            :item="focViewData" :booking="focViewBookingData"
-            @hideModal="focViewModal = false"
-        />
-        <FocCertificate
-            v-if="focCertificateModal"
-            :item="focCertificateData"
-            @hideModal="focCertificateModal = false"
-        />
-        <FocBankCertificate
-            v-if="focBankCertificateModal"
-            :item="focBankCertificateData"
-            @hideModal="focBankCertificateModal = false"
-        />
+        <ViewModal v-if="focViewModal" :item="focViewData" :booking="focViewBookingData"
+            @hideModal="focViewModal = false" />
+        <FocCertificate v-if="focCertificateModal" :item="focCertificateData"
+            @hideModal="focCertificateModal = false" />
+        <FocBankCertificate v-if="focBankCertificateModal" :item="focBankCertificateData"
+            @hideModal="focBankCertificateModal = false" />
 
-        <UDCertificate
-            v-if="udCertificateModal"
-            :item="udCertificateData"
-            @hideModal="udCertificateModal = false"
-        />
-        <UDCertificateBank
-            v-if="udCertificateBankModal"
-            :item="udCertificateData"
-            @hideModal="udCertificateBankModal = false"
-        />
-        <FocDocsCertificate
-            v-if="focDocsCertificateModal"
-            :item="focDocsCertificateData"
-            @hideModal="focDocsCertificateModal = false"
-        />
-        <FocBGMEACertificate
-            v-if="focBGMEACertificateModal"
-            :item="focBGMEACertificateData"
-            @hideModal="focBGMEACertificateModal = false"
-        />
+        <UDCertificate v-if="udCertificateModal" :item="udCertificateData" @hideModal="udCertificateModal = false" />
+        <UDCertificateBank v-if="udCertificateBankModal" :item="udCertificateData"
+            @hideModal="udCertificateBankModal = false" />
+        <FocDocsCertificate v-if="focDocsCertificateModal" :item="focDocsCertificateData"
+            @hideModal="focDocsCertificateModal = false" />
+        <FocBGMEACertificate v-if="focBGMEACertificateModal" :item="focBGMEACertificateData"
+            @hideModal="focBGMEACertificateModal = false" />
     </div>
 
 </template>
@@ -1328,7 +1048,7 @@ import FocBGMEACertificate from "./FocBGMEACertificate";
 export default {
     name: "Foc_List",
     components: {
-        FocCertificate,UDCertificate,ViewModal,UDCertificateBank,FocBankCertificate,FocDocsCertificate,FocBGMEACertificate
+        FocCertificate, UDCertificate, ViewModal, UDCertificateBank, FocBankCertificate, FocDocsCertificate, FocBGMEACertificate
     },
     data() {
         return {
@@ -1344,26 +1064,26 @@ export default {
             dialog_title: "",
             udCertificateModal: false,
             udCertificateBankModal: false,
-            modalType:'Add',
-            modalTitle:'',
+            modalType: 'Add',
+            modalTitle: '',
             fields: {},
             focViewData: {},
-            focViewBookingData:[],
+            focViewBookingData: [],
             focCertificateData: {},
             focBankCertificateData: {},
             focDocsCertificateData: {},
             focBGMEACertificateData: {},
             udCertificateData: {},
-            files:[],
-            shipping_modes:[],
-            sc_list:[],
-            po_list:[],
-            items:[],
-            units:[],
-            currencies:[],
-            uoms:[],
-            suppliers:[],
-            doc_types:['Email','Original','Others','Shipment Advice','Non negotiable','Partial'],
+            files: [],
+            shipping_modes: [],
+            sc_list: [],
+            po_list: [],
+            items: [],
+            units: [],
+            currencies: [],
+            uoms: [],
+            suppliers: [],
+            doc_types: ['Email', 'Original', 'Others', 'Shipment Advice', 'Non negotiable', 'Partial'],
             filterIlcNbrInput: "",
             search: "",
             headers: [
@@ -1474,21 +1194,21 @@ export default {
                 },
             ],
             tableData: [],
-            errors:{},
+            errors: {},
             editIndex: '',
-            checkedPO:[],
-            isCheckAll:false,
-            searchValue:"",
+            checkedPO: [],
+            isCheckAll: false,
+            searchValue: "",
             inputField: { files: null, selected_foc_id: null },
             all_files: [],
             booking_dialog: false,
-            filter_booking_id:"",
+            filter_booking_id: "",
         };
     },
 
     props: ["data"],
 
-    mounted() {},
+    mounted() { },
     created() {
         this.tableData = this.data.foc_list;
         this.units = this.data.units;
@@ -1540,24 +1260,23 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterIlcNbrInput.toLowerCase());
         },
-        onSearch(search, loading){
-            if(search.length) {
+        onSearch(search, loading) {
+            if (search.length) {
                 loading(true);
                 axios.get(`/commercial/import/foc/file-list/${search}`)
-                .then(response => {
-                    this.files = response.data;
-                })
-                .catch(error => {
-                    console.log(error)
-                    this.errors = true
-                })
-                .finally(() => {
-                    loading(false);
-                })
+                    .then(response => {
+                        this.files = response.data;
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
             }
         },
-        getFileData()
-        {
+        getFileData() {
             this.fields.booking_data = [];
             this.fields.sales_contract_id = null;
             this.sc_list = [];
@@ -1567,13 +1286,12 @@ export default {
             this.fields.invoice_date = '';
             axios.get(`/commercial/import/foc/file/${this.fields.file_id}/sales-contract-list`)
                 .then(response => {
-                    if(response.data.sc_list.length > 0)
-                    {
+                    if (response.data.sc_list.length > 0) {
                         this.fields.invoice_no = response.data.invoice_no;
                         this.fields.invoice_date = response.data.invoice_date;
                         this.sc_list = response.data.sc_list;
-                    }else{
-                        $.notify('No Sales Contract Data Found','error');
+                    } else {
+                        $.notify('No Sales Contract Data Found', 'error');
                     }
 
                 })
@@ -1583,142 +1301,140 @@ export default {
                 });
         },
 
-        addItem()
-        {
+        addItem() {
             this.loader = false;
             this.sc_list = [];
             this.order_list = [];
-            this.errors={};
-            this.editIndex= '';
-            this.checkedPO=[];
-            this.isCheckAll=false;
-            this.searchValue="";
+            this.errors = {};
+            this.editIndex = '';
+            this.checkedPO = [];
+            this.isCheckAll = false;
+            this.searchValue = "";
             this.fields = {
-                file_id:'',
-                invoice_no:'',
-                invoice_date:'',
-                sales_contract_id:'',
-                ship_mode_id:'',
-                item_id:'',
-                unit_id:'',
-                challan_no:'',
-                bl_no:'',
-                hbl_no:'',
-                bl_date:'',
-                supplier_sup_id:'',
-                value:'',
-                currency_id:'',
-                quantity:'',
-                uom_id:'',
-                weight:'',
-                package:'',
-                doc_type:'',
-                doc_date:'',
-                doc_dispatch_date:'',
-                berth_date:'',
-                noting_date:'',
-                examine_date:'',
-                assesment_date:'',
-                delivery_date:'',
-                fac_arrive_date:'',
-                cbm:'',
-                shipment_date:'',
-                feeder_vessel:'',
-                mother_vessel:'',
-                loading_port:'',
-                shipped_by:'',
-                doc_recv_date:'',
-                outer_vsl:'',
-                priority:'',
-                bank_sub_date:'',
-                eta_ctg:'',
-                orig_s_g:'',
-                sg_no:'',
-                sg_date:'',
-                vsl_berth:'',
+                file_id: '',
+                invoice_no: '',
+                invoice_date: '',
+                sales_contract_id: '',
+                ship_mode_id: '',
+                item_id: '',
+                unit_id: '',
+                challan_no: '',
+                bl_no: '',
+                hbl_no: '',
+                bl_date: '',
+                supplier_sup_id: '',
+                value: '',
+                currency_id: '',
+                quantity: '',
+                uom_id: '',
+                weight: '',
+                package: '',
+                doc_type: '',
+                doc_date: '',
+                doc_dispatch_date: '',
+                berth_date: '',
+                noting_date: '',
+                examine_date: '',
+                assesment_date: '',
+                delivery_date: '',
+                fac_arrive_date: '',
+                cbm: '',
+                shipment_date: '',
+                feeder_vessel: '',
+                mother_vessel: '',
+                loading_port: '',
+                shipped_by: '',
+                doc_recv_date: '',
+                outer_vsl: '',
+                priority: '',
+                bank_sub_date: '',
+                eta_ctg: '',
+                orig_s_g: '',
+                sg_no: '',
+                sg_date: '',
+                vsl_berth: '',
                 // container_unstaff_date:'',
                 // goods_unstaff_date:'',
-                po_list:[],
-                booking_data:[],
+                po_list: [],
+                booking_data: [],
                 all_checked: false,
             };
             this.modalType = 'Add';
             this.focEntryModal = true;
             this.modalTitle = 'FOC Form';
-            this.errors={};
+            this.errors = {};
             this.editIndex = '';
         },
         save() {
             axios
-            .post("/commercial/import/foc", this.fields)
-            .then((res) => {
-                if (res.data.type === 'success') {
-                    this.filteredData.unshift(res.data.value);
-                    $.notify(res.data.message,res.data.type);
-                    this.focEntryModal = false;
-                } else {
-                    this.errors = res.data.errors;
-                }
-            })
-            .catch((err) => {
-                console.log(err);
-            });
+                .post("/commercial/import/foc", this.fields)
+                .then((res) => {
+                    if (res.data.type === 'success') {
+                        this.filteredData.unshift(res.data.value);
+                        $.notify(res.data.message, res.data.type);
+                        this.focEntryModal = false;
+                    } else {
+                        this.errors = res.data.errors;
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
         },
-        edit(item,index)
-        {
+        edit(item, index) {
             this.loader = true;
             this.sc_list = [];
-            this.errors={};
-            this.editIndex= index;
+            this.errors = {};
+            this.editIndex = index;
             this.fields = {
-                id:item.id,
-                file_id:item.file_id,
-                file_no:item.file_no,
-                invoice_no:item.invoice_no,
-                invoice_date:item.invoice_date,
-                sales_contract_id:item.sales_contract_id,
-                ship_mode_id:item.ship_mode_id,
-                item_id:item.item_id,
-                unit_id:item.unit_id,
-                challan_no:item.challan_no,
-                bl_no:item.bl_no,
-                hbl_no:item.hbl_no,
-                bl_date:item.bl_date,
-                supplier_sup_id:item.supplier_sup_id,
-                value:item.value,
-                currency_id:item.currency_id,
-                quantity:item.quantity,
-                uom_id:item.uom_id,
-                weight:item.weight,
-                package:item.package,
-                doc_type:item.doc_type,
-                doc_date:item.doc_date,
-                doc_dispatch_date:item.doc_dispatch_date,
-                berth_date:item.berth_date,
-                noting_date:item.noting_date,
-                examine_date:item.examine_date,
-                assesment_date:item.assesment_date,
-                delivery_date:item.delivery_date,
-                fac_arrive_date:item.fac_arrive_date,
-                cbm:item.cbm,
-                shipment_date:item.shipment_date,
-                feeder_vessel:item.feeder_vessel,
-                mother_vessel:item.mother_vessel,
-                loading_port:item.loading_port,
-                shipped_by:item.shipped_by,
-                doc_recv_date:item.doc_recv_date,
-                outer_vsl:item.outer_vsl,
-                priority:item.priority,
-                bank_sub_date:item.bank_sub_date,
-                eta_ctg:item.eta_ctg,
-                orig_s_g:parseInt(item.orig_s_g),
-                sg_no:item.sg_no,
-                sg_date:item.sg_date,
-                vsl_berth:item.vsl_berth,
+                id: item.id,
+                file_id: item.file_id,
+                file_no: item.file_no,
+                invoice_no: item.invoice_no,
+                invoice_date: item.invoice_date,
+                sales_contract_id: item.sales_contract_id,
+                ship_mode_id: item.ship_mode_id,
+                item_id: item.item_id,
+                unit_id: item.unit_id,
+                challan_no: item.challan_no,
+                bl_no: item.bl_no,
+                hbl_no: item.hbl_no,
+                bl_date: item.bl_date,
+                supplier_sup_id: item.supplier_sup_id,
+                value: item.value,
+                currency_id: item.currency_id,
+                quantity: item.quantity,
+                uom_id: item.uom_id,
+                weight: item.weight,
+                package: item.package,
+                doc_type: item.doc_type,
+                doc_date: item.doc_date,
+                doc_dispatch_date: item.doc_dispatch_date,
+                berth_date: item.berth_date,
+                noting_date: item.noting_date,
+                examine_date: item.examine_date,
+                assesment_date: item.assesment_date,
+                delivery_date: item.delivery_date,
+                fac_arrive_date: item.fac_arrive_date,
+                cbm: item.cbm,
+                shipment_date: item.shipment_date,
+                feeder_vessel: item.feeder_vessel,
+                mother_vessel: item.mother_vessel,
+                loading_port: item.loading_port,
+                shipped_by: item.shipped_by,
+                doc_recv_date: item.doc_recv_date,
+                outer_vsl: item.outer_vsl,
+                priority: item.priority,
+                bank_sub_date: item.bank_sub_date,
+                eta_ctg: item.eta_ctg,
+                orig_s_g: parseInt(item.orig_s_g),
+                sg_no: item.sg_no,
+                sg_date: item.sg_date,
+                vsl_berth: item.vsl_berth,
                 // container_unstaff_date:item.container_unstaff_date,
                 // goods_unstaff_date:item.goods_unstaff_date,
-                po_list:[],
-                booking_data:[],
+                po_list: [],
+                booking_data: [],
                 all_checked: false,
             };
             this.filter_booking_id = "";
@@ -1726,12 +1442,11 @@ export default {
 
             axios.get(`/commercial/import/foc/edit/file/${this.fields.file_id}/${item.id}/sales-contract-list`)
                 .then(response => {
-                    if(response.data.sc_list.length > 0)
-                    {
+                    if (response.data.sc_list.length > 0) {
                         this.sc_list = response.data.sc_list;
                         this.fields.booking_data = Object.values(response.data.booking_list);
-                    }else{
-                        $.notify('No Sales Contract Data Found','error');
+                    } else {
+                        $.notify('No Sales Contract Data Found', 'error');
                     }
                 })
                 .catch(error => {
@@ -1774,10 +1489,10 @@ export default {
                     } else {
                         this.errors = res.data.errors;
                     }
-                     $.notify(
-                            res.data.message,
-                            res.data.type
-                        );
+                    $.notify(
+                        res.data.message,
+                        res.data.type
+                    );
                 })
                 .catch((err) => {
                     console.log(err);
@@ -1958,25 +1673,25 @@ export default {
         //         console.log(e);
         //     }
         // },
-        get_booking_list(){
+        get_booking_list() {
             this.fields.booking_data = [];
-            if(this.fields.sales_contract_id){
+            if (this.fields.sales_contract_id) {
                 axios
-                .get("/commercial/import/foc/get_booking_list/" + this.fields.sales_contract_id)
-                .then((response) => {
-                    if(response.data.type=='success'){
-                        this.fields.booking_data = Object.values(response.data.value);
-                        this.booking_dialog = true;
-                    }
-                });
+                    .get("/commercial/import/foc/get_booking_list/" + this.fields.sales_contract_id)
+                    .then((response) => {
+                        if (response.data.type == 'success') {
+                            this.fields.booking_data = Object.values(response.data.value);
+                            this.booking_dialog = true;
+                        }
+                    });
             }
         },
-        all_checked(){
-            if(this.fields.all_checked){
+        all_checked() {
+            if (this.fields.all_checked) {
                 Object.values(this.fields.booking_data).forEach(function (val) {
                     val.checked = true
-                    
-                    if(typeof val.fab_detail != 'undefined'){
+
+                    if (typeof val.fab_detail != 'undefined') {
                         Object.values(val.fab_detail).forEach(function (fab_val) {
                             fab_val.checked = true
                         });
@@ -1986,20 +1701,20 @@ export default {
                     this.calculateOtherNullInfo(val);
                 }.bind(this));
 
-            }else{
+            } else {
                 Object.values(this.fields.booking_data).forEach(function (val) {
                     val.checked = false
-                    if(typeof val.fab_detail != 'undefined'){
+                    if (typeof val.fab_detail != 'undefined') {
                         Object.values(val.fab_detail).forEach(function (fab_val) {
                             fab_val.checked = false
                         });
                     }
                 });
             }
-            
+
         },
-        calculateFabInfo(bk_d){
-            
+        calculateFabInfo(bk_d) {
+
             let total_booking_qty = 0;
             let total_qty = 0
             let total_import_qty = 0
@@ -2008,7 +1723,7 @@ export default {
 
             Object.values(bk_d.fab_detail).forEach(function (val) {
                 if (val.checked) {
-                    if(val.import_qty==null){
+                    if (val.import_qty == null) {
                         val.import_qty = val.qty ? parseFloat(val.qty) : 0;
                     }
 
@@ -2021,21 +1736,21 @@ export default {
                     total_import_qty += val.import_qty
                         ? parseFloat(val.import_qty)
                         : 0;
-                    
+
                     bk_checked = true;
                 }
             });
             bk_d.checked = bk_checked;
-            if(bk_d.checked){
+            if (bk_d.checked) {
                 bk_d.qty = total_qty;
                 bk_d.booking_qty = total_booking_qty;
                 bk_d.import_qty = total_import_qty;
                 bk_d.booking_value = parseFloat(total_booking_qty * bk_d.booking_unit_price).toFixed(2);
             }
         },
-        calculateOtherNullInfo(bk_d){
-            if(bk_d.checked){
-                if(bk_d.import_qty==null){
+        calculateOtherNullInfo(bk_d) {
+            if (bk_d.checked) {
+                if (bk_d.import_qty == null) {
                     bk_d.import_qty = bk_d.booking_qty ? parseFloat(bk_d.booking_qty) : 0;
                 }
             }
@@ -2053,6 +1768,7 @@ export default {
     background-color: inherit;
     z-index: 1055;
 }
+
 .modal-header {
     display: flex;
     align-items: flex-start;
@@ -2062,24 +1778,26 @@ export default {
     border-top-left-radius: calc(0.3rem - 1px);
     border-top-right-radius: calc(0.3rem - 1px);
 }
+
 .modal-footer {
-  position: fixed;
-  bottom: 0;
-  right: 0;
-  width:100%;
-  background-color: inherit;
-  z-index: 1055;
-  background: #fff;
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
 }
+
 .modal-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0.75rem;
-  border-top: 1px solid #dee2e6;
-  border-bottom-right-radius: calc(0.3rem - 1px);
-  border-bottom-left-radius: calc(0.3rem - 1px);
-  z-index: 99999;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+    z-index: 99999;
 }
 </style>

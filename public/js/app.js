@@ -105588,34 +105588,84 @@ var render = function render() {
   }, [_c("tr", {
     staticClass: "border-bottom-none"
   }, [_c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.buyer[_vm.resultData.sales.mr_buyer_b_id]) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none margin-right"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.buyer[_vm.resultData.sales.mr_buyer_b_id]) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none margin-right",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Export LC / Contract No")]), _vm._v(" "), _c("td", {
-    staticClass: "border-right-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.lc_contract_no) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.lc_contract_no) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Contract Qty")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.total_qty))]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
-  }, [_vm._v("Export Type")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.resultData.sales.lc_contract_type) + " ")])]), _vm._v(" "), _c("tr", {}, [_c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.total_qty))]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("Export Type")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.lc_contract_type) + " ")])]), _vm._v(" "), _c("tr", {}, [_c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Unit")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.unit[_vm.resultData.sales.hr_unit_id]) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none margin-right"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.unit[_vm.resultData.sales.hr_unit_id]) + "\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none margin-right",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Contract Source")]), _vm._v(" "), _c("td", {
-    staticClass: "border-right-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.contract_no_by) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.contract_no_by) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Contract Value")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.getTwoDecimal(_vm.resultData.total_value)))]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
-  }, [_vm._v(" Contract Issue Date")]), _vm._v(" "), _c("td", [_vm._v(": " + _vm._s(_vm.resultData.sales.contract_issue_date))])])])])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.getTwoDecimal(_vm.resultData.total_value)) + "\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(" Contract Issue Date")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.contract_issue_date))])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -105632,42 +105682,96 @@ var render = function render() {
   }, [_c("tr", {
     staticClass: "border-bottom-none"
   }, [_c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("File")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.file[_vm.resultData.sales.file_no_id]) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none margin-right"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.file[_vm.resultData.sales.file_no_id]) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none margin-right",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Buyer Bank")]), _vm._v(" "), _c("td", {
-    staticClass: "border-right-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.bank[_vm.resultData.sales.btb_bank_id]) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.bank[_vm.resultData.sales.btb_bank_id]) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Buyer Bank Branch")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.branch[_vm.resultData.sales.buyer_bank_branch_id]))]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.branch[_vm.resultData.sales.buyer_bank_branch_id]))]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Lean Bank")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.bank[_vm.resultData.sales.lc_open_bank_id]) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.bank[_vm.resultData.sales.lc_open_bank_id]) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Lean Bank Branch")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.branch[_vm.resultData.sales.lc_bank_branch_id]) + " ")])]), _vm._v(" "), _c("tr", {}, [_c("th", {
-    staticClass: "border-right-none margin-right"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.branch[_vm.resultData.sales.lc_bank_branch_id]) + " ")])]), _vm._v(" "), _c("tr", {}, [_c("th", {
+    staticClass: "border-right-none margin-right",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Value")]), _vm._v(" "), _c("td", {
-    staticClass: "border-right-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.initial_value) + " ")]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.initial_value) + " ")]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("Currency")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.currency_mode[_vm.resultData.sales.currency_id]))]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.currency_mode[_vm.resultData.sales.currency_id]))]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("UD NO.")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.ud_no))]), _vm._v(" "), _c("th", {
-    staticClass: "border-right-none"
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.ud_no))]), _vm._v(" "), _c("th", {
+    staticClass: "border-right-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
   }, [_vm._v("UD Date")]), _vm._v(" "), _c("td", {
-    staticClass: "border-left-none"
-  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.ud_date))])])])])])])])])]), _vm._v(" "), _vm._l(_vm.resultData.amendData, function (item) {
+    staticClass: "border-left-none",
+    staticStyle: {
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v(": " + _vm._s(_vm.resultData.sales.ud_date))])])])])])])])])]), _vm._v(" "), _vm._l(_vm.resultData.amendData, function (item) {
     return _c("div", {
       staticClass: "panel panel-info"
     }, [_c("div", {
@@ -105695,7 +105799,7 @@ var render = function render() {
       attrs: {
         width: "25%"
       }
-    }, [_vm._v("Contract Value:  " + _vm._s(_vm.getTwoDecimal(item.contract_value)))]), _vm._v(" "), _c("th", {
+    }, [_vm._v("Contract Value: \n                        " + _vm._s(_vm.getTwoDecimal(item.contract_value)))]), _vm._v(" "), _c("th", {
       staticStyle: {
         border: "none !important"
       },
@@ -261103,7 +261207,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.border-right-none{\n    border-right-style: hidden !important;\n}\n.border-left-none{\n    border-right-style: hidden !important;\n}\n.border-bottom-none{\n    border-bottom-style: hidden !important;\n}", ""]);
+exports.push([module.i, "\n.border-right-none {\n    border-right-style: hidden !important;\n}\n.border-left-none {\n    border-right-style: hidden !important;\n}\n.border-bottom-none {\n    border-bottom-style: hidden !important;\n}\n", ""]);
 
 // exports
 

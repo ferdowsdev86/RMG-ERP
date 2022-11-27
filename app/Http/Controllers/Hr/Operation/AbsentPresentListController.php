@@ -15,7 +15,8 @@ use App\Models\Hr\Unit;
 use App\Repository\Hr\AttendanceProcessRepository;
 use App\Repository\Hr\EmployeeRepository;
 use Carbon\Carbon;
-use DataTables, DB, Auth, ACL;
+use DataTables, DB, Auth, ACL, DateInterval, DatePeriod;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 
 class AbsentPresentListController extends Controller
@@ -253,90 +254,117 @@ class AbsentPresentListController extends Controller
     $getEmployee = collect($this->employee->getEmployeesByStatus($request))->keyBy('associate_id');
     $getEmpIds = collect($getEmployee)->pluck('associate_id');
     $getAsIds = collect($getEmployee)->pluck('as_id');
-    // get Absent
-    $absentData = DB::table('hr_absent')
-    ->select('associate_id', 'date')
-    ->whereIn('associate_id', $getEmpIds)
-    ->whereBetween('date',array($request['report_from'], $request['report_to']))
-    ->get()
-    ->groupBy('associate_id');
-    // get last Present Date
-    if($request['unit'] != ''){
-      $tableName = get_att_table($request['unit']);
+    $startDate = $request['report_from'];
+    $endDate = $request['report_to'];
+    $units[] = $request['unit'];
+    // attendance
+    $getAtt = $this->getAttendanceData($request['unit'], $startDate, $endDate);
+    // leave
+    $getLeave = $this->getLeaveData($startDate, $endDate);
 
-      $presentData = DB::table($tableName)
-      ->select('as_id', 'in_date', DB::raw('MAX(in_date) AS last_date'))
-      ->whereIn('as_id', $getAsIds)
-      ->whereBetween('in_date',array($request['report_from'], $request['report_to']))
-      ->groupBy('as_id')
-      ->get()
-      ->pluck('last_date', 'as_id');
-    }else{
-      $presentData = [];
-    }
+    // holiday
+    $getHoliday = $this->getHolidayData($startDate, $endDate);
+
+    // holiday roster
+    $getRoster = $this->getRosterHolidayData($startDate, $endDate);
     
+    $rosterGeneral = collect($getRoster)->where('remarks', 'General')
+      ->groupBy('as_id', true)
+      ->map(function($q){
+          return $q->sortBy('date')->pluck('date');
+      })->toArray();
 
-    $absentExists = collect($absentData)->map(function($q) use ($request){
-      if($request['consecutive_day'] <= count($q)){
-        return collect($q)->pluck('date');
-      }
+    $rosterHoliday = collect($getRoster)->whereIn('remarks', ['Holiday', 'OT'])
+      ->groupBy('as_id', true)
+      ->map(function($q){
+          return $q->sortBy('date')->pluck('date');
+      })->toArray();
+    $additionColumn = [];
+    $startDate = new \DateTime($startDate);
+    $endDate = new \DateTime($endDate);
+    $endDate->modify("+1 day");
+    $interval = DateInterval::createFromDateString('1 day');
+    $dates = new DatePeriod($startDate, $interval, $endDate);
+    
+    // data
+    $empData = collect($getEmployee)->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $rosterGeneral, $dates){
+        $asId = $q->as_id;
+        $associate = $q->associate_id;
+        $q->absenteeism = [];
+        $q->holidays = [];
+        $q->last_present = isset($getAtt[$asId])?last(array_keys($getAtt[$asId])):'';
+        $empGenerate = $rosterGeneral[$associate]??[];
+        $empHoliday = isset($getHoliday[$q->as_unit_id])?array_diff($getHoliday[$q->as_unit_id], $empGenerate):'';
+
+        foreach($dates as $key => $dt){
+          $date = $dt->format('Y-m-d');
+          // check att/holiday/leave/absent
+          $attData = [];
+          if(strtotime($date) >= strtotime($q->as_doj)){
+            if(isset($getLeave[$associate]) && in_array($date, $getLeave[$associate])){
+                continue;
+            }else if(isset($getAtt[$asId]) && in_array($date, array_keys($getAtt[$asId]))){
+                continue;
+            }else if(isset($rosterHoliday[$associate]) && in_array($date, $rosterHoliday[$associate])){
+                $q->holidays[] = $date;
+            }else if($q->shift_roaster_status == 0 && in_array($date, $empHoliday)){
+                $q->holidays[] = $date;
+            }else{
+              // $q->absenteeism[] = date('d/m', strtotime($date));
+              $q->absenteeism[] = $date;
+            }
+          } 
+        }
+        $q->absenteeism = array_merge($q->absenteeism, $q->holidays);
+        return $q;
     });
-    $absentDatas = array_filter($absentExists->toArray());
     
     $data = [];
-    foreach ($absentDatas as $key => $dates) {
-      if(isset($getEmployee[$key])) {
-        $abs = $getEmployee[$key];
-        $value = [];
-        $value['as_id'] = $abs->as_id;
-        $value['associate_id'] = $abs->associate_id;
-        $value['firstDayMonth'] = $request['report_from'];
-        $value['lastDayMonth'] = $request['report_to'];
-        $value['as_unit_id'] = $abs->as_unit_id;
-        $value['as_doj'] = $abs->as_doj;
-        $value['shift_roaster_status'] = $abs->shift_roaster_status;
-        $value['year'] = date('Y', strtotime($request['report_from']));
-        $value['month'] = date('m', strtotime($request['report_from']));
-        $value['empdojMonth'] = date('Y-m', strtotime($abs->as_doj));
-        $value['tableName'] = get_att_table($abs->as_unit_id);
-        $holidayDate = $this->attProcess->getEmployeeHolidayDate($value);
-
-        $dateMerge = array_merge($dates, $holidayDate);
-        sort($dateMerge);
-        $checkDate = $this->find_missing($holidayDate, $dateMerge, $request['consecutive_day']);
-
-        if($checkDate['type'] !== true){
-          continue;
-        }
-        $d = (object)[];
-        $d->absent_count = $checkDate['absentCount'];
-        
-        $firstDate = current($checkDate['absent']);
-        $dateMonth = '';
-        foreach ($checkDate['absent'] as $value) {
-          $dt=explode('-', $value);
-          $dateMonth .= $dt[2].'/'.$dt[1];
-          $dateMonth .= ', ';
-        }
+    foreach ($empData as $key => $abs) {
+      $value = [];
+      $value['as_id'] = $abs->as_id;
+      $value['associate_id'] = $abs->associate_id;
+      $value['firstDayMonth'] = $request['report_from'];
+      $value['lastDayMonth'] = $request['report_to'];
+      $value['as_unit_id'] = $abs->as_unit_id;
+      $value['as_doj'] = $abs->as_doj;
+      $value['shift_roaster_status'] = $abs->shift_roaster_status;
+      $value['year'] = date('Y', strtotime($request['report_from']));
+      $value['month'] = date('m', strtotime($request['report_from']));
+      $value['empdojMonth'] = date('Y-m', strtotime($abs->as_doj));
+      $value['tableName'] = get_att_table($abs->as_unit_id);
+      $checkDate = $this->find_missing($abs->holidays, $abs->absenteeism, $request['consecutive_day']);
+      if($checkDate['type'] !== true){
+        continue;
+      }
+      $d = (object)[];
+      $d->absent_count = $checkDate['absentCount'];
       
-        $d->as_oracle_code      = $abs->as_oracle_code;
-        $d->associate_id        = $abs->associate_id;
-        $d->as_unit_id          = $abs->as_unit_id;
-        $d->as_name             = $abs->as_name;
-        $d->as_doj              = $abs->as_doj;
-        $d->cell                = $abs->as_contact;
-        $d->section             = $getSection[$abs->as_section_id]['hr_section_name']??'';
-        $d->as_pic              = $abs->as_pic;
-        $d->as_gender           = $abs->as_gender;
-        $d->hr_designation_name = $getDesignation[$abs->as_designation_id]['hr_designation_name']??'';
-        $d->last_date           = $presentData[$abs->as_id]??'';
-      } 
+      $firstDate = current($checkDate['absent']);
+      $dateMonth = '';
+      foreach ($checkDate['absent'] as $value) {
+        $dt=explode('-', $value);
+        $dateMonth .= $dt[2].'/'.$dt[1];
+        $dateMonth .= ', ';
+      }
+      
+      $d->as_oracle_code      = $abs->as_oracle_code;
+      $d->associate_id        = $abs->associate_id;
+      $d->as_unit_id          = $abs->as_unit_id;
+      $d->as_name             = $abs->as_name;
+      $d->as_doj              = $abs->as_doj;
+      $d->cell                = $abs->as_contact;
+      $d->section             = $getSection[$abs->as_section_id]['hr_section_name']??'';
+      $d->as_pic              = $abs->as_pic;
+      $d->as_gender           = $abs->as_gender;
+      $d->hr_designation_name = $getDesignation[$abs->as_designation_id]['hr_designation_name']??'';
+      $d->last_date           = $presentData[$abs->as_id]??'';
       
       $d->first_date = $firstDate;
       $d->dates         = $dateMonth;
       $data[] = $d;
     }
-
+    
     if(count($data) > 0){
       $data = collect($data)->sortByDesc('absent_count')->values();
     }
@@ -345,326 +373,401 @@ class AbsentPresentListController extends Controller
   }
 
 
-public function attendanceReportData(Request $request){
+  public function attendanceReportData(Request $request)
+  {
+    $input = $request->all();
 
-  $input = $request->all();
-
-  $data = [];
-  $type = $request->type;
-  if($type == 'Absent'){
-    $data = $this->getAbsentData($request->all());
-  }elseif($type == 'Intime-Outtime Empty'){
-    $results = $this->getEmpAttGetData($request->all());
-            // dd($results[0]);
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates_in_miss  = '';
-      $dates_out_miss = '';
-      $count_in_miss = 0;
-      $count_out_miss = 0;
-      $rs = new Shift;
-      foreach ($results as $d) {
-        if( $d->status == 'Present' && $d->out_time == ''){
+    $data = [];
+    $type = $request->type;
+    if($type == 'Absent'){
+      $data = $this->getAbsentData($request->all());
+    }elseif($type == 'Intime-Outtime Empty'){
+      $results = $this->getEmpAttGetData($request->all());
+                // dd($results[0]);
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates_in_miss  = '';
+        $dates_out_miss = '';
+        $count_in_miss = 0;
+        $count_out_miss = 0;
+        $rs = new Shift;
+        foreach ($results as $d) {
+          if( $d->status == 'Present' && $d->out_time == ''){
             if($asid == $d->associate_id){
               if($d->out_time == ''){
                 $dat = date('d', strtotime($d->in_time));
                 $dates_out_miss .= $dat.',';
                 ++$count_out_miss;
+              }
+              $rs->absent_count = 'In-Time-Empty: '.$count_in_miss.'<br/>'.'Out-Time-Empty: '.$count_out_miss.'';
+              $rs->associate_id     = $d->associate_id;
+              $rs->as_unit_id       = $d->hr_unit_name;
+              $rs->as_name        = $d->as_name;
+              $rs->cell           = $d->cell ;
+              $rs->section        = $d->section;
+              $rs->as_pic         = $d->as_pic;
+              $rs->as_gender        = $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name       = $d->hr_unit_name;
+              $rs->dates         = 'In-Time-Empty: '.$dates_in_miss.'<br/>'.'Out-Time-Empty: '.$dates_out_miss.'';
+
+              $data[$k] = $rs;
             }
-            $rs->absent_count = 'In-Time-Empty: '.$count_in_miss.'<br/>'.'Out-Time-Empty: '.$count_out_miss.'';
-            $rs->associate_id     = $d->associate_id;
-            $rs->as_unit_id       = $d->hr_unit_name;
-            $rs->as_name        = $d->as_name;
-            $rs->cell           = $d->cell ;
-            $rs->section        = $d->section;
-            $rs->as_pic         = $d->as_pic;
-            $rs->as_gender        = $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name       = $d->hr_unit_name;
-            $rs->dates         = 'In-Time-Empty: '.$dates_in_miss.'<br/>'.'Out-Time-Empty: '.$dates_out_miss.'';
+          }
+          if( $d->status == 'Present' && $d->in_time == ''){
+            if($asid == $d->associate_id){
+              if($d->in_time == ''){
+                $dat = date('d', strtotime($d->out_time));
+                $dates_in_miss .= $dat.',';
+                ++$count_in_miss;
+              }
+              $rs->absent_count = 'In-Time-Empty: '.$count_in_miss.'<br/>'.'Out-Time-Empty: '.$count_out_miss.'';
+              $rs->associate_id     = $d->associate_id;
+              $rs->as_unit_id       = $d->hr_unit_name;
+              $rs->as_name        = $d->as_name;
+              $rs->cell           = $d->cell ;
+              $rs->section        = $d->section;
+              $rs->as_pic         = $d->as_pic;
+              $rs->as_gender        = $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name       = $d->hr_unit_name;
+              $rs->dates         = 'In-Time-Empty: '.$dates_in_miss.'<br/>'.'Out-Time-Empty: '.$dates_out_miss.'';
 
-            $data[$k] = $rs;
-        }
-    }
-    if( $d->status == 'Present' && $d->in_time == ''){
-      if($asid == $d->associate_id){
-          if($d->in_time == ''){
-            $dat = date('d', strtotime($d->out_time));
-            $dates_in_miss .= $dat.',';
-            ++$count_in_miss;
-        }
-        $rs->absent_count = 'In-Time-Empty: '.$count_in_miss.'<br/>'.'Out-Time-Empty: '.$count_out_miss.'';
-        $rs->associate_id     = $d->associate_id;
-        $rs->as_unit_id       = $d->hr_unit_name;
-        $rs->as_name        = $d->as_name;
-        $rs->cell           = $d->cell ;
-        $rs->section        = $d->section;
-        $rs->as_pic         = $d->as_pic;
-        $rs->as_gender        = $d->as_gender;
-        $rs->hr_designation_name = $d->hr_designation_name;
-        $rs->hr_unit_name       = $d->hr_unit_name;
-        $rs->dates         = 'In-Time-Empty: '.$dates_in_miss.'<br/>'.'Out-Time-Empty: '.$dates_out_miss.'';
-
-        $data[$k] = $rs;
-      }
-    }
-  }
-}
-
-}elseif ($type == 'Present(Intime Empty)') {
-    $results = $this->getEmpAttGetData($request->all());
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates = '';
-      $count = 1;
-      $rs = new Shift;
-      foreach ($results as $d) {
-
-        if($d->status == 'Present' && $d->in_time == '' ){
-          if($asid == $d->associate_id){
-
-            $dat = date('d', strtotime($d->out_time));
-            $dates .= $dat.',';
-
-            $rs->dates = $dates;
-            $rs->absent_count =$count;
-            $rs->associate_id 		= $d->associate_id;
-            $rs->as_unit_id   		= $d->hr_unit_name;
-            $rs->as_name     		= $d->as_name;
-            $rs->cell     			= $d->cell ;
-            $rs->section     		= $d->section;
-            $rs->as_pic      		= $d->as_pic;
-            $rs->as_gender    		= $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name      	= $d->hr_unit_name;
-            $rs->dates         = $dates;
-
-            $data[$k] = $rs;
-            $count++;
+              $data[$k] = $rs;
+            }
+          }
         }
       }
-    }
-  }
 
-}elseif ($type == 'Present(Outtime Empty)') {
-    $results = $this->getEmpAttGetData($request->all());
+    }elseif ($type == 'Present(Intime Empty)') {
+      $results = $this->getEmpAttGetData($request->all());
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates = '';
+        $count = 1;
+        $rs = new Shift;
+        foreach ($results as $d) {
 
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates = '';
-      $count = 1;
-      $rs = new Shift;
-      foreach ($results as $d) {
+          if($d->status == 'Present' && $d->in_time == '' ){
+            if($asid == $d->associate_id){
 
-        if($d->status == 'Present' && $d->out_time == '' ){
-          if($asid == $d->associate_id){
+              $dat = date('d', strtotime($d->out_time));
+              $dates .= $dat.',';
 
-            $dat = date('d', strtotime($d->in_time));
-            $dates .= $dat.',';
+              $rs->dates = $dates;
+              $rs->absent_count =$count;
+              $rs->associate_id 		= $d->associate_id;
+              $rs->as_unit_id   		= $d->hr_unit_name;
+              $rs->as_name     		= $d->as_name;
+              $rs->cell     			= $d->cell ;
+              $rs->section     		= $d->section;
+              $rs->as_pic      		= $d->as_pic;
+              $rs->as_gender    		= $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name      	= $d->hr_unit_name;
+              $rs->dates         = $dates;
 
-            $rs->dates = $dates;
-            $rs->absent_count =$count;
-            $rs->associate_id 		= $d->associate_id;
-            $rs->as_unit_id   		= $d->hr_unit_name;
-            $rs->as_name     		= $d->as_name;
-            $rs->cell     			= $d->cell ;
-            $rs->section     		= $d->section;
-            $rs->as_pic      		= $d->as_pic;
-            $rs->as_gender    		= $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name      	= $d->hr_unit_name;
-            $rs->dates         = $dates;
-
-            $data[$k] = $rs;
-            $count++;
+              $data[$k] = $rs;
+              $count++;
+            }
+          }
         }
-    }
-}
-}
-}elseif ($type == 'Present (Late(Outtime Empty))') {
-    $results = $this->getEmpAttGetData($request->all());
+      }
 
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates = '';
-      $count = 1;
-      $rs = new Shift;
-      foreach ($results as $d) {
+    }elseif ($type == 'Present(Outtime Empty)') {
+      $results = $this->getEmpAttGetData($request->all());
 
-        if($d->status == 'Present (Late)' && $d->out_time == '' ){
-          if($asid == $d->associate_id){
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates = '';
+        $count = 1;
+        $rs = new Shift;
+        foreach ($results as $d) {
 
-            $dat = date('d', strtotime($d->in_time));
-            $dates .= $dat.',';
+          if($d->status == 'Present' && $d->out_time == '' ){
+            if($asid == $d->associate_id){
 
-            $rs->dates = $dates;
-            $rs->absent_count =$count;
-            $rs->associate_id 		= $d->associate_id;
-            $rs->as_unit_id   		= $d->hr_unit_name;
-            $rs->as_name     		= $d->as_name;
-            $rs->cell     			= $d->cell ;
-            $rs->section     		= $d->section;
-            $rs->as_pic      		= $d->as_pic;
-            $rs->as_gender    		= $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name      	= $d->hr_unit_name;
-            $rs->dates         = $dates;
+              $dat = date('d', strtotime($d->in_time));
+              $dates .= $dat.',';
 
-            $data[$k] = $rs;
-            $count++;
+              $rs->dates = $dates;
+              $rs->absent_count =$count;
+              $rs->associate_id 		= $d->associate_id;
+              $rs->as_unit_id   		= $d->hr_unit_name;
+              $rs->as_name     		= $d->as_name;
+              $rs->cell     			= $d->cell ;
+              $rs->section     		= $d->section;
+              $rs->as_pic      		= $d->as_pic;
+              $rs->as_gender    		= $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name      	= $d->hr_unit_name;
+              $rs->dates         = $dates;
+
+              $data[$k] = $rs;
+              $count++;
+            }
+          }
         }
-    }
-}
-}
-}elseif ($type == 'Present (Halfday)') {
-    $results = $this->getEmpAttGetData($request->all());
+      }
+    }elseif ($type == 'Present (Late(Outtime Empty))') {
+      $results = $this->getEmpAttGetData($request->all());
 
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates = '';
-      $count = 1;
-      $rs = new Shift;
-      foreach ($results as $d) {
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates = '';
+        $count = 1;
+        $rs = new Shift;
+        foreach ($results as $d) {
 
-        if($d->status == 'Present (Halfday)' && $d->out_time == '' ){
-          if($asid == $d->associate_id){
+          if($d->status == 'Present (Late)' && $d->out_time == '' ){
+            if($asid == $d->associate_id){
 
-            $dat = date('d', strtotime($d->in_time));
-            $dates .= $dat.',';
+              $dat = date('d', strtotime($d->in_time));
+              $dates .= $dat.',';
 
-            $rs->dates = $dates;
-            $rs->absent_count =$count;
-            $rs->associate_id 		= $d->associate_id;
-            $rs->as_unit_id   		= $d->hr_unit_name;
-            $rs->as_name     		= $d->as_name;
-            $rs->cell     			= $d->cell ;
-            $rs->section     		= $d->section;
-            $rs->as_pic      		= $d->as_pic;
-            $rs->as_gender    		= $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name      	= $d->hr_unit_name;
-            $rs->dates         = $dates;
+              $rs->dates = $dates;
+              $rs->absent_count =$count;
+              $rs->associate_id 		= $d->associate_id;
+              $rs->as_unit_id   		= $d->hr_unit_name;
+              $rs->as_name     		= $d->as_name;
+              $rs->cell     			= $d->cell ;
+              $rs->section     		= $d->section;
+              $rs->as_pic      		= $d->as_pic;
+              $rs->as_gender    		= $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name      	= $d->hr_unit_name;
+              $rs->dates         = $dates;
 
-            $data[$k] = $rs;
-            $count++;
+              $data[$k] = $rs;
+              $count++;
+            }
+          }
         }
-    }
-}
-}
-}elseif ($type == 'Present (Late)') {
-    $results = $this->getEmpAttGetData($request->all());
+      }
+    }elseif ($type == 'Present (Halfday)') {
+      $results = $this->getEmpAttGetData($request->all());
 
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates = '';
-      $count = 1;
-      $rs = new Shift;
-      foreach ($results as $d) {
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates = '';
+        $count = 1;
+        $rs = new Shift;
+        foreach ($results as $d) {
 
-        if($d->status == 'Present (Late)' && $d->out_time == '' ){
-          if($asid == $d->associate_id){
+          if($d->status == 'Present (Halfday)' && $d->out_time == '' ){
+            if($asid == $d->associate_id){
 
-            $dat = date('d', strtotime($d->in_time));
-            $dates .= $dat.',';
+              $dat = date('d', strtotime($d->in_time));
+              $dates .= $dat.',';
 
-            $rs->dates = $dates;
-            $rs->absent_count =$count;
-            $rs->associate_id 		= $d->associate_id;
-            $rs->as_unit_id   		= $d->hr_unit_name;
-            $rs->as_name     		= $d->as_name;
-            $rs->cell     			= $d->cell ;
-            $rs->section     		= $d->section;
-            $rs->as_pic      		= $d->as_pic;
-            $rs->as_gender    		= $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name      	= $d->hr_unit_name;
-            $rs->dates         = $dates;
+              $rs->dates = $dates;
+              $rs->absent_count =$count;
+              $rs->associate_id 		= $d->associate_id;
+              $rs->as_unit_id   		= $d->hr_unit_name;
+              $rs->as_name     		= $d->as_name;
+              $rs->cell     			= $d->cell ;
+              $rs->section     		= $d->section;
+              $rs->as_pic      		= $d->as_pic;
+              $rs->as_gender    		= $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name      	= $d->hr_unit_name;
+              $rs->dates         = $dates;
 
-            $data[$k] = $rs;
-            $count++;
+              $data[$k] = $rs;
+              $count++;
+            }
+          }
         }
-    }
-}
-}
-}
-elseif ($type == 'Present') {
-    $results = $this->getEmpAttGetData($request->all());
+      }
+    }elseif ($type == 'Present (Late)') {
+      $results = $this->getEmpAttGetData($request->all());
 
-    $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
-    foreach ($asids as $k=>$asid) {
-      $dates = '';
-      $count = 1;
-      $rs = new Shift;
-      foreach ($results as $d) {
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates = '';
+        $count = 1;
+        $rs = new Shift;
+        foreach ($results as $d) {
 
-        if($d->status == 'Present' && $d->out_time != '' && $d->in_time != '' ){
-          if($asid == $d->associate_id){
+          if($d->status == 'Present (Late)' && $d->out_time == '' ){
+            if($asid == $d->associate_id){
 
-            $dat = date('d', strtotime($d->in_time));
-            $dates .= $dat.',';
+              $dat = date('d', strtotime($d->in_time));
+              $dates .= $dat.',';
 
-            $rs->dates = $dates;
-            $rs->absent_count =$count;
-            $rs->associate_id 		= $d->associate_id;
-            $rs->as_unit_id   		= $d->hr_unit_name;
-            $rs->as_name     		= $d->as_name;
-            $rs->cell     			= $d->cell ;
-            $rs->section     		= $d->section;
-            $rs->as_pic      		= $d->as_pic;
-            $rs->as_gender    		= $d->as_gender;
-            $rs->hr_designation_name = $d->hr_designation_name;
-            $rs->hr_unit_name      	= $d->hr_unit_name;
-            $rs->dates         = $dates;
+              $rs->dates = $dates;
+              $rs->absent_count =$count;
+              $rs->associate_id 		= $d->associate_id;
+              $rs->as_unit_id   		= $d->hr_unit_name;
+              $rs->as_name     		= $d->as_name;
+              $rs->cell     			= $d->cell ;
+              $rs->section     		= $d->section;
+              $rs->as_pic      		= $d->as_pic;
+              $rs->as_gender    		= $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name      	= $d->hr_unit_name;
+              $rs->dates         = $dates;
 
-            $data[$k] = $rs;
-            $count++;
+              $data[$k] = $rs;
+              $count++;
+            }
+          }
         }
       }
     }
-  }
-}
-else{
-    $results = $this->getEmpAttGetData($request->all());
-    foreach ($results as $d) {
-      if($d->status == $type )
+    elseif ($type == 'Present') {
+      $results = $this->getEmpAttGetData($request->all());
+
+      $asids = array_unique(array_column($results,'associate_id'),SORT_REGULAR);
+      foreach ($asids as $k=>$asid) {
+        $dates = '';
+        $count = 1;
+        $rs = new Shift;
+        foreach ($results as $d) {
+
+          if($d->status == 'Present' && $d->out_time != '' && $d->in_time != '' ){
+            if($asid == $d->associate_id){
+
+              $dat = date('d', strtotime($d->in_time));
+              $dates .= $dat.',';
+
+              $rs->dates = $dates;
+              $rs->absent_count =$count;
+              $rs->associate_id 		= $d->associate_id;
+              $rs->as_unit_id   		= $d->hr_unit_name;
+              $rs->as_name     		= $d->as_name;
+              $rs->cell     			= $d->cell ;
+              $rs->section     		= $d->section;
+              $rs->as_pic      		= $d->as_pic;
+              $rs->as_gender    		= $d->as_gender;
+              $rs->hr_designation_name = $d->hr_designation_name;
+              $rs->hr_unit_name      	= $d->hr_unit_name;
+              $rs->dates         = $dates;
+
+              $data[$k] = $rs;
+              $count++;
+            }
+          }
+        }
+      }
+    }
+    else{
+      $results = $this->getEmpAttGetData($request->all());
+      foreach ($results as $d) {
+        if($d->status == $type )
           $data[] = $d;
+      }
+
+    }
+
+    $perm = check_permission('Attendance Operation');
+
+    $date = isset($request->report_from)?$request->report_from:date('Y-m-d');
+    $actionMonth = isset($request->report_to)?date('Y-m', strtotime($request->report_to)):date('Y-m');
+
+    return DataTables::of($data)->addIndexColumn()
+    ->addColumn('pic', function ($data) {
+      return '<img src="'.emp_profile_picture($data).'" class="min-img-file">';
+    })
+    ->editColumn('associate_id', function($data){
+      $oracleId = '<br>'.$data->as_oracle_code??'';
+      return $data->associate_id.$oracleId;
+    })
+    ->editColumn('dates', function($data){
+      return $data->dates;
+    })
+    ->editColumn('last_present', function($data){
+      return $data->last_date??'';
+    })
+    ->editColumn('absent_count', function($data){
+      return $data->absent_count;
+    })
+
+    ->addColumn('action', function($data) use ($actionMonth, $type, $perm){
+      if($type == 'Absent' && $perm == true){
+        $url = url("hr/operation/warning-notice?associate=$data->associate_id&month_year=$actionMonth&start_date=$data->first_date&days=$data->absent_count");
+        return '<a href="'.$url.'" class="btn btn-sm btn-outline-success" target="blank" data-toggle="tooltip" data-placement="top" title="Take action for '.$data->as_name.'" data-original-title="Take action for '.$data->as_name.'"><i class="las la-random"></i></a>';
+      }else{  
+        return '';
+      }
+
+    })
+    ->rawColumns(['pic', 'associate_id', 'dates', 'last_present', 'absent_count', 'action'])
+    ->make(true);
   }
 
-}
+  public function getAttendanceData($unit, $startDate, $endDate)
+    {
+      $getUnitTable = [];
+      $getUnitTable[] = get_att_table($unit);
+      
+      $getUnitTable = array_unique($getUnitTable);
+      $getAtt = [];
+      foreach ($getUnitTable as $table) {
+          $att = DB::table($table)
+              ->select('as_id', 'in_date', 'late_status', 'remarks', DB::raw('DATE_FORMAT(in_time, "%H:%i") as intime'), DB::raw('DATE_FORMAT(out_time, "%H:%i") as outtime'))
+              ->whereBetween('in_date', [$startDate, $endDate])
+              ->orderBy('in_date')
+              ->get()
+              ->groupBy('as_id', true);
 
-$perm = check_permission('Attendance Operation');
+          $attKey = collect($att)->map(function($q){
+              return collect($q)->keyBy('in_date');
+          })->toArray();
 
-$date = isset($request->report_from)?$request->report_from:date('Y-m-d');
-$actionMonth = isset($request->report_to)?date('Y-m', strtotime($request->report_to)):date('Y-m');
-
-return DataTables::of($data)->addIndexColumn()
-->addColumn('pic', function ($data) {
-    return '<img src="'.emp_profile_picture($data).'" class="min-img-file">';
-})
-->editColumn('associate_id', function($data){
-    $oracleId = '<br>'.$data->as_oracle_code??'';
-    return $data->associate_id.$oracleId;
-})
-->editColumn('dates', function($data){
-    return $data->dates;
-})
-->editColumn('last_present', function($data){
-    return $data->last_date??'';
-})
-->editColumn('absent_count', function($data){
-    return $data->absent_count;
-})
-
-->addColumn('action', function($data) use ($actionMonth, $type, $perm){
-    if($type == 'Absent' && $perm == true){
-      $url = url("hr/operation/warning-notice?associate=$data->associate_id&month_year=$actionMonth&start_date=$data->first_date&days=$data->absent_count");
-      return '<a href="'.$url.'" class="btn btn-sm btn-outline-success" target="blank" data-toggle="tooltip" data-placement="top" title="Take action for '.$data->as_name.'" data-original-title="Take action for '.$data->as_name.'"><i class="las la-random"></i></a>';
-  }else{  
-      return '';
+          if(count($getAtt) > 0){
+              $getAtt = $getAtt + $attKey;
+          }else{
+              $getAtt = $attKey;
+          }
+      }
+      return $getAtt;
   }
 
-})
-->rawColumns(['pic', 'associate_id', 'dates', 'last_present', 'absent_count', 'action'])
-->make(true);
-}
+  public function getLeaveData($startDate, $endDate)
+  {
+      $getLeave = DB::table('hr_leave')
+          ->select('leave_ass_id', 'leave_from', 'leave_to')
+          ->where('leave_to','>=', $startDate)
+          ->where('leave_from','<=', $endDate)
+          ->get()
+          ->groupBy('leave_ass_id', true);
+      $leaveData = [];
+      foreach ($getLeave as $key => $leave) {
+          foreach ($leave as $l) {
+              $period = CarbonPeriod::create($l->leave_from, $l->leave_to);
+              foreach ($period as $date) {
+                  if($date->format('Y-m-d') >= $startDate && $date->format('Y-m-d') <= $endDate){
+                      $leaveData[$key][] = $date->format('Y-m-d');
+                  }
+              }
+          }
+      }
+      return $leaveData;
+  }
+
+  public function getHolidayData($startDate, $endDate)
+  {
+      $getHoliday = DB::table('hr_yearly_holiday_planner')
+          ->select('hr_yhp_unit', 'hr_yhp_dates_of_holidays')
+          ->whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
+          ->whereIn('hr_yhp_open_status', [0,2])
+          ->get()
+          ->groupBy('hr_yhp_unit', true);
+      return collect($getHoliday)->map(function($q){
+          return $q->sortBy('hr_yhp_dates_of_holidays')->pluck('hr_yhp_dates_of_holidays');
+      })->toArray();
+  }
+
+  public function getRosterHolidayData($startDate, $endDate)
+  {
+      return DB::table('holiday_roaster')
+          ->select('as_id', 'date', 'remarks')
+          ->whereBetween('date', [$startDate, $endDate])
+          // ->whereIn('remarks', ['Holiday', 'OT', 'General'])
+          ->get();
+      // return collect($getRosterHoliday)->map(function($q){
+      //     return $q->sortBy('date')->pluck('date');
+      // })->toArray();
+  }
 }

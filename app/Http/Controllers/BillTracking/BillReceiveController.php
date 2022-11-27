@@ -13,6 +13,7 @@ use App\Models\BillTracking\Setup\TransportName;
 use App\Models\Merch\Supplier;
 use App\Services\Common\CommonService;
 use Illuminate\Support\Facades\File;
+use App\Models\Hr\Unit;
 use App\User;
 use Barryvdh\DomPDF\Facade as PDF;
 use DB,Validator,Excel,ZipArchive;
@@ -20,6 +21,8 @@ use Illuminate\Http\Request;
 use App\Models\BillTracking\AccountHead;
 use App\Models\BillTracking\ChildAccountHead;
 use App\Models\BillTracking\accountJournal;
+use App\Models\BillTracking\BtInvoice;
+use App\Models\BillTracking\BtCommercialInvoice;
 
 
 class BillReceiveController extends Controller
@@ -36,8 +39,7 @@ class BillReceiveController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-       
+    {   
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
         $billType = BillType::select('id', 'bill_type', 'department_id');
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
@@ -49,6 +51,7 @@ class BillReceiveController extends Controller
         $data['getUser'] = User::pluck('name', 'id');
         $data['department'] = collect(department_by_id())->values();
         $data['accountHead'] = AccountHead::get();
+        $data['unitList'] = Unit::get();
         
         // $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history','supplier')->orderBy('id', 'desc')->get();
         $data['billReceive'] = [];
@@ -58,7 +61,8 @@ class BillReceiveController extends Controller
     {
         
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
-        $query = BillReceive::with('truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter');
+        $query = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice');
+        
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $query->where('department_id', $departmentId);
         }
@@ -88,12 +92,10 @@ class BillReceiveController extends Controller
      */
     public function store(Request $request)
     {
-
-       
         $input = json_decode($request->fields);
+       
         $data['status'] = false;
         $validator = Validator::make(collect($input)->all(), [
-            "invoice" => 'required',
             "bill_receive_type" => 'required',
             "amount" => 'required',
         ]);
@@ -104,30 +106,28 @@ class BillReceiveController extends Controller
             }
             return $data;
         }
-        else{
-            if(DB::table('bill_receive')->where('invoice',$input->invoice)->exists())
-            {
-                $data["message"] = "This record already used!";
-                return $data;
-            }
-        }
+        // else{
+        //     if(DB::table('bill_receive')->where('invoice',$input->invoice)->exists())
+        //     {
+        //         $data["message"] = "This record already used!";
+        //         return $data;
+        //     }
+        // }
 
         DB::beginTransaction();
         try {
             $billType = BillType::find($input->bill_receive_type);
-            
+           
             $billReceive = new BillReceive();
-            $billReceive->invoice = $input->invoice;
             $billReceive->bill_receive_type = $input->bill_receive_type;
             $billReceive->department_id = $billType->department_id;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks; 
             $billReceive->expense_head = $billType->head_code;
             $billReceive->cost_center = $billType->cost_center;
-            $billReceive->commercial_invoice = $input->commercial_invoice;
+            $billReceive->unit_id = $input->unit_id;
             $billReceive->supplier_id = $input->supplier_id;
             $billReceive->file_path = $request->hasFile("files")?1:null;
-
             $billReceive->bill_of_date = date('Y-m-d');
             $billReceive->status = 0;
             $billReceive->created_by = auth()->user()->id;
@@ -143,7 +143,7 @@ class BillReceiveController extends Controller
             $billReceiveHistory->created_at = date('Y-m-d H:i:s');
             $billReceiveHistory->save();
 
-            
+           
             if(count($input->truck_no) != 0)
             {
                 foreach($input->truck_no as $x => $val) 
@@ -155,8 +155,32 @@ class BillReceiveController extends Controller
                     $billTrackingTruck->save();
                  }
             }
+        
+            if(count($input->commercial_invoice) != 0)
+            {
+                foreach($input->commercial_invoice as $x => $val) 
+                {
+                    $commercialInvoice = new BtCommercialInvoice();
+                    $commercialInvoice->bill_recieve_id = $billReceive->id;
+                    $commercialInvoice->commercial_invoice = $val->text;
+                    $commercialInvoice->created_by = auth()->user()->id;
+                    $commercialInvoice->save();
+                }
+            }
 
-            
+            if(count($input->invoice_information) != 0)
+            {
+                foreach($input->invoice_information as $x => $val) 
+                {
+                    $invoice = new BtInvoice();
+                    $invoice->bill_recieve_id = $billReceive->id;
+                    $invoice->invoice = $val->invoice;
+                    $invoice->invoice_date = $val->invoice_date;
+                    $invoice->created_by = auth()->user()->id;
+                    $invoice->save();
+                 }
+            }
+           
             if ($request->hasFile("files")) 
             {
                 foreach ($request->files as $files) {
@@ -198,7 +222,8 @@ class BillReceiveController extends Controller
                  $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = BillReceive::with('acc_head','costcenter','truck_no','bill_receive_history','supplier', 'bill','bill_receive_file','transport_name')->findOrFail($billReceive->id);
+            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')
+            ->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -234,7 +259,7 @@ class BillReceiveController extends Controller
         $billReceive->status = 6;
         $billReceive->save();
         
-         $data["value"] = BillReceive::with('acc_head','costcenter','truck_no','bill_receive_history','supplier')->findOrFail($id);
+         $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
          return response()->json($data);
     }
 
@@ -247,7 +272,7 @@ class BillReceiveController extends Controller
         $billReceive->save();
        
          $data["status"]='success';
-         $data["value"] = BillReceive::with('acc_head','costcenter','truck_no','bill_receive_history','supplier')->findOrFail($id);
+         $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
          return response()->json($data);
        
     }
@@ -273,11 +298,11 @@ class BillReceiveController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {
+    { 
         $input = json_decode($request->fields);
+        
         $data['status'] = false;
         $validator = Validator::make(collect($input)->all(), [
-            "invoice" => 'required',
             "bill_receive_type" => 'required',
             "amount" => 'required',
         ]);
@@ -288,47 +313,78 @@ class BillReceiveController extends Controller
             }
             return $data;
         }
-        else{
-            if(DB::table('bill_receive')->where([['invoice',$input->invoice],['id','<>',$id]])->exists())
-            {
-                $data["message"] = "This record already used!";
-                return $data;
-            }
-        }
+        
+        // else{
+        //     if(DB::table('bill_receive')->where([['invoice',$input->invoice],['id','<>',$id]])->exists())
+        //     {
+        //         $data["message"] = "This record already used!";
+        //         return $data;
+        //     }
+        // }
 
         DB::beginTransaction();
         try {
             $billType = BillType::find($input->bill_receive_type);
             $billReceive = BillReceive::findOrFail($id);
-            $billReceive->invoice = $input->invoice;
             $billReceive->bill_receive_type = $input->bill_receive_type;
-            $billReceive->commercial_invoice = $input->commercial_invoice;
-            $billReceive->supplier_id = $input->supplier_id;
             $billReceive->amount = $input->amount;
-            $billReceive->department_id = $billType->department_id;
+            $billReceive->remarks = $input->remarks; 
+            $billReceive->unit_id = $input->unit_id;
+            $billReceive->supplier_id = $input->supplier_id;
             $billReceive->remarks = $input->remarks;
-
             $billReceive->updated_by = auth()->user()->id;
-           
             $billReceive->save();
 
-            if(count($input->truck_no) != 0 && $input->bill_receive_type == 'Truck Invoice' )
+
+            $truck_no_length = DB::table('bill_tracking_truck')->where([['bill_recieve_id',$id]])->count();
+            $commercial_invoice_length = DB::table('bt_commercial_invoice')->where([['bill_recieve_id',$id]])->count();
+
+
+            
+
+            if(count($input->truck_no) != 0 && count($input->truck_no) != $truck_no_length)
             {
+                DB::table('bill_tracking_truck')->where('bill_recieve_id', $id)->delete();
                 foreach($input->truck_no as $x => $val) 
                  {
-                    if(DB::table('bill_tracking_truck')->where([['truck_no',$val->text],['bill_recieve_id',$id]])->exists())
-                    {
-                     continue;
-                    }
-                    else
-                    {
                         $billTrackingTruck = new BillTrackingTruck();
                         $billTrackingTruck->bill_recieve_id = $billReceive->id;
                         $billTrackingTruck->truck_no = $val->text;
                         $billTrackingTruck->created_by = auth()->user()->id;
                         $billTrackingTruck->save();
-                    }
                 }
+            }
+
+           
+
+            if(count($input->commercial_invoice) != 0 && count($input->commercial_invoice) != $commercial_invoice_length)
+            {
+                DB::table('bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
+                foreach($input->commercial_invoice as $x => $val) 
+                 {
+                        $commercialInvoice = new BtCommercialInvoice();
+                        $commercialInvoice->bill_recieve_id = $billReceive->id;
+                        $commercialInvoice->commercial_invoice = $val->text;
+                        $commercialInvoice->created_by = auth()->user()->id;
+                        $commercialInvoice->save();
+                  
+                }
+            }
+
+           
+
+            if(count($input->invoice_information) != 0)
+            {
+                DB::table('bt_invoice')->where('bill_recieve_id', $id)->delete();
+                foreach($input->invoice_information as $x => $val) 
+                {
+                        $invoice = new BtInvoice();
+                        $invoice->bill_recieve_id = $billReceive->id;
+                        $invoice->invoice = $val->invoice;
+                        $invoice->invoice_date = $val->invoice_date;
+                        $invoice->created_by = auth()->user()->id;
+                        $invoice->save();
+                 }
             }
 
             if ($request->hasFile("files")) 
@@ -365,12 +421,12 @@ class BillReceiveController extends Controller
     
             }
          
-           
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
 
        
-            $data["value"] = BillReceive::with('acc_head','costcenter','truck_no','bill_receive_history','supplier','bill','bill_receive_file')->findOrFail($id);
+            $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')
+            ->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

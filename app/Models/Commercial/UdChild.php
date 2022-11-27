@@ -8,6 +8,7 @@ class UdChild extends Model
 {
 	protected $table = 'mbmcomm.ud_child';
 	protected $primaryKey = 'id';
+	protected $guarded = [];
 
 
 }

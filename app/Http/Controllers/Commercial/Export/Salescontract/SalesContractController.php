@@ -914,7 +914,7 @@ class SalesContractController extends Controller
 
     public function viewSalesContract($id)
     {
-
+      
         $data['buyer'] = Buyer::pluck('b_name', 'b_id');
         $data['country'] = Country::pluck('cnt_name', 'cnt_id');
         $data['unit'] = Unit::pluck('hr_unit_name', 'hr_unit_id');
@@ -950,6 +950,12 @@ class SalesContractController extends Controller
             return $q;
         });
         // dd($data);
+
+        $data['bank'] = Bank::pluck('bank_name','id');
+        $data['branch'] = Branch::pluck('branch_name','id');
+        $data['file'] = DB::table('cm_file')->pluck('file_no','id');
+        $data['currency_mode'] = Currency::pluck('currency_name','id');
+
         return view('commercial.export.salescontract.salescontract_view', compact('data'));
     }
     public function insert_bank_and_file_data(Request $request)

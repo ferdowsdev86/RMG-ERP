@@ -74,26 +74,33 @@
                                                         class="ace-icon fa fa-pencil bigger-120"></i>
                                                     <span class="text-black">Edit</span>
                                                 </a>
-                                                <div style="text-align: center;">
-                                                    <a type="button" class="btn btn-xs btn-success text-white"
-                                                        data-toggle="tooltip" data-placement="top"
-                                                        title="Consignment on High Seas"
-                                                        :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"><i
-                                                            class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                    <a type="button" class="btn btn-xs text-white" :class="
-                                                        item.vsl_berth
-                                                            ? 'btn-primary'
-                                                            : 'btn-secondary'
-                                                    " data-toggle="tooltip" data-placement="top"
-                                                        :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                                                        :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'"><i
-                                                            class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                                    <a type="button" class="btn btn-xs text-white"
-                                                        :class="'btn-warning'" data-toggle="tooltip"
-                                                        data-placement="top" :title="'High Seas/Port View'"
-                                                        :href="`/comm/import/import-data-update/consignment/view/${item.id}`"><i
-                                                            class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                </div>
+                                                <a type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Consignment on High Seas"
+                                                    :href="`/comm/import/import-data-update/consignment/seas/${item.id}`">
+                                                    <i
+                                                        class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
+                                                    <span class="text-black">Consignment on High Seas</span>
+                                                </a>
+                                                <a type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
+                                                    :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'">
+                                                    <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
+                                                        :class="item.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
+                                                    <span class="text-black">Consignment on Port</span>
+                                                </a>
+                                                <a type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="High Seas/Port View"
+                                                    :href="`/comm/import/import-data-update/consignment/view/${item.id}`">
+                                                    <i
+                                                        class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
+                                                    <span class="text-black">High Seas/Port View</span>
+                                                </a>
                                                 <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip" data-placement="top"

@@ -22,7 +22,7 @@ class TrackingBookingController extends Controller
     public function index()
     {
         $data['transportName'] = TransportName::get();
-        $data['trackingBooking'] = TrackingBooking::with('unit')->orderBy('id', 'desc')->get();
+        $data['trackingBooking'] = TrackingBooking::with('export_unit','production_unit')->orderBy('id', 'desc')->get();
         $data['unitList'] = Unit::get();
         return view('bill-tracking.tracking_booking',compact('data'));
     }
@@ -57,7 +57,8 @@ class TrackingBookingController extends Controller
             foreach($request->tracking_booking as $x => $val) 
             {
                     $validator = Validator::make($val,[
-                        "unit_id" => 'required',
+                        "export_unit_id" => 'required',
+                        "production_unit_id" => 'required',
                         "booking_date" => 'required',
                         "amount" => 'required',
                         "vehicle_sl" => 'required',
@@ -72,7 +73,8 @@ class TrackingBookingController extends Controller
                     }
               
                 $trackingBooking = new TrackingBooking();
-                $trackingBooking->unit_id = $val['unit_id'];
+                $trackingBooking->export_unit_id = $val['export_unit_id'];
+                $trackingBooking->production_unit_id = $val['production_unit_id'];
                 $trackingBooking->transport_name = $val['transport_name'];
                 $trackingBooking->booking_date = $val['booking_date'];
                 $trackingBooking->destination = $val['destination'];
@@ -87,7 +89,7 @@ class TrackingBookingController extends Controller
               }
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-            $data["value"] = TrackingBooking::with('unit')
+            $data["value"] = TrackingBooking::with('export_unit','production_unit')
             ->whereIn('id', $getId)
             ->get();
             DB::commit();
@@ -133,7 +135,8 @@ class TrackingBookingController extends Controller
         $data['status'] = false;
 
       $validator = Validator::make($request->all(), [
-        "unit_id" => 'required',
+        "export_unit_id" => 'required',
+        "production_unit_id" => 'required',
         "booking_date" => 'required',
         "amount" => 'required',
          
@@ -153,7 +156,7 @@ class TrackingBookingController extends Controller
             ])->all());
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            $data["value"] = TrackingBooking::with('unit')->findOrFail($trackingBooking->id);
+            $data["value"] = TrackingBooking::with('export_unit','production_unit')->findOrFail($trackingBooking->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -184,7 +187,7 @@ class TrackingBookingController extends Controller
     }
     public function vechileSl(Request $request)
     {
-     $data =  DB::table('tracking_booking')->where('unit_id',$request->unit_id)->where('booking_date',$request->booking_date)->orderByDesc('id')->first();
+     $data =  DB::table('tracking_booking')->where('export_unit_id',$request->export_unit_id)->where('booking_date',$request->booking_date)->orderByDesc('id')->first();
      return response()->json($data);
      
     }

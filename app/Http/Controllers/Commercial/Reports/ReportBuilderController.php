@@ -3,12 +3,12 @@ namespace App\Http\Controllers\Commercial\Reports;
 
 use App\Models\Merch\Brand;
 use App\Models\Merch\Style;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
 use App\Http\Controllers\Controller;
 use App\Exports\Commercial\ReportBuilderExport;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
-use Illuminate\Support\Arr;
 
 class ReportBuilderController extends Controller
 {
@@ -19,18 +19,21 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment']    = request()->segment(count(request()->segments()));
-        $data['input']          = $request->all();
-        $data['export_report_from_date']   = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
-        $data['export_report_to_date']     = date('Y-m-d');
+        $data['lastSegment']                = request()->segment(count(request()->segments()));
+        $data['input']                      = $request->all();
+        $data['export_report_from_date']    = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
+        $data['export_report_to_date']      = date('Y-m-d');
+        $data['units']                      = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        $data['erp_banks']                  = DB::table('bank')->select('id','bank_name')->get();
+        $data['banks']                      = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['export_master']              = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
+        $data['lc_no']                      = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
 
-        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
-        $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
-        $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        // $data['banks'] = [];
-        $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
-        $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-
+        // $query = "SELECT SUM(elc_amount) AS elc_amount
+        // FROM ELC_AMND
+        // WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = 'GB918' AND bbbnk= 'HBC')";
+        // $imports = DB::connection('oracle')->select($query);
+        // dd($imports);
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -39,15 +42,24 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $input = $request->all();
-
         try {
-
             if ($input['report_type'] == 'import_bill_due_monitoring')
             {
                 $data = $this->import_bills_due_monitoring($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
+                $result['total_value']     = number_format(collect($data)->sum('value'),2,'.',',');
+                $result['date_range'] = "";
+                if (isset($input['from_date']) && isset($input['to_date'])) {
+                    if(!empty($input['from_date']) && !empty($input['to_date']))
+                    {
+                        $from_date = $input['from_date'];
+                        $to_date   = $input['to_date'];
+                        $result['date_range'] = date('d-m-Y',strtotime($input['from_date'])).' To '.date('d-m-Y',strtotime($input['to_date']));
+                    }
+                }
+                // dd($result['total_value'],$result['date_range']);
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -84,6 +96,16 @@ class ReportBuilderController extends Controller
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
+                $result['total_value']     = number_format(collect($data)->sum('value'),2,'.',',');
+                $result['date_range'] = "";
+                if (isset($input['from_bill_date']) && isset($input['to_bill_date'])) {
+                    if(!empty($input['from_bill_date']) && !empty($input['to_bill_date']))
+                    {
+                        $from_date = $input['from_bill_date'];
+                        $to_date   = $input['to_bill_date'];
+                        $result['date_range'] = date('d-m-Y',strtotime($input['from_bill_date'])).' To '.date('d-m-Y',strtotime($input['to_bill_date']));
+                    }
+                }
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -120,6 +142,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'fund_position_summary') {
                 $data = $this->fund_position_summary($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'budgeting_and_forcasting') {
+                $data = $this->budgeting_and_forcasting($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -228,6 +263,7 @@ class ReportBuilderController extends Controller
                 $collection = collect($collection)->whereIn('bnk',$input['bank']);
             }
         }
+
         if (isset($input['supplier']) && !empty($input['supplier'])){
             if($input['report_type'] == 'import_bill_due_monitoring'){
                 $collection = collect($collection)->whereIn('supplier',$input['supplier']);
@@ -258,18 +294,27 @@ class ReportBuilderController extends Controller
 
             }
         }
+        // if (isset($input['file_no']) && !empty($input['file_no'])){
+        //     $file_no = $input['file_no'];
+        //     $query .= " AND a.FNO = '$file_no'";
+        // }
+        // if (isset($input['bank']) && !empty($input['bank'])){
+        //     $bank = $input['bank'];
+        //     $query .= " AND a.BNK = '$bank'";
+        // }
         if (isset($input['file_no']) && !empty($input['file_no'])){
-            $file_no = $input['file_no'];
-            $query .= " AND a.FNO = '$file_no'";
+            $file_no = "'" . implode ( "','", $input['file_no']) . "'";
+            $query .= " AND a.FNO IN ($file_no)";
         }
         if (isset($input['bank']) && !empty($input['bank'])){
-            $bank = $input['bank'];
-            $query .= " AND a.BNK = '$bank'";
+            $bank = "'" . implode ( "','", $input['bank']) . "'";
+            $query .= " AND a.BNK IN ($bank)";
         }
         if (isset($input['supplier']) && !empty($input['supplier'])){
-            $supplier = $input['supplier'];
-            $query .= " AND a.SUPPLIER = '$supplier'";
+            $supplier = "'" . implode ( "','", $input['supplier']) . "'";
+            $query .= " AND a.SUPPLIER IN ($supplier)";
         }
+
         $query .= " GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         ORDER BY ILC_NBR, CCS6";
@@ -289,6 +334,11 @@ class ReportBuilderController extends Controller
         //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         //         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         //         ORDER BY ILC_NBR, CCS6"
+        // if (isset($input['supplier']) && !empty($input['supplier'])){
+            // $supplier = "'" . implode ( "','", $input['supplier']) . "'";
+            // $data = collect($data)->whereIn('supplier',$input['supplier']);
+
+        // }
         $data = collect($data)->map(function($q){
             $q->file_no = $q->fno ?? '';
             $q->bank = $q->bnk ?? '';
@@ -309,23 +359,23 @@ class ReportBuilderController extends Controller
 
     public function import_bill_due_summary($input)
     {
-    //     $imports = DB::connection('oracle')
-    //     ->select(
-    //             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-    //             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
-    //             a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-    //             a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
-    //             b.name, SUBSTR(a.fno, 1, 1) AS unit
-    //             FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-    //             WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
-    //             AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
-    //             --and a.FNO=:ff
-    //             --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%' OR a.FNO LIKE 'CB%') --
-    //             AND c.f_closedt IS NULL
-    //             GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
-    //             a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
-    //             ORDER BY ILC_NBR, CCS6")
-    //         );
+        //     $imports = DB::connection('oracle')
+        //     ->select(
+        //             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
+        //             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
+        //             a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
+        //             a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
+        //             b.name, SUBSTR(a.fno, 1, 1) AS unit
+        //             FROM IMPORT a, comp_lb b, ELC_F_MAIN c
+        //             WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
+        //             AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
+        //             --and a.FNO=:ff
+        //             --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%' OR a.FNO LIKE 'CB%') --
+        //             AND c.f_closedt IS NULL
+        //             GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
+        //             a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
+        //             ORDER BY ILC_NBR, CCS6")
+        //         );
 
         $query = "SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
@@ -356,22 +406,24 @@ class ReportBuilderController extends Controller
         }
 
         if (isset($input['file_no']) && !empty($input['file_no'])){
-            $file_no = $input['file_no'];
-            $query .= " AND a.FNO = '$file_no'";
+            // $file_no = $input['file_no'];
+            $file_no = "'" . implode ( "','", $input['file_no']) . "'";
+            $query .= " AND a.FNO IN ($file_no)";
         }
         if (isset($input['bank']) && !empty($input['bank'])){
-            $bank = $input['bank'];
-            $query .= " AND a.BNK = '$bank'";
+            // $bank = $input['bank'];
+            $bank = "'" . implode ( "','", $input['bank']) . "'";
+            $query .= " AND a.BNK IN ($bank)";
         }
         if (isset($input['supplier']) && !empty($input['supplier'])){
-            $supplier = $input['supplier'];
-            $query .= " AND a.SUPPLIER = '$supplier'";
+            $supplier = "'" . implode ( "','", $input['supplier']) . "'";
+            $query .= " AND a.SUPPLIER IN ($supplier)";
         }
         $query .= " GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         ORDER BY ILC_NBR, CCS6";
 
-
+        // dd($query);
         $imports = DB::connection('oracle')
         ->select(DB::raw($query));
         // $imports = DB::connection('oracle')
@@ -391,7 +443,11 @@ class ReportBuilderController extends Controller
         //         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         //         ORDER BY ILC_NBR, CCS6")
         //     );
+        // if (isset($input['supplier']) && !empty($input['supplier'])){
+        //     // $supplier = "'" . implode ( "','", $input['supplier']) . "'";
+        //     $imports = collect($imports)->whereIn('supplier',$input['supplier']);
 
+        // }
         $imports = collect($imports)->groupBy('fno',true);
         $imports = $imports->map(function ($imports) {
             $sales_contracts = DB::connection('oracle')->table("ELC_numdt")->where('fno',collect($imports)->first()->fno)->get();
@@ -856,6 +912,86 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function budgeting_and_forcasting($input)
+    {
+
+        $start = $input['from_month_year'].'-01';
+        $end   = $input['to_month_year'].'-01';
+        $date = new DateTime($end);
+        $date->modify('last day of this month');
+        $end = $date->format('Y-m-d');
+
+        $payable_amount = DB::connection('oracle')->select(
+            DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
+            a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
+            a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'yyyy-mm-dd') AS DUE_DATE,
+            a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
+            b.name, SUBSTR(a.fno, 1, 1) AS unit
+            FROM IMPORT a, comp_lb b, ELC_F_MAIN c
+            WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL
+            AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
+            AND c.f_closedt IS NULL
+            AND a.DUEDT BETWEEN '$start' AND '$end'
+            GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
+            a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
+            ORDER BY ILC_NBR, CCS6"));
+
+        $receivable_amount = DB::connection('oracle')->table('EXPORT as e')
+            ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
+            ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+            DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
+            DB::raw("SUBSTR(e.fno, 1, 1) AS unit")
+            )
+            ->where('e.value','>',0)
+            ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])->get();
+
+        $opening_dad_balance = DB::connection('oracle')->table('DAD')->where('tr_date','<',$start)->sum('amount');
+
+        $data = [];
+
+        $total_planed_exp_qty = $total_expected_receive_amount = $total_btb_payable_amount = $total_expense_amount = 0;
+        while ($start < $end) {
+
+            $from_date  = date('Y').'-'.date('m',strtotime($start)).'-01';
+            $toDate = new DateTime($from_date);
+            $toDate->modify('last day of this month');
+            $to_date = $toDate->format('Y-m-d');
+
+            $planed_exp_qty = count($receivable_amount) > 0 ? collect($receivable_amount)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('qty') : 0;
+            $expected_receive_amount = count($receivable_amount) > 0 ? collect($receivable_amount)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('value') : 0;
+            $btb_payable_amount = count($payable_amount) > 0 ? collect($payable_amount)->whereBetween('due_date',[$from_date,$to_date])->sum('value') : 0;
+            $expense_amount = 0;
+            // dd($planed_exp_qty,$expected_receive_amount,$btb_payable_amount);
+            $data[date('M-y',strtotime($start))]['planed_exp_qty'] = number_format($planed_exp_qty,2,'.',',');
+            $data[date('M-y',strtotime($start))]['expected_receive_amount'] = number_format($expected_receive_amount,2,'.',',');
+            $data[date('M-y',strtotime($start))]['payable_amount'] = number_format($btb_payable_amount,2,'.',',');
+            $data[date('M-y',strtotime($start))]['opening_dad_balance'] = number_format($opening_dad_balance,2,'.',',');
+            $data[date('M-y',strtotime($start))]['expense_amount']  = number_format($expense_amount,2,'.',',');
+
+            $total_planed_exp_qty += $planed_exp_qty;
+            $total_expected_receive_amount += $expected_receive_amount;
+            $total_btb_payable_amount += $btb_payable_amount;
+            $total_expense_amount += $expense_amount;
+
+            $current_balance = ($expected_receive_amount + $opening_dad_balance) - ($btb_payable_amount + $expense_amount);
+
+            $data[date('M-y',strtotime($start))]['current_balance']  = number_format($current_balance,2,'.',',');
+            $opening_dad_balance = $current_balance;
+            $start = date("Y-m-d", strtotime("+1 month", strtotime($start)));;
+        }
+
+        $report = (object)[];
+        $report->data = $data;
+        $report->total_planed_exp_qty = number_format($total_planed_exp_qty,2,'.',',');
+        $report->total_expected_receive_amount = number_format($total_expected_receive_amount,2,'.',',');
+        $report->total_btb_payable_amount = number_format($total_btb_payable_amount,2,'.',',');
+        $report->total_expense_amount = number_format($total_expense_amount,2,'.',',');
+        $report->start_month = date('M-Y',strtotime($input['from_month_year'].'-01'));
+        $report->end_month = date('M-Y',strtotime($end));
+        return $report;
+
+    }
+
     // public function fund_position_details_pdf(){
     //     $users = \App\User::permission('Fund Position Details Report')->get();
     //     dd($users);
@@ -953,7 +1089,7 @@ class ReportBuilderController extends Controller
         $data->supplier = collect(supplier_by_id())->where('sup_id', $data->mr_supplier_id)->first();
         $data->branch = DB::table('bank_branch')->select('bank_id', 'branch_name', 'address')->where('id', $data->bank_branch_id)->first();
         $data->amount_word = convert_number_to_words($data->total_amend_amount,'USD');
-        
+
         return $data;
     }
 

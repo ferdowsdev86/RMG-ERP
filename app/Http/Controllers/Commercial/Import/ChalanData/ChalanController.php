@@ -691,6 +691,8 @@ class ChalanController extends Controller
                 return $q;
             });
 
+            $data['id'] = $id;
+
             $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')
                 ->where('id', $data['import_master']->ship_mode_id)
                 ->first();
@@ -702,6 +704,7 @@ class ChalanController extends Controller
             $data['document_type'] = document_type();
 
             $data['countryList'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+            $data['portList'] = DB::table('mr_port')->pluck('port_name','id');
 
             $data['importCode'] = $data['import_master']->imp_code;
 
@@ -2113,6 +2116,11 @@ class ChalanController extends Controller
                 $import_master->sales_contract_list = [];
                 $import_master->ud_list = [];
             }
+            $data['cnf_agent'] = DB::table('mbmcomm.setup_cnf_agent_child as a')
+                ->leftJoin('mbmcomm.setup_cnf_agent_master as b', 'a.agent_master_id', 'b.id')
+                ->select('a.*', 'b.agent_name')
+                ->where('a.id', $import_master->cnf_agent_child_id)
+                ->first();
 
             $data['import_master'] = $import_master;
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;

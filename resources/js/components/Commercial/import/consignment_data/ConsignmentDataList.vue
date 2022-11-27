@@ -14,342 +14,196 @@
                                 <v-card-title class="custom-header">
                                     Consignment List
                                     <v-spacer></v-spacer>
-                                    <v-text-field
-                                        class="search-modify"
-                                        v-model="search"
-                                        append-icon="mdi-magnify"
-                                        label="Search"
-                                        single-line
-                                        hide-details
-                                    ></v-text-field>
+                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                        label="Search" single-line hide-details></v-text-field>
                                 </v-card-title>
                             </div>
 
                             <div class="panel-body">
-                                <v-data-table
-                                    :headers="headers"
-                                    :items="filteredData"
-                                    :items-per-page="10"
-                                    :search="search"
-                                    class="elevation-2"
-                                >
+                                <v-data-table :headers="headers" :items="filteredData" @dblclick:row="rowClick"
+                                    :items-per-page="10" :search="search" class="elevation-2">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
-                                    <template
-                                        v-slot:header.lc_number="{ header }"
-                                    >
+                                    <template v-slot:header.lc_number="{ header }">
                                         {{ header.text }}
-                                        <v-menu
-                                            offset-y
-                                            :close-on-content-click="false"
-                                        >
-                                            <template
-                                                v-slot:activator="{ on, attrs }"
-                                            >
-                                                <v-btn
-                                                    icon
-                                                    v-bind="attrs"
-                                                    v-on="on"
-                                                >
-                                                    <v-icon
-                                                        small
-                                                        :color="
-                                                            filterIlcNbrInput
-                                                                ? '#089bab'
-                                                                : ''
-                                                        "
-                                                    >
+                                        <v-menu offset-y :close-on-content-click="false">
+                                            <template v-slot:activator="{ on, attrs }">
+                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                    <v-icon small :color="
+                                                        filterIlcNbrInput
+                                                            ? '#089bab'
+                                                            : ''
+                                                    ">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
                                             </template>
-                                            <div
-                                                style="
+                                            <div style="
                                                     background-color: white;
                                                     width: 280px;
-                                                "
-                                            >
-                                                <v-text-field
-                                                    v-model="filterIlcNbrInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filterIlcNbrInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
-                                                >
+                                                ">
+                                                <v-text-field v-model="filterIlcNbrInput" autofocus class="pa-4"
+                                                    type="text" label="Enter the search term"></v-text-field>
+                                                <v-btn @click="
+                                                    filterIlcNbrInput = ''
+                                                " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
                                             </div>
                                         </v-menu>
                                     </template>
 
                                     <template v-slot:item.actions="{ item }">
                                         <div class="btn-group">
-                                            <a
-                                                type="button"
-                                                class="action-btn dropdown-toggle"
-                                                data-toggle="dropdown"
-                                                aria-haspopup="true"
-                                                aria-expanded="false"
-                                                title="Action"
-                                            >
-                                                <i
-                                                    class="las la-cog action-icon-group"
-                                                ></i>
+                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
+                                                aria-haspopup="true" aria-expanded="false" title="Action">
+                                                <i class="las la-cog action-icon-group"></i>
                                             </a>
-                                            <div
-                                                class="dropdown-menu"
-                                                style="
-                                                    position: absolute;
-                                                    will-change: transform;
-                                                    top: -15px;
-                                                    left: 0px;
-                                                    transform: translate3d(
-                                                        -150px,
-                                                        -52px,
-                                                        0px
-                                                    );
-                                                "
-                                            >
-                                                <a
-                                                    type="button"
+                                            <div class="dropdown-menu"
+                                                style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Consignment View"
-                                                    :href="`view/${item.id}`"
-                                                    ><i
-                                                        class="ace-icon fa fa-eye bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >View</span
-                                                    >
+                                                    data-toggle="tooltip" data-placement="top" title="Consignment View"
+                                                    :href="`view/${item.id}`"><i
+                                                        class="ace-icon fa fa-eye bigger-120"></i>
+                                                    <span class="text-black">View</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Consignment Edit"
-                                                    :href="`edit/${item.id}`"
-                                                    ><i
-                                                        class="ace-icon fa fa-pencil bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Edit</span
-                                                    >
+                                                    data-toggle="tooltip" data-placement="top" title="Consignment Edit"
+                                                    :href="`edit/${item.id}`"><i
+                                                        class="ace-icon fa fa-pencil bigger-120"></i>
+                                                    <span class="text-black">Edit</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <div style="text-align: center;">
+                                                    <a type="button" class="btn btn-xs btn-success text-white"
+                                                        data-toggle="tooltip" data-placement="top"
+                                                        title="Consignment on High Seas"
+                                                        :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"><i
+                                                            class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                    <a type="button" class="btn btn-xs text-white" :class="
+                                                        item.vsl_berth
+                                                            ? 'btn-primary'
+                                                            : 'btn-secondary'
+                                                    " data-toggle="tooltip" data-placement="top"
+                                                        :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
+                                                        :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'"><i
+                                                            class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                    <a type="button" class="btn btn-xs text-white"
+                                                        :class="'btn-warning'" data-toggle="tooltip"
+                                                        data-placement="top" :title="'High Seas/Port View'"
+                                                        :href="`/comm/import/import-data-update/consignment/view/${item.id}`"><i
+                                                            class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                </div>
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Original Document Latter"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Original Document Latter" @click="
                                                         viewOriginalDocument(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Original Document</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Original Document</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="LTR"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top" title="LTR" @click="
                                                         viewLtrDocument(item)
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >LTR</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">LTR</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="C&F Forwarding Latter"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="C&F Forwarding Latter" @click="
                                                         viewCFForwardingDocument(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >C&amp;F Forwarding
-                                                        Document</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">C&amp;F Forwarding
+                                                        Document</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Original Document Latter"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Original Document Latter" @click="
                                                         viewFreightCertificateDocument(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Freight
-                                                        Certificate</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Freight
+                                                        Certificate</span>
                                                 </a>
 
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Shipping Guarantee Latter"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Shipping Guarantee Latter" @click="
                                                         viewShippingGuarantee(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Shipping
-                                                        Guarantee</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Shipping
+                                                        Guarantee</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Indemnity Bonds Latter"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Indemnity Bonds Latter" @click="
                                                         viewIndemnityBonds(item)
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Indemnity Bonds</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Indemnity Bonds</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Submission of Bank Guarantee"
-                                                    @click="
-                                                        dialog = true;
-                                                        selectedItemForSubmission =
-                                                            item;
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Submission of Bank
-                                                        Guarantee</span
-                                                    >
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Submission of Bank Guarantee" @click="dialog = true; selectedItemForSubmission = item;
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Submission of Bank
+                                                        Guarantee</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Indemnity for Shipping Guarantee"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Indemnity for Shipping Guarantee" @click="
                                                         viewIndemnityForShippingGuarantee(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Indemnity for Shipping
-                                                        Guarantee</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Indemnity for Shipping
+                                                        Guarantee</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Inspection Certificate"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Inspection Certificate" @click="
                                                         viewInspectionCertificate(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Inspection
-                                                        Certificate</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Inspection
+                                                        Certificate</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Freight Charges Certificate"
-                                                    @click="
+                                                    data-toggle="tooltip" data-placement="top"
+                                                    title="Freight Charges Certificate" @click="
                                                         viewFreightchargesCertificate(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Freight Charges
-                                                        Certificate</span
-                                                    >
+                                                    "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Freight Charges
+                                                        Certificate</span>
                                                 </a>
-                                                <a
-                                                    type="button"
+                                                <a type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Assessment
-                                                        Purpose Latter"
-                                                    @click="
-                                                        viewAssessmentPurpose(
-                                                            item
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Assessment
-                                                        Purpose</span
-                                                    >
+                                                    data-toggle="tooltip" data-placement="top" title="Assessment
+                                                            Purpose Latter" @click="
+                                                                viewAssessmentPurpose(
+                                                                    item
+                                                                )
+                                                            "><i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Assessment
+                                                        Purpose</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -373,33 +227,17 @@
                                 <div class="row">
                                     <div class="col-6">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="attn"
-                                                v-model="
-                                                    submissionOfBankGuaranteeInput.attn
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="attn" v-model="
+                                                submissionOfBankGuaranteeInput.attn
+                                            " class="form-control" autocomplete="off" />
                                             <label for="attn">ATTN</label>
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <v-select
-                                                class="select-data"
-                                                v-model="
-                                                    submissionOfBankGuaranteeInput.type
-                                                "
-                                                :options="[
-                                                    'RELEASED',
-                                                    'CANCELED',
-                                                ]"
-                                                placeholder="Choose Type..."
-                                            ></v-select>
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select class="select-data" v-model="submissionOfBankGuaranteeInput.type"
+                                                :options="['RELEASED', 'CANCELED',]" placeholder="Choose Type...">
+                                            </v-select>
 
                                             <label for="type"> Type </label>
                                         </div>
@@ -409,18 +247,10 @@
                         </v-card-text>
                         <v-card-actions>
                             <v-spacer></v-spacer>
-                            <v-btn
-                                color="blue darken-1"
-                                text
-                                @click="dialog = false"
-                            >
+                            <v-btn color="blue darken-1" text @click="dialog = false">
                                 Close
                             </v-btn>
-                            <v-btn
-                                color="blue darken-1"
-                                style="color: white"
-                                @click="viewSubmissionOfBankGuarantee()"
-                            >
+                            <v-btn color="blue darken-1" style="color: white" @click="viewSubmissionOfBankGuarantee()">
                                 Done
                             </v-btn>
                         </v-card-actions>
@@ -429,62 +259,27 @@
                 <!-- Submission of bank Guarantee modal -->
             </v-app>
         </div>
-        <ShippingGuaranteeModal
-            v-if="ShippingGuaranteeModal"
-            :item="viewShippingGuaranteeData"
-            @hideModal="ShippingGuaranteeModal = false"
-        />
-        <IndemnityBondsModal
-            v-if="IndemnityBondsModal"
-            :item="viewIndemnityBondsData"
-            @hideModal="IndemnityBondsModal = false"
-        />
-        <SubmissionOfBankGuaranteeModal
-            v-if="SubmissionOfBankGuaranteeModal"
-            :item="viewSubmissionOfBankGuaranteeData"
-            :inputData="submissionOfBankGuaranteeInput"
-            @hideModal="SubmissionOfBankGuaranteeModal = false"
-        />
-        <IndemnityForShippingGuaranteeModal
-            v-if="IndemnityForShippingGuaranteeModal"
-            :item="viewIndemnityForShippingGuaranteeData"
-            @hideModal="IndemnityForShippingGuaranteeModal = false"
-        />
-        <InspectionCertificateModal
-            v-if="InspectionCertificateModal"
-            :item="viewInspectionCertificateData"
-            @hideModal="InspectionCertificateModal = false"
-        />
-        <freightchargesCertificateModal
-            v-if="freightchargesCertificateModal"
-            :item="viewFreightchargesCertificateData"
-            @hideModal="freightchargesCertificateModal = false"
-        />
-        <FreightCertificate
-            v-if="freightCertificateModal"
-            :item="freightCertificateData"
-            @hideModal="freightCertificateModal = false"
-        />
-        <CFForwardingDocument
-            v-if="cfForwardingModal"
-            :item="cfForwardingData"
-            @hideModal="cfForwardingModal = false"
-        />
-        <OriginalDocumentModal
-            v-if="originalDocumentModal"
-            :item="viewOriginalDocumentData"
-            @hideModal="originalDocumentModal = false"
-        />
-        <LtrDocumentModal
-            v-if="ltrDocumentModal"
-            :item="viewLtrDocumentData"
-            @hideModal="ltrDocumentModal = false"
-        />
-        <AssessmentPurposeModal
-            v-if="assessmentPurposeModal"
-            :item="viewAssessmentPurposeData"
-            @hideModal="assessmentPurposeModal = false"
-        />
+        <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData"
+            @hideModal="ShippingGuaranteeModal = false" />
+        <IndemnityBondsModal v-if="IndemnityBondsModal" :item="viewIndemnityBondsData"
+            @hideModal="IndemnityBondsModal = false" />
+        <SubmissionOfBankGuaranteeModal v-if="SubmissionOfBankGuaranteeModal" :item="viewSubmissionOfBankGuaranteeData"
+            :inputData="submissionOfBankGuaranteeInput" @hideModal="SubmissionOfBankGuaranteeModal = false" />
+        <IndemnityForShippingGuaranteeModal v-if="IndemnityForShippingGuaranteeModal"
+            :item="viewIndemnityForShippingGuaranteeData" @hideModal="IndemnityForShippingGuaranteeModal = false" />
+        <InspectionCertificateModal v-if="InspectionCertificateModal" :item="viewInspectionCertificateData"
+            @hideModal="InspectionCertificateModal = false" />
+        <freightchargesCertificateModal v-if="freightchargesCertificateModal" :item="viewFreightchargesCertificateData"
+            @hideModal="freightchargesCertificateModal = false" />
+        <FreightCertificate v-if="freightCertificateModal" :item="freightCertificateData"
+            @hideModal="freightCertificateModal = false" />
+        <CFForwardingDocument v-if="cfForwardingModal" :item="cfForwardingData"
+            @hideModal="cfForwardingModal = false" />
+        <OriginalDocumentModal v-if="originalDocumentModal" :item="viewOriginalDocumentData"
+            @hideModal="originalDocumentModal = false" />
+        <LtrDocumentModal v-if="ltrDocumentModal" :item="viewLtrDocumentData" @hideModal="ltrDocumentModal = false" />
+        <AssessmentPurposeModal v-if="assessmentPurposeModal" :item="viewAssessmentPurposeData"
+            @hideModal="assessmentPurposeModal = false" />
     </div>
 </template>
 
@@ -685,7 +480,7 @@ export default {
 
     props: ["data"],
 
-    mounted() {},
+    mounted() { },
     created() {
         this.tableData = this.data;
         console.log(this.tableData.length);
@@ -861,7 +656,7 @@ export default {
                 axios
                     .get(
                         "/commercial/import/local_chalan/cf-forwarding/" +
-                            data.id
+                        data.id
                     )
                     .then((response) => {
                         if (response.data.type === "success") {
@@ -903,6 +698,9 @@ export default {
                 console.log(e);
             }
         },
+        rowClick(cellData, item) {
+            window.location.href = window.location.origin + '/commercial/import/local_chalan/view/' + item.item.id;
+        }
     },
 };
 </script>

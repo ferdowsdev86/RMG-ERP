@@ -144,6 +144,23 @@ class OrderEntry extends Model
         $data = $query->orderBy('order_id', 'DESC')->get();
         return $data;
     }
+    public static function getOrderListDelieryWithStyleResIdWise($resId=null)
+    {
+        $team = login_user_team();
+        $query = OrderEntry::with('style')
+        ->whereHas('style')->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        if(!$team->isEmpty())
+        {
+            $query->whereHas('style',function($q) use ($team){
+                $q->whereIn('mr_team_id',$team)->orWhere('mr_team_id', null);
+            });
+        }
+        if($resId != null){
+            $query->where('res_id', $resId);
+        }
+        $data = $query->orderBy('order_delivery_date', 'DESC')->get();
+        return $data;
+    }
 
     public static function getReservationWiseOrderQty()
     {

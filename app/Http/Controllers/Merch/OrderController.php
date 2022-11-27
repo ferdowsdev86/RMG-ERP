@@ -566,7 +566,7 @@ class OrderController extends Controller
         $getBrand = brand_by_id();
         // return $getUnit;
 
-        $data = OrderEntry::getOrderListWithStyleResIdWise();
+        $data = OrderEntry::getOrderListDelieryWithStyleResIdWise();
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 

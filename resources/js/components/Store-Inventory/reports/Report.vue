@@ -666,6 +666,8 @@ export default {
                             self.loader = false;
                             self.dataCount = self.dataLimit;
 
+                            $(".app-loader").hide();
+
                             if (
                                 self.staticReports.includes(
                                     self.getData.input.report_type

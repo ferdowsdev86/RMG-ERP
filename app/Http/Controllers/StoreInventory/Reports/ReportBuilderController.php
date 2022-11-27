@@ -308,8 +308,12 @@ class ReportBuilderController extends Controller
         $getUom = uom_by_id();
         $getColor = material_color_by_id();
         $items = item_by_id();
-        $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM((int)$input['order_id']);
-        $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor){
+
+        $order_id = (int)$input['order_id'];
+
+        $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM($order_id);
+        $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor,$order_id){
+
             $supplier = [];
             if($q->mr_supplier_sup_id != null){
                 $supplier = (object)[];
@@ -334,6 +338,21 @@ class ReportBuilderController extends Controller
                 $color->id = $q->clr_id;
                 $color->text = $getColor[$q->clr_id]->clr_name??'';
             }
+          
+             $q->qty = DB::table('mbm_store_inventory.st_inventory')
+             ->where('order_id',$order_id)
+             ->where('item_id',$q->mr_cat_item_id)
+             ->sum('qty');
+             $q->stock_qty = DB::table('mbm_store_inventory.st_inventory')
+             ->where('order_id',$order_id)
+             ->where('item_id',$q->mr_cat_item_id)
+             ->sum('stock_qty');
+             $q->remaining_qty = DB::table('mbm_store_inventory.st_inventory')
+             ->where('order_id',$order_id)
+             ->where('item_id',$q->mr_cat_item_id)
+             ->sum('remaining_qty');
+           
+            
             $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
             $q->supplier = $supplier;
             $q->article = $article;

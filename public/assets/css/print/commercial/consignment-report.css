@@ -21,9 +21,6 @@
 p{
     line-height: 0.8 !important;
 }
-b{
-    line-height: 0.8 !important;
-}
 @media print {
     .v-data-footer{
         display:none !important;

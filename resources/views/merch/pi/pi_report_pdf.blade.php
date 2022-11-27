@@ -101,6 +101,9 @@
           <h6>Remarks: {{$pIMaster[0]->remarks}}</h6>
           @endif
       </div>
+      <div class="row">
+        <div class="col-12">{!! $supplierTerms !!}</div>
+    </div>
 
 
       

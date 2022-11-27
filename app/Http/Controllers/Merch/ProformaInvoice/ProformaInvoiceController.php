@@ -1412,16 +1412,21 @@ class ProformaInvoiceController extends Controller
 
 
 		$sales_contract_no = '';
+		$file_no = '';
+		$file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
 		if(count($order_ids) > 0)
 		{
 			$sales_contract = DB::table('cm_sales_contract_order as sco')
 							->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
 							->whereIn('sco.mr_order_entry_order_id',$order_ids)
-							->select('sc.lc_contract_no')
+							->select('sc.lc_contract_no','sc.file_no_id')
 							->get();
 			if(!$sales_contract->isEmpty())
 			{
 				$sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+				$file_id  = collect($sales_contract)->first()->file_no_id;
+				$file_no = isset($file_info[$file_id])? $file_info[$file_id] : '';
 			}
 		}
 
@@ -1581,7 +1586,7 @@ class ProformaInvoiceController extends Controller
         $styleWash = $data['styleWash'];
         $poNo = $data['poNo'];
         $garment_exfactory_date = $data['garment_exfactory_date'];
-        $bookingTerms = $data['bookingTerms'];
+        $supplierTerms = $data['supplierTerms'];
         $userName = $data['userName'];
         // $totalBooking = $data['totalBooking'];
         // $totalPrice = $data['totalPrice'];
@@ -1591,7 +1596,7 @@ class ProformaInvoiceController extends Controller
 
 		// dd($reportType,$getDetails,$piDetails);
 
-                    $pIMasterInformation = view("merch.pi.get_other_pi_master_information", compact('pIMaster','styleWash','userName','item_name','buyer_id','pi_id','poNo','pi_ref_no','garment_exfactory_date','season','stl_no','sales_contract_no','booking_no','greige_order_qty'))->render();
+                    $pIMasterInformation = view("merch.pi.get_other_pi_master_information", compact('pIMaster','styleWash','userName','item_name','buyer_id','pi_id','poNo','pi_ref_no','garment_exfactory_date','season','stl_no','sales_contract_no','booking_no','greige_order_qty','file_no'))->render();
 
             switch ($reportType) {
                 case 'Fabric':
@@ -1613,12 +1618,12 @@ class ProformaInvoiceController extends Controller
 
 
         if ($request->export == 'pdf') {
-            $pdf = PDF::loadView('merch.pi.pi_report_pdf', compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id'));
+            $pdf = PDF::loadView('merch.pi.pi_report_pdf', compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id','supplierTerms'));
             return $pdf->download('pi-report-'.$pi_no.'.pdf');
         }
 
 
-        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id','view_type'));
+        return view("merch.pi.pi_report", compact('pIMaster','pIMasterInformation','reportDetails','styleWash', 'userName','reportType','pi_id','view_type','supplierTerms'));
     }
 
 
@@ -1643,7 +1648,7 @@ class ProformaInvoiceController extends Controller
         ->leftJoin('hr_unit as d', 'a.unit_id', 'd.hr_unit_id')
         ->where('a.id', $pi_id)
         ->get();
-
+// dd($pIMaster);
         // $booking_category = $bookingMaster->first()->category;
         $pi_details_info = DB::table('cm_pi_details as a')
 			->where('a.pi_id', $pi_id)
@@ -1785,7 +1790,7 @@ class ProformaInvoiceController extends Controller
         $replace_key_value = [$booking_date,$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
 
         $supplierTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
-
+// dd($supplierTerms);
 
 
         $findUser = DB::table('users as a')
@@ -1806,7 +1811,7 @@ class ProformaInvoiceController extends Controller
         $data['reportType'] = $reportType;
         $data['styleWash'] = $styleWash;
         $data['poNo'] = $poNo;
-        $data['bookingTerms'] = $supplierTerms;
+        $data['supplierTerms'] = $supplierTerms;
 
         $data['userName'] = $userName;
         $data['garment_exfactory_date'] = $garment_exfactory_date;

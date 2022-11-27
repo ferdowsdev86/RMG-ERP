@@ -92,7 +92,7 @@
                                     </div>
 
                                     <div class="col-1 text-right mr-0 pr-1">
-                                        <b class="text-success">Paid</b>
+                                        <b class="text-success">Approval</b>
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
@@ -186,7 +186,7 @@
                                             <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                            <th scope="col">Invoice</th>
+                                          
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
@@ -196,7 +196,7 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.invoice }}</td>
+                                         
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
@@ -338,13 +338,6 @@
                         filterable: true,
                         divider: true,
                         sortable: false,
-                    },
-                    {
-                        text: "Invoice",
-                        value: "invoice",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
                     },
                     {
                         text: "Amount",

@@ -121,7 +121,7 @@ class BillAuditController extends Controller
              $data['status'] = true;
              $data['message'] = 'Data Saved Successfully';
 
-             $data["value"] = BillReceive::with('truck_no','bill_receive_history','bill')->findOrFail($id);
+             $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
  
              DB::commit();
          } catch (\Throwable $th) {
@@ -179,7 +179,7 @@ class BillAuditController extends Controller
           $billReceive->status = $request->status;;
           $billReceive->save();
           
-           $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);
+           $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);
 
            return response()->json($data);
          

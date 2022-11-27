@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Models\BillTracking;
+
+use Illuminate\Database\Eloquent\Model;
+
+class BtCommercialInvoice extends Model
+{
+	protected $table = 'bt_commercial_invoice';
+	protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+}

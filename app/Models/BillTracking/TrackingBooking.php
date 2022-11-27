@@ -31,8 +31,13 @@ class TrackingBooking extends Model
         });
     }
 
-    public function unit()
+    public function export_unit()
     {
-        return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
+        return $this->belongsTo(Unit::class,'export_unit_id','hr_unit_id');
+    }
+
+    public function production_unit()
+    {
+        return $this->belongsTo(Unit::class,'production_unit_id','hr_unit_id');
     }
 }

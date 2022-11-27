@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Commercial\Import\UD;
 
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\BTBMaster;
+use DB;
+use stdClass;
+use Validator;
+use Illuminate\Http\Request;
 use App\Models\Commercial\CmFile;
 use App\Models\Commercial\UdAmend;
 use App\Models\Commercial\UdChild;
 use App\Models\Commercial\UdMaster;
-use DB;
-use Illuminate\Http\Request;
-use stdClass;
-use Validator;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\BTBMaster;
+use App\Models\Commercial\SalesContract;
+use App\Models\Commercial\SalesContractAmend;
 
 
 class UDController extends Controller
@@ -94,12 +96,17 @@ class UDController extends Controller
                             'ud_consumption' => $request->items[$i]['consumption'],
                             'ud_garment_qty' => $request->items[$i]['req_garment_qty'],
                             'pi_details_id' => $request->items[$i]['pi_details_id'],
+                            'item_qty' => $request->items[$i]['total_pi_qty'],
+                            'pi_value' => $request->items[$i]['total_pi_value'],
                             'btb_master_id' => $request->items[$i]['btb_master_id'],
+                            'btb_current_total_value' => $request->items[$i]['btb_current_total_value'],
                             'order_id' => $request->items[$i]['order_id'],
                             'item_id' => $request->items[$i]['item_id'],
                             'mcat_id' => $request->items[$i]['mcat_id'],
                             'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
                             'sales_contact_id' => $request->items[$i]['cm_sales_contract_id'],
+                            'sales_contact_no' => $request->items[$i]['contract_no'],
+                            'contact_value' => $request->items[$i]['contact_value'],
                             'ud_amend_id' => $amendId,
                             'ud_type' => 1,
                             'created_by' => auth()->user()->id,
@@ -249,11 +256,12 @@ class UDController extends Controller
                 ->select('cm_pi_master_id')
                 ->whereIn('btb_master_id', $btb_master_id)->pluck('cm_pi_master_id');
             // dd($cm_pi_master_id);
-            $data['pi_data'] = DB::table('cm_pi_details as pid')
+            $pi_data = DB::table('cm_pi_details as pid')
                 ->leftJoin('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
                 ->leftJoin('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
                 ->leftJoin('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
                 ->leftJoin('mbmcomm.btb_child_pi as btbcpi', 'pim.id', '=', 'btbcpi.cm_pi_master_id')
+                ->leftJoin('mbmcomm.btb_master as btbm', 'btbcpi.btb_master_id', '=', 'btbm.id')
                 ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
                 ->leftJoin('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
                 ->leftJoin('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
@@ -267,17 +275,111 @@ class UDController extends Controller
                     'pim.id as pi_id', 'pid.id as pi_details_id','mobcb.garments_qty as req_garment_qty', 'btbcpi.btb_master_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
                     'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'mobcb.extra_percent', 'mobcb.garments_qty',
                     'moe.order_delivery_date', 'moe.order_qty','moe.order_code', 'pid.pi_unit_price', 'pid.consumption', 'pid.uom', 'm.measurement_name',
-                    'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'),'csco.cm_sales_contract_id')
+                    'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'),'csco.cm_sales_contract_id','btbm.total_amend_amount as btb_current_total_value')
 
                 ->get();
 
-                // dd($data['pi_data']);
+                $data['pi_data'] =  collect($pi_data)->map(function($q){
+
+                    $contact_info = SalesContract::where('id',$q->cm_sales_contract_id)->first();
+                    $amend_info =  SalesContractAmend::where('cm_sales_contract_id',$q->cm_sales_contract_id)->orderBy('id', 'DESC')->first();
+                    $q->contract_no = $contact_info['lc_contract_no'];
+                    $q->contact_value = $amend_info['contract_value'];
+                    return $q;
+                });
+
+                $data['type'] = 'success';
+
 
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response($data);
         }
+
+    }
+
+
+    public function piInfoForAmend(Request $request)
+    {
+        
+        $btb_master_id = $request->btb_master_id;
+        $amendmentId = $request->last_amand_id;
+        
+
+        $udChildInfo = UdChild::where('ud_amend_id', $amendmentId)->get()->keyBy('pi_details_id');
+
+        $pi_details_ids = collect($udChildInfo)->pluck('pi_details_id')->toArray();
+
+        // dd($udChildInfo,$pi_details_ids);
+
+        $cm_pi_master_id = DB::table('mbmcomm.btb_child_pi')
+            ->select('cm_pi_master_id')
+            ->whereIn('btb_master_id', $btb_master_id)->pluck('cm_pi_master_id');
+            // dd($cm_pi_master_id);
+        $pi_data_info = DB::table('cm_pi_details as pid')
+            ->leftJoin('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
+            ->leftJoin('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
+            ->leftJoin('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
+            ->leftJoin('mbmcomm.btb_child_pi as btbcpi', 'pim.id', '=', 'btbcpi.cm_pi_master_id')
+            ->leftJoin('mbmcomm.btb_master as btbm', 'btbcpi.btb_master_id', '=', 'btbm.id')
+            ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
+            ->leftJoin('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
+            ->leftJoin('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+            ->leftJoin('cm_sales_contract_order as csco', 'moe.order_id', '=', 'csco.mr_order_entry_order_id')
+            ->leftJoin('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
+            ->whereIn('pid.pi_id', $cm_pi_master_id)
+            ->where('pid.cm_ud_status', '!=', 1)
+            ->where('moe.order_qty', '>', 0)
+            ->orderBy('mc.mcat_id')
+            ->select(
+                'pim.id as pi_id', 'pid.id as pi_details_id','mobcb.garments_qty as req_garment_qty', 'btbcpi.btb_master_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
+                'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'mobcb.extra_percent', 'mobcb.garments_qty',
+                'moe.order_delivery_date', 'moe.order_qty','moe.order_code', 'pid.pi_unit_price', 'pid.consumption', 'pid.uom', 'm.measurement_name',
+                'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'),'csco.cm_sales_contract_id','btbm.total_amend_amount as btb_current_total_value')
+
+            ->get();
+
+        $pi_data_amend = DB::table('cm_pi_details as pid')
+        ->leftJoin('mr_material_category as mc', 'pid.mr_cat_item_mcat_id', 'mc.mcat_id')
+        ->leftJoin('mr_cat_item as i', 'pid.mr_cat_item_id', '=', 'i.id')
+        ->leftJoin('cm_pi_master as pim', 'pid.pi_id', '=', 'pim.id')
+        ->leftJoin('mbmcomm.btb_child_pi as btbcpi', 'pim.id', '=', 'btbcpi.cm_pi_master_id')
+        ->leftJoin('mbmcomm.btb_master as btbm', 'btbcpi.btb_master_id', '=', 'btbm.id')
+        ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
+        ->leftJoin('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
+        ->leftJoin('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+        ->leftJoin('cm_sales_contract_order as csco', 'moe.order_id', '=', 'csco.mr_order_entry_order_id')
+        ->leftJoin('mr_supplier as s', 'pim.mr_supplier_sup_id', '=', 's.sup_id')
+        ->whereIn('pid.id', $pi_details_ids)
+        // ->where('pid.cm_ud_status', '!=', 1)
+        ->where('moe.order_qty', '>', 0)
+        ->orderBy('mc.mcat_id')
+        ->select(
+            'pim.id as pi_id', 'pid.id as pi_details_id','mobcb.garments_qty as req_garment_qty', 'btbcpi.btb_master_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
+            'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'mobcb.extra_percent', 'mobcb.garments_qty',
+            'moe.order_delivery_date', 'moe.order_qty','moe.order_code', 'pid.pi_unit_price', 'pid.consumption', 'pid.uom', 'm.measurement_name',
+            'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'),'csco.cm_sales_contract_id','btbm.total_amend_amount as btb_current_total_value')
+
+        ->get();
+
+        $pi_data = array_merge($pi_data_amend->toArray(),$pi_data_info->toArray());
+        // dd($pi_data_info,$pi_data_amend,$pi_data);
+
+            $data['pi_data'] =  collect($pi_data)->map(function($q)use($udChildInfo){
+
+                $contact_info = SalesContract::where('id',$q->cm_sales_contract_id)->first();
+                $sales_amend_info =  SalesContractAmend::where('cm_sales_contract_id',$q->cm_sales_contract_id)->orderBy('id', 'DESC')->first();
+                $q->contract_no = $contact_info['lc_contract_no'];
+                $q->contact_value = $sales_amend_info['contract_value'];
+                // dd($q->pi_details_id);
+                $q->ud_child_id = isset($udChildInfo[$q->pi_details_id]['id']) ? $udChildInfo[$q->pi_details_id]->id : null;
+                return $q;
+            });
+        // dd($udChildInfo,$data['pi_data']);
+
+        return response()->json($data);
+        
 
     }
     
@@ -292,37 +394,47 @@ class UDController extends Controller
         $data = $this->amendmentData($id);
 
         // dd($data);
-        return response($data);
-        // return view('commercial.import.ud.amend', compact('data'));
+        // return response($data);
+        return view('commercial.import.ud.amend', compact('data'));
     }
 
     public function amendmentData($id)
     {
+        // dd($id);
 
         $data['type'] = 'error';
         try {
 
             $data['file_no'] = CmFile::get();
-            $data['btb_master_id'] = UdChild::select('btb_master_id')
+            // dd($data['file_no']);
+            $btb_master_id_data = UdChild::select('btb_master_id')
                 ->distinct()
                 ->where('ud_id', $id)
-                ->pluck('btb_master_id');
-
-                // dd($data['btb_master_id']);
+                ->pluck('btb_master_id')->toArray();
+                
+            $data['btb_master_id'] = array_map('intval', $btb_master_id_data);
             $data['btb_lc_no'] = DB::table('mbmcomm.btb_master as b')
             ->join('mr_supplier as s', 'b.mr_supplier_id','s.sup_id')
             ->select('b.lc_number','b.lc_date','b.total_amend_amount','s.sup_name')
             ->whereIn('id', $data['btb_master_id'])
-            ->get();
+            ->get()->values();
             // dd($data['btb_lc_no']);
-            $data['ud'] = UdMaster::where('id', $id)->first();
-            $data['amend'] = UdAmend::where('ud_master_id', $id)
+            $ud = UdMaster::where('id', $id)->first();
+            
+            $data['ud'] = $ud;
+            
+            $data['BTBMaster'] = BTBMaster::where('file_id',$data['ud']->cm_file_id)
+                ->get();
+            $amend = UdAmend::where('ud_master_id', $id)
                 ->get()->keyBy('id');
-            $data['amend_0_id'] = UdAmend::select('id')
-                ->where('ud_master_id', $id)
-                ->where('amend_no', 0)
-                ->first();
-            $data['total_qty'] = collect($data['amend'])->sum('amend_qty');
+            $data['amend'] = $amend;
+            $ud->last_ud_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
+            $data['last_amend_id'] = collect($amend)->last()->id;
+            $data['last_amend_lock_status'] = collect($amend)->last()->lock_status;
+
+
+
+            $data['total_qty'] = collect($amend)->last()->amend_qty;
 
             $ud_child = DB::table('mbmcomm.ud_child AS uc')
                 ->select([
@@ -330,30 +442,25 @@ class UDController extends Controller
                     'mobcb.garments_qty as req_garment_qty','pim.mr_supplier_sup_id','s.sup_name','s.sup_address', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
                     'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id', 'moe.order_delivery_date', 'moe.order_qty', 'pid.consumption',
                 ])
-                ->join('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')
-                ->join('cm_pi_master as pim', 'uc.pi_id', '=', 'pim.id')
-                ->join('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
-                ->join('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
+                ->leftJoin('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')
+                ->leftJoin('cm_pi_master as pim', 'uc.pi_id', '=', 'pim.id')
+                ->leftJoin('mr_order_bom_costing_booking as mobcb', 'pid.mr_order_bom_costing_booking_id', '=', 'mobcb.id')
+                ->leftJoin('mr_order_entry as moe', 'pid.order_id', '=', 'moe.order_id')
                 ->leftJoin('uom as m', 'pid.uom', '=', 'm.id')
-                ->join('mr_material_category as mc', 'uc.mcat_id', 'mc.mcat_id')
-                ->join('mr_cat_item as i', 'uc.item_id', '=', 'i.id')
-                ->join('mr_supplier as s', 'uc.sup_id', '=', 's.sup_id')
-                ->join('mr_buyer as b', 'uc.sup_id', '=', 'b.b_id')
+                ->leftJoin('mr_material_category as mc', 'uc.mcat_id', 'mc.mcat_id')
+                ->leftJoin('mr_cat_item as i', 'uc.item_id', '=', 'i.id')
+                ->leftJoin('mr_supplier as s', 'uc.sup_id', '=', 's.sup_id')
                 ->where('uc.ud_id', $id)
                 ->orderBy('uc.ud_amend_id', 'ASC')
                 ->get()
                 ->groupBy('ud_amend_id');
                 
 
-                //return $ud_child;
-
-               // dd($ud_child);
 
             $data['amendData'] = collect($data['amend'])->map(function ($q, $k) use ($ud_child) {
                 $q->details = $ud_child[$q->id] ?? [];
                 return $q;
             });
-
             // $data['prev_order_info'] = collect($ud_child)
             // ->only(['order_id','order_qty']);
             // dd($data['amendData'] );
@@ -363,7 +470,7 @@ class UDController extends Controller
             
             $data['type'] = 'success';
 
-            dd($data['amendData']);
+            // dd($data['amendData']);
             return $data;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -375,13 +482,15 @@ class UDController extends Controller
     public function amendmentStore(Request $request)
     {
 
+        // dd($request->all());
+
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
 
             if (isset($request->isAmend) && $request->isAmend == true) {
 
-                UdMaster::where('id', $request->ud['id'])
+                UdMaster::where('id', $request->ud_id)
                 ->update([
                     'garment_qty' => $request->ud['garment_qty'],
                     'updated_by' => auth()->user()->id
@@ -392,8 +501,8 @@ class UDController extends Controller
                 $amend = new UdAmend();
                 $amend->amend_no = $previous_amend_no + 1;
                 $amend->amend_date = date('Y-m-d');
-                $amend->amend_qty = $request->ud_amend_qty;
-                $amend->ud_master_id = $request->ud['id'];
+                $amend->amend_qty = $request->ud['garment_qty'];
+                $amend->ud_master_id = $request->ud_id;
                 $amend->created_by = auth()->user()->id;
                 $amend->save();
                 // dd($amend->save());
@@ -402,16 +511,21 @@ class UDController extends Controller
                     if (isset($request->items)) {
                         for ($i = 0; $i < sizeof($request->items); $i++) {
                             DB::table('mbmcomm.ud_child')->insert([
-                                'ud_id' => $request->ud['id'],
+                                'ud_id' => $request->ud_id,
                                 'pi_id' => $request->items[$i]['pi_id'],
                                 'ud_consumption' => $request->items[$i]['consumption'],
                                 'ud_garment_qty' => $request->items[$i]['req_garment_qty'],
                                 'pi_details_id' => $request->items[$i]['pi_details_id'],
+                                'item_qty' => $request->items[$i]['total_pi_qty'],
                                 'btb_master_id' => $request->items[$i]['btb_master_id'],
+                                'btb_current_total_value' => $request->items[$i]['btb_current_total_value'],
                                 'order_id' => $request->items[$i]['order_id'],
                                 'item_id' => $request->items[$i]['item_id'],
                                 'mcat_id' => $request->items[$i]['mcat_id'],
                                 'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                                'sales_contact_id' => $request->items[$i]['cm_sales_contract_id'],
+                                'sales_contact_no' => $request->items[$i]['contract_no'],
+                                'contact_value' => $request->items[$i]['contact_value'],
                                 'ud_amend_id' => $last_id,
                                 'created_by' => auth()->user()->id,
 
@@ -430,9 +544,9 @@ class UDController extends Controller
                 $data['message'] = 'Amendment Created'; //log entry
 
             } else {
-                UdMaster::where('id', $request->ud['id'])
+                UdMaster::where('id', $request->ud_id)
                 ->update([
-                    'garment_qty' => $request->ud['garment_qty'],
+                    'garment_qty' => $request->garment_qty,
                     'updated_by' => auth()->user()->id
                 ]);
                 $amend = UdAmend::findOrFail($request->ud_amend_id);
@@ -440,30 +554,66 @@ class UDController extends Controller
                 $amend->amend_qty = $prev_amend_qty + $request->ud_amend_qty;
                 $amend->updated_by = auth()->user()->id;
                 $amend->save();
+
+                $new_ud_child_pi_id = collect($request->items)->pluck('ud_child_id')->filter();
+
+                $ud_child_pi_id = UdChild::where('ud_amend_id',$request->ud_amend_id)->get()->pluck('id','pi_details_id');
+
+                $deleted_id = array_diff($ud_child_pi_id->toArray(), $new_ud_child_pi_id->toArray());
+                $deleted_id_keys = collect($deleted_id)->keys();
+                UdChild::destroy($deleted_id);
+
+                for ($i = 0; $i < sizeof($deleted_id_keys); $i++) {
+
+                    DB::table('cm_pi_details')->where([
+                        'id' => $deleted_id_keys[$i],
+                    ])->update([
+                        'cm_ud_status' => 0,
+                    ]);
+
+                }
+                
+
                 if ($amend->save()) {
+
+                    // dd('hi');
+                    // dd($request->items);
 
                     if (isset($request->items)) {
 
                         for ($i = 0; $i < sizeof($request->items); $i++) {
-                            DB::table('mbmcomm.ud_child')->insert([
-                                'ud_id' => $request->ud['id'],
+
+                            
+                            UdChild::updateOrCreate([
+                                'id' => $request->items[$i]['ud_child_id'],
+                            ],
+                            
+                            [
+                                'ud_id' => $request->ud_id,
                                 'pi_id' => $request->items[$i]['pi_id'],
                                 'ud_consumption' => $request->items[$i]['consumption'],
                                 'ud_garment_qty' => $request->items[$i]['req_garment_qty'],
                                 'pi_details_id' => $request->items[$i]['pi_details_id'],
+                                'item_qty' => $request->items[$i]['total_pi_qty'],
                                 'btb_master_id' => $request->items[$i]['btb_master_id'],
+                                'btb_current_total_value' => $request->items[$i]['btb_current_total_value'],
                                 'order_id' => $request->items[$i]['order_id'],
                                 'item_id' => $request->items[$i]['item_id'],
                                 'mcat_id' => $request->items[$i]['mcat_id'],
                                 'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                                'sales_contact_id' => $request->items[$i]['cm_sales_contract_id'],
+                                'sales_contact_no' => $request->items[$i]['contract_no'],
+                                'contact_value' => $request->items[$i]['contact_value'],
                                 'ud_amend_id' => $request->ud_amend_id,
-                                'created_by' => auth()->user()->id,
+                                
                             ]);
+
                             DB::table('cm_pi_details')
                                 ->where('id', $request->items[$i]['pi_details_id'])
                                 ->update(['cm_ud_status' => 1]);
 
                         }
+
 
                     }
 
@@ -472,8 +622,10 @@ class UDController extends Controller
                 $this->logFileWrite("Ud Amendment Updated", $request->ud_amend_id);
                 $data['type'] = 'success';
                 $data['message'] = 'Ud Amendment Updated';
+
+                
             }
-            $data['updated_data'] = $this->amendmentData($request->ud['id']);
+            $data['updated_data'] = $this->amendmentData($request->ud_id);
             DB::commit();
             return response($data);
 

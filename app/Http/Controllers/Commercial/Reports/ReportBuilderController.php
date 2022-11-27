@@ -141,6 +141,7 @@ class ReportBuilderController extends Controller
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
+                $result['data_time']     = date('d-M-Y h:i A');
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -758,7 +759,7 @@ class ReportBuilderController extends Controller
 
             $export_realize = DB::connection('oracle')->table('EXPORT123')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram');
 
-            
+
 
             $exp_percentage = $lc_amount[0]->lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount[0]->lc_amount) : 0;
 

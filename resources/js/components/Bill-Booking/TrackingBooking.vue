@@ -72,16 +72,31 @@
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select
-                                            v-model="tracking_booking.unit_id"
+                                            v-model="tracking_booking.production_unit_id"
                                             :options="unitList"
-                                            @input="resetRow(tracking_booking,i)"
                                             label="hr_unit_short_name"
-                                            :reduce="unit_id=>unit_id.hr_unit_id"
-                                            :id="'unit_id-'+i"
+                                            :reduce="production_unit_id=>production_unit_id.hr_unit_id"
+                                            :id="'production_unit_id'+i"
                                             :disabled="parseInt(fields.tracking_booking.length - 1) > parseInt(i) ? true : false"
                                         >
                                         </v-select>
-                                        <label :for="'unit_id-'+i">Unit</label>
+                                        <label :for="'production_unit_id-'+i">Unit</label>
+                                    </div>
+                                </div>
+
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select
+                                            v-model="tracking_booking.export_unit_id"
+                                            :options="unitList"
+                                            @input="resetRow(tracking_booking,i)"
+                                            label="hr_unit_short_name"
+                                            :reduce="export_unit_id=>export_unit_id.hr_unit_id"
+                                            :id="'export_unit_id'+i"
+                                            :disabled="parseInt(fields.tracking_booking.length - 1) > parseInt(i) ? true : false"
+                                        >
+                                        </v-select>
+                                        <label :for="'export_unit_id-'+i">Export Unit</label>
                                     </div>
                                 </div>
 
@@ -141,8 +156,14 @@
                             <div class="row" v-if="modalType != 'Add'">
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fieldsEdit.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="unit_id=>unit_id.hr_unit_id" :id="'unit_id'"> </v-select>
-                                        <label :for="'unit_id'">Unit</label>
+                                        <v-select v-model="fieldsEdit.production_unit_id" :options="unitList" label="hr_unit_short_name" :reduce="production_unit_id=>production_unit_id.hr_unit_id" :id="'production_unit_id'"> </v-select>
+                                        <label :for="'production_unit_id'">Unit</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <v-select v-model="fieldsEdit.export_unit_id" :options="unitList" label="hr_unit_short_name" :reduce="export_unit_id=>export_unit_id.hr_unit_id" :id="'export_unit_id'"> </v-select>
+                                        <label :for="'export_unit_id'">Export Unit</label>
                                     </div>
                                 </div>
 
@@ -217,11 +238,12 @@
                 modalType: "Add",
                 modalTitle: "",
                 fields: {
-                    tracking_booking: [{ unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" }],
+                    tracking_booking: [{ production_unit_id:"",export_unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" }],
                 },
                 fieldsEdit: {
                     id: "",
-                    unit_id: "",
+                    export_unit_id: "",
+                    production_unit_id:"",
                     transport_name: "",
                     vehicle_sl: "",
                     booking_date: "",
@@ -241,8 +263,16 @@
                         class: "custom-header",
                     },
                     {
-                        text: "Unit",
-                        value: "unit.hr_unit_short_name",
+                        text: "Production Unit",
+                        value: "production_unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Export Unit",
+                        value: "export_unit.hr_unit_short_name",
                         align: "center",
                         //   width: "20%",
                         filterable: true,
@@ -341,21 +371,6 @@
             filteredData() {
                 let conditions = [];
 
-                if (this.filterNameInput) {
-                    conditions.push(this.filterName);
-                }
-                if (this.filterPhoneInput) {
-                    conditions.push(this.filterPhone);
-                }
-                if (this.filterShortCodeInput) {
-                    conditions.push(this.filterShortCode);
-                }
-                if (this.filterEmailInput) {
-                    conditions.push(this.filterEmail);
-                }
-                if (this.filterTypeInput) {
-                    conditions.push(this.filterType);
-                }
                 if (conditions.length > 0) {
                     return this.tableData.filter((data) => {
                         return conditions.every((condition) => {
@@ -378,7 +393,7 @@
             },
             addTrackingBooking() {
                 this.fields = {
-                    tracking_booking: [{ unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" }],
+                    tracking_booking: [{ production_unit_id:"",export_unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" }],
                 };
                 this.trackingBookingDialog = true;
                 this.modalType = "Add";
@@ -413,7 +428,8 @@
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.transport_name = data.transport_name;
                 this.fieldsEdit.booking_date = data.booking_date;
-                this.fieldsEdit.unit_id = parseInt(data.unit_id);
+                this.fieldsEdit.export_unit_id = parseInt(data.export_unit_id);
+                this.fieldsEdit.production_unit_id = parseInt(data.production_unit_id);
                 this.fieldsEdit.destination = data.destination;
                 this.fieldsEdit.amount = data.amount;
                 this.fieldsEdit.vehicle_sl = data.vehicle_sl;
@@ -428,9 +444,9 @@
             addTrackingBookingRow() {
                 var startlenght = this.fields.tracking_booking.length;
                 //    console.log(startlenght-1);
-                // document.getElementById('unit_id-'+(startlenght-1)).disabled = true;
+                // document.getElementById('export_unit_id-'+(startlenght-1)).disabled = true;
                 document.getElementById("booking_date-" + (startlenght - 1)).readOnly = true;
-                this.fields.tracking_booking.push({ unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" });
+                this.fields.tracking_booking.push({ production_unit_id:"",export_unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" });
             },
             removeTrackingBookingRow(index) {
                 document.getElementById("booking_date-" + (index - 1)).readOnly = false;
@@ -445,18 +461,21 @@
                         if (response.data.status === true) {
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
-                            this.filteredData[k].unit_id = response.data.value.unit_id;
+                            this.filteredData[k].export_unit_id = response.data.value.export_unit_id;
+                            this.filteredData[k].production_unit_id = response.data.value.production_unit_id;
                             this.filteredData[k].transport_name = response.data.value.transport_name;
                             this.filteredData[k].booking_date = response.data.value.booking_date;
                             this.filteredData[k].vehicle_sl = response.data.value.vehicle_sl;
-                            this.filteredData[k].unit = response.data.value.unit;
+                            this.filteredData[k].export_unit = response.data.value.export_unit;
+                            this.filteredData[k].production_unit = response.data.value.production_unit;
                             this.filteredData[k].destination = response.data.value.destination;
                             this.filteredData[k].amount = response.data.value.amount;
                             this.filteredData[k].remarks = response.data.value.remarks;
 
                             this.fieldsEdit = {
                                 id: "",
-                                unit_id: "",
+                                export_unit_id: "",
+                                production_unit_id:"",
                                 transport_name: "",
                                 booking_date: "",
                                 destination: "",
@@ -480,7 +499,7 @@
                         }
 
                         this.fields = {
-                            tracking_booking: [{ unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" }],
+                            tracking_booking: [{ production_unit_id:"",export_unit_id: "", transport_name: "", booking_date: "", vehicle_sl: "", destination: "", amount: "", remarks: "" }],
                         };
                         this.trackingBookingDialog = false;
                     }
@@ -495,7 +514,7 @@
             },
             vehicle_sl(data, key) {
                 var dataF = Object.values(this.fields.tracking_booking);
-                var filters = [{ unit_id: data.unit_id }, { booking_date: data.booking_date }];
+                var filters = [{ export_unit_id: data.export_unit_id }, { booking_date: data.booking_date }];
                 var matchData = filter(dataF, filters);
                 function filter(dataF, filter) {
                     return dataF.filter(function (d) {

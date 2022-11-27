@@ -92,7 +92,7 @@
                                     </div>
 
                                     <div class="col-1 text-right mr-0 pr-1">
-                                        <b class="text-success">Paid</b>
+                                        <b class="text-success">Approval</b>
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
@@ -186,7 +186,7 @@
                                             <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                            <th scope="col">Invoice</th>
+                                          
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
@@ -196,7 +196,7 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.invoice }}</td>
+                                         
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
@@ -295,13 +295,13 @@
                         class: "custom-header",
                     },
                     {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
+                        text: "GRN No",
+                        value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
-                        sortable: false,
                     },
+
                     {
                         text: "Expense Head",
                         value: "expense_head",
@@ -317,6 +317,14 @@
                         divider: true,
                     },
                     {
+                        text: "Bill Type",
+                        value: "bill.bill_type",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Bill Date",
                         value: "bill_of_date",
                         align: "center",
@@ -324,23 +332,8 @@
                         divider: true,
                     },
                     {
-                        text: "Invoice",
-                        value: "invoice",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "GRN No",
-                        value: "id",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
+                        text: "Supplier",
+                        value: "transport_name.transport_name",
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -514,7 +507,6 @@
                 this.viewDialog = true;
             },
             confirmBillRecieve(data, k) {
-                
                 this.fieldsConfirm.id = data.id;
                 this.fieldsConfirm.head_code = data.expense_head;
                 this.fieldsConfirm.cost_center = data.cost_center;

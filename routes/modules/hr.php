@@ -1210,9 +1210,9 @@ Route::get('hr/recruitment/file_tag', 'Hr\Reports\FileTagController@showForm');
 Route::post('hr/reports/filetag/search', 'Hr\Reports\FileTagController@fileTagSearch');
 
 // JOB CARD
-Route::get('hr/operation/job_card', 'Hr\Reports\JobCardController@jobCard')->middleware(['permission:Job Card']);
-Route::get('hr/reports/job-card-report', 'Hr\Reports\JobCardController@jobCardByMonth')->middleware(['permission:Job Card']);
-Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobCardData')->middleware(['permission:Job Card']);
+Route::get('hr/operation/job_card', 'Hr\Reports\JobCardController@jobCard')->middleware(['permission:Job Card|Self Job Card']);
+Route::get('hr/reports/job-card-report', 'Hr\Reports\JobCardController@jobCardByMonth')->middleware(['permission:Job Card|Self Job Card']);
+Route::get('hr/reports/job-card-report-data', 'Hr\Reports\JobCardController@jobCardData')->middleware(['permission:Job Card|Self Job Card']);
 Route::get('hr/operation/job-card-edit', 'Hr\Reports\JobCardController@jobCardEdit')->middleware(['permission:Job Card Edit']);
 Route::get('hr/operation/partial_job_card', 'Hr\Reports\JobCardController@jobCardPartial');
 // operation

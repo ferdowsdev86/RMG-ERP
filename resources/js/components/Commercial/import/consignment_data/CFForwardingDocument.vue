@@ -67,10 +67,14 @@
                                                     {{ item.import_master.file_no }}
                                                 </p>
                                                 <br />
-                                                <p>{{ item.unit.hr_unit_name }}</p>
+                                                <p>{{item.cnf_agent.agent_name}}</p>
+                                                <p>{{item.cnf_agent.person_name}}</p>
+                                                <p>{{item.cnf_agent.address}}</p>
+                                                <p>{{item.cnf_agent.contact_no}}</p>
+
+                                                <!-- <p>{{ item.unit.hr_unit_name }}</p>
                                                 <p>{{item.import_master.bank_name}}</p>
-                                                <p>{{ item.import_master.bank_address}}</p>
-                                                <p style="margin:15px 0;">Dear Sirs,</p>
+                                                <p>{{ item.import_master.bank_address}}</p> -->
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr style="border-bottom:1px solid #ddd;">
@@ -80,6 +84,7 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
+                                                <p style="margin:15px 0;">Dear Sir,</p>
                                                 <p>
                                                     We are forwarding here with the following documents for clearance of our import consignment arrived per : {{ item.import_master.sup_name }}
                                                 </p>
@@ -199,14 +204,21 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td colspan="7">
-                                                                Thanking you<br>
-                                                                Yours truly,
+                                                            <td colspan="5">
+                                                                <p>Thanking you,</p>
+                                                                <p>Yours truly,</p>
+                                                                <p style="text-transform: capitalize !important;">
+                                                                    For <span style="text-transform: capitalize !important;" v-html="item.unit.hr_unit_name"></span>
+                                                                </p>
+                                                                <br />
+                                                                <br />
+                                                                <br />
+
+                                                                <p class="bt-1">
+                                                                    (Authorized Signature)
+                                                                </p>
                                                             </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="5"></td>
-                                                            <td colspan="2" style="text-align:center;padding-top: 70px !important;"><p class="bt-1" style="margin:0 auto;">
+                                                            <td colspan="2" style="text-align:center;vertical-align: bottom;"><p class="bt-1" style="margin:0 auto;">
                                                                 Prepared By
                                                             </p></td>
                                                         </tr>
@@ -214,7 +226,7 @@
                                                 </table>
 
 
-                                                
+
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
@@ -264,7 +276,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -278,7 +290,7 @@
                         @click="$emit('hideModal')"
                         ><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
+                    <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"

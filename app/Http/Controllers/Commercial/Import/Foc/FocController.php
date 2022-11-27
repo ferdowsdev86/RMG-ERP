@@ -10,6 +10,7 @@ use App\Models\Commercial\ImportFocChild;
 use App\Http\Requests\Commercial\FocFormRequest;
 use App\Models\Commercial\Port;
 use Illuminate\Support\Facades\File;
+use App\Models\Commercial\ImportFocBooking;
 
 class FocController extends Controller
 {
@@ -65,6 +66,42 @@ class FocController extends Controller
 
         return response()->json($files);
     }
+    public function edit_file_wise_sales_contract_list(int $file_id, int $foc_id)
+    {
+        $data = json_decode($this->file_wise_sales_contract_list($file_id)->getContent());
+        $salseContractId = collect($data->sc_list)->first()->id??null;
+        $booking_list = $this->get_booking_list($salseContractId)['value']??null;
+
+        $import_foc_booking = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $foc_id)->get();
+        $import_foc_booking_details = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $foc_id)->get();
+
+        collect($booking_list)->map(function($q) use($import_foc_booking, $import_foc_booking_details){
+            $imp_booking = $import_foc_booking->where('mr_booking_id', $q->id)->first();
+            $q->import_foc_booking_id = null;
+            if($imp_booking){
+                $q->checked = true;
+                $q->import_foc_booking_id = $imp_booking->id;
+                $q->import_qty = $imp_booking->import_qty;
+            }
+
+            if(isset($q->fab_detail)){
+                $q->fab_detail = collect($q->fab_detail)->map(function($r) use($import_foc_booking_details){
+                    $imp_booking_details = $import_foc_booking_details->where('mr_booking_details_id', $r->id)->first();
+                    $r->import_foc_booking_details_id = null;
+                    if($imp_booking_details){
+                        $r->checked = true;
+                        $r->import_foc_booking_details_id = $imp_booking_details->id;
+                        $r->import_qty = $imp_booking_details->import_qty;
+                    }
+                    return $r;
+                });
+            }
+            return $q;
+        });
+        $data->booking_list = $booking_list;
+        
+        return response()->json($data);
+    }
 
     public function file_wise_sales_contract_list(int $file_id)
     {
@@ -90,6 +127,69 @@ class FocController extends Controller
             $import_foc = ImportFoc::create($collection);
             if($import_foc)
             {
+
+                foreach($request->booking_data as $booking_data){
+                    if($booking_data['checked']==null||$booking_data['checked']==false){
+                        continue;
+                    }
+                    $import_foc_booking_id = DB::table('mbmcomm.import_foc_booking')->insertGetId([
+                        'import_foc_id' => $import_foc->id,
+                        'mr_booking_id' => $booking_data['id']??null,
+                        'mr_booking_no' => $booking_data['mr_booking_id']??null,
+                        'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id']??null,
+                        'booking_type' => $booking_data['booking_type']??null,
+                        'mr_cat_item_id' => $booking_data['mr_cat_item_id']??null,
+                        'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id']??null,
+                        'mr_material_color_id' => $booking_data['mr_material_color_id']??null,
+                        'size' => $booking_data['size']??null,
+                        'qty' => $booking_data['qty']??null,
+                        'booking_qty' => $booking_data['booking_qty']??null,
+                        'booking_value' => $booking_data['booking_value']??null,
+                        'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id']??null,
+                        'delivery_date' => $booking_data['delivery_date']??null,
+                        'order_id' => $booking_data['order_id']??null,
+                        'currency' => $booking_data['currency']??null,
+                        'booking_unit_price' => $booking_data['booking_unit_price']??null,
+                        'art_id' => $booking_data['art_id']??null,
+                        'tex_count' => $booking_data['tex_count']??null,
+                        'description' => $booking_data['description']??null,
+                        'booking_consumption' => $booking_data['booking_consumption']??null,
+                        'depends_on' => $booking_data['depends_on']??null,
+                        'import_qty' => $booking_data['import_qty']??null,
+                    ]);
+                    if(isset($booking_data['fab_detail'])){
+                        foreach($booking_data['fab_detail'] as $fab_detail){
+                            if($fab_detail['checked']==null||$fab_detail['checked']==false){
+                                continue;
+                            }
+                            DB::table('mbmcomm.import_foc_booking_details')->insert([
+                                'import_foc_id' => $import_foc->id,
+                                'import_foc_booking_id' => $import_foc_booking_id, 
+                                'mr_booking_id' => $fab_detail['booking_id']??null,
+                                'mr_booking_details_id' => $fab_detail['id']??null,
+                                'crl_id' => $fab_detail['crl_id']??null,
+                                'size_id' => $fab_detail['size_id']??null,
+                                'shade_id' => $fab_detail['shade_id']??null,
+                                'size_length' => $fab_detail['size_length']??null,
+                                'tex_id' => $fab_detail['tex_id']??null,
+                                'qty' => $fab_detail['qty']??null,
+                                'unit_consumption' => $fab_detail['unit_consumption']??null,
+                                'brand' => $fab_detail['brand']??null,
+                                'po_id' => $fab_detail['po_id']??null,
+                                'price' => $fab_detail['price']??null,
+                                'description' => $fab_detail['description']??null,
+                                'tape_id' => $fab_detail['tape_id']??null,
+                                'garment_qty' => $fab_detail['garment_qty']??null,
+                                'teeth_color' => $fab_detail['teeth_color']??null,
+                                'puller_color' => $fab_detail['puller_color']??null,
+                                'remarks' => $fab_detail['remarks']??null,
+                                'import_qty' => $fab_detail['import_qty']??null,
+                            ]);
+                        }
+
+                    }
+
+                }
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
@@ -123,6 +223,91 @@ class FocController extends Controller
             $import_foc = ImportFoc::findOrFail($request->id)->update($collection);
             if($import_foc)
             {
+                $import_foc_booking_ids = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $request->id)->pluck('id');
+                $import_foc_booking_details_ids = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $request->id)->pluck('id');
+
+                $new_import_foc_booking_ids = [];
+                $new_import_foc_booking_details_ids = [];
+
+                foreach($request->booking_data as $booking_data){
+                    if($booking_data['checked']==null||$booking_data['checked']==false){
+                        continue;
+                    }
+                    $import_foc_booking = ImportFocBooking::updateOrCreate(
+                        ['id' => $booking_data['import_foc_booking_id']],
+                        [
+                            'import_foc_id' => $request->id,
+                            'mr_booking_id' => $booking_data['id']??null,
+                            'mr_booking_no' => $booking_data['mr_booking_id']??null,
+                            'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id']??null,
+                            'booking_type' => $booking_data['booking_type']??null,
+                            'mr_cat_item_id' => $booking_data['mr_cat_item_id']??null,
+                            'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id']??null,
+                            'mr_material_color_id' => $booking_data['mr_material_color_id']??null,
+                            'size' => $booking_data['size']??null,
+                            'qty' => $booking_data['qty']??null,
+                            'booking_qty' => $booking_data['booking_qty']??null,
+                            'booking_value' => $booking_data['booking_value']??null,
+                            'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id']??null,
+                            'delivery_date' => $booking_data['delivery_date']??null,
+                            'order_id' => $booking_data['order_id']??null,
+                            'currency' => $booking_data['currency']??null,
+                            'booking_unit_price' => $booking_data['booking_unit_price']??null,
+                            'art_id' => $booking_data['art_id']??null,
+                            'tex_count' => $booking_data['tex_count']??null,
+                            'description' => $booking_data['description']??null,
+                            'booking_consumption' => $booking_data['booking_consumption']??null,
+                            'depends_on' => $booking_data['depends_on']??null,
+                            'import_qty' => $booking_data['import_qty']??null,
+                        ]
+                    );
+                    $new_import_foc_booking_ids[] = $import_foc_booking->id;
+
+                    if(isset($booking_data['fab_detail'])){
+                        foreach($booking_data['fab_detail'] as $fab_detail){
+                            if($fab_detail['checked']==null||$fab_detail['checked']==false){
+                                continue;
+                            }
+                            DB::table('mbmcomm.import_foc_booking_details')->updateOrInsert(
+                                ['id' => $fab_detail['import_foc_booking_details_id']],
+                                [
+                                    'import_foc_id' => $request->id,
+                                    'import_foc_booking_id' => $import_foc_booking->id, 
+                                    'mr_booking_id' => $fab_detail['booking_id']??null,
+                                    'mr_booking_details_id' => $fab_detail['id']??null,
+                                    'crl_id' => $fab_detail['crl_id']??null,
+                                    'size_id' => $fab_detail['size_id']??null,
+                                    'shade_id' => $fab_detail['shade_id']??null,
+                                    'size_length' => $fab_detail['size_length']??null,
+                                    'tex_id' => $fab_detail['tex_id']??null,
+                                    'qty' => $fab_detail['qty']??null,
+                                    'unit_consumption' => $fab_detail['unit_consumption']??null,
+                                    'brand' => $fab_detail['brand']??null,
+                                    'po_id' => $fab_detail['po_id']??null,
+                                    'price' => $fab_detail['price']??null,
+                                    'description' => $fab_detail['description']??null,
+                                    'tape_id' => $fab_detail['tape_id']??null,
+                                    'garment_qty' => $fab_detail['garment_qty']??null,
+                                    'teeth_color' => $fab_detail['teeth_color']??null,
+                                    'puller_color' => $fab_detail['puller_color']??null,
+                                    'remarks' => $fab_detail['remarks']??null,
+                                    'import_qty' => $fab_detail['import_qty']??null,
+                                ]
+                            );
+                            if(isset($fab_detail['import_foc_booking_details_id'])){
+                                $new_import_foc_booking_details_ids[] = $fab_detail['import_foc_booking_details_id'];
+                            }
+                        }
+
+                    }
+
+                }
+
+                $removed_import_foc_booking_ids = array_diff($import_foc_booking_ids->toArray(), $new_import_foc_booking_ids);
+                $removed_import_foc_booking_details_ids = array_diff($import_foc_booking_details_ids->toArray(), $new_import_foc_booking_details_ids);
+
+                DB::table('mbmcomm.import_foc_booking')->whereIn('id', $removed_import_foc_booking_ids)->delete();
+                DB::table('mbmcomm.import_foc_booking_details')->whereIn('id', $removed_import_foc_booking_details_ids)->delete();
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
@@ -159,7 +344,7 @@ class FocController extends Controller
         ->leftJoin('currencies AS c','fc.currency_id','c.id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
         ->join('mr_material_category as i','fc.item_id','=','i.mcat_id')
-        ->select('f.file_no','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
+        ->select('f.file_no', 'fc.file_id', 'fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
             'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','ssm.shipping_mode_name as ship_mode',
             'i.mcat_name as item_name','fc.challan_no','fc.bl_no','fc.hbl_no','fc.weight','fc.value','fc.quantity','fc.package','fc.doc_type',
             'sc.lc_contract_no',
@@ -177,6 +362,8 @@ class FocController extends Controller
         )
         ->where('fc.id',$id)
         ->first();
+
+        $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list??null;
 
         return response()->json($import_foc);
     }
@@ -397,5 +584,50 @@ class FocController extends Controller
     //     return response()->json($import_foc);
     // }
 
+    public function get_booking_list($salseContractId){
+        try {
+            $orderIds = DB::table('cm_sales_contract_order')->where('cm_sales_contract_id',$salseContractId)->pluck('mr_order_entry_order_id');
+
+            $mr_booking = DB::table('mr_booking as a')
+            ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
+            ->leftJoin('mr_material_color as c', 'a.mr_material_color_id', 'c.clr_id')
+            ->leftJoin('mr_article as d', 'a.art_id', 'd.id')
+
+            ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
+            ->whereIn('a.order_id', $orderIds)
+            ->get();
+            $bookingIds = $mr_booking->pluck('id');
+
+            $mr_booking_details = DB::table('mr_booking_details as a')
+                ->leftJoin('mr_material_color as b', 'a.crl_id', 'b.clr_id')
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', DB::raw('@import_qty := null AS import_qty'))
+                ->whereIn('a.booking_id', $bookingIds)
+                ->get();
+
+            $mr_booking = $mr_booking->map(function($q) use($mr_booking_details){
+                $booking_detail = $mr_booking_details->where('booking_id',$q->id);
+                $p = null;
+                if( $booking_detail->count()==0){
+                    $q->depends_on = 0;
+                    $p = $q;
+                }elseif($q->mr_cat_item_mcat_id == '1'){
+                    $q->depends_on = 1;
+                    $q->fab_detail = $booking_detail;
+                    $p = $q;
+                }
+                return $p;
+            })->filter()->values();
+
+
+            $data['type'] = 'success';
+            $data['value'] = $mr_booking;
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
 
 }

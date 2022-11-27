@@ -34,7 +34,7 @@
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 8" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
 
-                                            <a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
+                                            <a v-if="item.status == 1 || item.status == 2 || item.status == 3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
                                             </a>
                                         </template>
@@ -264,8 +264,8 @@
         </div>
         <!-- End :: Expense Dialog Modal -->
 
-         <!-- Start :: Journal Confirm Dialog Modal -->
-         <div id="splTrack-modal" v-if="journalConfirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+        <!-- Start :: Journal Confirm Dialog Modal -->
+        <div id="splTrack-modal" v-if="journalConfirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -276,13 +276,13 @@
                             <div class="container">
                                 <div class="row">
                                     <div class="col-6">
-                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <v-select v-model="fieldsConfirm.expense_head" :options="attributes.accountHead" label="head_name" :reduce="(account_head) => account_head.head_code" placeholder="Choose Head Code..."></v-select>
                                             <label :for="'expense-head'">Head Code</label>
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <v-select
                                                 v-model="fieldsConfirm.cost_center"
                                                 :options="attributes.department"
@@ -294,35 +294,33 @@
                                         </div>
                                     </div>
                                     <div class="col-6">
-
-                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <v-select v-model="fieldsConfirm.expense" :options="statusList" label="value" :reduce="(expense) => expense.key" placeholder="Choose Expense..."></v-select>
                                             <label :for="'expense'">Expense</label>
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <v-select v-model="fieldsConfirm.gr_ir" :options="statusList" label="value" :reduce="(grir) => grir.key" placeholder="Choose GRIR..."></v-select>
                                             <label :for="'grir'">GRIR</label>
                                         </div>
                                     </div>
                                     <div class="col-6">
-
-                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'expense_amount'" v-model="fields.commercial_invoice" placeholder="Expense Amount" autocomplete="off" required />
-                                        <label for="expense_amount">Expense Amount</label>
-                                    </div>
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'expense_amount'" v-model="fields.commercial_invoice" placeholder="Expense Amount" autocomplete="off" required />
+                                            <label for="expense_amount">Expense Amount</label>
+                                        </div>
                                     </div>
                                     <div class="col-6">
-                                    <div class="form-group has-float-label " style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'grir_amount'" v-model="fields.commercial_invoice" placeholder="GRIR Amount" autocomplete="off" required />
-                                        <label for="grir_amount">GRIR Amount</label>
-                                    </div>
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'grir_amount'" v-model="fields.commercial_invoice" placeholder="GRIR Amount" autocomplete="off" required />
+                                            <label for="grir_amount">GRIR Amount</label>
+                                        </div>
                                     </div>
                                     <div class="col-12">
-                                        <div class="form-group has-float-label " style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks" ></textarea>
-                                        <label :for="'remarks'">Remarks</label>
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <textarea class="form-control" rows="1" :id="'remarks'" v-model="fields.remarks"></textarea>
+                                            <label :for="'remarks'">Remarks</label>
                                         </div>
                                     </div>
                                 </div>
@@ -356,7 +354,6 @@
                                             <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                            <th scope="col">Invoice</th>
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
@@ -366,7 +363,7 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.invoice }}</td>
+                                        
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
@@ -479,10 +476,16 @@
                         divider: true,
                         class: "custom-header",
                     },
-
                     {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
+                        text: "GRN No",
+                        value: "id",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Bill Type",
+                        value: "bill.bill_type",
                         align: "center",
                         filterable: true,
                         divider: true,
@@ -503,35 +506,21 @@
                         divider: true,
                     },
                     {
+                        text: "Supplier",
+                        value: "transport_name.transport_name",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Bill Date",
                         value: "bill_of_date",
                         align: "center",
                         filterable: true,
                         divider: true,
                     },
-                    {
-                        text: "Invoice",
-                        value: "invoice",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
-                        text: "GRN No",
-                        value: "id",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
+                   
                     {
                         text: "Amount",
                         value: "amount",
@@ -558,7 +547,7 @@
                 ],
                 statusList: [
                     { key: 1, value: "Credit" },
-                    { key: 0, value: "Debit" }
+                    { key: 0, value: "Debit" },
                 ],
                 tableData: [],
                 billType: [],
@@ -572,7 +561,6 @@
             this.supplierList = this.attributes.supplier;
             this.billTypeList = this.attributes.billType;
             this.transportNameList = this.attributes.transportName;
-
 
             this.billTypeViewList = this.attributes.billTypeView;
             this.transportNameViewList = this.attributes.transportNameView;
@@ -735,13 +723,12 @@
                 this.expenseDialog = true;
             },
             confirmBillReceive(data, k) {
-               
                 this.fieldsConfirm.id = data.id;
 
                 this.fieldsConfirm.head_code = data.expense_head;
                 this.fieldsConfirm.cost_center = data.cost_center;
                 this.fieldsConfirm.amount = data.amount;
-              
+
                 this.fieldsConfirm.receive_status = data.bill_receive_history.receive_status;
                 this.fieldsConfirm.status = data.bill_receive_history.status;
                 this.fieldsConfirm.index = k;

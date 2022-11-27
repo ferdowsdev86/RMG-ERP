@@ -111,12 +111,12 @@ class TestController extends Controller
             ->where('in_date', '<=', $endDate)
             ->whereIn('b.as_status',[2,5])
             ->where('b.as_status_date', '<=', $endDate)
-            ->whereIn('b.associate_id',['21L027056E'])
+            ->whereIn('b.associate_id',['22E119272N'])
             ->groupBy('a.as_id')
             ->pluck('in_date','associate_id');
             
             //return $data;
-            $data = ['19K106093N' =>  '2022-10-06'];
+            //$data = ['19K106093N' =>  '2022-10-06'];
             
             
             $leave = DB::table('hr_leave')

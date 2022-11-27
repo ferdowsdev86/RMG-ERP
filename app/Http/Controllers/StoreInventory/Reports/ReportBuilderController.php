@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\GateIn;
 use App\Models\BillTracking\Setup\BillType;
 use App\Exports\BillReceive\ReportBuilderExport;
+use App\Models\Merch\OrderBomCostingBooking;
 
 class ReportBuilderController extends Controller
 {
@@ -50,6 +51,12 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'fabric_inspection') {
                 $data = $this->fabric_inspection($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            }
+            elseif ($input['report_type'] == 'order_status') {
+                $data = $this->order_status($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -294,10 +301,106 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function order_status($input)
+    {
+        $getSupplier = supplier_by_id();
+        $getArticle = article_by_id();
+        $getUom = uom_by_id();
+        $getColor = material_color_by_id();
+        $items = item_by_id();
+
+        $order_id = (int)$input['order_id'];
+
+        $getOrderCosting = OrderBomCostingBooking::getOrderIdWiseOrderBOM($order_id);
+        $getOrderCosting = collect($getOrderCosting)->map(function($q)use($items, $getSupplier, $getUom, $getArticle, $getColor,$order_id){
+
+            $supplier = [];
+            if($q->mr_supplier_sup_id != null){
+                $supplier = (object)[];
+                $supplier->id = $q->mr_supplier_sup_id;
+                $supplier->text = $getSupplier[$q->mr_supplier_sup_id]->sup_name??'';
+            }
+            $article = [];
+            if($q->mr_article_id != null){
+                $article = (object)[];
+                $article->id = $q->mr_article_id;
+                $article->text = $getArticle[$q->mr_article_id]->art_name??'';
+            }
+            $unitOfMeasuremant = [];
+            if($q->uom != null){
+                $unitOfMeasuremant = (object)[];
+                $unitOfMeasuremant->id = collect($getUom)->where('measurement_name', $q->uom)->pluck('id')->first();
+                $unitOfMeasuremant->measurement_name = $q->uom;
+            }
+            $color = [];
+            if($q->clr_id != null){
+                $color = (object)[];
+                $color->id = $q->clr_id;
+                $color->text = $getColor[$q->clr_id]->clr_name??'';
+            }
+          
+             $q->qty = DB::table('mbm_store_inventory.st_inventory')
+             ->where('order_id',$order_id)
+             ->where('item_id',$q->mr_cat_item_id)
+             ->sum('qty');
+             $q->stock_qty = DB::table('mbm_store_inventory.st_inventory')
+             ->where('order_id',$order_id)
+             ->where('item_id',$q->mr_cat_item_id)
+             ->sum('stock_qty');
+             $q->remaining_qty = DB::table('mbm_store_inventory.st_inventory')
+             ->where('order_id',$order_id)
+             ->where('item_id',$q->mr_cat_item_id)
+             ->sum('remaining_qty');
+           
+            
+            $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
+            $q->supplier = $supplier;
+            $q->article = $article;
+            $q->color = $color;
+            $q->unit_of_measurement = $unitOfMeasuremant;
+            $extraQty = ($q->consumption * $q->extra_percent)/100;
+            $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+            $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
+            $q->required_qty = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
+            $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
+            $q->total_value = number_format((float)$q->precost_unit_price * $q->required_qty, 4, '.', '');
+
+            return $q;
+        });
+        
+        $data['fabrics'] = collect($getOrderCosting)->where('mcat_id', 1)->values();
+        $data['trims'] = collect($getOrderCosting)->whereNotIn('mcat_id', [1])->values();
+
+        $data['getBooking'] = DB::table('mr_booking as b')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'b.mr_cat_item_id', 'b.created_at', 'b.qty', 'b.booking_qty', 'b.req_qty')
+            ->where('b.order_id', (int)$input['order_id'])
+            ->orderBy('b.id', 'desc')
+            ->get()
+            ->keyBy('mr_cat_item_id');
+
+            return $data;
+    }
+
     public function invoice_list(Request $request)
     {
         $data =  GateIn::whereHas('inspection_master')->where('challan_no','LIKE',"%{$request->search_text}%")
         ->select('id','challan_no')->get();
+
+        return response()->json($data);
+    }
+
+    public function po_search(Request $request)
+    {
+        $data =DB::table('mr_purchase_order')->where('po_no','LIKE',"%{$request->search_text}%")
+        ->select('po_id','po_no')->get();
+
+        return response()->json($data);
+    }
+
+    public function order_search(Request $request)
+    {
+        $data =DB::table('mr_order_entry')->where('order_code','LIKE',"%{$request->search_text}%")
+        ->select('order_id','order_code')->get();
 
         return response()->json($data);
     }

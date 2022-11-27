@@ -295,13 +295,22 @@
                     </div>
                 </div>
             </div>
-            <!-- End :: Four Point Inspection Report -- >
+            <!-- End :: Four Point Inspection Report -->
             <!-- Start :: fabric_inspection -->
             <div v-else-if="fields.report_type === 'fabric_inspection'">
                 <Fabric_inspection_Report
                     :data="getData.data"
                     :fields="fields"
                 ></Fabric_inspection_Report>
+            </div>
+            <!-- End :: fabric_inspection -->
+
+            <!-- Start :: Order_status -->
+                <div v-else-if="fields.report_type === 'order_status'">
+                <Order_Status_Report
+                    :data="getData.data"
+                    :fields="fields"
+                ></Order_Status_Report>
             </div>
             <!-- End :: fabric_inspection -->
 
@@ -547,12 +556,14 @@
 
 import moment from "moment";
 import Fabric_inspection_Report from "./Fabric_inspection";
+import Order_Status_Report from "./Order_status";
 
 
 export default {
     name: "filterReport",
     components: {
-        Fabric_inspection_Report
+        Fabric_inspection_Report,
+        Order_Status_Report
     },
     data() {
         return {
@@ -627,7 +638,57 @@ export default {
     },
 
     methods: {
+        reportOrderStatus() {
+
+            $("html, body").animate(
+                {
+                    scrollTop: $("#report-section-container").offset().top,
+                },
+                2000
+            );
+
+            let self = this;
+            self.fields.export = "";
+            self.reportShow = true;
+            self.loader = true;
+
+            axios
+                .get("/store_inventory/reports/builder/data", {
+                    params: self.fields,
+                })
+                .then((response) => {
+                    self.resultData = [];
+                    if (response.data.type === "success") {
+                        setTimeout(function () {
+                            self.availableColumnChagne();
+                            self.getData = response.data;
+                            self.resultData = response.data.data;
+                            self.loader = false;
+                            self.dataCount = self.dataLimit;
+
+                            $(".app-loader").hide();
+
+                            if (
+                                self.staticReports.includes(
+                                    self.getData.input.report_type
+                                )
+                            ) {
+                                //Check report name exist
+                                $(".app-loader").hide();
+                            }
+                        }, 1000);
+                    } else {
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+           
+           
+        },
         reportPreview() {
+            
             $("html, body").animate(
                 {
                     scrollTop: $("#report-section-container").offset().top,
@@ -731,7 +792,15 @@ export default {
     },
     mounted() {
         this.loader = true;
-        this.reportPreview();
+        if(this.fields.report_type === 'order_status')
+        {
+            this.reportOrderStatus();
+        }
+        else
+        {
+            this.reportPreview();
+        }
+       
     },
 };
 </script>

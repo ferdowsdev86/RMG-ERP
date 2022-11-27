@@ -122,11 +122,10 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
+                                        <tr  v-if="booking.length == 0">
                                             <td
                                                 colspan="10"
                                                 style="text-align: center"
-                                                v-if="booking.length == 0"
                                             >
                                                 No Booking Data Found
                                             </td>

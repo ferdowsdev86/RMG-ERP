@@ -43510,12 +43510,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.supplier.text === 'undefined') {
+      if (this.newItem.supplier === null || typeof this.newItem.supplier.text === 'undefined') {
         $("#item-supplier").notify('Please Choose Supplier!', 'error');
         flag = 1;
       }
 
-      if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
+      if (this.newItem.unit_of_measurement === null || typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
       }
@@ -43548,12 +43548,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.upItem.supplier.text === 'undefined') {
+      if (this.upItem.supplier === null || typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
         flag = 1;
       }
 
-      if (typeof this.upItem.unit_of_measurement.measurement_name === 'undefined') {
+      if (this.upItem.unit_of_measurement === null || typeof this.upItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-update-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
       }
@@ -56776,12 +56776,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.supplier.text === 'undefined') {
+      if (this.newItem.supplier === null || typeof this.newItem.supplier.text === 'undefined') {
         $("#item-supplier").notify('Please Choose Supplier!', 'error');
         flag = 1;
       }
 
-      if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
+      if (this.newItem.unit_of_measurement === null || typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
       }
@@ -56806,12 +56806,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.upItem.supplier.text === 'undefined') {
+      if (this.upItem.supplier === null || typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
         flag = 1;
       }
 
-      if (typeof this.upItem.unit_of_measurement.measurement_name === 'undefined') {
+      if (this.upItem.unit_of_measurement === null || typeof this.upItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-update-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
       }
@@ -173636,7 +173636,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(fab))
       }
-    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.supplier.text) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.article.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.color.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_of_measurement.measurement_name) + " ")]), _vm._v(" "), _c("td", [_c("input", {
+    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.supplier !== null ? fab.supplier.text : "") + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.article !== null ? fab.article.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(fab.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(fab.color.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_of_measurement !== null ? fab.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -173777,7 +173777,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(trims))
       }
-    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.supplier.text) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.article.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.color.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_of_measurement.measurement_name) + " ")]), _vm._v(" "), _c("td", [_c("input", {
+    }), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.supplier !== null ? trims.supplier.text : "") + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.article !== null ? trims.article.text : "") + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" \n\t\t                                    \t\t" + _vm._s(trims.size) + "\n\t\t                                    \t\t"), _c("br"), _vm._v("\n\t\t                                    \t\t" + _vm._s(trims.color.text) + "\n\t\t                                    \t")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_of_measurement !== null ? trims.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -202612,7 +202612,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(fab))
       }
-    }), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.supplier.text) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.article.text) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_of_measurement.measurement_name) + " ")]), _vm._v(" "), _c("td", [_c("input", {
+    }), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.supplier !== null ? fab.supplier.text : "") + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.article !== null ? fab.article.text : "") + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(fab.unit_of_measurement !== null ? fab.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -202747,7 +202747,7 @@ var render = function render() {
       domProps: {
         innerHTML: _vm._s(_vm.dependsOn(trims))
       }
-    }), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.supplier.text) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.article.text) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_of_measurement.measurement_name) + " ")]), _vm._v(" "), _c("td", [_c("input", {
+    }), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.supplier !== null ? trims.supplier.text : "") + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.article !== null ? trims.article.text : "") + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_consumption) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(trims.unit_of_measurement !== null ? trims.unit_of_measurement.measurement_name : "") + " ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",

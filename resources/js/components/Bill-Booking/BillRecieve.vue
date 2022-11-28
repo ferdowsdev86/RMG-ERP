@@ -206,7 +206,7 @@
                 </v-app>
             </div>
         </div>
-        <!--Start ::  bill Receive modal -->
+        <!--Start ::  bill Receive Edit Modal -->
         <div class="modal fade apps-modal" id="billReceiveDialog" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height: auto; width: 65%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 300px;">
@@ -246,21 +246,25 @@
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
-                                <div class="col-6 pb-0" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required />
-                                        <label :for="'amount'">Amount</label>
-                                    </div>
-                                </div>
 
-                                <div class="col-6 pb-0" style="margin-bottom: 0px;">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.currency" :options="currencyList" label="value" :reduce="(currency) => currency.key" placeholder="Choose Currency..."></v-select>
-                                        <label :for="'currency'">Currency</label>
+                                <div class="col-6 pb-0 mt-2" style="margin-bottom: 0px;">
+                                    <div class="row">
+                                        <div class="col-md-8 form-group has-float-label has-required pr-0" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required style="border-right: 0 !important;border-radius: 5px 0 0 5px;" />
+                                            <label :for="'amount'">Amount</label>
+                                        </div>
+                                        <div class="col-md-4 form-group has-float-label has-required pl-0" style="margin-bottom: 0px;">
+                                            <v-select v-model="fields.currency" background-color="white" :options="currencyList" label="value" :reduce="(currency) => currency.key" style="border-radius: 0 5px 5px 0 !important; background-color: springgreen !important;"></v-select>
+                                        </div>
                                     </div>
+                                    
                                 </div>
-
+<!-- 
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
+                                    
+                                </div> -->
+
+                                <div class="col-6 pb-0 mt-2" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label">
                                         <input type="file" class="form-control" style="line-height: 17px; margin-bottom: 0px;" @change="onFileChange($event)" id="files" ref="files" multiple="multiple" />
                                         <label :for="'file_path'">File</label>
@@ -287,7 +291,6 @@
                                     </button>
                                 </div>
                             </div>
-                         
                         
                         </div>
                         <hr class="" />
@@ -304,7 +307,7 @@
                 </div>
             </div>
         </div>
-        <!--END ::  bill Receive modal -->
+        <!--END ::  bill Receive Edit modal -->
 
           
     <template>
@@ -496,7 +499,7 @@
                 totalDesserts: 0,
                 options: {},
                 filterTypeInput: "",
-                expenseDialog: false,
+               
                 enableExcel: false,
                 billReceiveDialog: false,
                 billReceiveHistoryDialog: false,
@@ -575,11 +578,21 @@
                         class: "custom-header",
                     },
                     {
+                        text: "Unit",
+                        value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "GRN No",
                         value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
+                        sortable: false,
                     },
                     {
                         text: "Bill Type",
@@ -599,18 +612,9 @@
                     {
                         text: "Cost Center",
                         value: "costcenter.hr_department_name",
-
                         align: "center",
                         filterable: true,
                         divider: true,
-                    },
-                    {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                       
                     },
                     {
                         text: "Amount",
@@ -1006,7 +1010,7 @@
         },
     };
 </script>
-<style>
+<style scoped>
     .v-tag-custom-style .vue-tags-input .ti-input {
         width: 102% !important;
         border-radius: 6px !important;
@@ -1037,4 +1041,5 @@
         height: 238px;
         overflow: auto;
     }
+   
 </style>

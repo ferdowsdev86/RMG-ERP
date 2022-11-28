@@ -179,16 +179,12 @@
                                         <label :for="'bill_receive_type'">Bill Type</label>
                                     </div>
                                 </div>
-
-                              
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="fields.supplier_id" :options="transportNameList" label="transport_name" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
-                               
-
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required />

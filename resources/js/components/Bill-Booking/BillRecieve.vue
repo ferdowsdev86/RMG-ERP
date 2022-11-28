@@ -31,10 +31,18 @@
                                         </template>
 
                                         <template #item.status="{ item }">
-                                            <a v-if="item.status == 0" class="iq-waves-effect" data-toggle="tooltip" data-placement="top" title="Initial Stage" data-original-title="Initial Stage" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-if="item.status == 0"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Initial Stage"
+                                                data-original-title="Initial Stage"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                      
+
                                             <a
                                                 v-if="item.status == 6"
                                                 class="iq-waves-effect"
@@ -46,7 +54,15 @@
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                            <a v-if="item.status == 7" class="iq-waves-effect" data-toggle="tooltip" data-placement="top" title="Approval Cancel" data-original-title="Approval Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-if="item.status == 7"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Approval Cancel"
+                                                data-original-title="Approval Cancel"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-times-circle text-red f-25"></i>
                                             </a>
                                             <a
@@ -60,7 +76,15 @@
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
                                             </a>
-                                            <a v-if="item.status == 9" class="iq-waves-effect" data-toggle="tooltip" data-placement="top" title="Grir pass Cancel" data-original-title="Grir pass Cancel" @click="billReceiveHistory(item, tableData.indexOf(item))">
+                                            <a
+                                                v-if="item.status == 9"
+                                                class="iq-waves-effect"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Grir pass Cancel"
+                                                data-original-title="Grir pass Cancel"
+                                                @click="billReceiveHistory(item, tableData.indexOf(item))"
+                                            >
                                                 <i class="las la-times-circle text-red f-25"></i>
                                             </a>
                                             <a
@@ -161,38 +185,38 @@
                     <v-dialog v-model="dialogDelete" max-width="500px">
                         <v-card>
                             <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px 15px;">
-                            <div class="container">
-                                <div class="row" v-for="(invoice_information,i) in fields.invoice_information" :key="i" >
-                                <div class="col ">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control"  :id="'invoice-'+i" v-model="invoice_information.invoice" placeholder="Invoice" autocomplete="off" required />
-                                       
-                                        <label  :for="'invoice-'+i">Invoice</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="date" class="form-control" :id="'invoice_date-'+i" v-model="invoice_information.invoice_date" placeholder="Invoice Date" autocomplete="off" required />
-                                        <label :for="'invoice_date-'+i">Invoice Date</label>
-                                    </div>
-                                </div>
-                                <div class="col-1">
-                                    <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeBillRecieveRow(i)">
-                                        <i class="ace-icon fa fa-trash"></i>
-                                    </button>
+                                <div class="modal-body" style="padding: 0px 15px;">
+                                    <div class="container">
+                                        <div class="row" v-for="(invoice_information,i) in fields.invoice_information" :key="i">
+                                            <div class="col">
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <input type="text" class="form-control" :id="'invoice-'+i" v-model="invoice_information.invoice" placeholder="Invoice" autocomplete="off" required />
 
-                                    <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addBillRecieveRow">
-                                        <i class="ace-icon fa fa-plus"></i>
-                                    </button>
+                                                    <label :for="'invoice-'+i">Invoice</label>
+                                                </div>
+                                            </div>
+                                            <div class="col">
+                                                <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <input type="date" class="form-control" :id="'invoice_date-'+i" v-model="invoice_information.invoice_date" placeholder="Invoice Date" autocomplete="off" required />
+                                                    <label :for="'invoice_date-'+i">Invoice Date</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-1">
+                                                <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeBillRecieveRow(i)">
+                                                    <i class="ace-icon fa fa-trash"></i>
+                                                </button>
+
+                                                <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addBillRecieveRow">
+                                                    <i class="ace-icon fa fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
-                        </div>
-                    </form>
+                                <div class="modal-footer text-right">
+                                    <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                                </div>
+                            </form>
                             <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.invoice}}?</v-card-title>
                             <v-card-actions>
                                 <v-spacer></v-spacer>
@@ -211,10 +235,10 @@
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height: auto; width: 65%; left: 15%; background: #fff; box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 300px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-4" >
+                    <div class="content-area p-4">
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ modalTitle }}</h5>
                         <hr />
-                        <div class="item_section modal-main-containers1" >
+                        <div class="item_section modal-main-containers1">
                             <div class="row">
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -229,7 +253,7 @@
                                         <label for="Truck No">Truck No (Multiple)</label>
                                     </div>
                                     <div class="form-group has-float-label v-tag-custom-style" v-else>
-                                        <vue-tags-input  v-model="com_invoice" :tags="commercial_invoice" @tags-changed="newTags => commercial_invoice = newTags" placeholder="Commercial Invoice" />
+                                        <vue-tags-input v-model="com_invoice" :tags="commercial_invoice" @tags-changed="newTags => commercial_invoice = newTags" placeholder="Commercial Invoice" />
                                         <!-- <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required /> -->
                                         <label for="commercial_invoice">Commercial Invoice (Multiple)</label>
                                     </div>
@@ -250,16 +274,22 @@
                                 <div class="col-6 pb-0 mt-2" style="margin-bottom: 0px;">
                                     <div class="row">
                                         <div class="col-md-8 form-group has-float-label has-required pr-0" style="margin-bottom: 0px;">
-                                            <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required style="border-right: 0 !important;border-radius: 5px 0 0 5px;" />
+                                            <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required style="border-right: 0 !important; border-radius: 5px 0 0 5px;" />
                                             <label :for="'amount'">Amount</label>
                                         </div>
                                         <div class="col-md-4 form-group has-float-label has-required pl-0" style="margin-bottom: 0px;">
-                                            <v-select v-model="fields.currency" background-color="white" :options="currencyList" label="value" :reduce="(currency) => currency.key" style="border-radius: 0 5px 5px 0 !important; background-color: springgreen !important;"></v-select>
+                                            <v-select
+                                                v-model="fields.currency"
+                                                background-color="white"
+                                                :options="currencyList"
+                                                label="value"
+                                                :reduce="(currency) => currency.key"
+                                                style="border-radius: 0 5px 5px 0 !important; background-color: springgreen !important;"
+                                            ></v-select>
                                         </div>
                                     </div>
-                                    
                                 </div>
-<!-- 
+                                <!-- 
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     
                                 </div> -->
@@ -286,12 +316,9 @@
                                     </li>
                                 </div>
                                 <div class="col-6" style="margin-top: 0px;">
-                                    <button type="button"  class="btn btn-sm btn-success text-white" @click="invoice">
-                                        Invoice<i class="ace-icon fa fa-plus"></i>
-                                    </button>
+                                    <button type="button" class="btn btn-sm btn-success text-white" @click="invoice">Invoice<i class="ace-icon fa fa-plus"></i></button>
                                 </div>
                             </div>
-                        
                         </div>
                         <hr class="" />
                         <div class="row">
@@ -309,54 +336,52 @@
         </div>
         <!--END ::  bill Receive Edit modal -->
 
-          
-    <template>
+        <template>
+            <!-- Start :: Invoice Modal -->
+            <div id="splTrack-modal" v-if="invoiceDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+                <div role="document" class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title text-primary">Invoice</h4>
+                        </div>
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 0px 15px;">
+                                <div class="container">
+                                    <div class="row" v-for="(invoice_information,i) in fields.invoice_information" :key="i">
+                                        <div class="col">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="text" class="form-control" :id="'invoice-'+i" v-model="invoice_information.invoice" placeholder="Invoice" autocomplete="off" required />
 
-         <!-- Start :: Invoice Modal -->
-        <div id="splTrack-modal" v-if="invoiceDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary">Invoice</h4>
+                                                <label :for="'invoice-'+i">Invoice</label>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                <input type="date" class="form-control" :id="'invoice_date-'+i" v-model="invoice_information.invoice_date" placeholder="Invoice Date" autocomplete="off" required />
+                                                <label :for="'invoice_date-'+i">Invoice Date</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-1">
+                                            <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeBillRecieveRow(i)">
+                                                <i class="ace-icon fa fa-trash"></i>
+                                            </button>
+
+                                            <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addBillRecieveRow">
+                                                <i class="ace-icon fa fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer text-right">
+                                <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                            </div>
+                        </form>
                     </div>
-                    <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px 15px;">
-                            <div class="container">
-                                <div class="row" v-for="(invoice_information,i) in fields.invoice_information" :key="i" >
-                                <div class="col ">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="text" class="form-control"  :id="'invoice-'+i" v-model="invoice_information.invoice" placeholder="Invoice" autocomplete="off" required />
-                                       
-                                        <label  :for="'invoice-'+i">Invoice</label>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <input type="date" class="form-control" :id="'invoice_date-'+i" v-model="invoice_information.invoice_date" placeholder="Invoice Date" autocomplete="off" required />
-                                        <label :for="'invoice_date-'+i">Invoice Date</label>
-                                    </div>
-                                </div>
-                                <div class="col-1">
-                                    <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeBillRecieveRow(i)">
-                                        <i class="ace-icon fa fa-trash"></i>
-                                    </button>
-
-                                    <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addBillRecieveRow">
-                                        <i class="ace-icon fa fa-plus"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer text-right">
-                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
-                        </div>
-                    </form>
                 </div>
             </div>
-        </div>
-        <!-- End :: Invoice Modal -->
-    </template>
+            <!-- End :: Invoice Modal -->
+        </template>
         <!-- Start :: Add Edit Modal -->
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
@@ -499,7 +524,7 @@
                 totalDesserts: 0,
                 options: {},
                 filterTypeInput: "",
-               
+
                 enableExcel: false,
                 billReceiveDialog: false,
                 billReceiveHistoryDialog: false,
@@ -507,9 +532,9 @@
                 dialog: false,
                 truck_no: [],
                 commercial_invoice: [],
-                truck: '',
-                com_invoice: '',
-                tags :[],
+                truck: "",
+                com_invoice: "",
+                tags: [],
                 supplierList: [],
                 dialogBranch: false,
                 permission: false,
@@ -524,13 +549,13 @@
                     to_date: "",
                 },
                 statusList: [
-                            { key: 1, value: "Yes" },
-                            { key: 0, value: "No" },
-                            ],
+                    { key: 1, value: "Yes" },
+                    { key: 0, value: "No" },
+                ],
                 currencyList: [
-                            { key: 0, value: "USD" },
-                            { key: 1, value: "TK" },
-                            ],
+                    { key: 0, value: "USD" },
+                    { key: 1, value: "TK" },
+                ],
                 fields: {
                     id: "",
                     invoice: "",
@@ -541,10 +566,12 @@
                     truck_no: "",
                     supplier_id: "",
                     unit_id: "",
+                    currency: "",
                     truck: "",
-                    invoice_information: [{ invoice:"",invoice_date: "" }],
+                    invoice_information: [{ invoice: "", invoice_date: "" }],
                 },
                 fieldsEdit: {
+                    id: "",
                     invoice: "",
                     bill_receive_type: "",
                     amount: "",
@@ -552,8 +579,10 @@
                     commercial_invoice: "",
                     truck_no: "",
                     supplier_id: "",
+                    unit_id: "",
+                    currency: "",
                     truck: "",
-                    invoice_information: [{ invoice:"",invoice_date: "" }],
+                    invoice_information: [{ invoice: "", invoice_date: "" }],
                 },
                 fieldsConfirm: {
                     id: "",
@@ -620,14 +649,14 @@
                         text: "Amount",
                         value: "amount",
                         align: "center",
-                       
+
                         divider: true,
                     },
                     {
                         text: "Status",
                         value: "status",
                         align: "center",
-                       
+
                         divider: true,
                     },
 
@@ -635,17 +664,17 @@
                         text: "Actions",
                         value: "actions",
                         align: "center",
-                       
+
                         divider: true,
                     },
                 ],
                 tableData: [],
                 billType: [],
                 transportNameList: [],
-                unitList:[]
+                unitList: [],
             };
         },
-     
+
         props: ["attributes"],
         created() {
             // this.tableData = this.attributes.billReceive;
@@ -726,12 +755,12 @@
                 this.billReceiveHistoryDialog = true;
                 this.billReceiveHistoryData = data.bill_receive_history;
             },
-            invoice(){
+            invoice() {
                 $("#billReceiveDialog").modal("hide");
-                this.invoiceDialog=true;
+                this.invoiceDialog = true;
             },
             addBillRecieveRow() {
-                this.fields.invoice_information.push({ invoice:"",invoice_date: "" });
+                this.fields.invoice_information.push({ invoice: "", invoice_date: "" });
             },
             removeBillRecieveRow(index) {
                 if (this.fields.invoice_information.length !== 1) {
@@ -760,7 +789,7 @@
                 this.confirmButton = false;
                 this.confirmDialog = false;
                 this.expenseDialog = false;
-                this.invoiceDialog=false;
+                this.invoiceDialog = false;
                 $("#billReceiveDialog").modal("show");
             },
             expenseCostChange() {
@@ -794,17 +823,18 @@
                     invoice: "",
                     bill_receive_type: "",
                     amount: "",
-                    unit_id: "",
                     remarks: "",
-                    truck_no: "",
                     commercial_invoice: "",
+                    truck_no: "",
                     supplier_id: "",
+                    unit_id: "",
+                    currency: "",
                     truck: "",
-                    invoice_information: [{ invoice:"",invoice_date: "" }],
+                    invoice_information: [{ invoice: "", invoice_date: "" }],
                 };
                 this.truck_no = [];
                 this.commercial_invoice = [];
-               
+
                 $("#billReceiveDialog").modal("show");
                 this.modalType = "Add";
                 this.modalTitle = `Bill Receive`;
@@ -861,14 +891,13 @@
 
                 this.fields.id = data.id;
                 this.fields.bill_receive_type = parseInt(data.bill_receive_type);
-                this.fields.unit_id= parseInt(data.unit_id);
+                this.fields.unit_id = parseInt(data.unit_id);
                 this.fields.amount = data.amount;
-                this.fields.invoice_information=[];
-                console.log('before',this.fields.invoice_information);
+                this.fields.invoice_information = [];
                 this.fields.invoice_information = data.invoice;
-                console.log('after',data.invoice);
                 this.truck_no = edit_truck_no;
                 this.fields.remarks = data.remarks;
+                this.fields.currency = parseInt(data.currency);
                 this.commercial_invoice = edit_commercial_invoice;
                 this.fields.supplier_id = parseInt(data.supplier_id);
                 this.fields.bill_receive_file = data.bill_receive_file;
@@ -880,10 +909,9 @@
             },
 
             update() {
-               
                 this.fields.truck_no = this.truck_no;
                 this.fields.commercial_invoice = this.commercial_invoice;
-                 console.log(this.fields.truck_no);
+                console.log(this.fields.truck_no);
                 try {
                     const config = {
                         headers: {
@@ -893,16 +921,12 @@
 
                     let formData = new FormData();
 
-                    if(this.inputField.files)
-                    {
-                    for (var i = 0; i < this.inputField.files.length; i++) 
-                    {
-                        let file = this.inputField.files[i];
+                    if (this.inputField.files) {
+                        for (var i = 0; i < this.inputField.files.length; i++) {
+                            let file = this.inputField.files[i];
 
-                        formData.append("files[" + i + "]", file);
-                    }
-                   
-
+                            formData.append("files[" + i + "]", file);
+                        }
                     }
 
                     formData.append("fields", JSON.stringify(this.fields));
@@ -923,6 +947,7 @@
                             this.filteredData[k].supplier_id = response.data.value.supplier_id;
                             this.filteredData[k].supplier = response.data.value.supplier;
                             this.filteredData[k].bill = response.data.value.bill;
+                            this.filteredData[k].currency = response.data.value.currency;
                             this.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
 
                             this.fields = {
@@ -930,21 +955,21 @@
                                 invoice: "",
                                 bill_receive_type: "",
                                 amount: "",
-                                unit_id: "",
                                 remarks: "",
-                                truck_no: "",
                                 commercial_invoice: "",
+                                truck_no: "",
                                 supplier_id: "",
+                                unit_id: "",
+                                currency: "",
                                 truck: "",
-                                invoice_information: [{ invoice:"",invoice_date: "" }],
-                                        };
+                                invoice_information: [{ invoice: "", invoice_date: "" }],
+                            };
                             this.inputField = {
                                 files: [],
-                                              };
+                            };
 
                             this.truck_no = [];
                             this.commercial_invoice = [];
-
 
                             this.billReceiveDialog = false;
                             $(".close").click();
@@ -958,54 +983,51 @@
             },
             journalReport() {},
             save(e) {
-                    this.fields.truck_no = this.truck_no;
-                    this.fields.commercial_invoice = this.commercial_invoice;
-                    const config = {
-                        headers: {
-                            "content-type": "multipart/form-data",
-                        },
-                    };
-                    let formData = new FormData();
-                    if(this.inputField.files)
-                    {
-                    for (var i = 0; i < this.inputField.files.length; i++) 
-                    {
+                this.fields.truck_no = this.truck_no;
+                this.fields.commercial_invoice = this.commercial_invoice;
+                const config = {
+                    headers: {
+                        "content-type": "multipart/form-data",
+                    },
+                };
+                let formData = new FormData();
+                if (this.inputField.files) {
+                    for (var i = 0; i < this.inputField.files.length; i++) {
                         let file = this.inputField.files[i];
 
                         formData.append("files[" + i + "]", file);
                     }
-                    }
-                
-                    formData.append("fields", JSON.stringify(this.fields));
-                    axios.post("bill-receive", formData, config).then((response) => {
-                        if (response.data.status === true) {
-                            this.filteredData.unshift(response.data.value);
-                            this.billReceiveDialog = false;
-                            $(".close").click();
-                            this.truck_no = [];
-                       this.commercial_invoice = [];
+                }
+
+                formData.append("fields", JSON.stringify(this.fields));
+                axios.post("bill-receive", formData, config).then((response) => {
+                    if (response.data.status === true) {
+                        this.filteredData.unshift(response.data.value);
+                        this.billReceiveDialog = false;
+                        $(".close").click();
+                        this.truck_no = [];
+                        this.commercial_invoice = [];
                         this.fields = {
                             id: "",
                             invoice: "",
                             bill_receive_type: "",
                             amount: "",
-                            unit_id: "",
                             remarks: "",
-                            truck_no: "",
                             commercial_invoice: "",
+                            truck_no: "",
                             supplier_id: "",
-                            files: [],
-                            truck: [],
-                            invoice_information: [{ invoice:"",invoice_date: "" }],
+                            unit_id: "",
+                            currency: "",
+                            truck: "",
+                            invoice_information: [{ invoice: "", invoice_date: "" }],
                         };
                         this.inputField = {
                             files: [],
                         };
-                        }
-                    
-                        $.notify(response.data.message, response.data.status === true ? "success" : "error");
-                    });
-              
+                    }
+
+                    $.notify(response.data.message, response.data.status === true ? "success" : "error");
+                });
             },
         },
     };
@@ -1041,5 +1063,4 @@
         height: 238px;
         overflow: auto;
     }
-   
 </style>

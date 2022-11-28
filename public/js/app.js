@@ -7497,8 +7497,8 @@ __webpack_require__.r(__webpack_exports__);
       dialog: false,
       truck_no: [],
       commercial_invoice: [],
-      truck: '',
-      com_invoice: '',
+      truck: "",
+      com_invoice: "",
       tags: [],
       supplierList: [],
       dialogBranch: false,
@@ -7537,6 +7537,7 @@ __webpack_require__.r(__webpack_exports__);
         truck_no: "",
         supplier_id: "",
         unit_id: "",
+        currency: "",
         truck: "",
         invoice_information: [{
           invoice: "",
@@ -7544,6 +7545,7 @@ __webpack_require__.r(__webpack_exports__);
         }]
       },
       fieldsEdit: {
+        id: "",
         invoice: "",
         bill_receive_type: "",
         amount: "",
@@ -7551,6 +7553,8 @@ __webpack_require__.r(__webpack_exports__);
         commercial_invoice: "",
         truck_no: "",
         supplier_id: "",
+        unit_id: "",
+        currency: "",
         truck: "",
         invoice_information: [{
           invoice: "",
@@ -7784,11 +7788,12 @@ __webpack_require__.r(__webpack_exports__);
         invoice: "",
         bill_receive_type: "",
         amount: "",
-        unit_id: "",
         remarks: "",
-        truck_no: "",
         commercial_invoice: "",
+        truck_no: "",
         supplier_id: "",
+        unit_id: "",
+        currency: "",
         truck: "",
         invoice_information: [{
           invoice: "",
@@ -7861,11 +7866,10 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.unit_id = parseInt(data.unit_id);
       this.fields.amount = data.amount;
       this.fields.invoice_information = [];
-      console.log('before', this.fields.invoice_information);
       this.fields.invoice_information = data.invoice;
-      console.log('after', data.invoice);
       this.truck_no = edit_truck_no;
       this.fields.remarks = data.remarks;
+      this.fields.currency = parseInt(data.currency);
       this.commercial_invoice = edit_commercial_invoice;
       this.fields.supplier_id = parseInt(data.supplier_id);
       this.fields.bill_receive_file = data.bill_receive_file;
@@ -7915,17 +7919,19 @@ __webpack_require__.r(__webpack_exports__);
             _this4.filteredData[k].supplier_id = response.data.value.supplier_id;
             _this4.filteredData[k].supplier = response.data.value.supplier;
             _this4.filteredData[k].bill = response.data.value.bill;
+            _this4.filteredData[k].currency = response.data.value.currency;
             _this4.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
             _this4.fields = {
               id: "",
               invoice: "",
               bill_receive_type: "",
               amount: "",
-              unit_id: "",
               remarks: "",
-              truck_no: "",
               commercial_invoice: "",
+              truck_no: "",
               supplier_id: "",
+              unit_id: "",
+              currency: "",
               truck: "",
               invoice_information: [{
                 invoice: "",
@@ -7981,13 +7987,13 @@ __webpack_require__.r(__webpack_exports__);
             invoice: "",
             bill_receive_type: "",
             amount: "",
-            unit_id: "",
             remarks: "",
-            truck_no: "",
             commercial_invoice: "",
+            truck_no: "",
             supplier_id: "",
-            files: [],
-            truck: [],
+            unit_id: "",
+            currency: "",
+            truck: "",
             invoice_information: [{
               invoice: "",
               invoice_date: ""
@@ -72472,7 +72478,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Bill Receive List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Bill Receive List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -72509,7 +72515,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
       key: "item.status",
@@ -73208,7 +73214,7 @@ var render = function render() {
     on: {
       click: _vm.invoice
     }
-  }, [_vm._v("\n                                        Invoice"), _c("i", {
+  }, [_vm._v("Invoice"), _c("i", {
     staticClass: "ace-icon fa fa-plus"
   })])])])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
     staticClass: "row"
@@ -73664,19 +73670,19 @@ var render = function render() {
       staticClass: "float-left mb-1 text-primary"
     }, [_c("b", {
       staticClass: "text-black"
-    }, [_vm._v("Bill Receive ")]), _vm._v(" "), _c("br"), _vm._v("\n                                                -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                            ")]) : _vm._e(), _vm._v(" "), history.receive_status == 1 ? _c("div", {
+    }, [_vm._v("Bill Receive ")]), _vm._v(" "), _c("br"), _vm._v("\n                                            -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), history.receive_status == 1 ? _c("div", {
       staticClass: "float-left mb-1 text-primary"
     }, [_c("b", {
       staticClass: "text-black"
-    }, [_vm._v("Audit ")]), _vm._v(" "), _c("br"), _vm._v("\n                                                -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                            ")]) : _vm._e(), _vm._v(" "), history.receive_status == 2 ? _c("div", {
+    }, [_vm._v("Audit ")]), _vm._v(" "), _c("br"), _vm._v("\n                                            -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), history.receive_status == 2 ? _c("div", {
       staticClass: "float-left mb-1 text-primary"
     }, [_c("b", {
       staticClass: "text-black"
-    }, [_vm._v("Finance ")]), _vm._v(" "), _c("br"), _vm._v("\n                                                -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                            ")]) : _vm._e(), _vm._v(" "), history.receive_status == 4 ? _c("div", {
+    }, [_vm._v("Finance ")]), _vm._v(" "), _c("br"), _vm._v("\n                                            -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), history.receive_status == 4 ? _c("div", {
       staticClass: "float-left mb-1 text-primary"
     }, [_c("b", {
       staticClass: "text-black"
-    }, [_vm._v("Bill Approval")]), _vm._v(" "), _c("br"), _vm._v("\n                                                -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                            ")]) : _vm._e(), _vm._v(" "), history.status == 0 && history.receive_status == 0 ? _c("small", {
+    }, [_vm._v("Bill Approval")]), _vm._v(" "), _c("br"), _vm._v("\n                                            -" + _vm._s(history.created_by != null ? _vm.getUser[history.created_by] : "") + "\n                                        ")]) : _vm._e(), _vm._v(" "), history.status == 0 && history.receive_status == 0 ? _c("small", {
       staticClass: "float-right mt-1 text-success"
     }, [_vm._v(_vm._s(history.date))]) : history.status == 4 || history.receive_status == 0 || history.status == 5 ? _c("small", {
       staticClass: "float-right mt-1 text-danger"
@@ -258700,7 +258706,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 

@@ -9,6 +9,7 @@ use DateTime;
 use stdClass;
 use DatePeriod;
 use DateInterval;
+use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
@@ -1677,8 +1678,11 @@ class ReportBuilderController extends Controller
         $toMonYear = date('Y-m', strtotime($toDate));
         $fromSMonYear = date('y-m', strtotime($fromDate));
         $toSMonYear = date('y-m', strtotime($toDate));
-        $unit = unit_by_id();
-        $buyer = buyer_by_id();
+        // $unit = unit_by_id();
+        $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        // $buyer = buyer_by_id();
+        $buyer =  DB::table('mr_buyer')->get()->keyBy('b_id')->toArray();
+        // dd($unit,$buyer );
 
         // capacity reservation
         $queryReservation = DB::table('mr_capacity_reservation')
@@ -1858,7 +1862,7 @@ class ReportBuilderController extends Controller
                 return collect($p)->groupBy('b_name', true);
             });
 
-        $bryShortCode = $buyer->pluck('b_id', 'b_shortname');
+        $bryShortCode = collect($buyer)->pluck('b_id', 'b_shortname');
         $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
             return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
                 return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {

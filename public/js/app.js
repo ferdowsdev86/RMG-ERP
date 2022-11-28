@@ -224013,35 +224013,7 @@ var render = function render() {
     attrs: {
       "for": "challan_no"
     }
-  }, [_vm._v("Order No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "order_status" ? _c("div", {
-    staticClass: "form-group has-float-label select-search-group capitalize has-required"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.po_list,
-      filterable: false,
-      label: "po_no",
-      reduce: function reduce(po) {
-        return po.po_id;
-      },
-      placeholder: "Type To Search PO No. ..."
-    },
-    on: {
-      search: _vm.onSearchPO
-    },
-    model: {
-      value: _vm.fields.po_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "po_id", $$v);
-      },
-      expression: "fields.po_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("Type To Search PO No.\n                                        ...")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "challan_no"
-    }
-  }, [_vm._v("PO No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "order_status" ? _c("div", {
+  }, [_vm._v("Order No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "order_status" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"

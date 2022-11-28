@@ -49997,57 +49997,60 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "file_no"
         }, {
           sl: 4,
-          name: "month"
+          name: "sales_contract_no"
         }, {
           sl: 5,
-          name: "year"
+          name: "month"
         }, {
           sl: 6,
-          name: "buyer"
+          name: "year"
         }, {
           sl: 7,
-          name: "brand"
+          name: "buyer"
         }, {
           sl: 8,
-          name: "style"
+          name: "brand"
         }, {
           sl: 9,
-          name: "style_ref_2"
+          name: "style"
         }, {
           sl: 10,
-          name: "season"
+          name: "style_ref_2"
         }, {
           sl: 11,
-          name: "order_qty"
+          name: "season"
         }, {
           sl: 12,
-          name: "ex_factory_date"
+          name: "order_qty"
         }, {
           sl: 13,
-          name: "pcd_date"
+          name: "ex_factory_date"
         }, {
           sl: 14,
-          name: "cm"
+          name: "pcd_date"
         }, {
           sl: 15,
-          name: "wash_cm"
+          name: "cm"
         }, {
           sl: 16,
-          name: "total_fob"
+          name: "wash_cm"
         }, {
           sl: 17,
-          name: "po_no"
+          name: "total_fob"
         }, {
           sl: 18,
-          name: "po_color"
+          name: "po_no"
         }, {
           sl: 19,
-          name: "po_ex_factory_date"
+          name: "po_color"
         }, {
           sl: 20,
-          name: "po_quantity"
+          name: "po_ex_factory_date"
         }, {
           sl: 21,
+          name: "po_quantity"
+        }, {
+          sl: 22,
           name: "total_po"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
@@ -193281,7 +193284,7 @@ var render = function render() {
   }, [_vm._m(13), _vm._v(" "), _c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(14)]) : [_vm._l(_vm.resultData, function (item, itemIndex) {
     return [item.poList.length === 0 ? [_c("tr", {
       key: itemIndex
-    }, [_c("td", [_vm._v("\n                                                        " + _vm._s(item.unit) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.file_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.month) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.year))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.buyer) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.brand) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.style) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.season) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.ex_factory_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.pcd_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.wash_cm) + "\n                                                    ")]), _vm._v(" "), _c("td", [item.wash_type ? _c("p", {
+    }, [_c("td", [_vm._v("\n                                                        " + _vm._s(item.unit) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.file_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.sales_contract_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.month) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.year))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.buyer) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.brand) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.style) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.season) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.ex_factory_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.pcd_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.wash_cm) + "\n                                                    ")]), _vm._v(" "), _c("td", [item.wash_type ? _c("p", {
       staticClass: "text-success",
       staticStyle: {
         cursor: "pointer"
@@ -193298,7 +193301,7 @@ var render = function render() {
       }
     }) : _vm._e()])] : _vm._e(), _vm._v(" "), _vm._l(item.poList, function (po, index) {
       return _c("tr", {
-        key: po.id
+        key: po.id + "_" + index + "_" + itemIndex
       }, [index == 0 ? _c("td", {
         attrs: {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
@@ -193312,6 +193315,10 @@ var render = function render() {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
         }
       }, [_vm._v("\n                                                        " + _vm._s(item.file_no) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), index == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.poList.length > 0 ? item.poList.length : 1
+        }
+      }, [_vm._v("\n                                                        " + _vm._s(item.sales_contract_no) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), index == 0 ? _c("td", {
         attrs: {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
         }
@@ -194258,7 +194265,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("thead", [_c("th", [_vm._v("Unit")]), _vm._v(" "), _c("th", [_vm._v("Order No")]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("th", [_vm._v("Month")]), _vm._v(" "), _c("th", [_vm._v("Year")]), _vm._v(" "), _c("th", [_vm._v("Buyer")]), _vm._v(" "), _c("th", [_vm._v("Brand")]), _vm._v(" "), _c("th", [_vm._v("Style")]), _vm._v(" "), _c("th", [_vm._v("Season")]), _vm._v(" "), _c("th", [_vm._v("Order Quantity")]), _vm._v(" "), _c("th", [_vm._v("Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Pcd Date")]), _vm._v(" "), _c("th", [_vm._v("CM")]), _vm._v(" "), _c("th", [_vm._v("Wash CM")]), _vm._v(" "), _c("th", [_vm._v("Wash Type")]), _vm._v(" "), _c("th", [_vm._v("Total FOB")]), _vm._v(" "), _c("th", [_vm._v("Po Number")]), _vm._v(" "), _c("th", [_vm._v("Po Color")]), _vm._v(" "), _c("th", [_vm._v("Po Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Po Quantity")]), _vm._v(" "), _c("th", [_vm._v("Total Po")])]);
+  return _c("thead", [_c("th", [_vm._v("Unit")]), _vm._v(" "), _c("th", [_vm._v("Order No")]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("th", [_vm._v("Sales Contract No")]), _vm._v(" "), _c("th", [_vm._v("Month")]), _vm._v(" "), _c("th", [_vm._v("Year")]), _vm._v(" "), _c("th", [_vm._v("Buyer")]), _vm._v(" "), _c("th", [_vm._v("Brand")]), _vm._v(" "), _c("th", [_vm._v("Style")]), _vm._v(" "), _c("th", [_vm._v("Season")]), _vm._v(" "), _c("th", [_vm._v("Order Quantity")]), _vm._v(" "), _c("th", [_vm._v("Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Pcd Date")]), _vm._v(" "), _c("th", [_vm._v("CM")]), _vm._v(" "), _c("th", [_vm._v("Wash CM")]), _vm._v(" "), _c("th", [_vm._v("Wash Type")]), _vm._v(" "), _c("th", [_vm._v("Total FOB")]), _vm._v(" "), _c("th", [_vm._v("Po Number")]), _vm._v(" "), _c("th", [_vm._v("Po Color")]), _vm._v(" "), _c("th", [_vm._v("Po Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Po Quantity")]), _vm._v(" "), _c("th", [_vm._v("Total Po")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class GRIRPassModel extends Model
 {
-	protected $table ='bt_grir_pass';
+	protected $table ='mbm_bt.bt_grir_pass';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

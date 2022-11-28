@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BtInvoice extends Model
 {
-	protected $table = 'bt_invoice';
+	protected $table = 'mbm_bt.bt_invoice';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

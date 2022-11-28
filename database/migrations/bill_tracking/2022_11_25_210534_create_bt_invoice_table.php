@@ -13,7 +13,9 @@ class CreateBtInvoiceTable extends Migration
      */
     public function up()
     {
-        Schema::create('bt_invoice', function (Blueprint $table) {
+        if(!Schema::hasTable('mbm_bt.bt_invoice'))
+        {
+        Schema::create('mbm_bt.bt_invoice', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('bill_recieve_id')->nullable();
             $table->string('invoice_no')->nullable();
@@ -22,6 +24,7 @@ class CreateBtInvoiceTable extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+         }
     }
 
     /**
@@ -31,6 +34,6 @@ class CreateBtInvoiceTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bt_invoice');
+        Schema::dropIfExists('mbm_bt.bt_invoice');
     }
 }

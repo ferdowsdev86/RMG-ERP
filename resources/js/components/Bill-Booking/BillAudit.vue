@@ -407,24 +407,15 @@
                         divider: true,
                     },
                     {
-                        text: "Bill Date",
-                        value: "bill_of_date",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
                         text: "Amount",
                         value: "amount",
                         align: "center",
-                        filterable: true,
                         divider: true,
                     },
                     {
                         text: "Status",
                         value: "status",
                         align: "center",
-                        filterable: true,
                         divider: true,
                     },
 
@@ -432,7 +423,6 @@
                         text: "Actions",
                         value: "actions",
                         align: "center",
-                        sortable: false,
                         divider: true,
                     },
                 ],

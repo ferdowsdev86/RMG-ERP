@@ -294,7 +294,7 @@ class AbsentPresentListController extends Controller
         $q->holidays = [];
         $q->last_present = isset($getAtt[$asId])?last(array_keys($getAtt[$asId])):'';
         $empGenerate = $rosterGeneral[$associate]??[];
-        $empHoliday = isset($getHoliday[$q->as_unit_id])?array_diff($getHoliday[$q->as_unit_id], $empGenerate):'';
+        $empHoliday = isset($getHoliday[$q->as_unit_id])?array_diff($getHoliday[$q->as_unit_id], $empGenerate):[];
 
         foreach($dates as $key => $dt){
           $date = $dt->format('Y-m-d');

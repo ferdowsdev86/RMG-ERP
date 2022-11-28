@@ -68,6 +68,9 @@ class StyleService
             // style techpack
            $this->styleMultiTechpack($request->techpack, $stlId);
 
+           // oracle data inset
+           $this->styleOrcStore($stlId);
+
             DB::commit();
 
             $data['message'] = "Style Successfully Created";
@@ -76,6 +79,7 @@ class StyleService
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
+            dd($data);
             return $data;
         }
     }
@@ -811,5 +815,98 @@ class StyleService
 
         return 'success';
 
+    }
+
+    public function styleOrcStore($stlId)
+    {
+        try {
+            $style = DB::table('mr_style as a')
+                ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+                            WHEN b.b_shortname = 'H&M' THEN 'HNM'
+                            WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
+                ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+                ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
+                ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
+                ->where('a.stl_id', $stlId)
+                ->first();
+            // $style->INPUTDT = date('Y-m-d', strtotime($style->INPUTDT));
+            $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
+            $styleInfo = DB::connection('oracle')
+                    ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+
+            $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
+            $style->AUTO_CODE = date('y').$autoCode;
+            $style = (array)$style;
+            // dd($style);
+            DB::connection('oracle')
+                ->table('style_information')
+                ->updateOrInsert(
+                    [
+                        'ERP_ID' => $style['ERP_ID']
+                    ],
+                    $style
+                );
+            return "success";
+        } catch (\Exception $e) {
+            // DB::table('error')->
+            DB::table('error')->insert(['msg'=> 'Oracle Style Create/Update issue '.$stlId.' '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function styleOrcMultiStore()
+    {
+        try {
+            $getStyle = DB::table('mr_style as a')
+                ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+                            WHEN b.b_shortname = 'H&M' THEN 'HNM'
+                            WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
+                ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+                ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
+                ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
+                // ->where('a.stl_id', $stlId)
+                ->get();
+            $getStyle = collect($getStyle)->map(function($q){
+                $q->PRODUCT_ID = str_pad(($q->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
+                return $q;
+            });
+
+            $oracleStyle = DB::connection('oracle')
+                ->table('style_information')
+                ->whereNotNull('erp_id')
+                ->get()
+                ->keyBy('erp_id');
+            // dd($oracleStyle);
+            $newStyle = [];
+            foreach ($getStyle as $key => $style) {
+                if(!isset($oracleStyle[$style->ERP_ID])){
+                    $newStyle[] = $style;
+
+                    $styleInfo = DB::connection('oracle')
+                    ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+
+                    $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
+                    $style->AUTO_CODE = date('y').$autoCode;
+                    $style = (array)$style;
+                    // dd($style);
+                    DB::connection('oracle')
+                        ->table('style_information')
+                        ->updateOrInsert(
+                            [
+                                'ERP_ID' => $style['ERP_ID']
+                            ],
+                            $style
+                        );
+                }
+            }
+            // dd($newStyle);
+            return "success";
+        } catch (\Exception $e) {
+            // DB::table('error')->
+            DB::table('error')->insert(['msg'=> 'Oracle Style Create/Update issue '.$stlId.' '.$e->getMessage()]);
+            return $e->getMessage();
+        }
     }
 }

@@ -192,6 +192,25 @@ class TrackingBookingController extends Controller
      
     }
 
+    public function demurageBill(Request $request)
+    {
+        $demurageAmount["type"] = "error";
+        try {
+            DB::table('tracking_booking')
+            ->where('id',$request->id)
+            ->update(['demurage_amount' => $request->demurageAmount]);
+            $demurageAmount["value"] = TrackingBooking::with('export_unit','production_unit')
+            ->findOrFail($request->id);
+            $demurageAmount["type"] = "success";
+            $demurageAmount["message"] = "Demurrage Amount Update";
+            return response($demurageAmount);
+        } catch (\Exception $e) {
+            $demurageAmount["message"] = $e->getMessage();
+            return response($demurageAmount);
+        }
+    
+      
+    }
    
 
 

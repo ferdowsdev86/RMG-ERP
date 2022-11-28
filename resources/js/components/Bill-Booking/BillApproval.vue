@@ -189,16 +189,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_receive_type == '1'">
-                                        <vue-tags-input v-model="fields.truck" :tags="tags" @tags-changed="newTags => tags = newTags" placeholder="Truck No" disabled />
-                                        <label for="Truck No">Truck No</label>
-                                    </div>
-                                    <div class="form-group has-float-label v-tag-custom-style" v-else>
-                                        <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required disabled />
-                                        <label for="commercial_invoice">Commercial Invoice</label>
-                                    </div>
-                                </div>
+                              
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="fields.supplier_id" :options="transportNameList" label="transport_name" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
@@ -273,8 +264,24 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm ">
                                     <tbody>
+                                         <tr>
+                                            <th class="text-center">
+                                             Invoice  
+                                            </th>
+                                            <th class="text-center">
+                                             Date  
+                                            </th>
+                                        </tr>
+                                        <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice}}
+                                            </td>
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice_date}}
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
                                         </tr>
@@ -285,20 +292,6 @@
                                                     <a :href="file.file_path" class="link-success" target="_blank">{{file.file_name}}</a>
                                                     <br />
                                                 </li>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="3">
-                                             Invoice Information  
-                                            </td>
-
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                             Invoice  
-                                            </td>
-                                            <td>
-                                             Date  
                                             </td>
                                         </tr>
                                     </tbody>
@@ -330,7 +323,7 @@
                 loading: true,
                 totalDesserts: 0,
                 options: {},
-                expenseDialog: false,
+               
                 billReceiveDialog: false,
 
                 dialogDelete: false,
@@ -383,11 +376,21 @@
                         class: "custom-header",
                     },
                     {
+                        text: "Unit",
+                        value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "GRN No",
                         value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
+                        sortable: false,
                     },
                     {
                         text: "Bill Type",
@@ -420,14 +423,6 @@
                         //   width: "20%",
                         filterable: true,
                         divider: true,
-                    },
-                    {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
                     },
                     {
                         text: "Amount",
@@ -516,7 +511,7 @@
                 this.billReceiveDialog = true;
                 $("#billReceiveDialog").modal("show");
                 this.modalType = "Update";
-                this.modalTitle = `Edit Tracking Booking`;
+                this.modalTitle = `Edit`;
             },
             getDataLoad() {
                 this.loading = true;
@@ -595,12 +590,13 @@
                 for (let i = 0; i < Object.values(data.truck_no).length; i++) {
                     edit_truck_no.push(data.truck_no[i].truck_no);
                 }
-                this.fieldsEdit.invoice = data.invoice;
+             
                 this.fieldsEdit.commercial_invoice = data.commercial_invoice;
                 this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
                 this.fieldsEdit.amount = data.amount;
                 this.fieldsEdit.truck_no = edit_truck_no.toString();
                 this.fieldsEdit.remarks = data.remarks;
+                this.fieldsEdit.invoice = data.invoice;
                 this.fieldsEdit.bill_receive_file = data.bill_receive_file;
                 this.fieldsEdit.supplier = parseInt(data.supplier_id);
                 this.viewDialog = true;

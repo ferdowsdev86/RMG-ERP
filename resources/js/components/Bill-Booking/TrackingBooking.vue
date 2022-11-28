@@ -24,6 +24,10 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) +1 }}
                                         </template>
+                                        <template #item.amount="{ item }">
+                                            <a class="btn btn-xs btn-link" @click="demurageAmount(item, tableData.indexOf(item))">{{item.amount?item.amount:''}}</a>
+                                            
+                                        </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editTrackingBooking(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-danger text-white" @click="deleteTrackingBooking(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
@@ -52,6 +56,37 @@
                 </v-app>
             </div>
         </div>
+
+         <!-- Start :: Expense Dialog Modal -->
+         <div id="splTrack-modal" v-if="demurageAmountDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Demurage Amount</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                        <input type="text" class="form-control"  placeholder="demurage amount" v-model="demurageData.demurageAmount"  autocomplete="off"/>
+                                        <label >Demurage Amount</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer text-right">
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-success btn-sm" @click="demurageAmountChange">Confirm</a>
+
+                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="closeButton">Close</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Expense Dialog Modal -->
 
         <!-- Tracking Booking modal -->
         <div id="right_modal_item" v-if="trackingBookingDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
@@ -232,6 +267,7 @@
                 trackingBookingDialog: false,
                 dialogDelete: false,
                 dialog: false,
+                demurageAmountDialog: false,
                 previousInfomation: [],
                 dialogBranch: false,
                 permission: false,
@@ -250,6 +286,10 @@
                     destination: "",
                     amount: "",
                     remarks: "",
+                },
+                demurageData:{
+                    id: "",
+                    demurageAmount: "",
                 },
                 search: "",
                 headers: [
@@ -337,6 +377,14 @@
                         divider: true,
                     },
                     {
+                        text: "Demurage",
+                        value: "demurage_amount",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Amount",
                         value: "amount",
                         align: "center",
@@ -382,6 +430,34 @@
             },
         },
         methods: {
+            demurageAmountChange() {
+                axios.post("tracking-booking/demurage-bill", this.demurageData).then((response) => {
+                    if (response.data.type === "success") 
+                    {
+                        this.filteredData[this.demurageData.index].demurage_amount = response.data.value.demurage_amount;
+                       
+                        $.notify(response.data.message, response.data.type === "success" ? "success" : "error");
+                        this.demurageAmountDialog=false;
+                      
+                        this.demurageData = {
+                                id: "",
+                                demurageAmount: ""
+                            };
+                    }
+
+                          
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
+              
+            },
+            demurageAmount(data,k) {
+                this.demurageData.id = data.id;
+                this.demurageData.index = k;
+                this.demurageData.demurageAmount = data.demurage_amount;
+                this.demurageAmountDialog=true;
+            },
             filterName(item) {
                 return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
             },
@@ -511,6 +587,9 @@
             resetRow(data, key) {
                 data.booking_date = null;
                 data.vehicle_sl = null;
+            },
+            closeButton() {
+                this.demurageAmountDialog = false;
             },
             vehicle_sl(data, key) {
                 var dataF = Object.values(this.fields.tracking_booking);

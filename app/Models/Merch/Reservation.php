@@ -4,13 +4,18 @@ namespace App\Models\Merch;
 
 use App\Models\Merch\Reservation;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
 
 class Reservation extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_capacity_reservation';
     protected $fillable = ['hr_unit_id', 'b_id', 'res_month', 'res_year', 'prd_type_id', 'res_quantity', 'res_sah', 'res_sewing_smv', 'res_status'];
     public $timestamps= false;
+    protected static $logAttributes = ['hr_unit_id', 'b_id', 'res_month', 'res_year', 'prd_type_id', 'res_quantity', 'res_sah', 'res_sewing_smv'];
+    protected static $logName = 'reservation';
+    protected static $logOnlyDirty = true;
 
     public static function getReservationIdWiseReservation($rId)
     {

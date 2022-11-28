@@ -1375,7 +1375,8 @@ class ProformaInvoiceController extends Controller
         $piDetails = $data['piDetails'];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
 
-        $greige_order_qty = $piDetails->first()->greige_order_qty??'';
+		$greige_order_qty = collect($piDetails)->unique('order_code')->sum('greige_order_qty');
+
         $reportType = $data['reportType'];
 		// dd($reportType);
         $getTex = thread_tex_by_id();
@@ -1601,17 +1602,17 @@ class ProformaInvoiceController extends Controller
             switch ($reportType) {
                 case 'Fabric':
 
-                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
+                    $reportDetails = view('merch.pi.get_fabric_pi_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom','pIMaster'))->render();
                     break;
                 case 'Zipper':
-                        $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','zipper_uom'))->render();
+                        $reportDetails = view('merch.pi.get_pi_zipper_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','brandList','getSeason','color','buyer_id','article','export','greige_order_qty','zipper_uom','pIMaster'))->render();
                     break;
                 case 'Thread':
-                    $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand'))->render();
+                    $reportDetails = view('merch.pi.get_pi_thread_report', compact('piDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','brandList','getSeason','color','buyer_id','article','greige_order_qty','thread_brand','pIMaster'))->render();
                     break;
                 default:
                      //Others
-                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom'))->render();
+                     $reportDetails = view('merch.pi.get_pi_others_report', compact('piDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','brandList','getSeason','color','buyer_id','article','greige_order_qty','pi_uom_id','uom','pIMaster'))->render();
             }
 
 
@@ -1805,7 +1806,7 @@ class ProformaInvoiceController extends Controller
         $uniquePi = array_unique(collect($piDetails)->sortBy('order_code')->pluck('order_code')->toArray());
 		// dd($piDetails);
         $orderQty = collect($piDetails)->sortBy('order_code')->pluck('greige_order_qty')->toArray();
-
+		
         $data['piMaster'] = $pIMaster;
         $data['piDetails'] = $piDetails;
         $data['reportType'] = $reportType;

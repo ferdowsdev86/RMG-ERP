@@ -72,7 +72,7 @@
                                 </v-select>
                                 <label for="challan_no">Order No.</label>
                             </div>
-                            <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
+                            <!-- <div v-if="fields.report_type === 'order_status'" class="form-group has-float-label select-search-group capitalize has-required">
                                 <v-select v-model="fields.po_id"
                                     :options="po_list"
                                     :filterable="false"
@@ -85,7 +85,7 @@
                                         ...</template>
                                 </v-select>
                                 <label for="challan_no">PO No.</label>
-                            </div>
+                            </div> -->
 
                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'order_status'">
                                 <div class="col">

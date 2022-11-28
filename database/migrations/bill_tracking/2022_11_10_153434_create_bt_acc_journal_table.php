@@ -13,7 +13,9 @@ class CreateBtAccJournalTable extends Migration
      */
     public function up()
     {
-        Schema::create('bt_acc_journal', function (Blueprint $table) {
+        if(!Schema::hasTable('mbm_bt.bt_acc_journal'))
+        {
+        Schema::create('mbm_bt.bt_acc_journal', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('bill_recieve_id')->nullable();
             $table->date('date')->nullable();
@@ -27,6 +29,7 @@ class CreateBtAccJournalTable extends Migration
             $table->timestamps();
         });
     }
+    }
 
     /**
      * Reverse the migrations.
@@ -35,6 +38,6 @@ class CreateBtAccJournalTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bt_acc_journal');
+        Schema::dropIfExists('mbm_bt.bt_acc_journal');
     }
 }

@@ -179,30 +179,12 @@
                                         <label :for="'bill_receive_type'">Bill Type</label>
                                     </div>
                                 </div>
-
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_receive_type == '1'">
-                                        <vue-tags-input v-model="fields.truck" :tags="tags" @tags-changed="newTags => tags = newTags" placeholder="Truck No" disabled />
-                                        <label for="Truck No">Truck No</label>
-                                    </div>
-                                    <div class="form-group has-float-label v-tag-custom-style" v-else>
-                                        <input type="text" class="form-control" :id="'commercial_invoice'" v-model="fields.commercial_invoice" placeholder="Commercial Invoice" autocomplete="off" required disabled />
-                                        <label for="commercial_invoice">Commercial Invoice</label>
-                                    </div>
-                                </div>
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select v-model="fields.supplier_id" :options="transportNameList" label="transport_name" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
-                                <div class="col-6 pb-0">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;" disabled>
-                                        <input type="text" class="form-control" :id="'invoice'" v-model="fields.invoice" placeholder="Invoice" autocomplete="off" required disabled />
-                                        <label :for="'invoice'">Invoice</label>
-                                    </div>
-                                </div>
-
                                 <div class="col-6 pb-0" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" :id="'amount'" v-model="fields.amount" placeholder="Amount" autocomplete="off" required />
@@ -240,6 +222,8 @@
             </div>
         </div>
 
+         
+
         <!-- Start :: View Dialog Modal -->
         <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
@@ -250,14 +234,13 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm text-center">
+                                <table class="table table-bordered table-sm text-center border border-dark">
                                     <thead>
                                         <tr>
                                             <th scope="col">Bill Type</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
+                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1 ||fieldsEdit.bill_receive_type == 2 ||fieldsEdit.bill_receive_type == 3">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                            <th scope="col">Invoice</th>
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
@@ -267,14 +250,29 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                            <td>{{ fieldsEdit.invoice }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm ">
                                     <tbody>
+                                         <tr>
+                                            <th class="text-center">
+                                             Invoice  
+                                            </th>
+                                            <th class="text-center">
+                                             Date  
+                                            </th>
+                                        </tr>
+                                        <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice}}
+                                            </td>
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice_date}}
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
                                         </tr>
@@ -287,6 +285,9 @@
                                                 </li>
                                             </td>
                                         </tr>
+                                     
+                                       
+                                     
                                     </tbody>
                                 </table>
                             </div>
@@ -313,7 +314,7 @@
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
-                expenseDialog: false,
+             
                 options: {},
                 billAuditDialog: false,
 
@@ -367,13 +368,22 @@
                         class: "custom-header",
                     },
                     {
+                        text: "Unit",
+                        value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "GRN No",
                         value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
+                        sortable: false,
                     },
-
                     {
                         text: "Bill Type",
                         value: "bill.bill_type",
@@ -382,15 +392,6 @@
                         divider: true,
                         sortable: false,
                     },
-                    {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
-
                     {
                         text: "Expense Head",
                         value: "acc_head.head_name",
@@ -406,24 +407,15 @@
                         divider: true,
                     },
                     {
-                        text: "Bill Date",
-                        value: "bill_of_date",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                    },
-                    {
                         text: "Amount",
                         value: "amount",
                         align: "center",
-                        filterable: true,
                         divider: true,
                     },
                     {
                         text: "Status",
                         value: "status",
                         align: "center",
-                        filterable: true,
                         divider: true,
                     },
 
@@ -431,7 +423,6 @@
                         text: "Actions",
                         value: "actions",
                         align: "center",
-                        sortable: false,
                         divider: true,
                     },
                 ],
@@ -498,7 +489,7 @@
                 this.billReceiveDialog = true;
                 $("#billReceiveDialog").modal("show");
                 this.modalType = "Update";
-                this.modalTitle = `Edit Tracking Booking`;
+                this.modalTitle = `Edit`;
             },
             expenseCostChange() {
                 axios.patch("/bill-receive/expenseCostChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {

@@ -266,7 +266,19 @@ class AbsentPresentListController extends Controller
     $getHoliday = $this->getHolidayData($startDate, $endDate);
 
     // holiday roster
-    $rosterHoliday = $this->getRosterHolidayData($startDate, $endDate);
+    $getRoster = $this->getRosterHolidayData($startDate, $endDate);
+    
+    $rosterGeneral = collect($getRoster)->where('remarks', 'General')
+      ->groupBy('as_id', true)
+      ->map(function($q){
+          return $q->sortBy('date')->pluck('date');
+      })->toArray();
+
+    $rosterHoliday = collect($getRoster)->whereIn('remarks', ['Holiday', 'OT'])
+      ->groupBy('as_id', true)
+      ->map(function($q){
+          return $q->sortBy('date')->pluck('date');
+      })->toArray();
     $additionColumn = [];
     $startDate = new \DateTime($startDate);
     $endDate = new \DateTime($endDate);
@@ -275,12 +287,15 @@ class AbsentPresentListController extends Controller
     $dates = new DatePeriod($startDate, $interval, $endDate);
     
     // data
-    $empData = collect($getEmployee)->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $dates){
+    $empData = collect($getEmployee)->map(function($q) use ($getAtt, $getLeave, $getHoliday, $rosterHoliday, $rosterGeneral, $dates){
         $asId = $q->as_id;
         $associate = $q->associate_id;
         $q->absenteeism = [];
         $q->holidays = [];
         $q->last_present = isset($getAtt[$asId])?last(array_keys($getAtt[$asId])):'';
+        $empGenerate = $rosterGeneral[$associate]??[];
+        $empHoliday = isset($getHoliday[$q->as_unit_id])?array_diff($getHoliday[$q->as_unit_id], $empGenerate):[];
+
         foreach($dates as $key => $dt){
           $date = $dt->format('Y-m-d');
           // check att/holiday/leave/absent
@@ -292,7 +307,7 @@ class AbsentPresentListController extends Controller
                 continue;
             }else if(isset($rosterHoliday[$associate]) && in_array($date, $rosterHoliday[$associate])){
                 $q->holidays[] = $date;
-            }else if($q->shift_roaster_status == 0 && isset($getHoliday[$q->as_unit_id]) && in_array($date, $getHoliday[$q->as_unit_id])){
+            }else if($q->shift_roaster_status == 0 && in_array($date, $empHoliday)){
                 $q->holidays[] = $date;
             }else{
               // $q->absenteeism[] = date('d/m', strtotime($date));
@@ -746,14 +761,13 @@ class AbsentPresentListController extends Controller
 
   public function getRosterHolidayData($startDate, $endDate)
   {
-      $getRosterHoliday = DB::table('holiday_roaster')
-          ->select('as_id', 'date')
+      return DB::table('holiday_roaster')
+          ->select('as_id', 'date', 'remarks')
           ->whereBetween('date', [$startDate, $endDate])
-          ->whereIn('remarks', ['Holiday', 'OT'])
-          ->get()
-          ->groupBy('as_id', true);
-      return collect($getRosterHoliday)->map(function($q){
-          return $q->sortBy('date')->pluck('date');
-      })->toArray();
+          // ->whereIn('remarks', ['Holiday', 'OT', 'General'])
+          ->get();
+      // return collect($getRosterHoliday)->map(function($q){
+      //     return $q->sortBy('date')->pluck('date');
+      // })->toArray();
   }
 }

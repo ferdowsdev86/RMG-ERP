@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BillReceiveFile extends Model
 {
-	protected $table = 'bill_receive_file';
+	protected $table = 'mbm_bt.bill_receive_file';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

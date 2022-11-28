@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BillTrackingTruck extends Model
 {
-	protected $table = 'bill_tracking_truck';
+	protected $table = 'mbm_bt.bill_tracking_truck';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

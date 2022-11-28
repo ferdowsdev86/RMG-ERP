@@ -13,7 +13,9 @@ class CreateBillReceiveTable extends Migration
      */
     public function up()
     {
-        Schema::create('bill_receive', function (Blueprint $table) {
+        if(!Schema::hasTable('mbm_bt.bill_receive'))
+        {
+        Schema::create('mbm_bt.bill_receive', function (Blueprint $table) {
             $table->id();
             $table->string('invoice')->nullable();
             $table->string('bill_receive_type')->nullable();
@@ -26,6 +28,7 @@ class CreateBillReceiveTable extends Migration
             $table->timestamps();
         });
     }
+    }
 
     /**
      * Reverse the migrations.
@@ -34,6 +37,6 @@ class CreateBillReceiveTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bill_receive');
+        Schema::dropIfExists('mbm_bt.bill_receive');
     }
 }

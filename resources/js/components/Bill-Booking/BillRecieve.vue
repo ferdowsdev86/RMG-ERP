@@ -649,14 +649,12 @@
                         text: "Amount",
                         value: "amount",
                         align: "center",
-
                         divider: true,
                     },
                     {
                         text: "Status",
                         value: "status",
                         align: "center",
-
                         divider: true,
                     },
 
@@ -664,7 +662,6 @@
                         text: "Actions",
                         value: "actions",
                         align: "center",
-
                         divider: true,
                     },
                 ],

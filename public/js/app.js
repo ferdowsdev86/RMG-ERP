@@ -6439,7 +6439,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       align: "center",
       sortable: false,
       value: "index",
-      //   width: "7%",
       divider: true,
       "class": "custom-header"
     }, {
@@ -6461,7 +6460,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       text: "Bill Type",
       value: "bill.bill_type",
       align: "center",
-      //   width: "25%",
       filterable: true,
       divider: true,
       sortable: false
@@ -6478,32 +6476,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       filterable: true,
       divider: true
     }, {
-      text: "Bill Date",
-      value: "bill_of_date",
-      align: "center",
-      //   width: "20%",
-      filterable: true,
-      divider: true
-    }, {
       text: "Amount",
       value: "amount",
       align: "center",
-      //   width: "25%",
-      filterable: true,
       divider: true
     }, {
       text: "Status",
       value: "status",
       align: "center",
-      //   width: "25%",
-      filterable: true,
       divider: true
     }, {
       text: "Actions",
       value: "actions",
-      //   width: "25%",
       align: "center",
-      sortable: false,
       divider: true
     }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "unitList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
@@ -6880,28 +6865,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       filterable: true,
       divider: true
     }, {
-      text: "Bill Date",
-      value: "bill_of_date",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
       text: "Amount",
       value: "amount",
       align: "center",
-      filterable: true,
       divider: true
     }, {
       text: "Status",
       value: "status",
       align: "center",
-      filterable: true,
       divider: true
     }, {
       text: "Actions",
       value: "actions",
       align: "center",
-      sortable: false,
       divider: true
     }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "supplierList", []), _defineProperty(_ref, "billTypeList", []), _defineProperty(_ref, "transportNameList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
@@ -7237,6 +7213,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       divider: true,
       sortable: false
     }, {
+      text: "Bill Type",
+      value: "bill.bill_type",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
       text: "Expense Head",
       value: "expense_head",
       align: "center",
@@ -7248,13 +7231,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       align: "center",
       filterable: true,
       divider: true
-    }, {
-      text: "Bill Type",
-      value: "bill.bill_type",
-      align: "center",
-      filterable: true,
-      divider: true,
-      sortable: false
     }, {
       text: "Bill Date",
       value: "bill_of_date",

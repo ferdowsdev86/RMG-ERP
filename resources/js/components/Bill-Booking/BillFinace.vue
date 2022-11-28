@@ -328,6 +328,14 @@
                         sortable: false,
                     },
                     {
+                        text: "Bill Type",
+                        value: "bill.bill_type",
+                        align: "center",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "Expense Head",
                         value: "expense_head",
                         align: "center",
@@ -340,14 +348,6 @@
                         align: "center",
                         filterable: true,
                         divider: true,
-                    },
-                    {
-                        text: "Bill Type",
-                        value: "bill.bill_type",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
                     },
                     {
                         text: "Bill Date",
@@ -364,6 +364,7 @@
                         filterable: true,
                         divider: true,
                     },
+
                     {
                         text: "Status",
                         value: "status",

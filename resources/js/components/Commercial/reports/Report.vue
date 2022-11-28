@@ -944,6 +944,16 @@
                                             >
                                                 {{ reportName }} Report
                                             </h4>
+                                            <h6
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                Report Print Date & Time: {{getData.data_time}}
+                                            </h6>
                                         </div>
                                     </div>
                                 </div>
@@ -960,7 +970,7 @@
                                             <template v-else>
                                                 <template v-for="(bank, bankey) in resultData.banks">
                                                     <tr :key="bankey">
-                                                        <td colspan="24" style="background-color: #6c757d !important;color:white;" class="border-black"><b>{{bank.name}}</b></td>
+                                                        <td colspan="24" style="background-color: #089bab !important;color:white;background:linear-gradient(to right,#089bab 0,#0db5c8 100%)!important;" class="border-black"><b>{{bank.name}}</b></td>
                                                     </tr>
                                                     <tr :key="bankey+'1'">
                                                         <td style="text-align:center;"><b>Unit</b></td>

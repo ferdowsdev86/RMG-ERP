@@ -73,9 +73,9 @@
 		                                    	</td>
 		                                    	<td v-html="dependsOn(fab)"></td>
 		                                    	<td> 
-		                                    		{{ fab.supplier.text }}
+		                                    		{{ fab.supplier !==null?fab.supplier.text:'' }}
 		                                    		<br>
-		                                    		{{ fab.article.text }}
+		                                    		{{ fab.article !==null?fab.article.text:'' }}
 		                                    	</td>
 		                                    	<td> 
 		                                    		{{ fab.size }}
@@ -83,7 +83,7 @@
 		                                    		{{ fab.color.text }}
 		                                    	</td>
 		                                    	<td> {{ fab.unit_consumption }} </td>
-		                                    	<td> {{ fab.unit_of_measurement.measurement_name }} </td>
+		                                    	<td> {{ fab.unit_of_measurement !==null?fab.unit_of_measurement.measurement_name:'' }} </td>
 		                                    	<td> <input type="number" v-model="fab.precost_unit_price" step="any" class="form-control" @input="calPriceValue(k, 'fabric_bom')" readonly> </td>
 		                                    	<td> {{ fab.total }} </td>
 		                                    </tr>
@@ -123,9 +123,9 @@
 		                                    	</td>
 		                                    	<td v-html="dependsOn(trims)"></td>
 		                                    	<td> 
-		                                    		{{ trims.supplier.text }}
+		                                    		{{ trims.supplier !==null?trims.supplier.text:'' }}
 		                                    		<br>
-		                                    		{{ trims.article.text }}
+		                                    		{{ trims.article !==null?trims.article.text:'' }}
 		                                    	</td>
 		                                    	<td> 
 		                                    		{{ trims.size }}
@@ -133,7 +133,7 @@
 		                                    		{{ trims.color.text }}
 		                                    	</td>
 		                                    	<td> {{ trims.unit_consumption }} </td>
-		                                    	<td> {{ trims.unit_of_measurement.measurement_name }} </td>
+		                                    	<td> {{ trims.unit_of_measurement !==null?trims.unit_of_measurement.measurement_name:'' }} </td>
 		                                    	<td> <input type="number" v-model="trims.precost_unit_price" class="form-control" step="any" @input="calPriceValue(k, 'trims_bom')" readonly> </td>
 		                                    	<td> {{ trims.total }} </td>
 		                                    </tr>
@@ -1090,12 +1090,12 @@
 	        		$("#bom_item").notify('Item Not Found!', 'error');
 	        		flag = 1;
 	        	}
-	        	if(typeof this.newItem.supplier.text === 'undefined'){
+	        	if(this.newItem.supplier === null || typeof this.newItem.supplier.text === 'undefined'){
 	        		$("#item-supplier").notify('Please Choose Supplier!', 'error');
 	        		flag = 1;
 	        	}
 	        	
-	        	if(typeof this.newItem.unit_of_measurement.measurement_name === 'undefined'){
+	        	if(this.newItem.unit_of_measurement === null || typeof this.newItem.unit_of_measurement.measurement_name === 'undefined'){
 	        		$("#item-uom").notify('Please Choose UOM!', 'error');
 	        		flag = 1;
 	        	}
@@ -1122,12 +1122,12 @@
 	        		$("#bom_item").notify('Item Not Found!', 'error');
 	        		flag = 1;
 	        	}
-	        	if(typeof this.upItem.supplier.text === 'undefined'){
+	        	if(this.upItem.supplier === null || typeof this.upItem.supplier.text === 'undefined'){
 	        		$("#item-update-supplier").notify('Please Choose Supplier!', 'error');
 	        		flag = 1;
 	        	}
 	        	
-	        	if(typeof this.upItem.unit_of_measurement.measurement_name === 'undefined'){
+	        	if(this.upItem.unit_of_measurement === null || typeof this.upItem.unit_of_measurement.measurement_name === 'undefined'){
 	        		$("#item-update-uom").notify('Please Choose UOM!', 'error');
 	        		flag = 1;
 	        	}

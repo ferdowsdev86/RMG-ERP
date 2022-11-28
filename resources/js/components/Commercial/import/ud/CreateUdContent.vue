@@ -130,6 +130,8 @@
                         >
                             <thead>
                             <tr>
+                                <th style="vertical-align: middle" width="10%">Contact No</th>
+                                <th style="vertical-align: middle" width="10%">Contact Value</th>
                                 <th style="vertical-align: middle" width="10%">Order No</th>
                                 <th style="vertical-align: middle" width="10%">PI No</th>
                                 <th style="vertical-align: middle" width="10%">Category</th>
@@ -146,6 +148,8 @@
                             </thead>
                             <tbody>
                             <tr v-for="(item, k) in piInfo" v-bind:key="k">
+                                <td>{{item.contract_no}}</td>
+                                <td>{{item.contact_value}}</td>
                                 <td>{{item.order_code}}</td>
                                 <td>{{item.pi_no}}</td>
                                 <td>

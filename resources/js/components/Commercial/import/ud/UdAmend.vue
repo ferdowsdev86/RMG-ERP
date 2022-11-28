@@ -59,7 +59,7 @@
             </div>
           </div>
           <div class="col-3">
-            <div class="form-group has-float-label">
+            <!-- <div class="form-group has-float-label">
               <input
                 type="text"
                 id="lc_no"
@@ -71,7 +71,7 @@
                 readonly
               />
               <label for="lc_no"> Lc NO </label>
-            </div>
+            </div> -->
             <div class="form-group has-float-label">
               <input
                 type="text"
@@ -83,6 +83,20 @@
               />
               <label for="ud_file_no"> File No </label>
             </div>
+            <div class="form-group has-float-label">
+              <v-select
+                  v-model="fields.lc"
+                  :options="btbMaster"
+                  label="lc_number"
+                  :reduce="(lc_number) => lc_number.id"
+                  placeholder="Select Lc No"
+                  multiple
+              >
+                  
+              </v-select>
+              <label for="lc"> Lc No </label>
+              </div>
+            
           </div>
           <div class="col-md-3">
             <div class="row">
@@ -163,20 +177,27 @@
             >
               <thead>
                 <tr>
+                  <th style="vertical-align: middle" width="10%">Contact No</th>
+                  <th style="vertical-align: middle" width="10%">Contact Value</th>
+                  <th style="vertical-align: middle" width="10%">Order No</th>
                   <th style="vertical-align: middle" width="10%">PI No</th>
                     <th style="vertical-align: middle" width="10%">Category</th>
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
                     <th style="vertical-align: middle" width="10%">Consumption</th>
                     <th style="vertical-align: middle" width="10%">Unit Price</th>
-                    <th style="vertical-align: middle" width="10%">Value</th>
+                    <th style="vertical-align: middle" width="10%">Pi Value</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(item, k) in fields.items" v-bind:key="k">
+                  <td>{{item.contract_no}}</td>
+                  <td>{{item.contact_value}}</td>
+                  <td>{{item.order_code}}</td>
                   <td>{{item.pi_no}}</td>
                   <td>
                     {{ item.mcat_name }}
@@ -185,18 +206,33 @@
                   <td>{{ item.sup_name }}</td>
                   <td>{{item.order_delivery_date}}</td>
                   <td>{{item.measurement_name}}</td>
+                  <td> 
+                      <input
+                          type="text"
+                          v-model="item.req_garment_qty"
+                          class="form-control"
+                          autocomplete="off"
+                          required
+                          @input="uniqueItemsOnChange()"
+                      
+                      />
+                    </td> 
                   <td>{{ item.total_pi_qty }}</td>
-                  <td>{{item.consumption}}</td>                  
+                  <td> 
+                    <input
+                        type="text"
+                        v-model="item.consumption"
+                        class="form-control"
+                        
+                        autocomplete="off"
+                        required
+                    />
+                  </td>                    
                   <td>{{ item.pi_unit_price }}</td>
                   <td>{{ item.total_pi_value }}</td>
                 </tr>
               </tbody>
-              <tfoot>
-                <th colspan="9"><b>Total :</b></th>
-                <th>
-                  {{ calculateTotalQty(fields.items) }}
-                </th>
-              </tfoot>
+
             </table>
           </div>
         </div>
@@ -349,35 +385,26 @@
               >
                 <thead>
                   <tr>
+                    <th style="vertical-align: middle" width="1%">
+                      &nbsp;
+                    </th>
+                    <th style="vertical-align: middle" width="10%">Order No</th>
                     <th style="vertical-align: middle" width="10%">PI No</th>
                     <th style="vertical-align: middle" width="10%">Category</th>
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
                     <th style="vertical-align: middle" width="10%">Consumption</th>
                     <th style="vertical-align: middle" width="10%">Unit Price</th>
                     <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="2%">
-                      &nbsp; &nbsp;
-                    </th>
+                    
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(item, k) in piData" v-bind:key="k">
-                    <td>{{item.pi_no}}</td>
-                  <td>
-                    {{ item.mcat_name }}
-                  </td>
-                  <td>{{ item.item_name }}</td>
-                  <td>{{ item.sup_name }}</td>
-                  <td>{{item.order_delivery_date}}</td>
-                  <td>{{item.measurement_name}}</td>
-                  <td>{{ item.total_pi_qty }}</td>
-                  <td>{{item.consumption}}</td>                  
-                  <td>{{ item.pi_unit_price }}</td>
-                  <td>{{ item.total_pi_value }}</td>
                     <td class="">
                       <div
                         class="
@@ -398,6 +425,21 @@
                         ></label>
                       </div>
                     </td>
+                    <td>{{item.order_code}}</td>
+                    <td>{{item.pi_no}}</td>
+                  <td>
+                    {{ item.mcat_name }}
+                  </td>
+                  <td>{{ item.item_name }}</td>
+                  <td>{{ item.sup_name }}</td>
+                  <td>{{item.order_delivery_date}}</td>
+                  <td>{{item.measurement_name}}</td>
+                  <td>{{ item.req_garment_qty }}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{item.consumption }}</td>
+                  <td>{{ item.pi_unit_price }}</td>
+                  <td>{{ item.total_pi_value }}</td>
+                    
                   </tr>
                 </tbody>
               </table>
@@ -435,9 +477,9 @@ export default {
     return {
       fields: {
         file_id: "",
-        btb_master_id: "",
         file_no: "",
         lc_no: "",
+        lc:"",
         ud_id: "",
         ud_no: "",
         garment_qty: "",
@@ -454,6 +496,7 @@ export default {
       amendMentData: [],
       files: [],
       btbMaster: [],
+      btb_master_id: [],
       saveButton: false,
     };
   },
@@ -462,21 +505,21 @@ export default {
     this.fields.file_no = this.files.filter((file) => {
       return file.id === parseInt(this.fields.file_id);
     })[0].file_no;
-    this.fields.lc_no = this.btbMaster.filter((btb) => {
-      return btb.id === parseInt(this.fields.btb_master_id);
-    })[0].lc_number;
+   
   },
   created() {
     this.fields.ud_no = this.data.ud.ud_no;
     this.fields.file_id = this.data.ud.cm_file_id;
-    this.fields.btb_master_id = this.data.ud.btb_master_id;
+    this.btb_master_id = this.data.btb_master_id;
     this.fields.remarks = this.data.ud.remarks;
     this.fields.ud_date = this.data.ud.ud_date;
     this.fields.garment_qty = this.data.ud.garment_qty;
     this.fields.ud_id = this.data.ud.id;
-    this.fields.ud_amend_id = this.data.amend_0_id.id;
+    this.fields.ud_amend_id = this.data.last_amend_id;
+    this.fields.lc = this.data.btb_master_id;
     this.files = this.data.file_no;
-    this.btbMaster = this.data.btb_master;
+    this.btbMaster = this.data.BTBMaster;
+    this.fields.lc_no = this.data.btb_lc_no[0].lc_number;
     this.amendMentData = this.data;
     console.log(this.data);
   },
@@ -485,11 +528,20 @@ export default {
   methods: {
     searchItem() {
       this.saveButton = false;
-      axios
-        .get(`/commercial/import/ud/get_pi_info/${this.fields.file_id}`)
+      
+      axios({
+              url: '/commercial/import/ud/get_pi_info_amend',
+              method: 'post',
+              data: {
+                  btb_master_id:this.btb_master_id,
+                  last_amand_id: this.fields.ud_amend_id,
+                }
+
+            })
+        
         .then((response) => {
           this.piData = response.data.pi_data;
-          // console.log(this.piData);
+          console.log(this.piData);
         })
         .catch((error) => {
           console.log(error);
@@ -501,6 +553,7 @@ export default {
     selectItem() {
       if (this.checkedItems.length > 0) {
         this.fields.items = this.checkedItems;
+        this.uniqueItemsOnChange();
         $("#piItemInfoModal").modal("hide");
       }
     },
@@ -511,6 +564,7 @@ export default {
             .post("/commercial/import/ud/amendment", this.fields)
 
             .then((response) => {
+              console.log(response.data);
               if (response.data.type === "success") {
                 this.fields.items = [];
                 this.fields.checkedItems = [];
@@ -529,19 +583,30 @@ export default {
       
     },
 
-    calculateTotalQty: function (values) {
-      var pi_qty = 0;
-      if (typeof values !== "undefined") {
-        pi_qty = values.reduce((acc, val) => {
-          return acc + parseInt(val.total_pi_qty);
-        }, 0);
-      } else {
-        pi_qty = parseInt(0);
-      }
+    uniqueItemsOnChange () {
+            var checkque_items = [...new Set(this.fields.items.map(x => x.order_id))];
+            var checkque_items = checkque_items.map(order_id => this.fields.items.find(x => x.order_id === order_id));
+            var unique_items = checkque_items.map(function (item) {
+                return {
+                order_id: item.order_id,
+                order_qty: item.req_garment_qty
+                }; 
+            })
 
-      this.fields.ud_amend_qty = pi_qty;
-      return pi_qty;
-    },
+            this.calculateGarmentQty(unique_items );
+
+
+        },
+
+        calculateGarmentQty(unique_items){
+            var totalGermentQty = unique_items.reduce((acc, ele) => {
+            return acc + parseInt(ele.order_qty);
+            }, 0);
+
+            this.fields.garment_qty = totalGermentQty;
+        },
+
+   
     calculateAmendQty: function (values) {
       var amend_qty = values.reduce((acc, val) => {
         return acc + parseInt(val.total_pi_qty);

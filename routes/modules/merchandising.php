@@ -269,7 +269,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 * Search
 *--------------------------------------------------------------
 */
-    Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], function(){
+Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], function(){
 	Route::get('ajax-item-search', 'AjaxSearchController@item');
 	Route::get('ajax-bom-item-search', 'AjaxSearchController@bomItem');
 	Route::get('quick-item-search', 'AjaxSearchController@quickItemSearch');

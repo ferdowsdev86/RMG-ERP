@@ -224,7 +224,7 @@
                             </div>
                         </div>
 
-						 <div class="row" id="printArea">
+						 <div class="row" >
                         <div class="col-12">{!! $pIMasterInformation !!}</div>
                         <div class="col-12">{!! $reportDetails !!}</div>
                         </div>
@@ -234,6 +234,9 @@
                             <h6 class="p-3" style="font-size: 14px !important; font-weight:700 !important;">Remarks: {{$pIMaster->first()->remarks}}</h6>
                         </div>
                         @endif
+                        <div class="row">
+                            <div class="col-12">{!! $supplierTerms !!}</div>
+                        </div>
                     </div>
                 </div>
             </div>

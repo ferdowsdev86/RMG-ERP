@@ -25,8 +25,12 @@ class BillFinaceController extends Controller
         if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
-        $data['billType'] = $billType->pluck("bill_type", "id");
-        $data['transportName'] = TransportName::pluck("transport_name", "id");
+        $data['billType'] = $billType->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['transportName'] = TransportName::get();
+      
+        $data['billTypeView'] = $billType->pluck("bill_type", "id");
+        $data['transportNameView'] = TransportName::pluck("transport_name", "id");
         $data['department'] = collect(department_by_id())->values();
         $data['accountHead'] = AccountHead::get();
         $data['billReceive'] = [];

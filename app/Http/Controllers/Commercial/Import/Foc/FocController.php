@@ -24,38 +24,37 @@ class FocController extends Controller
 
         $data['foc_list'] = DB::table('mbmcomm.import_foc AS a')
             ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
-            ->leftJoin('cm_file as f','a.file_id','=','f.id')
-            ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
+            ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
+            ->leftJoin('cm_sales_contract as sc', 'a.sales_contract_id', '=', 'sc.id')
             ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
-            ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
+            ->leftJoin('mr_supplier as s', 'a.supplier_sup_id', '=', 's.sup_id')
             ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             ->orderByDesc('a.id')
             ->get();
 
-        $data['items'] = DB::table('mr_material_category')->select('mcat_id as id','mcat_name as item_name')->get();
-        $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id','hr_unit_short_name as unit_name')->get();
-        $data['suppliers'] = DB::table('mr_supplier')->select('sup_id','sup_name')->get();
-        $data['currencies'] = DB::table('currencies')->select('id','currency_name')->get();
+        $data['items'] = DB::table('mr_material_category')->select('mcat_id as id', 'mcat_name as item_name')->get();
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as unit_name')->get();
+        $data['suppliers'] = DB::table('mr_supplier')->select('sup_id', 'sup_name')->get();
+        $data['currencies'] = DB::table('currencies')->select('id', 'currency_name')->get();
         $data['shipping_modes'] = DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get();
         $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
         $data['current_date'] = date('Y-m-d');
         $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
-        $data['portList']= Port::select('port_name', 'id')->get();
+        $data['portList'] = Port::select('port_name', 'id')->get();
         return view('commercial/import/foc/index', compact('data'));
-
     }
 
     public function file_list(string $search_text)
     {
         $files = DB::table('cm_file as f')
-        ->select('f.id','f.file_no','f.hr_unit as unit_id','u.hr_unit_short_name as unit_name')
-        ->leftJoin('hr_unit as u','f.hr_unit','u.hr_unit_id')
-        ->where('f.file_no',"LIKE","%{$search_text}%")
-        ->where('status',1)
-        ->whereNull('f.close_date')
-        ->orderBy('f.file_no','asc')
-        ->get();
+            ->select('f.id', 'f.file_no', 'f.hr_unit as unit_id', 'u.hr_unit_short_name as unit_name')
+            ->leftJoin('hr_unit as u', 'f.hr_unit', 'u.hr_unit_id')
+            ->where('f.file_no', "LIKE", "%{$search_text}%")
+            ->where('status', 1)
+            ->whereNull('f.close_date')
+            ->orderBy('f.file_no', 'asc')
+            ->get();
 
         // DB::table('cm_file')
         // ->where('file_no',"LIKE","%{$search_text}%")
@@ -69,26 +68,26 @@ class FocController extends Controller
     public function edit_file_wise_sales_contract_list(int $file_id, int $foc_id)
     {
         $data = json_decode($this->file_wise_sales_contract_list($file_id)->getContent());
-        $salseContractId = collect($data->sc_list)->first()->id??null;
-        $booking_list = $this->get_booking_list($salseContractId)['value']??null;
+        $salseContractId = collect($data->sc_list)->first()->id ?? null;
+        $booking_list = $this->get_booking_list($salseContractId)['value'] ?? null;
 
         $import_foc_booking = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $foc_id)->get();
         $import_foc_booking_details = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $foc_id)->get();
 
-        collect($booking_list)->map(function($q) use($import_foc_booking, $import_foc_booking_details){
+        collect($booking_list)->map(function ($q) use ($import_foc_booking, $import_foc_booking_details) {
             $imp_booking = $import_foc_booking->where('mr_booking_id', $q->id)->first();
             $q->import_foc_booking_id = null;
-            if($imp_booking){
+            if ($imp_booking) {
                 $q->checked = true;
                 $q->import_foc_booking_id = $imp_booking->id;
                 $q->import_qty = $imp_booking->import_qty;
             }
 
-            if(isset($q->fab_detail)){
-                $q->fab_detail = collect($q->fab_detail)->map(function($r) use($import_foc_booking_details){
+            if (isset($q->fab_detail)) {
+                $q->fab_detail = collect($q->fab_detail)->map(function ($r) use ($import_foc_booking_details) {
                     $imp_booking_details = $import_foc_booking_details->where('mr_booking_details_id', $r->id)->first();
                     $r->import_foc_booking_details_id = null;
-                    if($imp_booking_details){
+                    if ($imp_booking_details) {
                         $r->checked = true;
                         $r->import_foc_booking_details_id = $imp_booking_details->id;
                         $r->import_qty = $imp_booking_details->import_qty;
@@ -99,18 +98,18 @@ class FocController extends Controller
             return $q;
         });
         $data->booking_list = $booking_list;
-        
+
         return response()->json($data);
     }
 
     public function file_wise_sales_contract_list(int $file_id)
     {
         $sales_contracts = DB::table('cm_sales_contract')
-        ->where('file_no_id',$file_id)
-        ->select('id','lc_contract_no')
-        ->get();
+            ->where('file_no_id', $file_id)
+            ->select('id', 'lc_contract_no')
+            ->get();
         $data = (object)[];
-        $data->invoice_no = date('ymdHi').rand(11,99);
+        $data->invoice_no = date('ymdHi') . rand(11, 99);
         $data->invoice_date = date('Y-m-d');
         $data->sc_list = $sales_contracts;
         return response()->json($data);
@@ -123,87 +122,84 @@ class FocController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->validated());
-            $collection = collect($request->validated())->merge(['created_by'=>auth()->user()->id,'created_at'=>date('Y-m-d H:i:s')])->all();
+            $collection = collect($request->validated())->merge(['created_by' => auth()->user()->id, 'created_at' => date('Y-m-d H:i:s')])->all();
             $import_foc = ImportFoc::create($collection);
-            if($import_foc)
-            {
+            if ($import_foc) {
 
-                foreach($request->booking_data as $booking_data){
-                    if($booking_data['checked']==null||$booking_data['checked']==false){
+                foreach ($request->booking_data as $booking_data) {
+                    if ($booking_data['checked'] == null || $booking_data['checked'] == false) {
                         continue;
                     }
                     $import_foc_booking_id = DB::table('mbmcomm.import_foc_booking')->insertGetId([
                         'import_foc_id' => $import_foc->id,
-                        'mr_booking_id' => $booking_data['id']??null,
-                        'mr_booking_no' => $booking_data['mr_booking_id']??null,
-                        'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id']??null,
-                        'booking_type' => $booking_data['booking_type']??null,
-                        'mr_cat_item_id' => $booking_data['mr_cat_item_id']??null,
-                        'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id']??null,
-                        'mr_material_color_id' => $booking_data['mr_material_color_id']??null,
-                        'size' => $booking_data['size']??null,
-                        'qty' => $booking_data['qty']??null,
-                        'booking_qty' => $booking_data['booking_qty']??null,
-                        'booking_value' => $booking_data['booking_value']??null,
-                        'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id']??null,
-                        'delivery_date' => $booking_data['delivery_date']??null,
-                        'order_id' => $booking_data['order_id']??null,
-                        'currency' => $booking_data['currency']??null,
-                        'booking_unit_price' => $booking_data['booking_unit_price']??null,
-                        'art_id' => $booking_data['art_id']??null,
-                        'tex_count' => $booking_data['tex_count']??null,
-                        'description' => $booking_data['description']??null,
-                        'booking_consumption' => $booking_data['booking_consumption']??null,
-                        'depends_on' => $booking_data['depends_on']??null,
-                        'import_qty' => $booking_data['import_qty']??null,
+                        'mr_booking_id' => $booking_data['id'] ?? null,
+                        'mr_booking_no' => $booking_data['mr_booking_id'] ?? null,
+                        'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id'] ?? null,
+                        'booking_type' => $booking_data['booking_type'] ?? null,
+                        'mr_cat_item_id' => $booking_data['mr_cat_item_id'] ?? null,
+                        'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id'] ?? null,
+                        'mr_material_color_id' => $booking_data['mr_material_color_id'] ?? null,
+                        'size' => $booking_data['size'] ?? null,
+                        'qty' => $booking_data['qty'] ?? null,
+                        'booking_qty' => $booking_data['booking_qty'] ?? null,
+                        'booking_value' => $booking_data['booking_value'] ?? null,
+                        'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id'] ?? null,
+                        'delivery_date' => $booking_data['delivery_date'] ?? null,
+                        'order_id' => $booking_data['order_id'] ?? null,
+                        'currency' => $booking_data['currency'] ?? null,
+                        'booking_unit_price' => $booking_data['booking_unit_price'] ?? null,
+                        'art_id' => $booking_data['art_id'] ?? null,
+                        'tex_count' => $booking_data['tex_count'] ?? null,
+                        'description' => $booking_data['description'] ?? null,
+                        'booking_consumption' => $booking_data['booking_consumption'] ?? null,
+                        'depends_on' => $booking_data['depends_on'] ?? null,
+                        'import_qty' => $booking_data['import_qty'] ?? null,
                     ]);
-                    if(isset($booking_data['fab_detail'])){
-                        foreach($booking_data['fab_detail'] as $fab_detail){
-                            if($fab_detail['checked']==null||$fab_detail['checked']==false){
+                    if (isset($booking_data['fab_detail'])) {
+                        foreach ($booking_data['fab_detail'] as $fab_detail) {
+                            if ($fab_detail['checked'] == null || $fab_detail['checked'] == false) {
                                 continue;
                             }
                             DB::table('mbmcomm.import_foc_booking_details')->insert([
                                 'import_foc_id' => $import_foc->id,
-                                'import_foc_booking_id' => $import_foc_booking_id, 
-                                'mr_booking_id' => $fab_detail['booking_id']??null,
-                                'mr_booking_details_id' => $fab_detail['id']??null,
-                                'crl_id' => $fab_detail['crl_id']??null,
-                                'size_id' => $fab_detail['size_id']??null,
-                                'shade_id' => $fab_detail['shade_id']??null,
-                                'size_length' => $fab_detail['size_length']??null,
-                                'tex_id' => $fab_detail['tex_id']??null,
-                                'qty' => $fab_detail['qty']??null,
-                                'unit_consumption' => $fab_detail['unit_consumption']??null,
-                                'brand' => $fab_detail['brand']??null,
-                                'po_id' => $fab_detail['po_id']??null,
-                                'price' => $fab_detail['price']??null,
-                                'description' => $fab_detail['description']??null,
-                                'tape_id' => $fab_detail['tape_id']??null,
-                                'garment_qty' => $fab_detail['garment_qty']??null,
-                                'teeth_color' => $fab_detail['teeth_color']??null,
-                                'puller_color' => $fab_detail['puller_color']??null,
-                                'remarks' => $fab_detail['remarks']??null,
-                                'import_qty' => $fab_detail['import_qty']??null,
+                                'import_foc_booking_id' => $import_foc_booking_id,
+                                'mr_booking_id' => $fab_detail['booking_id'] ?? null,
+                                'mr_booking_details_id' => $fab_detail['id'] ?? null,
+                                'crl_id' => $fab_detail['crl_id'] ?? null,
+                                'size_id' => $fab_detail['size_id'] ?? null,
+                                'shade_id' => $fab_detail['shade_id'] ?? null,
+                                'size_length' => $fab_detail['size_length'] ?? null,
+                                'tex_id' => $fab_detail['tex_id'] ?? null,
+                                'qty' => $fab_detail['qty'] ?? null,
+                                'unit_consumption' => $fab_detail['unit_consumption'] ?? null,
+                                'brand' => $fab_detail['brand'] ?? null,
+                                'po_id' => $fab_detail['po_id'] ?? null,
+                                'price' => $fab_detail['price'] ?? null,
+                                'description' => $fab_detail['description'] ?? null,
+                                'tape_id' => $fab_detail['tape_id'] ?? null,
+                                'garment_qty' => $fab_detail['garment_qty'] ?? null,
+                                'teeth_color' => $fab_detail['teeth_color'] ?? null,
+                                'puller_color' => $fab_detail['puller_color'] ?? null,
+                                'remarks' => $fab_detail['remarks'] ?? null,
+                                'import_qty' => $fab_detail['import_qty'] ?? null,
                             ]);
                         }
-
                     }
-
                 }
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
-                    ->leftJoin('cm_file as f','a.file_id','=','f.id')
-                    ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
+                    ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
+                    ->leftJoin('cm_sales_contract as sc', 'a.sales_contract_id', '=', 'sc.id')
                     ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
-                    ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
+                    ->leftJoin('mr_supplier as s', 'a.supplier_sup_id', '=', 's.sup_id')
                     ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
                     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-                    ->where('a.id',$import_foc->id)
+                    ->where('a.id', $import_foc->id)
                     ->first();
                 $data['type'] = 'success';
                 $data['message'] = 'Data has been saved successfully';
-            }else{
+            } else {
                 $data['message'] = 'Failed to save data';
             }
             DB::commit();
@@ -219,88 +215,85 @@ class FocController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $collection = collect($request->validated())->merge(['updated_by'=>auth()->user()->id,'updated_at'=>date('Y-m-d H:i:s')])->all();
+            $collection = collect($request->validated())->merge(['updated_by' => auth()->user()->id, 'updated_at' => date('Y-m-d H:i:s')])->all();
             $import_foc = ImportFoc::findOrFail($request->id)->update($collection);
-            if($import_foc)
-            {
+            if ($import_foc) {
                 $import_foc_booking_ids = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $request->id)->pluck('id');
                 $import_foc_booking_details_ids = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $request->id)->pluck('id');
 
                 $new_import_foc_booking_ids = [];
                 $new_import_foc_booking_details_ids = [];
 
-                foreach($request->booking_data as $booking_data){
-                    if($booking_data['checked']==null||$booking_data['checked']==false){
+                foreach ($request->booking_data as $booking_data) {
+                    if ($booking_data['checked'] == null || $booking_data['checked'] == false) {
                         continue;
                     }
                     $import_foc_booking = ImportFocBooking::updateOrCreate(
                         ['id' => $booking_data['import_foc_booking_id']],
                         [
                             'import_foc_id' => $request->id,
-                            'mr_booking_id' => $booking_data['id']??null,
-                            'mr_booking_no' => $booking_data['mr_booking_id']??null,
-                            'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id']??null,
-                            'booking_type' => $booking_data['booking_type']??null,
-                            'mr_cat_item_id' => $booking_data['mr_cat_item_id']??null,
-                            'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id']??null,
-                            'mr_material_color_id' => $booking_data['mr_material_color_id']??null,
-                            'size' => $booking_data['size']??null,
-                            'qty' => $booking_data['qty']??null,
-                            'booking_qty' => $booking_data['booking_qty']??null,
-                            'booking_value' => $booking_data['booking_value']??null,
-                            'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id']??null,
-                            'delivery_date' => $booking_data['delivery_date']??null,
-                            'order_id' => $booking_data['order_id']??null,
-                            'currency' => $booking_data['currency']??null,
-                            'booking_unit_price' => $booking_data['booking_unit_price']??null,
-                            'art_id' => $booking_data['art_id']??null,
-                            'tex_count' => $booking_data['tex_count']??null,
-                            'description' => $booking_data['description']??null,
-                            'booking_consumption' => $booking_data['booking_consumption']??null,
-                            'depends_on' => $booking_data['depends_on']??null,
-                            'import_qty' => $booking_data['import_qty']??null,
+                            'mr_booking_id' => $booking_data['id'] ?? null,
+                            'mr_booking_no' => $booking_data['mr_booking_id'] ?? null,
+                            'mr_order_bom_costing_booking_id' => $booking_data['mr_order_bom_costing_booking_id'] ?? null,
+                            'booking_type' => $booking_data['booking_type'] ?? null,
+                            'mr_cat_item_id' => $booking_data['mr_cat_item_id'] ?? null,
+                            'mr_cat_item_mcat_id' => $booking_data['mr_cat_item_mcat_id'] ?? null,
+                            'mr_material_color_id' => $booking_data['mr_material_color_id'] ?? null,
+                            'size' => $booking_data['size'] ?? null,
+                            'qty' => $booking_data['qty'] ?? null,
+                            'booking_qty' => $booking_data['booking_qty'] ?? null,
+                            'booking_value' => $booking_data['booking_value'] ?? null,
+                            'mr_supplier_sup_id' => $booking_data['mr_supplier_sup_id'] ?? null,
+                            'delivery_date' => $booking_data['delivery_date'] ?? null,
+                            'order_id' => $booking_data['order_id'] ?? null,
+                            'currency' => $booking_data['currency'] ?? null,
+                            'booking_unit_price' => $booking_data['booking_unit_price'] ?? null,
+                            'art_id' => $booking_data['art_id'] ?? null,
+                            'tex_count' => $booking_data['tex_count'] ?? null,
+                            'description' => $booking_data['description'] ?? null,
+                            'booking_consumption' => $booking_data['booking_consumption'] ?? null,
+                            'depends_on' => $booking_data['depends_on'] ?? null,
+                            'import_qty' => $booking_data['import_qty'] ?? null,
                         ]
                     );
                     $new_import_foc_booking_ids[] = $import_foc_booking->id;
 
-                    if(isset($booking_data['fab_detail'])){
-                        foreach($booking_data['fab_detail'] as $fab_detail){
-                            if($fab_detail['checked']==null||$fab_detail['checked']==false){
+                    if (isset($booking_data['fab_detail'])) {
+                        foreach ($booking_data['fab_detail'] as $fab_detail) {
+                            if ($fab_detail['checked'] == null || $fab_detail['checked'] == false) {
                                 continue;
                             }
                             DB::table('mbmcomm.import_foc_booking_details')->updateOrInsert(
                                 ['id' => $fab_detail['import_foc_booking_details_id']],
                                 [
                                     'import_foc_id' => $request->id,
-                                    'import_foc_booking_id' => $import_foc_booking->id, 
-                                    'mr_booking_id' => $fab_detail['booking_id']??null,
-                                    'mr_booking_details_id' => $fab_detail['id']??null,
-                                    'crl_id' => $fab_detail['crl_id']??null,
-                                    'size_id' => $fab_detail['size_id']??null,
-                                    'shade_id' => $fab_detail['shade_id']??null,
-                                    'size_length' => $fab_detail['size_length']??null,
-                                    'tex_id' => $fab_detail['tex_id']??null,
-                                    'qty' => $fab_detail['qty']??null,
-                                    'unit_consumption' => $fab_detail['unit_consumption']??null,
-                                    'brand' => $fab_detail['brand']??null,
-                                    'po_id' => $fab_detail['po_id']??null,
-                                    'price' => $fab_detail['price']??null,
-                                    'description' => $fab_detail['description']??null,
-                                    'tape_id' => $fab_detail['tape_id']??null,
-                                    'garment_qty' => $fab_detail['garment_qty']??null,
-                                    'teeth_color' => $fab_detail['teeth_color']??null,
-                                    'puller_color' => $fab_detail['puller_color']??null,
-                                    'remarks' => $fab_detail['remarks']??null,
-                                    'import_qty' => $fab_detail['import_qty']??null,
+                                    'import_foc_booking_id' => $import_foc_booking->id,
+                                    'mr_booking_id' => $fab_detail['booking_id'] ?? null,
+                                    'mr_booking_details_id' => $fab_detail['id'] ?? null,
+                                    'crl_id' => $fab_detail['crl_id'] ?? null,
+                                    'size_id' => $fab_detail['size_id'] ?? null,
+                                    'shade_id' => $fab_detail['shade_id'] ?? null,
+                                    'size_length' => $fab_detail['size_length'] ?? null,
+                                    'tex_id' => $fab_detail['tex_id'] ?? null,
+                                    'qty' => $fab_detail['qty'] ?? null,
+                                    'unit_consumption' => $fab_detail['unit_consumption'] ?? null,
+                                    'brand' => $fab_detail['brand'] ?? null,
+                                    'po_id' => $fab_detail['po_id'] ?? null,
+                                    'price' => $fab_detail['price'] ?? null,
+                                    'description' => $fab_detail['description'] ?? null,
+                                    'tape_id' => $fab_detail['tape_id'] ?? null,
+                                    'garment_qty' => $fab_detail['garment_qty'] ?? null,
+                                    'teeth_color' => $fab_detail['teeth_color'] ?? null,
+                                    'puller_color' => $fab_detail['puller_color'] ?? null,
+                                    'remarks' => $fab_detail['remarks'] ?? null,
+                                    'import_qty' => $fab_detail['import_qty'] ?? null,
                                 ]
                             );
-                            if(isset($fab_detail['import_foc_booking_details_id'])){
+                            if (isset($fab_detail['import_foc_booking_details_id'])) {
                                 $new_import_foc_booking_details_ids[] = $fab_detail['import_foc_booking_details_id'];
                             }
                         }
-
                     }
-
                 }
 
                 $removed_import_foc_booking_ids = array_diff($import_foc_booking_ids->toArray(), $new_import_foc_booking_ids);
@@ -311,17 +304,17 @@ class FocController extends Controller
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
-                    ->leftJoin('cm_file as f','a.file_id','=','f.id')
-                    ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
+                    ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
+                    ->leftJoin('cm_sales_contract as sc', 'a.sales_contract_id', '=', 'sc.id')
                     ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
-                    ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
+                    ->leftJoin('mr_supplier as s', 'a.supplier_sup_id', '=', 's.sup_id')
                     ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
                     ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-                    ->where('a.id',$request->id)
+                    ->where('a.id', $request->id)
                     ->first();
                 $data['type'] = 'success';
                 $data['message'] = 'Data has been updated successfully';
-            }else{
+            } else {
                 $data['message'] = 'Failed to update data';
             }
             DB::commit();
@@ -336,34 +329,54 @@ class FocController extends Controller
     public function show($id)
     {
         $import_foc = DB::table('mbmcomm.import_foc as fc')
-        ->leftJoin('cm_file AS f','fc.file_id','f.id')
-        ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
-        ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
-        ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
-        ->leftJoin('currencies AS c','fc.currency_id','c.id')
-        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
-        ->join('mr_material_category as i','fc.item_id','=','i.mcat_id')
-        ->select('f.file_no', 'fc.file_id', 'fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
-            'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','ssm.shipping_mode_name as ship_mode',
-            'i.mcat_name as item_name','fc.challan_no','fc.bl_no','fc.hbl_no','fc.weight','fc.value','fc.quantity','fc.package','fc.doc_type',
-            'sc.lc_contract_no',
-            DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
-            DB::raw('DATE_FORMAT(fc.invoice_date,"%d-%m-%Y") as invoice_date'),
-            DB::raw('DATE_FORMAT(fc.bl_date,"%d-%m-%Y") as bl_date'),
-            DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
-            DB::raw('DATE_FORMAT(fc.doc_dispatch_date,"%d-%m-%Y") as doc_dispatch_date'),
-            DB::raw('DATE_FORMAT(fc.berth_date,"%d-%m-%Y") as berth_date'),
-            DB::raw('DATE_FORMAT(fc.examine_date,"%d-%m-%Y") as examine_date'),
-            DB::raw('DATE_FORMAT(fc.delivery_date,"%d-%m-%Y") as delivery_date'),
-            DB::raw('DATE_FORMAT(fc.noting_date,"%d-%m-%Y") as noting_date'),
-            DB::raw('DATE_FORMAT(fc.assesment_date,"%d-%m-%Y") as assesment_date'),
-            DB::raw('DATE_FORMAT(fc.fac_arrive_date,"%d-%m-%Y") as fac_arrive_date'),
-        )
-        ->where('fc.id',$id)
-        ->first();
+            ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
+            ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
+            ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
+            ->leftJoin('hr_unit AS u', 'fc.unit_id', 'u.hr_unit_id')
+            ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
+            ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'fc.ship_mode_id', '=', 'ssm.id')
+            ->join('mr_material_category as i', 'fc.item_id', '=', 'i.mcat_id')
+            ->select(
+                'f.file_no',
+                'fc.file_id',
+                'fc.invoice_no',
+                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+                'fc.value',
+                'u.hr_unit_name',
+                'u.hr_unit_logo',
+                'u.hr_unit_address',
+                'u.hr_unit_telephone',
+                's.sup_name',
+                'c.currency_name',
+                'c.currency_symbol',
+                'ssm.shipping_mode_name as ship_mode',
+                'i.mcat_name as item_name',
+                'fc.challan_no',
+                'fc.bl_no',
+                'fc.hbl_no',
+                'fc.weight',
+                'fc.value',
+                'fc.quantity',
+                'fc.package',
+                'fc.doc_type',
+                'sc.lc_contract_no',
+                DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
+                DB::raw('DATE_FORMAT(fc.invoice_date,"%d-%m-%Y") as invoice_date'),
+                DB::raw('DATE_FORMAT(fc.bl_date,"%d-%m-%Y") as bl_date'),
+                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+                DB::raw('DATE_FORMAT(fc.doc_dispatch_date,"%d-%m-%Y") as doc_dispatch_date'),
+                DB::raw('DATE_FORMAT(fc.berth_date,"%d-%m-%Y") as berth_date'),
+                DB::raw('DATE_FORMAT(fc.examine_date,"%d-%m-%Y") as examine_date'),
+                DB::raw('DATE_FORMAT(fc.delivery_date,"%d-%m-%Y") as delivery_date'),
+                DB::raw('DATE_FORMAT(fc.noting_date,"%d-%m-%Y") as noting_date'),
+                DB::raw('DATE_FORMAT(fc.assesment_date,"%d-%m-%Y") as assesment_date'),
+                DB::raw('DATE_FORMAT(fc.fac_arrive_date,"%d-%m-%Y") as fac_arrive_date'),
+            )
+            ->where('fc.id', $id)
+            ->first();
 
-        $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list??null;
+        $import_foc->booking_data = json_decode($this->edit_file_wise_sales_contract_list($import_foc->file_id, $id)->getContent())->booking_list ?? null;
 
         return response()->json($import_foc);
     }
@@ -372,87 +385,115 @@ class FocController extends Controller
     public function foc_certificate(int $id)
     {
         $import_foc = DB::table('mbmcomm.import_foc as fc')
-        ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
-        ->leftJoin('bank_branch AS bb','sc.lc_bank_branch_id','bb.id')
-        ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('cm_file AS f','fc.file_id','f.id')
-        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
-        ->leftJoin('mr_buyer AS br','sc.mr_buyer_b_id','br.b_id')
-        ->select('f.file_no','b.bank_name','b.short_code','bb.branch_name','bb.address','br.b_shortname','h.hr_unit_name','h.hr_unit_logo','h.hr_unit_address','h.hr_unit_telephone')
-        ->where('fc.id',$id)
-        ->first();
+            ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
+            ->leftJoin('bank_branch AS bb', 'sc.lc_bank_branch_id', 'bb.id')
+            ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
+            ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
+            ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
+            ->leftJoin('mr_buyer AS br', 'sc.mr_buyer_b_id', 'br.b_id')
+            ->select('f.file_no', 'b.bank_name', 'b.short_code', 'bb.branch_name', 'bb.address', 'br.b_shortname', 'h.hr_unit_name', 'h.hr_unit_logo', 'h.hr_unit_address', 'h.hr_unit_telephone')
+            ->where('fc.id', $id)
+            ->first();
 
         $import_foc->current_date = date('F d,Y');
-        $import_foc->code = $import_foc->file_no.'/'.date('y');
+        $import_foc->code = $import_foc->file_no . '/' . date('y');
 
         return response()->json($import_foc);
     }
     public function foc_ud_certificate(int $id)
     {
         $import_foc = DB::table('mbmcomm.import_foc as fc')
-        ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
-        ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('cm_file AS f','fc.file_id','f.id')
-        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
-        ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
-        ->leftJoin('currencies AS c','fc.currency_id','c.id')
-        ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','h.hr_unit_name','h.hr_unit_logo',
-        'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
-        ->where('fc.id',$id)
-        ->first();
-        $import_foc->value = number_format($import_foc->value,2,'.',',');
-        $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
+            ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
+            ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
+            ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
+            ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
+            ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
+            ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
+            ->select(
+                'fc.file_id',
+                'fc.invoice_no',
+                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+                'fc.value',
+                'h.hr_unit_name',
+                'h.hr_unit_logo',
+                'h.hr_unit_address',
+                'h.hr_unit_telephone',
+                's.sup_name',
+                'c.currency_name',
+                'c.currency_symbol',
+                'b.bank_name'
+            )
+            ->where('fc.id', $id)
+            ->first();
+        $import_foc->value = number_format($import_foc->value, 2, '.', ',');
+        $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id', $import_foc->file_id)->get();
         $import_foc->current_date = date('F d,Y');
         $sc_no_date = [];
         $sc_no_date_value = [];
-        if(!$file_sales_contract->isEmpty())
-        {
+        if (!$file_sales_contract->isEmpty()) {
             foreach ($file_sales_contract as $sc) {
-                $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->orderByDesc('amend_no')->first();
+                $sc_no_date[] = $sc->lc_contract_no . ' dated ' . date('d-m-Y', strtotime($sc->contract_issue_date));
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id', $sc->id)->orderByDesc('amend_no')->first();
                 $sc_value = $sc_value ? $sc_value->contract_value : '';
-                $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
+                $sc_no_date_value[] = $sc->lc_contract_no . ' dated ' . date('d-m-Y', strtotime($sc->contract_issue_date)) . ', for ' . $import_foc->currency_symbol . number_format($sc_value, 2, '.', ',');
             }
         }
-        $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ',$sc_no_date),', ') : rtrim(implode(' & ',$sc_no_date),' & ')) : "";
-        $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
+        $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ', $sc_no_date), ', ') : rtrim(implode(' & ', $sc_no_date), ' & ')) : "";
+        $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
 
         return response()->json($import_foc);
     }
     public function foc_bgmea_certificate(int $id)
     {
         $import_foc = DB::table('mbmcomm.import_foc as fc')
-        ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
-        ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-        ->leftJoin('cm_file AS f','fc.file_id','f.id')
-        ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
-        ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
-        ->leftJoin('currencies AS c','fc.currency_id','c.id')
-        ->select('fc.file_id','f.file_no','fc.invoice_no','fc.bl_no','fc.hbl_no','fc.bl_date','fc.invoice_date','fc.weight',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','h.hr_unit_name','h.hr_unit_logo',
-        'h.hr_unit_address','h.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
-        ->where('fc.id',$id)
-        ->first();
+            ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
+            ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
+            ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
+            ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
+            ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
+            ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
+            ->select(
+                'fc.file_id',
+                'f.file_no',
+                'fc.invoice_no',
+                'fc.bl_no',
+                'fc.hbl_no',
+                'fc.bl_date',
+                'fc.invoice_date',
+                'fc.weight',
+                DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+                'fc.value',
+                'h.hr_unit_name',
+                'h.hr_unit_logo',
+                'h.hr_unit_address',
+                'h.hr_unit_telephone',
+                's.sup_name',
+                'c.currency_name',
+                'c.currency_symbol',
+                'b.bank_name'
+            )
+            ->where('fc.id', $id)
+            ->first();
 
-        $import_foc->value = number_format($import_foc->value,2,'.',',');
-        $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
+        $import_foc->value = number_format($import_foc->value, 2, '.', ',');
+        $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id', $import_foc->file_id)->get();
         $import_foc->current_date = date('d-m-Y');
         $sc_no_date = [];
         $sc_no_date_value = [];
         $total_value = [];
-        if(!$file_sales_contract->isEmpty())
-        {
+        if (!$file_sales_contract->isEmpty()) {
             foreach ($file_sales_contract as $sc) {
-                $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->orderByDesc('amend_no')->first();
+                $sc_no_date[] = $sc->lc_contract_no . ' dated ' . date('d-m-Y', strtotime($sc->contract_issue_date));
+                $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id', $sc->id)->orderByDesc('amend_no')->first();
                 $sc_value = $sc_value ? $sc_value->contract_value : '';
-                $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
-                $total_value[]=$sc_value;
+                $sc_no_date_value[] = $sc->lc_contract_no . ' dated ' . date('d-m-Y', strtotime($sc->contract_issue_date)) . ', for ' . $import_foc->currency_symbol . number_format($sc_value, 2, '.', ',');
+                $total_value[] = $sc_value;
             }
         }
-        $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ',$sc_no_date),', ') : rtrim(implode(' & ',$sc_no_date),' & ')) : "";
-        $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
-        $import_foc->code = $import_foc->file_no.'/'.date('Y');
-        $import_foc->total_value = number_format(array_sum($total_value),2,'.',',');
+        $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ', $sc_no_date), ', ') : rtrim(implode(' & ', $sc_no_date), ' & ')) : "";
+        $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
+        $import_foc->code = $import_foc->file_no . '/' . date('Y');
+        $import_foc->total_value = number_format(array_sum($total_value), 2, '.', ',');
 
 
 
@@ -504,7 +545,6 @@ class FocController extends Controller
                         'foc_id' => $foc_id,
                         'path' => $dir,
                     ];
-
                 }
                 DB::table('mbmcomm.foc_file')->insert($foc_file);
             }
@@ -584,37 +624,46 @@ class FocController extends Controller
     //     return response()->json($import_foc);
     // }
 
-    public function get_booking_list($salseContractId){
+    public function get_booking_list($salseContractId)
+    {
         try {
-            $orderIds = DB::table('cm_sales_contract_order')->where('cm_sales_contract_id',$salseContractId)->pluck('mr_order_entry_order_id');
+            $orderIds = DB::table('cm_sales_contract_order')->where('cm_sales_contract_id', $salseContractId)->pluck('mr_order_entry_order_id');
 
             $mr_booking = DB::table('mr_booking as a')
-            ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
-            ->leftJoin('mr_material_color as c', 'a.mr_material_color_id', 'c.clr_id')
-            ->leftJoin('mr_article as d', 'a.art_id', 'd.id')
+                ->leftJoin('mr_cat_item as b', 'a.mr_cat_item_id', 'b.id')
+                ->leftJoin('mr_material_color as c', 'a.mr_material_color_id', 'c.clr_id')
+                ->leftJoin('mr_article as d', 'a.art_id', 'd.id')
 
-            ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
-            ->whereIn('a.order_id', $orderIds)
-            ->get();
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', DB::raw('@import_qty := null AS import_qty'))
+                ->whereIn('a.order_id', $orderIds)
+                ->get();
             $bookingIds = $mr_booking->pluck('id');
 
             $mr_booking_details = DB::table('mr_booking_details as a')
                 ->leftJoin('mr_material_color as b', 'a.crl_id', 'b.clr_id')
-                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', DB::raw('@import_qty := null AS import_qty'))
+                ->leftJoin('mr_supplier_shades as c', 'a.shade_id', 'c.id')
+                ->leftJoin('mr_tex_count as d', 'a.tex_id', 'd.id')
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', 'c.shade_name','d.tex_name', DB::raw('@import_qty := null AS import_qty'))
                 ->whereIn('a.booking_id', $bookingIds)
                 ->get();
 
-            $mr_booking = $mr_booking->map(function($q) use($mr_booking_details){
-                $booking_detail = $mr_booking_details->where('booking_id',$q->id);
+            $mr_booking_size_details = DB::table('mr_booking_size_details')
+                ->whereIn('booking_id', $bookingIds)
+                ->get();
+
+            $mr_booking = $mr_booking->map(function ($q) use ($mr_booking_details,$mr_booking_size_details) {
+                $booking_detail = $mr_booking_details->where('booking_id', $q->id);
+                $booking_size_details = $mr_booking_size_details->where('booking_id', $q->id);
+                
                 $p = null;
-                if( $booking_detail->count()==0){
+                if ($booking_detail->count() == 0 && $booking_size_details->count() ==0) {
                     $q->depends_on = 0;
                     $p = $q;
-                }elseif($q->mr_cat_item_mcat_id == '1'){
+                } elseif ($q->mr_cat_item_mcat_id == '1'||$q->item_name == 'Thread') {
                     $q->depends_on = 1;
                     $q->fab_detail = $booking_detail;
                     $p = $q;
-                }
+                } 
                 return $p;
             })->filter()->values();
 
@@ -629,5 +678,4 @@ class FocController extends Controller
             return $data;
         }
     }
-
 }

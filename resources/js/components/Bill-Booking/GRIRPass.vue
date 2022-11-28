@@ -347,11 +347,11 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm text-center">
+                                <table class="table table-bordered table-sm text-center border border-dark">
                                     <thead>
                                         <tr>
                                             <th scope="col">Bill Type</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
+                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1 ||fieldsEdit.bill_receive_type == 2 ||fieldsEdit.bill_receive_type == 3">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
                                             <th scope="col">Amount</th>
@@ -363,14 +363,29 @@
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
                                             <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
-                                        
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm ">
                                     <tbody>
+                                         <tr>
+                                            <th class="text-center">
+                                             Invoice  
+                                            </th>
+                                            <th class="text-center">
+                                             Date  
+                                            </th>
+                                        </tr>
+                                        <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice}}
+                                            </td>
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice_date}}
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
                                         </tr>
@@ -477,11 +492,21 @@
                         class: "custom-header",
                     },
                     {
+                        text: "Unit",
+                        value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "GRN No",
                         value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
+                        sortable: false,
                     },
                     {
                         text: "Bill Type",
@@ -504,14 +529,6 @@
                         align: "center",
                         filterable: true,
                         divider: true,
-                    },
-                    {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
                     },
                     {
                         text: "Bill Date",
@@ -669,7 +686,7 @@
                 this.billReceiveDialog = true;
                 $("#billReceiveDialog").modal("show");
                 this.modalType = "Update";
-                this.modalTitle = `Edit Tracking Booking`;
+                this.modalTitle = `Edit`;
             },
 
             setToDate() {
@@ -835,7 +852,6 @@
                             this.filteredData[k].supplier = response.data.value.supplier;
                             this.filteredData[k].bill = response.data.value.bill;
                             this.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
-
                             this.fields = {
                                 id: "",
                                 invoice: "",

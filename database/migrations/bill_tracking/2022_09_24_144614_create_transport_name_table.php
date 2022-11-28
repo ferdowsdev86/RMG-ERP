@@ -13,9 +13,9 @@ class CreateTransportNameTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('transport_name'))
+        if(!Schema::hasTable('mbm_bt.transport_name'))
         {
-        Schema::create('transport_name', function (Blueprint $table) {
+        Schema::create('mbm_bt.transport_name', function (Blueprint $table) {
             $table->id();
             $table->string('transport_name')->nullable();
             $table->unsignedBigInteger('created_by');
@@ -32,6 +32,6 @@ class CreateTransportNameTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('transport_name');
+        Schema::dropIfExists('mbm_bt.transport_name');
     }
 }

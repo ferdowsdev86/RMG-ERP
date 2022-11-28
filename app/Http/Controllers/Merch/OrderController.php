@@ -398,13 +398,12 @@ class OrderController extends Controller
         DB::beginTransaction();
         try {
             // get order
-            $getOrder = OrderEntry::getOrderInfoIdWise($id);
-            if ($getOrder == null) {
+            $ordId = OrderEntry::where('order_id', $id)->first();
+            if ($ordId == null) {
                 $data['message'] = "Order Not Found!";
             }
             $order_qty_changed = false;
             // update order
-            $ordId = OrderEntry::where('order_id', $id)->first();
 
             if($ordId->order_qty != $request->order_qty)
             {

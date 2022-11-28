@@ -177,8 +177,8 @@
                                 <h6>{{ dialog_title }} - Foc Files</h6>
                                 <v-spacer></v-spacer>
                                 <button type="button" class="close" @click="
-                                    inputField.files = null;
-                                dialog = false;
+    inputField.files = null;
+dialog = false;
                                 ">
                                     <i class="fa fa-times"></i>
                                 </button>
@@ -750,6 +750,9 @@
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
+                                        <th scope="col">Shade</th>
+                                        <th scope="col">tex</th>
+                                        <th scope="col">Size Length</th>
                                         <th scope="col">Composition</th>
                                         <th scope="col">Construction</th>
                                         <th scope="col">Booking Qty</th>
@@ -762,7 +765,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.booking_data.length == 0">
-                                        <td colspan="10" style="text-align: center">
+                                        <td colspan="13" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -779,6 +782,9 @@
                                                 <td>
                                                     {{ bk_d.clr_name }}
                                                 </td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
                                                 <td>
                                                     {{ bk_d.composition }}
                                                 </td>
@@ -812,6 +818,15 @@
                                                         </td>
                                                         <td>
                                                             {{ fab_d.clr_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.shade_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.tex_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ fab_d.size_length }}
                                                         </td>
                                                         <td>
                                                             {{ bk_d.composition }}
@@ -860,7 +875,7 @@
         <!-- End :: FOC Modal -->
 
         <!-- start addBooking modal -->
-        <v-dialog v-model="booking_dialog" v-if="fields.sales_contract_id" persistent max-width="1000px"
+        <v-dialog v-model="booking_dialog" v-if="fields.sales_contract_id" persistent max-width="1200px"
             style="z-index: 1111;">
             <v-card>
                 <v-card-title class="modal-card-title">
@@ -892,6 +907,9 @@
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
+                                        <th scope="col">Shade</th>
+                                        <th scope="col">tex</th>
+                                        <th scope="col">Size Length</th>
                                         <th scope="col">Composition</th>
                                         <th scope="col">Construction</th>
                                         <th scope="col">Booking Qty</th>
@@ -904,7 +922,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.booking_data.length == 0">
-                                        <td colspan="11" style="text-align: center">
+                                        <td colspan="14" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -923,6 +941,9 @@
                                             <td>
                                                 {{ bk_d.clr_name }}
                                             </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
                                             <td>
                                                 {{ bk_d.composition }}
                                             </td>
@@ -966,6 +987,15 @@
                                                 </td>
                                                 <td>
                                                     {{ fab_d.clr_name }}
+                                                </td>
+                                                <td>
+                                                    {{ fab_d.shade_name }}
+                                                </td>
+                                                <td>
+                                                    {{ fab_d.tex_name }}
+                                                </td>
+                                                <td>
+                                                    {{ fab_d.size_length }}
                                                 </td>
                                                 <td>
                                                     {{ bk_d.composition }}
@@ -1742,7 +1772,9 @@ export default {
             });
             bk_d.checked = bk_checked;
             if (bk_d.checked) {
-                bk_d.qty = total_qty;
+                if (bk_d.item_name != 'Thread') {
+                    bk_d.qty = total_qty;
+                }
                 bk_d.booking_qty = total_booking_qty;
                 bk_d.import_qty = total_import_qty;
                 bk_d.booking_value = parseFloat(total_booking_qty * bk_d.booking_unit_price).toFixed(2);

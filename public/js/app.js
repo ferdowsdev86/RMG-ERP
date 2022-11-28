@@ -6405,8 +6405,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
-      options: {}
-    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "billReceiveDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "viewDialog", false), _defineProperty(_ref, "dialogView", true), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
+      options: {},
+      billReceiveDialog: false,
+      dialogDelete: false,
+      viewDialog: false,
+      dialogView: true,
+      dialog: false
+    }, _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
       invoice: "",
       bill_receive_type: "",
       amount: "",
@@ -6438,11 +6443,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       divider: true,
       "class": "custom-header"
     }, {
+      text: "Unit",
+      value: "unit.hr_unit_short_name",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
       text: "GRN No",
       value: "id",
       align: "center",
       filterable: true,
-      divider: true
+      divider: true,
+      sortable: false
     }, {
       text: "Bill Type",
       value: "bill.bill_type",
@@ -6470,13 +6484,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       //   width: "20%",
       filterable: true,
       divider: true
-    }, {
-      text: "Supplier",
-      value: "transport_name.transport_name",
-      align: "center",
-      filterable: true,
-      divider: true,
-      sortable: false
     }, {
       text: "Amount",
       value: "amount",
@@ -6557,7 +6564,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.billReceiveDialog = true;
       $("#billReceiveDialog").modal("show");
       this.modalType = "Update";
-      this.modalTitle = "Edit Tracking Booking";
+      this.modalTitle = "Edit";
     },
     getDataLoad: function getDataLoad() {
       this.loading = true;
@@ -6641,12 +6648,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         edit_truck_no.push(data.truck_no[i].truck_no);
       }
 
-      this.fieldsEdit.invoice = data.invoice;
       this.fieldsEdit.commercial_invoice = data.commercial_invoice;
       this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
       this.fieldsEdit.amount = data.amount;
       this.fieldsEdit.truck_no = edit_truck_no.toString();
       this.fieldsEdit.remarks = data.remarks;
+      this.fieldsEdit.invoice = data.invoice;
       this.fieldsEdit.bill_receive_file = data.bill_receive_file;
       this.fieldsEdit.supplier = parseInt(data.supplier_id);
       this.viewDialog = true;
@@ -6801,8 +6808,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       confirmDialog: false,
       url: window.location.origin,
       loading: true,
-      totalDesserts: 0
-    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "options", {}), _defineProperty(_ref, "billAuditDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "viewDialog", false), _defineProperty(_ref, "dialogView", true), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
+      totalDesserts: 0,
+      options: {},
+      billAuditDialog: false,
+      dialogDelete: false,
+      viewDialog: false,
+      dialogView: true,
+      dialog: false
+    }, _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
       invoice: "",
       bill_receive_type: "",
       amount: "",
@@ -6833,21 +6846,23 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       divider: true,
       "class": "custom-header"
     }, {
+      text: "Unit",
+      value: "unit.hr_unit_short_name",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
       text: "GRN No",
       value: "id",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
-      text: "Bill Type",
-      value: "bill.bill_type",
       align: "center",
       filterable: true,
       divider: true,
       sortable: false
     }, {
-      text: "Supplier",
-      value: "transport_name.transport_name",
+      text: "Bill Type",
+      value: "bill.bill_type",
       align: "center",
       filterable: true,
       divider: true,
@@ -6948,7 +6963,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.billReceiveDialog = true;
       $("#billReceiveDialog").modal("show");
       this.modalType = "Update";
-      this.modalTitle = "Edit Tracking Booking";
+      this.modalTitle = "Edit";
     },
     expenseCostChange: function expenseCostChange() {
       var _this = this;
@@ -7170,8 +7185,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
-      options: {}
-    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "billRecieveDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "viewDialog", false), _defineProperty(_ref, "dialogView", true), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
+      options: {},
+      billRecieveDialog: false,
+      dialogDelete: false,
+      viewDialog: false,
+      dialogView: true,
+      dialog: false
+    }, _defineProperty(_ref, "confirmButton", false), _defineProperty(_ref, "commentBox", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "fields", {
       invoice: "",
       bill_receive_type: "",
       amount: "",
@@ -7202,11 +7222,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       divider: true,
       "class": "custom-header"
     }, {
+      text: "Unit",
+      value: "unit.hr_unit_short_name",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
       text: "GRN No",
       value: "id",
       align: "center",
       filterable: true,
-      divider: true
+      divider: true,
+      sortable: false
     }, {
       text: "Expense Head",
       value: "expense_head",
@@ -7233,13 +7262,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       filterable: true,
       divider: true
     }, {
-      text: "Supplier",
-      value: "transport_name.transport_name",
-      align: "center",
-      filterable: true,
-      divider: true,
-      sortable: false
-    }, {
       text: "Amount",
       value: "amount",
       align: "center",
@@ -7262,9 +7284,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   props: ["attributes"],
   created: function created() {
     // this.tableData = this.attributes.billReceive;
+    this.getUser = this.attributes.getUser;
     this.supplierList = this.attributes.supplier;
     this.billTypeList = this.attributes.billType;
     this.transportNameList = this.attributes.transportName;
+    this.billTypeViewList = this.attributes.billTypeView;
+    this.transportNameViewList = this.attributes.transportNameView;
   },
   watch: {
     options: {
@@ -7390,12 +7415,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         edit_truck_no.push(data.truck_no[i].truck_no);
       }
 
-      this.fieldsEdit.invoice = data.invoice;
       this.fieldsEdit.commercial_invoice = data.commercial_invoice;
       this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
       this.fieldsEdit.amount = data.amount;
       this.fieldsEdit.truck_no = edit_truck_no.toString();
       this.fieldsEdit.remarks = data.remarks;
+      this.fieldsEdit.invoice = data.invoice;
       this.fieldsEdit.bill_receive_file = data.bill_receive_file;
       this.fieldsEdit.supplier = parseInt(data.supplier_id);
       this.viewDialog = true;
@@ -7451,14 +7476,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "billReceive",
   data: function data() {
-    var _ref;
-
-    return _ref = {
+    return {
       confirmButton: false,
       commentBox: false,
       expenseDialog: false,
@@ -7468,113 +7489,152 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       loading: true,
       totalDesserts: 0,
       options: {},
-      filterTypeInput: ""
-    }, _defineProperty(_ref, "expenseDialog", false), _defineProperty(_ref, "enableExcel", false), _defineProperty(_ref, "billReceiveDialog", false), _defineProperty(_ref, "billReceiveHistoryDialog", false), _defineProperty(_ref, "dialogDelete", false), _defineProperty(_ref, "dialog", false), _defineProperty(_ref, "truck_no", []), _defineProperty(_ref, "commercial_invoice", []), _defineProperty(_ref, "truck", ''), _defineProperty(_ref, "com_invoice", ''), _defineProperty(_ref, "tags", []), _defineProperty(_ref, "supplierList", []), _defineProperty(_ref, "dialogBranch", false), _defineProperty(_ref, "permission", false), _defineProperty(_ref, "modalType", "Add"), _defineProperty(_ref, "modalTitle", ""), _defineProperty(_ref, "urldata", ""), _defineProperty(_ref, "urldata2", ""), _defineProperty(_ref, "billReceiveHistoryData", ""), _defineProperty(_ref, "selectedBill", ""), _defineProperty(_ref, "inputField", {
-      from_date: "",
-      to_date: ""
-    }), _defineProperty(_ref, "statusList", [{
-      key: 1,
-      value: "Yes"
-    }, {
-      key: 0,
-      value: "No"
-    }]), _defineProperty(_ref, "currencyList", [{
-      key: 0,
-      value: "USD"
-    }, {
-      key: 1,
-      value: "TK"
-    }]), _defineProperty(_ref, "fields", {
-      id: "",
-      invoice: "",
-      bill_receive_type: "",
-      amount: "",
-      remarks: "",
-      commercial_invoice: "",
-      truck_no: "",
-      supplier_id: "",
-      unit_id: "",
+      filterTypeInput: "",
+      enableExcel: false,
+      billReceiveDialog: false,
+      billReceiveHistoryDialog: false,
+      dialogDelete: false,
+      dialog: false,
+      truck_no: [],
+      commercial_invoice: [],
       truck: "",
-      invoice_information: [{
+      com_invoice: "",
+      tags: [],
+      supplierList: [],
+      dialogBranch: false,
+      permission: false,
+      modalType: "Add",
+      modalTitle: "",
+      urldata: "",
+      urldata2: "",
+      billReceiveHistoryData: "",
+      selectedBill: "",
+      inputField: {
+        from_date: "",
+        to_date: ""
+      },
+      statusList: [{
+        key: 1,
+        value: "Yes"
+      }, {
+        key: 0,
+        value: "No"
+      }],
+      currencyList: [{
+        key: 0,
+        value: "USD"
+      }, {
+        key: 1,
+        value: "TK"
+      }],
+      fields: {
+        id: "",
         invoice: "",
-        invoice_date: ""
-      }]
-    }), _defineProperty(_ref, "fieldsEdit", {
-      invoice: "",
-      bill_receive_type: "",
-      amount: "",
-      remarks: "",
-      commercial_invoice: "",
-      truck_no: "",
-      supplier_id: "",
-      truck: "",
-      invoice_information: [{
+        bill_receive_type: "",
+        amount: "",
+        remarks: "",
+        commercial_invoice: "",
+        truck_no: "",
+        supplier_id: "",
+        unit_id: "",
+        currency: "",
+        truck: "",
+        invoice_information: [{
+          invoice: "",
+          invoice_date: ""
+        }]
+      },
+      fieldsEdit: {
+        id: "",
         invoice: "",
-        invoice_date: ""
-      }]
-    }), _defineProperty(_ref, "fieldsConfirm", {
-      id: "",
-      receive_status: "",
-      status: "",
-      expense_head: "",
-      cost_center: ""
-    }), _defineProperty(_ref, "search_params", {
-      unit: [],
-      items: []
-    }), _defineProperty(_ref, "search", ""), _defineProperty(_ref, "headers", [{
-      text: "SL",
-      align: "center",
-      sortable: false,
-      value: "index",
-      divider: true,
-      "class": "custom-header"
-    }, {
-      text: "GRN No",
-      value: "id",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
-      text: "Bill Type",
-      value: "bill.bill_type",
-      align: "center",
-      filterable: true,
-      divider: true,
-      sortable: false
-    }, {
-      text: "Expense Head",
-      value: "acc_head.head_name",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
-      text: "Cost Center",
-      value: "costcenter.hr_department_name",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
-      text: "Supplier",
-      value: "transport_name.transport_name",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
-      text: "Amount",
-      value: "amount",
-      align: "center",
-      divider: true
-    }, {
-      text: "Status",
-      value: "status",
-      align: "center",
-      divider: true
-    }, {
-      text: "Actions",
-      value: "actions",
-      align: "center",
-      divider: true
-    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "billType", []), _defineProperty(_ref, "transportNameList", []), _defineProperty(_ref, "unitList", []), _ref;
+        bill_receive_type: "",
+        amount: "",
+        remarks: "",
+        commercial_invoice: "",
+        truck_no: "",
+        supplier_id: "",
+        unit_id: "",
+        currency: "",
+        truck: "",
+        invoice_information: [{
+          invoice: "",
+          invoice_date: ""
+        }]
+      },
+      fieldsConfirm: {
+        id: "",
+        receive_status: "",
+        status: "",
+        expense_head: "",
+        cost_center: ""
+      },
+      search_params: {
+        unit: [],
+        items: []
+      },
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        divider: true,
+        "class": "custom-header"
+      }, {
+        text: "Unit",
+        value: "unit.hr_unit_short_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
+        text: "GRN No",
+        value: "id",
+        align: "center",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
+        text: "Bill Type",
+        value: "bill.bill_type",
+        align: "center",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
+        text: "Expense Head",
+        value: "acc_head.head_name",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Cost Center",
+        value: "costcenter.hr_department_name",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Amount",
+        value: "amount",
+        align: "center",
+        divider: true
+      }, {
+        text: "Status",
+        value: "status",
+        align: "center",
+        divider: true
+      }, {
+        text: "Actions",
+        value: "actions",
+        align: "center",
+        divider: true
+      }],
+      tableData: [],
+      billType: [],
+      transportNameList: [],
+      unitList: []
+    };
   },
   props: ["attributes"],
   created: function created() {
@@ -7728,11 +7788,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         invoice: "",
         bill_receive_type: "",
         amount: "",
-        unit_id: "",
         remarks: "",
-        truck_no: "",
         commercial_invoice: "",
+        truck_no: "",
         supplier_id: "",
+        unit_id: "",
+        currency: "",
         truck: "",
         invoice_information: [{
           invoice: "",
@@ -7805,11 +7866,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.unit_id = parseInt(data.unit_id);
       this.fields.amount = data.amount;
       this.fields.invoice_information = [];
-      console.log('before', this.fields.invoice_information);
       this.fields.invoice_information = data.invoice;
-      console.log('after', data.invoice);
       this.truck_no = edit_truck_no;
       this.fields.remarks = data.remarks;
+      this.fields.currency = parseInt(data.currency);
       this.commercial_invoice = edit_commercial_invoice;
       this.fields.supplier_id = parseInt(data.supplier_id);
       this.fields.bill_receive_file = data.bill_receive_file;
@@ -7859,17 +7919,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             _this4.filteredData[k].supplier_id = response.data.value.supplier_id;
             _this4.filteredData[k].supplier = response.data.value.supplier;
             _this4.filteredData[k].bill = response.data.value.bill;
+            _this4.filteredData[k].currency = response.data.value.currency;
             _this4.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
             _this4.fields = {
               id: "",
               invoice: "",
               bill_receive_type: "",
               amount: "",
-              unit_id: "",
               remarks: "",
-              truck_no: "",
               commercial_invoice: "",
+              truck_no: "",
               supplier_id: "",
+              unit_id: "",
+              currency: "",
               truck: "",
               invoice_information: [{
                 invoice: "",
@@ -7925,13 +7987,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
             invoice: "",
             bill_receive_type: "",
             amount: "",
-            unit_id: "",
             remarks: "",
-            truck_no: "",
             commercial_invoice: "",
+            truck_no: "",
             supplier_id: "",
-            files: [],
-            truck: [],
+            unit_id: "",
+            currency: "",
+            truck: "",
             invoice_information: [{
               invoice: "",
               invoice_date: ""
@@ -8035,11 +8097,20 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }, {
+        text: "Unit",
+        value: "unit.hr_unit_short_name",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true,
+        sortable: false
+      }, {
         text: "GRN No",
         value: "id",
         align: "center",
         filterable: true,
-        divider: true
+        divider: true,
+        sortable: false
       }, {
         text: "Bill Type",
         value: "bill.bill_type",
@@ -8059,13 +8130,6 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         filterable: true,
         divider: true
-      }, {
-        text: "Supplier",
-        value: "transport_name.transport_name",
-        align: "center",
-        filterable: true,
-        divider: true,
-        sortable: false
       }, {
         text: "Bill Date",
         value: "bill_of_date",
@@ -8219,7 +8283,7 @@ __webpack_require__.r(__webpack_exports__);
       this.billReceiveDialog = true;
       $("#billReceiveDialog").modal("show");
       this.modalType = "Update";
-      this.modalTitle = "Edit Tracking Booking";
+      this.modalTitle = "Edit";
     },
     setToDate: function setToDate() {
       if (this.inputField.from_date === "") {
@@ -8737,6 +8801,7 @@ __webpack_require__.r(__webpack_exports__);
       trackingBookingDialog: false,
       dialogDelete: false,
       dialog: false,
+      demurageAmountDialog: false,
       previousInfomation: [],
       dialogBranch: false,
       permission: false,
@@ -8764,6 +8829,10 @@ __webpack_require__.r(__webpack_exports__);
         destination: "",
         amount: "",
         remarks: ""
+      },
+      demurageData: {
+        id: "",
+        demurageAmount: ""
       },
       search: "",
       headers: [{
@@ -8838,6 +8907,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Demurage",
+        value: "demurage_amount",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Amount",
         value: "amount",
         align: "center",
@@ -8882,6 +8958,29 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    demurageAmountChange: function demurageAmountChange() {
+      var _this = this;
+
+      axios.post("tracking-booking/demurage-bill", this.demurageData).then(function (response) {
+        if (response.data.type === "success") {
+          _this.filteredData[_this.demurageData.index].demurage_amount = response.data.value.demurage_amount;
+          $.notify(response.data.message, response.data.type === "success" ? "success" : "error");
+          _this.demurageAmountDialog = false;
+          _this.demurageData = {
+            id: "",
+            demurageAmount: ""
+          };
+        }
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    demurageAmount: function demurageAmount(data, k) {
+      this.demurageData.id = data.id;
+      this.demurageData.index = k;
+      this.demurageData.demurageAmount = data.demurage_amount;
+      this.demurageAmountDialog = true;
+    },
     filterName: function filterName(item) {
       var _item$bank_name;
 
@@ -8921,16 +9020,16 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
-      var _this = this;
+      var _this2 = this;
 
       try {
         axios["delete"]("/tracking-booking/" + this.fieldsEdit.id).then(function (response) {
           if (response.data.type === "success") {
-            var k = _this.fieldsEdit.index;
+            var k = _this2.fieldsEdit.index;
 
-            _this.filteredData.splice(k, 1);
+            _this2.filteredData.splice(k, 1);
 
-            _this.dialogDelete = false;
+            _this2.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -8978,26 +9077,26 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     update: function update() {
-      var _this2 = this;
+      var _this3 = this;
 
       console.log(this.fieldsEdit);
 
       try {
         axios.patch("/tracking-booking/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
-            var k = _this2.fieldsEdit.index;
-            console.log(_this2.filteredData[k]);
-            _this2.filteredData[k].export_unit_id = response.data.value.export_unit_id;
-            _this2.filteredData[k].production_unit_id = response.data.value.production_unit_id;
-            _this2.filteredData[k].transport_name = response.data.value.transport_name;
-            _this2.filteredData[k].booking_date = response.data.value.booking_date;
-            _this2.filteredData[k].vehicle_sl = response.data.value.vehicle_sl;
-            _this2.filteredData[k].export_unit = response.data.value.export_unit;
-            _this2.filteredData[k].production_unit = response.data.value.production_unit;
-            _this2.filteredData[k].destination = response.data.value.destination;
-            _this2.filteredData[k].amount = response.data.value.amount;
-            _this2.filteredData[k].remarks = response.data.value.remarks;
-            _this2.fieldsEdit = {
+            var k = _this3.fieldsEdit.index;
+            console.log(_this3.filteredData[k]);
+            _this3.filteredData[k].export_unit_id = response.data.value.export_unit_id;
+            _this3.filteredData[k].production_unit_id = response.data.value.production_unit_id;
+            _this3.filteredData[k].transport_name = response.data.value.transport_name;
+            _this3.filteredData[k].booking_date = response.data.value.booking_date;
+            _this3.filteredData[k].vehicle_sl = response.data.value.vehicle_sl;
+            _this3.filteredData[k].export_unit = response.data.value.export_unit;
+            _this3.filteredData[k].production_unit = response.data.value.production_unit;
+            _this3.filteredData[k].destination = response.data.value.destination;
+            _this3.filteredData[k].amount = response.data.value.amount;
+            _this3.filteredData[k].remarks = response.data.value.remarks;
+            _this3.fieldsEdit = {
               id: "",
               export_unit_id: "",
               production_unit_id: "",
@@ -9009,7 +9108,7 @@ __webpack_require__.r(__webpack_exports__);
             };
           }
 
-          _this2.trackingBookingDialog = false;
+          _this3.trackingBookingDialog = false;
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
       } catch (e) {
@@ -9017,17 +9116,17 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     save: function save() {
-      var _this3 = this;
+      var _this4 = this;
 
       axios.post("/tracking-booking", this.fields).then(function (response) {
-        console.log(_this3.filteredData);
+        console.log(_this4.filteredData);
 
         if (response.data.status === true) {
           for (var i = 0; i < Object.values(response.data.value).length; i++) {
-            _this3.filteredData.unshift(response.data.value[i]);
+            _this4.filteredData.unshift(response.data.value[i]);
           }
 
-          _this3.fields = {
+          _this4.fields = {
             tracking_booking: [{
               production_unit_id: "",
               export_unit_id: "",
@@ -9039,7 +9138,7 @@ __webpack_require__.r(__webpack_exports__);
               remarks: ""
             }]
           };
-          _this3.trackingBookingDialog = false;
+          _this4.trackingBookingDialog = false;
         }
 
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -9048,6 +9147,9 @@ __webpack_require__.r(__webpack_exports__);
     resetRow: function resetRow(data, key) {
       data.booking_date = null;
       data.vehicle_sl = null;
+    },
+    closeButton: function closeButton() {
+      this.demurageAmountDialog = false;
     },
     vehicle_sl: function vehicle_sl(data, key) {
       var dataF = Object.values(this.fields.tracking_booking);
@@ -70819,64 +70921,6 @@ var render = function render() {
     }
   }, [_vm._v("Bill Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-6 pb-0"
-  }, [_vm.fields.bill_receive_type == "1" ? _c("div", {
-    staticClass: "form-group has-float-label v-tag-custom-style"
-  }, [_c("vue-tags-input", {
-    attrs: {
-      tags: _vm.tags,
-      placeholder: "Truck No",
-      disabled: ""
-    },
-    on: {
-      "tags-changed": function tagsChanged(newTags) {
-        return _vm.tags = newTags;
-      }
-    },
-    model: {
-      value: _vm.fields.truck,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "truck", $$v);
-      },
-      expression: "fields.truck"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "Truck No"
-    }
-  }, [_vm._v("Truck No")])], 1) : _c("div", {
-    staticClass: "form-group has-float-label v-tag-custom-style"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.commercial_invoice,
-      expression: "fields.commercial_invoice"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "commercial_invoice",
-      placeholder: "Commercial Invoice",
-      autocomplete: "off",
-      required: "",
-      disabled: ""
-    },
-    domProps: {
-      value: _vm.fields.commercial_invoice
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "commercial_invoice", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "commercial_invoice"
-    }
-  }, [_vm._v("Commercial Invoice")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -71075,7 +71119,15 @@ var render = function render() {
     }
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeViewList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameViewList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_c("tbody", [_c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(8), _vm._v(" "), _vm._l(_vm.fieldsEdit.invoice, function (invoiceInformation, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice_date) + "\n                                        ")])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "3"
     }
@@ -71093,7 +71145,7 @@ var render = function render() {
         target: "_blank"
       }
     }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
-  })], 2)]), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._m(9)])])])]), _vm._v(" "), _c("div", {
+  })], 2)])], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer text-right"
   }, [_c("a", {
     staticClass: "btn btn-link btn-sm",
@@ -71193,16 +71245,11 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", {
-    attrs: {
-      colspan: "3"
-    }
-  }, [_vm._v("\n                                         Invoice Information  \n                                        ")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("tr", [_c("td", [_vm._v("\n                                         Invoice  \n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                         Date  \n                                        ")])]);
+  return _c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Invoice  \n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Date  \n                                        ")])]);
 }];
 render._withStripped = true;
 
@@ -71675,64 +71722,6 @@ var render = function render() {
     }
   }, [_vm._v("Bill Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-6 pb-0"
-  }, [_vm.fields.bill_receive_type == "1" ? _c("div", {
-    staticClass: "form-group has-float-label v-tag-custom-style"
-  }, [_c("vue-tags-input", {
-    attrs: {
-      tags: _vm.tags,
-      placeholder: "Truck No",
-      disabled: ""
-    },
-    on: {
-      "tags-changed": function tagsChanged(newTags) {
-        return _vm.tags = newTags;
-      }
-    },
-    model: {
-      value: _vm.fields.truck,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "truck", $$v);
-      },
-      expression: "fields.truck"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "Truck No"
-    }
-  }, [_vm._v("Truck No")])], 1) : _c("div", {
-    staticClass: "form-group has-float-label v-tag-custom-style"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.commercial_invoice,
-      expression: "fields.commercial_invoice"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "commercial_invoice",
-      placeholder: "Commercial Invoice",
-      autocomplete: "off",
-      required: "",
-      disabled: ""
-    },
-    domProps: {
-      value: _vm.fields.commercial_invoice
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "commercial_invoice", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "commercial_invoice"
-    }
-  }, [_vm._v("Commercial Invoice")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -71760,46 +71749,6 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pb-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
-    staticStyle: {
-      "margin-bottom": "0px"
-    },
-    attrs: {
-      disabled: ""
-    }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.invoice,
-      expression: "fields.invoice"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "invoice",
-      placeholder: "Invoice",
-      autocomplete: "off",
-      required: "",
-      disabled: ""
-    },
-    domProps: {
-      value: _vm.fields.invoice
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "invoice", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "invoice"
-    }
-  }, [_vm._v("Invoice")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 pb-0",
     staticStyle: {
       "margin-bottom": "0px"
@@ -71948,12 +71897,12 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "container"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm text-center"
+    staticClass: "table table-bordered table-sm text-center border border-dark"
   }, [_c("thead", [_c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("th", {
+  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 || _vm.fieldsEdit.bill_receive_type == 2 || _vm.fieldsEdit.bill_receive_type == 3 ? _c("th", {
     attrs: {
       scope: "col"
     }
@@ -71969,13 +71918,17 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Invoice")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeViewList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameViewList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeViewList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameViewList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_c("tbody", [_c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(8), _vm._v(" "), _vm._l(_vm.fieldsEdit.invoice, function (invoiceInformation, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice_date) + "\n                                        ")])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "3"
     }
@@ -71993,7 +71946,7 @@ var render = function render() {
         target: "_blank"
       }
     }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
-  })], 2)])])])])]), _vm._v(" "), _c("div", {
+  })], 2)])], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer text-right"
   }, [_c("a", {
     staticClass: "btn btn-link btn-sm",
@@ -72089,6 +72042,15 @@ var staticRenderFns = [function () {
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
   }, [_vm._v("Bill Receive Audit")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Invoice  \n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Date  \n                                        ")])]);
 }];
 render._withStripped = true;
 
@@ -72540,12 +72502,12 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "container"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm text-center"
+    staticClass: "table table-bordered table-sm text-center border border-dark"
   }, [_c("thead", [_c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("th", {
+  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 || _vm.fieldsEdit.bill_receive_type == 2 || _vm.fieldsEdit.bill_receive_type == 3 ? _c("th", {
     attrs: {
       scope: "col"
     }
@@ -72561,9 +72523,17 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeViewList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameViewList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_c("tbody", [_c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(7), _vm._v(" "), _vm._l(_vm.fieldsEdit.invoice, function (invoiceInformation, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice_date) + "\n                                        ")])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "3"
     }
@@ -72581,7 +72551,7 @@ var render = function render() {
         target: "_blank"
       }
     }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
-  })], 2)])])])])]), _vm._v(" "), _c("div", {
+  })], 2)])], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer text-right"
   }, [_c("a", {
     staticClass: "btn btn-link btn-sm",
@@ -72632,7 +72602,7 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "col-1 text-right mr-0 pr-1"
+    staticClass: "col-2 text-right mr-0 pr-1"
   }, [_c("b", {
     staticClass: "text-success"
   }, [_vm._v("Approval")])]);
@@ -72663,16 +72633,25 @@ var staticRenderFns = [function () {
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
   }, [_vm._v("Bill Recieve Finance")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Invoice  \n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Date  \n                                        ")])]);
 }];
 render._withStripped = true;
 
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&":
-/*!*********************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703& ***!
-  \*********************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true&":
+/*!*********************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true& ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -73279,12 +73258,14 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pb-0",
+    staticClass: "col-6 pb-0 mt-2",
     staticStyle: {
       "margin-bottom": "0px"
     }
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8 form-group has-float-label has-required pr-0",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -73296,6 +73277,10 @@ var render = function render() {
       expression: "fields.amount"
     }],
     staticClass: "form-control",
+    staticStyle: {
+      "border-right": "0 !important",
+      "border-radius": "5px 0 0 5px"
+    },
     attrs: {
       type: "text",
       id: "amount",
@@ -73317,24 +73302,23 @@ var render = function render() {
     attrs: {
       "for": "amount"
     }
-  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pb-0",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+  }, [_vm._v("Amount")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 form-group has-float-label has-required pl-0",
     staticStyle: {
       "margin-bottom": "0px"
     }
   }, [_c("v-select", {
+    staticStyle: {
+      "border-radius": "0 5px 5px 0 !important",
+      "background-color": "springgreen !important"
+    },
     attrs: {
+      "background-color": "white",
       options: _vm.currencyList,
       label: "value",
       reduce: function reduce(currency) {
         return currency.key;
-      },
-      placeholder: "Choose Currency..."
+      }
     },
     model: {
       value: _vm.fields.currency,
@@ -73343,12 +73327,8 @@ var render = function render() {
       },
       expression: "fields.currency"
     }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "currency"
-    }
-  }, [_vm._v("Currency")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pb-0",
+  })], 1)])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 pb-0 mt-2",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -73444,7 +73424,7 @@ var render = function render() {
     on: {
       click: _vm.invoice
     }
-  }, [_vm._v("\n                                    Invoice"), _c("i", {
+  }, [_vm._v("Invoice"), _c("i", {
     staticClass: "ace-icon fa fa-plus"
   })])])])]), _vm._v(" "), _c("hr", {}), _vm._v(" "), _c("div", {
     staticClass: "row"
@@ -75035,12 +75015,12 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "container"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm text-center"
+    staticClass: "table table-bordered table-sm text-center border border-dark"
   }, [_c("thead", [_c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("th", {
+  }, [_vm._v("Bill Type")]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 || _vm.fieldsEdit.bill_receive_type == 2 || _vm.fieldsEdit.bill_receive_type == 3 ? _c("th", {
     attrs: {
       scope: "col"
     }
@@ -75058,7 +75038,15 @@ var render = function render() {
     }
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.fieldsEdit.bill_receive_type ? _vm.billTypeViewList[_vm.fieldsEdit.bill_receive_type] : ""))]), _vm._v(" "), _vm.fieldsEdit.bill_receive_type == 1 ? _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.truck_no))]) : _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.commercial_invoice))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.supplier ? _vm.transportNameViewList[_vm.fieldsEdit.supplier] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.fieldsEdit.amount))])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_c("tbody", [_c("tr", [_c("td", {
+  }, [_c("tbody", [_vm._m(9), _vm._v(" "), _vm._l(_vm.fieldsEdit.invoice, function (invoiceInformation, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                       " + _vm._s(invoiceInformation.invoice_date) + "\n                                        ")])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
       colspan: "3"
     }
@@ -75076,7 +75064,7 @@ var render = function render() {
         target: "_blank"
       }
     }, [_vm._v(_vm._s(file.file_name))]), _vm._v(" "), _c("br")]);
-  })], 2)])])])])]), _vm._v(" "), _c("div", {
+  })], 2)])], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer text-right"
   }, [_c("a", {
     staticClass: "btn btn-link btn-sm",
@@ -75187,6 +75175,15 @@ var staticRenderFns = [function () {
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
   }, [_vm._v("GRIR Pass")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Invoice  \n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                         Date  \n                                        ")])]);
 }];
 render._withStripped = true;
 
@@ -75563,9 +75560,22 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
-      key: "item.actions",
+      key: "item.amount",
       fn: function fn(_ref2) {
         var item = _ref2.item;
+        return [_c("a", {
+          staticClass: "btn btn-xs btn-link",
+          on: {
+            click: function click($event) {
+              _vm.demurageAmount(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_vm._v(_vm._s(item.amount ? item.amount : ""))])];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -75618,7 +75628,97 @@ var render = function render() {
     on: {
       click: _vm.deleteConfirm
     }
-  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.trackingBookingDialog ? _c("div", {
+  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.demurageAmountDialog ? _c("div", {
+    staticClass: "modal fade show",
+    staticStyle: {
+      display: "block",
+      "padding-left": "0px",
+      background: "rgba(0, 0, 0, 0.5)",
+      overflow: "scroll"
+    },
+    attrs: {
+      id: "splTrack-modal",
+      role: "dialog",
+      "aria-labelledby": "sizeLabel",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_vm._m(0), _vm._v(" "), _c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "0px 15px"
+    }
+  }, [_c("div", {
+    staticClass: "container"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.demurageData.demurageAmount,
+      expression: "demurageData.demurageAmount"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      placeholder: "demurage amount",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.demurageData.demurageAmount
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.demurageData, "demurageAmount", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", [_vm._v("Demurage Amount")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer text-right"
+  }, [_c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.demurageAmountChange
+    }
+  }, [_vm._v("Confirm")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-danger btn-sm",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back"
+    },
+    on: {
+      click: _vm.closeButton
+    }
+  }, [_vm._v("Close")])])])])])]) : _vm._e(), _vm._v(" "), _vm.trackingBookingDialog ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -76260,7 +76360,16 @@ var render = function render() {
   }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])], 2)])])])]) : _vm._e()]);
 };
 
-var staticRenderFns = [];
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "modal-header"
+  }, [_c("h4", {
+    staticClass: "modal-title text-primary"
+  }, [_vm._v("Demurage Amount")])]);
+}];
 render._withStripped = true;
 
 
@@ -135257,7 +135366,11 @@ var render = function render() {
       key: "item.actions",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_c("a", {
+        return [_c("div", {
+          staticStyle: {
+            "white-space": "nowrap"
+          }
+        }, [_c("a", {
           staticClass: "btn btn-xs btn-success text-white",
           attrs: {
             type: "button",
@@ -135292,7 +135405,7 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-eye bigger-120"
-        })])];
+        })])])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]);
@@ -223900,35 +224013,7 @@ var render = function render() {
     attrs: {
       "for": "challan_no"
     }
-  }, [_vm._v("Order No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "order_status" ? _c("div", {
-    staticClass: "form-group has-float-label select-search-group capitalize has-required"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.po_list,
-      filterable: false,
-      label: "po_no",
-      reduce: function reduce(po) {
-        return po.po_id;
-      },
-      placeholder: "Type To Search PO No. ..."
-    },
-    on: {
-      search: _vm.onSearchPO
-    },
-    model: {
-      value: _vm.fields.po_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "po_id", $$v);
-      },
-      expression: "fields.po_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("Type To Search PO No.\n                                        ...")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "challan_no"
-    }
-  }, [_vm._v("PO No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "order_status" ? _c("div", {
+  }, [_vm._v("Order No.")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "order_status" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"
@@ -257421,10 +257506,10 @@ exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css&":
-/*!******************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css& ***!
-  \******************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
@@ -257433,7 +257518,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers {\n    height: 238px;\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input[data-v-71ec8703] {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search[data-v-71ec8703],\n.vs__search[data-v-71ec8703]:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.modal-main-containers[data-v-71ec8703] {\n    height: 238px;\n    overflow: auto;\n}\n", ""]);
 
 // exports
 
@@ -334633,15 +334718,15 @@ if(false) {}
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css&":
-/*!**********************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css& ***!
-  \**********************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css&":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css& ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
 
-var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css&");
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -422910,9 +422995,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _BillRecieve_vue_vue_type_template_id_71ec8703___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BillRecieve.vue?vue&type=template&id=71ec8703& */ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&");
+/* harmony import */ var _BillRecieve_vue_vue_type_template_id_71ec8703_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true& */ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true&");
 /* harmony import */ var _BillRecieve_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BillRecieve.vue?vue&type=script&lang=js& */ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _BillRecieve_vue_vue_type_style_index_0_id_71ec8703_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css& */ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css&");
+/* empty/unused harmony star reexport *//* harmony import */ var _BillRecieve_vue_vue_type_style_index_0_id_71ec8703_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css& */ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css&");
 /* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
@@ -422924,11 +423009,11 @@ __webpack_require__.r(__webpack_exports__);
 
 var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _BillRecieve_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _BillRecieve_vue_vue_type_template_id_71ec8703___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _BillRecieve_vue_vue_type_template_id_71ec8703___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  _BillRecieve_vue_vue_type_template_id_71ec8703_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _BillRecieve_vue_vue_type_template_id_71ec8703_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
-  null,
+  "71ec8703",
   null
   
 )
@@ -422954,35 +423039,35 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css&":
-/*!***********************************************************************************************************!*\
-  !*** ./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css& ***!
-  \***********************************************************************************************************/
+/***/ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css&":
+/*!***********************************************************************************************************************!*\
+  !*** ./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css& ***!
+  \***********************************************************************************************************************/
 /*! no static exports found */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&lang=css&");
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=style&index=0&id=71ec8703&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_style_index_0_id_71ec8703_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
 
 
 /***/ }),
 
-/***/ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&":
-/*!*********************************************************************************************!*\
-  !*** ./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703& ***!
-  \*********************************************************************************************/
+/***/ "./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true&":
+/*!*********************************************************************************************************!*\
+  !*** ./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true& ***!
+  \*********************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_template_id_71ec8703___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./BillRecieve.vue?vue&type=template&id=71ec8703& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_template_id_71ec8703___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_template_id_71ec8703_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Bill-Booking/BillRecieve.vue?vue&type=template&id=71ec8703&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_template_id_71ec8703_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_template_id_71ec8703___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_BillRecieve_vue_vue_type_template_id_71ec8703_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

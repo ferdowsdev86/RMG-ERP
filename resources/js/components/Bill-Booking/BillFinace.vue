@@ -91,7 +91,7 @@
                                         <b>Finance Bill &nbsp;&nbsp;: </b>
                                     </div>
 
-                                    <div class="col-1 text-right mr-0 pr-1">
+                                    <div class="col-2 text-right mr-0 pr-1">
                                         <b class="text-success">Approval</b>
                                     </div>
 
@@ -179,31 +179,45 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
-                                <table class="table table-bordered table-sm text-center">
+                                <table class="table table-bordered table-sm text-center border border-dark">
                                     <thead>
                                         <tr>
                                             <th scope="col">Bill Type</th>
-                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1">Truck No</th>
+                                            <th scope="col" v-if="fieldsEdit.bill_receive_type == 1 ||fieldsEdit.bill_receive_type == 2 ||fieldsEdit.bill_receive_type == 3">Truck No</th>
                                             <th scope="col" v-else>Commercial Invoice</th>
                                             <th scope="col">Supplier</th>
-                                          
                                             <th scope="col">Amount</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeList[fieldsEdit.bill_receive_type]: "" }}</td>
+                                            <td>{{ fieldsEdit.bill_receive_type ? billTypeViewList[fieldsEdit.bill_receive_type]: "" }}</td>
                                             <td v-if="fieldsEdit.bill_receive_type == 1">{{ fieldsEdit.truck_no }}</td>
                                             <td v-else>{{fieldsEdit.commercial_invoice}}</td>
-                                            <td>{{ fieldsEdit.supplier ? transportNameList[fieldsEdit.supplier]: "" }}</td>
-                                         
+                                            <td>{{ fieldsEdit.supplier ? transportNameViewList[fieldsEdit.supplier]: "" }}</td>
                                             <td>{{ fieldsEdit.amount }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm ">
                                     <tbody>
+                                         <tr>
+                                            <th class="text-center">
+                                             Invoice  
+                                            </th>
+                                            <th class="text-center">
+                                             Date  
+                                            </th>
+                                        </tr>
+                                        <tr v-for="(invoiceInformation,i) in fieldsEdit.invoice" :key="i">
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice}}
+                                            </td>
+                                            <td class="text-center">
+                                           {{invoiceInformation.invoice_date}}
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <td colspan="3"><b>Remarks : </b> {{ fieldsEdit.remarks }}</td>
                                         </tr>
@@ -218,6 +232,8 @@
                                         </tr>
                                     </tbody>
                                 </table>
+
+                             
                             </div>
                         </div>
                         <div class="modal-footer text-right">
@@ -243,7 +259,7 @@
                 loading: true,
                 totalDesserts: 0,
                 options: {},
-                expenseDialog: false,
+               
                 billRecieveDialog: false,
 
                 dialogDelete: false,
@@ -295,13 +311,22 @@
                         class: "custom-header",
                     },
                     {
+                        text: "Unit",
+                        value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                        sortable: false,
+                    },
+                    {
                         text: "GRN No",
                         value: "id",
                         align: "center",
                         filterable: true,
                         divider: true,
+                        sortable: false,
                     },
-
                     {
                         text: "Expense Head",
                         value: "expense_head",
@@ -331,14 +356,7 @@
                         filterable: true,
                         divider: true,
                     },
-                    {
-                        text: "Supplier",
-                        value: "transport_name.transport_name",
-                        align: "center",
-                        filterable: true,
-                        divider: true,
-                        sortable: false,
-                    },
+                   
                     {
                         text: "Amount",
                         value: "amount",
@@ -370,9 +388,14 @@
         props: ["attributes"],
         created() {
             // this.tableData = this.attributes.billReceive;
+            this.getUser = this.attributes.getUser;
             this.supplierList = this.attributes.supplier;
             this.billTypeList = this.attributes.billType;
             this.transportNameList = this.attributes.transportName;
+
+            this.billTypeViewList = this.attributes.billTypeView;
+            this.transportNameViewList = this.attributes.transportNameView;
+
         },
         watch: {
             options: {
@@ -495,13 +518,12 @@
                 for (let i = 0; i < Object.values(data.truck_no).length; i++) {
                     edit_truck_no.push(data.truck_no[i].truck_no);
                 }
-
-                this.fieldsEdit.invoice = data.invoice;
                 this.fieldsEdit.commercial_invoice = data.commercial_invoice;
                 this.fieldsEdit.bill_receive_type = parseInt(data.bill_receive_type);
                 this.fieldsEdit.amount = data.amount;
                 this.fieldsEdit.truck_no = edit_truck_no.toString();
                 this.fieldsEdit.remarks = data.remarks;
+                this.fieldsEdit.invoice = data.invoice;
                 this.fieldsEdit.bill_receive_file = data.bill_receive_file;
                 this.fieldsEdit.supplier = parseInt(data.supplier_id);
                 this.viewDialog = true;

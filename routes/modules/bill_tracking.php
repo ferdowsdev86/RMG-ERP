@@ -17,6 +17,7 @@ Route::patch('bill-grir-pass/statusChange/{id}', 'BillTracking\BillGRIRPassContr
 Route::patch('bill-receive/expenseCostChange/{id}', 'BillTracking\BillReceiveController@expenseCostChange');
 
 Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingController@vechileSl');
+Route::post('tracking-booking/demurage-bill', 'BillTracking\TrackingBookingController@demurageBill');
 Route::get('billReceive/{type}', 'BillTracking\BillReceiveController@downloadFile');
 Route::get('billReceive/jounal-report/{id}', 'BillTracking\BillReceiveController@journalReport');
 Route::get('billReceive/zipDownload/{id}', 'BillTracking\BillReceiveController@downloadZipFile');

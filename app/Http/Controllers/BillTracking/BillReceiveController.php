@@ -123,6 +123,7 @@ class BillReceiveController extends Controller
             $billReceive->department_id = $billType->department_id;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks; 
+            $billReceive->currency = $input->currency; 
             $billReceive->expense_head = $billType->head_code;
             $billReceive->cost_center = $billType->cost_center;
             $billReceive->unit_id = $input->unit_id;
@@ -329,6 +330,7 @@ class BillReceiveController extends Controller
             $billReceive->bill_receive_type = $input->bill_receive_type;
             $billReceive->amount = $input->amount;
             $billReceive->remarks = $input->remarks; 
+            $billReceive->currency = $input->currency; 
             $billReceive->unit_id = $input->unit_id;
             $billReceive->supplier_id = $input->supplier_id;
             $billReceive->remarks = $input->remarks;

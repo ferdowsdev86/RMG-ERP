@@ -9,131 +9,66 @@
                                 <v-card-title class="custom-header">
                                     High Seas/Port List
                                     <v-spacer></v-spacer>
-                                    <v-text-field
-                                        class="search-modify"
-                                        v-model="search"
-                                        append-icon="mdi-magnify"
-                                        label="Search"
-                                        single-line
-                                        hide-details
-                                    ></v-text-field>
+                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                        label="Search" single-line hide-details></v-text-field>
                                 </v-card-title>
                             </div>
 
                             <div class="panel-body">
-                                <v-data-table
-                                    :headers="headers"
-                                    :items="filteredData"
-                                    :items-per-page="5"
-                                    :search="search"
-                                    class="elevation-2"
-                                >
+                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="5"
+                                    :search="search" class="elevation-2">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
-                                    <template
-                                        v-slot:header.lc_number="{ header }"
-                                    >
+                                    <template v-slot:header.lc_number="{ header }">
                                         {{ header.text }}
-                                        <v-menu
-                                            offset-y
-                                            :close-on-content-click="false"
-                                        >
-                                            <template
-                                                v-slot:activator="{ on, attrs }"
-                                            >
-                                                <v-btn
-                                                    icon
-                                                    v-bind="attrs"
-                                                    v-on="on"
-                                                >
-                                                    <v-icon
-                                                        small
-                                                        :color="
-                                                            filterIlcNbrInput
-                                                                ? '#089bab'
-                                                                : ''
-                                                        "
-                                                    >
+                                        <v-menu offset-y :close-on-content-click="false">
+                                            <template v-slot:activator="{ on, attrs }">
+                                                <v-btn icon v-bind="attrs" v-on="on">
+                                                    <v-icon small :color="
+                                                        filterIlcNbrInput
+                                                            ? '#089bab'
+                                                            : ''
+                                                    ">
                                                         mdi-filter
                                                     </v-icon>
                                                 </v-btn>
                                             </template>
-                                            <div
-                                                style="
+                                            <div style="
                                                     background-color: white;
                                                     width: 280px;
-                                                "
-                                            >
-                                                <v-text-field
-                                                    v-model="filterIlcNbrInput"
-                                                    autofocus
-                                                    class="pa-4"
-                                                    type="text"
-                                                    label="Enter the search term"
-                                                ></v-text-field>
-                                                <v-btn
-                                                    @click="
-                                                        filterIlcNbrInput = ''
-                                                    "
-                                                    small
-                                                    text
-                                                    color="primary"
-                                                    class="ml-2 mb-2"
-                                                    >Clean</v-btn
-                                                >
+                                                ">
+                                                <v-text-field v-model="filterIlcNbrInput" autofocus class="pa-4"
+                                                    type="text" label="Enter the search term"></v-text-field>
+                                                <v-btn @click="
+                                                    filterIlcNbrInput = ''
+                                                " small text color="primary" class="ml-2 mb-2">Clean</v-btn>
                                             </div>
                                         </v-menu>
                                     </template>
 
                                     <template v-slot:item.actions="{ item }">
-                                        <a
-                                            type="button"
-                                            class="btn btn-xs btn-success text-white"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title="Consignment on High Seas"
-                                            :href="`/comm/import/import-data-update/consignment/seas/${item.id}`"
-                                            ><i
-                                                class="ace-icon fa fa-pencil bigger-120"
-                                            ></i
-                                        ></a>
-                                        <a
-                                            type="button"
-                                            class="btn btn-xs text-white"
-                                            :class="
-                                                item.vsl_berth
-                                                    ? 'btn-primary'
-                                                    : 'btn-secondary'
-                                            "
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            :title="
-                                                item.vsl_berth
-                                                    ? 'Consignment on Port'
-                                                    : 'Insert vsl berth first'
-                                            "
-                                            :href="
-                                                item.vsl_berth
-                                                    ? `/comm/import/import-data-update/consignment/port/${item.id}`
-                                                    : '#'
-                                            "
-                                            ><i
-                                                class="ace-icon fa fa-pencil bigger-120"
-                                            ></i
-                                        ></a>
-                                        <a
-                                            type="button"
-                                            class="btn btn-xs text-white"
-                                            :class="'btn-warning'"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            :title="'High Seas/Port View'"
-                                            :href="`/comm/import/import-data-update/consignment/view/${item.id}`"
-                                            ><i
-                                                class="ace-icon fa fa-eye bigger-120"
-                                            ></i
-                                        ></a>
+                                        <div style="white-space: nowrap;">
+                                            <a type="button" class="btn btn-xs btn-success text-white"
+                                                data-toggle="tooltip" data-placement="top"
+                                                title="Consignment on High Seas"
+                                                :href="`/comm/import/import-data-update/consignment/seas/${item.id}`">
+                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
+                                            </a>
+                                            <a type="button" class="btn btn-xs text-white"
+                                                :class="item.vsl_berth ? 'btn-primary' : 'btn-secondary'"
+                                                data-toggle="tooltip" data-placement="top"
+                                                :title="item.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
+                                                :href="item.vsl_berth ? `/comm/import/import-data-update/consignment/port/${item.id}` : '#'">
+                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
+                                            </a>
+                                            <a type="button" class="btn btn-xs text-white" :class="'btn-warning'"
+                                                data-toggle="tooltip" data-placement="top"
+                                                :title="'High Seas/Port View'"
+                                                :href="`/comm/import/import-data-update/consignment/view/${item.id}`">
+                                                <i class="ace-icon fa fa-eye bigger-120"></i>
+                                            </a>
+                                        </div>
                                     </template>
                                 </v-data-table>
                             </div>
@@ -294,7 +229,7 @@ export default {
 
     props: ["data"],
 
-    mounted() {},
+    mounted() { },
     created() {
         this.tableData = this.data;
     },
@@ -335,4 +270,6 @@ export default {
     },
 };
 </script>
-<style></style>
+<style>
+
+</style>

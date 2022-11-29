@@ -49,6 +49,11 @@ $segment5 = request()->segment(5);
                         <a href="{{ url('production/packing/entry') }}"><i class="las la-plus"></i>Entry</a>
                     </li>
                 @endif
+                @if($user->can('Production Packing Auto Upload'))
+                    <li class="@if($segment3 == 'upload-system' ) active @endif">
+                        <a href="{{ url('production/packing/upload-system') }}"><i class="las la-plus"></i>Packing </a>
+                    </li>
+                @endif
                 @if($user->can('Production Packing List'))
                     <li class="@if($segment3 == 'list' ) active @endif">
                         <a href="{{ url('production/packing/list') }}"><i class="las la-list-ul"></i>List</a>

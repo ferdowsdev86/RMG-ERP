@@ -2050,6 +2050,7 @@
                                         <th>Unit</th>
                                         <th>Order No</th>
                                         <th>File No</th>
+                                        <th>Sales Contract No</th>
                                         <th>Month</th>
                                         <th>Year</th>
                                         <th>Buyer</th>
@@ -2092,6 +2093,9 @@
                                                         </td>
                                                         <td>
                                                             {{ item.file_no }}
+                                                        </td>
+                                                        <td>
+                                                            {{ item.sales_contract_no }}
                                                         </td>
                                                         <td>
                                                             {{ item.month }}
@@ -2166,7 +2170,7 @@
                                                 </template>
                                                 <template>
                                                     <tr v-for="(po, index) in item.poList"
-                                                        :key="po.id">
+                                                        :key="po.id+'_'+index+'_'+itemIndex">
                                                         <td v-if="index == 0"
                                                             :rowspan="
                                                                 item.poList
@@ -2204,6 +2208,19 @@
                                                             "
                                                         >
                                                             {{ item.file_no }}
+                                                        </td>
+                                                        <td
+                                                            v-if="index == 0"
+                                                            :rowspan="
+                                                                item.poList
+                                                                    .length > 0
+                                                                    ? item
+                                                                          .poList
+                                                                          .length
+                                                                    : 1
+                                                            "
+                                                        >
+                                                            {{ item.sales_contract_no }}
                                                         </td>
                                                         <td
                                                             v-if="index == 0"

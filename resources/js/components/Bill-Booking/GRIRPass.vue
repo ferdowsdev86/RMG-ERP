@@ -852,7 +852,6 @@
                             this.filteredData[k].supplier = response.data.value.supplier;
                             this.filteredData[k].bill = response.data.value.bill;
                             this.filteredData[k].bill_receive_file = response.data.value.bill_receive_file;
-
                             this.fields = {
                                 id: "",
                                 invoice: "",

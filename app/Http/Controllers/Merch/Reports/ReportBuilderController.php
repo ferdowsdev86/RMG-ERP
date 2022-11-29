@@ -9,6 +9,7 @@ use DateTime;
 use stdClass;
 use DatePeriod;
 use DateInterval;
+use App\Models\Hr\Unit;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Style;
 use Illuminate\Http\Request;
@@ -675,6 +676,7 @@ class ReportBuilderController extends Controller
                     'a.bom_status','a.costing_status',
                     'a.order_code as order_no',
                     'a.order_qty',
+                    'a.order_id',
                     'a.order_delivery_date as ex_factory_date',
                     'b.se_name as season',
                     'c.stl_no as style',
@@ -712,6 +714,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
+                // ->leftJoin('cm_sales_contract_order as sco', 'a.order_id', '=', 'sco.mr_order_entry_order_id')
             // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
@@ -746,7 +749,40 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
-        // dd($erpOrders->whereNotNull('file_no')->all());
+        
+        // dd($erpOrders);
+
+        $order_ids = collect($erpOrders)->pluck('order_id');
+
+    
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+        ->groupBy('cm_sales_contract_id', true)
+        ->map(function($q){
+            return $q->pluck('id')->first();
+        });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+        ->get();
+        $sales_contact_info = collect($sales_contact_info)
+        ->groupBy('mr_order_entry_order_id', true)
+        ->map(function($q) use($file_info){
+            $p = $q->first();
+            $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+            return $p;
+        });
+
+
+        // dd($salesContract);
+        // dd($order_ids,$erpOrders);
         if (empty($brand) && count($brand) == 0) {
             $MonthlyOracleOrders = DB::connection('oracle')->table('mbm_order as a')
                 ->select(
@@ -832,15 +868,24 @@ class ReportBuilderController extends Controller
             $MonthlyOracleOrders = collect([]);
         }
 
+        // $MonthlyOracleOrders = collect([]);
+
         // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
 
-        $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
-            $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
-            return $q;
-        });
+        // $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile) {
+        //     $q->file_no = $oracleOrdersFile[$q->order_id] ?? '';
+        //     return $q;
+        // });
 
+        // $erpOrders = collect($erpOrders)->map(function ($q, $k) use ($oracleOrdersFile, $sales_contact_info) {
+        //     $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+        //     $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+        //     $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
+        //     return $q;
+        // });
+        // dd($erpOrders);
         // $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
         // $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
 
@@ -867,7 +912,7 @@ class ReportBuilderController extends Controller
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
-        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty) {
+        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile, $sales_contact_info) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
@@ -877,6 +922,9 @@ class ReportBuilderController extends Controller
             $q->wash_type = '';
             $q->wash_type_data = '';
             $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
+            $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
             if(isset($q->stl_id))
             {
                 if (isset($wash_types[$q->stl_id])) {
@@ -1139,12 +1187,42 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.mon', 'desc')
                 ->get())->all();
         $orderId = collect($monthlyOrder)->pluck('order_id');
+        
 
         $oracleOrders = collect($MonthlyOracleOrders)->whereNull('erp_id')->all(); // collect oracle orders onle
+
+        
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
 
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($oracleOrdersFile) {
-            $q->file_no = $oracleOrdersFile[$q->erp_id] ?? '';
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+        ->groupBy('cm_sales_contract_id', true)
+        ->map(function($q){
+            return $q->pluck('id')->first();
+        });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+        ->get();
+        $sales_contact_info = collect($sales_contact_info)
+        ->groupBy('mr_order_entry_order_id', true)
+        ->map(function($q) use($file_info){
+            $p = $q->first();
+            $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+            return $p;
+        });
+
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($oracleOrdersFile, $sales_contact_info) {
+            $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
             return $q;
         });
         $monthlyOrder = array_merge($monthlyOrder->toArray(), $oracleOrders);
@@ -1181,8 +1259,10 @@ class ReportBuilderController extends Controller
             ->whereIn('mbm_order', $mbmorderId)
             ->get()->groupBy('mbm_order');
 
-        $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
+            
 
+        $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
+        
         if (isset($input['po_no']) && $input['po_no'] != '') {
             $poList = collect($poList)->map(function ($q) use ($input) {
                 if (collect($q)->contains('po_no', $input['po_no'])) {
@@ -1192,9 +1272,12 @@ class ReportBuilderController extends Controller
             })->filter();
         }
 
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile, $wash_types) {
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types) {
             $q = (object) $q;
-            $q->file_no = $oracleOrdersFile[$q->erp_id] ?? '';
+            $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+            $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
+            // $q->file_no = $oracleOrdersFile[$q->order_id] ??'';
             // $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
@@ -1595,8 +1678,11 @@ class ReportBuilderController extends Controller
         $toMonYear = date('Y-m', strtotime($toDate));
         $fromSMonYear = date('y-m', strtotime($fromDate));
         $toSMonYear = date('y-m', strtotime($toDate));
-        $unit = unit_by_id();
-        $buyer = buyer_by_id();
+        // $unit = unit_by_id();
+        $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+        // $buyer = buyer_by_id();
+        $buyer =  DB::table('mr_buyer')->get()->keyBy('b_id')->toArray();
+        // dd($unit,$buyer );
 
         // capacity reservation
         $queryReservation = DB::table('mr_capacity_reservation')
@@ -1776,7 +1862,7 @@ class ReportBuilderController extends Controller
                 return collect($p)->groupBy('b_name', true);
             });
 
-        $bryShortCode = $buyer->pluck('b_id', 'b_shortname');
+        $bryShortCode = collect($buyer)->pluck('b_id', 'b_shortname');
         $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
             return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
                 return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {

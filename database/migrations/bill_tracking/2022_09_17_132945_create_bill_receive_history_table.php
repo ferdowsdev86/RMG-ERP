@@ -13,9 +13,9 @@ class CreateBillReceiveHistoryTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('bill_receive_history'))
+        if(!Schema::hasTable('mbm_bt.bill_receive_history'))
         {
-        Schema::create('bill_receive_history', function (Blueprint $table) {
+        Schema::create('mbm_bt.bill_receive_history', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('bill_recieve_id')->nullable();
             $table->tinyInteger('receive_status')->comment('0=initial,1=aduit completed,2=finace completed,3=both complete');
@@ -33,6 +33,6 @@ class CreateBillReceiveHistoryTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bill_receive_history');
+        Schema::dropIfExists('mbm_bt.bill_receive_history');
     }
 }

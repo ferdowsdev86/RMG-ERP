@@ -12,7 +12,7 @@ use App\Models\Hr\Unit;
 
 class BillReceive extends Model
 {
-	protected $table = 'bill_receive';
+	protected $table = 'mbm_bt.bill_receive';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

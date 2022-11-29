@@ -141,6 +141,7 @@ class ReportBuilderController extends Controller
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
+                $result['data_time']     = date('d-M-Y h:i A');
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
@@ -714,6 +715,15 @@ class ReportBuilderController extends Controller
         ->get())
         ->unique();
 
+        $btb = DB::connection('oracle')->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+
+        $bills = DB::connection('oracle')->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+        $export = DB::connection('oracle')->table('EXPORT123')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+        $dad = DB::connection('oracle')->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
         $elcFiles = [];
         foreach ($elc_files as $file) {
 
@@ -728,85 +738,79 @@ class ReportBuilderController extends Controller
                 $file->unit_name = 'HO';
             }
 
-            $btb_amount = DB::connection('oracle')->table('BTB_CHILD')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
-            $lc_amount = DB::connection('oracle')->select("SELECT SUM(elc_amount) AS lc_amount
+            $btb_amount = collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+
+            $lcAmount = DB::connection('oracle')->select("SELECT SUM(elc_amount) AS lc_amount
             FROM ELC_AMND
             WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = '$file->fno' AND bbbnk= '$file->bank')
             ");
+            $lc_amount = $lcAmount[0]->lc_amount;
+            $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
 
-            $btb_percentage = $lc_amount[0]->lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount[0]->lc_amount) : 0;
-
-            $bills_due = DB::connection('oracle')->table('IMPORT')
+            $bills_due = collect($bills)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNull('pmtdt')
-            ->whereNotNull('DUEDT')
-            ->where('ILC_NBR','<>','FOC')
+            ->whereNotNull('duedt')
+            ->where('ilc_nbr','<>','FOC')
             ->sum('value');
 
-            $bills_paid = DB::connection('oracle')
-            ->table('IMPORT')
+            $bills_paid = collect($bills)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNotNull('pmtdt')
-            ->where('ILC_NBR','<>','FOC')
+            ->where('ilc_nbr','<>','FOC')
             ->sum('value');
 
             $accp_due = $btb_amount - $bills_paid - $bills_due;
 
-            $export_done = DB::connection('oracle')->table('EXPORT123')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value');
+            $export_done = collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value');
 
-            $export_realize = DB::connection('oracle')->table('EXPORT123')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram');
+            $export_realize = collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram');
 
-            
 
-            $exp_percentage = $lc_amount[0]->lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount[0]->lc_amount) : 0;
+            $exp_percentage = $lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount) : 0;
 
             $ex_percentage = $exp_percentage >= 80 ? 0 : 75;
-            // $btbp = $lc_amount[0]->lc_amount > 0 ? (round(($btb_amount*100)/$lc_amount[0]->lc_amount)) : 0;
 
             $x = $ex_percentage - $btb_percentage;
 
-            $btb_due = $x > 0 ? (($lc_amount[0]->lc_amount) * ($x/100)) : 0;
+            $btb_due = $x > 0 ? (($lc_amount) * ($x/100)) : 0;
 
             $total_lib = $bills_due + $accp_due + $btb_due;
 
-            $sfp = DB::connection('oracle')
-            ->table('EXPORT123')
+            $sfp = collect($export)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
-            ->whereNotNull('BSD')
+            ->whereNotNull('bsd')
             ->whereNull('rdt')
             ->sum('value');
 
-            $xbd = DB::connection('oracle')
-            ->table('EXPORT123')
+            $xbd = collect($export)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNotNull('vsl_sail')
-            ->whereNull('BSD')
+            ->whereNull('bsd')
             ->sum('value');
 
-            $xf = DB::connection('oracle')
-            ->table('EXPORT123')
+            $xf = collect($export)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
-            ->whereNotNull('EX_FTY')
-            ->whereNull('VSL_SAIL')
+            ->whereNotNull('ex_fty')
+            ->whereNull('vsl_sail')
             ->sum('value');
 
-            $dm =  DB::connection('oracle')
-            ->table('EXPORT123')
+            $dm =  collect($export)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
-            ->whereNull('EX_FTY')
-            ->whereNull('REMRKS')
+            ->whereNull('ex_fty')
+            ->whereNull('remarks')
             ->sum('value');
 
             $exp_s_ship = 0;
             if($exp_percentage >= 79)
             {
-                $ss = $lc_amount[0]->lc_amount - $export_done;
+                $ss = $lc_amount - $export_done;
                 if($ss < 0)
                 {
                     $exp_s_ship = 0;
@@ -814,34 +818,15 @@ class ReportBuilderController extends Controller
                     $exp_s_ship = $ss;
                 }
             }
-	        $y = $lc_amount[0]->lc_amount - ($export_done + $exp_s_ship);
+            $y = $lc_amount - ($export_done + $exp_s_ship);
             $export_due = $y > 0 ? ($y * .95) : 0;
 
-            $dad_balance = DB::connection('oracle')->table('DAD')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+            $dad_balance = collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
 
             $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
 
             $net_position = $total_fund - $total_lib;
 
-            // dd($btb_amount,$lc_amount[0]->lc_amount,$btb_percentage,$bills_due,$bills_paid,$accp_due,
-            // $btb_due,$total_lib,$export_done,$export_realize,$exp_percentage,$sfp,$xbd,$xf,$dm,
-            // $exp_s_ship,$export_due,$dad_balance,$total_fund,$net_position);
-
-            // $export_receive = DB::connection('oracle')->table('EXPORT as e')
-            // ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-            // ->select('e.*'
-            // ,'b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
-            // DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
-            // DB::raw("SUBSTR(e.fno, 1, 1) AS unit")
-            // )
-            // ->where('e.value','>',0)
-            // ->where('e.fno', $file->fno)->sum('value');
-
-            // $bank_balance = DB::connection('oracle')->table('DAD')->where(['bnk' => $file->bank,'fno' => $file->fno])->sum('amount');
-
-            // $file->due_amount =  round($btb_amount/1000);
-            // $file->export_receive = round($export_receive/1000);
-            // $file->bank_balance = round($bank_balance/1000);
 
             $file->btb_opened = (int) round($btb_amount/1000);
             $file->btb_percentage = (int) $btb_percentage;
@@ -851,7 +836,7 @@ class ReportBuilderController extends Controller
             $file->accp_due = (int) round($accp_due/1000);
             $file->btb_due = (int) round($btb_due/1000);
             $file->total_lib = (int) round($total_lib/1000);
-            $file->exp_order_value = (int) round($lc_amount[0]->lc_amount/1000);
+            $file->exp_order_value = (int) round($lc_amount/1000);
             $file->export_done = (int) round($export_done/1000);
             $file->export_realize = (int) round($export_realize/1000);
             $file->exp_percentage = (int) $exp_percentage;
@@ -871,36 +856,6 @@ class ReportBuilderController extends Controller
                 {
                     $elcFiles[] = $file;
                 }
-            // }elseif (isset($input['file_no']) && isset($input['bank']) && !isset($input['unit'])) { //110
-            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }elseif (isset($input['file_no']) && !isset($input['bank']) && isset($input['unit'])) {//101
-            //     if(collect($input['file_no'])->contains($file->fno) && collect($input['unit'])->contains($file->unit_name))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }elseif (isset($input['file_no']) && !isset($input['bank']) && !isset($input['unit'])) {//100
-            //     if(collect($input['file_no'])->contains($file->fno))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }elseif (!isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])) {//011
-            //     if(collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }elseif (!isset($input['file_no']) && isset($input['bank']) && !isset($input['unit'])) {//010
-            //     if(collect($input['bank'])->contains($file->bank))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
-            // }elseif (!isset($input['file_no']) && !isset($input['bank']) && isset($input['unit'])) {//001
-            //     if(collect($input['unit'])->contains($file->unit_name))
-            //     {
-            //         $elcFiles[] = $file;
-            //     }
             }else{
                 $elcFiles[] = $file;
             }
@@ -965,12 +920,233 @@ class ReportBuilderController extends Controller
         $fund_position_report->grand_total_dad_balance = collect($report_data)->sum('bank_total_dad_balance');
         $fund_position_report->grand_total_total_fund = collect($report_data)->sum('bank_total_total_fund');
         $fund_position_report->grand_total_net_position = collect($report_data)->sum('bank_total_net_position');
-        // dd($fund_position_report);
 
         return $fund_position_report;
-
-
     }
+
+    // public function fund_position_summary($input)
+    // {
+    //     $elc_files = collect(DB::connection('oracle')->table('ELC')
+    //     ->whereNull('closedt')
+    //     ->select('fno','byr','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))
+    //     ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+    //         $q->whereIn('fno',$input['file_no']);
+    //     })
+    //     ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+    //         $q->whereIn('bbbnk',$input['bank']);
+    //     })
+    //     ->distinct()
+    //     ->orderBy('fno','asc')
+    //     ->get())
+    //     ->unique();
+
+    //     $elcFiles = [];
+    //     foreach ($elc_files as $file) {
+
+    //         if($file->unit == 'G')
+    //         {
+    //             $file->unit_name = 'MBM';
+    //         }elseif ($file->unit == 'C') {
+    //             $file->unit_name = 'CEIL';
+    //         }elseif ($file->unit == 'A') {
+    //             $file->unit_name = 'AQL';
+    //         }else{
+    //             $file->unit_name = 'HO';
+    //         }
+
+    //         $btb_amount = DB::connection('oracle')->table('BTB_CHILD')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+    //         $lc_amount = DB::connection('oracle')->select("SELECT SUM(elc_amount) AS lc_amount
+    //         FROM ELC_AMND
+    //         WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = '$file->fno' AND bbbnk= '$file->bank')
+    //         ");
+
+    //         $btb_percentage = $lc_amount[0]->lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount[0]->lc_amount) : 0;
+
+    //         $bills_due = DB::connection('oracle')->table('IMPORT')
+    //         ->where('fno',$file->fno)
+    //         ->where('bnk',$file->bank)
+    //         ->whereNull('pmtdt')
+    //         ->whereNotNull('DUEDT')
+    //         ->where('ILC_NBR','<>','FOC')
+    //         ->sum('value');
+
+    //         $bills_paid = DB::connection('oracle')
+    //         ->table('IMPORT')
+    //         ->where('fno',$file->fno)
+    //         ->where('bnk',$file->bank)
+    //         ->whereNotNull('pmtdt')
+    //         ->where('ILC_NBR','<>','FOC')
+    //         ->sum('value');
+
+    //         $accp_due = $btb_amount - $bills_paid - $bills_due;
+
+    //         $export_done = DB::connection('oracle')->table('EXPORT123')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value');
+
+    //         $export_realize = DB::connection('oracle')->table('EXPORT123')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram');
+
+
+
+    //         $exp_percentage = $lc_amount[0]->lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount[0]->lc_amount) : 0;
+
+    //         $ex_percentage = $exp_percentage >= 80 ? 0 : 75;
+    //         // $btbp = $lc_amount[0]->lc_amount > 0 ? (round(($btb_amount*100)/$lc_amount[0]->lc_amount)) : 0;
+
+    //         $x = $ex_percentage - $btb_percentage;
+
+    //         $btb_due = $x > 0 ? (($lc_amount[0]->lc_amount) * ($x/100)) : 0;
+
+    //         $total_lib = $bills_due + $accp_due + $btb_due;
+
+    //         $sfp = DB::connection('oracle')
+    //         ->table('EXPORT123')
+    //         ->where('fno',$file->fno)
+    //         ->where('bnk',$file->bank)
+    //         ->whereNotNull('BSD')
+    //         ->whereNull('rdt')
+    //         ->sum('value');
+
+    //         $xbd = DB::connection('oracle')
+    //         ->table('EXPORT123')
+    //         ->where('fno',$file->fno)
+    //         ->where('bnk',$file->bank)
+    //         ->whereNotNull('vsl_sail')
+    //         ->whereNull('BSD')
+    //         ->sum('value');
+
+    //         $xf = DB::connection('oracle')
+    //         ->table('EXPORT123')
+    //         ->where('fno',$file->fno)
+    //         ->where('bnk',$file->bank)
+    //         ->whereNotNull('EX_FTY')
+    //         ->whereNull('VSL_SAIL')
+    //         ->sum('value');
+
+    //         $dm =  DB::connection('oracle')
+    //         ->table('EXPORT123')
+    //         ->where('fno',$file->fno)
+    //         ->where('bnk',$file->bank)
+    //         ->whereNull('EX_FTY')
+    //         ->whereNull('REMRKS')
+    //         ->sum('value');
+
+    //         $exp_s_ship = 0;
+    //         if($exp_percentage >= 79)
+    //         {
+    //             $ss = $lc_amount[0]->lc_amount - $export_done;
+    //             if($ss < 0)
+    //             {
+    //                 $exp_s_ship = 0;
+    //             }else{
+    //                 $exp_s_ship = $ss;
+    //             }
+    //         }
+	//         $y = $lc_amount[0]->lc_amount - ($export_done + $exp_s_ship);
+    //         $export_due = $y > 0 ? ($y * .95) : 0;
+
+    //         $dad_balance = DB::connection('oracle')->table('DAD')->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+
+    //         $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
+
+    //         $net_position = $total_fund - $total_lib;
+
+
+    //         $file->btb_opened = (int) round($btb_amount/1000);
+    //         $file->btb_percentage = (int) $btb_percentage;
+    //         $file->ex_percentage = (int) $ex_percentage;
+    //         $file->bills_due = (int) round($bills_due/1000);
+    //         $file->bills_paid = (int) round($bills_paid/1000);
+    //         $file->accp_due = (int) round($accp_due/1000);
+    //         $file->btb_due = (int) round($btb_due/1000);
+    //         $file->total_lib = (int) round($total_lib/1000);
+    //         $file->exp_order_value = (int) round($lc_amount[0]->lc_amount/1000);
+    //         $file->export_done = (int) round($export_done/1000);
+    //         $file->export_realize = (int) round($export_realize/1000);
+    //         $file->exp_percentage = (int) $exp_percentage;
+    //         $file->sfp = (int) round($sfp/1000);
+    //         $file->xbd = (int) round($xbd/1000);
+    //         $file->xf = (int) round($xf/1000);
+    //         $file->dm = (int) round($dm/1000);
+    //         $file->exp_s_ship = (int) round($exp_s_ship/1000);
+    //         $file->export_due = (int) round($export_due/1000);
+    //         $file->dad_balance = (int) round($dad_balance/1000);
+    //         $file->total_fund = (int) round($total_fund/1000);
+    //         $file->net_position = (int) round($net_position/1000);
+
+    //         if(isset($input['unit'])){ // 1 1 1
+    //             if(collect($input['unit'])->contains($file->unit_name))
+    //             {
+    //                 $elcFiles[] = $file;
+    //             }
+    //         }else{
+    //             $elcFiles[] = $file;
+    //         }
+
+    //     }
+
+    //     $report_data = collect($elcFiles)->groupBy('bank',true)->map(function($q,$key) use ($input){
+
+    //         $bank = new stdClass;
+    //         $bank->name = $key;
+    //         $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
+    //             $unit = new stdClass;
+    //             $unit->unit_name = collect($u)->first()->unit_name;
+    //             $unit->files = collect($u)->all();
+    //             $unit->unit_total_btb_opened = collect($u)->sum('btb_opened');
+    //             $unit->unit_total_bills_due = collect($u)->sum('bills_due');
+    //             $unit->unit_total_lib = collect($u)->sum('total_lib');
+    //             $unit->unit_total_exp_order_value = collect($u)->sum('exp_order_value');
+    //             $unit->unit_total_sfp = collect($u)->sum('sfp');
+    //             $unit->unit_total_xbd = collect($u)->sum('xbd');
+    //             $unit->unit_total_xf = collect($u)->sum('xf');
+    //             $unit->unit_total_dm = collect($u)->sum('dm');
+    //             $unit->unit_total_exp_s_ship = collect($u)->sum('exp_s_ship');
+    //             $unit->unit_total_export_due = collect($u)->sum('export_due');
+    //             $unit->unit_total_dad_balance = collect($u)->sum('dad_balance');
+    //             $unit->unit_total_total_fund = collect($u)->sum('total_fund');
+    //             $unit->unit_total_net_position = collect($u)->sum('net_position');
+    //             return $unit;
+
+    //         })->filter()->all();
+    //         $bank->bank_total_btb_opened = collect($q)->sum('btb_opened');
+    //         $bank->bank_total_bills_due = collect($q)->sum('bills_due');
+    //         $bank->bank_total_lib = collect($q)->sum('total_lib');
+    //         $bank->bank_total_exp_order_value = collect($q)->sum('exp_order_value');
+    //         $bank->bank_total_sfp = collect($q)->sum('sfp');
+    //         $bank->bank_total_xbd = collect($q)->sum('xbd');
+    //         $bank->bank_total_xf = collect($q)->sum('xf');
+    //         $bank->bank_total_dm = collect($q)->sum('dm');
+    //         $bank->bank_total_exp_s_ship = collect($q)->sum('exp_s_ship');
+    //         $bank->bank_total_export_due = collect($q)->sum('export_due');
+    //         $bank->bank_total_dad_balance = collect($q)->sum('dad_balance');
+    //         $bank->bank_total_total_fund = collect($q)->sum('total_fund');
+    //         $bank->bank_total_net_position = collect($q)->sum('net_position');
+    //         return $bank;
+
+
+
+    //     })->filter()->all();
+
+    //     $fund_position_report = new stdClass;
+    //     $fund_position_report->banks = $report_data;
+    //     $fund_position_report->grand_total_btb_opened = collect($report_data)->sum('bank_total_btb_opened');
+    //     $fund_position_report->grand_total_bills_due = collect($report_data)->sum('bank_total_bills_due');
+    //     $fund_position_report->grand_total_lib = collect($report_data)->sum('bank_total_lib');
+    //     $fund_position_report->grand_total_exp_order_value = collect($report_data)->sum('bank_total_exp_order_value');
+    //     $fund_position_report->grand_total_sfp = collect($report_data)->sum('bank_total_sfp');
+    //     $fund_position_report->grand_total_xbd = collect($report_data)->sum('bank_total_xbd');
+    //     $fund_position_report->grand_total_xf = collect($report_data)->sum('bank_total_xf');
+    //     $fund_position_report->grand_total_dm = collect($report_data)->sum('bank_total_dm');
+    //     $fund_position_report->grand_total_exp_s_ship = collect($report_data)->sum('bank_total_exp_s_ship');
+    //     $fund_position_report->grand_total_export_due = collect($report_data)->sum('bank_total_export_due');
+    //     $fund_position_report->grand_total_dad_balance = collect($report_data)->sum('bank_total_dad_balance');
+    //     $fund_position_report->grand_total_total_fund = collect($report_data)->sum('bank_total_total_fund');
+    //     $fund_position_report->grand_total_net_position = collect($report_data)->sum('bank_total_net_position');
+    //     // dd($fund_position_report);
+
+    //     return $fund_position_report;
+
+
+    // }
 
     public function budgeting_and_forcasting($input)
     {

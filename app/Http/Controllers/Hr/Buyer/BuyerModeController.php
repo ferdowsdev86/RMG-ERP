@@ -736,6 +736,7 @@ class BuyerModeController extends Controller
                 ->leftJoin('hr_as_basic_info AS b', 's.as_id', 'b.associate_id')
                 ->where('s.month', date('m', strtotime($date)))
                 ->where('s.year', date('Y', strtotime($date)));
+
             if($buyer->hr_unit_id == 1){
                 $query->whereIn('s.unit_id', [1,4,5]);
             }else{
@@ -753,11 +754,12 @@ class BuyerModeController extends Controller
                         });
                     });
                     $q->orWhere(function($qa) use ($date){
-                        $qa->whereIn('b.as_status',[2,3,4,5,6,7,8]);
                         $qa->where('b.as_status_date' , '>', $date);
+                        $qa->whereIn('b.as_status',[1,2,3,4,5,6,7,8]);
                     });
 
                 });
+            
             return $query->get();
         }else{
             $query = DB::table('hr_as_basic_info')
@@ -951,7 +953,6 @@ class BuyerModeController extends Controller
         // check diff as id record remove 
         
         $emplist = collect($toDayEmps)->keyBy('as_id', true);
-
         // modify with line and shift of this day
         $emplist = $this->getlineShift($emplist, $date, $buyer->hr_unit_id);
 

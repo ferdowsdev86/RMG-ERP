@@ -107,7 +107,7 @@ class BillReceiveController extends Controller
             return $data;
         }
         // else{
-        //     if(DB::table('bill_receive')->where('invoice',$input->invoice)->exists())
+        //     if(DB::table('mbm_bt.bill_receive')->where('invoice',$input->invoice)->exists())
         //     {
         //         $data["message"] = "This record already used!";
         //         return $data;
@@ -211,7 +211,7 @@ class BillReceiveController extends Controller
     
                     }
                   
-                    DB::table('bill_receive_file')->insert($bill_receive_file);
+                    DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
                 }
     
             }
@@ -277,9 +277,6 @@ class BillReceiveController extends Controller
          return response()->json($data);
        
     }
-
-    
-
     /**
      * Show the form for editing the specified resource.
      *
@@ -316,7 +313,7 @@ class BillReceiveController extends Controller
         }
         
         // else{
-        //     if(DB::table('bill_receive')->where([['invoice',$input->invoice],['id','<>',$id]])->exists())
+        //     if(DB::table('mbm_bt.bill_receive')->where([['invoice',$input->invoice],['id','<>',$id]])->exists())
         //     {
         //         $data["message"] = "This record already used!";
         //         return $data;
@@ -338,15 +335,15 @@ class BillReceiveController extends Controller
             $billReceive->save();
 
 
-            $truck_no_length = DB::table('bill_tracking_truck')->where([['bill_recieve_id',$id]])->count();
-            $commercial_invoice_length = DB::table('bt_commercial_invoice')->where([['bill_recieve_id',$id]])->count();
+            $truck_no_length = DB::table('mbm_bt.bill_tracking_truck')->where([['bill_recieve_id',$id]])->count();
+            $commercial_invoice_length = DB::table('mbm_bt.bt_commercial_invoice')->where([['bill_recieve_id',$id]])->count();
 
 
             
 
             if(count($input->truck_no) != 0 && count($input->truck_no) != $truck_no_length)
             {
-                DB::table('bill_tracking_truck')->where('bill_recieve_id', $id)->delete();
+                DB::table('mbm_bt.bill_tracking_truck')->where('bill_recieve_id', $id)->delete();
                 foreach($input->truck_no as $x => $val) 
                  {
                         $billTrackingTruck = new BillTrackingTruck();
@@ -361,7 +358,7 @@ class BillReceiveController extends Controller
 
             if(count($input->commercial_invoice) != 0 && count($input->commercial_invoice) != $commercial_invoice_length)
             {
-                DB::table('bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
+                DB::table('mbm_bt.bt_commercial_invoice')->where('bill_recieve_id', $id)->delete();
                 foreach($input->commercial_invoice as $x => $val) 
                  {
                         $commercialInvoice = new BtCommercialInvoice();
@@ -377,7 +374,7 @@ class BillReceiveController extends Controller
 
             if(count($input->invoice_information) != 0)
             {
-                DB::table('bt_invoice')->where('bill_recieve_id', $id)->delete();
+                DB::table('mbm_bt.bt_invoice')->where('bill_recieve_id', $id)->delete();
                 foreach($input->invoice_information as $x => $val) 
                 {
                         $invoice = new BtInvoice();
@@ -418,7 +415,7 @@ class BillReceiveController extends Controller
     
                     }
                   
-                    DB::table('bill_receive_file')->insert($bill_receive_file);
+                    DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
                 }
     
             }
@@ -498,7 +495,7 @@ class BillReceiveController extends Controller
 
     public function downloadZipFile($id){
         
-        $billReceiveFiles=DB::table('bill_receive_file')->where('bill_receive_id',$id)->get();
+        $billReceiveFiles=DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id',$id)->get();
 
         $fileName = 'assets/files/billReceiveZip/'.$id.'.zip';
         if (File::exists(public_path($fileName))) {

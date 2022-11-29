@@ -23,6 +23,7 @@
         font-size: 7pt !important;
         padding: 3px 2px;
         white-space:nowrap;
+        border: 1px solid black;
     }
     .pt-6{
         font-size: 7pt !important;

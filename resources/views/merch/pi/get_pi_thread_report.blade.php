@@ -92,9 +92,9 @@ $totalPiValue = 0; @endphp
 
             <tr class="font-bold text-center">
                 <td colspan="7" class="text-right">Total</td>
-                <td>{{$totalBooking}}</td>
+                <td>{{$pIMaster->first()->total_pi_qty??''}}</td>
                 <td>{{number_format($totalPiPrice,2)}}</td>
-                <td>{{number_format($totalPiValue ,2)}}</td>
+                <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value ,2):''}}</td>
                 
 
             </tr>

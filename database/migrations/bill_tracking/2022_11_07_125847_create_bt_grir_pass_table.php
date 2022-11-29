@@ -13,7 +13,9 @@ class CreateBtGrirPassTable extends Migration
      */
     public function up()
     {
-        Schema::create('bt_grir_pass', function (Blueprint $table) {
+        if(!Schema::hasTable('mbm_bt.bt_grir_pass'))
+        {
+        Schema::create('mbm_bt.bt_grir_pass', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('bill_recieve_id')->nullable();
             $table->float('amount')->nullable();
@@ -21,6 +23,7 @@ class CreateBtGrirPassTable extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+    }
     }
 
     /**
@@ -30,6 +33,6 @@ class CreateBtGrirPassTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bt_grir_pass');
+        Schema::dropIfExists('mbm_bt.bt_grir_pass');
     }
 }

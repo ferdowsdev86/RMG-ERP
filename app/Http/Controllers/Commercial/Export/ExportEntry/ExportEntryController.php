@@ -1614,6 +1614,7 @@ class ExportEntryController extends Controller
 
     public function exp_po_child_unlock(int $exp_po_child_id)
     {
+
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -1635,4 +1636,43 @@ class ExportEntryController extends Controller
         }
         return response()->json($data);
     }
+
+    public function azo_free_certificate(int $id)
+    {
+        return dd('azo_free_certificate');
+    }
+    public function beneficiarys_statement(int $id)
+    {
+        return dd('beneficiarys_statement');
+    }
+    public function beneficiarys_certificate_one(int $id)
+    {
+        return dd('beneficiarys_certificate_one');
+    }
+    public function beneficiarys_certificate_two(int $id)
+    {
+        return dd('beneficiarys_certificate_two');
+    }
+    public function beneficiarys_certificate_three(int $id)
+    {
+        return dd('beneficiarys_certificate_three');
+    }
+    public function producer_certificate(int $id)
+    {
+        return dd('producer_certificate');
+    }
+    public function loding_advice(int $id)
+    {
+        return dd('loding_advice');
+    }
+    public function anti_mold_bags_statement(int $id)
+    {
+        return dd('anti_mold_bags_statement');
+    }
+    public function statement_of_acceptance(int $id)
+    {
+    return dd('statement_of_acceptance');
+    }
+
+
 }

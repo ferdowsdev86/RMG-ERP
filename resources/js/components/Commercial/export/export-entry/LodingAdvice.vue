@@ -1,0 +1,261 @@
+<template>
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
+        <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="FOC Certificate">
+                        <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-content-result content-result" id="body_result_section">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div class="row" id="printLodingAdvice">
+                                    <div class="col">
+                                        <div class="row">
+                                            <!-- <div class="col">
+                                                <div
+                                                    style="
+                                                        text-align: left !important;
+                                                    "
+                                                >
+                                                  
+
+                                                </div>
+                                            </div> -->
+                                        </div>
+                                        <div class="row fixed-a4-height">
+                                            <div class="col text-center">
+                                                <h3>CUTTING EDGE INDUSTRIES LTD.</h3>
+                                                <p>1612, DAKHIN SALNA,SALNA BAZAR, GAZIPUR SADAR, GAZIPUR-1702, BANGLADESH</p>
+                                                <br />
+                                                <h6 class="text-center">LODING ADVICE</h6>
+                                                <p class="text-right">TO: OVS-SPA-OVS ITAY</p>
+
+                                                <br />
+                                                <table class="table table-borderless subject">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>S/NAME.</td>
+                                                            <td>:&nbsp;CUTTING EDGE INDUSTRIES LTD.</td>
+                                                            <td>Buyer Name</td>
+                                                            <td>:&nbsp;OVS-SPA-OVS ITAY</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>H B/L</td>
+                                                            <td>:&nbsp;MLL2602662</td>
+                                                            <td>Booking Date</td>
+                                                            <td>:&nbsp;</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>C/Inv No</td>
+                                                            <td>:&nbsp;465223214</td>
+                                                            <td>C/Inv Date</td>
+                                                            <td>:&nbsp;31-08-2022</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>L/C No.</td>
+                                                            <td>:&nbsp;411011454773</td>
+                                                            <td>L/C Date</td>
+                                                            <td>:&nbsp;3O-08-2022</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>TOS</td>
+                                                            <td>:&nbsp;FREIGHT COLLECT</td>
+                                                            <td>Dischg Port</td>
+                                                            <td>:&nbsp;LA SPEZIA</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>PL.OF.DEL</td>
+                                                            <td>:&nbsp;&nbsp;LA SPEZIA</td>
+                                                            <td>Date of Del</td>
+                                                            <td>:&nbsp;</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>PROJ. F/VSL</td>
+                                                            <td>:&nbsp;AS SICLIA</td>
+                                                            <td>Voyage :</td>
+                                                            <td>:&nbsp;909w</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>ETD-CHITTAGONG</td>
+                                                            <td>:&nbsp;03-OCT-22</td>
+                                                            <td>ETA :</td>
+                                                            <td>:&nbsp;</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>PROJ.M/VSL:</td>
+                                                            <td>: CHENNAL EXPRESS</td>
+                                                            <td>Voyage :</td>
+                                                            <td>:&nbsp;223W</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>ETD</td>
+                                                            <td>:&nbsp;</td>
+                                                            <td>ETA-LA SPEZIA :</td>
+                                                            <td>:&nbsp;</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Load Port</td>
+                                                            <td>: CHATTOGRAM</td>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+
+                                                <br />
+                                                <table class="table table-bordered">
+                                                    <tbody>
+                                                        <tr>
+                                                            <th>Style No</th>
+                                                            <th>Order No</th>
+                                                            <th>Colour</th>
+                                                            <th>Container No</th>
+                                                            <th>Size</th>
+                                                            <th>Seal</th>
+                                                            <th>Stuffing Date</th>
+                                                            <th>Mode</th>
+                                                            <th>PCS</th>
+                                                            <th>CBM</th>
+                                                            <th>CTNS</th>
+                                                            <th>Weight(kgs)</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="8">TOTAL</td>
+
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- <div class="content-footer-part">
+                                            <div
+                                                class="row bb-2"
+                                                style="font-style: italic"
+                                            >
+                                                <p>
+                                                    {{ item.hr_unit_name }}
+                                                </p>
+                                            </div>
+                                            <div
+                                                class="row footer-address-section"
+                                            >
+                                                
+                                            </div>
+                                        </div> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
+                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    export default {
+        name: "FocCertificate",
+        data() {
+            return {
+                image_src: "",
+                month: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+            };
+        },
+        props: ["item"],
+        created() {
+            this.image_src = window.location.origin + this.item.hr_unit_logo;
+        },
+        methods: {
+            printFunction() {
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/exportEntry/loding-advice.css"],
+                });
+
+                print.render(document.getElementById("printLodingAdvice"));
+            },
+        },
+    };
+</script>
+
+<style scoped>
+    .p {
+        text-align: justify !important;
+    }
+    .bt-1 {
+        border-top: 1px solid #000;
+        width: 137px !important;
+    }
+
+    .fixed-a4-height table.table-bordered > tbody > tr > td {
+        border: 1px solid #000;
+    }
+
+    .bb-2 {
+        border-bottom: 2px solid #000;
+    }
+
+    .bb-1 {
+        border-bottom: 1px solid #000;
+        font-size: 9pt !important;
+    }
+    .bb-2 p {
+        margin-left: 10px !important;
+        font-family: "Z003";
+        font-size: 20px !important;
+    }
+
+    .br-2 {
+        border-right: 3px solid #000;
+        margin-top: 5px;
+    }
+
+    .fixed-a4-height {
+        height: 800px !important;
+        min-height: 800px !important;
+    }
+
+    .modal-footer {
+        position: sticky;
+        bottom: 0;
+        background-color: inherit; /* [1] */
+        z-index: 1055; /* [2] */
+    }
+    span {
+        font-size: 12px;
+    }
+    table.subject td {
+        padding: 0px !important;
+    }
+</style>

@@ -1047,7 +1047,8 @@ dialog = false;
         <!-- end addBooking modal -->
 
 
-        <ViewModal v-if="focViewModal" :item="focViewData" :booking="focViewBookingData"
+        <ViewModal v-if="focViewModal" :item="focViewData" 
+        :booking="focViewBookingData"
             @hideModal="focViewModal = false" />
         <FocCertificate v-if="focCertificateModal" :item="focCertificateData"
             @hideModal="focCertificateModal = false" />

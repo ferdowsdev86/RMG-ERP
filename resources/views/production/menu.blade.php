@@ -51,7 +51,7 @@ $segment5 = request()->segment(5);
                 @endif
                 @if($user->can('Production Packing Auto Upload'))
                     <li class="@if($segment3 == 'upload-system' ) active @endif">
-                        <a href="{{ url('production/packing/upload-system') }}"><i class="las la-plus"></i>Packing </a>
+                        <a href="{{ url('production/packing/upload-system') }}"><i class="las la-plus"></i>Packing Upload</a>
                     </li>
                 @endif
                 @if($user->can('Production Packing List'))

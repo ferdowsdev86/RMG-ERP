@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BillReceiveHistory extends Model
 {
-	protected $table = 'bill_receive_history';
+	protected $table = 'mbm_bt.bill_receive_history';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

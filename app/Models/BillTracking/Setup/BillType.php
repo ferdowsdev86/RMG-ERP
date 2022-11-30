@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 class BillType extends Model
 {
     use SoftDeletes,LogsActivity;
-	protected $table = 'bill_type';
+	protected $table = 'mbm_bt.bill_type';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

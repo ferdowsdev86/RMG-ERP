@@ -13,9 +13,9 @@ class CreatedTrackingBookingTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('tracking_booking'))
+        if(!Schema::hasTable('mbm_bt.tracking_booking'))
         {
-        Schema::create('tracking_booking', function (Blueprint $table) {
+        Schema::create('mbm_bt.tracking_booking', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('unit_id')->nullable();
             $table->string('transport_name')->nullable();
@@ -27,6 +27,7 @@ class CreatedTrackingBookingTable extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+   
     }
     }
 
@@ -38,6 +39,6 @@ class CreatedTrackingBookingTable extends Migration
     public function down()
     {
         //
-        Schema::dropIfExists('tracking_booking');
+        Schema::dropIfExists('mbm_bt.tracking_booking');
     }
 }

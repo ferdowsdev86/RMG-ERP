@@ -13,7 +13,9 @@ class CreateBillTrackingTruckTable extends Migration
      */
     public function up()
     {
-        Schema::create('bill_tracking_truck', function (Blueprint $table) {
+        if(!Schema::hasTable('mbm_bt.bill_tracking_truck'))
+        {
+        Schema::create('mbm_bt.bill_tracking_truck', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('bill_recieve_id')->nullable();
             $table->string('truck_no')->nullable();
@@ -21,6 +23,7 @@ class CreateBillTrackingTruckTable extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
         });
+    }
     }
 
     /**
@@ -30,6 +33,6 @@ class CreateBillTrackingTruckTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bill_tracking_truck');
+        Schema::dropIfExists('mbm_bt.bill_tracking_truck');
     }
 }

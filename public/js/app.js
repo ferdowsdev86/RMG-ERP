@@ -6439,7 +6439,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       align: "center",
       sortable: false,
       value: "index",
-      //   width: "7%",
       divider: true,
       "class": "custom-header"
     }, {
@@ -6461,7 +6460,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       text: "Bill Type",
       value: "bill.bill_type",
       align: "center",
-      //   width: "25%",
       filterable: true,
       divider: true,
       sortable: false
@@ -6478,32 +6476,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       filterable: true,
       divider: true
     }, {
-      text: "Bill Date",
-      value: "bill_of_date",
-      align: "center",
-      //   width: "20%",
-      filterable: true,
-      divider: true
-    }, {
       text: "Amount",
       value: "amount",
       align: "center",
-      //   width: "25%",
-      filterable: true,
       divider: true
     }, {
       text: "Status",
       value: "status",
       align: "center",
-      //   width: "25%",
-      filterable: true,
       divider: true
     }, {
       text: "Actions",
       value: "actions",
-      //   width: "25%",
       align: "center",
-      sortable: false,
       divider: true
     }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "unitList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
@@ -6880,28 +6865,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       filterable: true,
       divider: true
     }, {
-      text: "Bill Date",
-      value: "bill_of_date",
-      align: "center",
-      filterable: true,
-      divider: true
-    }, {
       text: "Amount",
       value: "amount",
       align: "center",
-      filterable: true,
       divider: true
     }, {
       text: "Status",
       value: "status",
       align: "center",
-      filterable: true,
       divider: true
     }, {
       text: "Actions",
       value: "actions",
       align: "center",
-      sortable: false,
       divider: true
     }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "supplierList", []), _defineProperty(_ref, "billTypeList", []), _defineProperty(_ref, "transportNameList", []), _defineProperty(_ref, "errors", {}), _ref;
   },
@@ -7237,6 +7213,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       divider: true,
       sortable: false
     }, {
+      text: "Bill Type",
+      value: "bill.bill_type",
+      align: "center",
+      filterable: true,
+      divider: true,
+      sortable: false
+    }, {
       text: "Expense Head",
       value: "expense_head",
       align: "center",
@@ -7248,13 +7231,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       align: "center",
       filterable: true,
       divider: true
-    }, {
-      text: "Bill Type",
-      value: "bill.bill_type",
-      align: "center",
-      filterable: true,
-      divider: true,
-      sortable: false
     }, {
       text: "Bill Date",
       value: "bill_of_date",
@@ -27561,7 +27537,7 @@ __webpack_require__.r(__webpack_exports__);
         invoice_date: item.invoice_date,
         sales_contract_id: item.sales_contract_id,
         ship_mode_id: item.ship_mode_id,
-        item_id: item.item_id,
+        item_id: item.item_id == '1,2' ? '3' : item.item_id,
         unit_id: item.unit_id,
         challan_no: item.challan_no,
         bl_no: item.bl_no,
@@ -50100,48 +50076,51 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "file_no"
         }, {
           sl: 4,
-          name: "month"
+          name: "sales_contract_no"
         }, {
           sl: 5,
-          name: "year"
+          name: "month"
         }, {
           sl: 6,
-          name: "buyer"
+          name: "year"
         }, {
           sl: 7,
-          name: "brand"
+          name: "buyer"
         }, {
           sl: 8,
-          name: "style"
+          name: "brand"
         }, {
           sl: 9,
-          name: "season"
+          name: "style"
         }, {
           sl: 10,
-          name: "order_qty"
+          name: "season"
         }, {
           sl: 11,
-          name: "pcd_date"
+          name: "order_qty"
         }, {
           sl: 12,
-          name: "ex_factory_date"
+          name: "pcd_date"
         }, {
           sl: 13,
-          name: "smv"
+          name: "ex_factory_date"
         }, {
           sl: 14,
-          name: "cm"
+          name: "smv"
         }, {
           sl: 15,
-          name: "wash_cm"
+          name: "cm"
         }, {
           sl: 16,
-          name: "wash_type"
+          name: "wash_cm"
         }, {
           sl: 17,
-          name: "total_fob"
+          name: "wash_type"
         }, {
           sl: 18,
+          name: "total_fob"
+        }, {
+          sl: 19,
           name: "sah"
         }];
       } else if (this.fields.report_type === "order_po_details") {
@@ -50164,57 +50143,60 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "file_no"
         }, {
           sl: 4,
-          name: "month"
+          name: "sales_contract_no"
         }, {
           sl: 5,
-          name: "year"
+          name: "month"
         }, {
           sl: 6,
-          name: "buyer"
+          name: "year"
         }, {
           sl: 7,
-          name: "brand"
+          name: "buyer"
         }, {
           sl: 8,
-          name: "style"
+          name: "brand"
         }, {
           sl: 9,
-          name: "style_ref_2"
+          name: "style"
         }, {
           sl: 10,
-          name: "season"
+          name: "style_ref_2"
         }, {
           sl: 11,
-          name: "order_qty"
+          name: "season"
         }, {
           sl: 12,
-          name: "ex_factory_date"
+          name: "order_qty"
         }, {
           sl: 13,
-          name: "pcd_date"
+          name: "ex_factory_date"
         }, {
           sl: 14,
-          name: "cm"
+          name: "pcd_date"
         }, {
           sl: 15,
-          name: "wash_cm"
+          name: "cm"
         }, {
           sl: 16,
-          name: "total_fob"
+          name: "wash_cm"
         }, {
           sl: 17,
-          name: "po_no"
+          name: "total_fob"
         }, {
           sl: 18,
-          name: "po_color"
+          name: "po_no"
         }, {
           sl: 19,
-          name: "po_ex_factory_date"
+          name: "po_color"
         }, {
           sl: 20,
-          name: "po_quantity"
+          name: "po_ex_factory_date"
         }, {
           sl: 21,
+          name: "po_quantity"
+        }, {
+          sl: 22,
           name: "total_po"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
@@ -131127,11 +131109,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New\n                    ")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" Add New\n                ")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                        Foc List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Foc List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -131160,22 +131142,28 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
+        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+      }
+    }, {
+      key: "item.item_name",
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
+        return [_vm._v("\n                                        " + _vm._s(item.item_id == "1,2" ? _vm.data.items[3].item_name : _vm.data.items[item.item_id].item_name) + "\n                                    ")];
       }
     }, {
       key: "header.lc_number",
-      fn: function fn(_ref2) {
-        var header = _ref2.header;
-        return [_vm._v("\n                                            " + _vm._s(header.text) + "\n                                            "), _c("v-menu", {
+      fn: function fn(_ref3) {
+        var header = _ref3.header;
+        return [_vm._v("\n                                        " + _vm._s(header.text) + "\n                                        "), _c("v-menu", {
           attrs: {
             "offset-y": "",
             "close-on-content-click": false
           },
           scopedSlots: _vm._u([{
             key: "activator",
-            fn: function fn(_ref3) {
-              var on = _ref3.on,
-                  attrs = _ref3.attrs;
+            fn: function fn(_ref4) {
+              var on = _ref4.on,
+                  attrs = _ref4.attrs;
               return [_c("v-btn", _vm._g(_vm._b({
                 attrs: {
                   icon: ""
@@ -131185,7 +131173,7 @@ var render = function render() {
                   small: "",
                   color: _vm.filterIlcNbrInput ? "#089bab" : ""
                 }
-              }, [_vm._v("\n                                                            mdi-filter\n                                                        ")])], 1)];
+              }, [_vm._v("\n                                                        mdi-filter\n                                                    ")])], 1)];
             }
           }], null, true)
         }, [_vm._v(" "), _c("div", {
@@ -131223,8 +131211,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref4) {
-        var item = _ref4.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -131472,7 +131460,7 @@ var render = function render() {
     on: {
       click: _vm.saveFile
     }
-  }, [_vm._v("\n                                    Save\n                                ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.focEntryModal ? _c("div", {
+  }, [_vm._v("\n                                Save\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.focEntryModal ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -131514,7 +131502,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                            " + _vm._s(_vm.modalTitle) + "\n                        ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                        " + _vm._s(_vm.modalTitle) + "\n                    ")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -131571,7 +131559,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("\n                                                    Type to search File No. ...\n                                                ")])], 2), _vm._v(" "), _c("label", {
+  }, [_vm._v("\n                                                Type to search File No. ...\n                                            ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
       "for": "file_no"
     }
@@ -131640,7 +131628,7 @@ var render = function render() {
     attrs: {
       "for": "sales_contract_id"
     }
-  }, [_vm._v("\n                                                Salse Contact\n                                            ")]), _vm._v(" "), _vm.errors.sales_contract_id ? _c("small", {
+  }, [_vm._v("\n                                            Salse Contact\n                                        ")]), _vm._v(" "), _vm.errors.sales_contract_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.sales_contract_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -131656,7 +131644,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "invoice_no"
+      id: "invoice_no",
+      readonly: ""
     },
     domProps: {
       value: _vm.fields.invoice_no
@@ -131732,7 +131721,7 @@ var render = function render() {
     attrs: {
       "for": "ship_mode_id"
     }
-  }, [_vm._v("\n                                                Shipping Mode\n                                            ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
+  }, [_vm._v("\n                                            Shipping Mode\n                                        ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -131742,7 +131731,7 @@ var render = function render() {
     staticClass: "select-data",
     attrs: {
       id: "item_id",
-      options: _vm.items,
+      options: Object.values(_vm.items),
       label: "item_name",
       reduce: function reduce(item) {
         return item.id;
@@ -131760,7 +131749,7 @@ var render = function render() {
     attrs: {
       "for": "item_id"
     }
-  }, [_vm._v("\n                                                Item\n                                            ")]), _vm._v(" "), _vm.errors.item_id ? _c("small", {
+  }, [_vm._v("\n                                            Item\n                                        ")]), _vm._v(" "), _vm.errors.item_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.item_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -131884,7 +131873,7 @@ var render = function render() {
     attrs: {
       "for": "supplier_sup_id"
     }
-  }, [_vm._v("\n                                                Supplier\n                                            ")]), _vm._v(" "), _vm.errors.supplier_sup_id ? _c("small", {
+  }, [_vm._v("\n                                            Supplier\n                                        ")]), _vm._v(" "), _vm.errors.supplier_sup_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.supplier_sup_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -131944,7 +131933,7 @@ var render = function render() {
     attrs: {
       "for": "currency_id"
     }
-  }, [_vm._v("\n                                                Currency\n                                            ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
+  }, [_vm._v("\n                                            Currency\n                                        ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -132004,7 +131993,7 @@ var render = function render() {
     attrs: {
       "for": "uom_id"
     }
-  }, [_vm._v("\n                                                UOM\n                                            ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
+  }, [_vm._v("\n                                            UOM\n                                        ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -132124,7 +132113,7 @@ var render = function render() {
     attrs: {
       "for": "uom_id"
     }
-  }, [_vm._v("\n                                                Doc Type\n                                            ")]), _vm._v(" "), _vm.errors.doc_type ? _c("small", {
+  }, [_vm._v("\n                                            Doc Type\n                                        ")]), _vm._v(" "), _vm.errors.doc_type ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.doc_type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -132809,7 +132798,7 @@ var render = function render() {
     attrs: {
       "for": "unit_id"
     }
-  }, [_vm._v("\n                                                Delivered To\n                                            ")]), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
+  }, [_vm._v("\n                                            Delivered To\n                                        ")]), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -132880,9 +132869,9 @@ var render = function render() {
     attrs: {
       colspan: "13"
     }
-  }, [_vm._v("\n                                            No Booking Data Found\n                                        ")])]) : _vm._e(), _vm._v(" "), [_vm._l(_vm.fields.booking_data, function (bk_d, bk_i) {
-    return [bk_d.depends_on == 0 && bk_d.checked == true ? _c("tr", [_c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.mr_booking_id) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.item_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.composition) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.booking_qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.booking_unit_price) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.booking_value) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.currency) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.import_qty) + "\n                                                ")])]) : _vm._e(), _vm._v(" "), bk_d.depends_on == 1 ? [_vm._l(bk_d.fab_detail, function (fab_d, fab_i) {
-      return [fab_d.checked ? _c("tr", [_c("td", [_vm._v("\n                                                            " + _vm._s(bk_d.mr_booking_id) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(bk_d.item_name) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.clr_name) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.shade_name) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.tex_name) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.size_length) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(bk_d.composition) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(bk_d.construction) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.qty) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.price) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(parseFloat(fab_d.qty * fab_d.price).toFixed(2)) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(bk_d.currency) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(fab_d.import_qty) + "\n                                                        ")])]) : _vm._e()];
+  }, [_vm._v("\n                                        No Booking Data Found\n                                    ")])]) : _vm._e(), _vm._v(" "), [_vm._l(_vm.fields.booking_data, function (bk_d, bk_i) {
+    return [bk_d.depends_on == 0 && bk_d.checked == true ? _c("tr", [_c("td", [_vm._v("\n                                                " + _vm._s(bk_d.mr_booking_id) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.composition) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.currency) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.import_qty) + "\n                                            ")])]) : _vm._e(), _vm._v(" "), bk_d.depends_on == 1 ? [_vm._l(bk_d.fab_detail, function (fab_d, fab_i) {
+      return [fab_d.checked ? _c("tr", [_c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.mr_booking_id) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.item_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.clr_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.shade_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.tex_name) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.size_length) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.composition) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.qty) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.price) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(parseFloat(fab_d.qty * fab_d.price).toFixed(2)) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(bk_d.currency) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(fab_d.import_qty) + "\n                                                    ")])]) : _vm._e()];
     })] : _vm._e()];
   })]], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -132899,7 +132888,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close\n                            ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                        ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -132912,7 +132901,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                            ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_id ? _c("v-dialog", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_id ? _c("v-dialog", {
     staticStyle: {
       "z-index": "1111"
     },
@@ -133081,7 +133070,7 @@ var render = function render() {
     attrs: {
       colspan: "14"
     }
-  }, [_vm._v("\n                                            No Booking Data Found\n                                        ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredBookingData, function (bk_d, bk_i) {
+  }, [_vm._v("\n                                        No Booking Data Found\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.filteredBookingData, function (bk_d, bk_i) {
     return [bk_d.depends_on == 0 ? _c("tr", [_c("td", [_c("input", {
       directives: [{
         name: "model",
@@ -133117,14 +133106,14 @@ var render = function render() {
           return _vm.calculateOtherNullInfo(bk_d);
         }]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.mr_booking_id) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.composition) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.booking_value) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.currency) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    })]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.mr_booking_id) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.item_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.clr_name) + "\n                                        ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.composition) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.construction) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.booking_qty) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.booking_unit_price) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.booking_value) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(bk_d.currency) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "p-0"
     }, [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
         value: bk_d.import_qty,
-        expression: "\n                                                    bk_d.import_qty\n                                                "
+        expression: "\n                                                bk_d.import_qty\n                                            "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -133185,14 +133174,14 @@ var render = function render() {
             return _vm.calculateFabInfo(bk_d);
           }]
         }
-      })]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.mr_booking_id) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.item_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.clr_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.shade_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.tex_name) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.size_length) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.composition) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.qty) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(fab_d.price) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(parseFloat(fab_d.qty * fab_d.price).toFixed(2)) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(bk_d.currency) + "\n                                                ")]), _vm._v(" "), _c("td", {
+      })]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.mr_booking_id) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.item_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(fab_d.clr_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(fab_d.shade_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(fab_d.tex_name) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(fab_d.size_length) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.composition) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(fab_d.qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(fab_d.price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(parseFloat(fab_d.qty * fab_d.price).toFixed(2)) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(bk_d.currency) + "\n                                            ")]), _vm._v(" "), _c("td", {
         staticClass: "p-0"
       }, [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
           value: fab_d.import_qty,
-          expression: "\n                                                        fab_d.import_qty\n                                                    "
+          expression: "\n                                                    fab_d.import_qty\n                                                "
         }],
         staticClass: "form-control p-0",
         staticStyle: {
@@ -133227,7 +133216,7 @@ var render = function render() {
         _vm.booking_dialog = false;
       }
     }
-  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                    Close\n                ")]), _vm._v(" "), _c("v-btn", {
     staticStyle: {
       color: "white"
     },
@@ -133239,7 +133228,7 @@ var render = function render() {
         _vm.booking_dialog = false;
       }
     }
-  }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1) : _vm._e(), _vm._v(" "), _vm.focViewModal ? _c("ViewModal", {
+  }, [_vm._v("\n                    Done\n                ")])], 1)], 1)], 1) : _vm._e(), _vm._v(" "), _vm.focViewModal ? _c("ViewModal", {
     attrs: {
       item: _vm.focViewData,
       booking: _vm.focViewBookingData
@@ -191587,7 +191576,7 @@ var render = function render() {
   }, [_vm._m(13), _vm._v(" "), _c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(14)]) : [_vm._l(_vm.resultData, function (item, itemIndex) {
     return [item.poList.length === 0 ? [_c("tr", {
       key: itemIndex
-    }, [_c("td", [_vm._v("\n                                                        " + _vm._s(item.unit) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.file_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.month) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.year))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.buyer) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.brand) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.style) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.season) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.ex_factory_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.pcd_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.wash_cm) + "\n                                                    ")]), _vm._v(" "), _c("td", [item.wash_type ? _c("p", {
+    }, [_c("td", [_vm._v("\n                                                        " + _vm._s(item.unit) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.file_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.sales_contract_no) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.month) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.year))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.buyer) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.brand) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.style) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.season) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.order_qty) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.ex_factory_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.pcd_date) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(item.wash_cm) + "\n                                                    ")]), _vm._v(" "), _c("td", [item.wash_type ? _c("p", {
       staticClass: "text-success",
       staticStyle: {
         cursor: "pointer"
@@ -191604,7 +191593,7 @@ var render = function render() {
       }
     }) : _vm._e()])] : _vm._e(), _vm._v(" "), _vm._l(item.poList, function (po, index) {
       return _c("tr", {
-        key: po.id
+        key: po.id + "_" + index + "_" + itemIndex
       }, [index == 0 ? _c("td", {
         attrs: {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
@@ -191618,6 +191607,10 @@ var render = function render() {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
         }
       }, [_vm._v("\n                                                        " + _vm._s(item.file_no) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), index == 0 ? _c("td", {
+        attrs: {
+          rowspan: item.poList.length > 0 ? item.poList.length : 1
+        }
+      }, [_vm._v("\n                                                        " + _vm._s(item.sales_contract_no) + "\n                                                    ")]) : _vm._e(), _vm._v(" "), index == 0 ? _c("td", {
         attrs: {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
         }
@@ -192564,7 +192557,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("thead", [_c("th", [_vm._v("Unit")]), _vm._v(" "), _c("th", [_vm._v("Order No")]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("th", [_vm._v("Month")]), _vm._v(" "), _c("th", [_vm._v("Year")]), _vm._v(" "), _c("th", [_vm._v("Buyer")]), _vm._v(" "), _c("th", [_vm._v("Brand")]), _vm._v(" "), _c("th", [_vm._v("Style")]), _vm._v(" "), _c("th", [_vm._v("Season")]), _vm._v(" "), _c("th", [_vm._v("Order Quantity")]), _vm._v(" "), _c("th", [_vm._v("Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Pcd Date")]), _vm._v(" "), _c("th", [_vm._v("CM")]), _vm._v(" "), _c("th", [_vm._v("Wash CM")]), _vm._v(" "), _c("th", [_vm._v("Wash Type")]), _vm._v(" "), _c("th", [_vm._v("Total FOB")]), _vm._v(" "), _c("th", [_vm._v("Po Number")]), _vm._v(" "), _c("th", [_vm._v("Po Color")]), _vm._v(" "), _c("th", [_vm._v("Po Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Po Quantity")]), _vm._v(" "), _c("th", [_vm._v("Total Po")])]);
+  return _c("thead", [_c("th", [_vm._v("Unit")]), _vm._v(" "), _c("th", [_vm._v("Order No")]), _vm._v(" "), _c("th", [_vm._v("File No")]), _vm._v(" "), _c("th", [_vm._v("Sales Contract No")]), _vm._v(" "), _c("th", [_vm._v("Month")]), _vm._v(" "), _c("th", [_vm._v("Year")]), _vm._v(" "), _c("th", [_vm._v("Buyer")]), _vm._v(" "), _c("th", [_vm._v("Brand")]), _vm._v(" "), _c("th", [_vm._v("Style")]), _vm._v(" "), _c("th", [_vm._v("Season")]), _vm._v(" "), _c("th", [_vm._v("Order Quantity")]), _vm._v(" "), _c("th", [_vm._v("Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Pcd Date")]), _vm._v(" "), _c("th", [_vm._v("CM")]), _vm._v(" "), _c("th", [_vm._v("Wash CM")]), _vm._v(" "), _c("th", [_vm._v("Wash Type")]), _vm._v(" "), _c("th", [_vm._v("Total FOB")]), _vm._v(" "), _c("th", [_vm._v("Po Number")]), _vm._v(" "), _c("th", [_vm._v("Po Color")]), _vm._v(" "), _c("th", [_vm._v("Po Ex-Factory Date")]), _vm._v(" "), _c("th", [_vm._v("Po Quantity")]), _vm._v(" "), _c("th", [_vm._v("Total Po")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

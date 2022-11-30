@@ -215,6 +215,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
         Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
         Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
+        Route::get('weight-list-report/{id}', 'ExportEntry\ExportEntryController@weight_list_report');
         Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
         Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
         Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');

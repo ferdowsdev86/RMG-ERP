@@ -17,6 +17,7 @@
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Sales Contract No </th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Year</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;">Buyer</th>
@@ -58,6 +59,7 @@
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->unit ?? ''}}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->order_no ?? ''}}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->file_no ?? '' }}</td>
+            <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->sales_contract_no ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->month ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->year ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;" rowspan="{{ $rowNumber }}"> {{ $item->buyer ?? '' }}</td>

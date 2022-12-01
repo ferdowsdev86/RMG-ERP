@@ -276,7 +276,7 @@ class ExportEntryController extends Controller
         }
 
         $packing_list = DB::table('mbm_production.pr_po_packing_list')->whereIn('po_id',$po_ids)->get();
-     
+
         if(!$packing_list->isEmpty())
         {
             $packing_list  = collect($packing_list)->groupBy('export_child_po_info_id')->map(function($p){
@@ -772,7 +772,7 @@ class ExportEntryController extends Controller
         $export_child_po_ids = collect($exp_po)->pluck('id')->all();
 
         $packing_data = collect([]);
-        $cat_no = collect($exp_po)->pluck('cat_no')->unique()->all();
+        $cat_no = collect($exp_po)->pluck('cat_no')->unique()->filter()->all();
         $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
         $export->packing_hs_code = "";
         if($export->mr_buyer_b_id == 51)
@@ -784,7 +784,7 @@ class ExportEntryController extends Controller
             'a.total_qty','c.unit_price','c.fabric_description','c.garment_description','a.total_carton','a.net_weight','a.gross_weight','a.cbm')
             ->whereIn('a.export_child_po_info_id',$export_child_po_ids)->get();
 
-            $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->all();
+            $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->filter()->all();
 
             $export->packing_hs_code = count($packing_hs_code) > 0 ? rtrim(implode(", ", $packing_hs_code), ',') : "";
 
@@ -794,6 +794,7 @@ class ExportEntryController extends Controller
                     $packing_list = (object)[];
                     $packing_list->list = collect($p)->map(function($s){
                         $s->value = number_format($s->total_qty * $s->unit_price,2,'.','');
+                        $s->unit_price = number_format($s->unit_price,2,'.','');
                         return $s;
                     });
                     $packing_list->rowspan = collect($p)->count();
@@ -960,10 +961,10 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-       
+
         return response()->json($export);
 
-        
+
     }
 
     public function weight_list_report(int $id)
@@ -1878,7 +1879,7 @@ class ExportEntryController extends Controller
         return response()->json($data);
     }
 
-   
+
     public function beneficiarys_statement(int $id)
     {
         $export = ExportMaster::export_info($id);
@@ -2166,12 +2167,12 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-       
+
         return response()->json($export);
 
-        
+
     }
-   
+
     public function loding_advice(int $id)
     {
         $export = ExportMaster::export_info($id);
@@ -2280,7 +2281,7 @@ class ExportEntryController extends Controller
             ->whereIn('a.export_child_po_info_id',$export_child_po_ids)
             ->groupBy('style')
             ->get();
-           
+
             // $export->packing_data_report = $packing_data;
 
             $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->all();
@@ -2461,11 +2462,11 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-       
+
         return response()->json($export);
 
     }
-  
+
 
 
 }

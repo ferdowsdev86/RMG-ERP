@@ -103989,7 +103989,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "15px"
     }
-  }, [_vm._v("COMMERCIAL INVOICE")]), _c("br"), _vm._v(" "), _c("span", {
+  }, [_vm._v(_vm._s(_vm.item.hr_unit_name))]), _c("br"), _vm._v(" "), _c("span", {
     staticClass: "address",
     staticStyle: {
       "text-transform": "uppercase",

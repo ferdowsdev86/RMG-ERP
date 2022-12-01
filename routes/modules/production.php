@@ -30,6 +30,7 @@ Route::group(['prefix' => 'production'], function () {
         // packing auto upload
         Route::get('upload-system', 'FileUploadController@index');
         Route::get('po-wise-packing', 'FileUploadController@getPacking');
+        Route::get('single-po-size-breakdown', 'FileUploadController@poSizeQty');
         Route::post('file-process-text', 'FileUploadController@process');
     });
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {

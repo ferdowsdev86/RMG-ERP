@@ -79,8 +79,17 @@
                                         <div class="row">
                                             <div class="col-8">
                                                 <div class="form-group has-float-label has-required select-search-group">
+                                                    @php
+                                                        if(isset($po) && $po != null){
+                                                            $poId = $po->po_id;
+                                                            $poNo = $po->po_no;
+                                                        }else{
+                                                            $poId = Request::get('po_id');
+                                                            $poNo = Request::get('po_id');
+                                                        }
+                                                    @endphp
                                                     
-                                                    {{ Form::select('po_id', [Request::get('po_id') => Request::get('po_id')], Request::get('po_id'), ['placeholder'=>'PO number', 'id'=>'po_id', 'class'=> 'po-no no-select ', 'required'=>'required']) }}
+                                                    {{ Form::select('po_id', [$poId => $poNo], Request::get('po_id'), ['placeholder'=>'PO number', 'id'=>'po_id', 'class'=> 'po-no no-select ', 'required'=>'required']) }}
                                                     <label  for="po_id"> PO Number </label>
                                                 </div>
                                             </div>
@@ -103,7 +112,7 @@
             @endphp
             @if(isset($po) && $po != null)
                 <div class="iq-accordion career-style mat-style  ">
-                    @if(!in_array($po->mr_buyer_b_id, $existBuyer))
+                    @if(in_array($po->mr_buyer_b_id, $existBuyer))
                     <div class="iq-card iq-accordion-block accordion-active">
                        <div class="active-mat clearfix">
                           <div class="container-fluid">
@@ -151,11 +160,76 @@
                         </div>
                     </div>
                     <div class="iq-card-body p-0">
-                        
+                        <table class="table table-striped table-bordered table-head">
+                            <thead>
+                            <tr>
+                                <th>SL</th>
+                                <th>PO</th>
+                                <th>Color</th>
+                                <th>Headline</th>
+                                <th>Description</th>
+                                <th>Total Qty</th>
+                                <th>Gross Weight</th>
+                                <th>Net Weight</th>
+                                <th>CBM</th>
+                                <th>Files</th>
+                                <th>
+                                    <p class="text-center">Action</p>
+                                </th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                                @php $i = 0; @endphp
+                                @if(count($getPacking) > 0)
+                                @foreach($getPacking as $po)
+                                    <tr>
+                                        <td>{{ ++$i }}</td>
+                                        <td>{{ $po->po_no }}</td>
+                                        <td></td>
+                                        <td>{{ $po->headline }}</td>
+                                        <td>{{ $po->description }}</td>
+                                        <td>
+                                            <a class="po-qty-raw" data-id="{{ $po->id }}" data-po-qty="{{ $po->total_qty }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->total_qty }}</a>
+                                        </td>
+                                        <td>{{ $po->gross_weight }}</td>
+                                        <td>{{ $po->net_weight }}</td>
+                                        <td>{{ $po->cbm }}</td>
+                                        <td>
+                                            @if($po->file_url != null)
+                                            <a href='{{ url($po->file_url) }}' target="_blank"data-toggle="tooltip" data-placement="top" title="" class="btn btn-outline-primary btn-sm capitalize"><i class="fa fa-file-pdf-o"></i></a>
+                                            @endif
+                                        </td>
+                                        <td>
+                                           
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                @else
+                                <tr>
+                                    <td colspan="10" class="text-center">No Data Found!</td>
+                                </tr>
+                                @endif
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             @endif
         </div><!-- /.page-content -->
+    </div>
+</div>
+{{-- modal --}}
+<div class="modal fade apps-modal" id="po-qty-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:300px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">PO Size color breakdown <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">PO No: <b id="size-po-no"></b></h5>
+                <h5 class="text-center">Total Qty: <b id="size-po-total-qty"></b></h5>
+            </div>
+            <div id="po-qty-size-details" class="pb-1" style="overflow:auto"></div>
+        </div>
     </div>
 </div>
 @push('js')
@@ -180,13 +254,13 @@
                 success: (response) => {
                     console.log(response)
                     $(".app-loader").hide();
-                    // if(response.type === 'success' || (response.stage !== undefined && response.stage === 1)){
-                    //     $.notify('Successfully PO Upload', 'success');
-                    //     location.reload();
-                    // }else{
-                    //     $("#alert-message").html(response.message);
-                    //     $("#alert-section").show();
-                    // }
+                    if(response.type === 'success'){
+                        $.notify('Successfully PO Upload', 'success');
+                        location.reload();
+                    }else{
+                        $("#alert-message").html(response.message);
+                        $("#alert-section").show();
+                    }
                     
                 },
                 error: function (jqXHR, exception) {
@@ -211,6 +285,34 @@
                     $("#alert-section").show();
                 }
            });
+        });
+
+        $(document).on('click','.po-qty-raw', function(){
+            $('#po-qty-details').modal('show');
+            $("#po-qty-size-details").html('<div class="animationLoading1 p-4"><div id="container-loader"><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div></div>');
+            var id = $(this).data('id');
+            var poQty = $(this).data('po-qty');
+            $("#size-po-no").html(id);
+            $("#size-po-total-qty").html(poQty);
+            $.ajax({
+                type: "GET",
+                url: "{{ url('/production/packing/single-po-size-breakdown') }}",
+                data:{
+                    id: id
+                },
+                success: function(response)
+                {
+                    // console.log(response);
+                    if(response !== 'error'){
+                        $('#po-qty-size-details').html(response);
+                    }else{
+                        $('#po-qty-size-details').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
+                    }
+                },
+                error: function (reject) {
+                    console.log(reject);
+                }
+            });
         });
     </script>
 @endpush

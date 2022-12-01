@@ -105,6 +105,87 @@
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
                                                     </a>
+                                                    <a  v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewAZOFreeCertificate(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">AZO FREE CERTIFICATE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysStatement(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S STATEMENT</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysCertificateOne(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE ONE</span>
+                                                    </a>
+                                                    <a  v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysCertificateTwo(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE TWO</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysCertificateThree(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE THREE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewProducerCertificate(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">PRODUCER CERTIFICATE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewLodingAdvice(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">LODING ADVICE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewAntiMoldBagsStatement(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">ANTI MOLD BAGS STATEMENT</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewStatementOfAcceptance(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">STATEMENT OF ACCEPTANCE</span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </template>
@@ -1887,19 +1968,69 @@
         </v-dialog>
 
 
+        <ViewModal v-if="viewModal" :item="viewData" 
+        @hideModal="viewModal = false" />
+
         <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" />
-        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
-    </div>
+
+        <azoFreeCertificate v-if="azoFreeCertificateModal" 
+        :item="azoFreeCertificateData"
+            @hideModal="azoFreeCertificateModal = false" />
+
+        <beneficiarysStatement v-if="beneficiarysStatementModal" 
+        :item="beneficiarysStatementData"
+            @hideModal="beneficiarysStatementModal = false" />
+
+            <beneficiarysCertificateOne v-if="beneficiarysCertificateOneModal" 
+        :item="beneficiarysCertificateOneData"
+            @hideModal="beneficiarysCertificateOneModal = false" />
+
+            <beneficiarysCertificateTwo v-if="beneficiarysCertificateTwoModal" 
+        :item="azoFreeCertificateData"
+            @hideModal="beneficiarysCertificateTwoModal = false" />
+
+            <beneficiarysCertificateThree v-if="beneficiarysCertificateThreeModal" 
+        :item="beneficiarysCertificateThreeData"
+            @hideModal="beneficiarysCertificateThreeModal = false" />
+
+            <producerCertificate v-if="producerCertificateModal" 
+        :item="producerCertificateData"
+            @hideModal="producerCertificateModal = false" />
+            <lodingAdvice v-if="lodingAdviceModal" 
+        :item="lodingAdviceData"
+            @hideModal="lodingAdviceModal = false" />
+            <antiMoldBagsStatement v-if="antiMoldBagsStatementModal" 
+        :item="antiMoldBagsStatementData"
+            @hideModal="antiMoldBagsStatementModal = false" />
+
+            <statementOfAcceptance v-if="statementOfAcceptanceModal" 
+        :item="statementOfAcceptanceData"
+            @hideModal="statementOfAcceptanceModal = false" />
+          
+        </div>
+   
     <!-- /.page-content -->
 </template>
 
 <script>
 import ViewModal from "./ViewModal.vue";
 import ViewWeightReportModal from "./ViewWeightReportModal.vue";
+import azoFreeCertificate from "./AZOFreeCertificate.vue";
+import beneficiarysStatement from "./BeneficiarysStatement.vue";
+import beneficiarysCertificateOne from "./BeneficiarysCertificateOne.vue";
+import beneficiarysCertificateTwo from "./BeneficiarysCertificateTwo.vue";
+import beneficiarysCertificateThree from "./BeneficiarysCertificateThree.vue";
+import producerCertificate from "./ProducerCertificate.vue";
+import lodingAdvice from "./LodingAdvice.vue";
+import antiMoldBagsStatement from "./AntiMoldBagsStatement.vue";
+import statementOfAcceptance from "./StatementOfAcceptance.vue";
+
+
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,ViewWeightReportModal
+        ViewModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance
+
     },
     data() {
         return {
@@ -1908,6 +2039,24 @@ export default {
             modalType: "Add",
             modalTitle: "",
             dialog: false,
+            azoFreeCertificateModal: false,
+            azoFreeCertificateData: {},
+            beneficiarysStatementModal: false,
+            beneficiarysStatementData: {},
+            beneficiarysCertificateOneModal: false,
+            beneficiarysCertificateOneData: {},
+            beneficiarysCertificateTwoModal: false,
+            beneficiarysCertificateTwoData: {},
+            beneficiarysCertificateThreeModal: false,
+            beneficiarysCertificateThreeData: {},
+            producerCertificateModal: false,
+            producerCertificateData: {},
+            lodingAdviceModal: false,
+            lodingAdviceData: {},
+            antiMoldBagsStatementData : {},
+            antiMoldBagsStatementModal : false,
+            statementOfAcceptanceData : {},
+            statementOfAcceptanceModal : false,
             tableClass: false,
             viewModal: false,
             editModal: false,
@@ -1922,6 +2071,7 @@ export default {
             viewWeightReportModal:false,
             searchValue: "",
             fields: {},
+            
             files: [],
             lc_list: [],
             banks: [],
@@ -2098,6 +2248,7 @@ export default {
 
     created() {
         this.tableData = this.attributes.export;
+        console.log(this.tableData);
         this.banks = this.attributes.banks;
         this.units = this.attributes.units;
         this.hs_codes = this.attributes.hs_codes;
@@ -2153,7 +2304,144 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterLCNumberInput.toLowerCase());
         },
+        viewAZOFreeCertificate(item) {
+            this.azoFreeCertificateData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/show/" + item.id)
+                    .then((response) => {
+                        this.azoFreeCertificateData = response.data;
+                        console.log(this.azoFreeCertificateData);
+                        this.azoFreeCertificateModal = true;
 
+                     });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+      
+        viewBeneficiarysStatement(item) {
+            this.azoFreeCertificateData = {};
+            try {
+                axios
+                 .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                //   .get("/commercial/export/export-entry/show/" + item.id)
+                    .then((response) => {
+
+                        this.beneficiarysStatementData = response.data;
+                       console.log(this.beneficiarysStatementData);
+                        this.beneficiarysStatementModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewBeneficiarysCertificateOne(item) {
+            this.beneficiarysCertificateOneData = {};
+            try {
+                axios
+                // .get("/commercial/export/export-entry/beneficiarys-certificate-one/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                .then((response) => {
+                        this.beneficiarysCertificateOneData = response.data;
+                        this.beneficiarysCertificateOneModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewBeneficiarysCertificateTwo(item) {
+            this.beneficiarysCertificateTwoData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.beneficiarysCertificateTwoData = response.data;
+                        this.beneficiarysCertificateTwoModal = true;
+
+                     });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewBeneficiarysCertificateThree(item) {
+            this.beneficiarysCertificateTwoData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.beneficiarysCertificateThreeData = response.data;
+                        this.beneficiarysCertificateThreeModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewProducerCertificate(item) {
+            this.producerCertificateData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.producerCertificateData = response.data;
+                        this.producerCertificateModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewLodingAdvice(item) {
+            this.lodingAdviceData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/loding-advice/" + item.id)
+                    .then((response) => {
+                        this.lodingAdviceData = response.data;
+                        this.lodingAdviceModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewAntiMoldBagsStatement(item) {
+            this.antiMoldBagsStatementData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/show/" + item.id)
+                    .then((response) => {
+                        this.antiMoldBagsStatementData = response.data;
+                        this.antiMoldBagsStatementModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+
+        viewStatementOfAcceptance(item) {
+            this.statementOfAcceptanceData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.statementOfAcceptanceData = response.data;
+                        this.statementOfAcceptanceModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        
         addItem() {
             this.files = [];
             this.lc_list = [];

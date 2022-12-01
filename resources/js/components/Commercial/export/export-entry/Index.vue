@@ -1887,6 +1887,7 @@
         </v-dialog>
 
 
+        <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" />
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
     </div>
     <!-- /.page-content -->
@@ -1894,10 +1895,11 @@
 
 <script>
 import ViewModal from "./ViewModal.vue";
+import ViewWeightReportModal from "./ViewWeightReportModal.vue";
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,
+        ViewModal,ViewWeightReportModal
     },
     data() {
         return {

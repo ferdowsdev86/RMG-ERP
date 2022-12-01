@@ -1971,6 +1971,8 @@
         <ViewModal v-if="viewModal" :item="viewData" 
         @hideModal="viewModal = false" />
 
+        <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" />
+
         <azoFreeCertificate v-if="azoFreeCertificateModal" 
         :item="azoFreeCertificateData"
             @hideModal="azoFreeCertificateModal = false" />
@@ -2006,12 +2008,13 @@
             @hideModal="statementOfAcceptanceModal = false" />
           
         </div>
-
+   
     <!-- /.page-content -->
 </template>
 
 <script>
 import ViewModal from "./ViewModal.vue";
+import ViewWeightReportModal from "./ViewWeightReportModal.vue";
 import azoFreeCertificate from "./AZOFreeCertificate.vue";
 import beneficiarysStatement from "./BeneficiarysStatement.vue";
 import beneficiarysCertificateOne from "./BeneficiarysCertificateOne.vue";
@@ -2026,7 +2029,8 @@ import statementOfAcceptance from "./StatementOfAcceptance.vue";
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance
+        ViewModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance
+
     },
     data() {
         return {

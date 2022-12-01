@@ -403,8 +403,8 @@
                                                     <td style="text-align:center;">{{po_item.description}}</td>
                                                     <td style="text-align:center;" :rowspan="po.rowspan" v-if="k === 0">{{po.composition}}</td>
                                                     <td style="text-align:right;">{{po_item.total_qty}} Pcs</td>
-                                                    <td style="text-align:right;">{{ item.currency_name }}{{number_format(po_item.unit_price)}}</td>
-                                                    <td style="text-align:right;">{{ item.currency_name }}{{number_format(po_item.value)}}</td>
+                                                    <td style="text-align:right;">{{ item.currency_symbol }}{{number_format(po_item.unit_price)}}</td>
+                                                    <td style="text-align:right;">{{ item.currency_symbol }}{{number_format(po_item.value)}}</td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -423,22 +423,22 @@
                                             <td></td>
                                             <td style="text-align:center;"><b>{{item.packing_carton}} CTN</b></td>
                                             <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="text-align:right;"><b>{{item.packing_qty}} Pcs</b></td>
+                                            <td style="text-align:right;"><b>{{number_format(item.packing_qty)}} Pcs</b></td>
                                             <td></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_name }}{{number_format(item.packing_value)}}</b></td>
+                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.packing_value)}}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="5" style="text-align:right;"><b>LESS {{item.inspection_charge}}% INSPECTION CHARGE =</b></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_name }}{{number_format(item.total_discount_amount)}}</b></td>
+                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_discount_amount)}}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style=""></td>
                                             <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="border-left:1px solid white;text-align:right;"><b>{{item.packing_qty}} Pcs</b></td>
+                                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format(item.packing_qty)}} Pcs</b></td>
                                             <td  style="border-left:1px solid white;"></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_name }}{{number_format(item.total_invoice_value)}}</b></td>
+                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                         </tr>
-                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_packing_value_in_words}}</b></td></tr>
+                                        <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
 
                                     </template>
 
@@ -477,20 +477,20 @@
                                             <td></td>
                                             <td style="text-align:center;"><b>{{item.total_ctn_qty}} CTN</b></td>
                                             <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="text-align:right;"><b>{{item.total_invoice_qty}} Pcs</b></td>
+                                            <td style="text-align:right;"><b>{{number_format(item.total_invoice_qty)}} Pcs</b></td>
                                             <td></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_name }}{{number_format(item.invoice_value)}}</b></td>
+                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.invoice_value)}}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="5" style="text-align:right;"><b>LESS {{item.inspection_charge}}% INSPECTION CHARGE =</b></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_name }}{{number_format(item.total_discount_amount)}}</b></td>
+                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_discount_amount)}}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2"></td>
                                             <td style="text-align:center;"><b>TOTAL</b></td>
-                                            <td style="border-left:1px solid white;text-align:right;"><b>{{item.total_invoice_qty}} Pcs</b></td>
+                                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format(item.total_invoice_qty)}} Pcs</b></td>
                                             <td  style="border-left:1px solid white;"></td>
-                                            <td style="text-align:right;"><b>{{ item.currency_name }}{{number_format(item.total_invoice_value)}}</b></td>
+                                            <td style="text-align:right;"><b>{{ item.currency_symbol }}{{number_format(item.total_invoice_value)}}</b></td>
                                         </tr>
                                         <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
                                     </template>
@@ -1022,7 +1022,8 @@ export default {
                 return false;
         },
         number_format(num=0){
-            return num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            num = parseFloat(num);
+            return num.toLocaleString('en-IN');
         }
 
     },

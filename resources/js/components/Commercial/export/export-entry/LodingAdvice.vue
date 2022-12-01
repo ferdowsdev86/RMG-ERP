@@ -31,18 +31,18 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col text-center">
-                                                <h3>CUTTING EDGE INDUSTRIES LTD.</h3>
-                                                <p>1612, DAKHIN SALNA,SALNA BAZAR, GAZIPUR SADAR, GAZIPUR-1702, BANGLADESH</p>
+                                                <h3>{{item.hr_unit_name}}</h3>
+                                                <p>{{item.hr_unit_address}}</p>
                                                 <br />
                                                 <h6 class="text-center">LODING ADVICE</h6>
-                                                <p class="text-right">TO: OVS-SPA-OVS ITAY</p>
+                                                <p class="text-right"><b>TO: OVS-SPA-OVS ITAY</b></p>
 
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td>S/NAME.</td>
-                                                            <td>:&nbsp;CUTTING EDGE INDUSTRIES LTD.</td>
+                                                            <td>:&nbsp;{{item.hr_unit_name}}</td>
                                                             <td>Buyer Name</td>
                                                             <td>:&nbsp;OVS-SPA-OVS ITAY</td>
                                                         </tr>
@@ -54,15 +54,15 @@
                                                         </tr>
                                                         <tr>
                                                             <td>C/Inv No</td>
-                                                            <td>:&nbsp;465223214</td>
+                                                            <td>:&nbsp;<b>{{item.invoice_no}}</b></td>
                                                             <td>C/Inv Date</td>
-                                                            <td>:&nbsp;31-08-2022</td>
+                                                            <td>:&nbsp;<b>{{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>L/C No.</td>
-                                                            <td>:&nbsp;411011454773</td>
+                                                            <td>:&nbsp;<b>{{item.lc_contract_no}}</b></td>
                                                             <td>L/C Date</td>
-                                                            <td>:&nbsp;3O-08-2022</td>
+                                                            <td>:&nbsp;<b>{{item.contract_issue_date}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>TOS</td>
@@ -126,20 +126,28 @@
                                                             <th>CTNS</th>
                                                             <th>Weight(kgs)</th>
                                                         </tr>
-                                                        <tr>
+
+                                                        <template v-for="(po,i) in item.packing_data">
+                                                        <template v-for="(po_item,k) in po.list">
+                                                            
+                                                        <tr :key="i+'_'+k">                           
+                                                            <td>{{po.style}}</td>
+                                                            <td>{{po.po_no}}</td>
                                                             <td></td>
                                                             <td></td>
                                                             <td></td>
                                                             <td></td>
                                                             <td></td>
                                                             <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
+                                                            <td>{{po.qty}}</td>
+                                                            <td>{{po.cbm}}</td>
+                                                            <td>{{po.carton}}</td>
+                                                            <td>{{po.net_weight}}</td>
                                                         </tr>
+                                                        
+                                                        </template>
+                                                        </template>
+                                                      
                                                         <tr>
                                                             <td colspan="8">TOTAL</td>
 

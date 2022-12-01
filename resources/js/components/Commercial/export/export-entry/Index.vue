@@ -105,7 +105,7 @@
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a  v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewAZOFreeCertificate(
@@ -114,7 +114,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">AZO FREE CERTIFICATE</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewBeneficiarysStatement(
@@ -123,7 +123,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">BENEFICIARY'S STATEMENT</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewBeneficiarysCertificateOne(
@@ -132,7 +132,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">BENEFICIARY'S CERTIFICATE ONE</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a  v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewBeneficiarysCertificateTwo(
@@ -141,7 +141,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">BENEFICIARY'S CERTIFICATE TWO</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewBeneficiarysCertificateThree(
@@ -150,7 +150,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">BENEFICIARY'S CERTIFICATE THREE</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewProducerCertificate(
@@ -159,7 +159,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">PRODUCER CERTIFICATE</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewLodingAdvice(
@@ -168,7 +168,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">LODING ADVICE</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewAntiMoldBagsStatement(
@@ -177,7 +177,7 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">ANTI MOLD BAGS STATEMENT</span>
                                                     </a>
-                                                    <a type="button"
+                                                    <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewStatementOfAcceptance(
@@ -2244,6 +2244,7 @@ export default {
 
     created() {
         this.tableData = this.attributes.export;
+        console.log(this.tableData);
         this.banks = this.attributes.banks;
         this.units = this.attributes.units;
         this.hs_codes = this.attributes.hs_codes;
@@ -2319,9 +2320,12 @@ export default {
             this.azoFreeCertificateData = {};
             try {
                 axios
-                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                 .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                //   .get("/commercial/export/export-entry/show/" + item.id)
                     .then((response) => {
+
                         this.beneficiarysStatementData = response.data;
+                       console.log(this.beneficiarysStatementData);
                         this.beneficiarysStatementModal = true;
 
                     });
@@ -2334,8 +2338,9 @@ export default {
             this.beneficiarysCertificateOneData = {};
             try {
                 axios
-                .get("/commercial/export/export-entry/beneficiarys-certificate-one/" + item.id)
-                    .then((response) => {
+                // .get("/commercial/export/export-entry/beneficiarys-certificate-one/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                .then((response) => {
                         this.beneficiarysCertificateOneData = response.data;
                         this.beneficiarysCertificateOneModal = true;
 
@@ -2349,7 +2354,7 @@ export default {
             this.beneficiarysCertificateTwoData = {};
             try {
                 axios
-                .get("/commercial/export/export-entry/beneficiarys-certificate-two/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
                     .then((response) => {
                         this.beneficiarysCertificateTwoData = response.data;
                         this.beneficiarysCertificateTwoModal = true;
@@ -2364,7 +2369,7 @@ export default {
             this.beneficiarysCertificateTwoData = {};
             try {
                 axios
-                .get("/commercial/export/export-entry/beneficiarys-certificate-three/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
                     .then((response) => {
                         this.beneficiarysCertificateThreeData = response.data;
                         this.beneficiarysCertificateThreeModal = true;
@@ -2379,7 +2384,7 @@ export default {
             this.producerCertificateData = {};
             try {
                 axios
-                    .get("/commercial/export/export-entry/producer-certificate/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
                     .then((response) => {
                         this.producerCertificateData = response.data;
                         this.producerCertificateModal = true;
@@ -2422,7 +2427,7 @@ export default {
             this.statementOfAcceptanceData = {};
             try {
                 axios
-                    .get("/commercial/export/export-entry/statement-of-acceptance/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
                     .then((response) => {
                         this.statementOfAcceptanceData = response.data;
                         this.statementOfAcceptanceModal = true;

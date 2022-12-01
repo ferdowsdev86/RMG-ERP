@@ -31,24 +31,17 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                                <h3 class="text-center">CUTTING EDGE INDUSTRIES LTD.</h3>
-                                                <p class="text-center">1612, DAKHIN SALNA,SALNA BAZAR, GAZIPUR SADAR, GAZIPUR-1702, BANGLADESH</p>
+                                                <h3 class="text-center">{{item.hr_unit_name}}</h3>
+                                                <p class="text-center">{{item.hr_unit_address}}</p>
                                                 <br />
-                                                <p>
-                                                    TO <br />
-                                                    OVS SPA <br />
-                                                    OVIESSE <br />
-                                                    VIA TRRRAGLIO, 17 30174 <br />
-                                                    MESTRE-VENEZIA VE <br />
-                                                    ITALY <br />
-                                                </p>
+                                                <p style="margin:0;" v-html="item.np_address"></p>
 
                                                 <h6 class="text-center">STATEMENT OF ACCEPTANCE OF RESTRICTIONS</h6>
                                                 <h6 class="text-center">ON THE USE OF CHEMICALS</h6>
                                                 <p class="text-center">For textile, apparel, accessories and footwear</p>
                                                 <br />
                                                 <p>
-                                                    We would like to hereby confirm that our products named as L/C No - 411011454773 DT: 30.05.2022 and INVOLCE No. 465223214 in all their elements have been produced in compliance with the
+                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.lc_contract_no}}</b> DT: <b>{{item.contract_issue_date}}</b> and INVOLCE No. <b>{{item.invoice_no}}</b> in all their elements have been produced in compliance with the
                                                     restrictions our <b>"CHEMICAL SAFETY REQUIREDMENTS"</b>
                                                 </p>
                                                 <br />

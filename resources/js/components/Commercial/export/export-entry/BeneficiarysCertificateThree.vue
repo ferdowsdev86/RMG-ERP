@@ -31,8 +31,8 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                                <h6>CUTTING EDGE INDUSTRIES LTD.</h6>
-                                                <p>1612, DAKHIN SALNA,SALNA BAZAR, GAZIPUR SADAR, GAZIPUR-1702, BANGLADESH</p>
+                                                <h6>{{item.hr_unit_name }}</h6>
+                                                <p>{{item.hr_unit_address}}</p>
                                                 <br />
                                                 <br />
 
@@ -43,49 +43,37 @@
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INV NO.465223214</td>
-                                                            <td>DATE: 31-08-2022</td>
+                                                            <td>INV NO. <b>{{item.invoice_no}}</b></td>
+                                                            <td>DATE: <b>{{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO.411011454773</td>
-                                                            <td>DATE: 31-08-2022</td>
+                                                            <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
+                                                            <td>DATE: <b>{{item.contract_issue_date}}</b></td>
                                                         </tr>
-                                                        <tr>
-                                                            <td>STLYE NO.</td>
-                                                            <td>231JEG001-22 OVS-C</td>
+                                                        <template v-for="(po,i) in item.packing_data">
+                                                        <template v-for="(po_item,k) in po.list">
+                                                            
+                                                        <tr :key="i+'_'+k">
+                                                            <td v-if="(i==0 && k==0)">STLYE NO.</td>
+                                                          <td v-else></td>
+                                                                    <td><b>{{po.style}}&nbsp;&nbsp;{{po.style.substring(po.style.length - 2)}}</b></td>
+                                                                    
                                                         </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>231JEG001-22 OVS-W</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>231JEG001-22 OVSIT</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>231TRG002-22 OVS-C</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>231TRG002-22 OVS-W</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>231TRG002-22 OVSIT</td>
-                                                        </tr>
+                                                        
+                                                        </template>
+                                                        </template>
                                                         <tr>
                                                             <td>QTY</td>
-                                                            <td>30765 PCS</td>
+                                                            <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
 
                                                 <br />
                                                 <p>
-                                                    WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO. BDREX0086 DATED 01-09-2019 USING THE FABRIC PRODUCED IN BANGLADESH AT FACTORY PIONNER DENIMS
+                                                    WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO. <b>{{item.decleration_data.rex_no}}</b> DATED <b>{{item.decleration_data.rex_date}}</b> USING THE FABRIC PRODUCED IN BANGLADESH AT FACTORY PIONNER DENIMS
                                                     LTD. HORITOLA, SHAHPUR BAZAR, MADHABPUR, HOBIGONJ, BANGLADESH AFORESAID EXPORT L/C NO. <br />
-                                                    411011454773. DATE: 30-05-2022
+                                                    <b>{{item.lc_contract_no}}</b>. DATE: <b>{{item.invoice_date}}</b>
                                                 </p>
                                             </div>
                                         </div>

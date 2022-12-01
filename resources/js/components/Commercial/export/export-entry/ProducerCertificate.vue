@@ -31,8 +31,8 @@
                                         </div>
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                                <h6>CUTTING EDGE INDUSTRIES LTD.</h6>
-                                                <p>1612, DAKHIN SALNA,SALNA BAZAR, GAZIPUR SADAR, GAZIPUR-1702, BANGLADESH</p>
+                                                <h6>{{item.hr_unit_name }}</h6>
+                                                <p>{{item.hr_unit_address}}</p>
                                                 <br />
                                                 <br />
 
@@ -43,47 +43,35 @@
                                                     <tbody>
                                                         <tr>
                                                             <td>INVOICE NO.</td>
-                                                            <td>:&nbsp;&nbsp;465223214</td>
+                                                            <td>:&nbsp;&nbsp;<b>{{item.invoice_no}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>L/C NO.</td>
-                                                            <td>:&nbsp;&nbsp;411011454773</td>
+                                                            <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
                                                         </tr>
-                                                        <tr>
-                                                            <td>STLYE NO.</td>
-                                                            <td>:&nbsp;&nbsp;231JEG001-22 OVS-C</td>
+                                                        <template v-for="(po,i) in item.packing_data">
+                                                        <template v-for="(po_item,k) in po.list">
+                                                            
+                                                        <tr :key="i+'_'+k">
+                                                            <td v-if="(i==0 && k==0)">STLYE NO.</td>
+                                                            <td v-else></td>
+                                                                    <td>:&nbsp;&nbsp;<b>{{po.style}}</b></td>
+                                                                    
                                                         </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>&nbsp;&nbsp;231JEG001-22 OVS-W</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>&nbsp;&nbsp;231JEG001-22 OVSIT</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>&nbsp;&nbsp;231TRG002-22 OVS-C</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>&nbsp;&nbsp;231TRG002-22 OVS-W</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td>&nbsp;&nbsp;231TRG002-22 OVSIT</td>
-                                                        </tr>
+                                                        
+                                                        </template>
+                                                        </template>
                                                         <tr>
                                                             <td>ITEM DESCRIPTION</td>
-                                                            <td>:&nbsp;&nbsp;LADIE'S COTTON WOVEN TROUSER'S</td>
+                                                            <td><b>:&nbsp;&nbsp;{{item.po_garment_description.toString()}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>ITEM FABRICATION</td>
-                                                            <td>:&nbsp;&nbsp;100% COTTON, 60% COOTON 35% PLOYSTER 3% VISCOSE 2% ELASTANE</td>
+                                                            <td><b>:&nbsp;&nbsp;{{item.po_fabric_description.toString()}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>Quantity</td>
-                                                            <td>:&nbsp;&nbsp;30765 PCS</td>
+                                                            <td>:&nbsp;&nbsp;<b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

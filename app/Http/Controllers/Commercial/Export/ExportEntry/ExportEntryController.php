@@ -72,7 +72,6 @@ class ExportEntryController extends Controller
             $q->shipping_documents = isset($shipping_documents[$q->cnt_id]) ? collect($shipping_documents[$q->cnt_id])->all() : [];
             return $q;
         });
-
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -277,6 +276,7 @@ class ExportEntryController extends Controller
         }
 
         $packing_list = DB::table('mbm_production.pr_po_packing_list')->whereIn('po_id',$po_ids)->get();
+     
         if(!$packing_list->isEmpty())
         {
             $packing_list  = collect($packing_list)->groupBy('export_child_po_info_id')->map(function($p){
@@ -293,6 +293,7 @@ class ExportEntryController extends Controller
                     $heading->rowspan = collect($h)->count();
                     return $heading;
                 })->all();
+
                 $packing_list->list = $packing_data;
                 $packing_list->carton = collect($packing_data)->sum('carton');
                 $packing_list->qty = collect($packing_data)->sum('qty');
@@ -959,8 +960,10 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-
+       
         return response()->json($export);
+
+        
     }
 
     public function weight_list_report(int $id)
@@ -1852,6 +1855,7 @@ class ExportEntryController extends Controller
 
     public function exp_po_child_unlock(int $exp_po_child_id)
     {
+
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -1873,4 +1877,595 @@ class ExportEntryController extends Controller
         }
         return response()->json($data);
     }
+
+   
+    public function beneficiarys_statement(int $id)
+    {
+        $export = ExportMaster::export_info($id);
+        if(empty($export->address))
+        {
+            $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$export->mr_buyer_b_id)->orderBy('id','asc')->first();
+            if($buyer_address)
+            {
+                $export->address = $buyer_address->address;
+            }
+        }
+
+        $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
+
+        $notify_party_contacts = DB::table('mr_notify_party_contacts as a')
+            ->whereIn('id', $notify_party_contact_id)
+            ->get();
+        $export->notify_party_contacts = $notify_party_contacts;
+        $export->total_notify_party_contacts = count($notify_party_contact_id);
+        $export->total_notify_party_contacts_row = "Odd";
+        if (count($notify_party_contact_id) > 0) {
+            if (count($notify_party_contact_id) % 2 == 0) {
+                $export->total_notify_party_contacts_row = "Even";
+            } else {
+                $export->total_notify_party_contacts_row = "Odd";
+            }
+        }
+        $size_group = [];
+        if($export->size_group_status == 1 && $export->mr_buyer_b_id == 47)
+        {
+            $export_child_po_size_groups = DB::table('mbmcomm.export_child_po_size_group')->where('export_master_id', $id)->orderBy('id','asc')->get();
+            if(!$export_child_po_size_groups->isEmpty())
+            {
+                $size_group =  collect($export_child_po_size_groups)->groupBy('export_child_po_id')->map(function($q,$key){
+                    $size_group = (object)[];
+                    $size_group = collect($q)->groupBy('group_name')->map(function($s){
+                        $po_id = collect($s)->first()->po_id;
+                        $exp_child_po_id = collect($s)->first()->export_child_po_id;
+                        $sizes = collect($s)->pluck('mr_product_size_id')->all();
+
+                        $qty = DB::table('mbm_production.pr_po_packing')->where(['po_id'=>$po_id,'export_child_po_info_id'=>$exp_child_po_id])->whereIn('mr_product_size_id',$sizes)->sum('packing_qty');
+
+                        if($qty <= 0)
+                        {
+                            $qty = DB::table('mr_po_size_qty')->where(['po_id'=>$po_id])->whereIn('mr_product_size_id',$sizes)->sum('qty');
+                        }
+                        return $qty;
+                    })->all();
+                    return $size_group;
+                })->all();
+            }else{
+                $size_group = [];
+            }
+
+        }
+
+
+
+        $decleration = DB::table('mbmcomm.cm_declaration')
+        ->where(['buyer_id'=>$export->mr_buyer_b_id,'country_id'=>$export->country_id])
+        ->first();
+        $export->decleration  = false;
+        if($decleration)
+        {
+
+            $decleration_data = DB::table('mbmcomm.cm_unit_setup')
+            ->select('rex_no',DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
+            ->where(['unit_id'=>$export->hr_unit_id])
+            ->first();
+            if($decleration_data)
+            {
+                $export->decleration  = true;
+                $export->decleration_data = $decleration_data;
+            }
+        }
+
+
+
+        $exp_po = DB::table('mbmcomm.export_child_po_info as a')
+        ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+        ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+        ->select(
+            'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no','a.cat_no',
+            'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
+            'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
+        )
+        ->where('a.export_master_id', $id)
+        ->get();
+
+        $export_child_po_ids = collect($exp_po)->pluck('id')->all();
+
+        $packing_data = collect([]);
+        $cat_no = collect($exp_po)->pluck('cat_no')->unique()->all();
+        $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
+        $export->packing_hs_code = "";
+
+        if($export->mr_buyer_b_id == 51)
+        {
+            $packing_list = DB::table('mbm_production.pr_po_packing_list as a')
+            ->leftJoin('mr_purchase_order as d', 'a.po_id', '=', 'd.po_id')
+            ->leftJoin('mbmcomm.export_child_po_info as c', 'a.export_child_po_info_id', '=', 'c.id')
+            ->select('a.headline','a.description','d.po_no',DB::raw("CONCAT(d.po_no,' ',a.headline) as style"),'a.hs_code',
+            'a.total_qty','c.unit_price','c.fabric_description','c.garment_description','a.total_carton','a.net_weight','a.gross_weight','a.cbm')
+            ->whereIn('a.export_child_po_info_id',$export_child_po_ids)
+            ->groupBy('style')
+            ->get();
+
+            // $export->packing_data_report = $packing_data;
+
+            $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->all();
+
+            $export->packing_hs_code = count($packing_hs_code) > 0 ? rtrim(implode(", ", $packing_hs_code), ',') : "";
+
+            if(!$packing_list->isEmpty())
+            {
+                $packing_data  = collect($packing_list)->groupBy('style')->map(function($p){
+                    $packing_list = (object)[];
+                    $packing_list->list = collect($p)->map(function($s){
+                        $s->value = number_format($s->total_qty * $s->unit_price,2,'.','');
+                        return $s;
+                    });
+                    $packing_list->rowspan = collect($p)->count();
+                    $packing_list->style = collect($p)->first()->style;
+                    $packing_list->composition = collect($p)->first()->fabric_description;
+                    $packing_list->value = collect($p)->sum('value');
+                    $packing_list->carton = collect($p)->sum('total_carton');
+                    $packing_list->qty = collect($p)->sum('total_qty');
+                    $packing_list->net_weight = collect($p)->sum('net_weight');
+                    $packing_list->gross_weight = collect($p)->sum('gross_weight');
+                    $packing_list->cbm = collect($p)->sum('cbm');
+                    return $packing_list;
+                })->values();
+                $export->packing_data = $packing_data;
+                $export->packing_data_length = count($packing_data);
+                $export->packing_value = collect($packing_data)->sum('value');
+                $export->packing_carton = collect($packing_data)->sum('carton');
+                $export->packing_qty = collect($packing_data)->sum('qty');
+                $export->packing_net_weight = collect($packing_data)->sum('net_weight');
+                $export->packing_gross_weight = collect($packing_data)->sum('gross_weight');
+                $export->packing_cbm = collect($packing_data)->sum('cbm');
+                $export->total_packing_value_in_words = convert_number_to_words($export->packing_value, $export->currency_name ? $export->currency_name : 'USD');
+            }
+        }else{
+            $export->packing_data = $packing_data;
+            $export->packing_data_length = count($packing_data);
+        }
+
+        $export_po = collect($exp_po)->map(function ($p) use ($export,$size_group) {
+                    $p->hs_code = "";
+                    if ($p->hs_code_id) {
+                        $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $p->hs_code_id))->get())->pluck('hs_code')->all();
+                        $p->hs_code = rtrim(implode(', ', $hs_codes), ',');
+                    }
+                    if($export->size_group_status == 1)
+                    {
+                        $p->size_group = isset($size_group[$p->id]) ? $size_group[$p->id] : [];
+                        $p->size_total_qty = count($p->size_group) > 0 ? collect($p->size_group)->values()->sum() : 0;
+                        $p->inv_value = number_format($p->size_total_qty * $p->unit_price,2,'.','');
+                        if(count($p->size_group) > 0)
+                        {
+                            $p->size_group = collect($p->size_group)->map(function($q,$k){
+                                $size = (object)[];
+                                $size->group_name = $k;
+                                $size->size = $q;
+                                return $size;
+                            })->values()->all();
+                        }
+
+                    }
+                    return $p;
+                });
+
+        $hs_code = collect($export_po)
+            ->pluck('hs_code')
+            ->unique()
+            ->filter()
+            ->all();
+        $order_code = collect($export_po)
+            ->pluck('po_no')
+            ->unique()
+            ->filter()
+            ->all();
+
+        $po_garment_description = collect($export_po)
+            ->pluck('garment_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $po_fabric_description = collect($export_po)
+            ->pluck('fabric_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $export->po_garment_description = $po_garment_description;
+        $export->po_fabric_description = $po_fabric_description;
+
+        if($export->mr_buyer_b_id == 49 && $export->country_id == 155)
+        {
+            $hs_code = collect($export_po)->map(function($q){
+                $hs_code = (object)[];
+                $hs_code->hs_code = substr($q->hs_code,0,4);
+                return $hs_code;
+            })
+            ->pluck('hs_code')
+            ->unique()
+            ->filter()
+            ->all();
+            $export->hs_code = count($hs_code) > 2 ? rtrim(implode(", ", $hs_code), ',') : rtrim(implode(" & ", $hs_code), '&');
+        }else{
+            if (count($hs_code) > 0) {
+                $export->hs_code = rtrim(implode(", ", $hs_code), ',');
+            } else {
+                $export->hs_code = '';
+            }
+        }
+        if (count($order_code) > 0) {
+            $export->order_code = str_replace('-','/',rtrim(implode(", ", $order_code), ','));
+        } else {
+            $export->order_code = '';
+        }
+
+        $export->total_ctn_qty = collect($export_po)->sum('carton_qty');
+        $export->total_cbm = collect($export_po)->sum('cbm');
+        $export->total_gross_weight = collect($export_po)->sum('gross_weight');
+        $export->total_net_weight = collect($export_po)->sum('net_weight');
+        $export->total_net_net_weight = collect($export_po)->sum('net_net_weight');
+        if($export->size_group_status == 1 && $export->mr_buyer_b_id == 47)
+        {
+            $export->total_size_qty = (int) collect($export_po)->sum('size_total_qty');
+            $export->total_invoice_value = number_format(collect($export_po)->sum('inv_value'),2,'.','');
+            $export->total_size_dzn_qty = number_format($export->total_size_qty/12,2,'.','');
+
+        }
+        $export->po_info = $export_po;
+        $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
+        $export->carton_measurement = '';
+        $carton_size = collect($export_po)
+            ->pluck('carton_size')
+            ->unique()
+            ->all();
+        if (count($carton_size) > 0) {
+            $export->carton_measurement = rtrim(implode(", ", $carton_size), ',');
+        }
+        $extensions = ['.pdf', '.docx', '.doc', '.csv', '.xls', '.xlsx', '.jpg', '.jpeg', '.png', '.svg', '.webp'];
+        $files = collect(DB::table('mbmcomm.cm_upload_files')->where([
+            'subject_id' => $id,
+            'subject_type' => 'export_master',
+        ])->get())->map(function ($q) use ($extensions) {
+            foreach ($extensions as $extension) {
+                if (strpos($q->file, $extension) !== false) {
+                    $q->extension = $extension;
+                    if ($extension == '.pdf') {
+                        $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+                    } elseif ($extension == '.docx' || $extension == '.doc') {
+                        $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+
+                    } elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx') {
+                        $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+
+                    } else {
+                        $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
+                    }
+
+                }
+                $q->file_name = $q->name;
+                $q->file_path = url('/') . '/storage' . '/' . $q->file;
+            }
+            return $q;
+        })->all();
+
+
+        $pr_po_packings = DB::table('mbm_production.pr_po_packing')->whereIn('export_child_po_info_id', $export_child_po_ids)->get();
+        $pr_po_packing_no = !$pr_po_packings->isEmpty() ? collect($pr_po_packings)->pluck('packing_no')->unique()->all() : [];
+        $total_packing_files = count($pr_po_packing_no) > 0 ? DB::table('mbm_production.pr_po_file')->whereIn('packing_no', $pr_po_packing_no)->count() : 0;
+        $packaging_files = new stdClass;
+        $packaging_files->icon = "<i class='fa fa-file-archive-o text-success fa-3x'></i>";
+        $packaging_files->file_name = "Packaging";
+        $packaging_files->file_path = "";
+        $packaging_files->total_files = $total_packing_files;
+
+        if ($packaging_files->total_files > 0) {
+            $export->files = collect($files)->merge([$packaging_files])->all();
+        } else {
+            $export->files = $files;
+        }
+       
+        return response()->json($export);
+
+        
+    }
+   
+    public function loding_advice(int $id)
+    {
+        $export = ExportMaster::export_info($id);
+        if(empty($export->address))
+        {
+            $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$export->mr_buyer_b_id)->orderBy('id','asc')->first();
+            if($buyer_address)
+            {
+                $export->address = $buyer_address->address;
+            }
+        }
+
+        $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
+
+        $notify_party_contacts = DB::table('mr_notify_party_contacts as a')
+            ->whereIn('id', $notify_party_contact_id)
+            ->get();
+        $export->notify_party_contacts = $notify_party_contacts;
+        $export->total_notify_party_contacts = count($notify_party_contact_id);
+        $export->total_notify_party_contacts_row = "Odd";
+        if (count($notify_party_contact_id) > 0) {
+            if (count($notify_party_contact_id) % 2 == 0) {
+                $export->total_notify_party_contacts_row = "Even";
+            } else {
+                $export->total_notify_party_contacts_row = "Odd";
+            }
+        }
+        $size_group = [];
+        if($export->size_group_status == 1 && $export->mr_buyer_b_id == 47)
+        {
+            $export_child_po_size_groups = DB::table('mbmcomm.export_child_po_size_group')->where('export_master_id', $id)->orderBy('id','asc')->get();
+            if(!$export_child_po_size_groups->isEmpty())
+            {
+                $size_group =  collect($export_child_po_size_groups)->groupBy('export_child_po_id')->map(function($q,$key){
+                    $size_group = (object)[];
+                    $size_group = collect($q)->groupBy('group_name')->map(function($s){
+                        $po_id = collect($s)->first()->po_id;
+                        $exp_child_po_id = collect($s)->first()->export_child_po_id;
+                        $sizes = collect($s)->pluck('mr_product_size_id')->all();
+
+                        $qty = DB::table('mbm_production.pr_po_packing')->where(['po_id'=>$po_id,'export_child_po_info_id'=>$exp_child_po_id])->whereIn('mr_product_size_id',$sizes)->sum('packing_qty');
+
+                        if($qty <= 0)
+                        {
+                            $qty = DB::table('mr_po_size_qty')->where(['po_id'=>$po_id])->whereIn('mr_product_size_id',$sizes)->sum('qty');
+                        }
+                        return $qty;
+                    })->all();
+                    return $size_group;
+                })->all();
+            }else{
+                $size_group = [];
+            }
+
+        }
+
+
+
+        $decleration = DB::table('mbmcomm.cm_declaration')
+        ->where(['buyer_id'=>$export->mr_buyer_b_id,'country_id'=>$export->country_id])
+        ->first();
+        $export->decleration  = false;
+        if($decleration)
+        {
+
+            $decleration_data = DB::table('mbmcomm.cm_unit_setup')
+            ->select('rex_no',DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
+            ->where(['unit_id'=>$export->hr_unit_id])
+            ->first();
+            if($decleration_data)
+            {
+                $export->decleration  = true;
+                $export->decleration_data = $decleration_data;
+            }
+        }
+
+
+
+        $exp_po = DB::table('mbmcomm.export_child_po_info as a')
+        ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+        ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+        ->select(
+            'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no','a.cat_no',
+            'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
+            'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
+        )
+        ->where('a.export_master_id', $id)
+        ->get();
+
+        $export_child_po_ids = collect($exp_po)->pluck('id')->all();
+
+        $packing_data = collect([]);
+        $cat_no = collect($exp_po)->pluck('cat_no')->unique()->all();
+        $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
+        $export->packing_hs_code = "";
+
+        if($export->mr_buyer_b_id == 51)
+        {
+            $packing_list = DB::table('mbm_production.pr_po_packing_list as a')
+            ->leftJoin('mr_purchase_order as d', 'a.po_id', '=', 'd.po_id')
+            ->leftJoin('mbmcomm.export_child_po_info as c', 'a.export_child_po_info_id', '=', 'c.id')
+            ->select('a.headline','a.description','d.po_no',DB::raw("CONCAT(d.po_no,' ',a.headline) as style"),'a.hs_code',
+            'a.total_qty','c.unit_price','c.fabric_description','c.garment_description','a.total_carton','a.net_weight','a.gross_weight','a.cbm')
+            ->whereIn('a.export_child_po_info_id',$export_child_po_ids)
+            ->groupBy('style')
+            ->get();
+           
+            // $export->packing_data_report = $packing_data;
+
+            $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->all();
+
+            $export->packing_hs_code = count($packing_hs_code) > 0 ? rtrim(implode(", ", $packing_hs_code), ',') : "";
+
+            if(!$packing_list->isEmpty())
+            {
+                $packing_data  = collect($packing_list)->groupBy('style')->map(function($p){
+                    $packing_list = (object)[];
+                    $packing_list->list = collect($p)->map(function($s){
+                        $s->value = number_format($s->total_qty * $s->unit_price,2,'.','');
+                        return $s;
+                    });
+                    $packing_list->rowspan = collect($p)->count();
+                    $packing_list->style = collect($p)->first()->style;
+                    $packing_list->composition = collect($p)->first()->fabric_description;
+                    $packing_list->value = collect($p)->sum('value');
+                    $packing_list->carton = collect($p)->sum('total_carton');
+                    $packing_list->qty = collect($p)->sum('total_qty');
+                    $packing_list->net_weight = collect($p)->sum('net_weight');
+                    $packing_list->gross_weight = collect($p)->sum('gross_weight');
+                    $packing_list->cbm = collect($p)->sum('cbm');
+                    return $packing_list;
+                })->values();
+                $export->packing_data = $packing_data;
+                $export->packing_data_length = count($packing_data);
+                $export->packing_value = collect($packing_data)->sum('value');
+                $export->packing_carton = collect($packing_data)->sum('carton');
+                $export->packing_qty = collect($packing_data)->sum('qty');
+                $export->packing_net_weight = collect($packing_data)->sum('net_weight');
+                $export->packing_gross_weight = collect($packing_data)->sum('gross_weight');
+                $export->packing_cbm = collect($packing_data)->sum('cbm');
+                $export->total_packing_value_in_words = convert_number_to_words($export->packing_value, $export->currency_name ? $export->currency_name : 'USD');
+            }
+        }else{
+            $export->packing_data = $packing_data;
+            $export->packing_data_length = count($packing_data);
+        }
+
+
+
+        $export_po = collect($exp_po)->map(function ($p) use ($export,$size_group) {
+                    $p->hs_code = "";
+                    if ($p->hs_code_id) {
+                        $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $p->hs_code_id))->get())->pluck('hs_code')->all();
+                        $p->hs_code = rtrim(implode(', ', $hs_codes), ',');
+                    }
+                    if($export->size_group_status == 1)
+                    {
+                        $p->size_group = isset($size_group[$p->id]) ? $size_group[$p->id] : [];
+                        $p->size_total_qty = count($p->size_group) > 0 ? collect($p->size_group)->values()->sum() : 0;
+                        $p->inv_value = number_format($p->size_total_qty * $p->unit_price,2,'.','');
+                        if(count($p->size_group) > 0)
+                        {
+                            $p->size_group = collect($p->size_group)->map(function($q,$k){
+                                $size = (object)[];
+                                $size->group_name = $k;
+                                $size->size = $q;
+                                return $size;
+                            })->values()->all();
+                        }
+
+                    }
+                    return $p;
+                });
+
+        $hs_code = collect($export_po)
+            ->pluck('hs_code')
+            ->unique()
+            ->filter()
+            ->all();
+        $order_code = collect($export_po)
+            ->pluck('po_no')
+            ->unique()
+            ->filter()
+            ->all();
+
+        $po_garment_description = collect($export_po)
+            ->pluck('garment_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $po_fabric_description = collect($export_po)
+            ->pluck('fabric_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $export->po_garment_description = $po_garment_description;
+        $export->po_fabric_description = $po_fabric_description;
+
+        if($export->mr_buyer_b_id == 49 && $export->country_id == 155)
+        {
+            $hs_code = collect($export_po)->map(function($q){
+                $hs_code = (object)[];
+                $hs_code->hs_code = substr($q->hs_code,0,4);
+                return $hs_code;
+            })
+            ->pluck('hs_code')
+            ->unique()
+            ->filter()
+            ->all();
+            $export->hs_code = count($hs_code) > 2 ? rtrim(implode(", ", $hs_code), ',') : rtrim(implode(" & ", $hs_code), '&');
+        }else{
+            if (count($hs_code) > 0) {
+                $export->hs_code = rtrim(implode(", ", $hs_code), ',');
+            } else {
+                $export->hs_code = '';
+            }
+        }
+        if (count($order_code) > 0) {
+            $export->order_code = str_replace('-','/',rtrim(implode(", ", $order_code), ','));
+        } else {
+            $export->order_code = '';
+        }
+
+        $export->total_ctn_qty = collect($export_po)->sum('carton_qty');
+        $export->total_cbm = collect($export_po)->sum('cbm');
+        $export->total_gross_weight = collect($export_po)->sum('gross_weight');
+        $export->total_net_weight = collect($export_po)->sum('net_weight');
+        $export->total_net_net_weight = collect($export_po)->sum('net_net_weight');
+        if($export->size_group_status == 1 && $export->mr_buyer_b_id == 47)
+        {
+            $export->total_size_qty = (int) collect($export_po)->sum('size_total_qty');
+            $export->total_invoice_value = number_format(collect($export_po)->sum('inv_value'),2,'.','');
+            $export->total_size_dzn_qty = number_format($export->total_size_qty/12,2,'.','');
+
+        }
+        $export->po_info = $export_po;
+        $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
+        $export->carton_measurement = '';
+        $carton_size = collect($export_po)
+            ->pluck('carton_size')
+            ->unique()
+            ->all();
+        if (count($carton_size) > 0) {
+            $export->carton_measurement = rtrim(implode(", ", $carton_size), ',');
+        }
+        $extensions = ['.pdf', '.docx', '.doc', '.csv', '.xls', '.xlsx', '.jpg', '.jpeg', '.png', '.svg', '.webp'];
+        $files = collect(DB::table('mbmcomm.cm_upload_files')->where([
+            'subject_id' => $id,
+            'subject_type' => 'export_master',
+        ])->get())->map(function ($q) use ($extensions) {
+            foreach ($extensions as $extension) {
+                if (strpos($q->file, $extension) !== false) {
+                    $q->extension = $extension;
+                    if ($extension == '.pdf') {
+                        $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+                    } elseif ($extension == '.docx' || $extension == '.doc') {
+                        $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+
+                    } elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx') {
+                        $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+
+                    } else {
+                        $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
+                    }
+
+                }
+                $q->file_name = $q->name;
+                $q->file_path = url('/') . '/storage' . '/' . $q->file;
+            }
+            return $q;
+        })->all();
+
+
+        $pr_po_packings = DB::table('mbm_production.pr_po_packing')->whereIn('export_child_po_info_id', $export_child_po_ids)->get();
+        $pr_po_packing_no = !$pr_po_packings->isEmpty() ? collect($pr_po_packings)->pluck('packing_no')->unique()->all() : [];
+        $total_packing_files = count($pr_po_packing_no) > 0 ? DB::table('mbm_production.pr_po_file')->whereIn('packing_no', $pr_po_packing_no)->count() : 0;
+        $packaging_files = new stdClass;
+        $packaging_files->icon = "<i class='fa fa-file-archive-o text-success fa-3x'></i>";
+        $packaging_files->file_name = "Packaging";
+        $packaging_files->file_path = "";
+        $packaging_files->total_files = $total_packing_files;
+
+        if ($packaging_files->total_files > 0) {
+            $export->files = collect($files)->merge([$packaging_files])->all();
+        } else {
+            $export->files = $files;
+        }
+       
+        return response()->json($export);
+
+    }
+  
+
+
 }

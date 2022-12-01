@@ -305,14 +305,14 @@
             </div>
             <!-- End :: fabric_inspection -->
 
-            <!-- Start :: Order_status -->
+            <!-- Start :: Order Status -->
                 <div v-else-if="fields.report_type === 'order_status'">
                 <Order_Status_Report
                     :data="getData.data"
                     :fields="fields"
                 ></Order_Status_Report>
             </div>
-            <!-- End :: fabric_inspection -->
+            <!-- End :: Order Status -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>

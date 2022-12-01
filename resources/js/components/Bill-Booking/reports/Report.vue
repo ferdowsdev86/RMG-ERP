@@ -24,7 +24,7 @@
 
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
-            <div>
+            <div  v-if="fields.report_type === 'bill_receive'">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -257,15 +257,27 @@
                     </div>
                 </div>
             </div>
+
+            <div v-else-if="fields.report_type === 'trial_balance'">
+                <Trial_balance_Report
+                    :data="getData.data"
+                    :fields="fields"
+                ></Trial_balance_Report>
+
+            </div>
             <!-- End :: Dynamic Report Builder-->
         </div>
     </div>
 </template>
 <script>
 import moment from "moment";
+import Trial_balance_Report from "./Trial_balance";
 
 export default {
     name: "filterReport",
+    components: {
+        Trial_balance_Report,
+    },
     data() {
         return {
             base_url: window.location.origin,

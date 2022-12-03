@@ -141,24 +141,24 @@ class BillApprovalController extends Controller
     public function destroy($id)
     {
         //
+       
     }
 
     public function billRecieve(Request $request, $id)
     {
-
-        //dd($request);
         $billReceiveHistory =  new  BillReceiveHistory();
         $billReceiveHistory->bill_recieve_id = $id;
-        if($request->status==2){
-            $billReceiveHistory->receive_status = 5;
-            $billReceiveHistory->status = 8;
-            $billReceiveHistory->comment = "Send To GRIR";
-        }
-        if($request->status==9){
-         
+      
+        if($request->status==7){
             $billReceiveHistory->receive_status = 0;
             $billReceiveHistory->status = $request->status;
             $billReceiveHistory->comment = $request->comment;
+            
+        }
+        if($request->status==8){
+            $billReceiveHistory->receive_status = 5;
+            $billReceiveHistory->status = $request->status;
+            $billReceiveHistory->comment = "Send To GRIR";
         }
          
         $billReceiveHistory->date = date('Y-m-d');
@@ -166,7 +166,7 @@ class BillApprovalController extends Controller
         $billReceiveHistory->created_at = date('Y-m-d H:i:s');
         $billReceiveHistory->save();
         $billReceive = BillReceive::findOrFail($id);
-        $billReceive->status = 8;
+        $billReceive->status = $request->status;
         $billReceive->save();
           
         $data["value"] = BillReceive::with('unit','truck_no','bill_receive_history','supplier','bill','bill_receive_file','transport_name','acc_head','costcenter','invoice','com_invoice')->findOrFail($id);

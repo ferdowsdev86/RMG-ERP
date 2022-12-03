@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Commercial\Export\Packing;
 
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\ExportChildPOInfo;
+use App\Models\Merch\ProductSize;
+use App\Models\Merch\PurchaseOrder;
+use DB, Validator, Cache;
 use Illuminate\Http\Request;
-use DB, Validator;
 class FileUploadController extends Controller
 {
     public function index()
@@ -17,14 +20,17 @@ class FileUploadController extends Controller
     public function getPacking(Request $request)
     {
         try {
-            $data['getPacking'] = DB::table('mbm_production.pr_po_packing_list')
-                ->where('po_id', $request->po_id)
+            $data['getPacking'] = DB::table('mbm_production.pr_po_packing_list as pl')
+                ->select('pl.*', 'p.po_no', 'p.clr_id')
+                ->leftJoin('mr_purchase_order as p', 'pl.po_id', 'p.po_id')
+                ->where('pl.po_id', $request->po_id)
                 ->get();
             $data['po'] = DB::table('mr_purchase_order as p')
                 ->select('p.*', 'o.mr_buyer_b_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
                 ->where('p.po_id', $request->po_id)
                 ->first();
+            $data['getColor'] = material_color_by_id();
             return view('commercial.export.packing.upload-index', $data);
         } catch (\Exception $e) {
             $bug = $e->getMessage();
@@ -55,7 +61,7 @@ class FileUploadController extends Controller
                     $parser = new \Smalot\PdfParser\Parser();
                     $pdf = $parser->parseFile($request->file('size_color_file'));
                     $pages = $pdf->getPages();
-                    return $this->ovsPakcingFormat($pages, $request);
+                    return $this->ovsSizeBreakdown($pages, $request);
                 } else {
                     $result['message'] = 'This extension format is under construction';
                 }
@@ -68,31 +74,13 @@ class FileUploadController extends Controller
         }
     }
 
-    public function ovsPakcingFormat($pages, $request)
-    {
-        $sizeBreakdown = $this->ovsSizeBreakdown($pages);
-        dd($sizeBreakdown);
-        if ($sizeBreakdown['type'] == 'error') {
-            return $sizeBreakdown;
-        }
-        $input = $request->all();
-        // $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
-        // $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
-        // $dataFormat['summery'] = $summery['value'];
-        // $dataFormat['value'] = $sizeBreakdown['value'];
-        // $dataFormat['input'] = $input;
-        // // dd($dataFormat);
-        // // order wise bom & costing info
-        // $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
-        // return $this->po->poAutoInsert($dataFormat, $otherInfo);
-    }
-
-    public function ovsSizeBreakdown($pages)
+    public function ovsSizeBreakdown($pages, $request)
     {
         $dataFormat['type'] = 'error';
         try {
             $flag = 0;
             $dataResult = [];
+            $summary = [];
             $description = '';
             $headline = '';
             $poId = '';
@@ -139,19 +127,23 @@ class FileUploadController extends Controller
                                 $pcsKit = trim(end($sizeExlo));
                                 array_pop($sizeExlo);
                                 $lotSummary = $this->getLotSummary($lot);
+                                $sizeValue = $this->sizeQtyValue($sizeExlo);
+                                $sizeValue['pcs_kit'] = $pcsKit??'';
+                                $sizeValue = array_merge($sizeValue, $lotSummary);
+                                $dataResult[] = $sizeValue;
                             }else{
                                 $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Signature & Date"));
                                 $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
                                 array_shift($sizeExlo);
+                                $sizeValue = $this->sizeQtyValue($sizeExlo);
+                                $dataResult[] = $sizeValue;
                             }
-                            $sizeValue = $this->sizeQtyValue($sizeExlo);
-                            $sizeValue['pcs_kit'] = $pcsKit??'';
-                            $dataResult[] = $sizeValue;
+                            
                         }
                     }else if (strpos($lot, 'LOT No.:') !== false) {
                         $sizeAreaEx = explode("Heading:", $lot);
-                        $lotSummary = $this->getLotSummary($lot);
                         if(isset($sizeAreaEx[1]) && strpos($sizeAreaEx[1], "Pcs for Kit") !== false){
+                            $lotSummary = $this->getLotSummary($lot);
                             $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Pcs for Kit"));
                             $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
                             $pcsKit = trim(end($sizeExlo));
@@ -161,18 +153,19 @@ class FileUploadController extends Controller
                             $lastKey = array_key_last($dataResult);
                             $dataResult[$lastKey]['value'] = array_merge(end($dataResult)['value'], $sizeValue['value']);
                             $dataResult[$lastKey]['pcs_kit'] = $pcsKit;
+                            $dataResult[$lastKey] = array_merge($dataResult[$lastKey],$lotSummary);
                         }
                     }
                 }
             }
-            $dataResult['headline'] = $headline;
-            $dataResult['description'] = $description;
-            $dataResult['po_no'] = $poId;
-            dd($dataResult);
-            dd($pages[1]->getText(), $firstPage);
-            $dataFormat['type'] = 'success';
-            $dataFormat['value'] = $result;
-            return $dataFormat;
+            $summary['headline'] = $headline;
+            $summary['description'] = $description;
+            $fname = $poId.'-packing-list.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+            $summary['file_url'] = $this->fileSore($request->file('size_color_file'), $fname);
+            $summary['b_id'] = $request->b_id;
+            $summary['po_id'] = $request->po_id;
+            // insert data
+            return $this->storePackingList($dataResult, $summary);
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();
             return $dataFormat;
@@ -216,37 +209,239 @@ class FileUploadController extends Controller
 
     public function getLotSummary($lot)
     {
+        $summary = [];
         if (strpos($lot, 'LOT Total:') !== false) {
             $getLotExplode = explode("LOT Total:", $lot);
             $getLotArea = substr($getLotExplode[1], 0, strpos($getLotExplode[1], "Ctns".PHP_EOL));
             $getLotExlo = array_filter(array_diff(explode(PHP_EOL, $getLotArea), array(' ')));
-            if(count($getLotExlo) == 4){
+            if(count($getLotExlo) > 3){
                 $lotSumm = [];
                 foreach ($getLotExlo as $key => $q) {
                     $strE = array_values(array_filter(explode(' ', $q)));
                     $strValues = array_values(array_filter(preg_replace('/[^0-9.,]+/', '', $strE)));
                     foreach ($strValues as $key => $value) {
-                        $strExplode = explode(',', $value);
+                        $strExplode = array_values(explode(',', $value));
                         $strLot = str_replace('.', '', $strExplode[0]);
-                        // dd($value, $strExplode, $strLot);
                         if(count($strExplode) > 0){
-                            $strLot = $strLot.'.'.$strExplode[0]??0;
+                            $secDigi = $strExplode[1]??0;
+                            $strLot = $strLot.'.'.$secDigi;
                         }
-                        dd($strLot);
                         $lotSumm[] = $strLot;
                     }
-
                 }
-                
-                dd($lotSumm);
                 $summary = [
-                    'gross_weight' => $getLotExlo[0],
-                    'net_weight' => $getLotExlo[1],
-                    'total_pcs' => $getLotExlo[2],
-                    'total_ctns' => $getLotExlo[3],
+                    'gross_weight' => $lotSumm[0],
+                    'net_weight' => $lotSumm[1],
+                    'cbm' => $lotSumm[2],
+                    'total_pcs' => $lotSumm[3],
+                    'total_ctns' => $lotSumm[4],
                 ];
             }
-            dd($getLotExlo);
+        }
+        return $summary;
+    }
+
+    public function storePackingList($data, $summary)
+    {
+        $result['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $color = material_color_by_id();
+            $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+            $po = PurchaseOrder::findOrFail($summary['po_id']);
+
+            // check file exists
+            $packList = DB::table('mbm_production.pr_po_packing_list')
+                ->where('po_id', $summary['po_id'])
+                // ->where('headline', $summary['headline'])
+                // ->where('description', $summary['description'])
+                ->get();
+            $packingCheck = collect($packList)->where('headline', $summary['headline'])->where('description', $summary['description']);
+            if($packingCheck == null){
+                $result['message'] = 'This File Already exists';
+                return $result;
+            }
+            // new summary
+            $nGrossWeight = collect($data)->sum('gross_weight')??0;
+            $nNetWeight = collect($data)->sum('net_weight')??0;
+            $nCbm = collect($data)->sum('cbm')??0;
+            $nQty = collect($data)->sum('total_pcs')??0;
+            $nCtns = collect($data)->sum('total_ctns')??0;
+            // old summary
+            $oGrossWeight = collect($packList)->sum('gross_weight')??0;
+            $oNetWeight = collect($packList)->sum('net_weight')??0;
+            $oCbm = collect($packList)->sum('cbm')??0;
+            $oQty = collect($packList)->sum('total_qty')??0;
+            $oCtns = collect($packList)->sum('total_carton')??0;
+            // total summary
+            $tGrossWeight = $nGrossWeight + $oGrossWeight;
+            $tNetWeight = $nNetWeight + $oNetWeight;
+            $tCbm = $nCbm + $oCbm;
+            $tQty = $nQty + $oQty;
+            $tCtns = $nCtns + $oCtns;
+            // export_child_po_info insert/update
+            $export = ExportChildPOInfo::updateOrCreate(
+                [
+                    'mr_purchase_order_id' => $summary['po_id'],
+                ],
+                [
+                    'mr_order_entry_order_id' => $po->mr_order_entry_order_id,
+                    'po_qty' => $po->po_qty,
+                    'inv_qty' => $tQty, //total packing qty
+                    'value' => number_format((float)$tQty*$po->country_fob, 2, ".", ""), // unit price * total packing qty
+                    'total_export_qty' => $tQty, //total packing qty
+                    'unit_price' => $po->country_fob,
+                    'gross_weight' => $tGrossWeight,
+                    'cbm' => $tCbm,
+                    'net_weight' => $tNetWeight,
+                    'carton_qty' => $tCtns,
+                    'clr_code' => $color[$po->clr_id]->clr_name??'',
+                    'garment_description' => $summary['description']
+                ]
+            );
+            
+            // mr_purchase_order update
+            if($po->po_qty > $tQty){
+                $packingStatus = 3;
+                $exportStatus = 1;
+            }else if($po->po_qty < $tQty){
+                $packingStatus = 3;
+                $exportStatus = 1;
+            }else{
+                $packingStatus = 1;
+                $exportStatus = 1;
+            }
+            $po->update([
+                    'carton_qty' => $tCtns,
+                    'cbm' => $tCbm,
+                    'net_weight' => $tNetWeight,
+                    'gross_weight' => $tGrossWeight,
+                    'packing_status' => $packingStatus, //for po qty == 1, < 2, > 3
+                    //'export_status' => $exportStatus, //for po qty >= 1, < 2
+                    // 'export_qty' => $tQty, // total packing qty
+                ]);
+            // pr_po_packing
+            $packingNo = date('ymdhis');
+            $packingId = DB::table('mbm_production.pr_po_packing')
+                ->insertGetId([
+                    'packing_no' => $packingNo,
+                    'export_child_po_info_id' => $export->id,
+                    'po_id' => $summary['po_id'],
+                    'packing_qty' => $tQty,
+                    'gross_weight' => $tGrossWeight,
+                    'net_weight' => $tNetWeight,
+                    'packing_date' => date('Y-m-d')
+                ]);
+            //pr_po_file
+            DB::table('mbm_production.pr_po_file')
+                ->insert([
+                    'packing_no' => $packingNo,
+                    'path' => $summary['file_url']
+                ]);
+            // pr_po_packing_list
+            $packingListId = DB::table('mbm_production.pr_po_packing_list')
+                ->insertGetId([
+                    'packing_id' => $packingId,
+                    'export_child_po_info_id' => $export->id,
+                    'headline' => $summary['headline'],
+                    'description' => $summary['description'],
+                    'total_carton' => $nCtns,
+                    'file_url' => $summary['file_url'],
+                    'total_qty' => $nQty,
+                    'gross_weight' => $nGrossWeight,
+                    'net_weight' => $nNetWeight,
+                    'cbm' => $nCbm,
+                    'po_id' => $summary['po_id']
+                ]);
+            foreach ($data as $pack) {
+                // pr_po_packing_lot
+                $packingLotId = DB::table('mbm_production.pr_po_packing_lot')
+                    ->insertGetId([
+                        'pack_list_id' => $packingListId,
+                        'lot_no' => $pack['lot_no'],
+                        'pcs_kit' => $pack['pcs_kit'],
+                        'total_carton' => $pack['total_ctns'],
+                        'total_qty' => $pack['total_pcs'],
+                        'gross_weight' => $pack['gross_weight'],
+                        'net_weight' => $pack['net_weight'],
+                        'cbm' => $pack['cbm']
+                    ]);
+                foreach ($pack['value'] as $key => $value) {
+                    $qty = number_format((float)($pack['total_pcs']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                    
+                    $sizeId = $getSize[$value['size']] ?? '';
+                    if ($sizeId == '') {
+                        // insert create
+                        $sizeId = $this->insertProductSize(0, $value['size']);
+                        $getSize = collect(size_by_id())->pluck('id', 'mr_product_pallete_name');
+                    }
+                    // pr_po_packing_size
+                    DB::table('mbm_production.pr_po_packing_size')
+                        ->insertGetId([
+                            'pack_lot_id' => $packingLotId,
+                            'pack_list_id' => $packingListId,
+                            'po_id' => $summary['po_id'],
+                            'qty' => $qty,
+                            'size_id' => $sizeId
+                        ]);
+                }
+                
+            }
+            DB::commit();
+            $result['type'] = 'success';
+            $result['message'] = 'Successfully Updated';
+            return $result;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return $result;
+        }
+    }
+    public function fileSore($file, $filename)
+    {
+        $extension = $file->getClientOriginalExtension();
+        // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+
+        $directory = 'assets/files/Production/Packing/' . date("Y") . '/' . date("m") . '/';
+        //If the directory doesn't already exists.
+        if (!is_dir($directory)) {
+            //Create our directory.
+            mkdir($directory, 0755, true);
+        }
+        $directory = '/' . $directory;
+        $file->move(public_path($directory), $filename);
+        $dir = $directory . $filename;
+        return $dir;
+
+    }
+
+    public function insertProductSize($group, $key)
+    {
+        $id = ProductSize::create(['mr_product_size_group_id' => $group, 'mr_product_pallete_name' => $key])->id;
+        if (Cache::has('size_by_id')) {
+            Cache::forget('size_by_id');
+        }
+        return $id;
+    }
+
+    public function poSizeQty(Request $request)
+    {
+        $input = $request->all();
+        try {
+            $getPoSizeQty = DB::table('mbm_production.pr_po_packing_size')
+                ->select('size_id', 'qty')
+                ->where('pack_list_id', $input['id'])
+                ->get();
+            $getPoSizeQty = collect($getPoSizeQty)->groupBy('size_id', true)->map(function($q){
+                return $q->qty = collect($q)->sum('qty');
+            });
+            $productSize = size_by_id();
+            return view('commercial.export.packing.po-size-breakdown', compact('getPoSizeQty', 'productSize', 'input'));
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+            return 'error';
         }
     }
 }

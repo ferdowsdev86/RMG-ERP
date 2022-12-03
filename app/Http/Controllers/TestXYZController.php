@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->shiftRoasterUpdate();
+        // return $this->afterLeftSalaryCheck();
         return "";
     }
 
@@ -757,13 +757,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-11-01', '2022-11-15'])
+            ->whereBetween('bill_date', ['2022-11-16', '2022-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 01;
-        $end = 15;
+        $start = 16;
+        $end = 30;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -1231,7 +1231,7 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-11-01')
+        ->where('t.bill_date', '>=', '2022-11-16')
         ->where('t.bill_date', '<=', '2022-11-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
@@ -1872,7 +1872,76 @@ class TestXYZController extends Controller
     public function addRocket()
     {
 
-        $data = [];
+        $data = array(
+            '22J121014N' => array('Account' => '017383210650'),
+            '22J121179N' => array('Account' => '019883953532'),
+            '10B105229N' => array('Account' => '018405263556'),
+            '22F119360N' => array('Account' => '019701064463'),
+            '22G119780N' => array('Account' => '019638055145'),
+            '22K121727N' => array('Account' => '019640351781'),
+            '22K121825N' => array('Account' => '019493858439'),
+            '22L000782A' => array('Account' => '017683802709'),
+            '22L000783A' => array('Account' => '019883458454'),
+            '22L000784A' => array('Account' => '016081578354'),
+            '22L000785A' => array('Account' => '017565422983'),
+            '22L000793A' => array('Account' => '019523824150'),
+            '22L000794A' => array('Account' => '017858110292'),
+            '22L122135N' => array('Account' => '019555986549'),
+            '22L122141N' => array('Account' => '019337490875'),
+            '22L122165N' => array('Account' => '016110334700'),
+            '22L122166N' => array('Account' => '017805367407'),
+            '22L122167N' => array('Account' => '014015545401'),
+            '22L122168N' => array('Account' => '019380244458'),
+            '22L122169N' => array('Account' => '014059855571'),
+            '22L122183N' => array('Account' => '019397200468'),
+            '22L122184N' => array('Account' => '013094306372'),
+            '22L122185N' => array('Account' => '013238368181'),
+            '22L122187N' => array('Account' => '019289271866'),
+            '22L122188N' => array('Account' => '016371684216'),
+            '22L122189N' => array('Account' => '019944227591'),
+            '22L122190N' => array('Account' => '019664871997'),
+            '22L122195N' => array('Account' => '016332420336'),
+            '22L122196N' => array('Account' => '019612562834'),
+            '22L122197N' => array('Account' => '018834230427'),
+            '22L122198N' => array('Account' => '018892372099'),
+            '22L122200N' => array('Account' => '019873362945'),
+            '22L122201N' => array('Account' => '019990592838'),
+            '22L122202N' => array('Account' => '019945777425'),
+            '22L122203N' => array('Account' => '017631594390'),
+            '22L122204N' => array('Account' => '019360246601'),
+            '22L122215N' => array('Account' => '019807902760'),
+            '22L122216N' => array('Account' => '017221963783'),
+            '22L122217N' => array('Account' => '017201576024'),
+            '22L122225N' => array('Account' => '017157183991'),
+            '22L122226N' => array('Account' => '019839380083'),
+            '22L122227N' => array('Account' => '018120268815'),
+            '22L122229N' => array('Account' => '018718095937'),
+            '22L122230N' => array('Account' => '019309606990'),
+            '22L122231N' => array('Account' => '019799362281'),
+            '22L122232N' => array('Account' => '019157099636'),
+            '22L122234N' => array('Account' => '018386720365'),
+            '22L122235N' => array('Account' => '013251771348'),
+            '22L122236N' => array('Account' => '019890281447'),
+            '22L122237N' => array('Account' => '019249963921'),
+            '22L502736O' => array('Account' => '017047840792'),
+            '22L502737O' => array('Account' => '019991707331'),
+            '22L502743O' => array('Account' => '017503041902'),
+            '22L502744O' => array('Account' => '017508050934'),
+            '22L502745O' => array('Account' => '019961143607'),
+            '22L502746O' => array('Account' => '016026430064'),
+            '22L502749O' => array('Account' => '019184562119'),
+            '22L502750O' => array('Account' => '016162062291'),
+            '22L502751O' => array('Account' => '019938716954'),
+            '22L502762O' => array('Account' => '017322070781'),
+            '22L502763O' => array('Account' => '019196797320'),
+            '22L502765O' => array('Account' => '014057950326'),
+            '22L502767O' => array('Account' => '017472235332'),
+            '22L502768O' => array('Account' => '013070536621'),
+            '22L502769O' => array('Account' => '017544981247'),
+            '22L502770O' => array('Account' => '019376502427'),
+            '22L502771O' => array('Account' => '019386897086'),
+            '22L502772O' => array('Account' => '019715969504'),
+        );
         $emp = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'b.as_oracle_code', 'ben.bank_no')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
@@ -1894,7 +1963,7 @@ class TestXYZController extends Controller
                         'bank_no' => $d['Account'],
                     ]);
 
-                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '10', 2022, $emp[$key]->as_id, 31))
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '11', 2022, $emp[$key]->as_id, 30))
                     ->onQueue('salarygenerate')
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
@@ -3445,13 +3514,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-10';
+        $yearMonth = '2022-11';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2022';
-        $currentMonth = '10';
+        $currentMonth = '11';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3461,21 +3530,21 @@ class TestXYZController extends Controller
         // status change
         
         $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_status_date','<=', '2022-10-01')
+        ->where('as_status_date','<=', '2022-11-01')
         ->whereIn('as_status', [2,5,6])
         ->pluck('associate_id');
         //return $getEmployee;
-        /*if(count($getEmployee) > 0){
-            $d = DB::table('hr_monthly_salary')
-                ->whereIn('as_id', $getEmployee)
-                ->where('month', '10')
-                ->where('year', 2022)
-                //->where('unit_id', 3)
-                //->where('emp_status', '!=', 1)
-                //->pluck('as_id');
-                ->get();
-            return $d;
-        }*/
+        // if(count($getEmployee) > 0){
+        //     $d = DB::table('hr_monthly_salary')
+        //         ->whereIn('as_id', $getEmployee)
+        //         ->where('month', '11')
+        //         ->where('year', 2022)
+        //         //->where('unit_id', 3)
+        //         //->where('emp_status', '!=', 1)
+        //         //->pluck('as_id');
+        //         ->get();
+        //     return $d;
+        // }
         //return 'hi';
         // before end still list
         $getSalary = DB::table('hr_monthly_salary')

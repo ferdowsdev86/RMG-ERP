@@ -74,6 +74,12 @@
                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">View</span>
                                                     </a>
+                                                    <a v-if="parseInt(item.b_id) === 51" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="viewWeightListReport(item)"><i
+                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">Weight List Report</span>
+                                                    </a>
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
@@ -98,6 +104,96 @@
                                                             )
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
+                                                    </a>
+                                                    <a  v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewAZOFreeCertificate(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">AZO FREE CERTIFICATE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysStatement(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S STATEMENT</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysCertificateOne(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE ONE</span>
+                                                    </a>
+                                                    <a  v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysCertificateTwo(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE TWO</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewBeneficiarysCertificateThree(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">BENEFICIARY'S CERTIFICATE THREE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewProducerCertificate(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">PRODUCER CERTIFICATE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewLodingAdvice(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">LODING ADVICE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewAntiMoldBagsStatement(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">ANTI MOLD BAGS STATEMENT</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            viewStatementOfAcceptance(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">STATEMENT OF ACCEPTANCE</span>
+                                                    </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            ovsAllReport(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">OVS ALL REPORT</span>
                                                     </a>
                                                 </div>
                                             </div>
@@ -536,7 +632,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        
+
                                                         <div class="col-md-4 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="
@@ -607,7 +703,22 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3">
+                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3" v-if="parseInt(fields.buyer_id) === 51">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="inspection_charge"
+                                                                    class="form-control text-right" v-model="
+                                                                        fields.inspection_charge
+                                                                    " autocomplete="off" @input="calculateInspectionCharge()" />
+                                                                <label for="inspection_charge">Inspection Charge (%)</label>
+                                                                <small v-if="
+                                                                        errors.inspection_charge
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .inspection_charge[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3" v-if="parseInt(fields.buyer_id) !== 51">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="pli_discount"
                                                                     class="form-control text-right" v-model="
@@ -622,7 +733,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3">
+                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3"  v-if="parseInt(fields.buyer_id) !== 51">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="spl_discount"
                                                                     class="form-control text-right" v-model="
@@ -741,7 +852,7 @@
 
                                                         <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <v-select v-model="fields.warehouse_address_id" :options="warehouse_addresses" 
+                                                                <v-select v-model="fields.warehouse_address_id" :options="warehouse_addresses"
                                                                  id="warehouse_address_id" label="warehouse_address" :reduce="(warehouse) => warehouse.id" placeholder="Select Warehouse Address">
                                                                 </v-select>
                                                                 <label for="warehouse_address_id">Warehouse Address</label>
@@ -767,7 +878,7 @@
                                                     <div class="row py-3 px-2" style="
                                                             overflow-x: scroll;
                                                         ">
-                                                        <table class="table table-sm table-bordered"
+                                                        <table class="table table-sm table-bordered c-table"
                                                             id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
@@ -839,7 +950,7 @@
                                                                         }}
                                                                     </td>
                                                                     <td class="text-right">
-                                                                        <input type="text" @keyup="
+                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text" @keyup="
                                                                                 calculateValue(
                                                                                     i,
                                                                                     1
@@ -867,7 +978,7 @@
                                                                         }}
                                                                     </td>
                                                                     <td class="text-right">
-                                                                        <input type="text"
+                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
                                                                             class="form-control text-right" style="
                                                                                 width: 100px;
                                                                             " v-model="
@@ -891,7 +1002,7 @@
                                                                         }}
                                                                     </td>
                                                                     <td class="text-right">
-                                                                        <input type="text"
+                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
                                                                             class="form-control text-right" style="
                                                                                 width: 120px;
                                                                             " v-model="
@@ -912,7 +1023,7 @@
                                                                                     : ""
                                                                             }}
                                                                         </div>
-                                                                        <input type="text" @keyup="
+                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text" @keyup="
                                                                                 calculateValue(
                                                                                     i,
                                                                                     1
@@ -964,7 +1075,7 @@
                                                                         <button v-if="
                                                                                 po_list.po_id
                                                                             " type="button"
-                                                                            class="btn btn-xs btn-primary text-white mr-1"
+                                                                            class="btn btn-xs btn-primary text-white mr-1 mb-1"
                                                                             data-toggle="tooltip" data-placement="top"
                                                                             title="Edit" @click="
                                                                                 editRow(
@@ -978,7 +1089,7 @@
                                                                         <button type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="Remove"
                                                                             data-original-title="Remove"
-                                                                            class="btn btn-xs btn-danger" @click="
+                                                                            class="btn btn-xs btn-danger mb-1" @click="
                                                                                 removeRow(
                                                                                     i
                                                                                 )
@@ -991,7 +1102,7 @@
                                                                             " type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="Unlock PO"
                                                                             data-original-title="Unlock PO"
-                                                                            class="btn btn-xs btn-warning" @click="
+                                                                            class="btn btn-xs btn-warning mb-1" @click="
                                                                                 unlockPo(i,po_list)
                                                                             ">
                                                                             <i class="ace-icon fa fa-lock">
@@ -1000,15 +1111,47 @@
                                                                         <button v-if="parseInt(fields.buyer_id) === 47"  type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="PO Size Group"
                                                                             data-original-title="PO Size Group"
-                                                                            class="btn btn-xs btn-success ml-1" @click="poSizeGroup(i,po_list)">
+                                                                            class="btn btn-xs btn-success ml-1 mb-1" @click="poSizeGroup(i,po_list)">
                                                                             <i class="ace-icon fa fa-sitemap">
+                                                                            </i>
+                                                                        </button>
+                                                                        <button v-if="parseInt(fields.buyer_id) === 51 && parseInt(po_list.packing_length) > 0"  type="button" data-toggle="tooltip"
+                                                                            data-placement="top" title="PO Details"
+                                                                            data-original-title="PO Size Group"
+                                                                            class="btn btn-xs btn-info ml-1 mb-1" @click="poPackingDetails(po_list)">
+                                                                            <i class="ace-icon fa fa-eye">
                                                                             </i>
                                                                         </button>
 
                                                                     </td>
                                                                 </tr>
+                                                                <template v-if="parseInt(fields.buyer_id) === 51">
+                                                                    <tr>
+                                                                        <td colspan="10"></td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    fields.invoice_value
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="10"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    fields.total_discount_amount
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
+                                                                </template>
+
                                                                 <tr>
-                                                                    <td colspan="5">
+                                                                    <td>
                                                                         <button v-show="
                                                                                 poList.length >
                                                                                 0
@@ -1020,6 +1163,7 @@
                                                                             <i class="fa fa-list"></i>
                                                                         </button>
                                                                     </td>
+                                                                    <td colspan="4"><b>Total</b></td>
                                                                     <td>
                                                                         <input type="text"
                                                                             class="form-control wd100 text-right" style="
@@ -1148,7 +1292,7 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="cbm" class="form-control text-right"
-                                                v-model="editRowData.cbm" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                v-model="editRowData.cbm" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="cbm">CBM</label>
                                         </div>
                                     </div>
@@ -1163,21 +1307,21 @@
                                             <input type="text" id="gross_weight"
                                                 class="form-control text-right" v-model="
                                                     editRowData.gross_weight
-                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="gross_weight">Gross Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="net_weight" class="form-control text-right"
-                                                v-model="editRowData.net_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                v-model="editRowData.net_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="net_weight">Net Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="n_n_weight" class="form-control text-right"
-                                                v-model="editRowData.n_n_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                v-model="editRowData.n_n_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="n_n_weight">N N Weight</label>
                                         </div>
                                     </div>
@@ -1209,7 +1353,7 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position: relative">
                                         <div class="form-group has-float-label w-80px">
                                             <input type="text" id="order_qty" class="form-control text-right"
-                                                v-model="editRowData.po_qty" autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                v-model="editRowData.po_qty" autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="order_qty">Order Qty</label>
                                         </div>
                                         <span class="float-span">{{
@@ -1221,7 +1365,7 @@
                                             <input type="text" id="total_export_qty"
                                                 class="form-control text-right" v-model="
                                                     editRowData.total_export_qty
-                                                " autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                " autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="total_export_qty">Total Export Qty</label>
                                         </div>
                                     </div>
@@ -1251,14 +1395,14 @@
                                                     )
                                                 " class="form-control text-right" v-model="
                                                     editRowData.invoice_qty
-                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="invoice_qty">Invoice Qty</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="carton_qty" class="form-control text-right"
-                                                v-model="editRowData.carton_qty" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
+                                                v-model="editRowData.carton_qty" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="carton_qty">Cartons</label>
                                         </div>
                                     </div>
@@ -1356,7 +1500,7 @@
                                             <label for="unit_id">Production Unit</label>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="col-md-6 col-sm-6 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="fob_date" class="form-control"
@@ -1409,7 +1553,7 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px;height: 50vh;overflow: scroll;">
                             <div class="container p-o">
-                                <table class="table table-bordered m-0">
+                                <table class="table table-bordered m-0 c-table">
                                     <thead>
                                         <tr>
                                             <th class="text-center sticky-head" width="25px">
@@ -1484,7 +1628,7 @@
                                 ELC {{ fields.elc_no }} PO List
                             </h4>
                         </div>
-                        
+
                         <div class="col-md-4 col-sm-4 p-0" >
                             <div class="form-group has-float-label">
                                 <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
@@ -1506,7 +1650,7 @@
                                height: 50vh;overflow: scroll;
                             ">
                             <div class="container p-o">
-                                <table class="table table-bordered m-0">
+                                <table class="table table-bordered m-0 c-table">
                                     <thead>
                                         <tr>
                                             <th class="text-center sticky-head" width="25px">
@@ -1613,8 +1757,8 @@
                                 PO No. {{ po_size_group.po_no }} Size Group
                             </h4>
                         </div>
-                        
-                        
+
+
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="
@@ -1647,7 +1791,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                             </div>
                         </div>
                         <div style="
@@ -1669,6 +1813,77 @@
             </div>
         </div>
 
+        <!-- PO Packing Modal -->
+        <div id="splTrack-modal" v-if="poPackingModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 900px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0">
+                        <div class="col-md-12 px-0">
+                            <h4 class="modal-title text-primary">
+                                PO No. {{ packing_data.po_no }} Details
+                            </h4>
+                        </div>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px;height: 50vh;overflow: scroll;">
+                            <div class="container">
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <th class="bg-primary text-center">HEADING</th>
+                                        <th class="bg-primary text-center">ITEM</th>
+                                        <th class="bg-primary text-center">CTN</th>
+                                        <th class="bg-primary text-center">PC</th>
+                                        <th class="bg-primary text-center">NET WEIGHT</th>
+                                        <th class="bg-primary text-center">GROSS WEIGHT</th>
+                                        <th class="bg-primary text-center">CBM</th>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="parseInt(packing_data.packing_length) > 0">
+                                            <template v-for="(data,i) in packing_data.list">
+                                                <tr v-for="(packing,k) in data.packing_list" :key="i+'_'+k">
+                                                    <td :rowspan="data.rowspan" v-if="k === 0" class="text-center">{{data.headline}}</td>
+                                                    <td>{{packing.description}}</td>
+                                                    <td :rowspan="data.rowspan" v-if="k === 0" class="text-right">{{data.carton}} Ctns.</td>
+                                                    <td  class="text-right">{{packing.total_qty}} Pcs</td>
+                                                    <td  class="text-right">{{parseFloat(packing.net_weight).toFixed(2)}} Kgs.</td>
+                                                    <td  class="text-right">{{parseFloat(packing.gross_weight).toFixed(2)}} Kgs.</td>
+                                                    <td  class="text-right">{{parseFloat(packing.cbm).toFixed(2)}} CBM.</td>
+                                                </tr>
+                                            </template>
+                                            <tr>
+                                                <td><b>Total</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{packing_data.carton}} Ctns.</b></td>
+                                                <td class="text-right"><b>{{packing_data.qty}} Pcs</b></td>
+                                                <td class="text-right"><b>{{parseFloat(packing_data.net_weight).toFixed(2)}} Kgs.</b></td>
+                                                <td class="text-right"><b>{{parseFloat(packing_data.gross_weight).toFixed(2)}} Kgs.</b></td>
+                                                <td class="text-right"><b>{{parseFloat(packing_data.cbm).toFixed(2)}} CBM.</b></td>
+                                            </tr>
+                                        </template>
+                                        <tr v-else>
+                                            <td class="text-center text-danger">No Data Available</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="poPackingModal = false">
+                                Close
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
         <!-- File Upload Modal -->
         <div id="splTrack-modal" v-if="uploadFileModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
@@ -1760,19 +1975,77 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
-        
 
-        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
-    </div>
+
+        <ViewModal v-if="viewModal" :item="viewData" 
+        @hideModal="viewModal = false" />
+
+        <ViewWeightReportModal v-if="viewWeightReportModal" :item="weightReportData" @hideModal="viewWeightReportModal = false" />
+
+        <azoFreeCertificate v-if="azoFreeCertificateModal" 
+        :item="azoFreeCertificateData"
+            @hideModal="azoFreeCertificateModal = false" />
+
+        <beneficiarysStatement v-if="beneficiarysStatementModal" 
+        :item="beneficiarysStatementData"
+            @hideModal="beneficiarysStatementModal = false" />
+
+            <beneficiarysCertificateOne v-if="beneficiarysCertificateOneModal" 
+        :item="beneficiarysCertificateOneData"
+            @hideModal="beneficiarysCertificateOneModal = false" />
+
+            <beneficiarysCertificateTwo v-if="beneficiarysCertificateTwoModal" 
+        :item="azoFreeCertificateData"
+            @hideModal="beneficiarysCertificateTwoModal = false" />
+
+            <beneficiarysCertificateThree v-if="beneficiarysCertificateThreeModal" 
+        :item="beneficiarysCertificateThreeData"
+            @hideModal="beneficiarysCertificateThreeModal = false" />
+
+            <producerCertificate v-if="producerCertificateModal" 
+        :item="producerCertificateData"
+            @hideModal="producerCertificateModal = false" />
+            <lodingAdvice v-if="lodingAdviceModal" 
+        :item="lodingAdviceData"
+            @hideModal="lodingAdviceModal = false" />
+            <antiMoldBagsStatement v-if="antiMoldBagsStatementModal" 
+        :item="antiMoldBagsStatementData"
+            @hideModal="antiMoldBagsStatementModal = false" />
+
+            <statementOfAcceptance v-if="statementOfAcceptanceModal" 
+        :item="statementOfAcceptanceData"
+            @hideModal="statementOfAcceptanceModal = false" />
+
+            <ovsAllReport v-if="ovsAllReportModal" 
+        :item="ovsAllReportData"
+            @hideModal="ovsAllReportModal = false" />
+
+         
+        </div>
+   
     <!-- /.page-content -->
 </template>
 
 <script>
 import ViewModal from "./ViewModal.vue";
+import ViewWeightReportModal from "./ViewWeightReportModal.vue";
+import azoFreeCertificate from "./AZOFreeCertificate.vue";
+import beneficiarysStatement from "./BeneficiarysStatement.vue";
+import beneficiarysCertificateOne from "./BeneficiarysCertificateOne.vue";
+import beneficiarysCertificateTwo from "./BeneficiarysCertificateTwo.vue";
+import beneficiarysCertificateThree from "./BeneficiarysCertificateThree.vue";
+import producerCertificate from "./ProducerCertificate.vue";
+import lodingAdvice from "./LodingAdvice.vue";
+import antiMoldBagsStatement from "./AntiMoldBagsStatement.vue";
+import statementOfAcceptance from "./StatementOfAcceptance.vue";
+import ovsAllReport from "./OvsAllReport.vue";
+
+
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,
+        ViewModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport
+
     },
     data() {
         return {
@@ -1781,6 +2054,26 @@ export default {
             modalType: "Add",
             modalTitle: "",
             dialog: false,
+            azoFreeCertificateModal: false,
+            azoFreeCertificateData: {},
+            beneficiarysStatementModal: false,
+            beneficiarysStatementData: {},
+            beneficiarysCertificateOneModal: false,
+            beneficiarysCertificateOneData: {},
+            beneficiarysCertificateTwoModal: false,
+            beneficiarysCertificateTwoData: {},
+            beneficiarysCertificateThreeModal: false,
+            beneficiarysCertificateThreeData: {},
+            producerCertificateModal: false,
+            producerCertificateData: {},
+            lodingAdviceModal: false,
+            lodingAdviceData: {},
+            antiMoldBagsStatementData : {},
+            antiMoldBagsStatementModal : false,
+            statementOfAcceptanceData : {},
+            statementOfAcceptanceModal : false,
+            ovsAllReportData: {},
+            ovsAllReportModal: false,
             tableClass: false,
             viewModal: false,
             editModal: false,
@@ -1791,8 +2084,11 @@ export default {
             showLockConfirm: false,
             showUnlockPOConfirm: false,
             poGroupSizeModal: false,
+            poPackingModal:false,
+            viewWeightReportModal:false,
             searchValue: "",
             fields: {},
+            
             files: [],
             lc_list: [],
             banks: [],
@@ -1926,6 +2222,7 @@ export default {
                 },
             ],
             viewData: {},
+            weightReportData: {},
             editData: [],
             editIndex: "",
             editRowData: {},
@@ -1961,12 +2258,14 @@ export default {
             warehouse_addresses:[],
             po_size_group:{},
             po_index:"",
+            packing_data:{}
         };
     },
     props: ["attributes"],
 
     created() {
         this.tableData = this.attributes.export;
+        console.log(this.tableData);
         this.banks = this.attributes.banks;
         this.units = this.attributes.units;
         this.hs_codes = this.attributes.hs_codes;
@@ -2022,7 +2321,159 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterLCNumberInput.toLowerCase());
         },
+        viewAZOFreeCertificate(item) {
+            this.azoFreeCertificateData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/show/" + item.id)
+                    .then((response) => {
+                        this.azoFreeCertificateData = response.data;
+                        console.log(this.azoFreeCertificateData);
+                        this.azoFreeCertificateModal = true;
 
+                     });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+      
+        viewBeneficiarysStatement(item) {
+            this.azoFreeCertificateData = {};
+            try {
+                axios
+                 .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                //   .get("/commercial/export/export-entry/show/" + item.id)
+                    .then((response) => {
+
+                        this.beneficiarysStatementData = response.data;
+                       console.log(this.beneficiarysStatementData);
+                        this.beneficiarysStatementModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewBeneficiarysCertificateOne(item) {
+            this.beneficiarysCertificateOneData = {};
+            try {
+                axios
+                // .get("/commercial/export/export-entry/beneficiarys-certificate-one/" + item.id)
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                .then((response) => {
+                        this.beneficiarysCertificateOneData = response.data;
+                        this.beneficiarysCertificateOneModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewBeneficiarysCertificateTwo(item) {
+            this.beneficiarysCertificateTwoData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.beneficiarysCertificateTwoData = response.data;
+                        this.beneficiarysCertificateTwoModal = true;
+
+                     });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewBeneficiarysCertificateThree(item) {
+            this.beneficiarysCertificateTwoData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.beneficiarysCertificateThreeData = response.data;
+                        this.beneficiarysCertificateThreeModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+       
+        viewProducerCertificate(item) {
+            this.producerCertificateData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.producerCertificateData = response.data;
+                        this.producerCertificateModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewLodingAdvice(item) {
+            this.lodingAdviceData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/loding-advice/" + item.id)
+                    .then((response) => {
+                        this.lodingAdviceData = response.data;
+                        this.lodingAdviceModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewAntiMoldBagsStatement(item) {
+            this.antiMoldBagsStatementData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/show/" + item.id)
+                    .then((response) => {
+                        this.antiMoldBagsStatementData = response.data;
+                        this.antiMoldBagsStatementModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+
+        viewStatementOfAcceptance(item) {
+            this.statementOfAcceptanceData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/beneficiarys-statement-data/" + item.id)
+                    .then((response) => {
+                        this.statementOfAcceptanceData = response.data;
+                        this.statementOfAcceptanceModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+
+        ovsAllReport(item) {
+            this.ovsAllReportData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/loding-advice/" + item.id)
+                    .then((response) => {
+                        this.ovsAllReportData = response.data;
+                        this.ovsAllReportModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        
         addItem() {
             this.files = [];
             this.lc_list = [];
@@ -2068,12 +2519,14 @@ export default {
                 notify_party_contact_id: [],
                 delivery_address: "",
                 warehouse_address_id: "",
+                inspection_charge:0,
                 pli_discount:0,
                 spl_discount:0,
                 total_po_qty: "",
                 total_export_qty: "",
                 total_invoice_qty: "",
                 total_invoice_value: "",
+                invoice_value: "",
                 total_discount_amount: "",
                 size_group_status:0,
                 po_list: [],
@@ -2160,8 +2613,10 @@ export default {
             this.fields.total_export_qty = "";
             this.fields.total_invoice_qty = "";
             this.fields.total_invoice_value = "";
+            this.fields.invoice_value = "";
             this.fields.total_discount_amount= "";
-            this.fields.pli_discount=0;
+            this.fields.inspection_charge=0;
+            this.fields.spl_discount=0;
             this.fields.spl_discount=0;
             this.fields.size_group_status = 0;
             axios
@@ -2262,11 +2717,13 @@ export default {
             this.fields.total_export_qty = "";
             this.fields.total_invoice_qty = "";
             this.fields.total_invoice_value = "";
+            this.fields.invoice_value = "";
             this.fields.total_discount_amount= "";
+            this.fields.inspection_charge=0;
             this.fields.pli_discount=0;
             this.fields.spl_discount=0;
             this.fields.size_group_status=0;
-            
+
             axios
                 .get(
                     `/commercial/export/export-entry/file_information/${this.fields.file_id}`
@@ -2320,7 +2777,7 @@ export default {
             }else{
                 $.notify('Please update red marked row of po production unit','error');
             }
-            
+
         },
         editItem(data, k) {
             this.loader = true;
@@ -2366,7 +2823,9 @@ export default {
                 total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
                 total_invoice_qty: parseFloat(data.total_invoice_qty).toFixed(2),
                 total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
+                invoice_value: parseFloat(data.invoice_value).toFixed(2),
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
+                inspection_charge:data.inspection_charge,
                 pli_discount:data.pli_discount,
                 spl_discount:data.spl_discount,
                 size_group_status:data.size_group_status,
@@ -2533,6 +2992,19 @@ export default {
                 console.log(e);
             }
         },
+        viewWeightListReport(data) {
+            this.weightReportData = {};
+            try {
+                axios
+                    .get("/commercial/export/export-entry/weight-list-report/" + data.id)
+                    .then((response) => {
+                        this.weightReportData = response.data;
+                        this.viewWeightReportModal = true;
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         editRow(po, index) {
             this.editRowData = {};
             this.editRowData = po;
@@ -2575,7 +3047,7 @@ export default {
             }else{
                 $.notify('Please select production unit!','error');
             }
-            
+
         },
         removeRow(index) {
             const checked_po_array_index = this.checkedPO.indexOf(
@@ -2652,10 +3124,17 @@ export default {
                 $.notify("Please checked at least one PO!", "error");
             }
         },
+        calculateInspectionCharge()
+        {
+            let inspection_charge = this.fields.inspection_charge ? parseFloat(this.fields.inspection_charge) : 0;
+            let invoice_value = this.fields.invoice_value ? parseFloat(this.fields.invoice_value).toFixed(2) : 0;
+            this.fields.total_discount_amount = invoice_value > 0 && inspection_charge > 0 ? parseFloat(invoice_value * (inspection_charge/100)).toFixed(2) : 0;
+            this.fields.total_invoice_value = parseFloat(invoice_value - this.fields.total_discount_amount).toFixed(2);
+        },
         calculateDiscountValue(){
-            
+
             let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
-            
+
             if (this.fields.po_list.length > 0) {
                 Object.values(this.fields.po_list).forEach((item) => {
                     if(item.invoice_qty && item.upx)
@@ -2677,7 +3156,7 @@ export default {
                 });
             }
             this.calculateTotalValue();
-            
+
         },
         calculateValue(index, type) {
             let value = 0;
@@ -2718,7 +3197,7 @@ export default {
                             : 0);
                     discount_amount = (value * discount).toFixed(2);
                     value = value - discount_amount;
-                    
+
                 }
 
                 this.fields.po_list[index].value = value.toFixed(2);
@@ -2787,7 +3266,12 @@ export default {
             this.fields.total_export_qty = total_export_qty.toFixed(2);
             this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
             this.fields.total_invoice_value = total_invoice_value.toFixed(2);
+            this.fields.invoice_value = total_invoice_value.toFixed(2);
             this.fields.total_discount_amount = total_discount_amount.toFixed(2);
+            if(parseInt(this.fields.buyer_id) === 51)
+            {
+                this.calculateInspectionCharge();
+            }
         },
         getBuyerNotifyParty() {
             if (this.fields.buyer) {
@@ -3028,7 +3512,7 @@ export default {
         },
         unlockConfirm()
         {
-             
+
             if(this.unlock_po_id)
             {
                 try {
@@ -3050,7 +3534,7 @@ export default {
                     console.log(e);
                 }
             }
-                
+
         },
         setLoadingPorts()
         {
@@ -3084,7 +3568,7 @@ export default {
         removeSizeGroup(i,po_size_group)
         {
             if (po_size_group.size_group.length > 1) {
-                po_size_group.size_group.splice(i, 1); 
+                po_size_group.size_group.splice(i, 1);
             }
         },
         savePoSizeGroup()
@@ -3099,7 +3583,25 @@ export default {
             this.po_size_group = [];
             this.po_index = "";
             this.poGroupSizeModal = false;
-            
+
+        },
+        poPackingDetails(po_list)
+        {
+            this.packing_data = {};
+            this.packing_data = {
+                po_no:po_list.po_no,
+                packing_length:po_list.packing_length,
+                list:po_list.packing_data.list,
+                carton:po_list.packing_data.carton,
+                qty:po_list.packing_data.qty,
+                net_weight:po_list.packing_data.net_weight,
+                gross_weight:po_list.packing_data.gross_weight,
+                cbm:po_list.packing_data.cbm,
+            };
+            // console.log(this.packing_data);
+            this.poPackingModal = true;
+
+
         }
 
     },
@@ -3333,5 +3835,8 @@ export default {
     position:sticky;
     top:0;
     background: #fff;
+}
+.c-table td{
+    white-space:nowrap;
 }
 </style>

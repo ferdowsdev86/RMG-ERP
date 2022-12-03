@@ -1,39 +1,18 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block; background: rgba(0, 0, 0, 0.5)"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModalview')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Back to List"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModalview')" data-toggle="tooltip"
+                        data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Shipping Info
                     </h5>
-                    <button
-                        type="button"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                        class="close"
-                        @click="$emit('hideModalview', '')"
-                    >
+                    <button type="button" data-dismiss="modal" aria-label="Close" class="close"
+                        @click="$emit('hideModalview', '')">
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
@@ -61,255 +40,255 @@
                     <div v-else class="row">
                         <div class="col-sm-12 py-0">
                             <div class="panel-body py-0" id="printArea">
-                             
+
                                 <div class="tab-content" id="myTabContent">
-                                        <!-- start export document vessel -->
-									
-									  <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Export Document:
-												</h3>
-											</div>
-									   </div>
-                                
-                                        <div class="row">
+                                    <!-- start export document vessel -->
 
-                                                <div class="table-responsive">
-                                                    <table
-                                                        class="table table-sm table-bordered table-hover"
-                                                    >
-                                                      
-                                                        <tbody>
-                                                           <tr>
-                                                                <th >Cus Noting</th>
-                                                                <td >{{inputField.cus_noting}}</td>
-                                                                <th >Shipping Bill NO</th>
-                                                                <td >{{inputField.shipping_bill_no}}</td>
-                                                                <th >Passbook Vol NO</th>
-                                                                <td >{{inputField.passbook_vol_no}}</td>
-                                                                
-                                                            </tr>
-                                                              <tr>
-                                                                <th >Assessment Date</th>
-                                                                <td >{{inputField.assessment_date}}</td>
-                                                                <th >Shipping Bill Date</th>
-                                                                <td >{{inputField.shipping_bill_date}}</td>
-                                                                <th >Passbook Page NO</th>
-                                                                <td >{{inputField.passbook_page_no}}</td>
-                                                               
-                                                            </tr>
-                                                              <tr>
-                                                               <th >Examin Date</th>
-                                                                <td >{{inputField.examine_date}}</td>
-                                                                <th >Shipping Discount</th>
-                                                                <td >{{inputField.shipping_discount}}</td>
-                                                               
-                                                            </tr>
-                                                              <tr>
-                                                               <th >Exp Release Date</th>
-                                                                <td >{{inputField.exp_release_date}}</td>
-                                                               
-                                                            </tr>
-                                                          
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                       
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h3 class="border-left-heading">
+                                                Export Document:
+                                            </h3>
                                         </div>
+                                    </div>
 
-                                    <!-- end Export Document vessel -->
-                                    <!-- start feeder vessel -->
-                                      <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Feeder Vessel:
-												</h3>
-											</div>
-									   </div>
-                                        <div class="row">
-                                           <div class="col-12">
+                                    <div class="row">
 
-                                                   <div class="table-responsive">
-                                                    <table
-                                                        class="table table-sm table-bordered table-hover"
-                                                    >
-                                                      
-
-                                                        <tbody>
-                                                           <tr>
-                                                                <th >Ex-Factory Date</th>
-                                                                <td >{{inputField.ex_factory_date}}</td>
-                                                                <th >Voyage</th>
-                                                                <td >{{inputField.voyage}}</td>
-                                                                <th >Staffing Dt.</th>
-                                                                <td >{{inputField.staffing_dt}}</td>
-                                                                <th >Feeder Vessel</th>
-                                                                <td >{{inputField.feeder_vessel !=null? inputField.feeder_vessel.vessel_name: ""}}</td>
-                                                            </tr>
-                                                              <tr>
-                                                                <th >Shipping Company</th>
-                                                                <td >{{inputField.shipping_co !=null? inputField.shipping_co.short_name: ""}}</td>
-                                                                <th >Vessel Sail</th>
-                                                                <td >{{inputField.vessel_sail}}</td>
-                                                                <th >Staffing Location</th>
-                                                                <td >{{inputField.staffing_location}}</td>
-                                                                <th >B.L. No. of Forwarder</th>
-                                                                <td >{{inputField.bl_no}}</td>
-                                                            </tr>
-                                                              <tr>
-                                                                <th >Vessel Berth</th>
-                                                                <td >{{inputField.vsl_berth}}</td>
-                                                                <th >FCR Date</th>
-                                                                <td >{{inputField.fcr_date}}</td>
-                                                                <th >Forwarder Name</th>
-                                                                <td >{{inputField.forwarder_name}}</td>
-                                                                <th >BL Release Date</th>
-                                                                <td >{{inputField.bl_release_date}}</td>
-                                                            </tr>
-                                                              <tr>
-                                                                <th >FCR No.</th>
-                                                                <td >{{inputField.fcr_no}}</td>
-                                                                <th >Freight Mode</th>
-                                                                <td >{{inputField.feeder_mode}}</td>
-                                                                <th >B.L. date of Forwarder</th>
-                                                                <td >{{inputField.bl_date}}</td>
-                                                               
-                                                            </tr>
-                                                            <tr>
-                                                                
-                                                                <th >BL Surrender Date</th>
-                                                                <td >{{inputField.bl_surrender_date}}</td>
-                                                                <th >Freight Amount</th>
-                                                                <td >{{inputField.feeder_amount}}</td>
-                                                            </tr>
-                                                          
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-
-                                      
-                                        </div>
-                                        
-                                        </div>
-
-									   <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Mother Vessel:
-												</h3>
-											</div>
-									   </div>
-											
-                                        <div class="row">
-                                            <div class="col-12">
-
-                                                   <div class="table-responsive">
-                                                    <table
-                                                        class="table table-sm table-bordered table-hover"
-                                                    >
-                                                        <tbody>
-                                                           <tr>
-                                                                <th >Hub</th>
-                                                                <td >{{inputField.hub !=null? inputField.hub.hub_name: ""}}</td>
-                                                                <th >Mother Vessel</th>
-                                                                <td >{{inputField.mother_vessel !=null? inputField.mother_vessel.vessel_name: ""}}</td>
-                                                                <th >Etd. Hub</th>
-                                                                <td >{{inputField.etd_hub}}</td>
-                                                                <th >Eta. Dest</th>
-                                                                <td >{{inputField.eta_dest}}</td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                        </div>
-                                          
-                                     
-                                  
-                                        </div>
-
-									  <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Container :
-												</h3>
-											</div>
-									   </div>
-									   
-                                        <div class="row">
-										<div class="col-12">
-                                        <div
-                                            class="table-responsive"
-                                            style="
-                                                max-height: 250px;
-                                                width: auto;
-                                                padding: 0px 15px;
-                                            "
-                                        >
-                                            <table
-                                                class="table table-hover table-sm table-bordered"
-                                                style="
-                                                    text-align: center;
-                                                    display: table;
-                                                "
-                                            >
-                                                <thead>
-                                                    <tr>
-                                                  
-                                                        <th scope="col">
-                                                            Container Number
-                                                        </th>
-                                                        <th scope="col">
-                                                            Size
-                                                        </th>
-                                                        <th scope="col">
-                                                            Container SL.
-                                                        </th>
-                                                        <th scope="col">
-                                                            Quantity
-                                                        </th>
-                                                    </tr>
-                                                </thead>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered table-hover">
 
                                                 <tbody>
-                                                    <tr
-                                                        v-for="(
-                                                            container_data,
-                                                            index
-                                                        ) in inputField.container"
-                                                        :key="index"
-                                                    >
-                                                    
+                                                    <tr>
+                                                        <th>Cus Noting</th>
+                                                        <td>{{ inputField.cus_noting }}</td>
+                                                        <th>Shipping Bill NO</th>
+                                                        <td>{{ inputField.shipping_bill_no }}</td>
+                                                        <th>Passbook Vol NO</th>
+                                                        <td>{{ inputField.passbook_vol_no }}</td>
 
-                                                        <td>
-                                                            {{container_data.container_number}}
-                                                        </td>
-                                                        <td>
-                                                            {{container_data.container_size}}
-                                                        </td>
-                                                        <td>
-                                                            {{container_data.container_sl}}
-                                                           
-                                                        </td>
-                                                        <td>
-                                                             {{container_data.container_qty}}
-                                                        </td>
                                                     </tr>
+                                                    <tr>
+                                                        <th>Assessment Date</th>
+                                                        <td>{{ inputField.assessment_date }}</td>
+                                                        <th>Shipping Bill Date</th>
+                                                        <td>{{ inputField.shipping_bill_date }}</td>
+                                                        <th>Passbook Page NO</th>
+                                                        <td>{{ inputField.passbook_page_no }}</td>
+
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Examin Date</th>
+                                                        <td>{{ inputField.examine_date }}</td>
+                                                        <th>Shipping Discount</th>
+                                                        <td>{{ inputField.shipping_discount }}</td>
+
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Exp Release Date</th>
+                                                        <td>{{ inputField.exp_release_date }}</td>
+
+                                                    </tr>
+
                                                 </tbody>
                                             </table>
                                         </div>
-										  </div>
+
+                                    </div>
+
+                                    <!-- end Export Document vessel -->
+                                    <!-- start feeder vessel -->
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h3 class="border-left-heading">
+                                                Feeder Vessel:
+                                            </h3>
                                         </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12">
+
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered table-hover">
+
+
+                                                    <tbody>
+                                                        <tr>
+                                                            <th>Ex-Factory Date</th>
+                                                            <td>{{ inputField.ex_factory_date }}</td>
+                                                            <th>Voyage</th>
+                                                            <td>{{ inputField.voyage }}</td>
+                                                            <th>Staffing Dt.</th>
+                                                            <td>{{ inputField.staffing_dt }}</td>
+                                                            <th>Feeder Vessel</th>
+                                                            <td>{{ inputField.feeder_vessel != null ?
+                                                                    inputField.feeder_vessel.vessel_name : ""
+                                                            }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Shipping Company</th>
+                                                            <td>{{ inputField.shipping_co != null ?
+                                                                    inputField.shipping_co.short_name : ""
+                                                            }}</td>
+                                                            <th>Vessel Sail</th>
+                                                            <td>{{ inputField.vessel_sail }}</td>
+                                                            <th>Staffing Location</th>
+                                                            <td>{{ inputField.staffing_location }}</td>
+                                                            <th>B.L. No. of Forwarder</th>
+                                                            <td>{{ inputField.bl_no }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Vessel Berth</th>
+                                                            <td>{{ inputField.vsl_berth }}</td>
+                                                            <th>FCR Date</th>
+                                                            <td>{{ inputField.fcr_date }}</td>
+                                                            <th>Forwarder Name</th>
+                                                            <td>{{ inputField.forwarder_name }}</td>
+                                                            <th>BL Release Date</th>
+                                                            <td>{{ inputField.bl_release_date }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>FCR No.</th>
+                                                            <td>{{ inputField.fcr_no }}</td>
+                                                            <th>Freight Mode</th>
+                                                            <td>{{ inputField.feeder_mode }}</td>
+                                                            <th>B.L. date of Forwarder</th>
+                                                            <td>{{ inputField.bl_date }}</td>
+                                                            <th>Eta. Feeder</th>
+                                                            <td>{{ inputField.eta_feeder }}</td>
+
+                                                        </tr>
+                                                        <tr>
+
+                                                            <th>BL Surrender Date</th>
+                                                            <td>{{ inputField.bl_surrender_date }}</td>
+                                                            <th>Freight Amount</th>
+                                                            <td>{{ inputField.feeder_amount }}</td>
+                                                            <th>Etd. Feeder</th>
+                                                            <td>{{ inputField.etd_feeder }}</td>
+                                                            <th>Feeder Voyage No</th>
+                                                            <td>{{ inputField.feeder_voyage_no }}</td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+
+                                        </div>
+
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h3 class="border-left-heading">
+                                                Mother Vessel:
+                                            </h3>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered table-hover">
+                                                    <tbody>
+                                                        <tr>
+                                                            <th>Hub</th>
+                                                            <td>{{ inputField.hub != null ? inputField.hub.hub_name : ""
+                                                            }}
+                                                            </td>
+                                                            <th>Mother Vessel</th>
+                                                            <td>{{ inputField.mother_vessel != null ?
+                                                                    inputField.mother_vessel.vessel_name : ""
+                                                            }}</td>
+                                                            <th>Etd. Hub</th>
+                                                            <td>{{ inputField.etd_hub }}</td>
+                                                            <th>Eta. Dest</th>
+                                                            <td>{{ inputField.eta_dest }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th>Mother Voyage No</th>
+                                                            <td>{{ inputField.mother_voyage_no }}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h3 class="border-left-heading">
+                                                Container :
+                                            </h3>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="table-responsive"
+                                                style="  max-height: 250px; width: auto;  padding: 0px 15px; ">
+                                                <table class="table table-hover table-sm table-bordered" style="
+                                                    text-align: center;
+                                                    display: table;
+                                                ">
+                                                    <thead>
+                                                        <tr>
+
+                                                            <th scope="col">
+                                                                Container Number
+                                                            </th>
+                                                            <th scope="col">
+                                                                Size
+                                                            </th>
+                                                            <th scope="col">
+                                                                Container SL.
+                                                            </th>
+                                                            <th scope="col">
+                                                                Quantity
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+                                                        <tr v-for="(
+                                                            container_data,
+                                                            index
+                                                        ) in inputField.container" :key="index">
+
+
+                                                            <td>
+                                                                {{ container_data.container_number }}
+                                                            </td>
+                                                            <td>
+                                                                {{ container_data.container_size }}
+                                                            </td>
+                                                            <td>
+                                                                {{ container_data.container_sl }}
+
+                                                            </td>
+                                                            <td>
+                                                                {{ container_data.container_qty }}
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <!-- end feeder vessel -->
-                               
-                                
+
+
                                 </div>
                                 <!-- Delwar -->
                             </div>
-							
-							
-                       
-							
+
+
+
+
                         </div>
                     </div>
                 </div>
@@ -352,8 +331,8 @@ export default {
 
         this.inputField.staffing_location =
             this.resultData.value.staffing_location;
-            this.inputField.bl_no = this.resultData.value.bl_no;
-      
+        this.inputField.bl_no = this.resultData.value.bl_no;
+
         this.inputField.mother_vessel = this.resultData.motherVessel
             ? this.resultData.motherVessel
             : "";
@@ -398,6 +377,10 @@ export default {
         }
 
         this.inputField.container = this.resultData.container;
+        this.inputField.eta_feeder = this.resultData.value.eta_feeder;
+        this.inputField.feeder_voyage_no = this.resultData.value.feeder_voyage_no;
+        this.inputField.mother_voyage_no = this.resultData.value.mother_voyage_no;
+        this.inputField.etd_feeder = this.resultData.value.etd_feeder;
 
         this.loader = false;
     },
@@ -427,7 +410,7 @@ export default {
                 axios
                     .put(
                         "/commercial/export/shipping_info/" +
-                            this.inputField.export_master_id,
+                        this.inputField.export_master_id,
                         this.inputField
                     )
                     .then(function (response) {
@@ -458,6 +441,7 @@ export default {
     top: 0px;
     left: 574px;
 }
+
 .icon-input i {
     position: absolute;
     top: 0;
@@ -471,6 +455,7 @@ export default {
     border-radius: 0 6px 6px 0;
     color: white;
 }
+
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
@@ -482,6 +467,7 @@ input::-webkit-inner-spin-button {
 input[type="number"] {
     -moz-appearance: textfield;
 }
+
 .select-data .vs__selected-options {
     white-space: nowrap;
     flex-wrap: nowrap;

@@ -163,6 +163,12 @@
 
 
                             <div class="row mt-2" id="range-form">
+                                <div class="col-12" v-if="fields.report_type=='trial_balance'">
+                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                            <input type="text" class="form-control" :id="'grn-no'" v-model="fields.grn_no" placeholder="GRN No" autocomplete="off" required />
+                                            <label :for="'grn-no'">GRN No</label>
+                                        </div>
+                                </div>
                                 <div class="col">
                                     <div class="form-group has-float-label">
                                         <input
@@ -305,6 +311,7 @@ export default {
                 bill_types: [],
                 suppliers: [],
                 invoices: [],
+                grn_no:"",
                 from_bill_date: "",
                 to_bill_date: "",
                 columns: [
@@ -331,6 +338,10 @@ export default {
                 {
                     key: "Bill Receive",
                     value: "bill_receive",
+                },
+                {
+                    key: "Trial Balance",
+                    value: "trial_balance",
                 },
             ],
         };

@@ -201,6 +201,28 @@
             </li>
 
         @endif
+        @if(auth()->user()->canany(['Manage Booking', 'Create Tracking', 'Edit Booking', 'View Booking', 'Tracking List']) || $user->hasRole('Super Admin'))
+
+            <li class="@if($segment2 == 'order-tracking' || $segment2 == 'order_sample_tracking') active @endif">
+                <a href="#order_tracking" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-external-link-square-alt"></i><span>Order Tracking</span><i
+                        class="las la-angle-right iq-arrow-right"></i></a>
+                <ul id="order_tracking" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                    @if($user->can('Create Tracking') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'order-tracking' && $segment3=='create') active @endif">
+                            <a href="{{url('merch/order-tracking/create')}}"><i class="las la-folder-plus"></i>
+                                Create Order Tracking</a>
+                        </li>
+                    @endif
+                    @if($user->can('Tracking List') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'order_sample_tracking') active @endif">
+                            <a href="{{url('merch/order_sample_tracking')}}"><i class="las la-list-ol"></i> Order Tracking
+                                List</a>
+                        </li>
+                    @endif
+                </ul>
+            </li>
+
+        @endif
 
 
         @if(auth()->user()->canany(['Manage PI', 'Create PI', 'Edit PI', 'View PI', 'PI List']) || $user->hasRole('Super Admin'))

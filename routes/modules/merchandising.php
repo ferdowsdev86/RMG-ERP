@@ -770,6 +770,31 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
 });
 
+/*
+*--------------------------------------------------------------
+* Order Tracking
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::resource('order-tracking', 'OrderTrackingController');
+	Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
+	Route::post('selected-order-item-tracking', 'OrderTrackingController@seletedItem');
+	Route::post('selected-order-group-item-tracking', 'OrderTrackingController@seletedGroupItem');
+	Route::post('order-greige-tracking', 'OrderTrackingController@greigeStore');
+	Route::post('order-greige-tracking-update', 'OrderTrackingController@greigeUpdate');
+	Route::post('order-common-tracking', 'OrderTrackingController@commonStore');
+	Route::post('order-common-tracking-update', 'OrderTrackingController@commonUpdate');
+	Route::post('order-tracking-global-update', 'OrderTrackingController@globalUpdate');
+	Route::post('thread-tracking-consumption-data', 'OrderTrackingController@thread_consumption_data');
+
+	// greige to assort booking
+	Route::get('order-assort-booking/{id}', 'OrderTrackingController@greigeToassort');
+	Route::post('order-assort-tracking-report', 'OrderTrackingController@greigeToassortReport');
+
+	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
+
+});
+
 
 // booking
 #-------------------------------------------------------------#
@@ -783,6 +808,8 @@ Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingCont
 
 #-------------------------------------------------------------#
 Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showList");
+Route::get("merch/order_sample_tracking", "Merch\OrderBooking\OrderPoBookingController@showTrackingList");
+
 Route::get("merch/order_po_booking/getSupOrderList", "Merch\OrderBooking\OrderPoBookingController@getSupOrderList");
 Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBookingController@showForm");
 #---------------------------#
@@ -799,6 +826,8 @@ Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingCo
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");
 Route::get("merch/order_po_booking/getPoOrderInfo", "Merch\OrderBooking\OrderPoBookingController@getPoOrderInfo");
 Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListData");
+Route::get("merch/order_sample_tracking/getSampleOrderListData", "Merch\OrderBooking\OrderPoBookingController@getSampleOrderListData");
+
 Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@poBookingEdit");
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");

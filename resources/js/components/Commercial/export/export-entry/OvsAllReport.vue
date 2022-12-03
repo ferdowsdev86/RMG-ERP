@@ -375,7 +375,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td>TOS</td>
-                                                            <td>:&nbsp;{{item.feeder_mode}}</td>
+                                                            <td><b>:&nbsp;Freight {{item.feeder_mode}}</b></td>
                                                             <td>Dischg Port</td>
                                                             <td>:&nbsp;{{item.port_name}}</td>
                                                         </tr>
@@ -389,19 +389,19 @@
                                                             <td>PROJ. F/VSL</td>
                                                             <td>:&nbsp;{{item.feeder_vessel}}</td>
                                                             <td>Voyage :</td>
-                                                            <td>:&nbsp;{{item.feeder_voyage_no}}W</td>
+                                                            <td><b>:&nbsp;{{item.feeder_voyage_no}}W</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>ETD-CHITTAGONG</td>
                                                             <td>:&nbsp;{{item.etd_hub_date}}</td>
                                                             <td>ETA :</td>
-                                                            <td>:&nbsp;{{item.eta_hub_date}}</td>
+                                                            <td>:&nbsp;{{item.eta_feeder}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>PROJ.M/VSL:</td>
                                                             <td>: {{item.mother_vessel}}</td>
                                                             <td>Voyage :</td>
-                                                            <td>:&nbsp;{{item.mother_voyage_no}}W</td>
+                                                            <td><b>:&nbsp;{{item.mother_voyage_no}}W</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>ETD</td>

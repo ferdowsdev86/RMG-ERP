@@ -6,7 +6,7 @@
                 <div class="modal-header">
                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
                         data-placement="top" title="" data-original-title="Back to List">
-                        <i class="las la-chevron-right"></i>
+                        <i class="las la-chevron-left"></i>
                     </a>
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Shipping Info Form

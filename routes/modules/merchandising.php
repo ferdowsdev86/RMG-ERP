@@ -788,7 +788,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('thread-tracking-consumption-data', 'OrderTrackingController@thread_consumption_data');
 
 	// greige to assort booking
-	Route::get('order-assort-booking/{id}', 'OrderTrackingController@greigeToassort');
+	Route::get('order-assort-tracking/{id}', 'OrderTrackingController@greigeToassort');
 	Route::post('order-assort-tracking-report', 'OrderTrackingController@greigeToassortReport');
 
 	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');

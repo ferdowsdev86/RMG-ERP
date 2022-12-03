@@ -38,7 +38,11 @@ class POController extends Controller
      */
     public function index()
     {
-
+        // $ordId = 2712;
+        // $poNo = '2100024726';
+        // $poId = 10497;
+        // $d = $this->poService->poOrcStore($ordId, $poNo, $poId);
+        // dd($d);
         return view("merch.po.list");
     }
 
@@ -328,6 +332,8 @@ class POController extends Controller
             MrPoBomOtherCosting::insert($poOtherCosting);
             // total PO qty
             $data['poqty'] = PurchaseOrder::getPoOrderSumQtyOrderIdWise($input['order_id']);
+            // oracle insert
+            // $this->poService->poOrcStore($input['order_id'], $input['po_no'],$poId);
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Save.";
             DB::commit();

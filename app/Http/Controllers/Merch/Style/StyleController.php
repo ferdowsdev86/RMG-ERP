@@ -52,7 +52,8 @@ class StyleController extends Controller
 
     public function showForm()
     {
-
+        // $d = $this->styleService->styleOrcMultiStore();
+        // dd($d);
         $data['color']= collect(material_color_by_id())->map(function($q){
             if($q->clr_addt_name != ''){
                 $q->clr_name = $q->clr_name.'/'.$q->clr_addt_name;

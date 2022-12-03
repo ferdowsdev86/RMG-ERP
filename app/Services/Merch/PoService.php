@@ -1491,4 +1491,54 @@ class PoService
 
         }
     }
+
+    public function poOrcStore($ordId, $poNo, $poId)
+    {
+        $getPo = DB::table('mr_order_entry as a')
+            ->select('a.order_code as MBM_ORDER',
+                DB::raw("CONCAT(b.po_no,'-',DATE_FORMAT(b.po_ex_fty, '%Y%m%d')) as PO_CODE"), 'b.po_no as PO_NBR',
+                DB::raw('b.po_ex_fty as po_gdd'),
+                DB::raw('sum(b.po_qty) as QTY'))
+            ->Join('mr_purchase_order as b', 'a.order_id', '=', 'b.mr_order_entry_order_id')
+            ->where('a.order_id', $ordId)
+            ->where('b.po_no', $poNo)
+            ->groupBy(['mbm_order', 'po_code', 'po_no', 'po_ex_fty'])
+            ->get();
+        foreach ($getPo as $key => $po) {
+            $po->INPUTDT = date('Y-m-d');
+            $po = (array)$po;
+            dd($po);
+            // DB::connection('oracle')
+            // ->table('order_po_info')
+            // ->updateOrInsert(
+            //     [
+            //         'MBM_ORDER' => $po['MBM_ORDER'],
+            //         'PO_NBR' => $po['PO_NBR']
+            //     ],
+            //     $po
+            // );
+        }
+        dd($po);
+        $po = DB::connection('oracle')->table('order_po_info')
+        ->whereNotNull('mbm_order')
+        ->whereNotNull('po_code')
+        ->whereNotNull('inputdt')
+        ->orderBy('inputdt', 'desc')
+        ->first();
+        dd($po);
+    }
+
+    public function poOrcMultiStore()
+    {
+        $unit = unit_by_id();
+        try {
+            
+            // dd($d);
+            return "success";
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+            DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            return 'error';
+        }
+    }
 }

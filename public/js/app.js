@@ -21011,6 +21011,9 @@ __webpack_require__.r(__webpack_exports__);
     }
     this.inputField.container = this.resultData.container;
     this.loader = false;
+    this.inputField.eta_feeder = this.resultData.value.eta_feeder;
+    this.inputField.feeder_voyage_no = this.resultData.value.feeder_voyage_no;
+    this.inputField.mother_voyage_no = this.resultData.value.mother_voyage_no;
   },
   computed: {},
   methods: {
@@ -111505,7 +111508,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                    Shipping Info Form\n                ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                        Shipping Info Form\n                    ")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -111560,7 +111563,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.ex_factory_date,
-      expression: "\n                                                        inputField.ex_factory_date\n                                                    "
+      expression: "\n                                                            inputField.ex_factory_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111583,14 +111586,14 @@ var render = function render() {
     attrs: {
       "for": "ex_factory_date"
     }
-  }, [_vm._v("\n                                                    Ex-Factory Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Ex-Factory Date\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.shipping_bill_no,
-      expression: "\n                                                        inputField.shipping_bill_no\n                                                    "
+      expression: "\n                                                            inputField.shipping_bill_no\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111613,14 +111616,14 @@ var render = function render() {
     attrs: {
       "for": "shipping_bill_no"
     }
-  }, [_vm._v("\n                                                    Shipping Bill NO\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Shipping Bill NO\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.shipping_bill_date,
-      expression: "\n                                                        inputField.shipping_bill_date\n                                                    "
+      expression: "\n                                                            inputField.shipping_bill_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111643,7 +111646,7 @@ var render = function render() {
     attrs: {
       "for": "shipping_bill_date"
     }
-  }, [_vm._v("\n                                                    Shipping Bill Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Shipping Bill Date\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -111672,14 +111675,14 @@ var render = function render() {
     attrs: {
       "for": "cus_noting"
     }
-  }, [_vm._v("\n                                                    Cus Noting\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Cus Noting\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.assessment_date,
-      expression: "\n                                                        inputField.assessment_date\n                                                    "
+      expression: "\n                                                            inputField.assessment_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111702,7 +111705,7 @@ var render = function render() {
     attrs: {
       "for": "assessment_date"
     }
-  }, [_vm._v("\n                                                    Assessment Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Assessment Date\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "custom-control custom-switch"
   }, [_c("input", {
     directives: [{
@@ -111745,7 +111748,7 @@ var render = function render() {
     on: {
       click: _vm.setImportFromEpz
     }
-  }, [_vm._v("Import Fabric From\n                                                    Epz")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Import Fabric From\n                                                        Epz")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -111754,7 +111757,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.examine_date,
-      expression: "\n                                                        inputField.examine_date\n                                                    "
+      expression: "\n                                                            inputField.examine_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111777,14 +111780,14 @@ var render = function render() {
     attrs: {
       "for": "examine_date"
     }
-  }, [_vm._v("\n                                                    Examin Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Examin Date\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.exp_release_date,
-      expression: "\n                                                        inputField.exp_release_date\n                                                    "
+      expression: "\n                                                            inputField.exp_release_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111807,14 +111810,14 @@ var render = function render() {
     attrs: {
       "for": "exp_release_date"
     }
-  }, [_vm._v("\n                                                    Exp Release Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Exp Release Date\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.shipping_discount,
-      expression: "\n                                                        inputField.shipping_discount\n                                                    "
+      expression: "\n                                                            inputField.shipping_discount\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111837,7 +111840,7 @@ var render = function render() {
     attrs: {
       "for": "shipping_discount"
     }
-  }, [_vm._v("\n                                                    Shipping Discount\n                                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Shipping Discount\n                                                    ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -111846,7 +111849,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.passbook_vol_no,
-      expression: "\n                                                        inputField.passbook_vol_no\n                                                    "
+      expression: "\n                                                            inputField.passbook_vol_no\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111869,14 +111872,14 @@ var render = function render() {
     attrs: {
       "for": "passbook_vol_no"
     }
-  }, [_vm._v("\n                                                    Passbook Vol NO\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Passbook Vol NO\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.passbook_page_no,
-      expression: "\n                                                        inputField.passbook_page_no\n                                                    "
+      expression: "\n                                                            inputField.passbook_page_no\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -111899,7 +111902,7 @@ var render = function render() {
     attrs: {
       "for": "passbook_page_no"
     }
-  }, [_vm._v("\n                                                    Passbook Page NO\n                                                ")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Passbook Page NO\n                                                    ")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "tab-pane fade",
     attrs: {
       id: "feeder_vessel",
@@ -111998,7 +112001,7 @@ var render = function render() {
     attrs: {
       "for": "staffing_location"
     }
-  }, [_vm._v("Staffing\n                                                    Location")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Staffing\n                                                        Location")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -112055,7 +112058,36 @@ var render = function render() {
     attrs: {
       "for": "fcr_no"
     }
-  }, [_vm._v("FCR No.")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FCR No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.feeder_voyage_no,
+      expression: "inputField.feeder_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "feeder_voyage_no",
+      autocomplete: "off",
+      placeholder: "Enter Feeder Voyage No"
+    },
+    domProps: {
+      value: _vm.inputField.feeder_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "feeder_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "feeder_voyage_no"
+    }
+  }, [_vm._v("Feeder Voyage No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -112141,7 +112173,7 @@ var render = function render() {
     attrs: {
       "for": "forwarder_bl_no"
     }
-  }, [_vm._v("B.L. No. of\n                                                    Forwarder")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B.L. No. of\n                                                        Forwarder")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -112169,7 +112201,7 @@ var render = function render() {
     attrs: {
       "for": "forwarder_bl_dt"
     }
-  }, [_vm._v("B.L. date of\n                                                    Forwarder")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B.L. date of\n                                                        Forwarder")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -112254,14 +112286,14 @@ var render = function render() {
     attrs: {
       "for": "lc"
     }
-  }, [_vm._v("\n                                                    Freight Mode\n                                                ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Freight Mode\n                                                    ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.feeder_amount,
-      expression: "\n                                                        inputField.feeder_amount\n                                                    "
+      expression: "\n                                                            inputField.feeder_amount\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112284,14 +112316,14 @@ var render = function render() {
     attrs: {
       "for": "feeder_amount"
     }
-  }, [_vm._v("\n                                                    Freight Amount\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Freight Amount\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.insurance_charge,
-      expression: "\n                                                        inputField.insurance_charge\n                                                    "
+      expression: "\n                                                            inputField.insurance_charge\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112314,14 +112346,14 @@ var render = function render() {
     attrs: {
       "for": "insurance_charge"
     }
-  }, [_vm._v("\n                                                    Insurance Amount\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Insurance Amount\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.bl_release_date,
-      expression: "\n                                                        inputField.bl_release_date\n                                                    "
+      expression: "\n                                                            inputField.bl_release_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112344,7 +112376,7 @@ var render = function render() {
     attrs: {
       "for": "bl_release_date"
     }
-  }, [_vm._v("\n                                                    BL Release Date\n                                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        BL Release Date\n                                                    ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -112353,7 +112385,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.doc_sub_buyer_date,
-      expression: "\n                                                        inputField.doc_sub_buyer_date\n                                                    "
+      expression: "\n                                                            inputField.doc_sub_buyer_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112376,14 +112408,14 @@ var render = function render() {
     attrs: {
       "for": "doc_sub_buyer_date"
     }
-  }, [_vm._v("\n                                                    Document sub. to buyer\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Document sub. to buyer\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.lc_receive_date,
-      expression: "\n                                                        inputField.lc_receive_date\n                                                    "
+      expression: "\n                                                            inputField.lc_receive_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112406,14 +112438,14 @@ var render = function render() {
     attrs: {
       "for": "lc_receive_date"
     }
-  }, [_vm._v("\n                                                    IC Rec Date\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        IC Rec Date\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.payment_inv_sd_date,
-      expression: "\n                                                        inputField.payment_inv_sd_date\n                                                    "
+      expression: "\n                                                            inputField.payment_inv_sd_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112436,14 +112468,14 @@ var render = function render() {
     attrs: {
       "for": "payment_inv_sd_date"
     }
-  }, [_vm._v("\n                                                    Payment sub. DT\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        Payment sub. DT\n                                                    ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.bl_surrender_date,
-      expression: "\n                                                        inputField.bl_surrender_date\n                                                    "
+      expression: "\n                                                            inputField.bl_surrender_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
@@ -112466,7 +112498,35 @@ var render = function render() {
     attrs: {
       "for": "bl_surrender_date"
     }
-  }, [_vm._v("\n                                                    BL Surrender Date\n                                                ")])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                        BL Surrender Date\n                                                    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.eta_feeder,
+      expression: "inputField.eta_feeder"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "eta_feeder",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.eta_feeder
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "eta_feeder", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "eta_feeder"
+    }
+  }, [_vm._v("Eta. Feeder")])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-3"
@@ -112493,7 +112553,36 @@ var render = function render() {
     attrs: {
       "for": "hub"
     }
-  }, [_vm._v("Hub")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Hub")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mother_voyage_no,
+      expression: "inputField.mother_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "mother_voyage_no",
+      autocomplete: "off",
+      placeholder: "Enter Mother Voyage No"
+    },
+    domProps: {
+      value: _vm.inputField.mother_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mother_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mother_voyage_no"
+    }
+  }, [_vm._v("Mother Voyage No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -112622,15 +112711,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Container Number\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Container Number\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Size\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Size\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Container SL.\n                                                    ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.container, function (container_data, index) {
+  }, [_vm._v("\n                                                            Container SL.\n                                                        ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.container, function (container_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("button", {
@@ -112727,7 +112816,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Update\n                                    ")])])])])])])])])])]);
+  }), _vm._v(" Update\n                                        ")])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -112799,7 +112888,7 @@ var staticRenderFns = [function () {
       "aria-controls": "export_document",
       "aria-selected": "true"
     }
-  }, [_vm._v("\n                                        Export Document\n                                    ")])]), _vm._v(" "), _c("li", {
+  }, [_vm._v("\n                                            Export Document\n                                        ")])]), _vm._v(" "), _c("li", {
     staticClass: "nav-item",
     attrs: {
       role: "presentation"
@@ -112815,7 +112904,7 @@ var staticRenderFns = [function () {
       "aria-controls": "feeder_vessel",
       "aria-selected": "false"
     }
-  }, [_vm._v("\n                                        Vessel\n                                    ")])])]);
+  }, [_vm._v("\n                                            Vessel\n                                        ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -112825,7 +112914,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12 py-1"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n                                                Feeder Vessel:\n                                            ")])])]);
+  }, [_vm._v("\n                                                    Feeder Vessel:\n                                                ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -112835,7 +112924,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12 pt-0 pb-1"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n                                                Mother Vessel:\n                                            ")])])]);
+  }, [_vm._v("\n                                                    Mother Vessel:\n                                                ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -112845,7 +112934,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12 pt-0"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n                                                Container :\n                                            ")])])]);
+  }, [_vm._v("\n                                                    Container :\n                                                ")])])]);
 }];
 render._withStripped = true;
 
@@ -266857,7 +266946,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-20f4c69b] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.icon-input[data-v-20f4c69b] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    top: 0px;\r\n    left: 574px;\n}\n.icon-input i[data-v-20f4c69b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-20f4c69b]::-webkit-outer-spin-button,\r\ninput[data-v-20f4c69b]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-20f4c69b] {\r\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-20f4c69b] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\r\n    z-index: 10030 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-20f4c69b] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.icon-input[data-v-20f4c69b] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    top: 0px;\r\n    left: 574px;\n}\n.icon-input i[data-v-20f4c69b] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-20f4c69b]::-webkit-outer-spin-button,\r\ninput[data-v-20f4c69b]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-20f4c69b] {\r\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-20f4c69b] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\r\n    z-index: 10030 !important;\n}\r\n", ""]);
 
 // exports
 

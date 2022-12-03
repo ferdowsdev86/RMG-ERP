@@ -179,6 +179,9 @@ class ShippingController extends Controller
                 'bl_surrender_date' => $request->bl_surrender_date,
                 'import_from_epz' => $request->import_from_epz,
                 'updated_by' => auth()->user()->id,
+                'eta_feeder' => $request->eta_feeder,
+                'feeder_voyage_no' => $request->feeder_voyage_no,
+                'mother_voyage_no' => $request->mother_voyage_no,
             ]);
 
             DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();

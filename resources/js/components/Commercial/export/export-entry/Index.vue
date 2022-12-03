@@ -186,6 +186,15 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">STATEMENT OF ACCEPTANCE</span>
                                                     </a>
+                                                    <a v-if="item.b_id=='51'" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            ovsAllReport(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">OVS ALL REPORT</span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </template>
@@ -2006,7 +2015,12 @@
             <statementOfAcceptance v-if="statementOfAcceptanceModal" 
         :item="statementOfAcceptanceData"
             @hideModal="statementOfAcceptanceModal = false" />
-          
+
+            <ovsAllReport v-if="ovsAllReportModal" 
+        :item="ovsAllReportData"
+            @hideModal="ovsAllReportModal = false" />
+
+         
         </div>
    
     <!-- /.page-content -->
@@ -2024,12 +2038,13 @@ import producerCertificate from "./ProducerCertificate.vue";
 import lodingAdvice from "./LodingAdvice.vue";
 import antiMoldBagsStatement from "./AntiMoldBagsStatement.vue";
 import statementOfAcceptance from "./StatementOfAcceptance.vue";
+import ovsAllReport from "./OvsAllReport.vue";
 
 
 export default {
     name: "ExportEntry",
     components: {
-        ViewModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance
+        ViewModal,ViewWeightReportModal,azoFreeCertificate,beneficiarysStatement,beneficiarysCertificateOne,beneficiarysCertificateTwo,beneficiarysCertificateThree,producerCertificate,lodingAdvice,antiMoldBagsStatement,statementOfAcceptance,ovsAllReport
 
     },
     data() {
@@ -2057,6 +2072,8 @@ export default {
             antiMoldBagsStatementModal : false,
             statementOfAcceptanceData : {},
             statementOfAcceptanceModal : false,
+            ovsAllReportData: {},
+            ovsAllReportModal: false,
             tableClass: false,
             viewModal: false,
             editModal: false,
@@ -2435,6 +2452,21 @@ export default {
                     .then((response) => {
                         this.statementOfAcceptanceData = response.data;
                         this.statementOfAcceptanceModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+
+        ovsAllReport(item) {
+            this.ovsAllReportData = {};
+            try {
+                axios
+                .get("/commercial/export/export-entry/loding-advice/" + item.id)
+                    .then((response) => {
+                        this.ovsAllReportData = response.data;
+                        this.ovsAllReportModal = true;
 
                     });
             } catch (e) {

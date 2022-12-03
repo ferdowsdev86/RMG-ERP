@@ -36,6 +36,7 @@ class ExportMaster extends Model
     ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
     ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
     ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+   //  ->leftJoin('export_child_container as ecc', 'a.id', '=', 'ecc.export_master_id')
     ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
     // ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
     ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
@@ -52,7 +53,7 @@ class ExportMaster extends Model
     ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
     ->select(
         'a.id',
-        'a.cm_sales_contract_id',
+        'a.staffing_date',
         'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
         'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
         'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
@@ -91,7 +92,7 @@ class ExportMaster extends Model
         'np.name as np_name',
         'np.contact_no as np_contact_no',
         'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination',
-        'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel',
+        'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel','a.mother_vessel','a.feeder_mode','a.etd_hub_date','a.ship_mode',
         DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
         'b.ud_no',DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address','a.inspection_charge','a.total_discount_amount','a.invoice_value'
     )

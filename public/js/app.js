@@ -21131,6 +21131,10 @@ __webpack_require__.r(__webpack_exports__);
       this.import_fabric_from_epz = false;
     }
     this.inputField.container = this.resultData.container;
+    this.inputField.eta_feeder = this.resultData.value.eta_feeder;
+    this.inputField.feeder_voyage_no = this.resultData.value.feeder_voyage_no;
+    this.inputField.mother_voyage_no = this.resultData.value.mother_voyage_no;
+    this.inputField.etd_feeder = this.resultData.value.etd_feeder;
     this.loader = false;
   },
   computed: {},
@@ -113026,7 +113030,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v("\n                        Shipping Info\n                    ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                    Shipping Info\n                ")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -113077,7 +113081,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Ex-Factory Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.ex_factory_date))]), _vm._v(" "), _c("th", [_vm._v("Voyage")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.voyage))]), _vm._v(" "), _c("th", [_vm._v("Staffing Dt.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.staffing_dt))]), _vm._v(" "), _c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel != null ? _vm.inputField.feeder_vessel.vessel_name : ""))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Shipping Company")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipping_co != null ? _vm.inputField.shipping_co.short_name : ""))]), _vm._v(" "), _c("th", [_vm._v("Vessel Sail")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vessel_sail))]), _vm._v(" "), _c("th", [_vm._v("Staffing Location")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.staffing_location))]), _vm._v(" "), _c("th", [_vm._v("B.L. No. of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))]), _vm._v(" "), _c("th", [_vm._v("FCR Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_date))]), _vm._v(" "), _c("th", [_vm._v("Forwarder Name")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_name))]), _vm._v(" "), _c("th", [_vm._v("BL Release Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_release_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("FCR No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_no))]), _vm._v(" "), _c("th", [_vm._v("Freight Mode")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_mode))]), _vm._v(" "), _c("th", [_vm._v("B.L. date of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("BL Surrender Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_surrender_date))]), _vm._v(" "), _c("th", [_vm._v("Freight Amount")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_amount))])])])])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Ex-Factory Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.ex_factory_date))]), _vm._v(" "), _c("th", [_vm._v("Voyage")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.voyage))]), _vm._v(" "), _c("th", [_vm._v("Staffing Dt.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.staffing_dt))]), _vm._v(" "), _c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel != null ? _vm.inputField.feeder_vessel.vessel_name : ""))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Shipping Company")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipping_co != null ? _vm.inputField.shipping_co.short_name : ""))]), _vm._v(" "), _c("th", [_vm._v("Vessel Sail")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vessel_sail))]), _vm._v(" "), _c("th", [_vm._v("Staffing Location")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.staffing_location))]), _vm._v(" "), _c("th", [_vm._v("B.L. No. of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))]), _vm._v(" "), _c("th", [_vm._v("FCR Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_date))]), _vm._v(" "), _c("th", [_vm._v("Forwarder Name")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_name))]), _vm._v(" "), _c("th", [_vm._v("BL Release Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_release_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("FCR No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_no))]), _vm._v(" "), _c("th", [_vm._v("Freight Mode")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_mode))]), _vm._v(" "), _c("th", [_vm._v("B.L. date of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_date))]), _vm._v(" "), _c("th", [_vm._v("Eta. Feeder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_feeder))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("BL Surrender Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_surrender_date))]), _vm._v(" "), _c("th", [_vm._v("Freight Amount")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_amount))]), _vm._v(" "), _c("th", [_vm._v("Etd. Feeder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.etd_feeder))]), _vm._v(" "), _c("th", [_vm._v("Feeder Voyage No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_voyage_no))])])])])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
@@ -113085,7 +113089,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.hub != null ? _vm.inputField.hub.hub_name : ""))]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel != null ? _vm.inputField.mother_vessel.vessel_name : ""))]), _vm._v(" "), _c("th", [_vm._v("Etd. Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.etd_hub))]), _vm._v(" "), _c("th", [_vm._v("Eta. Dest")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_dest))])])])])])])]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.hub != null ? _vm.inputField.hub.hub_name : "") + "\n                                                        ")]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel != null ? _vm.inputField.mother_vessel.vessel_name : ""))]), _vm._v(" "), _c("th", [_vm._v("Etd. Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.etd_hub))]), _vm._v(" "), _c("th", [_vm._v("Eta. Dest")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_dest))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Mother Voyage No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_voyage_no))])])])])])])]), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
@@ -113105,7 +113109,7 @@ var render = function render() {
   }, [_vm._m(5), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.container, function (container_data, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_number) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_size) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_sl) + "\n                                                           \n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                             " + _vm._s(container_data.container_qty) + "\n                                                        ")])]);
+    }, [_c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_number) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_size) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_sl) + "\n\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(container_data.container_qty) + "\n                                                        ")])]);
   }), 0)])])])])])])])])])])])]);
 };
 var staticRenderFns = [function () {
@@ -113159,7 +113163,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n\t\t\t\t\t\t\t\t\t\t\t\t\tExport Document:\n\t\t\t\t\t\t\t\t\t\t\t\t")])])]);
+  }, [_vm._v("\n                                            Export Document:\n                                        ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -113169,7 +113173,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n\t\t\t\t\t\t\t\t\t\t\t\t\tFeeder Vessel:\n\t\t\t\t\t\t\t\t\t\t\t\t")])])]);
+  }, [_vm._v("\n                                            Feeder Vessel:\n                                        ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -113179,7 +113183,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n\t\t\t\t\t\t\t\t\t\t\t\t\tMother Vessel:\n\t\t\t\t\t\t\t\t\t\t\t\t")])])]);
+  }, [_vm._v("\n                                            Mother Vessel:\n                                        ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -113189,7 +113193,7 @@ var staticRenderFns = [function () {
     staticClass: "col-12"
   }, [_c("h3", {
     staticClass: "border-left-heading"
-  }, [_vm._v("\n\t\t\t\t\t\t\t\t\t\t\t\t\tContainer :\n\t\t\t\t\t\t\t\t\t\t\t\t")])])]);
+  }, [_vm._v("\n                                            Container :\n                                        ")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -266994,7 +266998,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-08ad9002] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.icon-input[data-v-08ad9002] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    top: 0px;\r\n    left: 574px;\n}\n.icon-input i[data-v-08ad9002] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-08ad9002]::-webkit-outer-spin-button,\r\ninput[data-v-08ad9002]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-08ad9002] {\r\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-08ad9002] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\r\n    z-index: 10030 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-08ad9002] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.icon-input[data-v-08ad9002] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    top: 0px;\r\n    left: 574px;\n}\n.icon-input i[data-v-08ad9002] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput[data-v-08ad9002]::-webkit-outer-spin-button,\r\ninput[data-v-08ad9002]::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"][data-v-08ad9002] {\r\n    -moz-appearance: textfield;\n}\n.select-data .vs__selected-options[data-v-08ad9002] {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\r\n    z-index: 10030 !important;\n}\r\n", ""]);
 
 // exports
 

@@ -165,8 +165,7 @@
                                                             <th>FCR No.</th>
                                                             <td>{{ inputField.fcr_no }}</td>
                                                             <th>Feeder Vessel</th>
-                                                            <td>{{ inputField.feeder_vessel != null ?
-                                                                    inputField.feeder_vessel.vessel_name : ""
+                                                            <td>{{ resultData.value.feeder_vessel
                                                             }}</td>
                                                             <th>BL Release Date</th>
                                                             <td>{{ inputField.bl_release_date }}</td>
@@ -209,8 +208,7 @@
                                                             }}
                                                             </td>
                                                             <th>Mother Vessel</th>
-                                                            <td>{{ inputField.mother_vessel != null ?
-                                                                    inputField.mother_vessel.vessel_name : ""
+                                                            <td>{{ resultData.value.mother_vessel
                                                             }}</td>
                                                             <th>Etd. Hub</th>
                                                             <td>{{ inputField.etd_hub }}</td>
@@ -258,9 +256,9 @@
                                                             <th scope="col">
                                                                 Container SL.
                                                             </th>
-                                                            <th scope="col">
+                                                            <!-- <th scope="col">
                                                                 Quantity
-                                                            </th>
+                                                            </th> -->
                                                         </tr>
                                                     </thead>
 
@@ -281,9 +279,9 @@
                                                                 {{ container_data.container_sl }}
 
                                                             </td>
-                                                            <td>
+                                                            <!-- <td>
                                                                 {{ container_data.container_qty }}
-                                                            </td>
+                                                            </td> -->
                                                         </tr>
                                                     </tbody>
                                                 </table>

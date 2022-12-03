@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->addRocket();
+        // return $this->afterLeftSalaryCheck();
         return "";
     }
 
@@ -757,13 +757,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-11-01', '2022-11-15'])
+            ->whereBetween('bill_date', ['2022-11-16', '2022-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 01;
-        $end = 15;
+        $start = 16;
+        $end = 30;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -1231,7 +1231,7 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-11-01')
+        ->where('t.bill_date', '>=', '2022-11-16')
         ->where('t.bill_date', '<=', '2022-11-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
@@ -3514,13 +3514,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-10';
+        $yearMonth = '2022-11';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2022';
-        $currentMonth = '10';
+        $currentMonth = '11';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3530,21 +3530,21 @@ class TestXYZController extends Controller
         // status change
         
         $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_status_date','<=', '2022-10-01')
+        ->where('as_status_date','<=', '2022-11-01')
         ->whereIn('as_status', [2,5,6])
         ->pluck('associate_id');
         //return $getEmployee;
-        /*if(count($getEmployee) > 0){
-            $d = DB::table('hr_monthly_salary')
-                ->whereIn('as_id', $getEmployee)
-                ->where('month', '10')
-                ->where('year', 2022)
-                //->where('unit_id', 3)
-                //->where('emp_status', '!=', 1)
-                //->pluck('as_id');
-                ->get();
-            return $d;
-        }*/
+        // if(count($getEmployee) > 0){
+        //     $d = DB::table('hr_monthly_salary')
+        //         ->whereIn('as_id', $getEmployee)
+        //         ->where('month', '11')
+        //         ->where('year', 2022)
+        //         //->where('unit_id', 3)
+        //         //->where('emp_status', '!=', 1)
+        //         //->pluck('as_id');
+        //         ->get();
+        //     return $d;
+        // }
         //return 'hi';
         // before end still list
         $getSalary = DB::table('hr_monthly_salary')

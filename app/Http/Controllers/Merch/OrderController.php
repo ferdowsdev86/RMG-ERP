@@ -41,6 +41,8 @@ class OrderController extends Controller
      */
     public function index()
     {
+        // $d = $this->orderOrcMultiStore();
+        // dd($d);
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck('hr_unit_short_name', 'hr_unit_id');
         $buyerList = buyer_by_id();
@@ -233,7 +235,8 @@ class OrderController extends Controller
                 // 'stl_type' => 'B',
                 'stl_type' => 'Bulk',
             ]);
-
+            // order oracle store
+            $this->orderOrcStore($request->mr_style_stl_id, $orderId);
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';
             $data['url'] = url("/merch/orders?view=$orderId");
@@ -1384,5 +1387,104 @@ class OrderController extends Controller
             ->get()
             ->keyBy('mr_cat_item_id');
         return view('merch.order_booking.list', $data);
+    }
+
+    public function orderOrcStore($stlId, $orderId)
+    {
+        try {
+            $unit = unit_by_id();
+            $getOrcSty = DB::connection('oracle')
+                ->table('style_information')
+                ->where('ERP_ID', $stlId)
+                ->first();
+            if($getOrcSty != null){
+                $order = DB::table('mr_order_entry')
+                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
+                    ->where('order_id', $orderId)
+                    ->first();
+                if($order != null){
+                    $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
+                    $order->YR = date('y', strtotime($order->YR.'-01-01'));
+                    $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
+                    $order->BYR = $getOrcSty->byr;
+                    $order->BR1 = $getOrcSty->byr_style;
+                    $order->GDES = $getOrcSty->stl_dsc;
+                    $order->INPUTDT = date('Y-m-d');
+                    $order->AUTO_CODE = $getOrcSty->auto_code;
+                    $order = (array)$order;
+                    DB::connection('oracle')
+                    ->table('mbm_order')
+                    ->updateOrInsert(
+                        [
+                            'ERP_ID' => $order['ERP_ID']
+                        ],
+                        $order
+                    );
+                }else{
+                    DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+                }
+            }
+            
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            return 'error';
+        }
+    }
+
+    public function orderOrcMultiStore()
+    {
+        $unit = unit_by_id();
+        try {
+            $getOrder = DB::table('mr_order_entry')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
+                ->where('order_qty', '>', 0)
+                ->get();
+
+            $getOrcOrder = DB::connection('oracle')
+                    ->table('mbm_order')
+                    ->whereNotNull('erp_id')
+                    ->get()
+                    ->keyBy('erp_id');
+            $d = [];
+            foreach ($getOrder as $key => $order) {
+                if(!isset($getOrcOrder[$order->ERP_ID])){
+                    $stlId = $order->stl_id;
+                    $getOrcSty = DB::connection('oracle')
+                        ->table('style_information')
+                        ->where('ERP_ID', $stlId)
+                        ->first();
+                    
+                    if($getOrcSty != null){
+                        $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
+                        $order->YR = date('y', strtotime($order->YR.'-01-01'));
+                        $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
+                        $order->BYR = $getOrcSty->byr;
+                        $order->BR1 = $getOrcSty->byr_style;
+                        $order->GDES = $getOrcSty->stl_dsc;
+                        $order->INPUTDT = date('Y-m-d');
+                        $order->AUTO_CODE = $getOrcSty->auto_code;
+                        unset($order->stl_id);
+                        $order = (array)$order;
+                        DB::connection('oracle')
+                        ->table('mbm_order')
+                        ->updateOrInsert(
+                            [
+                                'ERP_ID' => $order['ERP_ID']
+                            ],
+                            $order
+                        );
+                    }else{
+                        // $d[] = $order->ERP_ID;
+                    }
+                }
+            }
+            // dd($d);
+            return "success";
+        } catch (\Exception $e) {
+            dd($e->getMessage());
+            DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
+            return 'error';
+        }
     }
 }

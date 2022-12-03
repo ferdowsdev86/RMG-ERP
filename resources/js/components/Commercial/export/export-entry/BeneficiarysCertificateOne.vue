@@ -51,21 +51,13 @@
                                                             <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
                                                             <td>DATE: <b>{{item.contract_issue_date}}</b></td>
                                                         </tr>
-
-                                                        
-                                            <template v-for="(po,i) in item.packing_data">
-                                            <template v-for="(po_item,k) in po.list">
-                                                
-                                            <tr :key="i+'_'+k">
-                                                          <td v-if="(i==0 && k==0)">STLYE NO.</td>
+                                            <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                          <td v-if="(i==0)">STLYE NO.</td>
                                                           <td v-else></td>
                                                           <td><b>{{po.style}}&nbsp;&nbsp;{{po.style.substring(po.style.length - 2)}}</b></td>
                                                         
                                              </tr>
-                                            
-                                            </template>
-                                            </template>
-
+                                          
 <!-- 
 
                                                         <tr>

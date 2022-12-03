@@ -310,10 +310,11 @@
                                                             <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                          <td v-if="(i==0)">STLYE NO.</td>
+                                                            <td v-if="(i==0)">STLYE NO.</td>
                                                           <td v-else></td>
-                                                          <td><b>{{po.style}}</b></td>
-                                                        
+                                                          <td v-if="(i==0)">:&nbsp;&nbsp;<b>{{po.style}}</b></td>
+                                                          <td v-else>&nbsp;&nbsp;&nbsp;<b>{{po.style}}</b></td>
+                                                         
                                                           </tr>
                                                         <tr>
                                                             <td>ITEM DESCRIPTION</td>
@@ -388,25 +389,25 @@
                                                             <td>PROJ. F/VSL</td>
                                                             <td>:&nbsp;{{item.feeder_vessel}}</td>
                                                             <td>Voyage :</td>
-                                                            <td>:&nbsp;909W</td>
+                                                            <td>:&nbsp;{{item.feeder_voyage_no}}W</td>
                                                         </tr>
                                                         <tr>
                                                             <td>ETD-CHITTAGONG</td>
                                                             <td>:&nbsp;{{item.etd_hub_date}}</td>
                                                             <td>ETA :</td>
-                                                            <td>:&nbsp;</td>
+                                                            <td>:&nbsp;{{item.eta_hub_date}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>PROJ.M/VSL:</td>
                                                             <td>: {{item.mother_vessel}}</td>
                                                             <td>Voyage :</td>
-                                                            <td>:&nbsp;223W</td>
+                                                            <td>:&nbsp;{{item.mother_voyage_no}}W</td>
                                                         </tr>
                                                         <tr>
                                                             <td>ETD</td>
-                                                            <td>:&nbsp;</td>
+                                                            <td>:&nbsp;{{item.etd_feeder}}</td>
                                                             <td>ETA-LA SPEZIA :</td>
-                                                            <td>:&nbsp;</td>
+                                                            <td>:&nbsp;{{item.eta_destination_date}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Load Port</td>

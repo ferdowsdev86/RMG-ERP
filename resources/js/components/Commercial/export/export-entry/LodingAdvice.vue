@@ -80,25 +80,25 @@
                                                             <td>PROJ. F/VSL</td>
                                                             <td>:&nbsp;{{item.feeder_vessel}}</td>
                                                             <td>Voyage :</td>
-                                                            <td>:&nbsp;909W</td>
+                                                            <td>:&nbsp;{{item.feeder_voyage_no}}W</td>
                                                         </tr>
                                                         <tr>
                                                             <td>ETD-CHITTAGONG</td>
                                                             <td>:&nbsp;{{item.etd_hub_date}}</td>
                                                             <td>ETA :</td>
-                                                            <td>:&nbsp;</td>
+                                                            <td>:&nbsp;{{item.eta_hub_date}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>PROJ.M/VSL:</td>
                                                             <td>: {{item.mother_vessel}}</td>
                                                             <td>Voyage :</td>
-                                                            <td>:&nbsp;223W</td>
+                                                            <td>:&nbsp;{{item.mother_voyage_no}}W</td>
                                                         </tr>
                                                         <tr>
                                                             <td>ETD</td>
-                                                            <td>:&nbsp;</td>
+                                                            <td>:&nbsp;{{item.etd_feeder}}</td>
                                                             <td>ETA-LA SPEZIA :</td>
-                                                            <td>:&nbsp;</td>
+                                                            <td>:&nbsp;{{item.eta_destination_date}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Load Port</td>

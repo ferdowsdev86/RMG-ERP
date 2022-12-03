@@ -17,7 +17,7 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
     {
         $this->data = $data;
     }
-    
+
     public function view(): View
     {
         $export = $this->data;
@@ -33,7 +33,7 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
     public function registerEvents(): array
 
     {
-        
+
         return [
 
             AfterSheet::class    => function(AfterSheet $event) {
@@ -59,6 +59,7 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                     }else{
                         $event->sheet->getDelegate()->getRowDimension($count_po + 1)->setRowHeight(120);
                     }
+                }elseif($export->mr_buyer_b_id == 51){
 
                 }else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
@@ -76,7 +77,7 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
 
                 // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
 
-     
+
 
             },
 

@@ -315,11 +315,11 @@
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>B/L No.</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.shipping_bill_no }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_no }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.shipping_bill_date }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_date }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>
@@ -504,17 +504,17 @@
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 <b>REX DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.hs_code }}
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
                                                 <b>REX DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" {{ item.hs_code }}
+                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
                                                 <b>REX DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" {{ item.hs_code }}
+                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}
                                             </p>
                                         </td>
                                     </tr>

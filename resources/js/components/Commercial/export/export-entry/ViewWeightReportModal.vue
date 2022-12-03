@@ -57,7 +57,7 @@
                                 <tbody>
                                     <tr>
                                         <td style="text-align:center;border:1px solid white;border-bottom:1px solid black;">
-                                            <b style="font-size:15px;">COMMERCIAL INVOICE</b><br>
+                                            <b style="font-size:15px;">{{item.hr_unit_name}}</b><br>
                                             <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">{{ item.hr_unit_address }}</span>
                                         </td>
                                     </tr>

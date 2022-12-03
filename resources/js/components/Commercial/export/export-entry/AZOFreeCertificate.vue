@@ -41,7 +41,7 @@
 
                                                 <br />
 
-                                                <table class="table table-borderless subject">
+                                                <table class="table table-borderless subject" >
                                                     <tbody>
                                                         <tr>
                                                             <td>INV NO. <b>{{item.invoice_no}}</b></td>

@@ -182,6 +182,7 @@ class ShippingController extends Controller
                 'eta_feeder' => $request->eta_feeder,
                 'feeder_voyage_no' => $request->feeder_voyage_no,
                 'mother_voyage_no' => $request->mother_voyage_no,
+                'etd_feeder' => $request->etd_feeder,
             ]);
 
             DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();

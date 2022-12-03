@@ -52,17 +52,14 @@
                                                             <td>DATE: <b>{{item.contract_issue_date}}</b></td>
                                                         </tr>
 
-                                            <template v-for="(po,i) in item.packing_data">
-                                            <template v-for="(po_item,k) in po.list">
-                                                
-                                            <tr :key="i+'_'+k">
-                                                          <td v-if="(i==0 && k==0)">STLYE NO.</td>
-                                                          <td v-else></td>
-                                                          <td><b>{{po.style}}</b></td>
-                                             </tr>
-                                            
-                                            </template>
-                                            </template>
+                          
+
+                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                                    <td v-if="(i==0)">STLYE NO.</td>
+                                                                    <td v-else></td>
+                                                                    <td><b>{{po.style}}</b></td>
+                                                                    
+                                                        </tr>
 
                                                         <tr>
                                                             <td>QTY</td>
@@ -77,7 +74,7 @@
 
                                                 <br />
                                                 <p>
-                                                    THIS IS TO CERTIFY THAT REX REG. NO. <b>{{item.decleration_data.rex_no}}</b> DATED <b>{{item.decleration_data.rex_date}}</b> FOR THE ITEM OF MENS SHIRTS, CAT-08, HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE
+                                                    THIS IS TO CERTIFY THAT REX REG. NO. <b>{{item.decleration_data.rex_no}}</b> DATED <b>{{item.decleration_data.rex_date}}</b> FOR THE ITEM OF <b>{{item.po_garment_description.toString()}}</b>, CAT-<b>{{item.cat_no.toString()}}</b> HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE
                                                     ORIGIN REQUIREMENTS SPECIFIED FORTHOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
                                                 </p>
                                                 <br />

@@ -333,8 +333,7 @@
                         </td>
                         <td colspan="2" rowspan="5"  style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
-                            <p style="margin:0;"><b>{{$export->b_name}} {{$export->destination}}</b></p>
-                            <br>
+                            <p style="margin:0 0 5px 0;"><b>{{$export->b_name}} {{$export->destination}}</b></p>
                             <p style="margin:0;">CARTON NO</p>
                             <p style="margin:0;">GROSS WEIGHT</p>
                             <p style="margin:0;">NET WEIGHT</p>

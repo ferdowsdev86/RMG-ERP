@@ -105285,7 +105285,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_no))])])]), _vm._v(" "), _c("tr", [_vm._m(40), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.bl_no))])])]), _vm._v(" "), _c("tr", [_vm._m(40), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-left": "0px",
@@ -105294,7 +105294,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.shipping_bill_date))])])]), _vm._v(" "), _c("tr", [_vm._m(41), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(": " + _vm._s(_vm.item.bl_date))])])]), _vm._v(" "), _c("tr", [_vm._m(41), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-left": "0px",
@@ -105673,7 +105673,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  }, [parseInt(_vm.item.hr_unit_id) === 2 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" dt. ' + _vm._s(_vm.item.decleration_data.rex_date) + ' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" ' + _vm._s(_vm.item.hs_code) + "\n                                          ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 1 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" ' + _vm._s(_vm.item.hs_code) + "\n                                          ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 3 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" ' + _vm._s(_vm.item.hs_code) + "\n                                          ")]) : _vm._e()])]) : _vm._e()])])]) : _c("div", {
+  }, [parseInt(_vm.item.hr_unit_id) === 2 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" dt. ' + _vm._s(_vm.item.decleration_data.rex_date) + ' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code) + "\n                                          ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 1 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code) + "\n                                          ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 3 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code) + "\n                                          ")]) : _vm._e()])]) : _vm._e()])])]) : _c("div", {
     staticStyle: {
       width: "100%"
     },
@@ -108328,7 +108328,7 @@ var render = function render() {
     staticStyle: {
       "font-size": "15px"
     }
-  }, [_vm._v("COMMERCIAL INVOICE")]), _c("br"), _vm._v(" "), _c("span", {
+  }, [_vm._v(_vm._s(_vm.item.hr_unit_name))]), _c("br"), _vm._v(" "), _c("span", {
     staticClass: "address",
     staticStyle: {
       "text-transform": "uppercase",

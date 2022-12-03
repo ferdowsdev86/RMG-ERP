@@ -278,6 +278,7 @@ Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], functio
 	Route::get('ajax-season-wise-style-search', 'AjaxSearchController@seasonWiseStyle');
 	Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
 	Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
+	Route::get('po-no', 'AjaxSearchController@poNo');
 	Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
 	Route::get('ajax-country-port-search', 'AjaxSearchController@port');
 	Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');

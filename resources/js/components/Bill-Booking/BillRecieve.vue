@@ -48,8 +48,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Warning for approval"
-                                                data-original-title="Warning for approval"
+                                                title="Pending For Approval"
+                                                data-original-title="Pending For Approval"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
@@ -93,7 +93,7 @@
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title="Audit process pending"
-                                                data-original-title="Audit process pending"
+                                                data-original-title="Audit pending"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
@@ -103,8 +103,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Finace process pending"
-                                                data-original-title="Finace process pending"
+                                                title="Finance process pending"
+                                                data-original-title="Finance pending"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
@@ -125,8 +125,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Finace Return Bill"
-                                                data-original-title="Finace Return Bill"
+                                                title="Finance Return Bill"
+                                                data-original-title="Finance Return Bill"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="lar la-times-circle text-red f-25"></i>
@@ -136,8 +136,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Bill Receive Completed"
-                                                data-original-title="Bill Receive Completed"
+                                                title="Completed"
+                                                data-original-title="Completed"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-check-circle text-green f-25"></i>
@@ -145,13 +145,13 @@
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
-                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7)" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))">
+                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 || item.status == 9)" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-paper-plane-o bigger-120"></i>
                                             </a>
-                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6)" class="btn btn-xs btn-info text-white" @click="editbillReceive(item, tableData.indexOf(item))">
+                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)" class="btn btn-xs btn-info text-white" @click="editbillReceive(item, tableData.indexOf(item))">
                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                             </a>
-                                            <a v-if="item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
+                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-trash"></i>
                                             </a>
                                             <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">

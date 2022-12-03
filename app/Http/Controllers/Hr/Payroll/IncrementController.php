@@ -1278,7 +1278,11 @@ class IncrementController extends Controller
         if(count($unit_data) == 1 && $unit_data[1] == 0){
             $unit_data = [];
         }
-
+        foreach ($unit_data as $key => $value) {
+            if($value == 0){
+                unset($unit_data[$key]);
+            }
+        }
 
         $unit = unit_by_id();
         return view('hr.payroll.increment.approval_stage',compact('unit','unit_data'))->render();
@@ -1328,11 +1332,11 @@ class IncrementController extends Controller
             ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
             ->whereIn('b.as_location',auth()->user()->location_permissions());
             // extra permission
-            if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
-                $query->whereIn('b.as_emp_type_id',[1,2,3]);
-            }else{
-                $query->whereIn('b.as_emp_type_id',[3]);
-            }    
+            // if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
+            //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            // }else{
+            //     $query->whereIn('b.as_emp_type_id',[3]);
+            // }    
         $increment = $query->get();
 
         $un = 'Increment on Approval';
@@ -1449,11 +1453,11 @@ class IncrementController extends Controller
                 }
             });
             // extra permission
-            if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
-                $query->whereIn('b.as_emp_type_id',[1,2,3]);
-            }else{
-                $query->whereIn('b.as_emp_type_id',[3]);
-            }
+            // if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
+            //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
+            // }else{
+            //     $query->whereIn('b.as_emp_type_id',[3]);
+            // }
 
         $incrementStage =  $query->get();
         

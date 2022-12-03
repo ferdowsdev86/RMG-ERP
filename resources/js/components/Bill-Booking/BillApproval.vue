@@ -25,8 +25,11 @@
                                         <template #item.status="{ item }">
                                             <a v-if="item.status == 6" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))"><i class="fa fa-paper-plane-o bigger-120"></i></a>
 
-                                            <a v-else-if="item.status == 1 ||item.status == 8 ||item.status == 2 ||item.status == 3" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
+                                            <a v-else-if="(item.status == 1 ||item.status == 8 ||item.status == 2 ||item.status == 3)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
                                                 <i class="las la-check-circle text-green f-25"></i>
+                                            </a>
+                                            <a v-else-if="item.status == 7" data-toggle="tooltip" data-placement="top" title="" data-original-title="Completed">
+                                                <i class="las la-times-circle text-red f-25"></i>
                                             </a>
                                         </template>
 
@@ -535,12 +538,12 @@
                     this.commentBox = true;
                     this.confirmButton = true;
                     document.getElementById("passCheckbox").checked = false;
-                    this.fieldsConfirm.status = 9;
+                    this.fieldsConfirm.status = 7;
                 } else if (element.target.checked && status == 1) {
                     this.confirmButton = true;
                     this.commentBox = false;
                     document.getElementById("failCheckbox").checked = false;
-                    this.fieldsConfirm.status = 2;
+                    this.fieldsConfirm.status = 8;
                 } else {
                     this.commentBox = false;
                     this.confirmButton = false;

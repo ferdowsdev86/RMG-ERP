@@ -72,7 +72,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td>PL.OF.DEL</td>
-                                                            <td>:&nbsp;&nbsp;LA SPEZIA</td>
+                                                            <td>:&nbsp;LA SPEZIA</td>
                                                             <td>Date of Del</td>
                                                             <td>:&nbsp;</td>
                                                         </tr>
@@ -84,9 +84,9 @@
                                                         </tr>
                                                         <tr>
                                                             <td>ETD-CHITTAGONG</td>
-                                                            <td>:&nbsp;{{item.etd_hub_date}}</td>
+                                                            <td><b>:&nbsp;{{dateFormat(item.etd_hub_date)}}</b></td>
                                                             <td>ETA :</td>
-                                                            <td>:&nbsp;{{item.eta_feeder}}</td>
+                                                            <td><b>:&nbsp;{{dateFormat(item.eta_feeder)}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>PROJ.M/VSL:</td>
@@ -96,9 +96,9 @@
                                                         </tr>
                                                         <tr>
                                                             <td>ETD</td>
-                                                            <td>:&nbsp;{{item.etd_feeder}}</td>
+                                                            <td><b>:&nbsp;{{dateFormat(item.etd_feeder)}}</b></td>
                                                             <td>ETA-LA SPEZIA :</td>
-                                                            <td>:&nbsp;{{item.eta_destination_date}}</td>
+                                                            <td><b>:&nbsp;{{dateFormat(item.eta_destination_date)}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td>Load Port</td>
@@ -113,41 +113,41 @@
                                                 <table class="table table-bordered">
                                                     <tbody>
                                                         <tr>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Style No</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Order No</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Colour</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Container No</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Size</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Seal</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Stuffing Date</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Mode</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">PCS</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">CBM</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">CTNS</th>
-                                                            <th  style="font-weight: bold; font-size:11px;border:1px solid black;">Weight(kgs)</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Style No</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Order No</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Colour</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Container No</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Size</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Seal</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Stuffing Date</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Mode</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">PCS</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">CBM</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">CTNS</th>
+                                                            <th style="font-weight: bold; font-size: 11px; border: 1px solid black;">Weight(kgs)</th>
                                                         </tr>
 
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{po.style}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{po.po_no}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{item.contianer.container_no}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{item.contianer.size}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{item.contianer.container_sl}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{item.staffing_date}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{item.ship_mode}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{po.qty}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{po.cbm}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{po.carton}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{po.net_weight}}</td>
-                                                            </tr>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{po.style}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{po.po_no}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;"></td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{item.contianer.container_no}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{item.contianer.size}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{item.contianer.container_sl}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{item.staffing_date}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{item.ship_mode}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{po.qty}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{po.cbm}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{po.carton}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{po.net_weight}}</td>
+                                                        </tr>
                                                         <tr>
-                                                            <td colspan="8"  style="font-weight: bold; font-size:11px;border:1px solid black; text-align: left;">TOTAL</td>
+                                                            <td colspan="8" style="font-weight: bold; font-size: 11px; border: 1px solid black; text-align: left;">TOTAL</td>
 
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{totalPCS.toFixed(2)}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{totalCBM.toFixed(2)}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{totalcarton.toFixed(2)}}</td>
-                                                            <td  style="font-weight: bold; font-size:11px;border:1px solid black;">{{totalNetWeight.toFixed(2)}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{totalPCS.toFixed(2)}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{totalCBM.toFixed(2)}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{totalcarton.toFixed(2)}}</td>
+                                                            <td style="font-weight: bold; font-size: 11px; border: 1px solid black;">{{totalNetWeight.toFixed(2)}}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -187,7 +187,6 @@
 <script>
     export default {
         name: "FocCertificate",
- 
 
         data() {
             return {
@@ -210,41 +209,39 @@
             },
         },
         computed: {
-    totalPCS: function(){
-      let sum = 0;
-      this.item.packing_data.forEach(function(item) {
-         sum += parseFloat(item.qty);
-      });
+            totalPCS: function () {
+                let sum = 0;
+                this.item.packing_data.forEach(function (item) {
+                    sum += parseFloat(item.qty);
+                });
 
-     return sum;
-      },
-      totalCBM: function(){
-      let sum = 0;
-      this.item.packing_data.forEach(function(item) {
-         sum += parseFloat(item.cbm);
-      });
+                return sum;
+            },
+            totalCBM: function () {
+                let sum = 0;
+                this.item.packing_data.forEach(function (item) {
+                    sum += parseFloat(item.cbm);
+                });
 
-     return sum;
-      },
-      totalcarton: function(){
-      let sum = 0;
-      this.item.packing_data.forEach(function(item) {
-         sum += parseFloat(item.carton);
-      });
+                return sum;
+            },
+            totalcarton: function () {
+                let sum = 0;
+                this.item.packing_data.forEach(function (item) {
+                    sum += parseFloat(item.carton);
+                });
 
-     return sum;
-      },
-      totalNetWeight: function(){
-      let sum = 0;
-      this.item.packing_data.forEach(function(item) {
-         sum += parseFloat(item.net_weight);
-      });
+                return sum;
+            },
+            totalNetWeight: function () {
+                let sum = 0;
+                this.item.packing_data.forEach(function (item) {
+                    sum += parseFloat(item.net_weight);
+                });
 
-     return sum;
-      }
-
-     
-      }
+                return sum;
+            },
+        },
     };
 </script>
 

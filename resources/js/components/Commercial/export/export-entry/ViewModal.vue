@@ -315,11 +315,11 @@
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>B/L No.</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.shipping_bill_no }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_no }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.shipping_bill_date }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_date }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>

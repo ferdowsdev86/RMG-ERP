@@ -1147,7 +1147,7 @@ class ExportEntryController extends Controller
             $export_child_po_ids = collect($exp_po)->pluck('id')->all();
 
             $packing_data = collect([]);
-            $cat_no = collect($exp_po)->pluck('cat_no')->unique()->all();
+            $cat_no = collect($exp_po)->pluck('cat_no')->filter()->unique()->all();
             $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
             $export->packing_hs_code = "";
             if($export->mr_buyer_b_id == 51)
@@ -1159,7 +1159,7 @@ class ExportEntryController extends Controller
                 'a.total_qty','c.unit_price','c.fabric_description','c.garment_description','a.total_carton','a.net_weight','a.gross_weight','a.cbm')
                 ->whereIn('a.export_child_po_info_id',$export_child_po_ids)->get();
 
-                $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->all();
+                $packing_hs_code = collect($packing_list)->pluck('hs_code')->filter()->unique()->all();
 
                 $export->packing_hs_code = count($packing_hs_code) > 0 ? rtrim(implode(", ", $packing_hs_code), ',') : "";
 

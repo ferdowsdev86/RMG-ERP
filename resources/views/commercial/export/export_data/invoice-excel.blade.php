@@ -268,11 +268,10 @@
             <table class="table table-bordered custom-table" width="100%">
                 <tbody>
                     <tr>
-                        <td style="text-align:center;border:1px solid white;" colspan="6"><b style="font-size:15px;">COMMERCIAL INVOICE</b></td>
+                        <td style="text-align:center;border:1px solid white;border-bottom:1px solid black;" colspan="6"><b style="font-size:15px;">COMMERCIAL INVOICE</b></td>
                     </tr>
-
                     <tr>
-                        <td colspan="2" rowspan="4" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
+                        <td colspan="3" rowspan="4" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">Shipper/Exporter:</b></p>
                             <p style="margin:0;">
                                 {{ strtoupper($export->hr_unit_name) }}<br>
@@ -280,52 +279,51 @@
                                 {{ strtoupper($export->hr_unit_telephone) }}
                             </p>
                         </td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->invoice_no }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->invoice_no }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->invoice_date }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->invoice_date }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ $export->lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ $export->lc_contract_no }}</b></td>
+                        <td colspan="1" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ $export->lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
+                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ $export->lc_contract_no }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ $export->contract_issue_date }}</b></td>
+                        <td colspan="1" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ $export->contract_issue_date }}</b></td>
                     </tr>
-
                     <tr>
-                        <td colspan="2" rowspan="5" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
-                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">For Accounts & Risk Of:</b></p>
-                            <p style="margin:0;">{{$export->address}}</p>
+                        <td colspan="3" rowspan="5" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;">
+                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">For Accounts &amp; Risk Of:</b></p>
+                            <p style="margin:0;">{!! strtoupper($export->address) !!}</p>
                         </td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->exp_no }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->exp_no }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->exp_date }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->exp_date }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>B/L No.</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->shipping_bill_no }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>B/L No.</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->bl_no }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->shipping_bill_date }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->bl_date }}</b></td>
                     </tr>
                     <tr>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>
-                        <td width="25%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->feeder_vessel }}</b></td>
+                        <td colspan="1" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>
+                        <td colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ $export->feeder_vessel }}</b></td>
                     </tr>
                     <tr>
-                        <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                        <td colspan="3" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify:</b></p>
-                            <p style="margin:0;" v-html="item.np_address"></p>
+                            <p style="margin:0;">{!! strtoupper($export->np_address) !!}</p>
                         </td>
-                        <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
+                        <td colspan="1" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ $export->lc_contract_type === 'Contract' ?  'Contract':'L/C' }} Issuing Bank:</b></p>
                             <p style="margin:0;">
                                 {{ $export->lc_issue_bank }}<br>
@@ -333,7 +331,7 @@
                                 {{ $export->buyer_bank_branch_name }}
                             </p>
                         </td>
-                        <td colspan="2" rowspan="5" width="25%" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
+                        <td colspan="2" rowspan="5"  style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
                             <p style="margin:0;"><b>{{$export->b_name}} {{$export->destination}}</b></p>
                             <br>
@@ -347,12 +345,12 @@
                             <p style="margin:0;">CARTON</p>
 
                         </td>
-                </tr>
-                <tr>
+                    </tr>
+                    <tr>
                         <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Country Of Origin</b></td>
-                        <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>Bangladesh</td>
+                        <td width="30%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>Bangladesh</td>
 
-                        <td rowspan="4"  colspan="2" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
+                        <td rowspan="4"  colspan="1" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
                             <p style="margin:0;">
                                 {{ $export->negotiating_bank }}<br>
@@ -360,19 +358,19 @@
                                 {{ $export->lc_bank_branch_name }}
                             </p>
                         </td>
-                </tr>
-                <tr>
-                    <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Term</b></td>
-                    <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ $export->incoterm }}</td>
-                </tr>
-                <tr>
-                    <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Port Of Loading</b></td>
-                    <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ $export->port_of_loading }}, Bangladesh</td>
-                </tr>
-                <tr>
-                    <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Country Of Destination</b></td>
-                    <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{$export->port_name}}, {{ $export->destination }}</td>
-                </tr>
+                    </tr>
+                    <tr>
+                        <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Term</b></td>
+                        <td width="30%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ $export->incoterm }}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Port Of Loading</b></td>
+                        <td width="30%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ $export->port_of_loading }}, Bangladesh</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Country Of Destination</b></td>
+                        <td width="30%" colspan="2" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{$export->port_name}}, {{ $export->destination }}</td>
+                    </tr>
                     @if($export->packing_data_length > 0)
                         <tr>
                             <td style="text-align:center;border-top:0px;text-transform:uppercase;" rowspan="2"><b>Style No.</b></td>
@@ -412,7 +410,7 @@
                             <td></td>
                             <td style="text-align:center;"><b>{{$export->packing_carton}} CTN</b></td>
                             <td style="text-align:center;"><b>TOTAL</b></td>
-                            <td style="text-align:right;"><b>{{number_format($export->packing_qty,2,'.',',')}} Pcs</b></td>
+                            <td style="text-align:right;"><b>{{number_format($export->packing_qty,0,'',',')}} Pcs</b></td>
                             <td></td>
                             <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->packing_value,2,'.',',')}}</b></td>
                         </tr>
@@ -423,7 +421,7 @@
                         <tr>
                             <td colspan="2" style=""></td>
                             <td style="text-align:center;"><b>TOTAL</b></td>
-                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format($export->packing_qty,2,'.',',')}} Pcs</b></td>
+                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format($export->packing_qty,0,'',',')}} Pcs</b></td>
                             <td  style="border-left:1px solid white;"></td>
                             <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->total_invoice_value,2,'.',',')}}</b></td>
                         </tr>
@@ -466,47 +464,48 @@
                             <td></td>
                             <td style="text-align:center;"><b>{{$export->total_ctn_qty}} CTN</b></td>
                             <td style="text-align:center;"><b>TOTAL</b></td>
-                            <td style="text-align:right;"><b>{{number_format($export->total_invoice_qty)}} Pcs</b></td>
+                            <td style="text-align:right;"><b>{{number_format($export->total_invoice_qty,0,'',',')}} Pcs</b></td>
                             <td></td>
-                            <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->invoice_value)}}</b></td>
+                            <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->invoice_value,2,'.',',')}}</b></td>
                         </tr>
                         <tr>
                             <td colspan="5" style="text-align:right;"><b>LESS {{$export->inspection_charge}}% INSPECTION CHARGE =</b></td>
-                            <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->total_discount_amount)}}</b></td>
+                            <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->total_discount_amount,2,'.',',')}}</b></td>
                         </tr>
                         <tr>
                             <td colspan="2"></td>
                             <td style="text-align:center;"><b>TOTAL</b></td>
-                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format($export->total_invoice_qty)}} Pcs</b></td>
+                            <td style="border-left:1px solid white;text-align:right;"><b>{{number_format($export->total_invoice_qty,0,'',',')}} Pcs</b></td>
                             <td  style="border-left:1px solid white;"></td>
-                            <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->total_invoice_value)}}</b></td>
+                            <td style="text-align:right;"><b>{{ $export->currency_symbol }}{{number_format($export->total_invoice_value,2,'.',',')}}</b></td>
                         </tr>
                         <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{$export->total_invoice_value_in_words}}</b></td></tr>
                     @endif
-
-                </tbody>
-            </table>
-            <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">
-                <tbody>
+                    @if($export->decleration)
                     <tr v-if="item.decleration">
                         <td colspan="6" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
-                            <p v-if="parseInt(item.hr_unit_id) === 2">
-                                <b>REX DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                            @if($export->hr_unit_id == 2)
+                            <p>
+                                <b>REX DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by
                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.hs_code }}
+                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ $export->packing_hs_code ? $export->packing_hs_code : $export->hs_code }}
                             </p>
-                            <p v-if="parseInt(item.hr_unit_id) === 1">
-                                <b>REX DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
+                            @elseif ($export->hr_unit_id == 1)
+                            <p>
+                                <b>REX DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by this documents declares that, except where otherwise clearly
                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                and that the origin criterion in "W" {{ item.hs_code }}
+                                and that the origin criterion in "W" {{ $export->packing_hs_code ? $export->packing_hs_code : $export->hs_code }}
                             </p>
-                            <p v-if="parseInt(item.hr_unit_id) === 3">
-                                <b>REX DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
+                            @elseif ($export->hr_unit_id == 3)
+                            <p>
+                                <b>REX DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by this documents declares that, except where otherwise clearly
                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                the origin criterion in "W" {{ item.hs_code }}
+                                the origin criterion in "W" {{ $export->packing_hs_code ? $export->packing_hs_code : $export->hs_code }}
                             </p>
+                            @endif
                         </td>
                     </tr>
+                    @endif
                 </tbody>
             </table>
         @else

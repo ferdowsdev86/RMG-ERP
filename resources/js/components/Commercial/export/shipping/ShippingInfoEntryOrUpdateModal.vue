@@ -195,30 +195,19 @@
                                                     <label for="forwarder_name">Forwarder Name</label>
                                                 </div>
                                                 <div class="form-group has-float-label">
-                                                    <v-select class="select-data" v-model="
-                                                        inputField.shipping_co
-                                                    " :options="
-    resultData.shipping_company
-" label="short_name" :reduce="
-    (short_name) =>
-        short_name.id
-" placeholder="Choose Shipping Co...."></v-select>
+                                                    <v-select class="select-data" v-model="inputField.shipping_co"
+                                                        :options="resultData.shipping_company" label="short_name"
+                                                        :reduce="(short_name) => short_name.id"
+                                                        placeholder="Choose Shipping Co...."></v-select>
                                                     <label for="shipping_co">Shipping Co.</label>
                                                 </div>
                                                 <div class="form-group has-float-label mb-1">
-                                                    <textarea id="staffing_location" v-model="
-                                                        inputField.staffing_location
-                                                    " placeholder="Enter Staffing Location" style="
-                                                            border-radius: 6px;
-                                                            border: 1px solid
-                                                                #d7dbda;
-                                                            height: 35px;
-                                                            border-color: #d7dbda;
-                                                            width: 100%;
-                                                            padding: 5px 12px;
-                                                        " autocomplete="off" rows="1"></textarea>
-                                                    <label for="staffing_location">Staffing
-                                                        Location</label>
+                                                    <textarea id="staffing_location"
+                                                        v-model="inputField.staffing_location"
+                                                        placeholder="Enter Staffing Location"
+                                                        style="border-radius: 6px; border: 1px solid  #d7dbda; height: 35px;  border-color: #d7dbda; width: 100%; padding: 5px 12px;"
+                                                        autocomplete="off" rows="1"></textarea>
+                                                    <label for="staffing_location">Staffing Location</label>
                                                 </div>
                                                 <div class="form-group has-float-label">
                                                     <input type="date" v-model="
@@ -235,10 +224,9 @@
                                                     <label for="fcr_no">FCR No.</label>
                                                 </div>
                                                 <div class="form-group has-float-label">
-                                                    <input type="text" id="feeder_voyage_no"
-                                                        v-model="inputField.feeder_voyage_no" class="form-control"
-                                                        autocomplete="off" placeholder="Enter Feeder Voyage No" />
-                                                    <label for="feeder_voyage_no">Feeder Voyage No</label>
+                                                    <input type="date" id="etd_feeder" v-model="inputField.etd_feeder"
+                                                        class="form-control" autocomplete="off" />
+                                                    <label for="etd_feeder">Etd. Feeder</label>
                                                 </div>
                                             </div>
                                             <div class="col-3">
@@ -317,6 +305,12 @@
                                                         " autocomplete="off" rows="1"></textarea>
 
                                                     <label for="feeder_vessel">Feeder Vessel</label>
+                                                </div>
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" id="feeder_voyage_no"
+                                                        v-model="inputField.feeder_voyage_no" class="form-control"
+                                                        autocomplete="off" placeholder="Enter Feeder Voyage No" />
+                                                    <label for="feeder_voyage_no">Feeder Voyage No</label>
                                                 </div>
                                             </div>
                                             <div class="col-3">
@@ -704,11 +698,12 @@ export default {
 
         this.inputField.container = this.resultData.container;
 
-        this.loader = false;
         this.inputField.eta_feeder = this.resultData.value.eta_feeder;
         this.inputField.feeder_voyage_no = this.resultData.value.feeder_voyage_no;
         this.inputField.mother_voyage_no = this.resultData.value.mother_voyage_no;
-
+        this.inputField.etd_feeder = this.resultData.value.etd_feeder;
+        
+        this.loader = false;
     },
     computed: {},
     methods: {

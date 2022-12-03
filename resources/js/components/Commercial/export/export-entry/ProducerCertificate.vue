@@ -49,18 +49,12 @@
                                                             <td>L/C NO.</td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
                                                         </tr>
-                                                        <template v-for="(po,i) in item.packing_data">
-                                                        <template v-for="(po_item,k) in po.list">
-                                                            
-                                                        <tr :key="i+'_'+k">
-                                                            <td v-if="(i==0 && k==0)">STLYE NO.</td>
-                                                            <td v-else></td>
-                                                                    <td>:&nbsp;&nbsp;<b>{{po.style}}</b></td>
-                                                                    
-                                                        </tr>
+                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                          <td v-if="(i==0)">STLYE NO.</td>
+                                                          <td v-else></td>
+                                                          <td><b>{{po.style}}</b></td>
                                                         
-                                                        </template>
-                                                        </template>
+                                                          </tr>
                                                         <tr>
                                                             <td>ITEM DESCRIPTION</td>
                                                             <td><b>:&nbsp;&nbsp;{{item.po_garment_description.toString()}}</b></td>

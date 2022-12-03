@@ -681,6 +681,7 @@ class ExportEntryController extends Controller
     public function show(int $id)
     {
         $export = ExportMaster::export_info($id);
+       
         if(empty($export->address))
         {
             $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$export->mr_buyer_b_id)->orderBy('id','asc')->first();
@@ -774,6 +775,8 @@ class ExportEntryController extends Controller
         $packing_data = collect([]);
         $cat_no = collect($exp_po)->pluck('cat_no')->unique()->all();
         $export->cat_no = count($cat_no) > 0 ? rtrim(implode(", ", $cat_no), ',') : "";
+
+        // staffing_date
         $export->packing_hs_code = "";
         if($export->mr_buyer_b_id == 51)
         {
@@ -960,7 +963,7 @@ class ExportEntryController extends Controller
         } else {
             $export->files = $files;
         }
-       
+        // dd($export);
         return response()->json($export);
 
         
@@ -2195,6 +2198,12 @@ class ExportEntryController extends Controller
             }
         }
 
+        $export->contianer = DB::table('mbmcomm.export_child_container')
+            ->where('export_master_id', $id)
+            ->first();
+
+           
+
         $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
 
         $notify_party_contacts = DB::table('mr_notify_party_contacts as a')
@@ -2308,6 +2317,7 @@ class ExportEntryController extends Controller
                     });
                     $packing_list->rowspan = collect($p)->count();
                     $packing_list->style = collect($p)->first()->style;
+                    $packing_list->po_no = collect($p)->first()->po_no;
                     $packing_list->composition = collect($p)->first()->fabric_description;
                     $packing_list->value = collect($p)->sum('value');
                     $packing_list->carton = collect($p)->sum('total_carton');

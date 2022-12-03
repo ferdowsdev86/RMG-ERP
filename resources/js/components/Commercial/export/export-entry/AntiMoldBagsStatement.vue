@@ -27,22 +27,55 @@
                                                 </div>
                                             </div> -->
                                         </div>
-                                        <div class="row fixed-a4-height">
+                                        <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
                                                 <h6>{{item.hr_unit_name }}</h6>
                                                 <p>{{item.hr_unit_address}}</p>
                                                 <br />
                                                 <br />
 
-                                                <table class="table table-borderless subject">
-                                                    <tbody>
+                                                <table class="table table-borderless subject" style="width: 35%;" >
+                                                   
                                                         <tr>
-                                                            <td><b>INVOICE NO.&nbsp;&nbsp;:&nbsp;{{item.invoice_no}}</b></td>
+                                                            <td ><b>INVOICE NO.</b></td>
+                                                            <td ><b>:&nbsp;&nbsp;{{item.invoice_no}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>DATE&nbsp;&nbsp;:&nbsp;{{item.invoice_date}}</b></td>
+                                                            <td><b>DATE</b></td>
+                                                            <td><b>:&nbsp;&nbsp;{{item.invoice_date}}</b></td>
                                                         </tr>
-                                                    </tbody>
+                                                   
+                                                </table>
+
+                                                <h4 class="text-center">ANTI-MOLD BAGS STATEMENT</h4>
+                                                <p class="text-center">TO WHOM MIGNT BE CONCERNED</p>
+
+                                                <br />
+                                                <p>
+                                                    WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVIESSE SPA
+                                                    AND/OR UPIM
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="row fixed-a4-height" >
+                                            <div class="col">
+                                                <h6>{{item.hr_unit_name }}</h6>
+                                                <p>{{item.hr_unit_address}}</p>
+                                                <br />
+                                                <br />
+
+                                                <table class="table table-borderless subject" style="width: 35%;" >
+                                                   
+                                                        <tr>
+                                                            <td ><b>INVOICE NO.</b></td>
+                                                            <td ><b>:&nbsp;&nbsp;{{item.invoice_no}}</b></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>DATE</b></td>
+                                                            <td><b>:&nbsp;&nbsp;{{item.invoice_date}}</b></td>
+                                                        </tr>
+                                                   
                                                 </table>
 
                                                 <h4 class="text-center">ANTI-MOLD BAGS STATEMENT</h4>

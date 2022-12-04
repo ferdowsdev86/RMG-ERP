@@ -319,7 +319,7 @@
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_date }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.vessel_sail }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>
@@ -340,8 +340,7 @@
                                         </td>
                                         <td rowspan="5" width="25%" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
-                                            <p style="margin:0;"><b>{{item.b_name}} {{item.destination}}</b></p>
-                                            <br>
+                                            <p style="margin:0;margin-bottom:5px;"><b>{{item.b_name}} {{item.destination}}</b></p>
                                             <p style="margin:0;">CARTON NO</p>
                                             <p style="margin:0;">GROSS WEIGHT</p>
                                             <p style="margin:0;">NET WEIGHT</p>
@@ -368,7 +367,7 @@
                                    </tr>
                                    <tr>
                                         <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Term</b></td>
-                                        <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ item.incoterm }}</td>
+                                        <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ item.incoterm }} {{ item.port_of_loading }}</td>
                                    </tr>
                                    <tr>
                                         <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Port Of Loading</b></td>
@@ -397,17 +396,20 @@
                                         </tr>
 
                                         <template v-for="(po,i) in item.packing_data">
-                                            <template v-for="(po_item,k) in po.list">
-                                                <tr :key="i+'_'+k">
-                                                    <td :rowspan="po.rowspan" v-if="k === 0">{{po.style}}</td>
-                                                    <td style="text-align:center;">{{po_item.description}}</td>
-                                                    <td style="text-align:center;" :rowspan="po.rowspan" v-if="k === 0">{{po.composition}}</td>
-                                                    <td style="text-align:right;">{{po_item.total_qty}} Pcs</td>
-                                                    <td style="text-align:right;">{{ item.currency_symbol }}{{number_format(po_item.unit_price)}}</td>
-                                                    <td style="text-align:right;">{{ item.currency_symbol }}{{number_format(po_item.value)}}</td>
-                                                </tr>
+                                            <template v-for="(po_item,j) in po.po_list">
+                                                <template v-for="(pitem,k) in po_item.list">
+                                                    <tr :key="i+'_'+j+'_'+k">
+                                                        <td :rowspan="po_item.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{po_item.style}}</td>
+                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.description}}</td>
+                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="po_item.rowspan" v-if="k === 0">{{po_item.composition}}</td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.qty}} Pcs</td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{ item.currency_symbol }}{{number_format(pitem.unit_price)}}</td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{ item.currency_symbol }}{{number_format(pitem.value)}}</td>
+                                                    </tr>
+                                                </template>
                                             </template>
                                         </template>
+
                                         <tr>
                                             <td></td>
                                             <td></td>
@@ -495,6 +497,70 @@
                                         <tr><td colspan="6" style="text-transform:uppercase;text-align: center;"><b>Total U.S. Dollars {{item.total_invoice_value_in_words}}</b></td></tr>
                                     </template>
 
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered custom-table c-table" width="100%" style="margin-top:20px !important;">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align:center;"><b>STYLE</b></td>
+                                        <td style="text-align:center;"><b>TOTAL QTY</b></td>
+                                        <td style="text-align:center;"><b>CTN QTY</b></td>
+                                        <td style="text-align:center;"><b>NET WT.</b></td>
+                                        <td style="text-align:center;"><b>GROSS WT.</b></td>
+                                        <td style="text-align:center;"><b>MEAS</b></td>
+                                    </tr>
+                                    <template v-for="(po,i) in item.packing_data">
+                                        <tr :key="i">
+                                            <td >{{po.po_no}}</td>
+                                            <td style="text-align:center;">{{po.qty}} Pcs</td>
+                                            <td style="text-align:center;">{{po.carton}} Ctn</td>
+                                            <td style="text-align:center;">{{parseFloat(po.net_weight).toFixed(2)}} Kgs</td>
+                                            <td style="text-align:center;">{{parseFloat(po.gross_weight).toFixed(2)}} Kgs</td>
+                                            <td style="text-align:center;">{{parseFloat(po.cbm).toFixed(2)}} CBM</td>
+                                        </tr>
+                                    </template>
+                                    <tr>
+                                        <td style="text-align:center;"><b>Total</b></td>
+                                        <td style="text-align:center;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td style="text-align:center;"><b>{{item.packing_carton}} Ctn</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} Kgs</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} Kgs</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-borderless custom-table" width="100%" style="margin-top:10px !important;">
+                                <tbody>
+                                    <tr>
+                                        <td width="20%"><b>Total Qty</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total Ctn</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{item.packing_carton}} CTN</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total Net Wt.</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total Gross Wt.</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total CBM</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">

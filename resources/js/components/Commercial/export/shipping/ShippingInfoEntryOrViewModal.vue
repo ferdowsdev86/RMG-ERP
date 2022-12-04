@@ -59,34 +59,38 @@
 
                                                 <tbody>
                                                     <tr>
-                                                        <th>Cus Noting</th>
-                                                        <td>{{ inputField.cus_noting }}</td>
-                                                        <th>Shipping Bill NO</th>
-                                                        <td>{{ inputField.shipping_bill_no }}</td>
-                                                        <th>Passbook Vol NO</th>
-                                                        <td>{{ inputField.passbook_vol_no }}</td>
-
-                                                    </tr>
-                                                    <tr>
-                                                        <th>Assessment Date</th>
-                                                        <td>{{ inputField.assessment_date }}</td>
-                                                        <th>Shipping Bill Date</th>
-                                                        <td>{{ inputField.shipping_bill_date }}</td>
-                                                        <th>Passbook Page NO</th>
-                                                        <td>{{ inputField.passbook_page_no }}</td>
-
-                                                    </tr>
-                                                    <tr>
+                                                        <th>Ex-Factory Date</th>
+                                                        <td>{{ inputField.ex_factory_date }}</td>
                                                         <th>Examin Date</th>
                                                         <td>{{ inputField.examine_date }}</td>
+                                                        <th>Passbook Vol NO</th>
+                                                        <td>{{ inputField.passbook_vol_no }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Shipping Bill NO</th>
+                                                        <td>{{ inputField.shipping_bill_no }}</td>
+                                                        <th>Exp Release Date</th>
+                                                        <td>{{ inputField.exp_release_date }}</td>
+                                                        <th>Passbook Page NO</th>
+                                                        <td>{{ inputField.passbook_page_no }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Shipping Bill Date</th>
+                                                        <td>{{ inputField.shipping_bill_date }}</td>
+
                                                         <th>Shipping Discount</th>
                                                         <td>{{ inputField.shipping_discount }}</td>
 
                                                     </tr>
                                                     <tr>
-                                                        <th>Exp Release Date</th>
-                                                        <td>{{ inputField.exp_release_date }}</td>
+                                                        <th>Cus Noting</th>
+                                                        <td>{{ inputField.cus_noting }}</td>
 
+
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Assessment Date</th>
+                                                        <td>{{ inputField.assessment_date }}</td>
                                                     </tr>
 
                                                 </tbody>
@@ -113,56 +117,62 @@
 
                                                     <tbody>
                                                         <tr>
-                                                            <th>Ex-Factory Date</th>
-                                                            <td>{{ inputField.ex_factory_date }}</td>
-                                                            <th>Voyage</th>
-                                                            <td>{{ inputField.voyage }}</td>
-                                                            <th>Staffing Dt.</th>
-                                                            <td>{{ inputField.staffing_dt }}</td>
-                                                            <th>Feeder Vessel</th>
-                                                            <td>{{ inputField.feeder_vessel != null ?
-                                                                    inputField.feeder_vessel.vessel_name : ""
-                                                            }}</td>
+                                                            <th>Forwarder Name</th>
+                                                            <td>{{ inputField.forwarder_name }}</td>
+                                                            <th>FCR Date</th>
+                                                            <td>{{ inputField.fcr_date }}</td>
+                                                            <th>Vessel Sail</th>
+                                                            <td>{{ inputField.vessel_sail }}</td>
+                                                            <th> Document sub. to buyer</th>
+                                                            <td>{{ resultData.value.doc_sub_buyer_date }}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>Shipping Company</th>
-                                                            <td>{{ inputField.shipping_co != null ?
-                                                                    inputField.shipping_co.short_name : ""
-                                                            }}</td>
-                                                            <th>Vessel Sail</th>
-                                                            <td>{{ inputField.vessel_sail }}</td>
+                                                            <td>
+                                                                {{
+                                                                        inputField.shipping_co != null ?
+                                                                            inputField.shipping_co.short_name : ""
+                                                                }}
+                                                            </td>
+                                                            <th>Vessel Berth</th>
+                                                            <td>{{ inputField.vsl_berth }}</td>
+                                                            <th>Freight Mode</th>
+                                                            <td>{{ inputField.feeder_mode }}</td>
+                                                            <th> IC Rec Date</th>
+                                                            <td>{{ resultData.value.lc_receive_date }}</td>
+                                                        </tr>
+                                                        <tr>
                                                             <th>Staffing Location</th>
                                                             <td>{{ inputField.staffing_location }}</td>
                                                             <th>B.L. No. of Forwarder</th>
                                                             <td>{{ inputField.bl_no }}</td>
+                                                            <th>Freight Amount</th>
+                                                            <td>{{ inputField.feeder_amount }}</td>
+                                                            <th>Payment sub. DT</th>
+                                                            <td>{{ resultData.value.payment_inv_sd_date }}</td>
                                                         </tr>
                                                         <tr>
-                                                            <th>Vessel Berth</th>
-                                                            <td>{{ inputField.vsl_berth }}</td>
-                                                            <th>FCR Date</th>
-                                                            <td>{{ inputField.fcr_date }}</td>
-                                                            <th>Forwarder Name</th>
-                                                            <td>{{ inputField.forwarder_name }}</td>
-                                                            <th>BL Release Date</th>
-                                                            <td>{{ inputField.bl_release_date }}</td>
+                                                            <th>Staffing Dt.</th>
+                                                            <td>{{ inputField.staffing_dt }}</td>
+                                                            <th>B.L. date of Forwarder</th>
+                                                            <td>{{ inputField.bl_date }}</td>
+                                                            <th>Insurance Amount</th>
+                                                            <td>{{ resultData.value.insurance_charge }}</td>
+                                                            <th>BL Surrender Date</th>
+                                                            <td>{{ inputField.bl_surrender_date }}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>FCR No.</th>
                                                             <td>{{ inputField.fcr_no }}</td>
-                                                            <th>Freight Mode</th>
-                                                            <td>{{ inputField.feeder_mode }}</td>
-                                                            <th>B.L. date of Forwarder</th>
-                                                            <td>{{ inputField.bl_date }}</td>
+                                                            <th>Feeder Vessel</th>
+                                                            <td>{{ resultData.value.feeder_vessel
+                                                            }}</td>
+                                                            <th>BL Release Date</th>
+                                                            <td>{{ inputField.bl_release_date }}</td>
                                                             <th>Eta. Feeder</th>
                                                             <td>{{ inputField.eta_feeder }}</td>
-
                                                         </tr>
                                                         <tr>
-
-                                                            <th>BL Surrender Date</th>
-                                                            <td>{{ inputField.bl_surrender_date }}</td>
-                                                            <th>Freight Amount</th>
-                                                            <td>{{ inputField.feeder_amount }}</td>
                                                             <th>Etd. Feeder</th>
                                                             <td>{{ inputField.etd_feeder }}</td>
                                                             <th>Feeder Voyage No</th>
@@ -198,8 +208,7 @@
                                                             }}
                                                             </td>
                                                             <th>Mother Vessel</th>
-                                                            <td>{{ inputField.mother_vessel != null ?
-                                                                    inputField.mother_vessel.vessel_name : ""
+                                                            <td>{{ resultData.value.mother_vessel
                                                             }}</td>
                                                             <th>Etd. Hub</th>
                                                             <td>{{ inputField.etd_hub }}</td>
@@ -247,9 +256,9 @@
                                                             <th scope="col">
                                                                 Container SL.
                                                             </th>
-                                                            <th scope="col">
+                                                            <!-- <th scope="col">
                                                                 Quantity
-                                                            </th>
+                                                            </th> -->
                                                         </tr>
                                                     </thead>
 
@@ -270,9 +279,9 @@
                                                                 {{ container_data.container_sl }}
 
                                                             </td>
-                                                            <td>
+                                                            <!-- <td>
                                                                 {{ container_data.container_qty }}
-                                                            </td>
+                                                            </td> -->
                                                         </tr>
                                                     </tbody>
                                                 </table>

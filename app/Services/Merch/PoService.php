@@ -1492,48 +1492,87 @@ class PoService
         }
     }
 
-    public function poOrcStore($ordId, $poNo, $poId)
+    public function poOrcStore($ordId, $poNo)
     {
-        $getPo = DB::table('mr_order_entry as a')
-            ->select('a.order_code as MBM_ORDER',
-                DB::raw("CONCAT(b.po_no,'-',DATE_FORMAT(b.po_ex_fty, '%Y%m%d')) as PO_CODE"), 'b.po_no as PO_NBR',
-                DB::raw('b.po_ex_fty as po_gdd'),
-                DB::raw('sum(b.po_qty) as QTY'))
-            ->Join('mr_purchase_order as b', 'a.order_id', '=', 'b.mr_order_entry_order_id')
-            ->where('a.order_id', $ordId)
-            ->where('b.po_no', $poNo)
-            ->groupBy(['mbm_order', 'po_code', 'po_no', 'po_ex_fty'])
-            ->get();
-        foreach ($getPo as $key => $po) {
-            $po->INPUTDT = date('Y-m-d');
-            $po = (array)$po;
-            dd($po);
-            // DB::connection('oracle')
-            // ->table('order_po_info')
-            // ->updateOrInsert(
-            //     [
-            //         'MBM_ORDER' => $po['MBM_ORDER'],
-            //         'PO_NBR' => $po['PO_NBR']
-            //     ],
-            //     $po
-            // );
+        try {
+            $color = material_color_by_id();
+            $getPoMaster = DB::table('mr_order_entry as a')
+                ->select('a.order_code as MBM_ORDER',
+                    DB::raw("CONCAT(b.po_no,'-',DATE_FORMAT(b.po_ex_fty, '%Y%m%d')) as PO_CODE"), 'b.po_no as PO_NBR',
+                    DB::raw('b.po_ex_fty as po_gdd'),
+                    DB::raw('sum(b.po_qty) as QTY'))
+                ->Join('mr_purchase_order as b', 'a.order_id', '=', 'b.mr_order_entry_order_id')
+                ->where('a.order_id', $ordId)
+                ->where('b.po_no', $poNo)
+                ->groupBy(['mbm_order', 'po_code', 'po_no', 'po_ex_fty'])
+                ->get();
+            $getPo = DB::table('mr_purchase_order')
+                ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id as COLOR_ID', 'po_qty as QTY')
+                ->where('po_no', $poNo)
+                ->get();
+            if(count($getPoMaster) == 0){
+                DB::table('error')->insert(['msg'=> 'Oracle po no found issue '.$poNo.' '.$e->getMessage()]);
+                return 'error';
+            }
+            foreach ($getPoMaster as $po_m) {
+                $po_m->INPUTDT = date('Y-m-d');
+                $po_m = (array)$po_m;
+                DB::connection('oracle')
+                ->table('order_po_info')
+                ->updateOrInsert(
+                    [
+                        'MBM_ORDER' => $po_m['MBM_ORDER'],
+                        'PO_NBR' => $po_m['PO_NBR']
+                    ],
+                    $po_m
+                );
+                foreach ($getPo as $po) {
+                    $po->COLOR_CODE = $color[$po->COLOR_ID]->clr_name;
+                    $po->MBM_ORDER = $po_m['MBM_ORDER'];
+                    $po->INPUTDT = $po_m['INPUTDT'];
+                    $po = (array)$po;
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->updateOrInsert(
+                        [
+                            'MBM_ORDER' => $po['MBM_ORDER'],
+                            'PO_CODE' => $po['PO_CODE']
+                        ],
+                        $po
+                    );
+                }
+            }
+
+            return "success";
+        } catch (\Exception $e) {
+            DB::table('error')->insert(['msg'=> 'Oracle po Create/Update issue '.$poNo.' '.$e->getMessage()]);
+            return 'error';
         }
-        dd($po);
-        $po = DB::connection('oracle')->table('order_po_info')
-        ->whereNotNull('mbm_order')
-        ->whereNotNull('po_code')
-        ->whereNotNull('inputdt')
-        ->orderBy('inputdt', 'desc')
-        ->first();
-        dd($po);
+        
     }
 
     public function poOrcMultiStore()
     {
         $unit = unit_by_id();
         try {
-            
-            // dd($d);
+            $getPurchase = DB::table('mr_purchase_order as p')
+                ->select('o.order_id', 'o.order_code', 'p.po_no', 'p.clr_id', )
+                ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                ->get();
+            $getOraPo = DB::connection('oracle')
+                ->table('order_po_info')
+                ->whereNotNull('PO_NBR')
+                ->get()
+                ->keyBy('po_nbr');
+            $d = [];
+            // dd($getPurchase[0], $getOraPo);
+            foreach ($getPurchase as $po) {
+                if(!isset($getOraPo[$po->po_no])){
+                    $d[] = $po;
+                    // $this->poOrcStore($po->order_id, $po->po_no);
+                }
+            }
+            dd($d);
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());

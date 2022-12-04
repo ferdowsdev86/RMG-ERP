@@ -1859,4 +1859,5 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 Route::get('hr/test-late-check', 'TestXYZController@testLate');
 Route::get('hr/test-nolate-check', 'TestXYZController@testNolate');
 Route::get('hr/test-othour-check', 'TestXYZController@testOtHourCheck');
+Route::get('hr/test-lefty-check', 'TestController@processLeftSalaryUnit');
 

@@ -40808,14 +40808,16 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     changeQty: function changeQty(key, items, req, itemSum) {
-      var item = items[key];
-
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      var item = items[key]; // console.log(item, items, req, itemSum)
 
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
+
+      if (parseFloat(item.booking_value) > parseFloat(item.req_value)) {
+        $.notify("The booking qty can't exceed the booking required qty!", 'error');
+        item.booking_qty = item.booking_max_qty;
+        item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
+      }
+
       var bookingQty = 0;
       $.each(items, function (index, val) {
         if (val.booking_qty !== '') {
@@ -41252,13 +41254,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     changeQty: function changeQty(key, items, req, itemSum) {
       var item = items[key];
+      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
 
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
+      if (parseFloat(item.booking_value) > parseFloat(item.req_value)) {
         $.notify("The booking qty can't exceed the booking required qty!", 'error');
         item.booking_qty = item.booking_max_qty;
+        item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       }
 
-      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
       $.each(items, function (index, val) {
         if (val.booking_qty !== '') {
@@ -172197,7 +172200,7 @@ var render = function render() {
 
               _vm.$set(item, "booking_unit_price", $event.target.value);
             }, function ($event) {
-              return _vm.changePrice(k, orderDeta.orderPo, _vm.summary.total_price, orderDeta);
+              return _vm.changePrice(k, orderDeta.orderPo, orderDeta.orderBom.total_price, orderDeta);
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
@@ -172428,7 +172431,7 @@ var render = function render() {
 
               _vm.$set(item, "booking_unit_price", $event.target.value);
             }, function ($event) {
-              return _vm.changePrice(k, orderDeta.poSize, _vm.summary.total_price, orderDeta);
+              return _vm.changePrice(k, orderDeta.poSize, orderDeta.orderBom.total_price, orderDeta);
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
@@ -173090,7 +173093,7 @@ var render = function render() {
 
               _vm.$set(item, "booking_unit_price", $event.target.value);
             }, function ($event) {
-              return _vm.changePrice(k, orderDeta.orderPo, _vm.summary.total_price, orderDeta);
+              return _vm.changePrice(k, orderDeta.orderPo, orderDeta.orderBom.total_price, orderDeta);
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
@@ -173318,7 +173321,7 @@ var render = function render() {
 
               _vm.$set(item, "booking_unit_price", $event.target.value);
             }, function ($event) {
-              return _vm.changePrice(k, orderDeta.poSize, _vm.summary.total_price, orderDeta);
+              return _vm.changePrice(k, orderDeta.poSize, orderDeta.orderBom.total_price, orderDeta);
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {

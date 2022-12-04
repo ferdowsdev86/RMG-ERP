@@ -27,7 +27,7 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>AZO FREE CERTIFICATE</b></h4>
-                                             
+
                                                 <br />
 
                                                 <table class="table table-borderless subject">
@@ -166,10 +166,9 @@
                                                 </table>
 
                                                 <br />
-                                                <p>
-                                                    <b>
-                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. ATLANTA TRADE CENTER HOUSE NO.1 (8TH & 9TH) FLOOR, ROAD NO.1/A SECTOR #4
-                                                        UTTARA, DHAKA-1230 BANGLADESH.
+                                                <p style="text-transform:uppercase;">
+                                                    <b style="text-transform:uppercase;">
+                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS {{item.destination}} SOURCING LTD. {{item.supplier_info}}.
                                                     </b>
                                                 </p>
                                                 <br />
@@ -197,7 +196,7 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
-                                             
+
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -225,10 +224,10 @@
                                                     </tbody>
                                                 </table>
                                                 <br />
-                                                <p>
-                                                    <b>
+                                                <p style="text-transform:uppercase;">
+                                                    <b style="text-transform:uppercase;">
                                                         WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING
-                                                        THE YARN FROM BADSHA SPINNINNG LTD. JAMIRDIA, VALUKA, MYMENSINGH, BANGLADESH
+                                                        THE YARN FROM {{item.supplier_info}}.
                                                     </b>
                                                 </p>
                                             </div>
@@ -242,7 +241,7 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
-                                              
+
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -271,10 +270,10 @@
                                                 </table>
 
                                                 <br />
-                                                <p>
-                                                    <b>
+                                                <p style="text-transform:uppercase;">
+                                                    <b style="text-transform:uppercase;">
                                                         WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO.{{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} USING THE FABRIC
-                                                        PRODUCED IN BANGLADESH AT FACTORY PIONNER DENIMS LTD. HORITOLA, SHAHPUR BAZAR, MADHABPUR, HOBIGONJ, BANGLADESH AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE:
+                                                        PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE:
                                                         {{item.invoice_date}}
                                                     </b>
                                                 </p>
@@ -525,6 +524,39 @@
                                                         <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="250" height="80" alt="No Image" />
                                                     </div>
                                                 </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row fixed-a4-height">
+                                            <div class="col">
+                                                <table class="table table-bordered table-sm">
+                                                    <thead>
+                                                        <th class="bg-primary text-center">SL</th>
+                                                        <th class="bg-primary text-center">Style</th>
+                                                        <th class="bg-primary text-center">Headline</th>
+                                                        <th class="bg-primary text-center">Description</th>
+                                                        <th class="bg-primary text-center">Files</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="item.packing_files.length">
+                                                            <tr>
+                                                                <td colspan="5" class="text-center text-danger">No Data Found</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr v-for="(file,i) in item.packing_files" :key="i">
+                                                                <td class="text-center">{{(i+1)}}</td>
+                                                                <td class="text-center">{{file.po_no}}</td>
+                                                                <td class="text-center">{{file.headline}}</td>
+                                                                <td class="text-left">{{file.description}}</td>
+                                                                <td class="text-center">
+                                                                    <a :href="image_src+file.file_url" download target="_blank" data-toggle="tooltip" data-placement="top" title="Download" class="btn btn-outline-primary btn-sm capitalize" data-original-title="Download"><i class="fa fa-file-pdf-o"></i></a>
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+
+                                                    </tbody>
+                                                </table>
                                             </div>
                                         </div>
                                     </div>

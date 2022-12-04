@@ -297,7 +297,7 @@ class OrderPoBookingController extends Controller
                     <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
                     </a>";
                 if($data->category == 'Greige' && $data->booking_ref_id == null){
-                $action_buttons .= "<a href=" . url('merch/order-assort-booking/' . $data->mr_booking_id) ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Create Assort Booking\">
+                $action_buttons .= "<a href=" . url('merch/order-assort-tracking/' . $data->mr_booking_id) ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Create Assort Booking\">
                     <center><i class=\"las la-shopping-cart icon-color-orderTOpo\"></i></center>
                     </a>";
                 }

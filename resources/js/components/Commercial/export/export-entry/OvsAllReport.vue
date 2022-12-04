@@ -21,32 +21,32 @@
 
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name }}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center">AZO FREE CERTIFICATE</h4>
-                                                <p id="dateCertificate">DATE: {{dateFormat()}}</p>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>AZO FREE CERTIFICATE</b></h4>
+                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
                                                 <br />
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INV NO. <b>{{item.invoice_no}}</b></td>
-                                                            <td>DATE: <b>{{item.invoice_date}}</b></td>
+                                                            <td><b>INV NO. {{item.invoice_no}}</b></td>
+                                                            <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
-                                                            <td>DATE: <b>{{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
+                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>QTY</td>
+                                                            <td><b>QTY</b></td>
                                                             <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>VALUE:</td>
+                                                            <td><b>VALUE:</b></td>
                                                             <td><b>${{item.total_invoice_value}}</b></td>
                                                         </tr>
                                                     </tbody>
@@ -54,46 +54,55 @@
 
                                                 <br />
                                                 <p>
-                                                    THIS IS TO CERTIFY THAT WE HAVE MANUFACTURE THE ABOVE ITEM AT OUR FACTORY AND HAVE BEEN USED "AZO FREE" DYESTUFFY DURING DYEING OF YERN AND CONFIRM THAT ALL THE GOODS TO BE DELIVERED
-                                                    AGAINST THE ABOVE MENTIONED L/C
+                                                    <b>
+                                                        THIS IS TO CERTIFY THAT WE HAVE MANUFACTURE THE ABOVE ITEM AT OUR FACTORY AND HAVE BEEN USED "AZO FREE" DYESTUFFY DURING DYEING OF YERN AND CONFIRM THAT ALL THE GOODS TO BE DELIVERED
+                                                        AGAINST THE ABOVE MENTIONED L/C
+                                                    </b>
                                                 </p>
+                                                <br />
+                                                <br />
+                                                <div class="row mt-5">
+                                                    <div class="col text-center">
+                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="350" height="120" alt="No Image" />
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name}}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center">BENEFICIARY'S STATEMENT</h4>
-                                                <p id="dateCertificate">DATE: 08-OCT-22</p>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S STATEMENT</b></h4>
+                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
                                                 <br />
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INV NO. <b>{{item.invoice_no}}</b></td>
-                                                            <td>DATE: <b>{{item.invoice_date}}</b></td>
+                                                            <td><b>INV NO. {{item.invoice_no}}</b></td>
+                                                            <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
-                                                            <td>DATE: <b>{{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
+                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
 
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                            <td v-if="(i==0)">STLYE NO.</td>
+                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
                                                             <td><b>{{po.style}}</b></td>
                                                         </tr>
 
                                                         <tr>
-                                                            <td>QTY</td>
+                                                            <td><b>QTY</b></td>
                                                             <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>REX REG. NO.:</td>
+                                                            <td><b>REX REG. NO.:</b></td>
                                                             <td><b>{{item.decleration_data.rex_no}}</b></td>
                                                         </tr>
                                                     </tbody>
@@ -101,48 +110,50 @@
 
                                                 <br />
                                                 <p>
-                                                    THIS IS TO CERTIFY THAT REX REG. NO. <b>{{item.decleration_data.rex_no}}</b> DATED <b>{{item.decleration_data.rex_date}}</b> FOR THE ITEM OF
-                                                    <b>{{item.po_garment_description.toString()}}</b>, CAT-<b>{{item.cat_no.toString()}}</b> HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
-                                                    REQUIREMENTS SPECIFIED FORTHOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
+                                                    <b>
+                                                        THIS IS TO CERTIFY THAT REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} FOR THE ITEM OF
+                                                        {{Object.values(item.po_garment_description).toString()}}, CAT-{{item.cat_no.toString()}} HAS BEEN ISSUED BY THE COMPETENT AUTHORITY IN BANGLADESH AND IT COMPLYES WITH THE ORIGIN
+                                                        REQUIREMENTS SPECIFIED FORTHOSE GOODS IN THE GSP CERTIFICATE FOR GOODS EXPORTED TO ITALY
+                                                    </b>
                                                 </p>
                                                 <br />
-                                                <p>WE DECLARE THE FULL VALIDITY OF THE ABOVE MENTIONED REX NUMBER AND THEREFORE THEY COULD BE USED FOR OBTAINING THE DUTY EXEMPTION DURING THE CLEARING OPERATIONS OF GOODS IN ITALY.</p>
+                                                <p><b>WE DECLARE THE FULL VALIDITY OF THE ABOVE MENTIONED REX NUMBER AND THEREFORE THEY COULD BE USED FOR OBTAINING THE DUTY EXEMPTION DURING THE CLEARING OPERATIONS OF GOODS IN ITALY.</b></p>
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name }}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center">BENEFICIARY'S CERTIFICATE</h4>
-                                                <p id="dateCertificate">DATE: 08-OCT-22</p>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
+                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
                                                 <br />
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INV NO. <b>{{item.invoice_no}}</b></td>
-                                                            <td>DATE: <b>{{item.invoice_date}}</b></td>
+                                                            <td><b>INV NO. {{item.invoice_no}}</b></td>
+                                                            <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
-                                                            <td>DATE: <b>{{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
+                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                            <td v-if="(i==0)">STLYE NO.</td>
+                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}&nbsp;&nbsp;{{po.style.substring(po.style.length - 2)}}</b></td>
+                                                            <td><b>{{po.style}}</b></td>
                                                         </tr>
 
                                                         <tr>
-                                                            <td>QTY</td>
+                                                            <td><b>QTY</b></td>
                                                             <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>VALUE.:</td>
+                                                            <td><b>VALUE.:</b></td>
                                                             <td><b>${{item.total_invoice_value}}</b></td>
                                                         </tr>
                                                     </tbody>
@@ -150,92 +161,98 @@
 
                                                 <br />
                                                 <p>
-                                                    WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. ATLANTA TRADE CENTER HOUSE NO.1 (8TH & 9TH) FLOOR, ROAD NO.1/A SECTOR #4 UTTARA,
-                                                    DHAKA-1230 BANGLADESH.
+                                                    <b>
+                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. ATLANTA TRADE CENTER HOUSE NO.1 (8TH & 9TH) FLOOR, ROAD NO.1/A SECTOR #4
+                                                        UTTARA, DHAKA-1230 BANGLADESH.
+                                                    </b>
                                                 </p>
                                                 <br />
                                                 <p>
-                                                    1.COMMERCIAL INVOICE <br />
-                                                    2.PACKING LIST <br />
-                                                    3.LOADING LIST <br />
-                                                    4.BILL OF LADING<br />
-                                                    5.PRODUCER CERTIFICATE<br />
-                                                    6.BENEFICIARY'S STATEMENT<br />
-                                                    7.BENEFICIARY'S CERTIFICATE <br />
-                                                    8.AZO FREE CERTIFICATE<br />
-                                                    9.WEIGHT/MEASURMENT<br />
-                                                    10.INSPECTION CERTIFICATE<br />
+                                                    <b>
+                                                        1.COMMERCIAL INVOICE <br />
+                                                        2.PACKING LIST <br />
+                                                        3.LOADING LIST <br />
+                                                        4.BILL OF LADING<br />
+                                                        5.PRODUCER CERTIFICATE<br />
+                                                        6.BENEFICIARY'S STATEMENT<br />
+                                                        7.BENEFICIARY'S CERTIFICATE <br />
+                                                        8.AZO FREE CERTIFICATE<br />
+                                                        9.WEIGHT/MEASURMENT LIST<br />
+                                                        10.INSPECTION CERTIFICATE<br />
+                                                    </b>
                                                 </p>
                                             </div>
                                         </div>
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name }}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center">BENEFICIARY'S CERTIFICATE</h4>
-                                                <p id="dateCertificate">DATE: 08-OCT-22</p>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
+                                                <p class="text-center"><b>DATE:{{currentDate()}}</b></p>
 
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INV NO. <b>{{item.invoice_no}}</b></td>
-                                                            <td>DATE: <b>{{item.invoice_date}}</b></td>
+                                                            <td><b>INV NO.{{item.invoice_no}}</b></td>
+                                                            <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
-                                                            <td>DATE: <b>{{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
+                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                            <td v-if="(i==0)">STLYE NO.</td>
+                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}&nbsp;&nbsp;{{po.style.substring(po.style.length - 2)}}</b></td>
+                                                            <td><b>{{po.style}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>QTY</td>
+                                                            <td><b>QTY</b></td>
                                                             <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                                 <br />
                                                 <p>
-                                                    WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. <b>{{item.decleration_data.rex_no}}</b> DATED <b>{{item.decleration_data.rex_date}}</b> MARKED IN INVOICE, WE HAVE PRODUCE IN
-                                                    BANGLADESH BRING THE YARN FROM BADSHA SPINNINNG LTD. JAMIRDIA, VALUKA, MYMENSINGH, BANGLADESH
+                                                    <b>
+                                                        WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING
+                                                        THE YARN FROM BADSHA SPINNINNG LTD. JAMIRDIA, VALUKA, MYMENSINGH, BANGLADESH
+                                                    </b>
                                                 </p>
                                             </div>
                                         </div>
 
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name }}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center">BENEFICIARY'S CERTIFICATE</h4>
-                                                <p id="dateCertificate">DATE: 08-OCT-22</p>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
+                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INV NO. <b>{{item.invoice_no}}</b></td>
-                                                            <td>DATE: <b>{{item.invoice_date}}</b></td>
+                                                            <td><b>INV NO. {{item.invoice_no}}</b></td>
+                                                            <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO. <b>{{item.lc_contract_no}}</b></td>
-                                                            <td>DATE: <b>{{item.contract_issue_date}}</b></td>
+                                                            <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
+                                                            <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                            <td v-if="(i==0)">STLYE NO.</td>
+                                                            <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}&nbsp;&nbsp;{{po.style.substring(po.style.length - 2)}}</b></td>
+                                                            <td><b>{{po.style}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>QTY</td>
+                                                            <td><b>QTY</b></td>
                                                             <td><b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                     </tbody>
@@ -243,49 +260,51 @@
 
                                                 <br />
                                                 <p>
-                                                    WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO. <b>{{item.decleration_data.rex_no}}</b> DATED <b>{{item.decleration_data.rex_date}}</b> USING
-                                                    THE FABRIC PRODUCED IN BANGLADESH AT FACTORY PIONNER DENIMS LTD. HORITOLA, SHAHPUR BAZAR, MADHABPUR, HOBIGONJ, BANGLADESH AFORESAID EXPORT L/C NO. <br />
-                                                    <b>{{item.lc_contract_no}}</b>. DATE: <b>{{item.invoice_date}}</b>
+                                                    <b>
+                                                        WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO.{{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} USING THE FABRIC
+                                                        PRODUCED IN BANGLADESH AT FACTORY PIONNER DENIMS LTD. HORITOLA, SHAHPUR BAZAR, MADHABPUR, HOBIGONJ, BANGLADESH AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE:
+                                                        {{item.invoice_date}}
+                                                    </b>
                                                 </p>
                                             </div>
                                         </div>
 
                                         <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name }}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center">PRODUCER CERTIFICATE</h4>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>PRODUCER CERTIFICATE</b></h4>
 
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td>INVOICE NO.</td>
+                                                            <td><b>INVOICE NO.</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.invoice_no}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>L/C NO.</td>
+                                                            <td><b>L/C NO.</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
                                                         </tr>
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
-                                                            <td v-if="(i==0)">STLYE NO.</td>
+                                                            <td v-if="(i==0)"><b> STLYE NO.</b></td>
                                                             <td v-else></td>
                                                             <td v-if="(i==0)">:&nbsp;&nbsp;<b>{{po.style}}</b></td>
                                                             <td v-else>&nbsp;&nbsp;&nbsp;<b>{{po.style}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>ITEM DESCRIPTION</td>
-                                                            <td><b>:&nbsp;&nbsp;{{item.po_garment_description.toString()}}</b></td>
+                                                            <td><b>ITEM DESCRIPTION</b></td>
+                                                            <td><b>:&nbsp;&nbsp;{{Object.values(item.po_garment_description).toString()}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>ITEM FABRICATION</td>
+                                                            <td><b>ITEM FABRICATION</b></td>
                                                             <td><b>:&nbsp;&nbsp;{{item.po_fabric_description.toString()}}</b></td>
                                                         </tr>
                                                         <tr>
-                                                            <td>Quantity</td>
+                                                            <td><b>QUANTITY</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.total_invoice_qty}}&nbsp;PCS</b></td>
                                                         </tr>
                                                     </tbody>
@@ -293,12 +312,14 @@
 
                                                 <br />
                                                 <p>
-                                                    THIS IS TO CERTIFY THAT WE HAVE PRODUCED THE ABOVE MENTIONED GOODS/ITEMS/ARTICALE IN OUR OWN FACTORY ESTABLISHED IN BANGLADESH BY USING BANGLADESH ORIGIN FABRICS/YARN UNDER THE ABOVE
-                                                    MENTION L/C. THE FINISED GOOD ARE BANGLADESH ORIGIN
+                                                    <b>
+                                                        THIS IS TO CERTIFY THAT WE HAVE PRODUCED THE ABOVE MENTIONED GOODS/ITEMS/ARTICALE IN OUR OWN FACTORY ESTABLISHED IN BANGLADESH BY USING BANGLADESH ORIGIN FABRICS/YARN UNDER THE ABOVE
+                                                        MENTION L/C. THE FINISED GOOD ARE BANGLADESH ORIGIN
+                                                    </b>
                                                 </p>
                                             </div>
                                         </div>
-                                        <div class="row fixed-a4-height" style="page-break-after: always;">
+                                        <!-- <div class="row fixed-a4-height" style="page-break-after: always;">
                                             <div class="col text-center">
                                                 <h3>{{item.hr_unit_name}}</h3>
                                                 <p>{{item.hr_unit_address}}</p>
@@ -421,12 +442,46 @@
                                                     </tbody>
                                                 </table>
                                             </div>
+                                        </div> -->
+                                        <div class="row fixed-a4-height" style="page-break-after: always;">
+                                            <div class="col">
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
+                                                <br />
+                                                <p style="margin: 0; font-weight: bold;" v-html="item.np_address"></p>
+
+                                                <h6 class="text-center"><b>STATEMENT OF ACCEPTANCE OF RESTRICTIONS</b></h6>
+                                                <h6 class="text-center"><b>ON THE USE OF CHEMICALS</b></h6>
+                                                <p class="text-center"><b>For textile, apparel, accessories and footwear</b></p>
+                                                <br />
+                                                <p>
+                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.lc_contract_no}}</b> DT: <b>{{item.contract_issue_date}}</b> and INVOLCE No. <b>{{item.invoice_no}}</b> in all
+                                                    their elements have been produced in compliance with the restrictions our <b>"CHEMICAL SAFETY REQUIREDMENTS"</b>
+                                                </p>
+                                                <br />
+                                                <p>We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle</p>
+                                                <br />
+                                                <p>
+                                                    You will be entitled to cancel your order or to sent back the already delivered goods in case there was some evidence that the goods contain the chemical substances over the allowed limit
+                                                    foreseen by our <b>"CHEMICAL SAFETY REQUIREDMENTS".</b>
+                                                </p>
+                                                <br />
+                                                <p>You will be entitled to obtain from us Test Reports issued by the official appointed institutes.</p>
+                                                <br />
+                                                <p>We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits</p>
+                                                <br />
+                                                <br />
+                                                <p style="text-decoration: underline;">{{currentDate()}}</p>
+                                                <p>DATE</p>
+                                                <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" />
+                                                <p style="text-decoration: overline; padding-top: 1px;">SIGNATURE</p>
+                                            </div>
                                         </div>
 
                                         <div class="row fixed-a4-height">
                                             <div class="col">
-                                                <h6>{{item.hr_unit_name }}</h6>
-                                                <p>{{item.hr_unit_address}}</p>
+                                                <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
+                                                <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
                                                 <br />
 
@@ -441,14 +496,23 @@
                                                     </tr>
                                                 </table>
 
-                                                <h4 class="text-center">ANTI-MOLD BAGS STATEMENT</h4>
-                                                <p class="text-center">TO WHOM MIGNT BE CONCERNED</p>
+                                                <h4 class="text-center" style="text-decoration: underline;"><b>ANTI-MOLD BAGS STATEMENT</b></h4>
+                                                <p class="text-center"><b>TO WHOM MIGNT BE CONCERNED</b></p>
 
                                                 <br />
                                                 <p>
-                                                    WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVIESSE SPA
-                                                    AND/OR UPIM
+                                                    <b>
+                                                        WE'D LIKE TO HEREBY DECLARE THAT WE ARE NOT ADDING ANY ANTI-MOLD BAGS (DIMETHYL-FUMARATE,SILICA GEL OR OTHER SIMILAR SUBSTANCES) TO THE GOODS WE ARE PRODUCING AND SHIPPING TO OVIESSE
+                                                        SPA AND/OR UPIM
+                                                    </b>
                                                 </p>
+                                                <br />
+                                                <br />
+                                                <div class="row mt-5">
+                                                    <div class="col text-center">
+                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="350" height="120" alt="No Image" />
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -458,7 +522,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
                     <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
                 </div>
             </div>
@@ -468,16 +532,17 @@
 
 <script>
     export default {
-        name: "antiMoldBagsStatement",
+        name: "ovsAllReport",
         data() {
             return {
                 image_src: "",
+
                 month: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
             };
         },
         props: ["item"],
         created() {
-            this.image_src = window.location.origin + this.item.hr_unit_logo;
+            this.image_src = window.location.origin;
         },
         computed: {
             totalPCS: function () {
@@ -514,6 +579,12 @@
             },
         },
         methods: {
+            currentDate() {
+                const current = new Date();
+                const date = `${current.getDate()}-${current.getMonth() + 1}-${current.getFullYear()}`;
+                return date;
+            },
+
             dateFormat(date = null) {
                 let formatedDate = "";
                 if (date) {

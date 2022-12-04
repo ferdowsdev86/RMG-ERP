@@ -2292,7 +2292,8 @@ class ExportEntryController extends Controller
 
             // $export->packing_data_report = $packing_data;
 
-            $packing_hs_code = collect($packing_list)->pluck('hs_code')->unique()->all();
+            $packing_hs_code = collect($packing_list)->pluck('hs_code')->filter()->unique()->all();
+           
 
             $export->packing_hs_code = count($packing_hs_code) > 0 ? rtrim(implode(", ", $packing_hs_code), ',') : "";
 
@@ -2329,6 +2330,7 @@ class ExportEntryController extends Controller
         }else{
             $export->packing_data = $packing_data;
             $export->packing_data_length = count($packing_data);
+           
         }
 
 
@@ -2357,7 +2359,7 @@ class ExportEntryController extends Controller
                     }
                     return $p;
                 });
-
+      
         $hs_code = collect($export_po)
             ->pluck('hs_code')
             ->unique()
@@ -2379,9 +2381,11 @@ class ExportEntryController extends Controller
             ->unique()
             ->filter()
             ->all();
-        $export->po_garment_description = $po_garment_description;
+        $export->po_garment_description = collect($packing_list)->pluck('description')->filter()->unique()->all();
+       
         $export->po_fabric_description = $po_fabric_description;
 
+      
         if($export->mr_buyer_b_id == 49 && $export->country_id == 155)
         {
             $hs_code = collect($export_po)->map(function($q){

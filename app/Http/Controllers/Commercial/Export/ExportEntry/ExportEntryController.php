@@ -2316,6 +2316,8 @@ class ExportEntryController extends Controller
         ->where('a.export_master_id', $id)
         ->get();
 
+        $po_ids = collect($exp_po)->pluck('po_id')->all();
+
         $export_child_po_ids = collect($exp_po)->pluck('id')->all();
 
         $packing_data = collect([]);
@@ -2329,9 +2331,17 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_purchase_order as d', 'a.po_id', '=', 'd.po_id')
             ->leftJoin('mbmcomm.export_child_po_info as c', 'a.export_child_po_info_id', '=', 'c.id')
             ->select('a.headline','a.description','d.po_no',DB::raw("CONCAT(d.po_no,' ',a.headline) as style"),'a.hs_code',
-            'a.total_qty','c.unit_price','c.fabric_description','c.garment_description','a.total_carton','a.net_weight','a.gross_weight','a.cbm')
+            'a.total_qty','c.unit_price','c.fabric_description','c.garment_description','a.total_carton','a.net_weight','a.gross_weight','a.cbm',
+            DB::raw("CASE WHEN a.headline = 'OVS-IT' THEN '0'
+            WHEN a.headline = 'OVS-W' THEN '1'
+            WHEN a.headline = 'OVS-C' THEN '2'
+            WHEN a.headline = 'OVS-EZ' THEN '3'
+            WHEN a.headline = 'OVS-ME' THEN '4'
+            WHEN a.headline = 'OVS-SA' THEN '5'
+            END AS headline_sorting"))
             ->whereIn('a.export_child_po_info_id',$export_child_po_ids)
-            ->groupBy('style')
+            ->orderBy('c.id','asc')
+            // ->groupBy('style')
             ->get();
 
             // $export->packing_data_report = $packing_data;
@@ -2343,6 +2353,16 @@ class ExportEntryController extends Controller
 
             if(!$packing_list->isEmpty())
             {
+                $packing_po_list  = collect($packing_list)->groupBy('po_no')->map(function($p){
+                    return collect($p)->sortBy('headline_sorting')->groupBy('style');
+                });
+                $po_list = [];
+                foreach ($packing_po_list as $value) {
+                    foreach ($value as $key => $item) {
+                        $po_list[] = $key;
+                    }
+                }
+               
                 $packing_data  = collect($packing_list)->groupBy('style')->map(function($p){
                     $packing_list = (object)[];
                     $packing_list->list = collect($p)->map(function($s){
@@ -2362,6 +2382,7 @@ class ExportEntryController extends Controller
                     return $packing_list;
                 })->values();
                 $export->packing_data = $packing_data;
+                $export->po_list = $po_list;
                 $export->packing_data_length = count($packing_data);
                 $export->packing_value = collect($packing_data)->sum('value');
                 $export->packing_carton = collect($packing_data)->sum('carton');
@@ -2374,6 +2395,7 @@ class ExportEntryController extends Controller
         }else{
             $export->packing_data = $packing_data;
             $export->packing_data_length = count($packing_data);
+            $export->po_list = [];
            
         }
 

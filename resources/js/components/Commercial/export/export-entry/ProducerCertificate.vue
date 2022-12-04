@@ -52,7 +52,9 @@
                                                         <tr v-for="(po,i) in item.packing_data" :key="i">
                                                           <td v-if="(i==0)">STLYE NO.</td>
                                                           <td v-else></td>
-                                                          <td><b>{{po.style}}</b></td>
+                                                          <td v-if="(i==0)">:&nbsp;&nbsp;<b>{{po.style}}</b></td>
+                                                          <td v-else>&nbsp;&nbsp;&nbsp;<b>{{po.style}}</b></td>
+                                                         
                                                         
                                                           </tr>
                                                         <tr>

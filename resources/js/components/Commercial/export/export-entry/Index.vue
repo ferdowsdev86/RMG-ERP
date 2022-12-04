@@ -105,7 +105,7 @@
                                                         "><i class="text-red fa fa-lock bigger-120"></i>
                                                         <span class="text-black">Lock</span>
                                                     </a>
-                                                    <a  v-if="item.b_id=='51'" type="button"
+                                                    <!-- <a  v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             viewAZOFreeCertificate(
@@ -185,7 +185,7 @@
                                                             )
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">STATEMENT OF ACCEPTANCE</span>
-                                                    </a>
+                                                    </a> -->
                                                     <a v-if="item.b_id=='51'" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="

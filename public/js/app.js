@@ -104100,7 +104100,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_name))])]), _vm._v(" "), _c("p", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.hr_unit_address))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(23), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0",
       "font-weight": "bold"
@@ -104108,19 +104108,19 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(_vm.item.np_address)
     }
-  }), _vm._v(" "), _vm._m(23), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.lc_contract_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.contract_issue_date)))]), _vm._v(" and INVOLCE No. "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all\n                                                their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }), _vm._v(" "), _vm._m(24), _vm._v(" "), _vm._m(25), _vm._v(" "), _vm._m(26), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We would like to hereby confirm that our products named as L/C No - "), _c("b", [_vm._v(_vm._s(_vm.item.lc_contract_no))]), _vm._v(" DT: "), _c("b", [_vm._v(_vm._s(_vm.dateFormat2(_vm.item.contract_issue_date)))]), _vm._v(" and INVOLCE No. "), _c("b", [_vm._v(_vm._s(_vm.item.invoice_no))]), _vm._v(" in all\n                                                their elements have been produced in compliance with the restrictions our "), _c("b", [_vm._v('"CHEMICAL SAFETY REQUIREDMENTS"')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle")]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("You will be entitled to obtain from us Test Reports issued by the official appointed institutes.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-decoration": "underline",
       width: "200px !important"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _vm._m(27), _vm._v(" "), _c("img", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.currentDate()))])]), _vm._v(" "), _vm._m(28), _vm._v(" "), _c("img", {
     attrs: {
       src: _vm.image_src + "/assets/commercial/images/signature/ovs-s.jpeg",
       width: "280",
       height: "90",
       alt: "No Image"
     }
-  }), _vm._v(" "), _vm._m(28)])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _vm._m(29)])]), _vm._v(" "), _c("div", {
     staticClass: "row fixed-a4-height"
   }, [_c("div", {
     staticClass: "col"
@@ -104133,7 +104133,7 @@ var render = function render() {
     staticStyle: {
       width: "35%"
     }
-  }, [_c("tr", [_vm._m(29), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(30), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_date))])])])]), _vm._v(" "), _vm._m(31), _vm._v(" "), _vm._m(32), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(33), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_c("tr", [_vm._m(30), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_no))])])]), _vm._v(" "), _c("tr", [_vm._m(31), _vm._v(" "), _c("td", [_c("b", [_vm._v(":  " + _vm._s(_vm.item.invoice_date))])])])]), _vm._v(" "), _vm._m(32), _vm._v(" "), _vm._m(33), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(34), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "row mt-5"
   }, [_c("div", {
     staticClass: "col text-center"
@@ -104150,7 +104150,7 @@ var render = function render() {
     staticClass: "col"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_vm._m(34), _vm._v(" "), _c("tbody", [_vm.item.packing_files.length ? [_vm._m(35)] : _vm._l(_vm.item.packing_files, function (file, i) {
+  }, [_vm._m(35), _vm._v(" "), _c("tbody", [_vm.item.packing_files.length ? [_vm._m(36)] : _vm._l(_vm.item.packing_files, function (file, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -104357,6 +104357,11 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
+  return _c("p", [_c("b", [_vm._v("TO")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("h6", {
     staticClass: "text-center"
   }, [_c("b", [_vm._v("STATEMENT OF ACCEPTANCE OF RESTRICTIONS")])]);
@@ -104383,7 +104388,11 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_c("b", [_vm._v("DATE")])]);
+  return _c("p", [_c("b", {
+    staticStyle: {
+      "padding-bottom": "5px !important"
+    }
+  }, [_vm._v("DATE")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -104391,7 +104400,7 @@ var staticRenderFns = [function () {
   return _c("p", {
     staticStyle: {
       "text-decoration": "overline",
-      "padding-top": "1px",
+      "padding-top": "5px !important",
       width: "200px !important"
     }
   }, [_c("b", [_vm._v("SIGNATURE")])]);

@@ -459,6 +459,7 @@
                                                 <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
                                                 <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
+                                                <p ><b>TO</b></p>
                                                 <p style="margin: 0; font-weight: bold;" v-html="item.np_address"></p>
 
                                                 <h6 class="text-center"><b>STATEMENT OF ACCEPTANCE OF RESTRICTIONS</b></h6>
@@ -483,9 +484,9 @@
                                                 <br />
                                                 <br />
                                                 <p style="text-decoration: underline; width:200px !important;"><b>{{currentDate()}}</b></p>
-                                                <p><b>DATE</b></p>
+                                                <p><b style="padding-bottom: 5px !important;">DATE</b></p>
                                                 <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" />
-                                                <p style="text-decoration: overline; padding-top: 1px; width:200px !important;"><b>SIGNATURE</b></p>
+                                                <p style="text-decoration: overline; padding-top: 5px !important; width:200px !important;"><b>SIGNATURE</b></p>
                                             </div>
                                         </div>
 

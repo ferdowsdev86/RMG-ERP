@@ -25,6 +25,7 @@
     .c-table td{
         font-size: 7pt !important;
         white-space:nowrap;
+        padding: 5px;
     }
     .pt-6{
         font-size: 7pt !important;
@@ -33,5 +34,5 @@
 
 @page{
     size: auto;
-    margin: 5mm;
+    margin: 10mm;
 }

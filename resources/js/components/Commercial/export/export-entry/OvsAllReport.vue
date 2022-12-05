@@ -528,9 +528,9 @@
                                             </div>
                                         </div>
 
-                                        <div class="row fixed-a4-height">
+                                        <div class="row fixed-a4-height hidden-print">
                                             <div class="col">
-                                                <table class="table table-bordered table-sm">
+                                                <table class="table table-striped table-bordered table-head download-table table-sm">
                                                     <thead>
                                                         <th class="bg-primary text-center">SL</th>
                                                         <th class="bg-primary text-center">Style</th>
@@ -539,7 +539,7 @@
                                                         <th class="bg-primary text-center">Files</th>
                                                     </thead>
                                                     <tbody>
-                                                        <template v-if="item.packing_files.length">
+                                                        <template v-if="(parseInt(item.packing_files_length) === 0)">
                                                             <tr>
                                                                 <td colspan="5" class="text-center text-danger">No Data Found</td>
                                                             </tr>
@@ -712,5 +712,11 @@
     }
     table.subject td {
         padding: 0px !important;
+    }
+    .download-table td {
+        border:1px solid #dee2e6 !important;
+    }
+    .download-table th{
+        color:white !important;
     }
 </style>

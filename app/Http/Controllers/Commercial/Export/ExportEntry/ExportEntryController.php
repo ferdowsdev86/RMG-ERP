@@ -2533,6 +2533,7 @@ class ExportEntryController extends Controller
         ->whereIn('export_child_po_info_id', $export_child_po_ids)
         ->select('d.po_no','a.headline','description','file_url')
         ->get();
+        $export->packing_files_length = count($export->packing_files);
         return response()->json($export);
 
     }

@@ -104145,12 +104145,12 @@ var render = function render() {
       alt: "No Image"
     }
   })])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row fixed-a4-height"
+    staticClass: "row fixed-a4-height hidden-print"
   }, [_c("div", {
     staticClass: "col"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm"
-  }, [_vm._m(35), _vm._v(" "), _c("tbody", [_vm.item.packing_files.length ? [_vm._m(36)] : _vm._l(_vm.item.packing_files, function (file, i) {
+    staticClass: "table table-striped table-bordered table-head download-table table-sm"
+  }, [_vm._m(35), _vm._v(" "), _c("tbody", [parseInt(_vm.item.packing_files_length) === 0 ? [_vm._m(36)] : _vm._l(_vm.item.packing_files, function (file, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -105359,7 +105359,7 @@ var render = function render() {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_contract_type === "Contract" ? "Contract No." : "L/C No."))])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.lc_contract_type === "Contract" ? "Contract Number" : "L/C Number"))])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left",
       "border-bottom": "0px",
@@ -105652,7 +105652,7 @@ var render = function render() {
             paddingTop: "10px",
             paddingBottom: "10px"
           }
-        }, [_vm._v(_vm._s(pitem.qty) + " Pcs")]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v(_vm._s(pitem.qty) + " Pcs")])]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           },
@@ -105663,7 +105663,7 @@ var render = function render() {
             paddingTop: "10px",
             paddingBottom: "10px"
           }
-        }, [_vm._v(_vm._s(_vm.item.currency_symbol) + _vm._s(_vm.number_format(pitem.unit_price)))]), _vm._v(" "), _c("td", {
+        }, [_c("b", [_vm._v(_vm._s(_vm.item.currency_symbol) + _vm._s(_vm.number_format(pitem.unit_price)))])]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           },
@@ -105674,7 +105674,7 @@ var render = function render() {
             paddingTop: "10px",
             paddingBottom: "10px"
           }
-        }, [_vm._v(_vm._s(_vm.item.currency_symbol) + _vm._s(_vm.number_format(pitem.value)))])])];
+        }, [_c("b", [_vm._v(_vm._s(_vm.item.currency_symbol) + _vm._s(_vm.number_format(pitem.value)))])])])];
       })];
     })];
   }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
@@ -105775,19 +105775,19 @@ var render = function render() {
       staticStyle: {
         "text-align": "right"
       }
-    }, [_vm._v(_vm._s(parseInt(po.inv_qty)) + " Pcs")]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseInt(po.inv_qty)) + " Pcs")])]), _vm._v(" "), _c("td", {
       staticClass: "pt-6",
       staticStyle: {
         "text-align": "right",
         "padding-right": "3px"
       }
-    }, [_vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(po.unit_price).toFixed(2)))]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(po.unit_price).toFixed(2)))])]), _vm._v(" "), _c("td", {
       staticClass: "pt-6",
       staticStyle: {
         "text-align": "right",
         "padding-right": "3px"
       }
-    }, [_vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(po.value).toFixed(2)))])]);
+    }, [_c("b", [_vm._v(_vm._s(_vm.item.currency_symbol) + " " + _vm._s(parseFloat(po.value).toFixed(2)))])])]);
   }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "left"
@@ -105851,27 +105851,27 @@ var render = function render() {
   }, [_c("tbody", [_vm._m(62), _vm._v(" "), _vm._l(_vm.item.packing_data, function (po, i) {
     return [_c("tr", {
       key: i
-    }, [_c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_c("b", [_vm._v(_vm._s(po.po_no))])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(po.qty) + " Pcs")]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(po.qty) + " Pcs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(po.carton) + " Ctn")]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(po.carton) + " Ctn")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(parseFloat(po.net_weight).toFixed(2)) + " Kgs")]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(po.net_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(parseFloat(po.gross_weight).toFixed(2)) + " Kgs")]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(po.gross_weight).toFixed(2)) + " Kgs")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(parseFloat(po.cbm).toFixed(2)) + " CBM")])])];
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(po.cbm).toFixed(2)) + " CBM")])])])];
   }), _vm._v(" "), _c("tr", [_vm._m(63), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
@@ -105973,7 +105973,7 @@ var render = function render() {
     attrs: {
       colspan: "6"
     }
-  }, [parseInt(_vm.item.hr_unit_id) === 2 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" dt. ' + _vm._s(_vm.item.decleration_data.rex_date) + ' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code) + "\n                                          ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 1 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code) + "\n                                          ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 3 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :")]), _c("br"), _vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code) + "\n                                          ")]) : _vm._e()])]) : _vm._e()])])]) : _c("div", {
+  }, [parseInt(_vm.item.hr_unit_id) === 2 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :"), _c("br"), _vm._v('The Exporter "Cutting Edge Industries Ltd." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" dt. ' + _vm._s(_vm.item.decleration_data.rex_date) + ' of the products covered by\n                                              this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according\n                                              to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code))])]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 1 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :"), _c("br"), _vm._v('The Exporter "MBM GARMENTS LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union\n                                              and that the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code))])]) : _vm._e(), _vm._v(" "), parseInt(_vm.item.hr_unit_id) === 3 ? _c("p", [_c("b", [_vm._v("REX DECLARATION :"), _c("br"), _vm._v('The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "' + _vm._s(_vm.item.decleration_data.rex_no) + '" of the products covered by this documents declares that, except where otherwise clearly\n                                              indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that\n                                              the origin criterion in "W" ' + _vm._s(_vm.item.packing_hs_code ? _vm.item.packing_hs_code : _vm.item.hs_code))])]) : _vm._e()])]) : _vm._e()])])]) : _c("div", {
     staticStyle: {
       width: "100%"
     },
@@ -107409,7 +107409,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "25%"
     }
-  }, [_c("b", [_vm._v("Invoice No.")])]);
+  }, [_c("b", [_vm._v("Invoice Number")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -112911,7 +112911,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-md-12 px-0"
   }, [_c("table", {
-    staticClass: "table table-bordered table-sm"
+    staticClass: "table table-bordered table-sm c-table"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [!_vm.tableData.length ? [_vm._m(2)] : _vm._e(), _vm._v(" "), _vm.tableData.length ? _vm._l(_vm.tableData, function (item, i) {
     return _c("tr", {
       key: i
@@ -112948,6 +112948,10 @@ var render = function render() {
     })])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(item.unit) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(item.file_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                            " + _vm._s(item.sales_contract_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(item.order_no) + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -113110,6 +113114,10 @@ var staticRenderFns = [function () {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("\n                                        unit\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("\n                                        File No.\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("\n                                        Sales Contract No.\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("\n                                        order no\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("\n                                        buyer\n                                    ")]), _vm._v(" "), _c("th", {
@@ -113148,7 +113156,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
-      colspan: "18"
+      colspan: "20"
     }
   }, [_vm._v("\n                                            No Records\n                                        ")])]);
 }];
@@ -274863,7 +274871,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.p[data-v-a692d124] {\n    text-align: justify !important;\n}\n.bt-1[data-v-a692d124] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-a692d124] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-a692d124] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-a692d124] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-a692d124] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-a692d124] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-a692d124] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-a692d124] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-a692d124] {\n    font-size: 12px;\n}\ntable.subject td[data-v-a692d124] {\n    padding: 0px !important;\n}\n", ""]);
+exports.push([module.i, "\n.p[data-v-a692d124] {\n    text-align: justify !important;\n}\n.bt-1[data-v-a692d124] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-a692d124] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-a692d124] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-a692d124] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-a692d124] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-a692d124] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-a692d124] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-a692d124] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-a692d124] {\n    font-size: 12px;\n}\ntable.subject td[data-v-a692d124] {\n    padding: 0px !important;\n}\n.download-table td[data-v-a692d124] {\n    border:1px solid #dee2e6 !important;\n}\n.download-table th[data-v-a692d124]{\n    color:white !important;\n}\n", ""]);
 
 // exports
 
@@ -274996,7 +275004,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.form-control[data-v-77a0b2fa] {\r\n    height: 40px !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.form-control[data-v-77a0b2fa] {\n    height: 40px !important;\n}\n.c-table td[data-v-77a0b2fa]{\n    white-space:nowrap;\n}\n", ""]);
 
 // exports
 

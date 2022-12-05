@@ -99,7 +99,7 @@
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize"
-                                    id="modal-title-common"> Choose Booking Item </h5>
+                                    id="modal-title-common"> Choose Tracking Item </h5>
                             </div>
                             <div class="col-md-5 d-flex justify-content-end">
                                 <div class="icon-input">

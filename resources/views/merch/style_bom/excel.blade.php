@@ -84,7 +84,11 @@
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Consumption</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Extra (%)</th>
                                             <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Extra Qty</th>
-                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Total</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Total Consumption</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Unit Price</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Total<br>Price</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Required<br>Qty</th>
+                                            <th style="font-weight: bold; font-size:11px; border:1px solid black; background:#d9d9d9;">Total<br>Value</th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -98,7 +102,17 @@
                                         <?php }else{ ?> 
                                             @foreach ($styleCatMcats as $catwise)
                                                 @foreach ($catwise->categories as  $item)
+                                                  @php
+                                                  $netFab = 0;
+                                                  @endphp
                                                     @foreach ($item->items as $key => $styleCatMcat)
+                                             
+                                                     @php
+                                                    $thisUnit = $styleCatMcat->precost_unit_price;
+                                                    $thisTotal = ($thisUnit + $thisUnit * ($styleCatMcat->extra_percent / 100)) * $styleCatMcat->consumption;
+                                                    $netFab = $netFab + $thisTotal;
+                                                     @endphp
+                                                    
                                                         <tr>
                                                             @if ($loop->parent->index == 0)
                                                             <td rowspan="{{$catwise->catRowSpan}}" style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->mcat_name}}</td>
@@ -112,16 +126,18 @@
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->art_name}}</td>
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->clr_name}}</td>
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->size}}</td>
-                                                            
-                                                            
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->thread_brand}}</td>
                                                             
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->uom}}</td>
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->consumption}}</td>
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $styleCatMcat->extra_percent}}</td>
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?></td>
-                                                        
                                                             <td style="font-weight: bold; font-size:11px; border:1px solid black;"><?= $styleCatMcat->extra_percent != 0 ? (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100) + $styleCatMcat->consumption: 0  ?></td> 
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ $thisUnit }}</td>
+                                                            <td style="font-weight: bold; font-size:11px; border:1px solid black;">{{ round($thisTotal,4) }}</td>
+                                                            <td  style="font-weight: bold; font-size:11px; border:1px solid black;"> </td>
+                                                            <td  style="font-weight: bold; font-size:11px; border:1px solid black;"> {{-- $poCatMcat['precost_value'] --}}</td>
+
                                                         </tr>
                                                     @endforeach
                                                 @endforeach

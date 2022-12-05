@@ -443,7 +443,7 @@ class BOMController extends Controller
 
             $styleImages = [];
             //dd($request->costingExport);
-
+        
             if (isset($request->export)) {
                 $filename = 'Style-Bom';
                 $filename .= '.xlsx';

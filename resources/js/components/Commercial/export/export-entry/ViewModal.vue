@@ -285,7 +285,7 @@
                                                     {{ item.hr_unit_telephone }}
                                             </p>
                                         </td>
-                                        <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Invoice Number</b></td>
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_no }}</b></td>
                                     </tr>
                                     <tr>
@@ -293,14 +293,13 @@
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
+                                        <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract Number':'L/C Number' }}</b></td>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.lc_contract_no }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
                                         <td width="25%" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.contract_issue_date }}</b></td>
                                     </tr>
-
                                     <tr>
                                         <td colspan="2" rowspan="5" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">For Accounts & Risk Of:</b></p>
@@ -319,7 +318,7 @@
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_date }}</b></td>
+                                        <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.vessel_sail }}</b></td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Vessel No.</b></td>
@@ -340,8 +339,7 @@
                                         </td>
                                         <td rowspan="5" width="25%" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
-                                            <p style="margin:0;"><b>{{item.b_name}} {{item.destination}}</b></p>
-                                            <br>
+                                            <p style="margin:0;margin-bottom:5px;"><b>{{item.b_name}} {{item.destination}}</b></p>
                                             <p style="margin:0;">CARTON NO</p>
                                             <p style="margin:0;">GROSS WEIGHT</p>
                                             <p style="margin:0;">NET WEIGHT</p>
@@ -368,7 +366,7 @@
                                    </tr>
                                    <tr>
                                         <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Term</b></td>
-                                        <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ item.incoterm }}</td>
+                                        <td width="30%" style="text-align:left;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: </b>{{ item.incoterm }} {{ item.port_of_loading }}</td>
                                    </tr>
                                    <tr>
                                         <td width="20%" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Port Of Loading</b></td>
@@ -397,17 +395,20 @@
                                         </tr>
 
                                         <template v-for="(po,i) in item.packing_data">
-                                            <template v-for="(po_item,k) in po.list">
-                                                <tr :key="i+'_'+k">
-                                                    <td :rowspan="po.rowspan" v-if="k === 0">{{po.style}}</td>
-                                                    <td style="text-align:center;">{{po_item.description}}</td>
-                                                    <td style="text-align:center;" :rowspan="po.rowspan" v-if="k === 0">{{po.composition}}</td>
-                                                    <td style="text-align:right;">{{po_item.total_qty}} Pcs</td>
-                                                    <td style="text-align:right;">{{ item.currency_symbol }}{{number_format(po_item.unit_price)}}</td>
-                                                    <td style="text-align:right;">{{ item.currency_symbol }}{{number_format(po_item.value)}}</td>
-                                                </tr>
+                                            <template v-for="(po_item,j) in po.po_list">
+                                                <template v-for="(pitem,k) in po_item.list">
+                                                    <tr :key="i+'_'+j+'_'+k">
+                                                        <td :rowspan="po_item.rowspan" v-if="k === 0" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{po_item.style}}</td>
+                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}">{{pitem.description}}</td>
+                                                        <td style="text-align:center;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}" :rowspan="po_item.rowspan" v-if="k === 0">{{po_item.composition}}</td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{pitem.qty}} Pcs</b></td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.unit_price)}}</b></td>
+                                                        <td style="text-align:right;" :style="item.packing_data_rowspan > 6 ? {paddingTop:'5px',paddingBottom:'5px'} : {paddingTop:'10px',paddingBottom:'10px'}"><b>{{ item.currency_symbol }}{{number_format(pitem.value)}}</b></td>
+                                                    </tr>
+                                                </template>
                                             </template>
                                         </template>
+
                                         <tr>
                                             <td></td>
                                             <td></td>
@@ -458,9 +459,9 @@
                                             <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
                                             <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6"></td>
                                             <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
-                                            <td style="text-align:right;" class="pt-6">{{ parseInt(po.inv_qty) }} Pcs</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                            <td style="text-align:right;" class="pt-6"><b>{{ parseInt(po.inv_qty) }} Pcs</b></td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6"><b>{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</b></td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6"><b>{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</b></td>
                                         </tr>
                                         <tr>
                                             <td></td>
@@ -497,24 +498,88 @@
 
                                 </tbody>
                             </table>
+                            <table class="table table-bordered custom-table c-table" width="100%" style="margin-top:20px !important;">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align:center;"><b>STYLE</b></td>
+                                        <td style="text-align:center;"><b>TOTAL QTY</b></td>
+                                        <td style="text-align:center;"><b>CTN QTY</b></td>
+                                        <td style="text-align:center;"><b>NET WT.</b></td>
+                                        <td style="text-align:center;"><b>GROSS WT.</b></td>
+                                        <td style="text-align:center;"><b>MEAS</b></td>
+                                    </tr>
+                                    <template v-for="(po,i) in item.packing_data">
+                                        <tr :key="i">
+                                            <td ><b>{{po.po_no}}</b></td>
+                                            <td style="text-align:center;"><b>{{po.qty}} Pcs</b></td>
+                                            <td style="text-align:center;"><b>{{po.carton}} Ctn</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(po.net_weight).toFixed(2)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(po.gross_weight).toFixed(2)}} Kgs</b></td>
+                                            <td style="text-align:center;"><b>{{parseFloat(po.cbm).toFixed(2)}} CBM</b></td>
+                                        </tr>
+                                    </template>
+                                    <tr>
+                                        <td style="text-align:center;"><b>Total</b></td>
+                                        <td style="text-align:center;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td style="text-align:center;"><b>{{item.packing_carton}} Ctn</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} Kgs</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} Kgs</b></td>
+                                        <td style="text-align:center;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-borderless custom-table" width="100%" style="margin-top:10px !important;">
+                                <tbody>
+                                    <tr>
+                                        <td width="20%"><b>Total Qty</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{item.packing_qty}} Pcs</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total Ctn</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{item.packing_carton}} CTN</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total Net Wt.</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_net_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total Gross Wt.</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_gross_weight).toFixed(2)}} KGS</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                    <tr>
+                                        <td width="20%"><b>Total CBM</b></td>
+                                        <td width="2%"><b>:</b></td>
+                                        <td width="20%" style="text-align:right;"><b>{{parseFloat(item.packing_cbm).toFixed(2)}} CBM</b></td>
+                                        <td width="78%"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
                             <table class="table table-bordered custom-table" width="100%" style="margin-top:10px !important;">
                                 <tbody>
                                     <tr v-if="item.decleration">
                                         <td colspan="6" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
-                                                <b>REX DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                                                <b>REX DECLARATION :<br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
-                                                <b>REX DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
+                                                <b>REX DECLARATION :<br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}
+                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
-                                                <b>REX DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
+                                                <b>REX DECLARATION :<br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}
+                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}</b>
                                             </p>
                                         </td>
                                     </tr>

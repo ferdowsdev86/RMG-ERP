@@ -518,10 +518,10 @@
                            <i class="fa fa-print"></i>
                         </button>
                         &nbsp;
-                        <a class="btn btn-sm btn-info hidden-print" href="/merch/order/costingSingleview/{{ $order->order_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
-                          <i class="fa fa-file-excel-o"></i> Excel
+                        <a class="btn btn-sm btn-info hidden-print" href="/merch/order/costingSingleview/{{ $order->order_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;" target="_blank">
+                          <i class="fa fa-file-excel-o"></i>
                         </a>
-                        <a class="btn btn-sm btn-info hidden-print" href="/merch/orders/costingView/{{ $order->order_id }}/pdf" data-toggle="tooltip" data-placement="top" title="" data-original-title="PDF Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
+                        <a class="btn btn-sm btn-danger hidden-print" href="/merch/orders/costingView/{{ $order->order_id }}/pdf" data-toggle="tooltip" data-placement="top" title="" data-original-title="PDF Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
                           <i class="fa fa-file-pdf-o"></i>
                         </a>
                     </li>
@@ -732,7 +732,7 @@
                                                                     <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}
                                                                         </td>
                                                                     <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
-
+ 
                                                                 </tr>
                                                             @endforeach
                                                             <tr>

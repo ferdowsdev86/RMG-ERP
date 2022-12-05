@@ -129,14 +129,19 @@
                                     {{ resultData.master_data.contact }}
                                 </td>
                                 <td>
-                                    Vechicle No :
-                                    {{ resultData.master_data.vehicle_no }}
+                                    Transport In Date :
+                                    {{ resultData.master_data.transport_in_date }}
                                 </td>
+
                             </tr>
                             <tr>
-                                <td colspan="3">
+                                <td colspan="2">
                                     Destination :
                                     {{ resultData.master_data.destination }}
+                                </td>
+                                <td>
+                                    Vechicle No :
+                                    {{ resultData.master_data.vehicle_no }}
                                 </td>
                             </tr>
                         </table>
@@ -324,7 +329,7 @@
                                     <td>Authorised By</td>
                                 </tr>
                             </table>
-                           
+
                         </div>
                     </div>
                 </div>

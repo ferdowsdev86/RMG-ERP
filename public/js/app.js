@@ -55865,6 +55865,22 @@ __webpack_require__.r(__webpack_exports__);
       })["finally"](function () {
         // loading(false);
       });
+    },
+    get_size_from_sample: function get_size_from_sample(details) {
+      if (details.sample_id) {
+        axios.get("/merch/getSampleWiseSizeData", {
+          params: {
+            dtls: details
+          }
+        }).then(function (response) {
+          Object.values(details.orderDetails).forEach(function (val) {
+            val.poSize = response.data;
+            console.log(response);
+            // console.log(response.data);
+          });
+        });
+      }
+      // details.sample_id = '99';
     }
   },
   mounted: function mounted() {
@@ -59313,7 +59329,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     this.resultData = [];
     axios.get("/production/challan/list/" + this.challan_id + "/edit").then(function (response) {
       if (response.data.type === "success") {
-        var _master_data$hr_unit_, _master_data$b_name, _master_data$challan_, _master_data$challan_2, _master_data$ship_mod, _parseInt, _master_data$licence_, _master_data$lock_no, _master_data$transpor, _master_data$driver_n, _master_data$contact, _master_data$destinat, _master_data$vehicle_;
+        var _master_data$hr_unit_, _master_data$b_name, _master_data$challan_, _master_data$challan_2, _master_data$ship_mod, _parseInt, _master_data$licence_, _master_data$lock_no, _master_data$transpor, _master_data$driver_n, _master_data$contact, _master_data$transpor2, _master_data$destinat, _master_data$vehicle_;
         _this.resultData = response.data;
 
         // this.challan_id = this.resultData.challan_id;
@@ -59334,6 +59350,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         _this.inputField.transport_name = (_master_data$transpor = master_data.transport_name) !== null && _master_data$transpor !== void 0 ? _master_data$transpor : null;
         _this.inputField.driver_name = (_master_data$driver_n = master_data.driver_name) !== null && _master_data$driver_n !== void 0 ? _master_data$driver_n : null;
         _this.inputField.contact = (_master_data$contact = master_data.contact) !== null && _master_data$contact !== void 0 ? _master_data$contact : null;
+        _this.inputField.transport_in_date = (_master_data$transpor2 = master_data.transport_in_date) !== null && _master_data$transpor2 !== void 0 ? _master_data$transpor2 : null;
         _this.inputField.destination = (_master_data$destinat = master_data.destination) !== null && _master_data$destinat !== void 0 ? _master_data$destinat : null;
         _this.inputField.vehicle_no = (_master_data$vehicle_ = master_data.vehicle_no) !== null && _master_data$vehicle_ !== void 0 ? _master_data$vehicle_ : null;
         _this.order = _this.resultData.po_order;
@@ -204623,7 +204640,7 @@ var render = function render() {
         attrs: {
           "for": "order-no"
         }
-      }, [_vm._v("Order No")])]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Order No")])]), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("div", {
         staticClass: "form-group has-float-label select-search-group"
       }, [_c("v-select", {
         attrs: {
@@ -204634,6 +204651,11 @@ var render = function render() {
             return sample.id;
           },
           placeholder: "Type To Search Sample ..."
+        },
+        on: {
+          input: function input($event) {
+            return _vm.get_size_from_sample(details);
+          }
         },
         model: {
           value: details.sample_id,
@@ -204648,7 +204670,7 @@ var render = function render() {
         attrs: {
           "for": "sample"
         }
-      }, [_vm._v("Sample")])], 1)]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Sample")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -208179,7 +208201,7 @@ var staticRenderFns = [function () {
     attrs: {
       id: "modal-title-common"
     }
-  }, [_vm._v(" Choose Booking Item ")])]);
+  }, [_vm._v(" Choose Tracking Item ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -213249,7 +213271,36 @@ var render = function render() {
     attrs: {
       "for": "contact"
     }
-  }, [_vm._v("Contact")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Contact")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.transport_in_date,
+      expression: "inputField.transport_in_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "transport_in_date",
+      autocomplete: "off",
+      placeholder: "Enter Date"
+    },
+    domProps: {
+      value: _vm.inputField.transport_in_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "transport_in_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "transport_in_date"
+    }
+  }, [_vm._v("Transport In Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -213389,7 +213440,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.shift_qty,
-        expression: "\n                                                            order_item.shift_qty\n                                                        "
+        expression: "\n                                                        order_item.shift_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213431,7 +213482,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "shift_uom_id", $$v);
         },
-        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+        expression: "order_item.shift_uom_id"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -213440,7 +213491,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.carton_qty,
-        expression: "\n                                                            order_item.carton_qty\n                                                        "
+        expression: "\n                                                        order_item.carton_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213482,7 +213533,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "uom", $$v);
         },
-        expression: "\n                                                            order_item.uom\n                                                        "
+        expression: "\n                                                        order_item.uom\n                                                    "
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -213491,7 +213542,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.invoice,
-        expression: "\n                                                            order_item.invoice\n                                                        "
+        expression: "\n                                                        order_item.invoice\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213517,7 +213568,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.rmks,
-        expression: "\n                                                            order_item.rmks\n                                                        "
+        expression: "\n                                                        order_item.rmks\n                                                    "
       }],
       staticClass: "p-0 remarks",
       staticStyle: {
@@ -213682,7 +213733,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "item", $$v);
         },
-        expression: "\n                                                            order_item.item\n                                                        "
+        expression: "order_item.item"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -213691,7 +213742,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.po_no,
-        expression: "\n                                                            order_item.po_no\n                                                        "
+        expression: "\n                                                        order_item.po_no\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213717,7 +213768,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.order_code,
-        expression: "\n                                                            order_item.order_code\n                                                        "
+        expression: "\n                                                        order_item.order_code\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213743,7 +213794,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.stl_no,
-        expression: "\n                                                            order_item.stl_no\n                                                        "
+        expression: "\n                                                        order_item.stl_no\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213769,7 +213820,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.stl_description,
-        expression: "\n                                                            order_item.stl_description\n                                                        "
+        expression: "\n                                                        order_item.stl_description\n                                                    "
       }],
       staticClass: "p-0 remarks",
       staticStyle: {
@@ -213798,7 +213849,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.clr_name,
-        expression: "\n                                                            order_item.clr_name\n                                                        "
+        expression: "\n                                                        order_item.clr_name\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213824,7 +213875,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.po_qty,
-        expression: "\n                                                            order_item.po_qty\n                                                        "
+        expression: "\n                                                        order_item.po_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213850,7 +213901,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.shift_qty,
-        expression: "\n                                                            order_item.shift_qty\n                                                        "
+        expression: "\n                                                        order_item.shift_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213892,7 +213943,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "shift_uom_id", $$v);
         },
-        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+        expression: "order_item.shift_uom_id"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -213901,7 +213952,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.carton_qty,
-        expression: "\n                                                            order_item.carton_qty\n                                                        "
+        expression: "\n                                                        order_item.carton_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213943,7 +213994,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "uom", $$v);
         },
-        expression: "\n                                                            order_item.uom\n                                                        "
+        expression: "order_item.uom"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -213952,7 +214003,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.invoice,
-        expression: "\n                                                            order_item.invoice\n                                                        "
+        expression: "\n                                                        order_item.invoice\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -213978,7 +214029,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.rmks,
-        expression: "\n                                                            order_item.rmks\n                                                        "
+        expression: "\n                                                        order_item.rmks\n                                                    "
       }],
       staticClass: "p-0 remarks",
       staticStyle: {
@@ -214468,7 +214519,7 @@ var render = function render() {
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.challan_type_name,
-      expression: "\n                                            inputField.challan_type_name\n                                        "
+      expression: "\n                                        inputField.challan_type_name\n                                    "
     }],
     staticClass: "form-control",
     attrs: {
@@ -214785,7 +214836,36 @@ var render = function render() {
     attrs: {
       "for": "contact"
     }
-  }, [_vm._v("Contact")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Contact")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.transport_in_date,
+      expression: "inputField.transport_in_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "transport_in_date",
+      autocomplete: "off",
+      placeholder: "Enter Date"
+    },
+    domProps: {
+      value: _vm.inputField.transport_in_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "transport_in_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "transport_in_date"
+    }
+  }, [_vm._v("Transport In Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -214927,7 +215007,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.shift_qty,
-        expression: "\n                                                            order_item.shift_qty\n                                                        "
+        expression: "order_item.shift_qty"
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -214969,7 +215049,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "shift_uom_id", $$v);
         },
-        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+        expression: "order_item.shift_uom_id"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -214978,7 +215058,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.carton_qty,
-        expression: "\n                                                            order_item.carton_qty\n                                                        "
+        expression: "\n                                                        order_item.carton_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215020,7 +215100,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "uom_id", $$v);
         },
-        expression: "\n                                                            order_item.uom_id\n                                                        "
+        expression: "order_item.uom_id"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -215029,7 +215109,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.invoice,
-        expression: "\n                                                            order_item.invoice\n                                                        "
+        expression: "\n                                                        order_item.invoice\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215055,7 +215135,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.remarks,
-        expression: "\n                                                            order_item.remarks\n                                                        "
+        expression: "\n                                                        order_item.remarks\n                                                    "
       }],
       staticClass: "p-0",
       staticStyle: {
@@ -215220,7 +215300,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "item", $$v);
         },
-        expression: "\n                                                            order_item.item\n                                                        "
+        expression: "order_item.item"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -215229,7 +215309,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.po_no,
-        expression: "\n                                                            order_item.po_no\n                                                        "
+        expression: "\n                                                        order_item.po_no\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215255,7 +215335,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.order_code,
-        expression: "\n                                                            order_item.order_code\n                                                        "
+        expression: "\n                                                        order_item.order_code\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215281,7 +215361,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.stl_no,
-        expression: "\n                                                            order_item.stl_no\n                                                        "
+        expression: "\n                                                        order_item.stl_no\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215307,7 +215387,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.stl_description,
-        expression: "\n                                                            order_item.stl_description\n                                                        "
+        expression: "\n                                                        order_item.stl_description\n                                                    "
       }],
       staticClass: "p-0 remarks",
       staticStyle: {
@@ -215336,7 +215416,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.clr_name,
-        expression: "\n                                                            order_item.clr_name\n                                                        "
+        expression: "\n                                                        order_item.clr_name\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215362,7 +215442,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.po_qty,
-        expression: "\n                                                            order_item.po_qty\n                                                        "
+        expression: "\n                                                        order_item.po_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215388,7 +215468,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.shift_qty,
-        expression: "\n                                                            order_item.shift_qty\n                                                        "
+        expression: "\n                                                        order_item.shift_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215430,7 +215510,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "shift_uom_id", $$v);
         },
-        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+        expression: "order_item.shift_uom_id"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -215439,7 +215519,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.carton_qty,
-        expression: "\n                                                            order_item.carton_qty\n                                                        "
+        expression: "\n                                                        order_item.carton_qty\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215481,7 +215561,7 @@ var render = function render() {
         callback: function callback($$v) {
           _vm.$set(order_item, "uom", $$v);
         },
-        expression: "\n                                                            order_item.uom\n                                                        "
+        expression: "order_item.uom"
       }
     })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
@@ -215490,7 +215570,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.invoice,
-        expression: "\n                                                            order_item.invoice\n                                                        "
+        expression: "\n                                                        order_item.invoice\n                                                    "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -215516,7 +215596,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: order_item.rmks,
-        expression: "\n                                                            order_item.rmks\n                                                        "
+        expression: "\n                                                        order_item.rmks\n                                                    "
       }],
       staticClass: "p-0 remarks",
       staticStyle: {
@@ -217026,11 +217106,11 @@ var render = function render() {
     staticStyle: {
       "font-weight": "800"
     }
-  }, [_vm._v("\n                                Challan No :\n                                " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Name :\n                                " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Shiping Mode :\n                                " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Transport Name :\n                                " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Drever Licence No :\n                                " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Challan Date :\n                                " + _vm._s(_vm.resultData.master_data.created_at) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Lock No :\n                                " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Contact No :\n                                " + _vm._s(_vm.resultData.master_data.contact) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Vechicle No :\n                                " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("\n                                Challan No :\n                                " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Name :\n                                " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Shiping Mode :\n                                " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Transport Name :\n                                " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Drever Licence No :\n                                " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Challan Date :\n                                " + _vm._s(_vm.resultData.master_data.created_at) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Lock No :\n                                " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Contact No :\n                                " + _vm._s(_vm.resultData.master_data.contact) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Transport In Date :\n                                " + _vm._s(_vm.resultData.master_data.transport_in_date) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
     attrs: {
-      colspan: "3"
+      colspan: "2"
     }
-  }, [_vm._v("\n                                Destination :\n                                " + _vm._s(_vm.resultData.master_data.destination) + "\n                            ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
+  }, [_vm._v("\n                                Destination :\n                                " + _vm._s(_vm.resultData.master_data.destination) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Vechicle No :\n                                " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                            ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
     staticClass: "table table-sm table-bordered table-hover mt-2",
     staticStyle: {
       display: "table"

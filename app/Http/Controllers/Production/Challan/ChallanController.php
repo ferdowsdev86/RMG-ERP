@@ -104,6 +104,7 @@ class ChallanController extends Controller
                 'to_address' => $request->to_address,
                 'vehicle_no' => $request->vehicle_no,
                 'created_by' => auth()->user()->id,
+                'transport_in_date' => $request->transport_in_date ?? null,
             ]);
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
@@ -308,6 +309,7 @@ class ChallanController extends Controller
                 'vehicle_no' => $request->vehicle_no,
                 'to_address' => $request->to_address,
                 'created_by' => auth()->user()->id,
+                'transport_in_date' => $request->transport_in_date ?? null,
             ]);
             if (isset($request->tracking_booking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
@@ -440,8 +442,8 @@ class ChallanController extends Controller
                     'c.stl_description',
                     'd.clr_name',
                     'b.unit_id',
-                    'b.mr_buyer_b_id'
-                    ,'e.cnt_name'
+                    'b.mr_buyer_b_id',
+                    'e.cnt_name'
                 )
                 ->get();
 

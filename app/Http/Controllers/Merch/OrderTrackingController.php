@@ -1131,9 +1131,9 @@ class OrderTrackingController extends Controller
         try {
             $selected_data = json_decode(json_encode($request->all()), FALSE); //Arman
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
-
             // $bookItems = $this->selectedOrdItemBook($request);
             $bookItems = $this->selectedOrdItemBookOperation($request);
+            // dd($bookItems);
             $data['value'] = $bookItems;
             $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id', 'shade_name')
                 ->where('supplier_id', $booking_supplier_id)->get() : []; //Arman
@@ -2820,7 +2820,103 @@ class OrderTrackingController extends Controller
     {
         // $search = preg_replace('[\D]', '', $request->search_text);
         $sample = DB::table('mr_sample_requisition')
-            ->select('req_id as id', DB::raw('CONCAT("SMP-", req_id) as code'))->get();
+            ->select('mr_sample_requisition.*', 'req_id as id', DB::raw('CONCAT("SMP-", req_id) as code'))->get();
         return $sample;
+    }
+    public function getSampleWiseSizeData(Request $request)
+    {
+        $details = json_decode($request->dtls);
+        $sample = DB::table('mr_sample_requisition')
+            ->where('req_id', $details->sample_id)->first();
+
+        $sample_size_qty = DB::table('sample_req_size')->where('sql_req_id', $details->sample_id)->get();
+        $data = [];
+        foreach ($details->orderDetails as $ordDetails) {
+
+            $data['poSize'] = [[
+                'booking_consumption' => "1.0500",
+                'booking_max_qty' => 2625,
+                'booking_price' => "2",
+                'booking_price_status' => false,
+                'booking_qty' => 2625,
+                'booking_qty_status' => false,
+                'booking_unit_price' => "2",
+                'booking_value' => "5250.00",
+                'mr_product_size_id' => "1884",
+                'po_id' => "8967",
+                'price_variation' => 0,
+                'puller_color' => "",
+                'puller_color_reference' => "",
+                'qty' => 2500,
+                'req_qty' => 2625,
+                'req_value' => "5250.00",
+                'size_length' => "",
+                'size_name' => "3XL",
+                'teeth_color' => "",
+                'teeth_color_reference' => "",
+                'tex_count' => "",
+                'thread_brand' => "",
+                'total_booking_price' => "2.1000",
+                'total_require_value' => "5250.00",
+                'total_value' => "5250.00",
+                'unit_consumption' => "1.0500",
+                'unit_consumption_status' => false,
+                'variation_unit_price' => 0
+            ], [
+                'booking_consumption' => "1.0500",
+                'booking_max_qty' => 2625,
+                'booking_price' => "2",
+                'booking_price_status' => false,
+                'booking_qty' => 2625,
+                'booking_qty_status' => false,
+                'booking_unit_price' => "2",
+                'booking_value' => "5250.00",
+                'mr_product_size_id' => "1884",
+                'po_id' => "8967",
+                'price_variation' => 0,
+                'puller_color' => "",
+                'puller_color_reference' => "",
+                'qty' => 2500,
+                'req_qty' => 2625,
+                'req_value' => "5250.00",
+                'size_length' => "",
+                'size_name' => "3XL",
+                'teeth_color' => "",
+                'teeth_color_reference' => "",
+                'tex_count' => "",
+                'thread_brand' => "",
+                'total_booking_price' => "2.1000",
+                'total_require_value' => "5250.00",
+                'total_value' => "5250.00",
+                'unit_consumption' => "1.0500",
+                'unit_consumption_status' => false,
+                'variation_unit_price' => 0
+            ]];
+
+
+            $data['orderPo'] = [
+                'additional_color' => "04411-3378",
+                'booking_consumption' => "1.0500",
+                'booking_max_qty' => 5250,
+                'booking_qty' => 5250,
+                'booking_unit_price' => "2",
+                'booking_value' => "10500.00",
+                'clr_id' => "35",
+                'color_name' => "Black",
+                'po_id' => "8967",
+                'qty' => 5000,
+                'remarks' => null,
+                'req_qty' => 5250,
+                'req_value' => "10500.00",
+                'size_length' => "",
+                'tape_id' => "",
+                'tex_count' => "",
+                'thread_brand' => "",
+                'total_booking_price' => "2.1000",
+                'variation_unit_price' => 0,
+            ];
+        }
+        // dd($details->orderDetails, $sample, $sample_size_qty);
+        return response()->json($data);
     }
 }

@@ -459,7 +459,6 @@ $term = "FOB";
                         ->get()
                         ->groupBy('mcat_id', true)
                         ->toArray();
-///////////////
 
                     $data['getItemSupplier'] = array_column($data['getBom']->toArray(), 'mr_supplier_sup_id');
                     $data['getItemSup'] = array_unique($data['getItemSupplier']);
@@ -508,8 +507,6 @@ $term = "FOB";
                     }
                 }
 
-                // dd($data['getBom']);
-
                 $data['samples'] = SampleStyle::getStyleIdWiseSampleName($data['order']->mr_style_stl_id);
                 $data['operations'] = OperationCost::getStyleIdWiseOperationCostName($data['order']->mr_style_stl_id);
                 $data['machines'] = StyleSpecialMachine::getStyleIdWiseSpMachineName($data['order']->mr_style_stl_id);
@@ -550,6 +547,7 @@ $term = "FOB";
 
                 // dd($request->export);
                 /// For Order download
+             
                 if ($request->export == 'excel') {
                     $filename = 'Order-costing';
                     $filename .= '.xlsx';

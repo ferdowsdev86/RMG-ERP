@@ -61,7 +61,7 @@ class POController extends Controller
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
                 'wsh.unit_price as wash',
-                'a.po_status')
+                'a.po_status','a.mr_order_entry_order_id as order_id')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -78,7 +78,7 @@ class POController extends Controller
             // ->whereNotIn('b.order_code',$oracleOrders)
             // ->whereNotNull('a.po_no')
             // ->whereNotNull('a.po_qty')
-            // ->where('a.sent_commercial',2)
+            ->where('a.sent_commercial',1)
             ->when(count($unit) > 0, function($q) use ($unit){
                 $q->whereIn('b.unit_id',$unit);
             })
@@ -102,7 +102,34 @@ class POController extends Controller
             })
             ->orderByDesc('a.po_ex_fty')
             ->get();
-            $data['value'] = collect($po_data)->map(function ($q){
+            $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+            $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function($q){
+                return $q->pluck('id')->first();
+            });
+
+            $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+            $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+            $sales_contact_info = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function($q) use($file_info){
+                $p = $q->first();
+                $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+            $data['value'] = collect($po_data)->map(function ($q) use ($sales_contact_info){
+                $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
+                $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+                $q->file_no = !empty($erp_file_no)  ? $erp_file_no : '';
                 $q->file_exists = false;
                 if(DB::table('mr_po_file')->where('po_id',$q->po_id)->exists()){
                     $q->file_exists = true;

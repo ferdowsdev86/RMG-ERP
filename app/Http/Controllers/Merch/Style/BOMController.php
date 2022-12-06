@@ -440,8 +440,6 @@ class BOMController extends Controller
                 ->where('mr_style_stl_id', $stylebom_id)
                 ->get();
 
-            
-                $data['other_cost'] = BomOtherCosting::where('mr_style_stl_id', $stylebom_id)->first();
             // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
             $styleImages = [];

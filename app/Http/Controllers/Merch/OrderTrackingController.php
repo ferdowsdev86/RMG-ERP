@@ -1554,7 +1554,7 @@ class OrderTrackingController extends Controller
                                 $bd_data->poSize = $this->poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems);
                             }
                         } else {
-                            $poSizeData = [];
+                            $poSizeData = collect([]);
                             $bd_data->poSize = (object)[];
                         }
                         // dd($poSizeData);
@@ -1647,7 +1647,8 @@ class OrderTrackingController extends Controller
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];
                                 if ($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper') {
-                                    $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
+                                    // dd($poSizeData->whereIn('po_id', $colorPo)??[],$poSizeData,$colorPo);
+                                    $getPoSized = $poSizeData->whereIn('po_id', $colorPo) ;
                                     $poSizeGroup = $this->poSizeGroupWise($getPoSized, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems);
                                 }
                                 $cs->tape_id = '';
@@ -2829,94 +2830,248 @@ class OrderTrackingController extends Controller
         $sample = DB::table('mr_sample_requisition')
             ->where('req_id', $details->sample_id)->first();
 
-        $sample_size_qty = DB::table('sample_req_size')->where('sql_req_id', $details->sample_id)->get();
+        $sample_size_qty = DB::table('sample_req_size as a')
+            ->leftJoin('mr_product_size as b', 'a.size_id', 'b.id')
+            ->where('a.sql_req_id', $details->sample_id)
+            ->select('a.*', 'b.mr_product_pallete_name')
+            ->get();
         $data = [];
+        $poSize = [];
         foreach ($details->orderDetails as $ordDetails) {
+            // dd($ordDetails, $sample_size_qty);
+            foreach ($sample_size_qty as $ssq) {
+                $qty = $ssq->size_qty ?? 0;
+                $consumption = $ordDetails->orderBom->unit_consumption ?? 0;
+                $req_qty = round($consumption * $qty);
+                $booking_price = $ordDetails->orderBom->total_booking_price ?? 0;
+                $poSize[] = [
+                    'booking_consumption' => $consumption,
+                    'booking_max_qty' => $req_qty,
+                    'booking_price' => $booking_price,
+                    'booking_price_status' => false,
+                    'booking_qty' => $req_qty,
+                    'booking_qty_status' => false,
+                    'booking_unit_price' => $ordDetails->orderBom->booking_unit_price ?? null,
+                    'booking_value' => $booking_price * $req_qty,
+                    'mr_product_size_id' => $ssq->size_id,
+                    'po_id' => $ssq->id,
+                    'price_variation' => 0,
+                    'puller_color' => "",
+                    'puller_color_reference' => "",
+                    'qty' => $qty,
+                    'req_qty' => $req_qty,
+                    'req_value' =>  $booking_price * $req_qty,
+                    'size_length' => "",
+                    'size_name' => $ssq->mr_product_pallete_name ?? "",
+                    'teeth_color' => "",
+                    'teeth_color_reference' => "",
+                    'tex_count' => "",
+                    'thread_brand' => "",
+                    'total_booking_price' => $booking_price,
+                    'total_require_value' => $booking_price * $req_qty,
+                    'total_value' => $booking_price * $req_qty,
+                    'unit_consumption' => $consumption,
+                    'unit_consumption_status' => false,
+                    'variation_unit_price' => 0,
+                ];
+            }
 
-            $data['poSize'] = [[
-                'booking_consumption' => "1.0500",
-                'booking_max_qty' => 2625,
-                'booking_price' => "2",
-                'booking_price_status' => false,
-                'booking_qty' => 2625,
-                'booking_qty_status' => false,
-                'booking_unit_price' => "2",
-                'booking_value' => "5250.00",
-                'mr_product_size_id' => "1884",
-                'po_id' => "8967",
-                'price_variation' => 0,
-                'puller_color' => "",
-                'puller_color_reference' => "",
-                'qty' => 2500,
-                'req_qty' => 2625,
-                'req_value' => "5250.00",
-                'size_length' => "",
-                'size_name' => "3XL",
-                'teeth_color' => "",
-                'teeth_color_reference' => "",
-                'tex_count' => "",
-                'thread_brand' => "",
-                'total_booking_price' => "2.1000",
-                'total_require_value' => "5250.00",
-                'total_value' => "5250.00",
-                'unit_consumption' => "1.0500",
-                'unit_consumption_status' => false,
-                'variation_unit_price' => 0
-            ], [
-                'booking_consumption' => "1.0500",
-                'booking_max_qty' => 2625,
-                'booking_price' => "2",
-                'booking_price_status' => false,
-                'booking_qty' => 2625,
-                'booking_qty_status' => false,
-                'booking_unit_price' => "2",
-                'booking_value' => "5250.00",
-                'mr_product_size_id' => "1884",
-                'po_id' => "8967",
-                'price_variation' => 0,
-                'puller_color' => "",
-                'puller_color_reference' => "",
-                'qty' => 2500,
-                'req_qty' => 2625,
-                'req_value' => "5250.00",
-                'size_length' => "",
-                'size_name' => "3XL",
-                'teeth_color' => "",
-                'teeth_color_reference' => "",
-                'tex_count' => "",
-                'thread_brand' => "",
-                'total_booking_price' => "2.1000",
-                'total_require_value' => "5250.00",
-                'total_value' => "5250.00",
-                'unit_consumption' => "1.0500",
-                'unit_consumption_status' => false,
-                'variation_unit_price' => 0
-            ]];
+            // $data['poSize'] = [[
+            //     'booking_consumption' => $ordDetails->orderBom->unit_consumption ?? null,
+            //     'booking_max_qty' => 390,
+            //     'booking_price' => $ordDetails->orderBom->total_booking_price ?? null,
+            //     'booking_price_status' => false,
+            //     'booking_qty' => 390,
+            //     'booking_qty_status' => false,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "3.90",
+            //     'mr_product_size_id' => "1790",
+            //     'po_id' => "2657",
+            //     'price_variation' => 0,
+            //     'puller_color' => "",
+            //     'puller_color_reference' => "",
+            //     'qty' => 371,
+            //     'req_qty' => 390,
+            //     'req_value' => "3.90",
+            //     'size_length' => "5",
+            //     'size_name' => "28x32",
+            //     'teeth_color' => "",
+            //     'teeth_color_reference' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'total_require_value' => "3.90",
+            //     'total_value' => "3.90",
+            //     'unit_consumption' => "1.0500",
+            //     'unit_consumption_status' => false,
+            //     'variation_unit_price' => 0,
+            // ], [
+            //     'booking_consumption' => "1.0500",
+            //     'booking_max_qty' => 489,
+            //     'booking_price' => "0.01",
+            //     'booking_price_status' => false,
+            //     'booking_qty' => 489,
+            //     'booking_qty_status' => false,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "4.89",
+            //     'mr_product_size_id' => "1795",
+            //     'po_id' => "2657",
+            //     'price_variation' => 0,
+            //     'puller_color' => "",
+            //     'puller_color_reference' => "",
+            //     'qty' => 466,
+            //     'req_qty' => 489,
+            //     'req_value' => "4.89",
+            //     'size_length' => "5.25",
+            //     'size_name' => "29x32",
+            //     'teeth_color' => "",
+            //     'teeth_color_reference' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'total_require_value' => "4.89",
+            //     'total_value' => "4.89",
+            //     'unit_consumption' => "1.0500",
+            //     'unit_consumption_status' => false,
+            //     'variation_unit_price' => 0,
+            // ], [
+            //     'booking_consumption' => "1.0500",
+            //     'booking_max_qty' => 664,
+            //     'booking_price' => "0.01",
+            //     'booking_price_status' => false,
+            //     'booking_qty' => 664,
+            //     'booking_qty_status' => false,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "6.64",
+            //     'mr_product_size_id' => "1801",
+            //     'po_id' => "2657",
+            //     'price_variation' => 0,
+            //     'puller_color' => "",
+            //     'puller_color_reference' => "",
+            //     'qty' => 632,
+            //     'req_qty' => 664,
+            //     'req_value' => "6.64",
+            //     'size_length' => "5.5",
+            //     'size_name' => "30x32",
+            //     'teeth_color' => "",
+            //     'teeth_color_reference' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'total_require_value' => "6.64",
+            //     'total_value' => "6.64",
+            //     'unit_consumption' => "1.0500",
+            //     'unit_consumption_status' => false,
+            //     'variation_unit_price' => 0,
+            // ], [
+            //     'booking_consumption' => "1.0500",
+            //     'booking_max_qty' => 615,
+            //     'booking_price' => "0.01",
+            //     'booking_price_status' => false,
+            //     'booking_qty' => 615,
+            //     'booking_qty_status' => false,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "6.15",
+            //     'mr_product_size_id' => "1807",
+            //     'po_id' => "2657",
+            //     'price_variation' => 0,
+            //     'puller_color' => "",
+            //     'puller_color_reference' => "",
+            //     'qty' => 586,
+            //     'req_qty' => 615,
+            //     'req_value' => "6.15",
+            //     'size_length' => "5.75",
+            //     'size_name' => "31x32",
+            //     'teeth_color' => "",
+            //     'teeth_color_reference' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'total_require_value' => "6.15",
+            //     'total_value' => "6.15",
+            //     'unit_consumption' => "1.0500",
+            //     'unit_consumption_status' => false,
+            //     'variation_unit_price' => 0,
+            // ], [
+            //     'booking_consumption' => "1.0500",
+            //     'booking_max_qty' => 790,
+            //     'booking_price' => "0.01",
+            //     'booking_price_status' => false,
+            //     'booking_qty' => 790,
+            //     'booking_qty_status' => false,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "7.90",
+            //     'mr_product_size_id' => "1812",
+            //     'po_id' => "2657",
+            //     'price_variation' => 0,
+            //     'puller_color' => "",
+            //     'puller_color_reference' => "",
+            //     'qty' => 752,
+            //     'req_qty' => 790,
+            //     'req_value' => "7.90",
+            //     'size_length' => "6",
+            //     'size_name' => "32x32",
+            //     'teeth_color' => "",
+            //     'teeth_color_reference' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'total_require_value' => "7.90",
+            //     'total_value' => "7.90",
+            //     'unit_consumption' => "1.0500",
+            //     'unit_consumption_status' => false,
+            //     'variation_unit_price' => 0,
+
+            // ]];
 
 
-            $data['orderPo'] = [
-                'additional_color' => "04411-3378",
-                'booking_consumption' => "1.0500",
-                'booking_max_qty' => 5250,
-                'booking_qty' => 5250,
-                'booking_unit_price' => "2",
-                'booking_value' => "10500.00",
-                'clr_id' => "35",
-                'color_name' => "Black",
-                'po_id' => "8967",
-                'qty' => 5000,
-                'remarks' => null,
-                'req_qty' => 5250,
-                'req_value' => "10500.00",
-                'size_length' => "",
-                'tape_id' => "",
-                'tex_count' => "",
-                'thread_brand' => "",
-                'total_booking_price' => "2.1000",
-                'variation_unit_price' => 0,
-            ];
+
+            // $data['orderPo'] = [[
+            //     'additional_color' => "",
+            //     'booking_consumption' => $ordDetails->orderBom->unit_consumption ?? null,
+            //     'booking_max_qty' => 4769,
+            //     'booking_qty' => 4769,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "47.69",
+            //     'clr_id' => "732",
+            //     'color_name' => 2545,
+            //     'po_id' => "2657",
+            //     'qty' => 2120,
+            //     'remarks' => "00505-2545",
+            //     'req_qty' => 4769,
+            //     'req_value' => "47.69",
+            //     'size_length' => "",
+            //     'tape_id' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'variation_unit_price' => 0,
+            // ], [
+            //     'additional_color' => "",
+            //     'booking_consumption' => "1.0500",
+            //     'booking_max_qty' => 4769,
+            //     'booking_qty' => 4769,
+            //     'booking_unit_price' => "0.01",
+            //     'booking_value' => "47.69",
+            //     'clr_id' => "733",
+            //     'color_name' => 2544,
+            //     'po_id' => "2658",
+            //     'qty' => 2421,
+            //     'remarks' => "00505-2544",
+            //     'req_qty' => 4769,
+            //     'req_value' => "47.69",
+            //     'size_length' => "",
+            //     'tape_id' => "",
+            //     'tex_count' => "",
+            //     'thread_brand' => "",
+            //     'total_booking_price' => "0.0105",
+            //     'variation_unit_price' => 0,
+
+            // ]];
         }
+        // dd($poSize);
+
         // dd($details->orderDetails, $sample, $sample_size_qty);
-        return response()->json($data);
+        return response()->json($poSize);
     }
 }

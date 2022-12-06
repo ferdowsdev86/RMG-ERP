@@ -6543,7 +6543,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.tags = edit_truck_no;
       this.fields.remarks = data.remarks;
       this.fields.commercial_invoice = data.commercial_invoice;
-      this.fields.supplier_id = parseInt(data.supplier_id);
+      this.fields.supplier_id = data.supplier_id;
       this.fields.bill_receive_file = data.bill_receive_file;
       this.fields.index = k;
       this.billReceiveDialog = true;
@@ -6933,7 +6933,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.tags = edit_truck_no;
       this.fields.remarks = data.remarks;
       this.fields.commercial_invoice = data.commercial_invoice;
-      this.fields.supplier_id = parseInt(data.supplier_id);
+      this.fields.supplier_id = data.supplier_id;
       this.fields.bill_receive_file = data.bill_receive_file;
       this.fields.index = k;
       this.billReceiveDialog = true;
@@ -7847,7 +7847,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.remarks = data.remarks;
       this.fields.currency = parseInt(data.currency);
       this.commercial_invoice = edit_commercial_invoice;
-      this.fields.supplier_id = parseInt(data.supplier_id);
+      this.fields.supplier_id = data.supplier_id;
       this.fields.bill_receive_file = data.bill_receive_file;
       this.fields.index = k;
       this.billReceiveDialog = true;
@@ -8253,7 +8253,7 @@ __webpack_require__.r(__webpack_exports__);
       this.tags = edit_truck_no;
       this.fields.remarks = data.remarks;
       this.fields.commercial_invoice = data.commercial_invoice;
-      this.fields.supplier_id = parseInt(data.supplier_id);
+      this.fields.supplier_id = data.supplier_id;
       this.fields.bill_receive_file = data.bill_receive_file;
       this.fields.index = k;
       this.billReceiveDialog = true;
@@ -75315,7 +75315,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.transportNameList,
-      label: "transport_name",
+      label: "supplier",
       reduce: function reduce(transport) {
         return transport.id;
       },
@@ -76116,7 +76116,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.transportNameList,
-      label: "transport_name",
+      label: "supplier",
       reduce: function reduce(transport) {
         return transport.id;
       },
@@ -77626,7 +77626,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.transportNameList,
-      label: "transport_name",
+      label: "supplier",
       reduce: function reduce(transport) {
         return transport.id;
       },
@@ -78688,7 +78688,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.transportNameList,
-      label: "transport_name",
+      label: "supplier",
       reduce: function reduce(transport) {
         return transport.id;
       },
@@ -80174,7 +80174,7 @@ var render = function render() {
       key: i,
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -80202,7 +80202,7 @@ var render = function render() {
         "for": "production_unit_id-" + i
       }
     }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -80235,7 +80235,7 @@ var render = function render() {
         "for": "export_unit_id-" + i
       }
     }, [_vm._v("Export Unit")])], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -80272,7 +80272,7 @@ var render = function render() {
         "for": "booking_date-" + i
       }
     }, [_vm._v("Booking Date")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -80281,9 +80281,9 @@ var render = function render() {
     }, [_c("v-select", {
       attrs: {
         options: _vm.transportNameList,
-        label: "transport_name",
+        label: "supplier",
         reduce: function reduce(transport) {
-          return transport.transport_name;
+          return transport.supplier;
         },
         id: "transport_name-" + i
       },
@@ -80299,7 +80299,7 @@ var render = function render() {
         "for": "transport_name-" + i
       }
     }, [_vm._v("Transport Name")])], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -80335,7 +80335,7 @@ var render = function render() {
         "for": "vehicle_sl-" + i
       }
     }, [_vm._v("Vehicle SL.")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label",
       staticStyle: {
@@ -80370,7 +80370,7 @@ var render = function render() {
         "for": "destination-" + i
       }
     }, [_vm._v("Destination")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -80405,7 +80405,11 @@ var render = function render() {
         "for": "amount-" + i
       }
     }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col"
+      staticClass: "col-3"
+    }, [_c("div", {
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col-10"
     }, [_c("div", {
       staticClass: "form-group has-float-label",
       staticStyle: {
@@ -80443,7 +80447,7 @@ var render = function render() {
         "for": "remarks-" + i
       }
     }, [_vm._v("Remarks")])])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-1"
+      staticClass: "col-2"
     }, [i !== 0 ? _c("button", {
       staticClass: "btn btn-xs btn-danger text-white",
       attrs: {
@@ -80466,7 +80470,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-plus"
-    })]) : _vm._e()])]) : _vm._e();
+    })]) : _vm._e()])])])]) : _vm._e();
   }), _vm._v(" "), _vm.modalType != "Add" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -80568,9 +80572,9 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.transportNameList,
-      label: "transport_name",
+      label: "name",
       reduce: function reduce(transport) {
-        return transport.transport_name;
+        return transport.name;
       },
       id: "transport_name"
     },

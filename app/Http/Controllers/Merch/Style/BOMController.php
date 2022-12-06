@@ -439,6 +439,12 @@ class BOMController extends Controller
                 ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
                 ->where('mr_style_stl_id', $stylebom_id)
                 ->get();
+
+                $order_id = $data['orders'][0]->order_id;
+                
+                $data['other_cost'] = DB::table("mr_order_bom_other_costing")
+                ->where('mr_order_entry_order_id',$order_id)
+                ->first();
             // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
             $styleImages = [];

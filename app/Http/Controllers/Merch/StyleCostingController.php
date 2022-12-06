@@ -200,7 +200,7 @@ class StyleCostingController extends Controller
                 $q->unit_price = $q->unit_price != ''?$q->unit_price:0;
                 return $q;
             });
-
+          
             $data['type'] = 'success';
             $data['value'] = $value;
             $data['summary'] = $summary;

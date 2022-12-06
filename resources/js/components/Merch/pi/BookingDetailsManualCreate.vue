@@ -406,6 +406,9 @@
             setTimeout(() => this.summaryChangeData(), 500);
         },
         methods:{
+            fileChange(e){
+                this.attachments = e.target.files[0];
+            },
             summaryChangeData(){
                 $(".price-amount").each(function(index, el) {
                     $(this).focus();

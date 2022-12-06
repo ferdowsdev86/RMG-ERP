@@ -104,7 +104,7 @@
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="container">
                             <div class="row" v-if="modalType == 'Add'" v-for="(tracking_booking,i) in fields.tracking_booking" :key="i">
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select
                                             v-model="tracking_booking.production_unit_id"
@@ -119,7 +119,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <v-select
                                             v-model="tracking_booking.export_unit_id"
@@ -135,49 +135,52 @@
                                     </div>
                                 </div>
 
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <input type="date" class="form-control" :id="'booking_date-'+i" v-model="tracking_booking.booking_date" @input="vehicle_sl(tracking_booking,i)" placeholder="booking date" autocomplete="off" />
                                         <label :for="'booking_date-'+i">Booking Date</label>
                                     </div>
                                 </div>
 
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="tracking_booking.transport_name" :options="transportNameList" label="transport_name" :reduce="transport=>transport.transport_name" :id="'transport_name-'+i"> </v-select>
+                                        <v-select v-model="tracking_booking.transport_name" :options="transportNameList" label="supplier" :reduce="transport=>transport.supplier" :id="'transport_name-'+i"> </v-select>
                                         <label :for="'transport_name-'+i">Transport Name</label>
                                     </div>
                                 </div>
 
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" :id="'vehicle_sl-'+i" v-model="tracking_booking.vehicle_sl" placeholder="vehicle_sl" autocomplete="off" readonly />
                                         <label :for="'vehicle_sl-'+i">Vehicle SL.</label>
                                     </div>
                                 </div>
 
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" :id="'destination-'+i" v-model="tracking_booking.destination" placeholder="Destination" autocomplete="off" />
                                         <label :for="'destination-'+i">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col">
+                                <div class="col-3">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                         <input type="number" class="form-control" :id="'amount-'+i" v-model="tracking_booking.amount" placeholder="Amount" autocomplete="off" />
                                         <label :for="'amount-'+i">Amount</label>
                                     </div>
                                 </div>
-                                <div class="col">
+
+                                <div class="col-3">
+                                    <div class="row">
+                                    <div class="col-10">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                         <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                             <textarea class="form-control" rows="1" :id="'remarks-'+i" v-model="tracking_booking.remarks"></textarea>
                                             <label :for="'remarks-'+i">Remarks</label>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div class="col-1">
+                                    </div>
+                                    <div class="col-2">
                                     <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeTrackingBookingRow(i)">
                                         <i class="ace-icon fa fa-trash"></i>
                                     </button>
@@ -185,7 +188,12 @@
                                     <button type="button" v-if="i == 0" class="btn btn-xs btn-success text-white" @click="addTrackingBookingRow">
                                         <i class="ace-icon fa fa-plus"></i>
                                     </button>
+                               
+                                    </div>
                                 </div>
+
+                                </div>
+                             
                             </div>
 
                             <div class="row" v-if="modalType != 'Add'">
@@ -211,7 +219,7 @@
 
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fieldsEdit.transport_name" :options="transportNameList" label="transport_name" :reduce="transport=>transport.transport_name" :id="'transport_name'"> </v-select>
+                                        <v-select v-model="fieldsEdit.transport_name" :options="transportNameList" label="name" :reduce="transport=>transport.name" :id="'transport_name'"> </v-select>
 
                                         <label :for="'transport_name'">Transport Name</label>
                                     </div>

@@ -793,6 +793,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-assort-tracking-report', 'OrderTrackingController@greigeToassortReport');
 
 	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
+	Route::get('getSampleWiseSizeData', 'OrderTrackingController@getSampleWiseSizeData');
 
 });
 

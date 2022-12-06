@@ -22,6 +22,7 @@ Vue.component('buyer-notify-contact', require('./../components/Merch/setup/Buyer
 Vue.component('ord-booking-create', require('./../components/Merch/booking/Create.vue').default);
 Vue.component('ord-assort-booking', require('./../components/Merch/booking/AssortCreate.vue').default);
 Vue.component('ord-booking-edit', require('./../components/Merch/booking/Edit.vue').default);
+Vue.component('partial-booking', require('./../components/Merch/booking/PartialBooking.vue').default);
 
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);
 Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierShade.vue').default);

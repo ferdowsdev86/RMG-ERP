@@ -7,9 +7,9 @@
     /* this affects the margin in the printer settings */
     margin:5mm 10mm 5mm 10mm !important;
 }
-
+.print-hide,.hidden-print{display: none;}
 @media print {
-
+    .print-hide,.hidden-print{display: none;}
 
 
 p{

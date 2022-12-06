@@ -19,9 +19,11 @@
                                                             placeholder="Order No" autocomplete="off" readonly>
                                                         <label for="order-no">Order No</label>
                                                     </div>
-                                                    <div class="form-group has-float-label select-search-group">
-                                                        <v-select v-model="details.sample_id" :options="samples"
-                                                            label="code" id="sample" :reduce="(sample) => sample.id"
+                                                    <div class="form-group has-float-label select-search-group"
+                                                        v-if="details.depends_on === '2' || details.depends_on === '3'">
+                                                        <v-select @input="get_size_from_sample(details)"
+                                                            v-model="details.sample_id" :options="samples" label="code"
+                                                            id="sample" :reduce="(sample) => sample.id"
                                                             placeholder="Type To Search Sample ...">
                                                             <template slot="no-options">Type To Search Sample
                                                                 ...</template>
@@ -887,6 +889,26 @@ export default {
                     // loading(false);
                 });
         },
+        get_size_from_sample(details) {
+            if (details.sample_id) {
+                axios
+                    .get(
+                        "/merch/getSampleWiseSizeData",
+                        {
+                            params: { dtls: details },
+                        }
+                    )
+                    .then((response) => {
+                        Object.values(details.orderDetails).forEach((val) => {
+                            val.poSize = response.data;
+                            console.log(response);
+                            // console.log(response.data);
+                        });
+
+                    });
+            }
+            // details.sample_id = '99';
+        }
     },
     mounted() {
         let self = this;

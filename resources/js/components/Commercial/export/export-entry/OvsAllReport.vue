@@ -26,9 +26,7 @@
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center" style="text-decoration: underline;"><b>AZO FREE CERTIFICATE</b></h4>
-
-                                                <br />
+                                                <h4 class="text-center" style="text-decoration: underline; margin-bottom: 0px !important;"><b>AZO FREE CERTIFICATE</b></h4>
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -36,6 +34,7 @@
                                                             <td></td>
                                                             <td><b>DATE: {{currentDate()}}</b></td>
                                                         </tr>
+                                                      
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -79,15 +78,18 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S STATEMENT</b></h4>
-                                                <br />
+                                               
+                                               
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td></td>
-                                                            <td><b>DATE: {{currentDate()}}</b></td>
+                                                            <td ><b>DATE: {{currentDate()}}</b></td>
                                                         </tr>
-                                                        <tr>
-                                                            <td><b>INV NO. {{item.invoice_no}}</b></td>
+                                                       
+                                                        
+                                                        <tr >
+                                                            <td ><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
                                                         </tr>
                                                         <tr>
@@ -132,14 +134,14 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
-                                                <br />
-
+                                            
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td></td>
                                                             <td><b>DATE: {{currentDate()}}</b></td>
                                                         </tr>
+                                                    
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -197,13 +199,13 @@
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
 
-                                                <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td></td>
                                                             <td><b>DATE: {{currentDate()}}</b></td>
                                                         </tr>
+                                                      
                                                         <tr>
                                                             <td><b>INV NO.{{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -242,13 +244,13 @@
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
 
-                                                <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td></td>
                                                             <td><b>DATE: {{currentDate()}}</b></td>
                                                         </tr>
+                                                      
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -527,9 +529,8 @@
                                                 </div>
                                             </div>
                                         </div>
-
                                         <div class="row fixed-a4-height hidden-print">
-                                            <div class="col">
+                                            <div class="col-12">
                                                 <table class="table table-striped table-bordered table-head download-table table-sm">
                                                     <thead>
                                                         <th class="bg-primary text-center">SL</th>
@@ -558,7 +559,32 @@
 
                                                     </tbody>
                                                 </table>
+                                                <table class="table table-striped table-bordered table-head download-table table-sm mt-2">
+                                                    <thead>
+                                                        <th class="bg-primary text-center">Name</th>
+                                                       
+                                                        <th class="bg-primary text-center">Files</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="(item.loding_advice_file == null)">
+                                                            <tr>
+                                                                <td colspan="2" class="text-center text-danger">No Data Found</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr>
+                                                                <td class="text-center">Loding Advice</td>
+                                                                <td class="text-center">
+                                                                <a :href="image_src+'/storage/'+item.loding_advice_file.file" download target="_blank" data-toggle="tooltip" data-placement="top" title="Download" class="btn btn-outline-primary btn-sm capitalize" data-original-title="Download"><i class="fa fa-file-pdf-o"></i></a>
+                                                                    <!-- <a :href="image_src+file.file_url" download target="_blank" data-toggle="tooltip" data-placement="top" title="Download" class="btn btn-outline-primary btn-sm capitalize" data-original-title="Download"><i class="fa fa-file-pdf-o"></i></a> -->
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+
+                                                    </tbody>
+                                                </table>
                                             </div>
+                                            
                                         </div>
                                     </div>
                                 </div>

@@ -72,6 +72,7 @@ class ExportEntryController extends Controller
             $q->shipping_documents = isset($shipping_documents[$q->cnt_id]) ? collect($shipping_documents[$q->cnt_id])->all() : [];
             return $q;
         });
+        
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -1787,6 +1788,78 @@ class ExportEntryController extends Controller
 
     }
 
+    public function loding_advice_upload_file(Request $request)
+    { 
+        $data['type'] = "error";
+        $validator = Validator::make($request->all(), [
+            'exp_file' => "mimes:docx,doc,pdf,xlsx,csv,jpeg,jpg,png|max:5000",
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+        DB::beginTransaction();
+        try {
+            // dd($request->all());
+            $export_data = json_decode($request->export_data);
+           
+            if ($request->hasFile("exp_file")) {
+
+                $folder = 'export/' . $export_data->invoice_no;
+                $filename = pathinfo(
+                    $request->exp_file->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+                $extension = $request->exp_file->getClientOriginalExtension();
+                $fileNameToStore = str_replace(' ', '-', $filename) . '-' . date('ymdHis') . "." . $extension;
+                $request->exp_file->storeAs($folder, $fileNameToStore, 'public');
+
+                $export_file = CmUploadFile::where([
+                    'subject_id' => $export_data->export_master_id,
+                    'subject_type' => 'export_master',
+                    'name' => 'loding-advice',
+                ])->first();
+                $old_file = '';
+                if ($export_file) {
+                    $old_file = $export_file->file;
+                    $export_file->update([
+                        'file' => $folder . '/' . $fileNameToStore,
+                        'name' => 'loding-advice',
+                        'updated_by' => auth()->user()->id,
+                    ]);
+                } else {
+                    $export_file = CmUploadFile::create([
+                        'subject_id' => $export_data->export_master_id,
+                        'subject_type' => 'export_master',
+                        'file' => $folder . '/' . $fileNameToStore,
+                        'name' =>'loding-advice',
+                        'created_by' => auth()->user()->id,
+                    ]);
+                }
+                if ($export_file) {
+                    if ($old_file) {
+                        if (Storage::exists('public/' . $old_file)) {
+                            Storage::disk('public')->delete($old_file);
+                        }
+                    }
+
+                    $data['type'] = "success";
+                    $data['message'] = "File Uploaded Successfully";
+                } else {
+                    $data['message'] = "Failed Upload File. Try Again!";
+                }
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+
+    }
+
     public function packaging_files_download(int $id)
     {
         $export_child_po_ids = collect(DB::table('mbmcomm.export_child_po_info')
@@ -2533,7 +2606,16 @@ class ExportEntryController extends Controller
         ->whereIn('export_child_po_info_id', $export_child_po_ids)
         ->select('d.po_no','a.headline','description','file_url')
         ->get();
+        // dd($export->packing_files);
         $export->packing_files_length = count($export->packing_files);
+
+        
+      
+        // dd($export->packing_files);
+
+        $export->loding_advice_file = CmUploadFile::where('subject_id', $id)->first();
+       
+
         return response()->json($export);
 
     }

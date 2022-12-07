@@ -177,10 +177,10 @@ class OrderPoBookingController extends Controller
             })
             ->addColumn('hidden_action', function ($data){
                 $return = '<a href="'.url("merch/order-booking/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Booking</a>';
-                if($data->booking_status == 2)
-                {
-                    $return = '<a href="'.url("merch/order-booking-remaining-qty/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
-                }
+                // if($data->booking_status == 2)
+                // {
+                //     $return = '<a href="'.url("merch/order-booking-remaining-qty/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
+                // }
                 $editClass = 'disabled-color';
                 $editDisble = 'disabled';
                 if ($data->status == 0) {

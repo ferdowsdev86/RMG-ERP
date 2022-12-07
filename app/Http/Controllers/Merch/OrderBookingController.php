@@ -3120,13 +3120,13 @@ class OrderBookingController extends Controller
                             if($bd->uom == 'Gross'){
                                 $cs->req_qty = number_format((float)($cs->qty * $bd->unit_consumption)/144,2, '.', '');
                             }else{
-                                $cs->req_qty = round($cs->qty * $bd->unit_consumption);
+                                $cs->req_qty = $bdetails ? $bdetails->remaining_qty : round($cs->qty * $bd->unit_consumption);
                             }
                             if($bd->depends_on == 2){
                                 $cs->req_qty = collect($bd_data->poSize)->sum('req_qty');
                             }
 
-                            // dd($cs->qty,$cs->req_qty);
+                            dd($cs->qty,$cs->req_qty);
 
                             $cs->booking_qty = $cs->req_qty;
                             $cs->booking_max_qty = $cs->req_qty;

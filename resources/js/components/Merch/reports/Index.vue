@@ -647,7 +647,23 @@
                                 <label for="ex_factory_date">Ex Factory Date</label>
                             </div> -->
                             <!-- End :: Ex Factory Date Input Box -->
-
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="(fields.report_type === 'order_details' && attributes.role === true)"
+                            >
+                                <v-select
+                                    v-model="fields.file_no"
+                                    :options="attributes.oracle_files"
+                                    label="fno" id="file_no"
+                                    :reduce="(file) => file.fno"
+                                    placeholder="Type To File No ..."
+                                >
+                                    <template slot="no-options"
+                                        >Type To File No. ...</template
+                                    >
+                                </v-select>
+                                <label for="file_no">File No.</label>
+                            </div>
                             <div
                                 class="column_section"
                                 v-if="
@@ -792,6 +808,7 @@ export default {
                 ex_factory_to: "",
                 delivery_date: "",
                 order_no: "",
+                file_no:"",
                 po_no: "",
                 date_type: "",
                 tna_type: "",

@@ -8,8 +8,7 @@
     margin:5mm 10mm 5mm 10mm !important;
 }
 .print-hide,.hidden-print{display: none;}
-@media print {
-    .print-hide,.hidden-print{display: none;}
+@media print {.print-hide,.hidden-print{display: none;}
 
 
 p{
@@ -63,9 +62,15 @@ height:885px !important;
 max-height:885px !important;
 min-height:885px !important;
 margin:5mm 10mm 5mm 10mm !important;
+/* border: 1px solid black; */
+}
+table{
+    border-collapse: collapse !important;
+    width: 100% !important;
 }
 
-table.subject td{padding-left:0px !important;vertical-align: top;}
+
+table.subject td{padding-left:0px !important; vertical-align: top!important;}
 table.amend tr td{vertical-align: top;}
 table.amend tr td:first-child{padding-left:0px !important;}
 }

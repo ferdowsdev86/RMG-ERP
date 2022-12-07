@@ -45645,6 +45645,9 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
   },
   methods: {
+    fileChange: function fileChange(e) {
+      this.attachments = e.target.files[0];
+    },
     summaryChangeData: function summaryChangeData() {
       $(".price-amount").each(function (index, el) {
         $(this).focus();
@@ -58125,6 +58128,28 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     changeGarmentQty: function changeGarmentQty(key, items, req, itemSum) {
+      if (itemSum.orderBom.depends_on == '3') {
+        $.each(items, function (index, val) {
+          var totalQty = 0;
+          $.each(val.poSize, function (index1, val1) {
+            if (val1.qty !== '') {
+              totalQty += parseFloat(val1.qty);
+            }
+          });
+          val.qty = totalQty;
+        });
+      }
+
+      if (itemSum.orderBom.depends_on == '2') {
+        var totalQty = 0;
+        $.each(items, function (index, val) {
+          if (val.qty !== '') {
+            totalQty += parseFloat(val.qty);
+          }
+        });
+        items.qty = totalQty;
+      }
+
       var garmentQty = 0;
       $.each(items, function (index, val) {
         if (val.qty !== '') {
@@ -58136,7 +58161,7 @@ __webpack_require__.r(__webpack_exports__);
       if (parseFloat(garmentQty) > parseFloat(req)) {
         $.notify("The garment qty can't exceed the costing garment qty!", 'error');
         this.garmentFlag = false;
-        item.garment_qty_status = 'table-danger';
+        items.garment_qty_status = 'table-danger';
       } else {
         this.garmentFlag = true;
         $.each(items, function (index, val) {
@@ -58530,19 +58555,27 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     get_size_from_sample: function get_size_from_sample(details) {
+      var self = this;
+
       if (details.sample_id) {
         axios.get("/merch/getSampleWiseSizeData", {
           params: {
             dtls: details
           }
         }).then(function (response) {
-          Object.values(details.orderDetails).forEach(function (val) {
-            val.poSize = response.data;
-            console.log(response); // console.log(response.data);
+          Object.values(details.orderDetails).forEach(function callback(val, index) {
+            if (val.orderBom.depends_on == '3') {
+              Object.values(val.orderPo).forEach(function (oval) {
+                oval.poSize = JSON.parse(JSON.stringify(response.data));
+              });
+              self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+            } else {
+              val.poSize = JSON.parse(JSON.stringify(response.data));
+              self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
+            }
           });
         });
-      } // details.sample_id = '99';
-
+      }
     }
   },
   mounted: function mounted() {
@@ -144046,6 +144079,10 @@ var render = function render() {
       expression: "inputField.delivery"
     }],
     staticClass: "form-control",
+    staticStyle: {
+      background: "darkorange",
+      "border-color": "navy"
+    },
     attrs: {
       type: "date",
       autocomplete: "off"
@@ -144060,11 +144097,7 @@ var render = function render() {
         _vm.$set(_vm.inputField, "delivery", $event.target.value);
       }
     }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "delivery"
-    }
-  }, [_vm._v("Delivery")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _vm._m(0)])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -144269,7 +144302,28 @@ var render = function render() {
   }), _vm._v(" Update\n                            ")])])])])])])]), _vm._v(" "), _c("v-app")], 1);
 };
 
-var staticRenderFns = [];
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("label", {
+    staticStyle: {
+      color: "black!important",
+      background: "white"
+    },
+    attrs: {
+      "for": "delivery",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "set delivery date for available into store module gate in Section"
+    }
+  }, [_vm._v("Delivery\n                        "), _c("i", {
+    staticClass: "fa fa-question-circle-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]);
+}];
 render._withStripped = true;
 
 
@@ -211695,7 +211749,7 @@ var render = function render() {
 
               _vm.$set(item, "booking_unit_price", $event.target.value);
             }, function ($event) {
-              return _vm.changePrice(k, orderDeta.orderPo, _vm.summary.total_price, orderDeta);
+              return _vm.changePrice(k, orderDeta.orderPo, orderDeta.orderBom.total_price, orderDeta);
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
@@ -211773,8 +211827,33 @@ var render = function render() {
               "data-original-title": "Garments Size"
             }
           }, [_vm._v("\n                                                                    " + _vm._s(item.size_name) + "\n                                                                ")])])]), _vm._v(" "), _c("td", {
-            staticClass: "text-right"
-          }, [_vm._v(" " + _vm._s(item.qty))]), _vm._v(" "), _c("td", {
+            staticClass: "text-right table-warning",
+            "class": item.garment_qty_status
+          }, [_c("input", {
+            directives: [{
+              name: "model",
+              rawName: "v-model",
+              value: item.qty,
+              expression: "item.qty"
+            }],
+            staticClass: "form-control cursor-pointer",
+            attrs: {
+              type: "number",
+              step: "any"
+            },
+            domProps: {
+              value: item.qty
+            },
+            on: {
+              input: [function ($event) {
+                if ($event.target.composing) return;
+
+                _vm.$set(item, "qty", $event.target.value);
+              }, function ($event) {
+                return _vm.changeGarmentQty(k, orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta);
+              }]
+            }
+          })]), _vm._v(" "), _c("td", {
             staticClass: "table-warning",
             "class": item.consumption_status
           }, [_c("input", {
@@ -211926,7 +212005,7 @@ var render = function render() {
 
               _vm.$set(item, "booking_unit_price", $event.target.value);
             }, function ($event) {
-              return _vm.changePrice(k, orderDeta.poSize, _vm.summary.total_price, orderDeta);
+              return _vm.changePrice(k, orderDeta.poSize, orderDeta.orderBom.total_price, orderDeta);
             }]
           }
         })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
@@ -276104,7 +276183,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 

@@ -46467,6 +46467,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         item_id: '',
         bom_id: '',
         uom_id: "",
+        additional_item: "",
         price: "",
         qty: "0",
         garments_qty: "0"
@@ -46550,7 +46551,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var item_bom = item.item_bom;
 
       if (item_bom !== null) {
-        item.uom_id = item_bom.uom_id;
+        // item.uom_id = item_bom.uom_id;
         item.price = item_bom.precost_unit_price;
         item.garments_qty = item_bom.garments_qty;
         item.qty = 0;
@@ -46594,18 +46595,30 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var tValue = 0;
       $.each(this.items, function (i, item) {
         if (parseFloat(item.value) > 0) {
-          tValue += item.value;
+          tValue += parseFloat(item.value);
         }
       });
       this.fields.total_value = parseFloat(tValue).toFixed(2);
     },
-    onChangeQty: function onChangeQty() {
+    onChangeQty: function onChangeQty(itemBom) {
       var tQty = 0;
+      var tValue = 0;
+
+      if (itemBom.price !== null) {
+        if (parseFloat(itemBom.qty) > 0) {
+          itemBom.value = parseFloat(itemBom.qty * itemBom.price).toFixed(2);
+        } else {
+          itemBom.value = 0;
+        }
+      }
+
       $.each(this.items, function (i, item) {
         if (parseFloat(item.qty) > 0) {
-          tQty += item.qty;
+          tQty += parseFloat(item.qty);
+          tValue += parseFloat(item.value);
         }
       });
+      this.fields.total_value = parseFloat(tValue).toFixed(2);
       this.fields.total_qty = parseInt(tQty);
     },
     savePi: function savePi() {
@@ -186092,6 +186105,13 @@ var render = function render() {
     attrs: {
       width: "8%"
     }
+  }, [_vm._v("Additional Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
@@ -186206,7 +186226,28 @@ var render = function render() {
         },
         expression: "item.item_bom"
       }
-    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+    })], 1), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.additional_item,
+        expression: "item.additional_item"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: item.additional_item
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "additional_item", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("v-select", {
       attrs: {
         options: _vm.attributes.uom,
         label: "measurement_name",
@@ -186294,7 +186335,9 @@ var render = function render() {
           if ($event.target.composing) return;
 
           _vm.$set(item, "qty", $event.target.value);
-        }, _vm.onChangeQty]
+        }, function ($event) {
+          return _vm.onChangeQty(item);
+        }]
       }
     })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{

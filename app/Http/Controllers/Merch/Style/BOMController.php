@@ -439,11 +439,12 @@ class BOMController extends Controller
                 ->leftJoin('mr_season', 'mr_order_entry.mr_season_se_id', '=', 'mr_season.se_id')
                 ->where('mr_style_stl_id', $stylebom_id)
                 ->get();
+
             // $styleImages = DB::table('mr_style_image')->where('mr_stl_id',$stylebom_id)->get();
 
             $styleImages = [];
             //dd($request->costingExport);
-
+        
             if (isset($request->export)) {
                 $filename = 'Style-Bom';
                 $filename .= '.xlsx';

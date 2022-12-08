@@ -19,9 +19,11 @@
                                                             placeholder="Order No" autocomplete="off" readonly>
                                                         <label for="order-no">Order No</label>
                                                     </div>
-                                                    <div class="form-group has-float-label select-search-group">
-                                                        <v-select v-model="details.sample_id" :options="samples"
-                                                            label="code" id="sample" :reduce="(sample) => sample.id"
+                                                    <div class="form-group has-float-label select-search-group"
+                                                        v-if="details.depends_on === '2' || details.depends_on === '3'">
+                                                        <v-select @input="get_size_from_sample(details)"
+                                                            v-model="details.sample_id" :options="samples" label="code"
+                                                            id="sample" :reduce="(sample) => sample.id"
                                                             placeholder="Type To Search Sample ...">
                                                             <template slot="no-options">Type To Search Sample
                                                                 ...</template>
@@ -245,7 +247,7 @@
                                                             <input type="number" step="any"
                                                                 v-model="item.booking_unit_price"
                                                                 class="form-control cursor-pointer"
-                                                                @input="changePrice(k, orderDeta.orderPo, summary.total_price, orderDeta)">
+                                                                @input="changePrice(k, orderDeta.orderPo, orderDeta.orderBom.total_price, orderDeta)">
                                                         </td>
                                                         <td>{{ item.total_booking_price }}</td>
                                                         <td>{{ item.variation_unit_price }}</td>
@@ -297,7 +299,12 @@
                                                             </td>
 
 
-                                                            <td class="text-right"> {{ item.qty }}</td>
+                                                            <td class="text-right table-warning"
+                                                                :class="item.garment_qty_status">
+                                                                <input type="number" step="any" v-model="item.qty"
+                                                                    class="form-control cursor-pointer"
+                                                                    @input="changeGarmentQty(k, orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
+                                                            </td>
 
                                                             <td class="table-warning" :class="item.consumption_status">
                                                                 <input type="number" step="any"
@@ -355,7 +362,7 @@
                                                             <input type="number" step="any"
                                                                 v-model="item.booking_unit_price"
                                                                 class="form-control cursor-pointer"
-                                                                @input="changePrice(k, orderDeta.poSize, summary.total_price, orderDeta)">
+                                                                @input="changePrice(k, orderDeta.poSize, orderDeta.orderBom.total_price, orderDeta)">
                                                         </td>
                                                         <td>{{ item.total_booking_price }}</td>
                                                         <td>{{ item.variation_unit_price }}</td>
@@ -508,6 +515,28 @@ export default {
             });
         },
         changeGarmentQty(key, items, req, itemSum) {
+            if (itemSum.orderBom.depends_on == '3') {
+                $.each(items, function (index, val) {
+                    let totalQty = 0;
+                    $.each(val.poSize, function (index1, val1) {
+                        if (val1.qty !== '') {
+                            totalQty += parseFloat(val1.qty);
+                        }
+                    });
+                    val.qty = totalQty;
+                });
+            }
+
+            if (itemSum.orderBom.depends_on == '2') {
+                let totalQty = 0;
+                $.each(items, function (index, val) {
+                    if (val.qty !== '') {
+                        totalQty += parseFloat(val.qty);
+                    }
+                });
+                items.qty = totalQty;
+            }
+
             let garmentQty = 0;
             $.each(items, function (index, val) {
                 if (val.qty !== '') {
@@ -518,7 +547,7 @@ export default {
             if (parseFloat(garmentQty) > parseFloat(req)) {
                 $.notify("The garment qty can't exceed the costing garment qty!", 'error');
                 this.garmentFlag = false;
-                item.garment_qty_status = 'table-danger';
+                items.garment_qty_status = 'table-danger';
             } else {
                 this.garmentFlag = true;
                 $.each(items, function (index, val) {
@@ -887,6 +916,35 @@ export default {
                     // loading(false);
                 });
         },
+        get_size_from_sample(details) {
+            let self = this;
+            if (details.sample_id) {
+                axios
+                    .get(
+                        "/merch/getSampleWiseSizeData",
+                        {
+                            params: { dtls: details },
+                        }
+                    )
+                    .then((response) => {
+                        Object.values(details.orderDetails).forEach(function callback(val, index) {
+                            if (val.orderBom.depends_on == '3') {
+                                Object.values(val.orderPo).forEach((oval) => {
+                                    oval.poSize = JSON.parse(JSON.stringify(response.data));
+
+                                });
+                                self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+                            } else {
+
+                                val.poSize = JSON.parse(JSON.stringify(response.data));
+                                self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
+
+                            }
+                        });
+
+                    });
+            }
+        }
     },
     mounted() {
         let self = this;

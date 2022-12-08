@@ -197,7 +197,7 @@
                     </div>
                     <div v-else class="row mx-1" style="overflow-x: scroll">
                         <div class="col-md-12 px-0">
-                            <table class="table table-bordered table-sm">
+                            <table class="table table-bordered table-sm c-table">
                                 <thead class="bg-primary">
                                     <tr>
                                         <th
@@ -211,6 +211,16 @@
                                             class="capitalize cursor-pointer text-center"
                                         >
                                             unit
+                                        </th>
+                                        <th
+                                            class="capitalize cursor-pointer text-center"
+                                        >
+                                            File No.
+                                        </th>
+                                        <th
+                                            class="capitalize cursor-pointer text-center"
+                                        >
+                                            Sales Contract No.
                                         </th>
                                         <th
                                             class="capitalize cursor-pointer text-center"
@@ -272,8 +282,7 @@
                                         >
                                             tod
                                         </th>
-                                        <th
-                                            class="capitalize cursor-pointer text-center"
+                                        <th class="capitalize cursor-pointer text-center"
                                         >
                                             cm
                                         </th>
@@ -298,7 +307,7 @@
                                     <template v-if="!tableData.length">
                                         <tr>
                                             <td
-                                                colspan="18"
+                                                colspan="20"
                                                 class="text-center"
                                             >
                                                 No Records
@@ -360,6 +369,12 @@
                                             </td>
                                             <td class="text-center">
                                                 {{ item.unit }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.file_no }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ item.sales_contract_no }}
                                             </td>
                                             <td class="text-center">
                                                 {{ item.order_no }}
@@ -624,5 +639,8 @@ export default {
 <style scoped>
 .form-control {
     height: 40px !important;
+}
+.c-table td{
+    white-space:nowrap;
 }
 </style>

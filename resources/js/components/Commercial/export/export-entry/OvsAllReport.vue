@@ -15,7 +15,7 @@
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
-                                <div class="row" id="printAntiMoldBagsStatement">
+                                <div class="row" id="printOvsAllReport">
                                     <div class="col">
                                         <div class="row"></div>
 
@@ -26,13 +26,15 @@
                                                 <br />
                                                 <br />
 
-                                                <h4 class="text-center" style="text-decoration: underline;"><b>AZO FREE CERTIFICATE</b></h4>
-                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
+                                                <h4 class="text-center" style="text-decoration: underline; margin-bottom: 0px !important;"><b>AZO FREE CERTIFICATE</b></h4>
 
-                                                <br />
-
-                                                <table class="table table-borderless subject">
+                                                <table class="table table-borderless subject c-table">
                                                     <tbody>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td><b>DATE: {{currentDate()}}</b></td>
+                                                        </tr>
+
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -63,7 +65,7 @@
                                                 <br />
                                                 <div class="row mt-5">
                                                     <div class="col text-center">
-                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="350" height="120" alt="No Image" />
+                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="250" height="80" alt="No Image" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -76,12 +78,14 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S STATEMENT</b></h4>
-                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
-                                                <br />
-
-                                                <table class="table table-borderless subject">
+                                                <table class="table table-borderless subject c-table">
                                                     <tbody>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td><b>DATE: {{currentDate()}}</b></td>
+                                                        </tr>
+
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -91,10 +95,10 @@
                                                             <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
 
-                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                        <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}</b></td>
+                                                            <td><b>{{po}}</b></td>
                                                         </tr>
 
                                                         <tr>
@@ -128,12 +132,14 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
-                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
-                                                <br />
-
-                                                <table class="table table-borderless subject">
+                                                <table class="table table-borderless subject c-table">
                                                     <tbody>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td><b>DATE: {{currentDate()}}</b></td>
+                                                        </tr>
+
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -142,10 +148,10 @@
                                                             <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
                                                             <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                        <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}</b></td>
+                                                            <td><b>{{po}}</b></td>
                                                         </tr>
 
                                                         <tr>
@@ -160,10 +166,9 @@
                                                 </table>
 
                                                 <br />
-                                                <p>
-                                                    <b>
-                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS HONG KONG SOURCING LTD. ATLANTA TRADE CENTER HOUSE NO.1 (8TH & 9TH) FLOOR, ROAD NO.1/A SECTOR #4
-                                                        UTTARA, DHAKA-1230 BANGLADESH.
+                                                <p style="text-transform: uppercase;">
+                                                    <b style="text-transform: uppercase;">
+                                                        WE ARE CONFIRMING THAT THE FOLLOWING SHIPPING DOCUMENTS HAVE BEEN SUBMIITED TO OVS {{item.destination}} SOURCING LTD. {{item.supplier_info}}.
                                                     </b>
                                                 </p>
                                                 <br />
@@ -191,11 +196,14 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
-                                                <p class="text-center"><b>DATE:{{currentDate()}}</b></p>
 
-                                                <br />
-                                                <table class="table table-borderless subject">
+                                                <table class="table table-borderless subject c-table">
                                                     <tbody>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td><b>DATE: {{currentDate()}}</b></td>
+                                                        </tr>
+
                                                         <tr>
                                                             <td><b>INV NO.{{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -204,10 +212,10 @@
                                                             <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
                                                             <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                        <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}</b></td>
+                                                            <td><b>{{po}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>QTY</b></td>
@@ -216,10 +224,10 @@
                                                     </tbody>
                                                 </table>
                                                 <br />
-                                                <p>
-                                                    <b>
+                                                <p style="text-transform: uppercase;">
+                                                    <b style="text-transform: uppercase;">
                                                         WE DO DCLARE THAT ITEM CARDING AS ABOVE REX REG. NO. {{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} MARKED IN INVOICE, WE HAVE PRODUCE IN BANGLADESH BRING
-                                                        THE YARN FROM BADSHA SPINNINNG LTD. JAMIRDIA, VALUKA, MYMENSINGH, BANGLADESH
+                                                        THE YARN FROM {{item.supplier_info}}.
                                                     </b>
                                                 </p>
                                             </div>
@@ -233,11 +241,14 @@
                                                 <br />
 
                                                 <h4 class="text-center" style="text-decoration: underline;"><b>BENEFICIARY'S CERTIFICATE</b></h4>
-                                                <p class="text-center"><b>DATE: {{currentDate()}}</b></p>
 
-                                                <br />
-                                                <table class="table table-borderless subject">
+                                                <table class="table table-borderless subject c-table">
                                                     <tbody>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td><b>DATE: {{currentDate()}}</b></td>
+                                                        </tr>
+
                                                         <tr>
                                                             <td><b>INV NO. {{item.invoice_no}}</b></td>
                                                             <td><b>DATE: {{item.invoice_date}}</b></td>
@@ -246,10 +257,10 @@
                                                             <td><b>L/C NO. {{item.lc_contract_no}}</b></td>
                                                             <td><b>DATE: {{item.contract_issue_date}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                        <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b>STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td><b>{{po.style}}</b></td>
+                                                            <td><b>{{po}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>QTY</b></td>
@@ -259,11 +270,10 @@
                                                 </table>
 
                                                 <br />
-                                                <p>
-                                                    <b>
+                                                <p style="text-transform: uppercase;">
+                                                    <b style="text-transform: uppercase;">
                                                         WE DECLARE THAT WE HAVE PRODUCED IN BANGLADESH THE ABOVE MENTIONED ITEM MARKED IN REX REG. NO.{{item.decleration_data.rex_no}} DATED {{item.decleration_data.rex_date}} USING THE FABRIC
-                                                        PRODUCED IN BANGLADESH AT FACTORY PIONNER DENIMS LTD. HORITOLA, SHAHPUR BAZAR, MADHABPUR, HOBIGONJ, BANGLADESH AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE:
-                                                        {{item.invoice_date}}
+                                                        PRODUCED IN BANGLADESH AT FACTORY {{item.supplier_info}} AFORESAID EXPORT L/C NO. {{item.lc_contract_no}}. DATE: {{item.invoice_date}}
                                                     </b>
                                                 </p>
                                             </div>
@@ -289,11 +299,11 @@
                                                             <td><b>L/C NO.</b></td>
                                                             <td>:&nbsp;&nbsp;<b>{{item.lc_contract_no}}</b></td>
                                                         </tr>
-                                                        <tr v-for="(po,i) in item.packing_data" :key="i">
+                                                        <tr v-for="(po,i) in item.po_list" :key="i">
                                                             <td v-if="(i==0)"><b> STLYE NO.</b></td>
                                                             <td v-else></td>
-                                                            <td v-if="(i==0)">:&nbsp;&nbsp;<b>{{po.style}}</b></td>
-                                                            <td v-else>&nbsp;&nbsp;&nbsp;<b>{{po.style}}</b></td>
+                                                            <td v-if="(i==0)">:&nbsp;&nbsp;<b>{{po}}</b></td>
+                                                            <td v-else>&nbsp;&nbsp;&nbsp;<b>{{po}}</b></td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>ITEM DESCRIPTION</b></td>
@@ -448,6 +458,7 @@
                                                 <h3 class="text-center"><b>{{item.hr_unit_name }}</b></h3>
                                                 <p class="text-center"><b>{{item.hr_unit_address}}</b></p>
                                                 <br />
+                                                <p><b>TO</b></p>
                                                 <p style="margin: 0; font-weight: bold;" v-html="item.np_address"></p>
 
                                                 <h6 class="text-center"><b>STATEMENT OF ACCEPTANCE OF RESTRICTIONS</b></h6>
@@ -455,8 +466,8 @@
                                                 <p class="text-center"><b>For textile, apparel, accessories and footwear</b></p>
                                                 <br />
                                                 <p>
-                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.lc_contract_no}}</b> DT: <b>{{item.contract_issue_date}}</b> and INVOLCE No. <b>{{item.invoice_no}}</b> in all
-                                                    their elements have been produced in compliance with the restrictions our <b>"CHEMICAL SAFETY REQUIREDMENTS"</b>
+                                                    We would like to hereby confirm that our products named as L/C No - <b>{{item.lc_contract_no}}</b> DT: <b>{{dateFormat2(item.contract_issue_date)}}</b> and INVOLCE No.
+                                                    <b>{{item.invoice_no}}</b> in all their elements have been produced in compliance with the restrictions our <b>"CHEMICAL SAFETY REQUIREDMENTS"</b>
                                                 </p>
                                                 <br />
                                                 <p>We also confirm that you will be entitled to check our products, by any method, at every stage of the production cycle</p>
@@ -471,10 +482,10 @@
                                                 <p>We will be responsible for any problem caused by the use of products in case they contain dangerous substances over the defined limits</p>
                                                 <br />
                                                 <br />
-                                                <p style="text-decoration: underline;">{{currentDate()}}</p>
-                                                <p>DATE</p>
+                                                <p style="text-decoration: underline; width: 200px !important;"><b>{{currentDate()}}</b></p>
+                                                <p><b style="padding-bottom: 5px !important;">DATE</b></p>
                                                 <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="280" height="90" alt="No Image" />
-                                                <p style="text-decoration: overline; padding-top: 1px;">SIGNATURE</p>
+                                                <p style="text-decoration: overline; padding-top: 5px !important; width: 200px !important;"><b>SIGNATURE</b></p>
                                             </div>
                                         </div>
 
@@ -510,9 +521,85 @@
                                                 <br />
                                                 <div class="row mt-5">
                                                     <div class="col text-center">
-                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="350" height="120" alt="No Image" />
+                                                        <img :src="image_src+'/assets/commercial/images/signature/ovs-s.jpeg'" width="250" height="80" alt="No Image" />
                                                     </div>
                                                 </div>
+                                            </div>
+                                        </div>
+                                        <div class="row fixed-a4-height hidden-print">
+                                            <div class="col-12">
+                                                <table class="table table-striped table-bordered table-head download-table table-sm">
+                                                    <thead>
+                                                        <th class="bg-primary text-center">SL</th>
+                                                        <th class="bg-primary text-center">Style</th>
+                                                        <th class="bg-primary text-center">Headline</th>
+                                                        <th class="bg-primary text-center">Description</th>
+                                                        <th class="bg-primary text-center">Files</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="(parseInt(item.packing_files_length) === 0)">
+                                                            <tr>
+                                                                <td colspan="5" class="text-center text-danger">No Data Found</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr v-for="(file,i) in item.packing_files" :key="i">
+                                                                <td class="text-center">{{(i+1)}}</td>
+                                                                <td class="text-center">{{file.po_no}}</td>
+                                                                <td class="text-center">{{file.headline}}</td>
+                                                                <td class="text-left">{{file.description}}</td>
+                                                                <td class="text-center">
+                                                                    <a
+                                                                        :href="image_src+file.file_url"
+                                                                        download
+                                                                        target="_blank"
+                                                                        data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title="Download"
+                                                                        class="btn btn-outline-primary btn-sm capitalize"
+                                                                        data-original-title="Download"
+                                                                    >
+                                                                        <i class="fa fa-file-pdf-o"></i>
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                                <table class="table table-striped table-bordered table-head download-table table-sm mt-2">
+                                                    <thead>
+                                                        <th class="bg-primary text-center">Name</th>
+
+                                                        <th class="bg-primary text-center">Files</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="(item.loding_advice_file == null)">
+                                                            <tr>
+                                                                <td colspan="2" class="text-center text-danger">No Data Found</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr>
+                                                                <td class="text-center">Loding Advice</td>
+                                                                <td class="text-center">
+                                                                    <a
+                                                                        :href="image_src+'/storage/'+item.loding_advice_file.file"
+                                                                        download
+                                                                        target="_blank"
+                                                                        data-toggle="tooltip"
+                                                                        data-placement="top"
+                                                                        title="Download"
+                                                                        class="btn btn-outline-primary btn-sm capitalize"
+                                                                        data-original-title="Download"
+                                                                    >
+                                                                        <i class="fa fa-file-pdf-o"></i>
+                                                                    </a>
+                                                                    <!-- <a :href="image_src+file.file_url" download target="_blank" data-toggle="tooltip" data-placement="top" title="Download" class="btn btn-outline-primary btn-sm capitalize" data-original-title="Download"><i class="fa fa-file-pdf-o"></i></a> -->
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
                                             </div>
                                         </div>
                                     </div>
@@ -596,13 +683,24 @@
                 }
                 return formatedDate;
             },
+            dateFormat2(date = null) {
+                let formatedDate = "";
+                if (date) {
+                    var datePart = date.match(/\d+/g),
+                        year = datePart[0],
+                        month = datePart[1],
+                        day = datePart[2];
+                    formatedDate = day + "." + month + "." + year;
+                }
+                return formatedDate;
+            },
             printFunction() {
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
                     styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/exportEntry/ovs-all-report.css"],
                 });
 
-                print.render(document.getElementById("printAntiMoldBagsStatement"));
+                print.render(document.getElementById("printOvsAllReport"));
             },
         },
     };
@@ -656,5 +754,11 @@
     }
     table.subject td {
         padding: 0px !important;
+    }
+    .download-table td {
+        border: 1px solid #dee2e6 !important;
+    }
+    .download-table th {
+        color: white !important;
     }
 </style>

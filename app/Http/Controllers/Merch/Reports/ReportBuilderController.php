@@ -58,6 +58,8 @@ class ReportBuilderController extends Controller
             ->select('order_id', 'order_code')
             ->get();
         $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
+        $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany('File Search') ? true : false;
+        $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
         return view('merch.reports.index', compact('data'));
     }
 
@@ -640,6 +642,8 @@ class ReportBuilderController extends Controller
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
+        
+        
         if (isset($input['brand']) && count($input['brand']) > 0) {
             $brand = $input['brand'];
         }
@@ -1013,6 +1017,11 @@ class ReportBuilderController extends Controller
                 $item->total_fob == $input['global_search'] ||
                 $item->sah == $input['global_search'];
             });
+        }
+        if (isset($input['file_no'])) {
+            $file_no = $input['file_no'];
+            $report_data = collect($report_data)->where('file_no',$file_no);
+
         }
         // dd($report_data[0]);
         return $report_data;

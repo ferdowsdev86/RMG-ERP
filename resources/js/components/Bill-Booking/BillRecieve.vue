@@ -154,9 +154,9 @@
                                             <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-trash"></i>
                                             </a>
-                                            <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
+                                            <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
                                                 <i class="fa fa-file-text"></i>
-                                            </a> -->
+                                            </a>
                                             <a
                                                 v-if="item.file_path"
                                                 type="button"
@@ -470,7 +470,11 @@
                                             <div class="timeline-dots" style="border: 3px solid green;" v-else-if="history.status==2||history.receive_status==1"></div>
                                             <div class="timeline-dots" style="border: 3px solid green;" v-else-if="history.status==3||history.receive_status==2"></div>
                                             <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==4||history.receive_status==0"></div>
+                                            <div class="timeline-dots" style="border: 3px solid green;" v-else-if="(history.status==6||history.receive_status==4)"></div>
                                             <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==5||history.receive_status==0"></div>
+                                            <div class="timeline-dots" style="border: 3px solid green;" v-else-if="(history.status==9||history.receive_status==5)"></div>
+                                            <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==9||history.receive_status==0"></div>
+                                            <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==7||history.receive_status==0"></div>
                                             <div class="timeline-dots" style="border: 3px solid green;" v-else-if="history.status==1 || history.receive_status==2"></div>
 
                                             <div class="float-left mb-1 text-primary" v-if="history.receive_status==0">
@@ -489,13 +493,17 @@
                                                 <b class="text-black">Bill Approval</b> <br />
                                                 -{{history.created_by !=null?getUser[history.created_by]:''}}
                                             </div>
+                                            <div class="float-left mb-1 text-primary" v-if="(history.receive_status==5)">
+                                                <b class="text-black">GRIR Pass</b> <br />
+                                                -{{history.created_by !=null?getUser[history.created_by]:''}}
+                                            </div>
 
                                             <small class="float-right mt-1 text-success" v-if="history.status==0 && history.receive_status==0">{{history.date}}</small>
-                                            <small class="float-right mt-1 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.date}}</small>
+                                            <small class="float-right mt-1 text-danger" v-else-if="(history.status==4||history.receive_status==0||history.status==5||history.status==7||history.status==9)">{{history.date}}</small>
                                             <small class="float-right mt-1 text-success" v-else>{{history.date}}</small>
 
                                             <div class="d-inline-block w-100 text-success" v-if="history.status==0 && history.receive_status==0">{{history.comment}}</div>
-                                            <div class="d-inline-block w-100 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.comment}}</div>
+                                            <div class="d-inline-block w-100 text-danger" v-else-if="(history.status==4||history.receive_status==0||history.status==5||history.status==7||history.status==9)">{{history.comment}}</div>
                                             <div class="d-inline-block w-100 text-success" v-else>{{history.comment}}</div>
                                         </li>
                                     </ul>

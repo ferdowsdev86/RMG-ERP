@@ -1511,18 +1511,17 @@ class PoService
                 ->where('po_no', $poNo)
                 ->get();
             // dd($getPoMaster);
-            if(count($getPoMaster) == 0){
-                if($orderNo != null){
-                    DB::connection('oracle')
-                        ->table('order_po_info')
-                        ->where('MBM_ORDER', $orderNo)
-                        ->where('PO_NBR', $poNo)
-                        ->delete();
-                    DB::connection('oracle')
-                        ->table('order_color')
-                        ->where('MBM_ORDER', $orderNo)
-                        ->delete();
-                }
+           
+            if($orderNo != null){
+                DB::connection('oracle')
+                    ->table('order_po_info')
+                    ->where('MBM_ORDER', $orderNo)
+                    ->where('PO_NBR', $poNo)
+                    ->delete();
+                DB::connection('oracle')
+                    ->table('order_color')
+                    ->where('MBM_ORDER', $orderNo)
+                    ->delete();
             }
             $mbm_order = $orderNo;
             foreach ($getPoMaster as $po_m) {

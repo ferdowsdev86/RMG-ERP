@@ -432,6 +432,7 @@ class POController extends Controller
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $poNo = $getPo->po_no;
+            $poExFac = $getPo->po_ex_fty;
             $getPo->update($input);
 
             $getPoSize = DB::table('mr_po_size_qty')
@@ -470,8 +471,11 @@ class POController extends Controller
             if(!isset($input['po_no'])){
                 $input['po_no'] = $getPo->po_no;
             }
+            if(!isset($input['po_ex_fty'])){
+                $input['po_ex_fty'] = $getPo->po_ex_fty;
+            }
             $this->poService->poOrcStore($input['po_no']);
-            if($poNo != $input['po_no']){
+            if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
                 $this->poService->poOrcStore($poNo, $getPo->order->order_code);
             }
             $data['type'] = 'success';

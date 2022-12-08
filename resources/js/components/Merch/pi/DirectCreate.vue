@@ -87,6 +87,7 @@
                                 <th style="vertical-align: middle;" width="2%"> <button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th style="vertical-align: middle;" width="16%">Order/PO</th>
                                 <th style="vertical-align: middle;" width="15%">Item</th>
+                                <th style="vertical-align: middle;" width="8%">Additional Item</th>
                                 <th style="vertical-align: middle;" width="8%">UOM</th>
                                 <th style="vertical-align: middle;" width="10%">Unit Price</th>
                                 <th style="vertical-align: middle;" width="8%">Garment Qty</th>
@@ -125,6 +126,13 @@
                                     ></v-select>
                                 </td>
                                 <td>
+                                    <input type="text" class="form-control" v-model="item.additional_item">
+                                </td>
+                                <td>
+                                    <!-- <select v-model="item.uom_id" class="form-control">
+                                        <option value="">Please Select</option>
+                                        <option v-for="u in attributes.uom" v-bind:value="u.id">{{ u.measurement_name }}</option>
+                                    </select> -->
                                     <v-select v-model="item.uom_id" :options="attributes.uom" label="measurement_name" :reduce="measurement_name=>measurement_name.id" placeholder="Choose..." >
                                         <template slot="option.id" slot-scope="option">
                                           <div style="display: flex; align-items: baseline">
@@ -136,7 +144,7 @@
                                 
                                 <td><input type="number" class="form-control" v-model="item.price"></td>
                                 <td><input type="number" class="form-control" v-model="item.garments_qty" ></td>
-                                <td><input type="number" class="form-control" v-model="item.qty" @input="onChangeQty"></td>
+                                <td><input type="number" class="form-control" v-model="item.qty" @input="onChangeQty(item)"></td>
                                 <td><input type="number" class="form-control" v-model="item.value" @input="onChangeValue"></td>
                                 <td><input type="number" class="form-control" v-model="item.hs_code"></td>
                             </tr>
@@ -279,6 +287,7 @@ export default {
                 item_id: '',
                 bom_id: '',
                 uom_id: "",
+                additional_item: "",
                 price:"",
                 qty:"0",
                 garments_qty:"0",
@@ -365,7 +374,7 @@ export default {
         itemChoose(item){
             let item_bom = item.item_bom;
             if(item_bom !== null){
-                item.uom_id = item_bom.uom_id;
+                // item.uom_id = item_bom.uom_id;
                 item.price = item_bom.precost_unit_price;
                 item.garments_qty = item_bom.garments_qty;
                 item.qty = 0;
@@ -412,18 +421,28 @@ export default {
             let tValue = 0;
             $.each(this.items, function(i, item){
                 if(parseFloat(item.value) > 0){
-                    tValue += item.value;
+                    tValue += parseFloat(item.value);
                 }
             });
             this.fields.total_value = parseFloat(tValue).toFixed(2);
         },
-        onChangeQty(){
+        onChangeQty(itemBom){
             let tQty = 0;
+            let tValue = 0;
+            if(itemBom.price !== null){
+                if(parseFloat(itemBom.qty) > 0){
+                    itemBom.value = parseFloat(itemBom.qty*itemBom.price).toFixed(2);
+                }else{
+                    itemBom.value = 0;
+                }
+            }
             $.each(this.items, function(i, item){
                 if(parseFloat(item.qty) > 0){
-                    tQty += item.qty;
+                    tQty += parseFloat(item.qty);
+                    tValue += parseFloat(item.value);
                 }
             });
+            this.fields.total_value = parseFloat(tValue).toFixed(2);
             this.fields.total_qty = parseInt(tQty);
         },
         savePi(){

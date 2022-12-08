@@ -95,6 +95,7 @@ class DirectPiController extends Controller
                         'hs_code'=>$item['hs_code']??'',
                         'booking_id'=>0,
                         'order_id'=>$item['order_id'],
+                        'additional_item'=>$item['additional_item']??'',
                         'mr_supplier_sup_id'=>$item['supplier_id'],
                         'mr_order_bom_costing_booking_id'=>$item['bom_id'],
                         'mr_cat_item_mcat_id'=>$item['item_cat_id'],

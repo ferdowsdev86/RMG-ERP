@@ -528,13 +528,13 @@ class OrderController extends Controller
                         'changed_unit_id' => null,
                     ]);
                     $data['type'] = 'success';
-                    $data['message'] = "Order Unit Changeed successfully";
+                    $data['message'] = "Order Unit Changed successfully";
                 }
             } else {
                 $data['message'] = "Order Updated Successfully!";
             }
             // $data['message'] = "Order Updated Successfully!";
-
+            $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
             $data['url'] = url()->previous();
 
             DB::commit();

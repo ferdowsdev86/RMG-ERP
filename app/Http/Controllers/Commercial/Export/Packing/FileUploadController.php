@@ -84,6 +84,7 @@ class FileUploadController extends Controller
             $description = '';
             $headline = '';
             $poId = '';
+            $hs_code = '';
             if(isset($pages[0])){
                 $firstPage = $pages[0]->getText();
                 // description
@@ -94,6 +95,16 @@ class FileUploadController extends Controller
                         $description = $desIndeExp[0]??'';
                     }
                 }
+                // hs code
+                if (strpos($firstPage, 'HS CODE :') !== false) {
+                    $getHsExplode = explode('HS CODE :', $firstPage);
+                    if(isset($getHsExplode[1])){
+                        $hsIndeExp = array_diff(explode(PHP_EOL, $getHsExplode[1]), array(' '));
+                        $hs_code = $hsIndeExp[0]??'';
+                        $hs_code = trim(preg_replace('/([\s\t\n\r])/', ' ', $hs_code));
+                    }
+                }
+                
                 // info
                 if (strpos($firstPage, 'Heading:') !== false) {
                     $getHeadExp = explode('Heading:', $firstPage);
@@ -111,7 +122,7 @@ class FileUploadController extends Controller
                     }
                 }
             }
-            
+            // dd($headline, $description, $hs_code);
             foreach ($pages as $page) {
                 $pageData = $page->getText();
                 $lotDetails = preg_split("/\Company's Style:/", $pageData);
@@ -159,6 +170,7 @@ class FileUploadController extends Controller
                 }
             }
             $summary['headline'] = $headline;
+            $summary['hs_code'] = $hs_code;
             $summary['description'] = $description;
             $fname = $poId.'-packing-list.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
             $summary['file_url'] = $this->fileSore($request->file('size_color_file'), $fname);
@@ -345,6 +357,7 @@ class FileUploadController extends Controller
                     'export_child_po_info_id' => $export->id,
                     'headline' => $summary['headline'],
                     'description' => $summary['description'],
+                    'hs_code' => $summary['hs_code'],
                     'total_carton' => $nCtns,
                     'file_url' => $summary['file_url'],
                     'total_qty' => $nQty,

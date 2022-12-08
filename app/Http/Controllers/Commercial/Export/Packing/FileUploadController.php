@@ -125,11 +125,13 @@ class FileUploadController extends Controller
             // dd($headline, $description, $hs_code);
             foreach ($pages as $page) {
                 $pageData = $page->getText();
+                // dd($pageData);
                 $lotDetails = preg_split("/\Company's Style:/", $pageData);
                 foreach ($lotDetails as $key => $lot) {
                     if (strpos($lot, "Ordine:") !== false) {
                         $companyExp = explode(' ', trim($lot), 2)[0]??'';
                         $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr'.PHP_EOL, $lot);
+                        // dd($sizeAreaEx);
                         if(isset($sizeAreaEx[1])){
                             if (strpos($sizeAreaEx[1], "Pcs for Kit") !== false) {
                                 $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Pcs for Kit"));

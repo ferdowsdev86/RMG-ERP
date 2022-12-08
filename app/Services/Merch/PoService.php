@@ -10,6 +10,7 @@ use App\Models\Merch\PurchaseOrder;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\PoRepository;
 use Validator, DB, Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class PoService
 {
@@ -1550,7 +1551,7 @@ class PoService
             }
             // dd($getPo);
             foreach ($getPo as $po) {
-                $po->COLOR_CODE = $color[$po->COLOR_ID]->clr_name;
+                $po->COLOR_CODE = $color[$po->COLOR_ID]->clr_name??'';
                 $po->INPUTDT = date('Y-m-d');
                 $po->MBM_ORDER = $mbm_order;
                 $po = (array)$po;
@@ -1579,20 +1580,29 @@ class PoService
     {
         $unit = unit_by_id();
         try {
-
+            $color = material_color_by_id();
             $getPurchase = DB::table('mr_purchase_order as p')
                 ->select('o.order_id','o.order_code', 'p.po_no', DB::raw('sum(p.po_qty) as qty'), DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd')
+                // ->select('o.order_id','o.order_code', 'p.po_no', 'p.po_qty as qty', DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd', 'clr_id as COLOR_ID')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-                ->where('p.po_ex_fty', 'LIKE', '2022-01-%')
+                ->where('p.po_ex_fty', '>=', date('Y-m-d', strtotime('2022-01-01')))
                 ->groupBy('o.order_code', 'po_code')
-                //->limit(10)
                 ->get();
+            // dd($getPurchase[0]);
+            /*foreach ($getPurchase as $att) {
+                
+                $d[] = array(
+                    'MBM_ORDER' => $att->order_code,
+                    'PO_NBR' => $att->po_no,
+                    'PO_CODE' => $att->po_code,
+                    'po_gdd' => $att->po_gdd,
+                    'QTY' => $att->qty,
+                    // 'CODE_CODE' => $color[$att->COLOR_ID]->clr_name??''
+                );
+            }
+            // // return $d;
+            return (new FastExcel($d))->download('order_po_list.xlsx');*/
             // dd($getPurchase);
-            // $daaa = DB::connection('oracle')
-            //     ->table('mbm_order')
-            //     ->whereNotNull('erp_id')
-            //     ->first();
-            // dd($daaa);
             $getOraPo = DB::connection('oracle')
                 ->table('order_po_info as p')
                 ->select('p.*')
@@ -1600,7 +1610,6 @@ class PoService
                 // ->whereNotNull('PO_NBR')
                 ->whereNotNull('erp_id')
                 ->get();
-            // dd($getOraPo[0]);
             //$d = $this->poOrcStore('323055-6555');
             //dd($d);
             $getOraPo = collect($getOraPo)->map(function($q){
@@ -1616,13 +1625,14 @@ class PoService
                     // $this->poOrcStore($po->po_no, $po->order_code);
                     // $this->poOrcSingleStore($po);
                 }else if(isset($getOraPo[$po->order_code.'-'.$po->po_code]) && $getOraPo[$po->order_code.'-'.$po->po_code]->qty != $po->qty){
-                    // $d[] = $getOraPo[$po->order_code.'-'.$po->po_no];
+                    // $d[] = $getOraPo[$po->order_code.'-'.$po->po_code];
                     // $this->poOrcStore($po->po_no, $po->order_code);
                 }
             }
-            // dd($d);
-            $da = collect($d)->take(5);
+            dd($d);
+            $da = collect($d)->take(30);
             foreach ($da as $key => $po1) {
+                // dd($po1);
                 $this->poOrcSingleStore($po1);
             }
             dd($da);
@@ -1664,8 +1674,9 @@ class PoService
             ->where('po_no', $po->po_no)
             ->where('po_ex_fty', $po->po_gdd)
             ->get();
+
         foreach ($getPo as $key => $value) {
-            $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name;
+            $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
             $value->INPUTDT = date('Y-m-d');
             $value->MBM_ORDER = $po->order_code;
             $value = (array)$value;

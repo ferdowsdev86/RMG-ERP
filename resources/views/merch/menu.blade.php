@@ -243,6 +243,12 @@
                                 PI</a>
                         </li>
                     @endif
+                    @if($user->can('Direct PI') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'direct-pi') active @endif">
+                            <a href="{{url('merch/direct-pi/create')}}"><i class="las la-folder-plus"></i> Direct
+                                PI</a>
+                        </li>
+                    @endif
                     @if($user->can('PI List') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'proforma_invoice') active @endif">
                             <a href="{{url('merch/proforma_invoice')}}"><i class="las la-list-ol"></i> PI List</a>

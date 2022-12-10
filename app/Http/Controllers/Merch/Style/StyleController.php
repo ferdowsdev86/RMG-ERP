@@ -1619,7 +1619,7 @@ class StyleController extends Controller
             }
 
               // Update Style color
-              if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
+            if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
                 MrStyleColor::where('stl_id', $request->style_id)->delete();
                 foreach ($request->clr_id as $key => $value) {
                     if (!empty($value))
@@ -1638,15 +1638,6 @@ class StyleController extends Controller
             }
 
 
-
-
-
-
-
-
-
-
-
             //------------store history--------------
             // StyleHistory::insert([
             //  "stl_id" => $stl_id,
@@ -1656,9 +1647,11 @@ class StyleController extends Controller
             //  "stl_history_userid" => auth()->user()->associate_id,
             // ]);
             //---------------------------------------
-
+            // oracle update/insert
+            $this->styleService->styleOrcStore($request->style_id);
+            
             $this->logFileWrite("Style and Style related data Updated", $request->style_id);
-            toastr()->success('Style Update Successfuly');
+            toastr()->success('Style Update Successfully');
             DB::commit();
             // return back()->with('success', 'Updated Successful.');
             return redirect('merch/style/style_list/')
@@ -1896,12 +1889,13 @@ class StyleController extends Controller
                 //   }
 
                 // }
-
+                // oracle data inset
+                $this->styleService->styleOrcStore($stl_id);
                 DB::commit();
                 $this->logFileWrite("Style " . $request->style_id . " copied to ", $stl_id);
 
                 return redirect()->back()
-                    ->with('success', "Style Copied Successfuly!!");
+                    ->with('success', "Style Copied Successfully!!");
             } else {
                 return back()->withInput()->with('error', 'Please try again.');
             }
@@ -3291,7 +3285,7 @@ class StyleController extends Controller
                 //   }
 
                 // }
-
+                $this->styleService->styleOrcStore($stl_id);
                 DB::commit();
                 $this->logFileWrite("Style " . $request->style_id . " copied to ", $stl_id);
                 toastr()->success("Style Copied Successfully!!");

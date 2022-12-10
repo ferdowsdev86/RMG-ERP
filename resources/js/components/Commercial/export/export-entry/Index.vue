@@ -195,6 +195,15 @@
                                                         "><i class="text-warning fa fa-file-text bigger-120"></i>
                                                         <span class="text-black">OVS ALL REPORT</span>
                                                     </a>
+                                                    <a type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        @click="
+                                                            showLodingAdviceUploadFileModal(
+                                                                item
+                                                            )
+                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
+                                                        <span class="text-black">Loding Advice</span>
+                                                    </a>
                                                 </div>
                                             </div>
                                         </template>
@@ -1955,6 +1964,64 @@
             </div>
         </div>
 
+         <!--Loding Advice File Upload Modal -->
+         <div id="splTrack-modal" v-if="lodingAdviceUploadFileModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-md" style="width: 800px !important">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">
+                           File Upload
+                        </h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body px-2" style="padding-top: 20px">
+                            <div class="col-md-12 col-sm-12 pt-0 pb-3 px-1">
+                                <div class="form-group has-required has-float-label">
+                                    <input type="file" class="form-control" style="height: 45px !important;line-height: 26px;"
+                                        @change="fileChange" id="upload_file" />
+                                    <label for="upload_file">{{
+                                            upload_export_info.file_type
+                                        }}
+                                        File</label>
+                                    <small class="text-danger">Size must be &lt;= 5 MB.</small>
+                                            <small v-if="errors.file_type"
+                                                class="text-danger">{{ errors.file_type[0] }}</small>
+                                </div>
+                            </div>
+                            <div v-if="fileShow" class="col-md-2 col-sm-2 pt-0 pb-3 px-1" style="padding-left: 5px">
+                                <div style="position: relative">
+                                    <span v-html="file.icon"></span>
+                                    <i @click="
+                                            export_upload_file_delete(file.id)
+                                        " class="fa fa-times-circle remove-icon" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="
+                                border-top: 1px solid #d7dbda;
+                                padding: 10px;
+                                text-align: right;
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="lodingAdviceUploadFileModal = false">
+                                Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="loadingAdviceUploadFile()">
+                                Upload
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <v-dialog v-model="showLockConfirm" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
@@ -2086,6 +2153,7 @@ export default {
             poGroupSizeModal: false,
             poPackingModal:false,
             viewWeightReportModal:false,
+            lodingAdviceUploadFileModal:false,
             searchValue: "",
             fields: {},
             
@@ -2238,7 +2306,7 @@ export default {
                 "Export Invoice",
                 "Bill Of Exchange",
                 "Shipping Order",
-                "Bill Of Lading",
+                "Bill Of Lading"
             ],
             fileShow: false,
             file: {
@@ -3432,6 +3500,40 @@ export default {
                 console.log(e);
             }
         },
+        loadingAdviceUploadFile() {
+            try {
+                 if (!this.upload_file) {
+                    $.notify("Please upload file!", "error");
+                } else {
+                    const config = {
+                        headers: {
+                            "content-type": "multipart/form-data",
+                        },
+                    };
+
+                    let formData = new FormData();
+                    formData.append("exp_file", this.upload_file);
+                    formData.append(
+                        "export_data",
+                        JSON.stringify(this.upload_export_info)
+                    );
+                    axios
+                        .post(
+                            "/commercial/export/export-entry/loding-advice-file-upload",
+                            formData,
+                            config
+                        )
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.lodingAdviceUploadFileModal = false;
+                            }
+                            $.notify(response.data.message, response.data.type);
+                        });
+                }
+            } catch (e) {
+                console.log(e);
+            }
+        },
         type_wise_file_show() {
             if (
                 this.upload_export_info.export_master_id &&
@@ -3484,6 +3586,18 @@ export default {
             this.deleteItem.invoice_no = item.invoice_no;
             this.deleteItem.index = index;
             this.showLockConfirm = true;
+        },
+        showLodingAdviceUploadFileModal(item) {
+            this.upload_export_info = {
+                export_master_id: "",
+                invoice_no: "",
+                file_type: "",
+                old_file_delete: false,
+            };
+            this.upload_file = "";
+            this.upload_export_info.export_master_id = item.id;
+            this.upload_export_info.invoice_no = item.invoice_no;
+            this.lodingAdviceUploadFileModal = true;
         },
         lockConfirm() {
             try {

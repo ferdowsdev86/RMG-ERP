@@ -366,10 +366,10 @@
                                     </div>
                                 </div>
                                 <div class='col-sm-2 pr-0'>
-                                    <!-- <div class="form-group has-float-label has-required mb-0">
+                                    <div class="form-group has-float-label has-required mb-0">
                                         <input type="number" step="any" class="form-control" id="total-garments" placeholder="Total Garments Qty" v-model="cal_summary.garment_qty" required readonly>
                                         <label for="total-garments"> Total Garments</label>
-                                    </div> -->
+                                    </div>
                                 </div>
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">

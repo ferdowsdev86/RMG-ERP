@@ -491,21 +491,33 @@
                 let bookingMaxQty = 0;
                 let bookingValue = 0;
                 let totalPrice = 0;
+                let itemCount = 0;
+                let self = this;
                 $.each(items, function(index, val){
                     if(val.booking_consumption !== ''){
-                        val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        if(itemSum.orderBom.uom === 'Gross'){
+                            val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                        }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                            val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
+                        }else{
+                            val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        }
                         val.booking_qty = Math.round(val.booking_max_qty);
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
                         val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
-                        total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
-                        totalPrice += parseFloat(val.total_booking_price);
+                        
                         bookingMaxQty += parseFloat(val.booking_max_qty);
                         bookingValue += parseFloat(val.booking_value);
+                        if(parseFloat(val.booking_qty) > 0 && parseFloat(val.qty) > 0){
+                            total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
+                            totalPrice += parseFloat(val.total_booking_price);
+                            itemCount += 1;
+                        }
                     }
                 });
                 if(parseFloat(total) > 0){
-                    itemSum.total_book_consum = parseFloat(parseFloat(total)/items.length).toFixed(4);
+                    itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
                 }
                 if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
                     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
@@ -518,11 +530,15 @@
                     });
                 }
                 if(parseFloat(totalPrice) > 0){
-                    itemSum.total_book_price = parseFloat(totalPrice/items.length).toFixed(4);
+                    itemSum.total_book_price = parseFloat(totalPrice/itemCount).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(bookingMaxQty) > 0){
-                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    if(itemSum.orderBom.uom === 'Gross'){
+                       itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
+                    }else{
+                        itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    }
                     itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
                     itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
                 }
@@ -539,19 +555,24 @@
                 let total = 0;
                 let bookingValue = 0;
                 let totalPrice = 0;
+                let itemCount = 0;
                 $.each(items, function(index, val){
                     if(val.booking_unit_price !== ''){
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
                         val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
-                        total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
-                        totalPrice += parseFloat(val.total_booking_price);
+                        
                         bookingValue += parseFloat(val.booking_value);
+                        if(parseFloat(val.booking_qty) > 0 && parseFloat(val.qty) > 0){
+                            total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
+                            totalPrice += parseFloat(val.total_booking_price);
+                            itemCount += 1;
+                        }
                     }
                 });
 
                 if(parseFloat(totalPrice) > 0){
-                    itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/items.length).toFixed(4);
+                    itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
@@ -566,7 +587,7 @@
                 }
 
                 if(parseFloat(total) > 0){
-                    itemSum.booking_unit_price = parseFloat(total/items.length).toFixed(4);
+                    itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
                     itemSum.total_book_unit_price = itemSum.booking_unit_price;
                 }
 
@@ -589,8 +610,11 @@
                         bookingQty += parseFloat(val.booking_qty);
                     }
                 });
-
-                itemSum.total_book_req_qty = Math.round(bookingQty);
+                if(itemSum.orderBom.uom === 'Gross'){
+                    itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
+                }else{
+                    itemSum.total_book_req_qty = Math.round(bookingQty);
+                }
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
                 itemSum.orderBom.total_booking_value = itemSum.total_book_value;
@@ -605,11 +629,18 @@
                 let bookingValue = 0;
                 let totalPrice = 0;
                 let itemCount = 0;
+                let self = this;
                 $.each(multiItems, function(i, mitem){
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_consumption !== ''){
                             itemCount += 1;
-                            val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                            if(itemSum.orderBom.uom === 'Gross'){
+                                val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                            }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                                val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
+                            }else{
+                                val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                            }
                             val.booking_qty = Math.round(val.booking_max_qty);
                             val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                             val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
@@ -641,7 +672,11 @@
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(bookingMaxQty) > 0){
-                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    if(itemSum.orderBom.uom === 'Gross'){
+                       itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
+                    }else{
+                        itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    }
                     itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
                     itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
                 }
@@ -709,9 +744,16 @@
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
                 let bookingQty = 0;
                 let bookingMaxQty = 0;
+                let self = this;
                 $.each(multiItems, function(i, mitem){
                     $.each(mitem.poSize, function(index, val){
-                        val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        if(itemSum.orderBom.uom === 'Gross'){
+                            val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                        }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                            val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
+                        }else{
+                            val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        }
                         bookingMaxQty += parseFloat(val.booking_max_qty);
                         if(val.booking_qty !== ''){
                             bookingQty += parseFloat(val.booking_qty);
@@ -719,8 +761,14 @@
                     });
                 });
 
-                itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
-                itemSum.total_book_req_qty = Math.round(bookingQty);
+                if(itemSum.orderBom.uom === 'Gross'){
+                    itemSum.total_book_req_qty = parseFloat(bookingQty).toFixed(2);
+                    itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
+                }else{
+                    itemSum.total_book_req_qty = Math.round(bookingQty);
+                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                }
+
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
                 itemSum.orderBom.total_booking_value = itemSum.total_book_value;
@@ -735,7 +783,12 @@
                     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
                     item.total_booking_consumption = item.unit_consumption;
                 }
-                item.total_booking_require_qty = parseFloat(item.total_booking_consumption*item.garments_qty).toFixed(4);
+                
+                if(item.uom === 'Gross'){
+                    item.total_booking_require_qty = parseFloat((item.total_booking_consumption*item.garments_qty)/144).toFixed(2);
+                }else{
+                    item.total_booking_require_qty = parseFloat(item.total_booking_consumption*item.garments_qty).toFixed(4);
+                }
                 item.booking_qty = item.total_booking_require_qty;
                 this.changeSummary(item);
             },

@@ -1511,7 +1511,7 @@ class PoService
                 ->where('po_no', $poNo)
                 ->get();
             // dd($getPoMaster);
-           
+
             if($orderNo != null){
                 DB::connection('oracle')
                     ->table('order_po_info')
@@ -1528,16 +1528,29 @@ class PoService
                 $po_m->INPUTDT = date('Y-m-d');
                 $po_m = (array)$po_m;
                 $mbm_order = $po_m['MBM_ORDER'];
-                
-                DB::connection('oracle')
+                if(DB::connection('oracle')
                 ->table('order_po_info')
-                ->updateOrInsert(
+                ->where(
                     [
                         'MBM_ORDER' => $po_m['MBM_ORDER'],
                         'PO_CODE' => $po_m['PO_CODE']
-                    ],
-                    $po_m
-                );
+                    ])->exists())
+                {
+                    DB::connection('oracle')
+                    ->table('order_po_info')
+                    ->where(
+                        [
+                            'MBM_ORDER' => $po_m['MBM_ORDER'],
+                            'PO_CODE' => $po_m['PO_CODE']
+                        ])
+                    ->update($po_m);
+                }else{
+                    DB::connection('oracle')
+                    ->table('order_po_info')
+                    ->insert($po_m);
+                }
+
+
             }
 
             if(count($getPo) > 0){
@@ -1556,15 +1569,7 @@ class PoService
                 $po = (array)$po;
                 DB::connection('oracle')
                 ->table('order_color')
-                ->updateOrInsert(
-                    [
-                        'MBM_ORDER' => $po['MBM_ORDER'],
-                        'PO_CODE' => $po['PO_CODE'],
-                        'COLOR_CODE' => $po['COLOR_CODE'],
-                        'QTY' => $po['QTY'],
-                    ],
-                    $po
-                );
+                ->insert($po);
             }
             return "success";
         } catch (\Exception $e) {
@@ -1572,7 +1577,7 @@ class PoService
             DB::table('error')->insert(['msg'=> 'Oracle po Create/Update issue '.$poNo.' '.$e->getMessage()]);
             return 'error';
         }
-        
+
     }
 
     public function poOrcMultiStore()

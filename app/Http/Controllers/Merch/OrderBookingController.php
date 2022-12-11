@@ -488,10 +488,12 @@ class OrderBookingController extends Controller
                 ->groupBy('stl_id', true);
 
             $booking_supplier_id = $booking_master->booking_supplier_id;
+            $booking_buyer_id = $booking_master->mr_buyer_b_id;
             $getColor = $color;
             $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $booking_master->mr_buyer_b_id)->get()->keyBy('item_id');
+
             $bookItems = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($booking_details,$zipper_details,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $booking_master, $styleColor, $byrItems){
+            ->map(function($s)use($booking_details,$zipper_details,$purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $booking_master, $styleColor, $byrItems, $booking_buyer_id){
 
                 $b = (object)[];
                 $x = array_values($s->toArray());
@@ -502,6 +504,9 @@ class OrderBookingController extends Controller
                     $b->precost_unit_price = number_format((float)$b->precost_unit_price * 144, 4, '.', '');
                     $b->precost_req_qty = number_format((float)$b->precost_req_qty / 144, 4, '.', '');
                 }
+                else if($b->uom == 'Yard' && $booking_buyer_id == '68'){
+                    $b->precost_req_qty = floor($b->precost_req_qty);
+                }
                 $b->garments_qty = $s->sum('garments_qty');
                 $b->booking_qty = $b->precost_req_qty;
                 $b->total_booking_value = 0;//Arman
@@ -509,7 +514,7 @@ class OrderBookingController extends Controller
 
                 unset($b->item_group);
                 // $b->details = $s;
-                $b->orderDetails = collect($s)->map(function($bd)use($booking_details,$zipper_details,$poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id, $booking_master, $styleColor, $byrItems){
+                $b->orderDetails = collect($s)->map(function($bd)use($booking_details,$zipper_details,$poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id, $booking_master, $styleColor, $byrItems, $booking_buyer_id){
 
                     $bd_data = (object)[];
                     $rowspan = 1;
@@ -517,6 +522,8 @@ class OrderBookingController extends Controller
                         $bd->precost_unit_price = number_format((float)$bd->precost_unit_price * 144, 4, '.', '');
                         $bd->precost_req_qty = number_format((float)$bd->precost_req_qty / 144, 4, '.', '');
                         $bd->booking_qty = number_format((float)$bd->precost_req_qty, 2, '.', '');
+                    }else if($bd->uom == 'Yard' && $booking_buyer_id == '68'){
+                        $bd->booking_qty = floor($bd->precost_req_qty);
                     }else{
                         $bd->booking_qty = round($bd->precost_req_qty);
                     }
@@ -594,7 +601,7 @@ class OrderBookingController extends Controller
 
                         // $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements,$byrItems){
+                            ->map(function ($cn, $ck)use($booking_details,$zipper_details,$bd, $getTexCount, $booking_supplier_id,$bd_data,$b,$poSizeData,$size_measurements,$byrItems, $booking_buyer_id){
 
 
                                 $cs = (object)[];
@@ -631,6 +638,8 @@ class OrderBookingController extends Controller
                                 $cs->booking_consumption = $bdetails ? number_format($bdetails->unit_consumption, 4, '.', '') : 0;
                                 if($bd->uom == 'Gross'){
                                     $cs->req_qty = number_format((float)($cs->qty * $cs->booking_consumption)/144,2, '.', '');
+                                }else if($bd->uom == 'Yard' && $booking_buyer_id == '68'){
+                                    $cs->req_qty = floor($cs->qty * $cs->booking_consumption);
                                 }else{
                                     $cs->req_qty = round($cs->qty * $cs->booking_consumption);
                                 }
@@ -980,9 +989,18 @@ class OrderBookingController extends Controller
                 $ps->thread_brand = '';
                 $ps->po_id = $pzs[0]->po_id;
                 $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
+                if(isset($byrItems[$bd->mr_cat_item_id])){
+                    $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
+                }else{
+                    $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+                }
                 $ps->qty = $bdetails ? $bdetails->garment_qty : collect($q)->sum('qty');
-                $ps->req_qty = (int) round($ps->qty * $bd->unit_consumption);
-                $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+                if(isset($byrItems[$bd->mr_cat_item_id])){
+                    $ps->req_qty = round($ps->qty * $ps->unit_consumption);
+                }else{
+                    $ps->req_qty = round($ps->qty * $bd->unit_consumption);
+                }
+                
                 $ps->booking_consumption = $bdetails ? $bdetails->unit_consumption : 0;
                 $ps->booking_max_qty = (int) round($ps->booking_consumption * $ps->qty);
                 if($b->uom == 'Gross'){
@@ -1440,7 +1458,6 @@ class OrderBookingController extends Controller
                         $bd->booking_qty = number_format((float)$bd->precost_req_qty, 2, '.', '');
                     }else if($bd->uom == 'Yard' && $booking_buyer_id == '68'){
                         $bd->booking_qty = floor($bd->precost_req_qty);
-                        // dd($bd->booking_qty, $bd->precost_req_qty);
                     }else{
                         $bd->booking_qty = round($bd->precost_req_qty);
                     }

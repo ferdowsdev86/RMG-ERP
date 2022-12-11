@@ -396,10 +396,13 @@
                 let bookingMaxQty = 0;
                 let bookingValue = 0;
                 let totalPrice = 0;
+                let self = this;
                 $.each(items, function(index, val){
                     if(val.booking_consumption !== ''){
                         if(itemSum.orderBom.uom === 'Gross'){
                             val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                        }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                            val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
                         }else{
                             val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
                         }
@@ -532,12 +535,15 @@
                 let bookingValue = 0;
                 let totalPrice = 0;
                 let itemCount = 0;
+                let self = this;
                 $.each(multiItems, function(i, mitem){
                     $.each(mitem.poSize, function(index, val){
                         if(val.booking_consumption !== ''){
                             itemCount += 1;
                             if(itemSum.orderBom.uom === 'Gross'){
                                 val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                            }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                                val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
                             }else{
                                 val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
                             }
@@ -643,10 +649,13 @@
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 let bookingMaxQty = 0;
+                let self = this;
                 $.each(multiItems, function(i, mitem){
                     $.each(mitem.poSize, function(index, val){
                         if(itemSum.orderBom.uom === 'Gross'){
                             val.booking_max_qty = parseFloat((val.booking_consumption*val.qty)/144).toFixed(2);
+                        }else if(self.fields.buyer_id === '68' && itemSum.orderBom.uom === 'Yard'){
+                            val.booking_max_qty = Math.floor(val.booking_consumption*val.qty);
                         }else{
                             val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
                         }

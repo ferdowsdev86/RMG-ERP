@@ -1435,9 +1435,11 @@ class OrderController extends Controller
                 }else{
                     DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
                 }
+            }else{
+
             }
 
-            return $erp_data;
+            return "success";
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';

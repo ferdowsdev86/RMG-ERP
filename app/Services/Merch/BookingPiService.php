@@ -1606,6 +1606,9 @@ class BookingPiService
                             }
                         }
                         $totalItemD = collect($bd_data->orderPo)->where('qty', '>', 0)->count();
+                        if($totalItemD == 0){
+                            $totalItemD = 1;
+                        }
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                         $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/$totalItemD), 4, '.', ''):0.0000;

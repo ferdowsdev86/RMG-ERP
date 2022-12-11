@@ -351,14 +351,31 @@
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
                             <div class='row'>
-                                <div class='col-xs-12 col-sm-6'>
+                                <div class='col-xs-12 col-sm-4'>
                                     <div class="form-group has-float-label mb-0">
                                         <textarea v-model="getdata.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div>
-
-                                <div class='col-xs-12 col-sm-4 pr0'>
+                                <div class='col-sm-2 pr-0'>
+                                    <!-- <div class="form-group has-float-label has-required mb-0">
+                                        <input type="number" step="any" class="form-control" id="total-garments" placeholder="Total Garments Qty" v-model="cal_summary.garment_qty" required readonly>
+                                        <label for="total-garments"> Total Garments</label>
+                                    </div> -->
+                                </div>
+                                <div class='col-sm-2 pr-0'>
+                                    <!-- <div class="form-group has-float-label has-required mb-0">
+                                        <input type="number" step="any" class="form-control" id="total-qty" placeholder="Total Qty" v-model="cal_summary.qty" required readonly>
+                                        <label for="total-qty"> Total Qty</label>
+                                    </div> -->
+                                </div>
+                                <div class='col-sm-2 pr-0'>
+                                    <!-- <div class="form-group has-float-label has-required mb-0">
+                                        <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
+                                        <label for="total-value"> Total Value</label>
+                                    </div> -->
+                                </div>
+                                <div class='col-xs-12 col-sm-2 pr0'>
 
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
@@ -384,7 +401,12 @@
                 comsumptionFlag: true,
                 priceFlag: true,
                 qtyFlag: true,
-                attachments:""
+                attachments:"",
+                cal_summary: {
+                    qty: 0,
+                    value: 0,
+                    garment_qty: 0
+                }
 
             }
         },
@@ -398,6 +420,7 @@
             }, 400);
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
+            // this.summaryCalChange();
         },
         mounted() {
 
@@ -406,7 +429,27 @@
             fileChange(e){
                 this.attachments = e.target.files[0];
             },
-            
+            summaryCalChange(){
+                let totalVa = 0;
+                let totalQty = 0;
+                let garmentQty = 0;
+                $.each(this.getdata, function(index, details){
+                    $.each(details.piDetails, function(index1, orderDeta) {
+                        if(parseInt(orderDeta.orderBom.depends_on) > 0){
+                            totalVa += parseFloat(orderDeta.total_book_value);
+                            totalQty += parseFloat(orderDeta.pi_qty);
+                            garmentQty += parseFloat(orderDeta.total_garments);
+                        }else{
+                            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
+                            totalQty += parseFloat(orderDeta.orderBom.booking_qty);
+                            garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
+                        }
+                    });
+                });
+                this.cal_summary.qty = parseFloat(totalQty);
+                this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+                this.cal_summary.garment_qty = parseInt(garmentQty);
+            },
             changeConsumption(key, items, details){
                 let item = items[key];
                 let total = 0;

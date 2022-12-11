@@ -35,6 +35,9 @@
       display: none;
       content: "none";
     }
+    #example th:nth-child(5) select{
+      width: 150px !important;
+    }
 </style>
 @endpush
 
@@ -140,7 +143,7 @@
 <script type="text/javascript">
     var dt;
     $(document).ready(function() {
-        var searchable = [1,2,3];
+        var searchable = [1,2,3,4];
         var selectable = [];
 
         dt = $('#example').DataTable({

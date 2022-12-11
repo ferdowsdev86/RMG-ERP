@@ -109,7 +109,7 @@
                                         <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                         </a>
-                                        <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades" @input="getShadeTexPreviousConsumption(d,s)" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:150px;background:white;">
+                                        <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades" @input="d.clr_id ? getShadeTexPreviousConsumption(d,s) : getAdditionalShadeTexPreviousConsumption(d,s)" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:150px;background:white;">
 
                                         </v-select>
                                     </td>
@@ -793,7 +793,7 @@ export default {
                         Object.values(s.tex).forEach((tex) => {
                             if (texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0]) {
                                 tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
-                                tex.brand = parseInt(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand);
+                                tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
                                 let len = parseInt(tex.length);
                                 let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
                                 tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
@@ -829,7 +829,61 @@ export default {
                 })
             }
 
-        }
+        },
+        getAdditionalShadeTexPreviousConsumption(d,s)
+        {
+            if(this.fields.buyer_id === '68')
+            {
+                let texes = [];
+                axios.post('/merch/thread-additional-consumption-data', {
+                    stl_product_name:this.singleBom.stl_product_name,
+                    shade_id:s.shade_id,
+                    tex:s.tex
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        texes = response.data.shades;
+                        Object.values(s.tex).forEach((tex) => {
+                            if (texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0]) {
+                                tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
+                                tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
+                                let len = parseInt(tex.length);
+                                let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
+                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+                            }else{
+                                tex.unit_consumption = 0;
+                                tex.brand = this.brand;
+                                let len = parseInt(tex.length);
+                                let bk_qty = 0;
+                                tex.req_qty = 0;
+                                tex.total_value = 0;
+                            }
+                        });
+
+                    }else{
+                        Object.values(s.tex).forEach((tex) => {
+                            tex.unit_consumption = 0;
+                            tex.brand = this.brand;
+                            let len = parseInt(tex.length);
+                            let bk_qty = 0;
+                            tex.req_qty = 0;
+                            tex.total_value = 0;
+                        });
+                        $.notify(response.data.message, response.data.type);
+
+                    }
+                    this.onLoadTotalCalculation();
+
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                });
+            }
+        },
+
 
     }
 }

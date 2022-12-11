@@ -745,7 +745,7 @@ class BookingPiService
                 $filePath = $this->fileProcess($request->file('files'));
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
-
+            // dd($input->data);
             if($pi_master_id)
             {
                 DB::table('mr_booking_masters as bm')->where('id',$input->booking_master->id)->update(['status'=>1]);
@@ -1240,7 +1240,7 @@ class BookingPiService
                         $bd->precost_req_qty = number_format((float)$bd->precost_req_qty / 144, 4, '.', '');
                         $bd->booking_qty = number_format((float)$bd->precost_req_qty, 2, '.', '');
                     }else{
-                        $bd->booking_qty = round($bd->precost_req_qty);
+                        $bd->booking_qty = round($bd->booking_quantity);
                     }
                     $bd->increase_status = isset($byrItems[$bd->mr_cat_item_id])?1:0;
                     $bd->buyer_items = [];
@@ -1605,19 +1605,19 @@ class BookingPiService
                                 // dd($bd_data->orderPo);
                             }
                         }
-
+                        $totalItemD = collect($bd_data->orderPo)->where('qty', '>', 0)->count();
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
-                        $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_pi_consum =  $bd_data->total_book_consum;
                         $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
-                        $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_pi_unit_price = $bd_data->total_book_unit_price;
                         $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0;
-                        $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_pi_price = $bd_data->total_book_price;
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
-                        $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
                         
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
@@ -1649,7 +1649,7 @@ class BookingPiService
 
                 return $b;
             });
-
+            
             $summary = [
                 'item' => collect($bookItems)->first(),
                 'item_key'=> array_key_first(collect($bookItems)->all()),

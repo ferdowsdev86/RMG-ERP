@@ -365,8 +365,20 @@
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div>
-
-                                <div class='col-xs-12 col-sm-6 pr0'>
+                                <div class="col-sm-2">
+                                    <!-- <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control" v-model="total_qty" id="total-qty" readonly>
+                                        <label for="total-qty">Total Qty</label>
+                                    </div> -->
+                                    
+                                </div>
+                                <div class="col-sm-2">
+                                    <!-- <div class="form-group has-float-label mb-0">
+                                        <input type="text" class="form-control" v-model="total_value" id="total-value" readonly>
+                                        <label for="total-value">Total Value</label>
+                                    </div> -->
+                                </div>
+                                <div class='col-xs-12 col-sm-2 pr0'>
 
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
@@ -391,7 +403,10 @@
                 garmentFlag: true,
                 comsumptionFlag: true,
                 priceFlag: true,
-                qtyFlag: true
+                qtyFlag: true,
+                attachments:"",
+                total_qty: 0,
+                total_value: 0,
             }
         },
         props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes'],
@@ -436,7 +451,7 @@
                 this.changeConsumption(key, items, req, itemSum)
             },
             changeConsumption(key, items, req, itemSum){
-                console.log(key, items, itemSum)
+                // console.log(key, items, itemSum)
                 let item = items[key];
                 let total = 0;
                 let bookingConsum = 0;
@@ -702,6 +717,9 @@
                 }
                 this.changeSummary(item);
             },
+            totalCalculate(){
+
+            },
             formSubmit(){
                 let flag = 0;
                 if(!this.comsumptionFlag){
@@ -722,9 +740,16 @@
                 }
                 if(flag === 0){
                     $('.app-loader').show();
+                    let formData = new FormData();
+                    let files = this.attachments;
+                    formData.append("files", files);
+                    const config = { headers: { "Content-Type": "multipart/form-data" } };
+                    this.fields.pi_details = this.singleBom;
                     this.fields.data = this.getdata;
-                    // this.fields.booking_supplier_id = this.booking_supplier_id;
-                    axios.post(this.url+'/merch/manual-pi-common-store', this.fields)
+                    this.fields.booking_master  = this.booking_master;
+                    formData.append("fields", JSON.stringify(this.fields));
+
+                    axios.post(this.url+'/merch/manual-pi-common-store', formData, config)
                     .then(response => {
                         $('.app-loader').hide();
                         // console.log(response.data)

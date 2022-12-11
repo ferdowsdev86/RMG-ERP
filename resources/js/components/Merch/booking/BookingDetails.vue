@@ -305,13 +305,18 @@
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
                             <div class='row'>
-                                <div class='col-xs-12 col-sm-4'>
+                                <div class='col-xs-12 col-sm-3'>
                                     <div class="form-group has-float-label mb-0">
                                         <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div> 
-                                
+                                <div class='col-sm-1 p-0'>
+                                    <div class="form-group has-float-label has-required mb-0">
+                                        <input type="number" step="any" class="form-control" id="total-garments" placeholder="Total Garments Qty" v-model="cal_summary.garment_qty" required readonly>
+                                        <label for="total-garments"> Garments</label>
+                                    </div>
+                                </div>
                                 
                                 <div class='col-sm-2 pr-0'>
                                     <div class="form-group has-float-label has-required mb-0">
@@ -359,7 +364,8 @@
                 qtyFlag: true,
                 cal_summary: {
                     qty: 0,
-                    value: 0
+                    value: 0,
+                    garment_qty: 0
                 }
             }
         },
@@ -385,6 +391,7 @@
             summaryCalChange(){
                 let totalVa = 0;
                 let totalQty = 0;
+                let garmentQty = 0;
                 $.each(this.getdata, function(index, details){
                     $.each(details.orderDetails, function(index1, orderDeta) {
                         if(parseInt(orderDeta.orderBom.depends_on) > 0){
@@ -394,10 +401,12 @@
                             totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
                             totalQty += parseFloat(orderDeta.orderBom.booking_qty);
                         }
+                        garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
                     });
                 });
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+                this.cal_summary.garment_qty = parseInt(garmentQty);
             },
             changeGarmentQty(key, items, req, itemSum){
                 let garmentQty = 0;

@@ -40701,7 +40701,11 @@ __webpack_require__.r(__webpack_exports__);
       garmentFlag: true,
       comsumptionFlag: true,
       priceFlag: true,
-      qtyFlag: true
+      qtyFlag: true,
+      cal_summary: {
+        qty: 0,
+        value: 0
+      }
     };
   },
   props: ['getdata', 'summary', 'fields', 'suppliers'],
@@ -40720,6 +40724,7 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return _this.summaryChangeData();
     }, 500);
+    this.summaryCalChange();
   },
   methods: {
     summaryChangeData: function summaryChangeData() {
@@ -40727,6 +40732,23 @@ __webpack_require__.r(__webpack_exports__);
         $(this).focus();
         return false;
       });
+    },
+    summaryCalChange: function summaryCalChange() {
+      var totalVa = 0;
+      var totalQty = 0;
+      $.each(this.getdata, function (index, details) {
+        $.each(details.orderDetails, function (index1, orderDeta) {
+          if (parseInt(orderDeta.orderBom.depends_on) > 0) {
+            totalVa += parseFloat(orderDeta.total_book_value);
+            totalQty += parseFloat(orderDeta.total_book_req_qty);
+          } else {
+            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
+            totalQty += parseFloat(orderDeta.orderBom.booking_qty);
+          }
+        });
+      });
+      this.cal_summary.qty = parseFloat(totalQty);
+      this.cal_summary.value = parseFloat(totalVa).toFixed(2);
     },
     changeGarmentQty: function changeGarmentQty(key, items, req, itemSum) {
       var garmentQty = 0;
@@ -40749,6 +40771,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       this.changeConsumption(key, items, req, itemSum);
+      this.summaryCalChange();
     },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
       var item = items[key];
@@ -40757,6 +40780,7 @@ __webpack_require__.r(__webpack_exports__);
       var bookingMaxQty = 0;
       var bookingValue = 0;
       var totalPrice = 0;
+      var itemCount = 0;
       $.each(items, function (index, val) {
         if (val.booking_consumption !== '') {
           if (itemSum.orderBom.uom === 'Gross') {
@@ -40781,15 +40805,20 @@ __webpack_require__.r(__webpack_exports__);
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
           val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(2);
-          total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
-          totalPrice += parseFloat(val.total_booking_price);
           bookingMaxQty += parseFloat(val.booking_max_qty);
           bookingValue += parseFloat(val.booking_value);
+
+          if (parseFloat(val.booking_qty) > 0 && parseFloat(val.qty) > 0) {
+            total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
+            totalPrice += parseFloat(val.total_booking_price);
+            itemCount += 1;
+          }
         }
       });
 
       if (parseFloat(total) > 0) {
-        itemSum.total_book_consum = parseFloat(parseFloat(total) / items.length).toFixed(4);
+        itemSum.total_book_consum = parseFloat(parseFloat(total) / itemCount).toFixed(4);
+        itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
       }
 
       if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
@@ -40804,7 +40833,8 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (parseFloat(totalPrice) > 0) {
-        itemSum.total_book_price = parseFloat(totalPrice / items.length).toFixed(4);
+        itemSum.total_book_price = parseFloat(totalPrice / itemCount).toFixed(4);
+        itemSum.booking_unit_price = itemSum.total_book_price;
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
 
@@ -40823,25 +40853,32 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changePrice: function changePrice(key, items, req, itemSum) {
       var item = items[key];
       var total = 0;
       var bookingValue = 0;
       var totalPrice = 0;
+      var itemCount = 0;
       $.each(items, function (index, val) {
         if (val.booking_unit_price !== '') {
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
           val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(2);
-          total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
-          totalPrice += parseFloat(val.total_booking_price);
           bookingValue += parseFloat(val.booking_value);
+
+          if (parseFloat(val.booking_qty) > 0 && parseFloat(val.qty) > 0) {
+            total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
+            totalPrice += parseFloat(val.total_booking_price);
+            itemCount += 1;
+          }
         }
       });
 
       if (parseFloat(totalPrice) > 0) {
-        itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / items.length).toFixed(4);
+        itemSum.total_book_price = parseFloat(parseFloat(totalPrice) / itemCount).toFixed(4);
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
 
@@ -40857,25 +40894,26 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (parseFloat(total) > 0) {
-        itemSum.booking_unit_price = parseFloat(total / items.length).toFixed(4);
+        itemSum.booking_unit_price = parseFloat(total / itemCount).toFixed(4);
         itemSum.total_book_unit_price = itemSum.booking_unit_price;
+        itemSum.orderBom.booking_unit_price = itemSum.booking_unit_price;
       }
 
       if (parseFloat(bookingValue) > 0) {
         itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changeQty: function changeQty(key, items, req, itemSum) {
       var item = items[key]; // console.log(item, items, req, itemSum)
 
-      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
-
-      if (parseFloat(item.booking_value) > parseFloat(item.req_value)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-        item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
-      }
+      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2); // if(parseFloat(item.booking_value) > parseFloat(item.req_value)){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.booking_max_qty;
+      //     item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
+      // }
 
       var bookingQty = 0;
       $.each(items, function (index, val) {
@@ -40893,6 +40931,7 @@ __webpack_require__.r(__webpack_exports__);
       itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
       itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
       itemSum.orderBom.total_booking_value = itemSum.total_book_value;
+      this.summaryCalChange();
     },
     changeMultiConsumption: function changeMultiConsumption(key, multiItems, items, req, itemSum) {
       // console.log(key, items)
@@ -40906,8 +40945,6 @@ __webpack_require__.r(__webpack_exports__);
       $.each(multiItems, function (i, mitem) {
         $.each(mitem.poSize, function (index, val) {
           if (val.booking_consumption !== '') {
-            itemCount += 1;
-
             if (itemSum.orderBom.uom === 'Gross') {
               val.booking_max_qty = parseFloat(val.booking_consumption * val.qty / 144).toFixed(2);
             } else {
@@ -40922,12 +40959,17 @@ __webpack_require__.r(__webpack_exports__);
             totalPrice += parseFloat(val.total_booking_price);
             bookingMaxQty += parseFloat(val.booking_max_qty);
             bookingValue += parseFloat(val.booking_value);
+
+            if (parseFloat(val.booking_qty) > 0 || parseFloat(val.booking_consumption) > 0) {
+              itemCount += 1;
+            }
           }
         });
       });
 
       if (parseFloat(total) > 0) {
         itemSum.total_book_consum = parseFloat(parseFloat(total) / itemCount).toFixed(4);
+        itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
       }
 
       if (parseFloat(itemSum.total_book_consum) > parseFloat(req)) {
@@ -40945,6 +40987,8 @@ __webpack_require__.r(__webpack_exports__);
 
       if (parseFloat(totalPrice) > 0) {
         itemSum.total_book_price = parseFloat(totalPrice / itemCount).toFixed(4);
+        itemSum.booking_unit_price = itemSum.total_book_price;
+        itemSum.orderBom.booking_unit_price = itemSum.total_book_price;
         itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price - itemSum.total_book_price).toFixed(4);
       }
 
@@ -40963,6 +41007,8 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changeMultiPrice: function changeMultiPrice(key, multiItems, items, req, itemSum) {
       var item = items[key];
@@ -40973,13 +41019,16 @@ __webpack_require__.r(__webpack_exports__);
       $.each(multiItems, function (i, mitem) {
         $.each(mitem.poSize, function (index, val) {
           if (val.booking_unit_price !== '') {
-            itemCount += 1;
             val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
             val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
             val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(2);
             total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
             totalPrice += parseFloat(val.total_booking_price);
             bookingValue += parseFloat(val.booking_value);
+
+            if (parseFloat(val.booking_qty) > 0 || parseFloat(val.booking_unit_price) > 0) {
+              itemCount += 1;
+            }
           }
         });
       });
@@ -41004,6 +41053,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / itemCount).toFixed(4);
+        itemSum.orderBom.booking_unit_price = itemSum.booking_unit_price;
         itemSum.total_book_unit_price = itemSum.booking_unit_price;
       }
 
@@ -41011,6 +41061,8 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changeMultiQty: function changeMultiQty(key, multiItems, items, req, itemSum) {
       var item = items[key];
@@ -41050,9 +41102,11 @@ __webpack_require__.r(__webpack_exports__);
       itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
       itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
       itemSum.orderBom.total_booking_value = itemSum.total_book_value;
+      this.summaryCalChange();
     },
     changeSummary: function changeSummary(item) {
       item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
+      this.summaryCalChange();
     },
     changeSinConsumption: function changeSinConsumption(item) {
       if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
@@ -44979,7 +45033,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
       $.each(items, function (index, val) {
-        if (val.booking_qty !== '') {
+        if (parseFloat(val.booking_qty) > 0) {
           bookingQty += parseFloat(val.booking_qty);
         }
       });
@@ -45636,7 +45690,10 @@ __webpack_require__.r(__webpack_exports__);
       garmentFlag: true,
       comsumptionFlag: true,
       priceFlag: true,
-      qtyFlag: true
+      qtyFlag: true,
+      attachments: "",
+      total_qty: 0,
+      total_value: 0
     };
   },
   props: ['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes'],
@@ -45689,7 +45746,7 @@ __webpack_require__.r(__webpack_exports__);
       this.changeConsumption(key, items, req, itemSum);
     },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
-      console.log(key, items, itemSum);
+      // console.log(key, items, itemSum)
       var item = items[key];
       var total = 0;
       var bookingConsum = 0;
@@ -45968,6 +46025,7 @@ __webpack_require__.r(__webpack_exports__);
 
       this.changeSummary(item);
     },
+    totalCalculate: function totalCalculate() {},
     formSubmit: function formSubmit() {
       var flag = 0;
 
@@ -45993,9 +46051,19 @@ __webpack_require__.r(__webpack_exports__);
 
       if (flag === 0) {
         $('.app-loader').show();
-        this.fields.data = this.getdata; // this.fields.booking_supplier_id = this.booking_supplier_id;
-
-        axios.post(this.url + '/merch/manual-pi-common-store', this.fields).then(function (response) {
+        var formData = new FormData();
+        var files = this.attachments;
+        formData.append("files", files);
+        var config = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        this.fields.pi_details = this.singleBom;
+        this.fields.data = this.getdata;
+        this.fields.booking_master = this.booking_master;
+        formData.append("fields", JSON.stringify(this.fields));
+        axios.post(this.url + '/merch/manual-pi-common-store', formData, config).then(function (response) {
           $('.app-loader').hide(); // console.log(response.data)
 
           $.notify(response.data.message, response.data.type);
@@ -173376,7 +173444,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-6"
+    staticClass: "col-xs-12 col-sm-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
@@ -173407,7 +173475,73 @@ var render = function render() {
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2 pr-0"
-  }), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cal_summary.qty,
+      expression: "cal_summary.qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      step: "any",
+      id: "total-qty",
+      placeholder: "Total Qty",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.cal_summary.qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.cal_summary, "qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total-qty"
+    }
+  }, [_vm._v(" Total Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cal_summary.value,
+      expression: "cal_summary.value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      step: "any",
+      id: "total-value",
+      placeholder: "Total Value",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.cal_summary.value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.cal_summary, "value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total-value"
+    }
+  }, [_vm._v(" Total Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
@@ -185657,7 +185791,11 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-6 pr0"
+    staticClass: "col-sm-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2 pr0"
   }, [_c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"
   }, [_c("button", {

@@ -130,28 +130,51 @@ class FileUploadController extends Controller
                 foreach ($lotDetails as $key => $lot) {
                     if (strpos($lot, "Ordine:") !== false) {
                         $companyExp = explode(' ', trim($lot), 2)[0]??'';
-                        $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr'.PHP_EOL, $lot);
-                        // dd($sizeAreaEx);
-                        if(isset($sizeAreaEx[1])){
-                            if (strpos($sizeAreaEx[1], "Pcs for Kit") !== false) {
-                                $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Pcs for Kit"));
-                                $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
-                                array_shift($sizeExlo);
-                                $pcsKit = trim(end($sizeExlo));
-                                array_pop($sizeExlo);
+                        if($headline == 'OVS-EZ'){
+                            $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr', $lot);
+                            if(isset($sizeAreaEx[1])){
+                                if (strpos($sizeAreaEx[1], "LOT Total:") !== false) {
+                                    $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "LOT Total:"));
+                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    array_shift($sizeExlo);
+                                    $lotNo = trim(end($sizeExlo));
+                                    array_pop($sizeExlo);
+                                }else{
+                                    $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Signature & Date"));
+                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    array_shift($sizeExlo);
+                                    $lotNo = trim(end($sizeExlo));
+                                }
+                                $sizeValue = $this->sizeQtyChunkValue($sizeExlo);
+                                $sizeValue['lot_no'] = $lotNo;
+                                $sizeValue['pcs_kit'] = 1;
                                 $lotSummary = $this->getLotSummary($lot);
-                                $sizeValue = $this->sizeQtyValue($sizeExlo);
-                                $sizeValue['pcs_kit'] = $pcsKit??'';
                                 $sizeValue = array_merge($sizeValue, $lotSummary);
                                 $dataResult[] = $sizeValue;
-                            }else{
-                                $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Signature & Date"));
-                                $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
-                                array_shift($sizeExlo);
-                                $sizeValue = $this->sizeQtyValue($sizeExlo);
-                                $dataResult[] = $sizeValue;
                             }
-                            
+                        }else{
+                            $sizeAreaEx = explode('Lot'.PHP_EOL.'Nr'.PHP_EOL, $lot);
+                            if(isset($sizeAreaEx[1])){
+                                if (strpos($sizeAreaEx[1], "Pcs for Kit") !== false) {
+                                    $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Pcs for Kit"));
+                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    array_shift($sizeExlo);
+                                    $pcsKit = trim(end($sizeExlo));
+                                    array_pop($sizeExlo);
+                                    $lotSummary = $this->getLotSummary($lot);
+                                    $sizeValue = $this->sizeQtyValue($sizeExlo);
+                                    $sizeValue['pcs_kit'] = $pcsKit??'';
+                                    $sizeValue = array_merge($sizeValue, $lotSummary);
+                                    $dataResult[] = $sizeValue;
+                                }else{
+                                    $sizeAreaPos = substr($sizeAreaEx[1], 0, strpos($sizeAreaEx[1], "Signature & Date"));
+                                    $sizeExlo = array_filter(array_diff(explode(PHP_EOL, $sizeAreaPos), array(' ')));
+                                    array_shift($sizeExlo);
+                                    $sizeValue = $this->sizeQtyValue($sizeExlo);
+                                    $dataResult[] = $sizeValue;
+                                }
+                                
+                            }
                         }
                     }else if (strpos($lot, 'LOT No.:') !== false) {
                         $sizeAreaEx = explode("Heading:", $lot);
@@ -218,6 +241,43 @@ class FileUploadController extends Controller
                 ]; 
             }
         }
+        return $sizeData;
+    }
+
+    public function sizeQtyChunkValue($data)
+    {
+        $dataChunk = collect($data)->chunk(4);
+        $sizeData = [];
+        $color = '';
+        $net_weight = '';
+        $gross_weight = '';
+        foreach ($dataChunk as $sizeValue) {
+            $sizeValue = array_values($sizeValue->toArray());
+            $sizeQty = [];
+            if(count($sizeValue) == 4){
+                $weight = trim($sizeValue[0]);
+                // net weight, gross weight
+                $weightSpace = array_filter(explode(' ', $weight));
+                array_pop($weightSpace);
+                $net_weight = end($weightSpace);
+                array_pop($weightSpace);
+                $gross_weight = end($weightSpace);
+                $pcs = (float)($sizeValue[2]);
+                $sizeColor = $sizeValue[3];
+                // size and color
+                $sizeColorRep = trim(preg_replace('/([\t])/', '@', $sizeColor));
+                $sizeColorEx = array_filter(explode('@', $sizeColorRep));
+                $color = $sizeColorEx[0];
+                $sizeQty = [
+                    'size' => end($sizeColorEx),
+                    'qty' => $pcs
+                ];
+                $sizeData['value'][] = $sizeQty;
+            }
+        }
+        $sizeData['color'] = $color;
+        // $sizeData['net_weight'] = preg_replace('/[^0-9.-]+/', '', $net_weight);
+        // $sizeData['gross_weight'] = preg_replace('/[^0-9.-]+/', '', $gross_weight);
         return $sizeData;
     }
 
@@ -382,7 +442,11 @@ class FileUploadController extends Controller
                         'cbm' => $pack['cbm']
                     ]);
                 foreach ($pack['value'] as $key => $value) {
-                    $qty = number_format((float)($pack['total_pcs']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                    if($summary['headline'] == 'OVS-EZ'){
+                        $qty = $value['qty'];
+                    }else{
+                        $qty = number_format((float)($pack['total_pcs']/$pack['pcs_kit'])*$value['qty'], 2, ".", "");
+                    }
                     
                     $sizeId = $getSize[$value['size']] ?? '';
                     if ($sizeId == '') {

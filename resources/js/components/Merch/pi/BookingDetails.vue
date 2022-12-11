@@ -571,7 +571,7 @@
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 $.each(items, function(index, val){
-                    if(val.booking_qty !== ''){
+                    if(parseFloat(val.booking_qty) > 0){
                         bookingQty += parseFloat(val.booking_qty);
                     }
                 });

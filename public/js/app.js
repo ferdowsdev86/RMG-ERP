@@ -186248,39 +186248,7 @@ var render = function render() {
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2 pr-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required mb-0"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.cal_summary.garment_qty,
-      expression: "cal_summary.garment_qty"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      step: "any",
-      id: "total-garments",
-      placeholder: "Total Garments Qty",
-      required: "",
-      readonly: ""
-    },
-    domProps: {
-      value: _vm.cal_summary.garment_qty
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.cal_summary, "garment_qty", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "total-garments"
-    }
-  }, [_vm._v(" Total Garments")])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"

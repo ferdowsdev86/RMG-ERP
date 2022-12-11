@@ -628,10 +628,11 @@ class OrderBookingController extends Controller
                                 $cs->thread_brand = '';
                                 $cs->po_id =  $cns[0]->po_id;
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
+                                $cs->booking_consumption = $bdetails ? number_format($bdetails->unit_consumption, 4, '.', '') : 0;
                                 if($bd->uom == 'Gross'){
-                                    $cs->req_qty = number_format((float)($cs->qty * $bd->unit_consumption)/144,2, '.', '');
+                                    $cs->req_qty = number_format((float)($cs->qty * $cs->booking_consumption)/144,2, '.', '');
                                 }else{
-                                    $cs->req_qty = round($cs->qty * $bd->unit_consumption);
+                                    $cs->req_qty = round($cs->qty * $cs->booking_consumption);
                                 }
                                 if($bd->depends_on == 2){
                                     $cs->req_qty = collect($bd_data->poSize)->sum('req_qty');
@@ -640,7 +641,7 @@ class OrderBookingController extends Controller
                                 $cs->booking_qty = $cs->req_qty;
                                 $cs->booking_max_qty = $cs->req_qty;
 
-                                $cs->booking_consumption = $bdetails ? number_format($bdetails->unit_consumption, 4, '.', '') : 0;
+                                
                                 $cs->booking_unit_price = $bdetails ? number_format($bdetails->price, 4, '.', '') : 0;
 
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 4, '.', '');
@@ -858,16 +859,16 @@ class OrderBookingController extends Controller
                                 // dd($bd_data->orderPo);
                             }
                         }
-
+                        $totalItemD = collect($bd_data->orderPo)->where('qty', '>', 0)->count();
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
-                        $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/$totalItemD), 4, '.', ''):0.0000;
                         $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
-                        $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/$totalItemD), 4, '.', ''):0.0000;
                         $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0;
-                        $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/$totalItemD), 4, '.', ''):0.0000;
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
-                        $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                        $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/$totalItemD), 4, '.', ''):0.0000;
 
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');

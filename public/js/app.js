@@ -41223,11 +41223,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       garmentFlag: true,
       comsumptionFlag: true,
       priceFlag: true,
-      qtyFlag: true
+      qtyFlag: true,
+      cal_summary: {
+        qty: 0,
+        value: 0,
+        garment_qty: 0
+      }
     };
   },
   props: ['getdata', 'summary', 'fields', 'suppliers', 'booking_master'],
   created: function created() {
+    var _this = this;
+
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
@@ -41238,9 +41245,40 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }, 400);
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     this.fields.shipment_date = this.booking_master.delivery_date;
+    setTimeout(function () {
+      return _this.summaryChangeData();
+    }, 500);
+    this.summaryCalChange();
   },
   mounted: function mounted() {},
   methods: {
+    summaryChangeData: function summaryChangeData() {
+      $(".price-amount").each(function (index, el) {
+        $(this).focus();
+        return false;
+      });
+    },
+    summaryCalChange: function summaryCalChange() {
+      var totalVa = 0;
+      var totalQty = 0;
+      var garmentQty = 0;
+      $.each(this.getdata, function (index, details) {
+        $.each(details.orderDetails, function (index1, orderDeta) {
+          if (parseInt(orderDeta.orderBom.depends_on) > 0) {
+            totalVa += parseFloat(orderDeta.total_book_value);
+            totalQty += parseFloat(orderDeta.total_book_req_qty);
+            garmentQty += parseFloat(orderDeta.total_garments);
+          } else {
+            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
+            totalQty += parseFloat(orderDeta.orderBom.booking_qty);
+            garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
+          }
+        });
+      });
+      this.cal_summary.qty = parseFloat(totalQty);
+      this.cal_summary.value = parseFloat(totalVa).toFixed(2);
+      this.cal_summary.garment_qty = parseInt(garmentQty);
+    },
     changeGarmentQty: function changeGarmentQty(key, items, req, itemSum) {
       var garmentQty = 0;
       $.each(items, function (index, val) {
@@ -41262,6 +41300,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       this.changeConsumption(key, items, req, itemSum);
+      this.summaryCalChange();
     },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
       // console.log(key, items)
@@ -41340,6 +41379,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changePrice: function changePrice(key, items, req, itemSum) {
       var item = items[key];
@@ -41382,6 +41423,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changeQty: function changeQty(key, items, req, itemSum) {
       var item = items[key];
@@ -41409,6 +41452,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
       itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
       itemSum.orderBom.total_booking_value = itemSum.total_book_value;
+      this.summaryCalChange();
     },
     changeMultiConsumption: function changeMultiConsumption(key, multiItems, items, req, itemSum) {
       // console.log(key, items)
@@ -41482,6 +41526,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changeMultiPrice: function changeMultiPrice(key, multiItems, items, req, itemSum) {
       var item = items[key];
@@ -41530,6 +41576,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
         itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       }
+
+      this.summaryCalChange();
     },
     changeMultiQty: function changeMultiQty(key, multiItems, items, req, itemSum) {
       var item = items[key];
@@ -41572,10 +41620,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
       itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
       itemSum.orderBom.total_booking_value = itemSum.total_book_value;
+      this.summaryCalChange();
     },
     changeSummary: function changeSummary(item, itemSum) {
       item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       itemSum.total_req_value = item.total_booking_value;
+      this.summaryCalChange();
     },
     changeSinConsumption: function changeSinConsumption(item, itemSum) {
       if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
@@ -174656,7 +174706,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-6"
+    staticClass: "col-xs-12 col-sm-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
@@ -174686,6 +174736,108 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-1 p-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cal_summary.garment_qty,
+      expression: "cal_summary.garment_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      step: "any",
+      id: "total-garments",
+      placeholder: "Total Garments Qty",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.cal_summary.garment_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.cal_summary, "garment_qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total-garments"
+    }
+  }, [_vm._v(" Garments")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cal_summary.qty,
+      expression: "cal_summary.qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      step: "any",
+      id: "total-qty",
+      placeholder: "Total Qty",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.cal_summary.qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.cal_summary, "qty", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total-qty"
+    }
+  }, [_vm._v(" Total Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.cal_summary.value,
+      expression: "cal_summary.value"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      step: "any",
+      id: "total-value",
+      placeholder: "Total Value",
+      required: "",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.cal_summary.value
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.cal_summary, "value", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total-value"
+    }
+  }, [_vm._v(" Total Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
@@ -174718,7 +174870,7 @@ var render = function render() {
       "for": "piDate"
     }
   }, [_vm._v(" Ex-Mil Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-4 pr0"
+    staticClass: "col-xs-12 col-sm-2 pr0"
   }, [_c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"
   }, [_c("button", {

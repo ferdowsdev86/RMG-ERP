@@ -731,6 +731,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	// Route::post('manual-pi-booking', 'PIController@manual_pi_store');
 	Route::post('common-pi-booking', 'PIController@commonStore');
 
+	Route::get('pi-partial-create/{booking_no}', 'PIController@partialPIBooking');
+
 });
 
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
@@ -761,9 +763,12 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
 	Route::post('order-greige-booking-update', 'OrderBookingController@greigeUpdate');
 	Route::post('order-common-booking', 'OrderBookingController@commonStore');
+	Route::post('order-partial-common-booking', 'OrderBookingController@commonPartialBookingStore');
+	Route::post('order-partial-global-booking', 'OrderBookingController@commonPartialGlobalBookingStore');
 	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
 	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
+	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
 	Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
 
 	// greige to assort booking

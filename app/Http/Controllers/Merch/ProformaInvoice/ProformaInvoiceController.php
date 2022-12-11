@@ -175,7 +175,7 @@ class ProformaInvoiceController extends Controller
 		$order_ids = collect($order_ids)->groupBy('pi_id', true)->map(function($q){
 			return collect($q)->pluck('order_id');
 		});
-		
+
 		$sales_contract = DB::table('cm_sales_contract_order as sco')
                 ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
                 ->select('sc.lc_contract_no','sc.id','sco.mr_order_entry_order_id')
@@ -271,7 +271,7 @@ class ProformaInvoiceController extends Controller
 	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
 	                        </a></div></div></center>";
 		                    }
-	                        
+
 					return $action_buttons;
 				})
                 ->addColumn('hidden_action', function ($data)use($order_ids, $sales_contract){
@@ -295,7 +295,7 @@ class ProformaInvoiceController extends Controller
 	                    $piEDisble = '';
                     }
                     $return .= '<a href="'.url("merch/pi-edit/$data->id").'" class="dropdown-item btn btn-md iq-header popover-text '.$piEClass.'"'.$piEDisble.'><i class="fa fa-edit icon-action"></i> PI Edit</a>';
-                    
+
                     if(!empty($sc_id))
                     {
                         $return .= '<a href="'.url("merch/sales_contract/sales_contract_view/$sc_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
@@ -306,7 +306,7 @@ class ProformaInvoiceController extends Controller
                     $return .= '<a onClick="showOrderList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
                     $piDClass = 'disabled-color';
 	                $piDDisble = 'disabled';
-                    if (auth()->user()->can('PI Delete') && $data->status != 1) 
+                    if (auth()->user()->can('PI Delete') && $data->status != 1)
                     {
                     	$piDClass = '';
 	                    $piDDisble = '';
@@ -336,7 +336,7 @@ class ProformaInvoiceController extends Controller
 
                     $data['btn_link'] = url('commercial/import/pi/view/' . $id);
                     $data['subject'] = "New Proforma Invoice No. $pi_master->pi_no";
-                    $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> sent.';
+                    $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> has been sent by <b>'.auth()->user()->name.'</b>.';
                     $users = User::permission('PI Created Notification')->get();
                     if (!$users->isEmpty()) {
                         foreach ($users as $user) {
@@ -1806,7 +1806,7 @@ class ProformaInvoiceController extends Controller
         $uniquePi = array_unique(collect($piDetails)->sortBy('order_code')->pluck('order_code')->toArray());
 		// dd($piDetails);
         $orderQty = collect($piDetails)->sortBy('order_code')->pluck('greige_order_qty')->toArray();
-		
+
         $data['piMaster'] = $pIMaster;
         $data['piDetails'] = $piDetails;
         $data['reportType'] = $reportType;

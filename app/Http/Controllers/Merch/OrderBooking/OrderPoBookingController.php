@@ -83,7 +83,7 @@ class OrderPoBookingController extends Controller
             // dd($bookingDetails);
         $data = DB::table('mr_booking_masters')
             ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id',
-             'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status','booking_status')
+             'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status','booking_status','pi_status')
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!login_user_team()->isEmpty()) {
             $data->where(function ($q) {
@@ -177,10 +177,11 @@ class OrderPoBookingController extends Controller
             })
             ->addColumn('hidden_action', function ($data){
                 $return = '<a href="'.url("merch/order-booking/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Booking</a>';
-                // if($data->booking_status == 2)
-                // {
-                //     $return = '<a href="'.url("merch/order-booking-remaining-qty/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
-                // }
+                if($data->booking_status == 2)
+                {
+                    $return = '<a href="'.url("merch/order-booking-remaining-qty/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
+                }
+
                 $editClass = 'disabled-color';
                 $editDisble = 'disabled';
                 if ($data->status == 0) {
@@ -202,6 +203,10 @@ class OrderPoBookingController extends Controller
                 }
                 $return .= '<a href="'.url("merch/pi/create?booking_no=$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$piClass.'"'.$piDisble.'><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Create PI</a>';
 
+                if ($data->pi_status == 2)
+                {
+                    $return .= '<a href="'.url("merch/pi-partial-create/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Book PI Remaining Qty</a>';
+                }
                 $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->mr_booking_id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
 
                 return $return;
@@ -1031,6 +1036,8 @@ class OrderPoBookingController extends Controller
         }
 
     }
+
+
 
 
 }

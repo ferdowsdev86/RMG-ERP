@@ -2845,4 +2845,33 @@ class OrderBookingController extends Controller
         }
         return response()->json($data);
     }
+
+    public function thread_additional_consumption_data(Request $request)
+    {
+        $data['type'] ='error';
+        try {
+
+            $shades_data = [];
+            foreach ($request->tex as $key => $tex) {
+                $thread  = DB::table('mr_booking_details as bd')
+                ->leftJoin('mr_booking as b','bd.booking_id','b.id')
+                ->leftJoin('mr_order_entry as o','b.order_id','o.order_id')
+                ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->where(['s.stl_product_name'=>$request->stl_product_name,'bd.shade_id'=>$request->shade_id,'bd.tex_id'=>$tex['id']])
+                ->orderBy('bd.id','asc')
+                ->first();
+                if($thread)
+                {
+                    $shades_data[] = ['brand'=>$thread->brand,'tex_id'=>$thread->tex_id,'unit_consumption'=>$thread->unit_consumption];
+                }
+            }
+
+            $data['shades'] = $shades_data;
+            $data['type'] ='success';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
 }

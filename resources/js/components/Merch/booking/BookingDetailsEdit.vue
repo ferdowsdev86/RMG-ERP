@@ -126,18 +126,18 @@
                                                         <td class="text-left"> {{ orderDeta.orderBom.garments_qty }}</td>
                                                 
                                                         <td class="table-warning" :class="orderDeta.orderBom.consumption_status"> 
-                                                            <input type="number" step="any" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom)">
+                                                            <input type="number" step="any" v-model="orderDeta.orderBom.total_booking_consumption" class="form-control cursor-pointer" @input="changeSinConsumption(orderDeta.orderBom, orderDeta)">
                                                         </td>
                                                         
                                                         <td class="table-warning" :class="orderDeta.orderBom.price_status"> 
-                                                            <input type="number" step="any" v-model="orderDeta.orderBom.booking_unit_price" class="form-control cursor-pointer" @input="changeSinPrice(orderDeta.orderBom)">
+                                                            <input type="number" step="any" v-model="orderDeta.orderBom.booking_unit_price" class="form-control cursor-pointer" @input="changeSinPrice(orderDeta.orderBom, orderDeta)">
                                                         </td>
                                                         <td>{{ orderDeta.orderBom.total_booking_price }}</td>
                                                         <td>{{ orderDeta.orderBom.total_price_variation }}</td>
                                                         
                                                         <td class="text-right"> {{ orderDeta.orderBom.total_booking_require_qty }}</td>
                                                         <td class="table-warning":class="orderDeta.orderBom.qty_status"> 
-                                                            <input type="number" step="any" v-model="orderDeta.orderBom.booking_qty" class="form-control cursor-pointer" @input="changeSinQty(orderDeta.orderBom)">
+                                                            <input type="number" step="any" v-model="orderDeta.orderBom.booking_qty" class="form-control cursor-pointer" @input="changeSinQty(orderDeta.orderBom, orderDeta)">
                                                         </td>
                                                         
                                                         <td class="text-right"> {{ orderDeta.orderBom.total_booking_value }}</td>
@@ -667,10 +667,11 @@
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
                 itemSum.orderBom.total_booking_value = itemSum.total_book_value;
             },
-            changeSummary(item){
+            changeSummary(item, itemSum){
                 item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2)
+                itemSum.total_req_value = item.total_booking_value;
             },
-            changeSinConsumption(item){
+            changeSinConsumption(item, itemSum){
                 if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
                     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
                     item.total_booking_consumption = item.unit_consumption;
@@ -681,9 +682,11 @@
                     item.total_booking_require_qty = parseFloat(item.total_booking_consumption*item.garments_qty).toFixed(4);
                 }
                 item.booking_qty = item.total_booking_require_qty;
-                this.changeSummary(item);
+                item.total_booking_qty = item.booking_qty;
+                itemSum.total_req_qty = item.booking_qty;
+                this.changeSummary(item, itemSum);
             },
-            changeSinPrice(item){
+            changeSinPrice(item, itemSum){
                 if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
                     $.notify("The booking price can't exceed the unit price!", 'error');
                     item.booking_unit_price = item.precost_unit_price;
@@ -692,14 +695,16 @@
                 item.total_booking_price = parseFloat(item.total_booking_consumption*item.booking_unit_price).toFixed(4);
                 
                 item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
-                this.changeSummary(item);
+                this.changeSummary(item, itemSum);
             },
-            changeSinQty(item){
+            changeSinQty(item, itemSum){
                 if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
                     $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.total_booking_require_qty;
+                    item.booking_qty = item.total_booking_require_qty; 
                 }
-                this.changeSummary(item);
+                item.total_booking_qty = item.booking_qty;
+                itemSum.total_req_qty = item.booking_qty;
+                this.changeSummary(item, itemSum);
             },
             formSubmit(){
                 let flag = 0;

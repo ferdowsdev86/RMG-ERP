@@ -45019,17 +45019,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         itemSum.orderBom.pi_unit_price = itemSum.total_pi_price; // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
       }
 
-      if (parseFloat(bookingMaxQty) > 0) {
-        if (itemSum.orderBom.uom === 'Gross') {
-          itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
-          itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
-        } else {
-          itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
-          itemSum.total_pi_req_qty = Math.round(piQty);
-        }
-
-        itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
+      if (itemSum.orderBom.uom === 'Gross') {
+        itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(2);
+        itemSum.total_pi_req_qty = parseFloat(piQty).toFixed(2);
+      } else {
+        itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+        itemSum.total_pi_req_qty = Math.round(piQty);
       }
+
+      itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
 
       if (parseFloat(bookingValue) > 0) {
         itemSum.total_pi_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
@@ -45171,7 +45169,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           itemSum.total_pi_req_qty = Math.round(piQty);
         }
 
-        itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
+        itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
       }
 
       if (parseFloat(bookingValue) > 0) {

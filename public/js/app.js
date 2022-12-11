@@ -43043,9 +43043,9 @@ __webpack_require__.r(__webpack_exports__);
                 tex.unit_consumption = parseFloat(texes.filter(function (t) {
                   return parseInt(t.tex_id) == parseInt(tex.id);
                 })[0].unit_consumption);
-                tex.brand = parseInt(texes.filter(function (t) {
+                tex.brand = texes.filter(function (t) {
                   return parseInt(t.tex_id) == parseInt(tex.id);
-                })[0].brand);
+                })[0].brand;
                 var len = parseInt(tex.length);
                 var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
                 tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
@@ -43077,6 +43077,63 @@ __webpack_require__.r(__webpack_exports__);
         })["catch"](function (error) {
           console.log(error);
           _this6.errors = true;
+        });
+      }
+    },
+    getAdditionalShadeTexPreviousConsumption: function getAdditionalShadeTexPreviousConsumption(d, s) {
+      var _this7 = this;
+
+      if (this.fields.buyer_id === '68') {
+        var texes = [];
+        axios.post('/merch/thread-additional-consumption-data', {
+          stl_product_name: this.singleBom.stl_product_name,
+          shade_id: s.shade_id,
+          tex: s.tex
+        }).then(function (response) {
+          // console.log(response.data)
+          if (response.data.type === 'success') {
+            texes = response.data.shades;
+            Object.values(s.tex).forEach(function (tex) {
+              if (texes.filter(function (t) {
+                return parseInt(t.tex_id) == parseInt(tex.id);
+              })[0]) {
+                tex.unit_consumption = parseFloat(texes.filter(function (t) {
+                  return parseInt(t.tex_id) == parseInt(tex.id);
+                })[0].unit_consumption);
+                tex.brand = texes.filter(function (t) {
+                  return parseInt(t.tex_id) == parseInt(tex.id);
+                })[0].brand;
+                var len = parseInt(tex.length);
+                var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
+                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+              } else {
+                tex.unit_consumption = 0;
+                tex.brand = _this7.brand;
+
+                var _len2 = parseInt(tex.length);
+
+                var _bk_qty2 = 0;
+                tex.req_qty = 0;
+                tex.total_value = 0;
+              }
+            });
+          } else {
+            Object.values(s.tex).forEach(function (tex) {
+              tex.unit_consumption = 0;
+              tex.brand = _this7.brand;
+              var len = parseInt(tex.length);
+              var bk_qty = 0;
+              tex.req_qty = 0;
+              tex.total_value = 0;
+            });
+            $.notify(response.data.message, response.data.type);
+          }
+
+          _this7.onLoadTotalCalculation();
+        })["catch"](function (error) {
+          console.log(error);
+          _this7.errors = true;
         });
       }
     }
@@ -58901,11 +58958,15 @@ __webpack_require__.r(__webpack_exports__);
           Object.values(details.orderDetails).forEach(function callback(val, index) {
             if (val.orderBom.depends_on == '3') {
               Object.values(val.orderPo).forEach(function (oval) {
-                oval.poSize = JSON.parse(JSON.stringify(response.data));
+                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
               });
               self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+              self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+              self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+              self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
             } else {
-              val.poSize = JSON.parse(JSON.stringify(response.data));
+              val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
               self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
             }
           });
@@ -58964,6 +59025,28 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   mounted: function mounted() {},
   methods: {
     changeGarmentQty: function changeGarmentQty(key, items, req, itemSum) {
+      if (itemSum.orderBom.depends_on == '3') {
+        $.each(items, function (index, val) {
+          var totalQty = 0;
+          $.each(val.poSize, function (index1, val1) {
+            if (val1.qty !== '') {
+              totalQty += parseFloat(val1.qty);
+            }
+          });
+          val.qty = totalQty;
+        });
+      }
+
+      if (itemSum.orderBom.depends_on == '2') {
+        var totalQty = 0;
+        $.each(items, function (index, val) {
+          if (val.qty !== '') {
+            totalQty += parseFloat(val.qty);
+          }
+        });
+        items.qty = totalQty;
+      }
+
       var garmentQty = 0;
       $.each(items, function (index, val) {
         if (val.qty !== '') {
@@ -58975,7 +59058,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (parseFloat(garmentQty) > parseFloat(req)) {
         $.notify("The garment qty can't exceed the costing garment qty!", 'error');
         this.garmentFlag = false;
-        item.garment_qty_status = 'table-danger';
+        items.garment_qty_status = 'table-danger';
       } else {
         this.garmentFlag = true;
         $.each(items, function (index, val) {
@@ -59370,6 +59453,33 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         _this.errors = true;
       })["finally"](function () {// loading(false);
       });
+    },
+    get_size_from_sample: function get_size_from_sample(details) {
+      var self = this;
+
+      if (details.sample_id) {
+        axios.get("/merch/getSampleWiseSizeData", {
+          params: {
+            dtls: details
+          }
+        }).then(function (response) {
+          Object.values(details.orderDetails).forEach(function callback(val, index) {
+            if (val.orderBom.depends_on == '3') {
+              Object.values(val.orderPo).forEach(function (oval) {
+                oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+                oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+              });
+              self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+              self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+              self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+              self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
+            } else {
+              val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
+              self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
+            }
+          });
+        });
+      }
     }
   }
 }, "mounted", function mounted() {
@@ -176985,7 +177095,7 @@ var render = function render() {
             },
             on: {
               input: function input($event) {
-                return _vm.getShadeTexPreviousConsumption(d, s);
+                d.clr_id ? _vm.getShadeTexPreviousConsumption(d, s) : _vm.getAdditionalShadeTexPreviousConsumption(d, s);
               }
             },
             model: {
@@ -213497,7 +213607,7 @@ var render = function render() {
         attrs: {
           "for": "order-no"
         }
-      }, [_vm._v("Order No")])]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Order No")])]), _vm._v(" "), details.depends_on === "2" || details.depends_on === "3" ? _c("div", {
         staticClass: "form-group has-float-label select-search-group"
       }, [_c("v-select", {
         attrs: {
@@ -213508,6 +213618,11 @@ var render = function render() {
             return sample.id;
           },
           placeholder: "Type To Search Sample ..."
+        },
+        on: {
+          input: function input($event) {
+            return _vm.get_size_from_sample(details);
+          }
         },
         model: {
           value: details.sample_id,
@@ -213522,7 +213637,7 @@ var render = function render() {
         attrs: {
           "for": "sample"
         }
-      }, [_vm._v("Sample")])], 1)]), _vm._v(" "), _c("div", {
+      }, [_vm._v("Sample")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
         staticClass: "col-xs-12 col-sm-2 pr-0"
       }, [_c("div", {
         staticClass: "form-group has-float-label"
@@ -214025,8 +214140,33 @@ var render = function render() {
               "data-original-title": "Garments Size"
             }
           }, [_vm._v("\n                                                                    " + _vm._s(item.size_name) + "\n                                                                ")])])]), _vm._v(" "), _c("td", {
-            staticClass: "text-right"
-          }, [_vm._v(" " + _vm._s(item.qty))]), _vm._v(" "), _c("td", {
+            staticClass: "text-right table-warning",
+            "class": item.garment_qty_status
+          }, [_c("input", {
+            directives: [{
+              name: "model",
+              rawName: "v-model",
+              value: item.qty,
+              expression: "item.qty"
+            }],
+            staticClass: "form-control cursor-pointer",
+            attrs: {
+              type: "number",
+              step: "any"
+            },
+            domProps: {
+              value: item.qty
+            },
+            on: {
+              input: [function ($event) {
+                if ($event.target.composing) return;
+
+                _vm.$set(item, "qty", $event.target.value);
+              }, function ($event) {
+                return _vm.changeGarmentQty(k, orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta);
+              }]
+            }
+          })]), _vm._v(" "), _c("td", {
             staticClass: "table-warning",
             "class": item.consumption_status
           }, [_c("input", {
@@ -214080,7 +214220,7 @@ var render = function render() {
                 return _vm.changeMultiPrice(k, orderDeta.orderPo, po.poSize, _vm.summary.total_price, orderDeta);
               }]
             }
-          })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
+          })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.variation_unit_price).toFixed(4)))]), _vm._v(" "), _c("td", {
             staticClass: "text-right"
           }, [_vm._v(" " + _vm._s(item.booking_max_qty))]), _vm._v(" "), _c("td", {
             staticClass: "table-warning",
@@ -214178,7 +214318,7 @@ var render = function render() {
               return _vm.changePrice(k, orderDeta.poSize, _vm.summary.total_price, orderDeta);
             }]
           }
-        })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.variation_unit_price))]), _vm._v(" "), _c("td", {
+        })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_booking_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(parseFloat(item.variation_unit_price).toFixed(4)))]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
         }, [_vm._v(" " + _vm._s(item.booking_max_qty))]), _vm._v(" "), _c("td", {
           staticClass: "table-warning",

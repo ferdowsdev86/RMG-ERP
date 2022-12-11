@@ -201,7 +201,7 @@
             </li>
 
         @endif
-        <!-- @if(auth()->user()->canany(['Manage Booking', 'Create Tracking', 'Edit Booking', 'View Booking', 'Tracking List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Booking', 'Create Tracking', 'Edit Booking', 'View Booking', 'Tracking List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'order-tracking' || $segment2 == 'order_sample_tracking') active @endif">
                 <a href="#order_tracking" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-external-link-square-alt"></i><span>Order Tracking</span><i
@@ -222,7 +222,7 @@
                 </ul>
             </li>
 
-        @endif -->
+        @endif
 
 
         @if(auth()->user()->canany(['Manage PI', 'Create PI', 'Edit PI', 'View PI', 'PI List']) || $user->hasRole('Super Admin'))

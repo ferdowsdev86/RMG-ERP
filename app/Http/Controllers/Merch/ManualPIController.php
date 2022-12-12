@@ -1207,4 +1207,23 @@ class ManualPIController extends Controller
             return response()->json($result);
         }
     }
+    public function fileProcess($file)
+    {
+        $extension = $file->getClientOriginalExtension();
+        $filename = uniqid() .'-'. $file->getClientOriginalName();
+
+        $directory = 'assets/files/pi/' . date("Y").'/'.date("m").'/'.date("d") . '/';
+        //If the directory doesn't already exists.
+        if (!is_dir($directory)) {
+            //Create our directory.
+            mkdir($directory, 0755, true);
+        }
+        $directory = '/' . $directory;
+        $file->move(public_path($directory), $filename);
+
+        $dir = $directory . $filename;
+
+        return $dir;
+
+    }
 }

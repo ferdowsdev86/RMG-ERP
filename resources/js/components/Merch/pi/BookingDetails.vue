@@ -563,10 +563,10 @@
             },
             changeQty(key, items, req, itemSum){
                 let item = items[key];
-                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
-                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.booking_max_qty;
-                }
+                // if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                //     $.notify("The PI qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.booking_max_qty;
+                // }
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 $.each(items, function(index, val){
@@ -758,10 +758,10 @@
                 this.changeSummary(item);
             },
             changeSinQty(item){
-                if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
-                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.total_booking_require_qty;
-                }
+                // if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+                //     $.notify("The PI qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.total_booking_require_qty;
+                // }
                 this.changeSummary(item);
             },
             formSubmit(){

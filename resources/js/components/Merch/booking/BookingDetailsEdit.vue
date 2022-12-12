@@ -552,11 +552,11 @@
                 let item = items[key];
                 
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
-                if(parseFloat(item.booking_value) > parseFloat(item.req_value)){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.booking_max_qty;
-                    item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
-                }
+                // if(parseFloat(item.booking_value) > parseFloat(item.req_value)){
+                //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.booking_max_qty;
+                //     item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
+                // }
                 let bookingQty = 0;
                 $.each(items, function(index, val){
                     if(val.booking_qty !== ''){
@@ -691,10 +691,10 @@
             },
             changeMultiQty(key, multiItems, items, req, itemSum){
                 let item = items[key];
-                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.booking_max_qty;
-                }
+                // if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.booking_max_qty;
+                // }
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 let bookingMaxQty = 0;

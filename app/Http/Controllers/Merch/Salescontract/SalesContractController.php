@@ -865,7 +865,8 @@ class SalesContractController extends Controller
             ->addColumn('contract_qty', function ($data) {
 
                 return SalesContractAmend::where('cm_sales_contract_id', $data->id)
-                    ->value(DB::raw("SUM(contract_qty)"));
+                    ->orderBy('id', 'desc')
+                    ->pluck('contract_qty')->first()??0;
 
             })
             ->addColumn('buyer_status', function ($data) {

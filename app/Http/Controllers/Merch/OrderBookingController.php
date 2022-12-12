@@ -989,17 +989,19 @@ class OrderBookingController extends Controller
                 $ps->thread_brand = '';
                 $ps->po_id = $pzs[0]->po_id;
                 $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
-                if(isset($byrItems[$bd->mr_cat_item_id])){
-                    $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
-                }else{
-                    $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
-                }
+                // if(isset($byrItems[$bd->mr_cat_item_id])){
+                //     $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
+                // }else{
+                //     $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+                // }
+                $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
                 $ps->qty = $bdetails ? $bdetails->garment_qty : collect($q)->sum('qty');
-                if(isset($byrItems[$bd->mr_cat_item_id])){
-                    $ps->req_qty = round($ps->qty * $ps->unit_consumption);
-                }else{
-                    $ps->req_qty = round($ps->qty * $bd->unit_consumption);
-                }
+                // if(isset($byrItems[$bd->mr_cat_item_id])){
+                //     $ps->req_qty = round($ps->qty * $ps->unit_consumption);
+                // }else{
+                //     $ps->req_qty = round($ps->qty * $bd->unit_consumption);
+                // }
+                $ps->req_qty = round($ps->qty * $bd->unit_consumption);
                 
                 $ps->booking_consumption = $bdetails ? $bdetails->unit_consumption : 0;
                 $ps->booking_max_qty = (int) round($ps->booking_consumption * $ps->qty);
@@ -1014,6 +1016,8 @@ class OrderBookingController extends Controller
                     foreach ($qtySeq as $key => $value) {
                         $toQty = $value->to_qty != null?$value->to_qty:100000;
                         if ( in_array((float)$ps->req_qty, range((float)$value->form_qty,(float)$toQty)) ) {
+                            $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
+                            $ps->req_qty = round($ps->qty * $ps->unit_consumption);
                             $ps->req_qty = (float)$ps->req_qty + (float)$value->extra_qty;
                             break;
                         }
@@ -1871,22 +1875,23 @@ class OrderBookingController extends Controller
                 {
                     $ps->unit_consumption = $ps->qty > 100 ? number_format((float)$b->consumption+$b->extra_qty, 4, '.', '') : number_format((float)$b->consumption, 4, '.', ''); //if garments qty is greater than 100 than unit consumption is with extra 5% other wise actual consumption
                 }else{
-                    if(isset($byrItems[$bd->mr_cat_item_id])){
-                        $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
-                    }else{
-                        $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
-                    }
+                    // if(isset($byrItems[$bd->mr_cat_item_id])){
+                    //     $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
+                    // }else{
+                    //     $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+                    // }
+                    $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
                 }
                 if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper')
                 {
                     $ps->req_qty =  (int) round($ps->qty * $ps->unit_consumption);
                 }else{
-                    if(isset($byrItems[$bd->mr_cat_item_id])){
-                        $ps->req_qty = round($ps->qty * $ps->unit_consumption);
-                    }else{
-                        $ps->req_qty = round($ps->qty * $bd->unit_consumption);
-                    }
-                    
+                    // if(isset($byrItems[$bd->mr_cat_item_id])){
+                    //     $ps->req_qty = round($ps->qty * $ps->unit_consumption);
+                    // }else{
+                    //     $ps->req_qty = round($ps->qty * $bd->unit_consumption);
+                    // }
+                    $ps->req_qty = round($ps->qty * $bd->unit_consumption);
                 }
                 if($b->uom == 'Gross'){
                     // $b->precost_unit_price = number_format((float)($bd->precost_unit_price * 144), 4, '.', '');
@@ -1904,6 +1909,8 @@ class OrderBookingController extends Controller
                     foreach ($qtySeq as $key => $value) {
                         $toQty = $value->to_qty != null?$value->to_qty:100000;
                         if ( in_array((float)$ps->req_qty, range((float)$value->form_qty,(float)$toQty)) ) {
+                            $ps->unit_consumption = number_format((float)$b->consumption, 4, '.', '');
+                            $ps->req_qty = round($ps->qty * $ps->unit_consumption);
                             $ps->req_qty = (float)$ps->req_qty + (float)$value->extra_qty;
                             break;
                         }

@@ -1210,7 +1210,7 @@ class PoService
             }
 
         }
-        dd($summeryValue);
+        
         if ($sheetFlag == 1) {
             $resultData['type'] = 'error';
             $resultData['message'] = $sheetErMes;

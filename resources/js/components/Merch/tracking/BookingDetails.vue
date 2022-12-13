@@ -148,14 +148,14 @@
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title=""
-                                                            data-original-title="Requied Quantity" class="number fwb">
+                                                            data-original-title="Required Quantity" class="number fwb">
                                                             {{ orderDeta.orderBom.precost_req_qty }}
                                                         </a>
                                                     </td>
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title=""
-                                                            data-original-title="Requied Value" class="number fwb">
+                                                            data-original-title="Required Value" class="number fwb">
                                                             {{ orderDeta.orderBom.precost_value }}
                                                         </a>
                                                     </td>

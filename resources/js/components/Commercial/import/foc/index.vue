@@ -27,7 +27,9 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template #item.item_name="{ item }">
-                                            {{ item.item_id=='1,2'? data.items[3].item_name:data.items[item.item_id].item_name }}
+                                            {{ item.item_id == '1,2' ?
+                                                    data.items[3].item_name : data.items[item.item_id].item_name
+                                            }}
                                         </template>
                                         <template v-slot:header.lc_number="{ header }">
                                             {{ header.text }}
@@ -371,8 +373,8 @@
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-required has-float-label">
                                             <v-select id="item_id" class="select-data" v-model="fields.item_id"
-                                                :options="Object.values(items)" label="item_name" :reduce="(item) => item.id"
-                                                placeholder="Choose Item ..."></v-select>
+                                                :options="Object.values(items)" label="item_name"
+                                                :reduce="(item) => item.id" placeholder="Choose Item ..."></v-select>
 
                                             <label for="item_id">
                                                 Item
@@ -763,6 +765,7 @@
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
+                                        <th scope="col">Size</th>
                                         <th scope="col">Shade</th>
                                         <th scope="col">tex</th>
                                         <th scope="col">Size Length</th>
@@ -778,7 +781,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.booking_data.length == 0">
-                                        <td colspan="13" style="text-align: center">
+                                        <td colspan="14" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -795,6 +798,7 @@
                                                 <td>
                                                     {{ bk_d.clr_name }}
                                                 </td>
+                                                <td></td>
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>
@@ -820,7 +824,7 @@
                                                     {{ bk_d.import_qty }}
                                                 </td>
                                             </tr>
-                                            <template v-if="bk_d.depends_on == 1">
+                                            <template v-if="bk_d.depends_on == 1 || bk_d.depends_on == 3">
                                                 <template v-for="(fab_d, fab_i) in bk_d.fab_detail">
                                                     <tr v-if="fab_d.checked">
                                                         <td>
@@ -832,6 +836,7 @@
                                                         <td>
                                                             {{ fab_d.clr_name }}
                                                         </td>
+                                                        <td>{{ fab_d.mr_product_pallete_name }}</td>
                                                         <td>
                                                             {{ fab_d.shade_name }}
                                                         </td>
@@ -920,6 +925,7 @@
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
+                                        <th scope="col">Size</th>
                                         <th scope="col">Shade</th>
                                         <th scope="col">tex</th>
                                         <th scope="col">Size Length</th>
@@ -935,7 +941,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.booking_data.length == 0">
-                                        <td colspan="14" style="text-align: center">
+                                        <td colspan="15" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -954,6 +960,7 @@
                                             <td>
                                                 {{ bk_d.clr_name }}
                                             </td>
+                                            <td></td>
                                             <td></td>
                                             <td></td>
                                             <td></td>
@@ -986,7 +993,7 @@
                                                     " />
                                             </td>
                                         </tr>
-                                        <template v-if="bk_d.depends_on == 1">
+                                        <template v-if="bk_d.depends_on == 1 || bk_d.depends_on == 3">
                                             <tr v-for="(fab_d, fab_i) in bk_d.fab_detail" :key="fab_i">
                                                 <td>
                                                     <input type="checkbox" v-model="fab_d.checked"
@@ -1001,6 +1008,7 @@
                                                 <td>
                                                     {{ fab_d.clr_name }}
                                                 </td>
+                                                <td>{{ fab_d.mr_product_pallete_name }}</td>
                                                 <td>
                                                     {{ fab_d.shade_name }}
                                                 </td>
@@ -1060,8 +1068,7 @@
         <!-- end addBooking modal -->
 
 
-        <ViewModal v-if="focViewModal" :item="focViewData" 
-        :booking="focViewBookingData"
+        <ViewModal v-if="focViewModal" :item="focViewData" :booking="focViewBookingData"
             @hideModal="focViewModal = false" />
         <FocCertificate v-if="focCertificateModal" :item="focCertificateData"
             @hideModal="focCertificateModal = false" />
@@ -1438,7 +1445,7 @@ export default {
                 invoice_date: item.invoice_date,
                 sales_contract_id: item.sales_contract_id,
                 ship_mode_id: item.ship_mode_id,
-                item_id: item.item_id=='1,2'?'3':item.item_id,
+                item_id: item.item_id == '1,2' ? '3' : item.item_id,
                 unit_id: item.unit_id,
                 challan_no: item.challan_no,
                 bl_no: item.bl_no,

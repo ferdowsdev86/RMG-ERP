@@ -762,10 +762,6 @@ class SupplierController extends Controller
 
     public function statusChange(Request $request,$id)
     {
-       
-      
-
-
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -773,7 +769,8 @@ class SupplierController extends Controller
             ->where("sup_id",$id)
             ->update([
               "status" => $request->status,
-             
+              'updated_by'=>auth()->user()->id,
+               'updated_at' => date('Y-m-d H:i:s')
             ]);
             $data['value'] =  DB::table("mr_supplier")->where("sup_id",$id)->first();
             $data['status'] = true;
@@ -784,56 +781,6 @@ class SupplierController extends Controller
         }
         
         return response()->json($data);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         SupplierPaymentTerm::findOrFail($value->id)->update([
             'mr_supplier_id' => $supplier->sup_id,
             'type' => $value->type,
@@ -871,6 +818,7 @@ class SupplierController extends Controller
             }
 
             $supplier = Supplier::create($supplier_data->all());
+            
             
             if($collection['payment_term'])
             {

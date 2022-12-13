@@ -731,6 +731,11 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	// Route::post('manual-pi-booking', 'PIController@manual_pi_store');
 	Route::post('common-pi-booking', 'PIController@commonStore');
 
+	// direct pi
+	Route::resource('direct-pi', 'DirectPiController');
+	Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
+	Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
+
 });
 
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
@@ -764,7 +769,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
 	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
-
+	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
 	// greige to assort booking
 	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
 	Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');

@@ -40,6 +40,7 @@ class POController extends Controller
     public function index()
     {
         // $d = $this->poService->poOrcMultiStore();
+        // return $d;
         return view("merch.po.list");
     }
 
@@ -511,9 +512,11 @@ class POController extends Controller
                 $input["order_id"]
             );
             // oracle insert
-            // $this->poService->poOrcStore($input['order_id'], $input['po_no']);
-            $data["type"] = "success";
-            $data["message"] = "PO Successfully Save.";
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($input['po_no']);
+            }
+            $data['type'] = 'success';
+            $data['message'] = "PO Successfully Save.";
             DB::commit();
             return response()->json($data);
         } catch (\Exception $e) {
@@ -647,6 +650,8 @@ class POController extends Controller
 
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
+            $poNo = $getPo->po_no;
+            $poExFac = $getPo->po_ex_fty;
             $getPo->update($input);
 
             $getPoSize = DB::table("mr_po_size_qty")
@@ -684,10 +689,21 @@ class POController extends Controller
                     ->whereIn("mr_product_size_id", $sizeDiff)
                     ->delete();
             }
-
-            $data["type"] = "success";
-            $data["message"] = "PO Successfully Update.";
-            $data["url"] = url()->previous();
+            if(!isset($input['po_no'])){
+                $input['po_no'] = $getPo->po_no;
+            }
+            if(!isset($input['po_ex_fty'])){
+                $input['po_ex_fty'] = $getPo->po_ex_fty;
+            }
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($input['po_no']);
+                if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
+                    $this->poService->poOrcStore($poNo, $getPo->order->order_code);
+                }
+            }
+            $data['type'] = 'success';
+            $data['message'] = "PO Successfully Update.";
+            $data['url'] = url()->previous();
             DB::commit();
             return $data;
         } catch (\Exception $e) {
@@ -717,6 +733,10 @@ class POController extends Controller
             MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
             // delete mr_po_bom_other_costing in po_id
             MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+            // oracle delete 
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+            }
             // delete po
             $purchaseOrder->delete();
             DB::commit();
@@ -757,6 +777,10 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+                    // oracle delete 
+                    if(config('app.env') != 'local'){
+                        $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+                    }
                     // delete po
                     $purchaseOrder->delete();
                 }
@@ -1070,6 +1094,7 @@ class POController extends Controller
 
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
+            $poNo = $getPo->po_no;
             $getPo->update($input);
 
             // mr_po_size_qty update, delete & check
@@ -1105,6 +1130,15 @@ class POController extends Controller
                             "qty" => (int) $input["new_size_qty"][$i],
                         ]);
                     }
+                }
+            }
+            if(!isset($input['po_no'])){
+                $input['po_no'] = $getPo->po_no;
+            }
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($input['po_no']);
+                if($poNo != $input['po_no']){
+                    $this->poService->poOrcStore($poNo, $getPo->order->order_code);
                 }
             }
 

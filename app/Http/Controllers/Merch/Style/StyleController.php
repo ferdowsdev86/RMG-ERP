@@ -2232,12 +2232,13 @@ class StyleController extends Controller
             //  "stl_history_userid" => auth()->user()->associate_id,
             // ]);
             //---------------------------------------
-
-            $this->logFileWrite(
-                "Style and Style related data Updated",
-                $request->style_id
-            );
-            toastr()->success("Style Update Successfuly");
+            // oracle update/insert
+            if(config('app.env') != 'local'){
+                $this->styleService->styleOrcStore($request->style_id);
+            }
+            
+            $this->logFileWrite("Style and Style related data Updated", $request->style_id);
+            toastr()->success('Style Update Successfully');
             DB::commit();
             // return back()->with('success', 'Updated Successful.');
             return redirect("merch/style/style_list/")->with(
@@ -2509,7 +2510,10 @@ class StyleController extends Controller
                 //   }
 
                 // }
-
+                // oracle data inset
+                if(config('app.env') != 'local'){
+                    $this->styleService->styleOrcStore($stl_id);
+                }
                 DB::commit();
                 $this->logFileWrite(
                     "Style " . $request->style_id . " copied to ",
@@ -4280,7 +4284,23 @@ class StyleController extends Controller
                         ]);
                     }
                 }
-
+                // Update Style color
+                if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
+                    MrStyleColor::where("stl_id", $request->style_id)->delete();
+                    foreach ($request->clr_id as $key => $value) {
+                        if (!empty($value)) {
+                            MrStyleColor::insert([
+                                "stl_id" => $request->style_id,
+                                "clr_id" => $value,
+                                "updated_by" => auth()->user()->id,
+                                "created_by" => auth()->user()->id,
+                                "updated_at" => date("Y-m-d H:i:s"),
+                            ]);
+                        }
+                    }
+                } else {
+                    MrStyleColor::where("stl_id", $request->style_id)->delete();
+                }
                 //Data copy from Bom Other Costing and store
                 $otherbomlist = BomOtherCosting::where(
                     "mr_style_stl_id",
@@ -4406,7 +4426,9 @@ class StyleController extends Controller
                 //   }
 
                 // }
-
+                if(config('app.env') != 'local'){
+                    $this->styleService->styleOrcStore($stl_id);
+                }
                 DB::commit();
                 $this->logFileWrite(
                     "Style " . $request->style_id . " copied to ",

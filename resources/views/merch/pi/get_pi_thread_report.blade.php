@@ -79,9 +79,9 @@ $totalPiValue = 0; @endphp
                                 
                             </tr>
                             @php
-                                $totalBooking += $details->pi_qty
-                                $totalPiPrice += $details->pi_price
-                                $totalPiValue += $details->pi_value
+                                $totalBooking += $details->pi_qty;
+                                $totalPiPrice += $details->pi_price;
+                                $totalPiValue += $details->pi_value;
                             @endphp
                             @endforeach
                         @endforeach

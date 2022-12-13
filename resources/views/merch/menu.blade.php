@@ -201,7 +201,7 @@
             </li>
 
         @endif
-        <!-- @if(auth()->user()->canany(['Manage Booking', 'Create Tracking', 'Edit Booking', 'View Booking', 'Tracking List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage Booking', 'Create Tracking', 'Edit Booking', 'View Booking', 'Tracking List']) || $user->hasRole('Super Admin'))
 
             <li class="@if($segment2 == 'order-tracking' || $segment2 == 'order_sample_tracking') active @endif">
                 <a href="#order_tracking" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-external-link-square-alt"></i><span>Order Tracking</span><i
@@ -222,7 +222,7 @@
                 </ul>
             </li>
 
-        @endif -->
+        @endif
 
 
         @if(auth()->user()->canany(['Manage PI', 'Create PI', 'Edit PI', 'View PI', 'PI List']) || $user->hasRole('Super Admin'))
@@ -240,6 +240,12 @@
                     @if($user->can('Manual PI') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'manual-pi') active @endif">
                             <a href="{{url('merch/manual-pi')}}"><i class="las la-folder-plus"></i> Manual
+                                PI</a>
+                        </li>
+                    @endif
+                    @if($user->can('Direct PI') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'direct-pi') active @endif">
+                            <a href="{{url('merch/direct-pi/create')}}"><i class="las la-folder-plus"></i> Direct
                                 PI</a>
                         </li>
                     @endif

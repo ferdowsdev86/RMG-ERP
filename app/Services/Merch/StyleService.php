@@ -66,10 +66,12 @@ class StyleService
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
             // style techpack
-           $this->styleMultiTechpack($request->techpack, $stlId);
+            $this->styleMultiTechpack($request->techpack, $stlId);
 
-           // oracle data inset
-           $this->styleOrcStore($stlId);
+            // oracle data inset
+            if(config('app.env') != 'local'){
+                $this->styleOrcStore($stlId);
+            }
 
             DB::commit();
 
@@ -839,14 +841,20 @@ class StyleService
             $style->AUTO_CODE = date('y').$autoCode;
             $style = (array)$style;
             // dd($style);
-            DB::connection('oracle')
+            if( DB::connection('oracle')
+            ->table('style_information')
+            ->where(['ERP_ID' => $style['ERP_ID']])->exists())
+            {
+                DB::connection('oracle')
                 ->table('style_information')
-                ->updateOrInsert(
-                    [
-                        'ERP_ID' => $style['ERP_ID']
-                    ],
-                    $style
-                );
+                ->where(['ERP_ID' => $style['ERP_ID']])
+                ->update($style);
+            }else{
+                DB::connection('oracle')
+                ->table('style_information')
+                ->insert($style);
+            }
+
             return "success";
         } catch (\Exception $e) {
             // DB::table('error')->

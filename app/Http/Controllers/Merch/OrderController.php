@@ -236,7 +236,9 @@ class OrderController extends Controller
                 'stl_type' => 'Bulk',
             ]);
             // order oracle store
-            $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+            if(config('app.env') != 'local'){
+                $this->orderOrcStore($request->mr_style_stl_id, $orderId);
+            }
             $data['message'] = "Order Entry Successfully.";
             $data['type'] = 'success';
             $data['url'] = url("/merch/orders?view=$orderId");
@@ -534,7 +536,10 @@ class OrderController extends Controller
                 $data['message'] = "Order Updated Successfully!";
             }
             // $data['message'] = "Order Updated Successfully!";
-            $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
+            
+            if(config('app.env') != 'local'){
+                $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
+            }
             $data['url'] = url()->previous();
 
             DB::commit();
@@ -1397,6 +1402,7 @@ class OrderController extends Controller
                 ->where('ERP_ID', $stlId)
                 ->first();
             if($getOrcSty != null){
+
                 $order = DB::table('mr_order_entry')
                     ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
                     ->where('order_id', $orderId)
@@ -1411,19 +1417,28 @@ class OrderController extends Controller
                     $order->INPUTDT = date('Y-m-d');
                     $order->AUTO_CODE = $getOrcSty->auto_code;
                     $order = (array)$order;
-                    DB::connection('oracle')
+
+                    if(DB::connection('oracle')
                     ->table('mbm_order')
-                    ->updateOrInsert(
-                        [
-                            'ERP_ID' => $order['ERP_ID']
-                        ],
-                        $order
-                    );
+                    ->where('ERP_ID',$order['ERP_ID'])->exists())
+                    {
+                        $erp_data = DB::connection('oracle')
+                        ->table('mbm_order')
+                        ->where('ERP_ID',$order['ERP_ID'])->update($order);
+                        // dd('ok',DB::connection('oracle')
+                        // ->table('mbm_order')
+                        // ->where('ERP_ID',$order['ERP_ID'])->first());
+                    }else{
+                        $erp_data = DB::connection('oracle')
+                        ->table('mbm_order')->insert($order);
+                    }
                 }else{
                     DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
                 }
+            }else{
+
             }
-            
+
             return "success";
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);

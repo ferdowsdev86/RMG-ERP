@@ -330,7 +330,9 @@ class POController extends Controller
             // total PO qty
             $data['poqty'] = PurchaseOrder::getPoOrderSumQtyOrderIdWise($input['order_id']);
             // oracle insert
-            $this->poService->poOrcStore($input['po_no']);
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($input['po_no']);
+            }
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Save.";
             DB::commit();
@@ -474,9 +476,11 @@ class POController extends Controller
             if(!isset($input['po_ex_fty'])){
                 $input['po_ex_fty'] = $getPo->po_ex_fty;
             }
-            $this->poService->poOrcStore($input['po_no']);
-            if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
-                $this->poService->poOrcStore($poNo, $getPo->order->order_code);
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($input['po_no']);
+                if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
+                    $this->poService->poOrcStore($poNo, $getPo->order->order_code);
+                }
             }
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Update.";
@@ -511,7 +515,9 @@ class POController extends Controller
             // delete mr_po_bom_other_costing in po_id
             MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
             // oracle delete 
-            $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+            }
             // delete po
             $purchaseOrder->delete();
             DB::commit();
@@ -549,7 +555,9 @@ class POController extends Controller
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
                     // oracle delete 
-                    $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+                    if(config('app.env') != 'local'){
+                        $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+                    }
                     // delete po
                     $purchaseOrder->delete();
                 }
@@ -810,11 +818,12 @@ class POController extends Controller
             if(!isset($input['po_no'])){
                 $input['po_no'] = $getPo->po_no;
             }
-            $this->poService->poOrcStore($input['po_no']);
-            if($poNo != $input['po_no']){
-                $this->poService->poOrcStore($poNo, $getPo->order->order_code);
+            if(config('app.env') != 'local'){
+                $this->poService->poOrcStore($input['po_no']);
+                if($poNo != $input['po_no']){
+                    $this->poService->poOrcStore($poNo, $getPo->order->order_code);
+                }
             }
-            
 
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Update.";

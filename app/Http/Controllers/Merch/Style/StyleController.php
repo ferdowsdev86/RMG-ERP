@@ -1648,7 +1648,9 @@ class StyleController extends Controller
             // ]);
             //---------------------------------------
             // oracle update/insert
-            $this->styleService->styleOrcStore($request->style_id);
+            if(config('app.env') != 'local'){
+                $this->styleService->styleOrcStore($request->style_id);
+            }
             
             $this->logFileWrite("Style and Style related data Updated", $request->style_id);
             toastr()->success('Style Update Successfully');
@@ -1890,7 +1892,9 @@ class StyleController extends Controller
 
                 // }
                 // oracle data inset
-                $this->styleService->styleOrcStore($stl_id);
+                if(config('app.env') != 'local'){
+                    $this->styleService->styleOrcStore($stl_id);
+                }
                 DB::commit();
                 $this->logFileWrite("Style " . $request->style_id . " copied to ", $stl_id);
 
@@ -3184,7 +3188,23 @@ class StyleController extends Controller
                         ]);
                     }
                 }
-
+                // Update Style color
+                if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
+                    MrStyleColor::where("stl_id", $request->style_id)->delete();
+                    foreach ($request->clr_id as $key => $value) {
+                        if (!empty($value)) {
+                            MrStyleColor::insert([
+                                "stl_id" => $request->style_id,
+                                "clr_id" => $value,
+                                "updated_by" => auth()->user()->id,
+                                "created_by" => auth()->user()->id,
+                                "updated_at" => date("Y-m-d H:i:s"),
+                            ]);
+                        }
+                    }
+                } else {
+                    MrStyleColor::where("stl_id", $request->style_id)->delete();
+                }
                 //Data copy from Bom Other Costing and store
                 $otherbomlist = BomOtherCosting::where('mr_style_stl_id', $request->style_id)->get();
                 if (!empty($otherbomlist)) {
@@ -3285,7 +3305,9 @@ class StyleController extends Controller
                 //   }
 
                 // }
-                $this->styleService->styleOrcStore($stl_id);
+                if(config('app.env') != 'local'){
+                    $this->styleService->styleOrcStore($stl_id);
+                }
                 DB::commit();
                 $this->logFileWrite("Style " . $request->style_id . " copied to ", $stl_id);
                 toastr()->success("Style Copied Successfully!!");
@@ -3309,71 +3331,105 @@ class StyleController extends Controller
     }
     public function styleNewCopySearchForm(Request $request)
     {
-        $stylelist = Style::groupBy('stl_no')
-            ->orderBy('stl_id', 'desc')
-            ->pluck('stl_no', 'stl_id');
+        //color
+        $colors = collect(material_color_by_id())
+        ->map(function ($q) {
+            if ($q->clr_addt_name != "") {
+                $q->clr_name = $q->clr_name . "/" . $q->clr_addt_name;
+            } else {
+                $q->clr_name = $q->clr_name;
+            }
+            return $q;
+        })
+        ->pluck("clr_name", "clr_id")
+        ->toArray();
+        $stylelist = Style::groupBy("stl_no")
+            ->orderBy("stl_id", "desc")
+            ->pluck("stl_no", "stl_id");
         if (!empty($request->style_no)) {
             $id = $request->style_no;
-            $buyerList = Buyer::pluck('b_name', 'b_id');
-            $productTypeList = ProductType::pluck('prd_type_name', 'prd_type_id');
-            $operationList = Operation::pluck('opr_name', 'opr_id');
+            $buyerList = Buyer::pluck("b_name", "b_id");
+            $productTypeList = ProductType::pluck(
+                "prd_type_name",
+                "prd_type_id"
+            );
+            $operationList = Operation::pluck("opr_name", "opr_id");
             //$machineList      = Spmachine::pluck('spmachine_name', 'spmachine_id');
-            $garmentsTypeList = GarmentsType::pluck('gmt_name', 'gmt_id');
-            $sizegroupList = ProductSizeGroup::pluck('size_grp_name', 'id');
-            $country = Country::pluck('cnt_name', 'cnt_name');
+            $garmentsTypeList = GarmentsType::pluck("gmt_name", "gmt_id");
+            $sizegroupList = ProductSizeGroup::pluck("size_grp_name", "id");
+            $country = Country::pluck("cnt_name", "cnt_name");
             $product = ProductSize::get();
-            $sizegroup = ProductSize::pluck('mr_product_pallete_name', 'mr_product_size_group_id');
-            $buyer = Buyer::pluck('b_name', 'b_id');
-            $brand = Brand::pluck('br_name', 'br_id');
-            $wash = WashType::pluck('wash_name', 'id');
-            $agents = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
+            $sizegroup = ProductSize::pluck(
+                "mr_product_pallete_name",
+                "mr_product_size_group_id"
+            );
+            $buyer = Buyer::pluck("b_name", "b_id");
+            $brand = Brand::pluck("br_name", "br_id");
+            $wash = WashType::pluck("wash_name", "id");
+            $agents = collect(agents_by_id())
+                ->pluck("agent_name", "id")
+                ->toArray();
 
             $machineList = special_machine_by_id();
-            $spSelectedMachine = DB::table('mr_style_sp_machine')
-                ->where('stl_id', $id)
-                ->pluck('spmachine_id')
+            $spSelectedMachine = DB::table("mr_style_sp_machine")
+                ->where("stl_id", $id)
+                ->pluck("spmachine_id")
                 ->toArray();
 
             //$spSelectedMachineData = view('merch.common.get_special_machine', compact('machineList','spSelectedMachine'))->render();
 
-            $style = DB::table('mr_style AS s')
-                ->select(
-                    "s.*",
-                    "b.b_name",
-                    "b.b_id",
-                    "p.*"
+            $style = DB::table("mr_style AS s")
+                ->select("s.*", "b.b_name", "b.b_id", "p.*")
+                ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
+                ->leftJoin(
+                    "mr_product_type AS p",
+                    "p.prd_type_id",
+                    "=",
+                    "s.prd_type_id"
                 )
-                ->leftJoin('mr_buyer AS b', 'b.b_id', '=', 's.mr_buyer_b_id')
-                ->leftJoin('mr_product_type AS p', 'p.prd_type_id', '=', 's.prd_type_id')
-                ->leftJoin('mr_garment_type AS g', 'g.gmt_id', '=', 's.gmt_id')
-                ->where('s.stl_id', $id)
+                ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
+                ->where("s.stl_id", $id)
                 ->first();
+
+                //get color
+                $color = DB::table("mr_style_color")
+                ->where("stl_id", $id)
+                ->pluck("clr_id")
+                ->toArray();
 
             function multiexplode($delimiters, $string)
             {
-
                 $ready = str_replace($delimiters, $delimiters[0], $string);
                 $launch = explode($delimiters[0], $ready);
                 return $launch;
             }
 
             $text = $style->techpack;
-            $exploded = multiexplode(array("/", ".", "¿"), $text);
+            $exploded = multiexplode(["/", ".", "¿"], $text);
             // dd (count($exploded));
             if (count($exploded) == 1) {
                 $uploaded_techpack = null;
             } else {
-                $uploaded_techpack = $exploded[4] . '.' . end($exploded);
+                $uploaded_techpack = $exploded[4] . "." . end($exploded);
             }
             //dd($uploaded_techpack);
-            $sampleTypeList = SampleType::where('b_id', $style->b_id)->pluck('sample_name', 'sample_id');
+            $sampleTypeList = SampleType::where("b_id", $style->b_id)->pluck(
+                "sample_name",
+                "sample_id"
+            );
             $samples = DB::table("mr_stl_sample AS ss")
                 ->where("ss.stl_id", $id)
-                ->pluck('sample_id')->toArray();
+                ->pluck("sample_id")
+                ->toArray();
             // $sizegroup        = ProductSize::where('b_id',$style->b_id)->where('size_grp_product_type',$style->prd_type_id)->pluck('mr_product_pallete_name', 'mr_product_size_group_id');
-            $season = Season::where('b_id', '=', $style->b_id)->pluck('se_name', 'se_id');
+            $season = Season::where("b_id", "=", $style->b_id)->pluck(
+                "se_name",
+                "se_id"
+            );
 
-            $styleOps = OperationCost::where('mr_style_stl_id', $id)->pluck('mr_operation_opr_id')->toArray();
+            $styleOps = OperationCost::where("mr_style_stl_id", $id)
+                ->pluck("mr_operation_opr_id")
+                ->toArray();
 
             //Operation List Show in Modal
             $operationList = Operation::get();
@@ -3383,269 +3439,378 @@ class StyleController extends Controller
                 if ($operation->opr_type == 1) {
                     $checked .= "checked readonly  onclick='return false;'";
                 }
-                if ($operation->opr_type != 1 && in_array($operation->opr_id, $styleOps)) {
+                if (
+                    $operation->opr_type != 1 &&
+                    in_array($operation->opr_id, $styleOps)
+                ) {
                     $checked .= "checked";
                 }
 
-                $operationData .= "<label class='col-sm-2' style='padding:0px;'>
-        <input name='operations[]' type='checkbox' class='ace' data-content-type='" . $operation->opr_type . "' value='" . $operation->opr_id . "'" . $checked . ">
-        <span class='lbl'>" . $operation->opr_name . "</span>
+                $operationData .=
+                    "<label class='col-sm-2' style='padding:0px;'>
+        <input name='operations[]' type='checkbox' class='ace' data-content-type='" .
+                    $operation->opr_type .
+                    "' value='" .
+                    $operation->opr_id .
+                    "'" .
+                    $checked .
+                    ">
+        <span class='lbl'>" .
+                    $operation->opr_name .
+                    "</span>
         </label>";
             }
             $operationData .= "</div></div>";
 
             // get selected operation
-            $operationList = Db::table('mr_style_operation_n_cost AS s')
-                ->where('mr_style_stl_id', $id)
+            $operationList = Db::table("mr_style_operation_n_cost AS s")
+                ->where("mr_style_stl_id", $id)
                 ->select([
-                    's.style_op_id',
-                    'o.opr_id',
-                    'o.opr_name',
-                    'o.opr_type',
-                    'o.image',
+                    "s.style_op_id",
+                    "o.opr_id",
+                    "o.opr_name",
+                    "o.opr_type",
+                    "o.image",
                 ])
-                ->leftJoin('mr_operation AS o', 'o.opr_id', 's.mr_operation_opr_id')
+                ->leftJoin(
+                    "mr_operation AS o",
+                    "o.opr_id",
+                    "s.mr_operation_opr_id"
+                )
                 ->get();
-            $selectedOpData = view('merch.common.get_default_selected_operation', compact('operationList'))->render();
+            $selectedOpData = view(
+                "merch.common.get_default_selected_operation",
+                compact("operationList")
+            )->render();
 
             //wash modal
             $washCategoryList = WashCategory::get();
-            $selectedWash = StlWashType::where('mr_style_stl_id', $id)->pluck('mr_wash_type_id')->toArray();
+            $selectedWash = StlWashType::where("mr_style_stl_id", $id)
+                ->pluck("mr_wash_type_id")
+                ->toArray();
 
-            $washData = view('merch.common.get_wash_type', compact('washCategoryList', 'selectedWash'))->render();
+            $washData = view(
+                "merch.common.get_wash_type",
+                compact("washCategoryList", "selectedWash")
+            )->render();
 
             //Selected Wash Type Show
-            $selectedWahsData = '';
-            $selectedWashes = DB::table('mr_stl_wash_type AS s')
-                ->leftJoin('mr_wash_type AS w', 'w.id', 's.mr_wash_type_id')
-                ->where('s.mr_style_stl_id', $id)
+            $selectedWahsData = "";
+            $selectedWashes = DB::table("mr_stl_wash_type AS s")
+                ->leftJoin("mr_wash_type AS w", "w.id", "s.mr_wash_type_id")
+                ->where("s.mr_style_stl_id", $id)
                 ->select([
-                    's.id',
-                    's.mr_wash_type_id',
-                    'w.wash_name',
-                    'w.id as wash_id',
+                    "s.id",
+                    "s.mr_wash_type_id",
+                    "w.wash_name",
+                    "w.id as wash_id",
                 ])
                 ->get();
             $tr_end1 = 0;
             $selectedWahsData .= '<table class="table">';
-            $selectedWahsData .= '<tbody>';
+            $selectedWahsData .= "<tbody>";
             // dd($selectedWashes);
             foreach ($selectedWashes as $k => $selW) {
                 if (strlen((string) ($k / 3)) === 1) {
-                    $selectedWahsData .= '<tr>';
+                    $selectedWahsData .= "<tr>";
                     $tr_end1 = $k + 2;
                 }
 
-                $selectedWahsData .= '<td style="border-bottom: 1px solid lightgray;">' . $selW->wash_name . '</td>';
-                $selectedWahsData .= '<input class="washType" type="hidden" name="wash[]" value="' . $selW->mr_wash_type_id . '"></input>';
+                $selectedWahsData .=
+                    '<td style="border-bottom: 1px solid lightgray;">' .
+                    $selW->wash_name .
+                    "</td>";
+                $selectedWahsData .=
+                    '<input class="washType" type="hidden" name="wash[]" value="' .
+                    $selW->mr_wash_type_id .
+                    '"></input>';
 
                 if ($tr_end1 == 3 || $tr_end1 == 6 || $tr_end1 == 9) {
-                    $selectedWahsData .= '</tr>';
+                    $selectedWahsData .= "</tr>";
                 }
             }
-            $selectedWahsData .= '</tbody>';
-            $selectedWahsData .= '</table>';
+            $selectedWahsData .= "</tbody>";
+            $selectedWahsData .= "</table>";
 
             //dd($selectedWahsData);exit;
-            $StyleSizeGroups = DB::table('mr_stl_size_group AS s')
-                ->where('s.mr_style_stl_id', $id)
-                ->select([
-                    'p.id',
-                    'size_grp_name',
-                ])
-                ->leftJoin('mr_product_size_group AS p', 'p.id', 's.mr_product_size_group_id')
+            $StyleSizeGroups = DB::table("mr_stl_size_group AS s")
+                ->where("s.mr_style_stl_id", $id)
+                ->select(["p.id", "size_grp_name"])
+                ->leftJoin(
+                    "mr_product_size_group AS p",
+                    "p.id",
+                    "s.mr_product_size_group_id"
+                )
                 ->get();
 
             //Size group list for modal
-            $pdSizeList = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
+            $pdSizeList = DB::table("mr_product_type")->pluck(
+                "prd_type_name",
+                "prd_type_id"
+            );
             //dd($style->prd_type_id);exit;
-            $sizegroupList = ProductSizeGroup::where('b_id', $style->b_id)->where('size_grp_product_type', $pdSizeList[$style->prd_type_id])->select('size_grp_name', 'id')->get();
+            $sizegroupList = ProductSizeGroup::where("b_id", $style->b_id)
+                ->where(
+                    "size_grp_product_type",
+                    $pdSizeList[$style->prd_type_id]
+                )
+                ->select("size_grp_name", "id")
+                ->get();
 
-            $stl_sz_g = DB::table('mr_stl_size_group')->where('mr_style_stl_id', $id)->pluck('mr_product_size_group_id')->toArray();
+            $stl_sz_g = DB::table("mr_stl_size_group")
+                ->where("mr_style_stl_id", $id)
+                ->pluck("mr_product_size_group_id")
+                ->toArray();
 
-            $sizegroupListModal = '<div class="col-xs-12"><div class="checkbox">';
+            $sizegroupListModal =
+                '<div class="col-xs-12"><div class="checkbox">';
 
             foreach ($sizegroupList as $sgl) {
                 if (in_array($sgl->id, $stl_sz_g)) {
-                    $sizegroupListModal .= "<label class='col-sm-2' style='padding:0px;'>
-          <input name='sizeGroups[]' type='checkbox' class='ace' value='" . $sgl->id . "' checked>
-          <span class='lbl'>" . $sgl->size_grp_name . "</span>
+                    $sizegroupListModal .=
+                        "<label class='col-sm-2' style='padding:0px;'>
+          <input name='sizeGroups[]' type='checkbox' class='ace' value='" .
+                        $sgl->id .
+                        "' checked>
+          <span class='lbl'>" .
+                        $sgl->size_grp_name .
+                        "</span>
           </label>";
                 } else {
-                    $sizegroupListModal .= "<label class='col-sm-2' style='padding:0px;'>
-          <input name='sizeGroups[]' type='checkbox' class='ace' value='" . $sgl->id . "'>
-          <span class='lbl'>" . $sgl->size_grp_name . "</span>
+                    $sizegroupListModal .=
+                        "<label class='col-sm-2' style='padding:0px;'>
+          <input name='sizeGroups[]' type='checkbox' class='ace' value='" .
+                        $sgl->id .
+                        "'>
+          <span class='lbl'>" .
+                        $sgl->size_grp_name .
+                        "</span>
           </label>";
                 }
             }
             $sizegroupListModal .= "</div></div>";
 
             //size group list show
-            $sizeGroupDatatoShow = '';
+            $sizeGroupDatatoShow = "";
             $j = 0;
             foreach ($StyleSizeGroups as $szs) {
-                $dataRows = DB::table('mr_product_size')->where('mr_product_size_group_id', $szs->id)->get();
+                $dataRows = DB::table("mr_product_size")
+                    ->where("mr_product_size_group_id", $szs->id)
+                    ->get();
                 $i = 0;
-                $result = '<table class="table table-bordered" style="margin-bottom:0px;"><thead><tr><th colspan="5">' . $szs->size_grp_name . '</th></tr></thead><tbody>';
+                $result =
+                    '<table class="table table-bordered" style="margin-bottom:0px;"><thead><tr><th colspan="5">' .
+                    $szs->size_grp_name .
+                    "</th></tr></thead><tbody>";
                 foreach ($dataRows as $row) {
                     if ($i == 0) {
-                        $result .= '<tr style="border-bottom: 1px solid lightgray;">';
+                        $result .=
+                            '<tr style="border-bottom: 1px solid lightgray;">';
                     }
 
-                    $result .= '<td>' . $row->mr_product_pallete_name . '</td>';
+                    $result .= "<td>" . $row->mr_product_pallete_name . "</td>";
                     $i++;
 
                     if ($i == 5) {
                         $i = 0;
-                        $result .= '</tr>';
+                        $result .= "</tr>";
                     }
                 }
                 if ($i != 0) {
-                    $result .= '</tr>';
+                    $result .= "</tr>";
                 }
 
-                $result .= '</tbody></table>';
-                $result .= '<input type="hidden" name="prdsz_id[]" value="' . $szs->id . '"></input>';
+                $result .= "</tbody></table>";
+                $result .=
+                    '<input type="hidden" name="prdsz_id[]" value="' .
+                    $szs->id .
+                    '"></input>';
 
                 $sizeGroupDatatoShow .= $result;
             }
 
             //./size group show
-            $sizegroupListModal = '<div class="col-xs-12"><div class="checkbox">';
+            $sizegroupListModal =
+                '<div class="col-xs-12"><div class="checkbox">';
             foreach ($sizegroupList as $sgl) {
-                $sizeList = ProductSize::where('mr_product_size_group_id', $sgl->id)->pluck('mr_product_pallete_name', 'id');
+                $sizeList = ProductSize::where(
+                    "mr_product_size_group_id",
+                    $sgl->id
+                )->pluck("mr_product_pallete_name", "id");
                 if (in_array($sgl->id, $stl_sz_g)) {
-                    $sizegroupListModal .= "<label class='col-sm-2' style='padding:0px;'>
-          <input name='sizeGroups[]' type='checkbox' class='ace' value='" . $sgl->id . "' checked>
-          <span class='lbl'>" . $sgl->size_grp_name . "</span>";
+                    $sizegroupListModal .=
+                        "<label class='col-sm-2' style='padding:0px;'>
+          <input name='sizeGroups[]' type='checkbox' class='ace' value='" .
+                        $sgl->id .
+                        "' checked>
+          <span class='lbl'>" .
+                        $sgl->size_grp_name .
+                        "</span>";
                 } else {
-                    $sizegroupListModal .= "<label class='col-sm-2' style='padding:0px;'>
-          <input name='sizeGroups[]' type='checkbox' class='ace' value='" . $sgl->id . "'>
-          <span class='lbl'>" . $sgl->size_grp_name . "</span>";
+                    $sizegroupListModal .=
+                        "<label class='col-sm-2' style='padding:0px;'>
+          <input name='sizeGroups[]' type='checkbox' class='ace' value='" .
+                        $sgl->id .
+                        "'>
+          <span class='lbl'>" .
+                        $sgl->size_grp_name .
+                        "</span>";
                 }
                 if (count($sizeList) > 0) {
-                    $sizegroupListModal .= '<ul>';
+                    $sizegroupListModal .= "<ul>";
                     foreach ($sizeList as $k => $size) {
                         $sizegroupListModal .= "<li>$size</li>";
                     }
-                    $sizegroupListModal .= '</ul>';
+                    $sizegroupListModal .= "</ul>";
                 }
-                $sizegroupListModal .= '</label>';
+                $sizegroupListModal .= "</label>";
             }
             $sizegroupListModal .= "</div></div>";
 
             //size group list show
-            $sizeGroupDatatoShow = '';
+            $sizeGroupDatatoShow = "";
             $j = 0;
             foreach ($StyleSizeGroups as $szs) {
-                $dataRows = DB::table('mr_product_size')->where('mr_product_size_group_id', $szs->id)->get();
+                $dataRows = DB::table("mr_product_size")
+                    ->where("mr_product_size_group_id", $szs->id)
+                    ->get();
                 $i = 0;
-                $result = '<table class="table table-bordered" style="margin-bottom:0px;"><thead><tr><th colspan="5">' . $szs->size_grp_name . '</th></tr></thead><tbody>';
+                $result =
+                    '<table class="table table-bordered" style="margin-bottom:0px;"><thead><tr><th colspan="5">' .
+                    $szs->size_grp_name .
+                    "</th></tr></thead><tbody>";
                 foreach ($dataRows as $row) {
                     if ($i == 0) {
-                        $result .= '<tr style="border-bottom: 1px solid lightgray;">';
+                        $result .=
+                            '<tr style="border-bottom: 1px solid lightgray;">';
                     }
 
-                    $result .= '<td>' . $row->mr_product_pallete_name . '</td>';
+                    $result .= "<td>" . $row->mr_product_pallete_name . "</td>";
                     $i++;
 
                     if ($i == 5) {
                         $i = 0;
-                        $result .= '</tr>';
+                        $result .= "</tr>";
                     }
                 }
                 if ($i != 0) {
-                    $result .= '</tr>';
+                    $result .= "</tr>";
                 }
 
-                $result .= '</tbody></table>';
-                $result .= '<input type="hidden" name="prdsz_id[]" value="' . $szs->id . '"></input>';
+                $result .= "</tbody></table>";
+                $result .=
+                    '<input type="hidden" name="prdsz_id[]" value="' .
+                    $szs->id .
+                    '"></input>';
 
                 $sizeGroupDatatoShow .= $result;
             }
 
             //./size group show
-            $stlsize = DB::table('mr_stl_size_group AS s')
-                ->select(
-                    "s.*",
+            $stlsize = DB::table("mr_stl_size_group AS s")
+                ->select("s.*", "p.id", "p.size_grp_name")
+                ->leftJoin(
+                    "mr_product_size_group AS p",
                     "p.id",
-                    "p.size_grp_name"
+                    "=",
+                    "s.mr_product_size_group_id"
                 )
-                ->leftJoin('mr_product_size_group AS p', 'p.id', '=', 's.mr_product_size_group_id')
-                ->where('s.mr_style_stl_id', $id)
+                ->where("s.mr_style_stl_id", $id)
                 ->get();
-            $stlwash = DB::table('mr_stl_wash_type AS sw')
-                ->select(
-                    "sw.*",
+            $stlwash = DB::table("mr_stl_wash_type AS sw")
+                ->select("sw.*", "mw.id", "mw.wash_name")
+                ->leftJoin(
+                    "mr_wash_type AS mw",
                     "mw.id",
-                    "mw.wash_name"
+                    "=",
+                    "sw.mr_wash_type_id"
                 )
-                ->leftJoin('mr_wash_type AS mw', 'mw.id', '=', 'sw.mr_wash_type_id')
-                ->where('sw.mr_style_stl_id', $id)
+                ->where("sw.mr_style_stl_id", $id)
                 ->get();
 
-            $stlImageGallery = StyleImage::where('mr_stl_id', $id)->get();
+            $stlImageGallery = StyleImage::where("mr_stl_id", $id)->get();
 
             $style_id = $id;
-            $operationTypeWiseSmv = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
+            $operationTypeWiseSmv = collect(operation_by_id())
+                ->where("opr_type", 2)
+                ->pluck("opr_id");
             //get selected operation smv
-            $smvWiseOperation = DB::table('mr_style_operation_smv AS a')
-                ->where('mr_style_stl_id', $id)
+            $smvWiseOperation = DB::table("mr_style_operation_smv AS a")
+                ->where("mr_style_stl_id", $id)
                 ->select([
-                    'a.id',
-                    'o.opr_id',
-                    'o.opr_name',
-                    'o.opr_type',
-                    'a.operation_smv',
+                    "a.id",
+                    "o.opr_id",
+                    "o.opr_name",
+                    "o.opr_type",
+                    "a.operation_smv",
                 ])
-                ->leftJoin('mr_operation AS o', 'o.opr_id', 'a.mr_operation_opr_id')
+                ->leftJoin(
+                    "mr_operation AS o",
+                    "o.opr_id",
+                    "a.mr_operation_opr_id"
+                )
                 ->get();
             $sewingSmvCollection = collect($smvWiseOperation);
-            $sewingSmv = $sewingSmvCollection->where('opr_type', 1);
-            $otherSmv = $sewingSmvCollection->where('opr_type', 2);
-            $operationSmv = collect($otherSmv)->pluck('operation_smv', 'opr_id');
+            $sewingSmv = $sewingSmvCollection->where("opr_type", 1);
+            $otherSmv = $sewingSmvCollection->where("opr_type", 2);
+            $operationSmv = collect($otherSmv)->pluck(
+                "operation_smv",
+                "opr_id"
+            );
 
-            $selectedOpSmvData = view('merch.common.get_selected_operation_smv', compact('smvWiseOperation'))->render();
+            $selectedOpSmvData = view(
+                "merch.common.get_selected_operation_smv",
+                compact("smvWiseOperation")
+            )->render();
 
-            return view('merch/style/style_new_copy_form', compact(
-                'sewingSmv',
-                'operationSmv',
-                'operationTypeWiseSmv',
-                'selectedOpSmvData',
-                'stylelist',
-                'agents',
-                'buyerList',
-                'country',
-                'productTypeList',
-                'operationList',
-                'machineList',
-                'spSelectedMachine',
-                'garmentsTypeList',
-                'sizegroupList',
-                'sampleTypeList',
-                'samples',
-                'buyer',
-                'brand',
-                'sizegroup',
-                'stlsize',
-                'wash',
-                'stlwash',
-                'season',
-                'style',
-                'stlImageGallery',
-                'operationData',
-                'selectedOpData',
-                'washData',
-                'selectedWahsData',
-                'sizeGroupDatatoShow',
-                'sizegroupListModal',
-                'sizeGroupDatatoShow',
-                'style_id',
-                'pdSizeList',
-                'uploaded_techpack'
-            ));
+            return view(
+                "merch/style/style_new_copy_form",
+                compact(
+                    "color",
+                    "sewingSmv",
+                    "operationSmv",
+                    "operationTypeWiseSmv",
+                    "selectedOpSmvData",
+                    "stylelist",
+                    "agents",
+                    "buyerList",
+                    "country",
+                    "productTypeList",
+                    "operationList",
+                    "machineList",
+                    "spSelectedMachine",
+                    "garmentsTypeList",
+                    "sizegroupList",
+                    "sampleTypeList",
+                    "samples",
+                    "buyer",
+                    "brand",
+                    "sizegroup",
+                    "stlsize",
+                    "wash",
+                    "stlwash",
+                    "season",
+                    "style",
+                    "stlImageGallery",
+                    "operationData",
+                    "selectedOpData",
+                    "washData",
+                    "selectedWahsData",
+                    "sizeGroupDatatoShow",
+                    "sizegroupListModal",
+                    "sizeGroupDatatoShow",
+                    "style_id",
+                    "pdSizeList",
+                    "uploaded_techpack",
+                    "colors",
+                    "color"
+                )
+            );
         } else {
-            return view('merch/style/style_new_copy_form', compact('stylelist'));
+            return view(
+                "merch/style/style_new_copy_form",
+                compact("stylelist")
+            );
         }
     }
 

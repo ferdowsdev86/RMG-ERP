@@ -298,7 +298,8 @@
                                                             </td>
 
 
-                                                            <td class="text-right table-warning" :class="item.garment_qty_status">
+                                                            <td class="text-right table-warning"
+                                                                :class="item.garment_qty_status">
                                                                 <input type="number" step="any" v-model="item.qty"
                                                                     class="form-control cursor-pointer"
                                                                     @input="changeGarmentQty(k, orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
@@ -318,7 +319,8 @@
                                                                     @input="changeMultiPrice(k, orderDeta.orderPo, po.poSize, summary.total_price, orderDeta)">
                                                             </td>
                                                             <td>{{ item.total_booking_price }}</td>
-                                                            <td>{{ parseFloat(item.variation_unit_price).toFixed(4) }}</td>
+                                                            <td>{{ parseFloat(item.variation_unit_price).toFixed(4) }}
+                                                            </td>
 
                                                             <td class="text-right"> {{ item.booking_max_qty }}</td>
                                                             <td class="table-warning" :class="item.qty_status">
@@ -529,7 +531,11 @@ export default {
             if (parseFloat(garmentQty) > parseFloat(req)) {
                 $.notify("The garment qty can't exceed the costing garment qty!", 'error');
                 this.garmentFlag = false;
-                items.garment_qty_status = 'table-danger';
+                // console.log(items);
+                // items.garment_qty_status = 'table-danger';
+                $.each(items, function (index, val) {
+                    val.garment_qty_status = 'table-danger';
+                });
             } else {
                 this.garmentFlag = true;
                 $.each(items, function (index, val) {

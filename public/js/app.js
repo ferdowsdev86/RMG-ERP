@@ -41148,11 +41148,10 @@ __webpack_require__.r(__webpack_exports__);
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.total_booking_require_qty;
-      }
-
+      // if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.total_booking_require_qty;
+      // }
       this.changeSummary(item);
     },
     formSubmit: function formSubmit() {
@@ -41433,13 +41432,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     changeQty: function changeQty(key, items, req, itemSum) {
       var item = items[key];
-      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
-
-      if (parseFloat(item.booking_value) > parseFloat(item.req_value)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-        item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
-      }
+      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2); // if(parseFloat(item.booking_value) > parseFloat(item.req_value)){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.booking_max_qty;
+      //     item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
+      // }
 
       var bookingQty = 0;
       $.each(items, function (index, val) {
@@ -41585,12 +41582,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.summaryCalChange();
     },
     changeMultiQty: function changeMultiQty(key, multiItems, items, req, itemSum) {
-      var item = items[key];
-
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      var item = items[key]; // if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.booking_max_qty;
+      // }
 
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
@@ -45156,12 +45151,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     changeQty: function changeQty(key, items, req, itemSum) {
-      var item = items[key];
-
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
-        $.notify("The PI qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
-      }
+      var item = items[key]; // if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+      //     $.notify("The PI qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.booking_max_qty;
+      // }
 
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
@@ -45368,11 +45361,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The PI qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.total_booking_require_qty;
-      }
-
+      // if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+      //     $.notify("The PI qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.total_booking_require_qty;
+      // }
       this.changeSummary(item);
     },
     formSubmit: function formSubmit() {

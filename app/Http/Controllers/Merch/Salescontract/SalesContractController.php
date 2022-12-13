@@ -3374,7 +3374,7 @@ class SalesContractController extends Controller
                     ->first()
                 : "")
             : "";
-//////////////last//////////
+
         if ($sales->mr_buyer_b_id == 47) {
             $sales_order_info = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])
@@ -3386,9 +3386,13 @@ class SalesContractController extends Controller
 
             $po_list = array_column($sales_order_info->toArray(), "po_info");
             $po_info = [];
-            foreach ($po_list as $key => $po) {
-                $p = (array) json_decode($po);
-                if (count($po_info) > 0) {
+            foreach($po_list as $key => $po){
+                $p = (array)json_decode($po);
+                if(!isset(array_values($p)[0])){
+                    toastr()->error('PO Not Found for Some Order!');
+                    return back();
+                }
+                if(count($po_info) > 0){
                     $po_info = array_merge($po_info, array_values($p)[0]);
                 } else {
                     $po_info = array_values($p)[0];
@@ -3414,9 +3418,8 @@ class SalesContractController extends Controller
                             return $p;
                         }
                     }
-                })
-                ->filter()
-                ->all();
+                }
+            })->filter()->all();
             // dd($sales_order);
 
             $description_with_po = collect($sales_order)

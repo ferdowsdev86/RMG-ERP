@@ -23,8 +23,13 @@ class FocController extends Controller
     {
 
         $data['foc_list'] = DB::table('mbmcomm.import_foc AS a')
-            ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name'
-            // , 'c.mcat_name as item_name'
+            ->select(
+                'a.*',
+                'f.file_no',
+                'h.hr_unit_short_name',
+                'sc.lc_contract_no',
+                'e.shipping_mode_name'
+                // , 'c.mcat_name as item_name'
             )
             ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
             ->leftJoin('cm_sales_contract as sc', 'a.sales_contract_id', '=', 'sc.id')
@@ -36,7 +41,7 @@ class FocController extends Controller
             ->get();
 
         // $data['items'] = DB::table('mr_material_category')->select('mcat_id as id', 'mcat_name as item_name')->get();
-        $data['items'] = [1=>['id' => '1', 'item_name' => 'Fabric'], 2=>['id' => '2', 'item_name' => 'Accessories'], 3=>['id' => '3', 'item_name' => 'Fabric & Accessories']];
+        $data['items'] = [1 => ['id' => '1', 'item_name' => 'Fabric'], 2 => ['id' => '2', 'item_name' => 'Accessories'], 3 => ['id' => '3', 'item_name' => 'Fabric & Accessories']];
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as unit_name')->get();
         $data['suppliers'] = DB::table('mr_supplier')->select('sup_id', 'sup_name')->get();
         $data['currencies'] = DB::table('currencies')->select('id', 'currency_name')->get();
@@ -126,7 +131,7 @@ class FocController extends Controller
         try {
             // dd($request->validated());
             $collection = collect($request->validated())->merge(['created_by' => auth()->user()->id, 'created_at' => date('Y-m-d H:i:s')])->all();
-            if($collection['item_id'] == "3"){
+            if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
             }
             $import_foc = ImportFoc::create($collection);
@@ -222,7 +227,7 @@ class FocController extends Controller
         DB::beginTransaction();
         try {
             $collection = collect($request->validated())->merge(['updated_by' => auth()->user()->id, 'updated_at' => date('Y-m-d H:i:s')])->all();
-            if($collection['item_id'] == "3"){
+            if ($collection['item_id'] == "3") {
                 $collection['item_id'] = "1,2";
             }
             $import_foc = ImportFoc::findOrFail($request->id)->update($collection);
@@ -653,7 +658,8 @@ class FocController extends Controller
                 ->leftJoin('mr_material_color as b', 'a.crl_id', 'b.clr_id')
                 ->leftJoin('mr_supplier_shades as c', 'a.shade_id', 'c.id')
                 ->leftJoin('mr_tex_count as d', 'a.tex_id', 'd.id')
-                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', 'c.shade_name', 'd.tex_name', DB::raw('@import_qty := null AS import_qty'))
+                ->leftJoin('mr_product_size as e', 'a.size_id', 'e.id')
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', 'c.shade_name', 'd.tex_name', DB::raw('@import_qty := null AS import_qty'), 'e.mr_product_pallete_name')
                 ->whereIn('a.booking_id', $bookingIds)
                 ->get();
 
@@ -664,6 +670,7 @@ class FocController extends Controller
             $mr_booking = $mr_booking->map(function ($q) use ($mr_booking_details, $mr_booking_size_details) {
                 $booking_detail = $mr_booking_details->where('booking_id', $q->id);
                 $booking_size_details = $mr_booking_size_details->where('booking_id', $q->id);
+                // dump($booking_detail);
 
                 $p = null;
                 if ($booking_detail->count() == 0 && $booking_size_details->count() == 0) {
@@ -673,6 +680,10 @@ class FocController extends Controller
                     $q->depends_on = 1;
                     $q->fab_detail = $booking_detail;
                     $p = $q;
+                } elseif ($booking_detail->count() > 0) {
+                    $q->depends_on = 3;
+                    $q->fab_detail = $booking_detail;
+                    $p = $q;
                 }
                 return $p;
             })->filter()->values();
@@ -680,7 +691,7 @@ class FocController extends Controller
 
             $data['type'] = 'success';
             $data['value'] = $mr_booking;
-            $data['message'] = 'Sucessfully File delete';
+            $data['message'] = 'Successfully booking data found';
             return $data;
         } catch (\Exception $e) {
             $data['type'] = 'error';

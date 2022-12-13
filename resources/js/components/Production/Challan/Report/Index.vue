@@ -50,7 +50,7 @@
                 </div>
                 <div class="row py-0 my-0">
                     <div class="col-2 py-0 my-0">
-                        <div class="form-group has-float-label has-required">
+                        <div class="form-group has-float-label ">
                             <v-select id="challan_type" class="select-data has-required" v-model="fields.challan_type"
                                 :options="[
                                     {
@@ -77,7 +77,7 @@
             </div>
         </div>
         <div class="panel" id="reportSection" v-if="ReportSection">
-            <div class="panel-body panel-info"  >
+            <div class="panel-body panel-info">
                 <Report :challan_data="challan_data" :loader="loader" />
             </div>
         </div>

@@ -3374,7 +3374,7 @@ class SalesContractController extends Controller
                     ->first()
                 : "")
             : "";
-
+//////////////last//////////
         if ($sales->mr_buyer_b_id == 47) {
             $sales_order_info = DB::table("cm_sales_contract_order AS co")
                 ->select(["co.*"])

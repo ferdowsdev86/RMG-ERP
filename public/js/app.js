@@ -175784,7 +175784,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Costing Supplier ")])], 1)]), _vm._v(" "), _vm.fields.supplier_id ? _c("div", {
+  }, [_vm._v("Costing Supplier")])], 1)]), _vm._v(" "), _vm.fields.supplier_id ? _c("div", {
     staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
@@ -175939,17 +175939,17 @@ var render = function render() {
     staticClass: "panel"
   }, [_c("div", {
     staticClass: "panel-body"
-  }, [_c("table", {
+  }, [_vm._m(3), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-fixed table-head table-quick",
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(4), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, [_vm._l(_vm.orderList, function (item, f) {
     return _c("tr", {
       key: f
-    }, [_c("td", [_vm._v(" " + _vm._s(item.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_delivery_date) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.season_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(item.item_description) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(item.composition) + ", " + _vm._s(item.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v(" " + _vm._s(item.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.order_delivery_date) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.season_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(item.item_description) + "\n                                                    "), _c("br"), _vm._v("\n                                                    " + _vm._s(item.composition) + ", " + _vm._s(item.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [parseInt(item.depends_on) === 0 ? _c("span", [_vm._v("None")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 1 ? _c("span", [_vm._v("Color")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 2 ? _c("span", [_vm._v("Size")]) : _vm._e(), _vm._v(" "), parseInt(item.depends_on) === 3 ? _c("span", [_vm._v("Color & Size")]) : _vm._e()]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_req_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -176087,7 +176087,7 @@ var render = function render() {
         "for": "item-" + item.id
       }
     })])]], 2)]);
-  }), _vm._v(" "), _vm.orderList.length === 0 ? _c("tr", [_vm._m(4)]) : _vm._e()], 2)])])])])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _vm.orderList.length === 0 ? _c("tr", [_vm._m(5)]) : _vm._e()], 2)])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("div", {
     staticClass: "inner_buttons"
@@ -176103,7 +176103,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n                ")]), _vm._v(" "), _vm._m(5)])])])])]), _vm._v(" "), _vm.bookingGreigeFlag ? _c("div", [_c("bookingGreige", {
+  }), _vm._v(" Done\n                    ")]), _vm._v(" "), _vm._m(6)])])])])]), _vm._v(" "), _vm.bookingGreigeFlag ? _c("div", [_c("bookingGreige", {
     attrs: {
       getdata: _vm.getdata,
       summary: _vm.summary,
@@ -176185,7 +176185,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(6), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -176196,7 +176196,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(7), _vm._v(" "), _vm._l(_vm.singleBom.orderDetails, function (orderDeta, k) {
+  }, [_vm._m(8), _vm._v(" "), _vm._l(_vm.singleBom.orderDetails, function (orderDeta, k) {
     return _c("tbody", {
       staticClass: "xyz-body"
     }, [_c("tr", {
@@ -176356,7 +176356,7 @@ var render = function render() {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(tex.total_value))])])];
       })];
-    }), _vm._v(" "), _c("tr", [_vm._m(8, true), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("tr", [_vm._m(9, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -176401,7 +176401,7 @@ var render = function render() {
       attrs: {
         colspan: "10"
       }
-    }, [_vm._v(_vm._s(orderDeta.orderBom.order_code))])]), _vm._v(" "), orderDeta.orderBom.depends_on === "0" || orderDeta.orderBom.depends_on === "" ? [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                    "), _c("br"), _vm._v("\n                                                    " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.uom))]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.garments_qty) + "  ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.precost_req_qty) + "  ")]), _vm._v(" "), _c("td", [_c("input", {
+    }, [_vm._v(_vm._s(orderDeta.orderBom.order_code))])]), _vm._v(" "), orderDeta.orderBom.depends_on === "0" || orderDeta.orderBom.depends_on === "" ? [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                        "), _c("br"), _vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.uom))]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.garments_qty) + "  ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.precost_req_qty) + "  ")]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -176435,7 +176435,7 @@ var render = function render() {
         }
       }
     })]) : _vm._e()])] : _vm._e(), _vm._v(" "), _vm._l(orderDeta.orderPo, function (data, k) {
-      return orderDeta.orderBom.depends_on === "1" ? [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                    "), _c("br"), _vm._v("\n                                                    " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.color_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.req_qty) + " ")]), _vm._v(" "), _c("td", [_c("input", {
+      return orderDeta.orderBom.depends_on === "1" ? [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                        "), _c("br"), _vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.uom))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.color_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.req_qty) + " ")]), _vm._v(" "), _c("td", [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
@@ -176470,7 +176470,7 @@ var render = function render() {
         }
       })]) : _vm._e()])] : _vm._e();
     }), _vm._v(" "), _vm._l(orderDeta.poSize, function (data, k) {
-      return orderDeta.orderBom.depends_on === "2" ? [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                    " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                    "), _c("br"), _vm._v("\n                                                    " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.uom))]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.size_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.req_qty) + " ")]), _vm._v(" "), _c("td", [_c("input", {
+      return orderDeta.orderBom.depends_on === "2" ? [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                        "), _c("br"), _vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(orderDeta.orderBom.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(orderDeta.orderBom.uom))]), _vm._v(" "), _c("td", [_vm._v(" - ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.size_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(data.req_qty) + " ")]), _vm._v(" "), _c("td", [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
@@ -176505,7 +176505,7 @@ var render = function render() {
     staticClass: "vertical-align"
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Description ")]), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("th", {
+  }, [_vm._v("Description ")]), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm._m(11), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
@@ -176555,7 +176555,7 @@ var render = function render() {
       }
     }, [_vm._v("Total Booking Price: " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)))])])]), _vm._v(" "), _vm._l(orderDeta.orderPo, function (d, ck) {
       return [_vm._l(orderDeta.poSize, function (data, k) {
-        return [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                        "), _c("br"), _vm._v("\n                                                        " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                    ")]), _vm._v(" "), _c("td", {
+        return [_c("tr", [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(orderDeta.orderBom.item_description) + "\n                                                            "), _c("br"), _vm._v("\n                                                            " + _vm._s(orderDeta.orderBom.composition) + ", " + _vm._s(orderDeta.orderBom.construction) + "\n                                                        ")]), _vm._v(" "), _c("td", {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(parseFloat(_vm.singleBom.consumption) + parseFloat(_vm.singleBom.extra_qty)))]), _vm._v(" "), _c("td", [_c("input", {
           directives: [{
@@ -176657,7 +176657,7 @@ var render = function render() {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(data.total_value))])])];
       })];
-    }), _vm._v(" "), _c("tr", [_vm._m(11, true), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("tr", [_vm._m(12, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -176714,7 +176714,7 @@ var render = function render() {
       title: "",
       "data-original-title": "Total Booking Quantity"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.booking_qty) + "\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name !== "Thread" ? _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.singleBom.booking_qty) + "\n                                        ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name !== "Thread" ? _c("div", {
     staticClass: "info-box1"
   }, [_c("a", {
     staticClass: "number",
@@ -176724,7 +176724,7 @@ var render = function render() {
       title: "",
       "data-original-title": "Total Booking Value"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_value) + "\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name === "Thread" ? _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.singleBom.total_value) + "\n                                        ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name === "Thread" ? _c("div", {
     staticClass: "info-box1"
   }, [_c("a", {
     staticClass: "number",
@@ -176734,7 +176734,7 @@ var render = function render() {
       title: "",
       "data-original-title": "Total Booking Quantity"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_booking_qty) + "\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name === "Thread" ? _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.singleBom.total_booking_qty) + "\n                                        ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name === "Thread" ? _c("div", {
     staticClass: "info-box1"
   }, [_c("a", {
     staticClass: "number",
@@ -176744,7 +176744,7 @@ var render = function render() {
       title: "",
       "data-original-title": "Total Booking Value"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_booking_value) + "\n                                    ")])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.singleBom.total_booking_value) + "\n                                        ")])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"
@@ -176821,6 +176821,112 @@ var staticRenderFns = [function () {
       id: "three"
     }
   })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tr", [_c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    staticClass: "text form-control",
+    attrs: {
+      id: "orderSearch",
+      type: "text",
+      placeholder: "Search Order"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "orderSearch"
+    }
+  }, [_vm._v("Search Order: ")])])]), _vm._v(" "), _c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    staticClass: "text form-control",
+    attrs: {
+      id: "styleSearch",
+      type: "text",
+      placeholder: "Search Delivery Date"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "styleSearch"
+    }
+  }, [_vm._v("Search Delivery Date: ")])])]), _vm._v(" "), _c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    staticClass: "text form-control",
+    attrs: {
+      id: "brandSearch",
+      type: "text",
+      placeholder: "Search Style"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "brandSearch"
+    }
+  }, [_vm._v("Search Style: ")])])]), _vm._v(" "), _c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    staticClass: "text form-control",
+    attrs: {
+      id: "seasonSearch",
+      type: "text",
+      placeholder: "Search Season"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "seasonSearch"
+    }
+  }, [_vm._v("Search Season: ")])])]), _vm._v(" "), _c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    staticClass: "text form-control",
+    attrs: {
+      id: "deliverySearch",
+      type: "text",
+      placeholder: "Search Item"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "deliverySearch"
+    }
+  }, [_vm._v("Search Item: ")])])]), _vm._v(" "), _c("td", [_c("div", {
+    staticClass: "form-group has-float-label select-search-group",
+    staticStyle: {
+      "margin-bottom": "0 !important"
+    }
+  }, [_c("input", {
+    staticClass: "text form-control",
+    attrs: {
+      id: "deliverySearch",
+      type: "text",
+      placeholder: "Search Article"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "deliverySearch"
+    }
+  }, [_vm._v("Search Article: ")])])]), _vm._v(" "), _c("td")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

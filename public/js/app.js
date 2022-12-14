@@ -39531,10 +39531,10 @@ __webpack_require__.r(__webpack_exports__);
       this.changeSummary(item);
     },
     changeSinQty: function changeSinQty(item) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.total_booking_require_qty;
-      }
+      // if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.total_booking_require_qty;
+      // }
       this.changeSummary(item);
     },
     formSubmit: function formSubmit() {
@@ -39991,10 +39991,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.changeSummary(item, itemSum);
     },
     changeSinQty: function changeSinQty(item, itemSum) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)) {
-        $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.total_booking_require_qty;
-      }
+      // if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+      //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+      //     item.booking_qty = item.total_booking_require_qty; 
+      // }
       item.total_booking_qty = item.booking_qty;
       itemSum.total_req_qty = item.booking_qty;
       this.changeSummary(item, itemSum);
@@ -44325,7 +44325,7 @@ __webpack_require__.r(__webpack_exports__);
       this.summaryCalChange();
     },
     changeSummary: function changeSummary(item) {
-      item.total_booking_value = parseFloat(item.precost_unit_price * item.booking_qty).toFixed(2);
+      item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       this.summaryCalChange();
     },
     changeSinConsumption: function changeSinConsumption(item) {

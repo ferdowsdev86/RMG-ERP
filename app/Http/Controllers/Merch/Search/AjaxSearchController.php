@@ -127,6 +127,7 @@ class AjaxSearchController extends Controller
                     $getSupplier = DB::table('mr_supplier')
                         ->select('sup_id AS id', 'sup_name AS text')
                         ->whereIn('sup_id', $getCatWiseSupplier)
+                        ->where('status', 1)
                         ->get();
                     $data['supplier'] = $getSupplier;
                 }

@@ -774,10 +774,10 @@
                 this.changeSummary(item);
             },
             changeSinQty(item){
-                if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.total_booking_require_qty;
-                }
+                // if(parseFloat(item.booking_qty) > parseFloat(item.total_booking_require_qty)){
+                //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.total_booking_require_qty;
+                // }
                 this.changeSummary(item);
             },
             formSubmit(){

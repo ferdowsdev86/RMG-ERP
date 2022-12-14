@@ -775,7 +775,7 @@
                 this.summaryCalChange();
             },
             changeSummary(item){
-                item.total_booking_value = parseFloat(item.precost_unit_price * item.booking_qty).toFixed(2)
+                item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2)
                 this.summaryCalChange();
             },
             changeSinConsumption(item){

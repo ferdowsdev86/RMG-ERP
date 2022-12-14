@@ -951,7 +951,7 @@ class ManualPIController extends Controller
                     $total_booking_value += $details->orderBom->total_booking_value??0;
                 }
             }
-            
+            // dd($total_booking_qty, $total_booking_value);
             $bookingID = $randOrder.date('ymd').$input->booking_supplier_id;
             $costingSupplier = is_array($input->supplier_id)?implode(",",$input->supplier_id):$input->supplier_id;
             // dd($input->data);

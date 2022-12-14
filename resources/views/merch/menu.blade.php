@@ -541,6 +541,12 @@
                         </li>
                     @endif
 
+                    @if($user->can('Zipper Standard Size') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='zipper_standard_size') active @endif">
+                            <a href="{{ url('merch/setup/zipper_standard_size') }}"><i class="las la-folder-plus"></i>Zipper Standard Size</a>
+                        </li>
+                    @endif
+
 
                 </ul>
             </li>

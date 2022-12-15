@@ -48,8 +48,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Warning for approval"
-                                                data-original-title="Warning for approval"
+                                                title="Pending For Approval"
+                                                data-original-title="Pending For Approval"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
@@ -93,7 +93,7 @@
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title="Audit process pending"
-                                                data-original-title="Audit process pending"
+                                                data-original-title="Audit pending"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
@@ -103,8 +103,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Finace process pending"
-                                                data-original-title="Finace process pending"
+                                                title="Finance process pending"
+                                                data-original-title="Finance pending"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-exclamation-triangle text-yellow f-25"></i>
@@ -125,8 +125,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Finace Return Bill"
-                                                data-original-title="Finace Return Bill"
+                                                title="Finance Return Bill"
+                                                data-original-title="Finance Return Bill"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="lar la-times-circle text-red f-25"></i>
@@ -136,8 +136,8 @@
                                                 class="iq-waves-effect"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
-                                                title="Bill Receive Completed"
-                                                data-original-title="Bill Receive Completed"
+                                                title="Completed"
+                                                data-original-title="Completed"
                                                 @click="billReceiveHistory(item, tableData.indexOf(item))"
                                             >
                                                 <i class="las la-check-circle text-green f-25"></i>
@@ -145,18 +145,18 @@
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">
-                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7)" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))">
+                                            <a v-if="(item.status == 0 || item.status == 4 || item.status == 5 || item.status == 7 || item.status == 9)" class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-paper-plane-o bigger-120"></i>
                                             </a>
-                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6)" class="btn btn-xs btn-info text-white" @click="editbillReceive(item, tableData.indexOf(item))">
+                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)" class="btn btn-xs btn-info text-white" @click="editbillReceive(item, tableData.indexOf(item))">
                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                             </a>
-                                            <a v-if="item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
+                                            <a v-if="(item.status != 1 && item.status != 2 && item.status != 3 && item.status != 6 && item.status != 8)" class="btn btn-xs btn-danger text-white" @click="deletebillReceive(item, tableData.indexOf(item))">
                                                 <i class="fa fa-trash"></i>
                                             </a>
-                                            <!-- <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
+                                            <a class="btn btn-xs btn-danger text-white" target="_blank" :href="'billReceive/jounal-report/'+item.id">
                                                 <i class="fa fa-file-text"></i>
-                                            </a> -->
+                                            </a>
                                             <a
                                                 v-if="item.file_path"
                                                 type="button"
@@ -266,7 +266,7 @@
                                 </div>
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.supplier_id" :options="transportNameList" label="transport_name" :reduce="(transport) => transport.id" placeholder="Choose Supplier..."></v-select>
+                                        <v-select v-model="fields.supplier_id" :options="transportNameList" label="supplier" :reduce="(transport) => transport.id" placeholder="Choose Supplier..."></v-select>
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
@@ -470,7 +470,11 @@
                                             <div class="timeline-dots" style="border: 3px solid green;" v-else-if="history.status==2||history.receive_status==1"></div>
                                             <div class="timeline-dots" style="border: 3px solid green;" v-else-if="history.status==3||history.receive_status==2"></div>
                                             <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==4||history.receive_status==0"></div>
+                                            <div class="timeline-dots" style="border: 3px solid green;" v-else-if="(history.status==6||history.receive_status==4)"></div>
                                             <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==5||history.receive_status==0"></div>
+                                            <div class="timeline-dots" style="border: 3px solid green;" v-else-if="(history.status==9||history.receive_status==5)"></div>
+                                            <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==9||history.receive_status==0"></div>
+                                            <div class="timeline-dots" style="border: 3px solid red;" v-else-if="history.status==7||history.receive_status==0"></div>
                                             <div class="timeline-dots" style="border: 3px solid green;" v-else-if="history.status==1 || history.receive_status==2"></div>
 
                                             <div class="float-left mb-1 text-primary" v-if="history.receive_status==0">
@@ -489,13 +493,17 @@
                                                 <b class="text-black">Bill Approval</b> <br />
                                                 -{{history.created_by !=null?getUser[history.created_by]:''}}
                                             </div>
+                                            <div class="float-left mb-1 text-primary" v-if="(history.receive_status==5)">
+                                                <b class="text-black">GRIR Pass</b> <br />
+                                                -{{history.created_by !=null?getUser[history.created_by]:''}}
+                                            </div>
 
                                             <small class="float-right mt-1 text-success" v-if="history.status==0 && history.receive_status==0">{{history.date}}</small>
-                                            <small class="float-right mt-1 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.date}}</small>
+                                            <small class="float-right mt-1 text-danger" v-else-if="(history.status==4||history.receive_status==0||history.status==5||history.status==7||history.status==9)">{{history.date}}</small>
                                             <small class="float-right mt-1 text-success" v-else>{{history.date}}</small>
 
                                             <div class="d-inline-block w-100 text-success" v-if="history.status==0 && history.receive_status==0">{{history.comment}}</div>
-                                            <div class="d-inline-block w-100 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.comment}}</div>
+                                            <div class="d-inline-block w-100 text-danger" v-else-if="(history.status==4||history.receive_status==0||history.status==5||history.status==7||history.status==9)">{{history.comment}}</div>
                                             <div class="d-inline-block w-100 text-success" v-else>{{history.comment}}</div>
                                         </li>
                                     </ul>
@@ -896,7 +904,7 @@
                 this.fields.remarks = data.remarks;
                 this.fields.currency = parseInt(data.currency);
                 this.commercial_invoice = edit_commercial_invoice;
-                this.fields.supplier_id = parseInt(data.supplier_id);
+                this.fields.supplier_id = data.supplier_id;
                 this.fields.bill_receive_file = data.bill_receive_file;
                 this.fields.index = k;
                 this.billReceiveDialog = true;

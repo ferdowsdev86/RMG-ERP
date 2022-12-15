@@ -27,6 +27,11 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
         Route::get('view/{packing_no}', 'PackingController@viewPacking');
         Route::post('sent_to_commercial/{packing_no}', 'PackingController@sent_to_commercial');
+        // packing auto upload
+        Route::get('upload-system', 'FileUploadController@index');
+        Route::get('po-wise-packing', 'FileUploadController@getPacking');
+        Route::get('single-po-size-breakdown', 'FileUploadController@poSizeQty');
+        Route::post('file-process-text', 'FileUploadController@process');
     });
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
         Route::resource('list', ChallanController::class);

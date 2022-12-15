@@ -107,6 +107,7 @@
                 $existBuyer = [68, 47, 44, 49];
             @endphp
             @if(isset($order) && $order != null)
+                @if(auth()->user()->canany(['Manage Po']))
                 <div class="iq-accordion career-style mat-style  ">
                     @if($order->costing_status == 1)
                     @if(in_array($order->mr_buyer_b_id, $existBuyer))
@@ -328,6 +329,7 @@
                     </div>
                     @endif
                 </div>
+                @endif
                 <div class="iq-card">
                     <div class="iq-card-header mb-0">
                         <div class="row">

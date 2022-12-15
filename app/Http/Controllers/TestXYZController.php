@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->shiftRoasterUpdate();
+        // return $this->aqlBillCheck();
         return "";
     }
 
@@ -757,13 +757,13 @@ class TestXYZController extends Controller
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-11-01', '2022-11-15'])
+            ->whereBetween('bill_date', ['2022-11-16', '2022-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 01;
-        $end = 15;
+        $start = 16;
+        $end = 30;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
@@ -892,18 +892,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2022-10-';
+        $date = '2022-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-10-01', '2022-10-31'])
+            ->whereBetween('bill_date', ['2022-11-01', '2022-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -917,13 +917,13 @@ class TestXYZController extends Controller
             ->where('m.in_date', $day)
             //->where('m.out_time', '<=', $addEndDate.' 01:00:00')
             //->where('m.out_time', '>', $day.' 23:59:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '<=', $day.' 22:59:59')
             ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
             ->where('b.as_subsection_id', '!=', 108)
-            ->whereIn('m.hr_shift_code', ['THREEDS']) // THREEDETHREEDE // THREEDA THREEDS
+            ->whereIn('m.hr_shift_code', ['THREEDA']) // THREEDETHREEDE // THREEDA THREEDS
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -964,17 +964,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2022-10-';
+        $date = '2022-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-10-01', '2022-10-31'])
-            ->where('bill_type', 2)
+            ->whereBetween('bill_date', ['2022-11-01', '2022-11-30'])
+            ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -986,11 +986,11 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
-            //->where('m.out_time', '>', $day.' 22:59:59')
-            //->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            //->where('m.out_time', '<=', $day.' 21:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 1)
+            ->where('s.hr_shift_night_flag', 0)
             ->where('b.as_location', 7)
             //->whereIn('b.associate_id', ['13H065115K', '15E065106K'])
             //->whereNotIn('b.as_location', [12,13])
@@ -998,20 +998,20 @@ class TestXYZController extends Controller
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
             // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
-            //->whereIn('m.hr_shift_code', ['TWODE', 'C1'])  // TWODETWODE C1 TWODE
+            ->whereIn('m.hr_shift_code', ['C1'])  // TWODETWODE C1 TWODE
             ->get()
             ->keyBy('asdate')
             ->toArray();
             //return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 2)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
                     //$data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 2,
-                        'amount' => 50,
+                        'bill_type' => 1,
+                        'amount' => 30,
                         'pay_status' => 0
                     ];
                 
@@ -1231,7 +1231,7 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-11-01')
+        ->where('t.bill_date', '>=', '2022-11-16')
         ->where('t.bill_date', '<=', '2022-11-31')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
@@ -1254,13 +1254,13 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2022-10-01', '2022-10-31'])
+        ->whereBetween('t.bill_date', ['2022-11-01', '2022-11-30'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
-        ->whereIn('b.as_section_id', [127,171])
-        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
-        //->whereIn('b.as_section_id', [124,170])
-        //->whereIn('b.as_designation_id', [225,354, 432, 436])
+        //->whereIn('b.as_section_id', [127,171])
+        //->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
+        ->whereIn('b.as_section_id', [124,170])
+        ->whereIn('b.as_designation_id', [225,354, 432, 436])
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])
@@ -1872,7 +1872,76 @@ class TestXYZController extends Controller
     public function addRocket()
     {
 
-        $data = [];
+        $data = array(
+            '22J121014N' => array('Account' => '017383210650'),
+            '22J121179N' => array('Account' => '019883953532'),
+            '10B105229N' => array('Account' => '018405263556'),
+            '22F119360N' => array('Account' => '019701064463'),
+            '22G119780N' => array('Account' => '019638055145'),
+            '22K121727N' => array('Account' => '019640351781'),
+            '22K121825N' => array('Account' => '019493858439'),
+            '22L000782A' => array('Account' => '017683802709'),
+            '22L000783A' => array('Account' => '019883458454'),
+            '22L000784A' => array('Account' => '016081578354'),
+            '22L000785A' => array('Account' => '017565422983'),
+            '22L000793A' => array('Account' => '019523824150'),
+            '22L000794A' => array('Account' => '017858110292'),
+            '22L122135N' => array('Account' => '019555986549'),
+            '22L122141N' => array('Account' => '019337490875'),
+            '22L122165N' => array('Account' => '016110334700'),
+            '22L122166N' => array('Account' => '017805367407'),
+            '22L122167N' => array('Account' => '014015545401'),
+            '22L122168N' => array('Account' => '019380244458'),
+            '22L122169N' => array('Account' => '014059855571'),
+            '22L122183N' => array('Account' => '019397200468'),
+            '22L122184N' => array('Account' => '013094306372'),
+            '22L122185N' => array('Account' => '013238368181'),
+            '22L122187N' => array('Account' => '019289271866'),
+            '22L122188N' => array('Account' => '016371684216'),
+            '22L122189N' => array('Account' => '019944227591'),
+            '22L122190N' => array('Account' => '019664871997'),
+            '22L122195N' => array('Account' => '016332420336'),
+            '22L122196N' => array('Account' => '019612562834'),
+            '22L122197N' => array('Account' => '018834230427'),
+            '22L122198N' => array('Account' => '018892372099'),
+            '22L122200N' => array('Account' => '019873362945'),
+            '22L122201N' => array('Account' => '019990592838'),
+            '22L122202N' => array('Account' => '019945777425'),
+            '22L122203N' => array('Account' => '017631594390'),
+            '22L122204N' => array('Account' => '019360246601'),
+            '22L122215N' => array('Account' => '019807902760'),
+            '22L122216N' => array('Account' => '017221963783'),
+            '22L122217N' => array('Account' => '017201576024'),
+            '22L122225N' => array('Account' => '017157183991'),
+            '22L122226N' => array('Account' => '019839380083'),
+            '22L122227N' => array('Account' => '018120268815'),
+            '22L122229N' => array('Account' => '018718095937'),
+            '22L122230N' => array('Account' => '019309606990'),
+            '22L122231N' => array('Account' => '019799362281'),
+            '22L122232N' => array('Account' => '019157099636'),
+            '22L122234N' => array('Account' => '018386720365'),
+            '22L122235N' => array('Account' => '013251771348'),
+            '22L122236N' => array('Account' => '019890281447'),
+            '22L122237N' => array('Account' => '019249963921'),
+            '22L502736O' => array('Account' => '017047840792'),
+            '22L502737O' => array('Account' => '019991707331'),
+            '22L502743O' => array('Account' => '017503041902'),
+            '22L502744O' => array('Account' => '017508050934'),
+            '22L502745O' => array('Account' => '019961143607'),
+            '22L502746O' => array('Account' => '016026430064'),
+            '22L502749O' => array('Account' => '019184562119'),
+            '22L502750O' => array('Account' => '016162062291'),
+            '22L502751O' => array('Account' => '019938716954'),
+            '22L502762O' => array('Account' => '017322070781'),
+            '22L502763O' => array('Account' => '019196797320'),
+            '22L502765O' => array('Account' => '014057950326'),
+            '22L502767O' => array('Account' => '017472235332'),
+            '22L502768O' => array('Account' => '013070536621'),
+            '22L502769O' => array('Account' => '017544981247'),
+            '22L502770O' => array('Account' => '019376502427'),
+            '22L502771O' => array('Account' => '019386897086'),
+            '22L502772O' => array('Account' => '019715969504'),
+        );
         $emp = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'b.as_oracle_code', 'ben.bank_no')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
@@ -1894,7 +1963,7 @@ class TestXYZController extends Controller
                         'bank_no' => $d['Account'],
                     ]);
 
-                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '10', 2022, $emp[$key]->as_id, 31))
+                $queue = (new ProcessUnitWiseSalary('hr_attendance_ceil', '11', 2022, $emp[$key]->as_id, 30))
                     ->onQueue('salarygenerate')
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
@@ -3445,13 +3514,13 @@ class TestXYZController extends Controller
 
     public function afterLeftSalaryCheck($value='')
     {
-        $yearMonth = '2022-10';
+        $yearMonth = '2022-11';
         $yearMonthExp = explode('-', $yearMonth);
         $year = $yearMonthExp[0];
         $month = $yearMonthExp[1];
 
         $currentYear = '2022';
-        $currentMonth = '10';
+        $currentMonth = '11';
 
         $getEmployee = DB::table('hr_as_basic_info')
         ->where(DB::raw('DATE_FORMAT(as_status_date, "%Y-%m")'), $yearMonth)
@@ -3461,21 +3530,21 @@ class TestXYZController extends Controller
         // status change
         
         $getEmployee = DB::table('hr_as_basic_info')
-        ->where('as_status_date','<=', '2022-10-01')
+        ->where('as_status_date','<=', '2022-11-01')
         ->whereIn('as_status', [2,5,6])
         ->pluck('associate_id');
         //return $getEmployee;
-        /*if(count($getEmployee) > 0){
-            $d = DB::table('hr_monthly_salary')
-                ->whereIn('as_id', $getEmployee)
-                ->where('month', '10')
-                ->where('year', 2022)
-                //->where('unit_id', 3)
-                //->where('emp_status', '!=', 1)
-                //->pluck('as_id');
-                ->get();
-            return $d;
-        }*/
+        // if(count($getEmployee) > 0){
+        //     $d = DB::table('hr_monthly_salary')
+        //         ->whereIn('as_id', $getEmployee)
+        //         ->where('month', '11')
+        //         ->where('year', 2022)
+        //         //->where('unit_id', 3)
+        //         //->where('emp_status', '!=', 1)
+        //         //->pluck('as_id');
+        //         ->get();
+        //     return $d;
+        // }
         //return 'hi';
         // before end still list
         $getSalary = DB::table('hr_monthly_salary')
@@ -4546,401 +4615,7 @@ class TestXYZController extends Controller
 
     public function holidayRosterCreate()
     {
-        $data = ['18D700098P',
-                '17G700100P',
-                '18E700111P',
-                '18G700113P',
-                '17L700114P',
-                '18B700125P',
-                '16E700133P',
-                '16D700137P',
-                '16D700142P',
-                '16L700143P',
-                '16D700144P',
-                '15L700147P',
-                '16L700152P',
-                '16C700155P',
-                '15L700157P',
-                '16F700159P',
-                '17B700174P',
-                '17L700185P',
-                '17E700195P',
-                '15F000101A',
-                '17D101387N',
-                '16M101392N',
-                '16D101395N',
-                '16D101398N',
-                '16L101401N',
-                '15M101403N',
-                '16D101408N',
-                '18A500202O',
-                '17L500204O',
-                '17L500205O',
-                '18B500206O',
-                '16B500211O',
-                '18J500214O',
-                '17B500216O',
-                '18J500217O',
-                '18J500219O',
-                '18J500221O',
-                '18J500223O',
-                '16D500227O',
-                '16L500228O',
-                '16D500231O',
-                '16A500232O',
-                '15M500234O',
-                '16E500240O',
-                '17K500241O',
-                '19E101479N',
-                '17B101482N',
-                '17M101484N',
-                '19B101485N',
-                '17M101489N',
-                '19B101491N',
-                '17E101495N',
-                '18A101498N',
-                '19E101500N',
-                '19E101501N',
-                '18D101502N',
-                '18A101512N',
-                '16E101513N',
-                '16L101521N',
-                '16K101524N',
-                '16L101526N',
-                '18E101537N',
-                '19G700198P',
-                '18D101541N',
-                '17L101542N',
-                '16D700238P',
-                '18A700309P',
-                '17G700312P',
-                '19C700338P',
-                '16C065046K',
-                '18A000106A',
-                '17M065050K',
-                '17H000109A',
-                '18D065055K',
-                '18E065058K',
-                '18E065060K',
-                '17H065062K',
-                '18L065064K',
-                '17E065067K',
-                '18A065069K',
-                '18E065072K',
-                '17G000119A',
-                '17A000120A',
-                '16K000122A',
-                '15L000126A',
-                '16D000128A',
-                '15M000132A',
-                '21B109462N',
-                '21B700426P',
-                '21B700427P',
-                '21B109475N',
-                '21A109481N',
-                '21A109485N',
-                '21A700473P',
-                '20K109491N',
-                '19K109495N',
-                '19K700482P',
-                '21A700494P',
-                '20K000526A',
-                '20K000528A',
-                '20K109504N',
-                '19L109506N',
-                '20K000529A',
-                '21A109510N',
-                '20L700535P',
-                '20L700537P',
-                '20M501190O',
-                '20L000534A',
-                '19L700555P',
-                '19M000536A',
-                '20M109524N',
-                '20L109526N',
-                '20L700567P',
-                '20L109530N',
-                '20L700568P',
-                '20M501192O',
-                '20M109534N',
-                '20M109535N',
-                '19M000541A',
-                '21A501193O',
-                '21B700620P',
-                '21B700622P',
-                '21C700647P',
-                '21C700648P',
-                '21C110606N',
-                '21C110684N',
-                '21C700685P',
-                '21C110943N',
-                '21C501360O',
-                '21D065196K',
-                '21D111538N',
-                '21D000581A',
-                '21E112290N',
-                '21F112608N',
-                '21F112665N',
-                '21F000597A',
-                '21F112689N',
-                '21F113024N',
-                '21F065210K',
-                '21F113026N',
-                '21F113030N',
-                '21F501742O',
-                '21F065220K',
-                '21F000614A',
-                '21F000615A',
-                '21F113574N',
-                '21F000623A',
-                '21H065240K',
-                '21H114447N',
-                '21H114489N',
-                '21H065244K',
-                '21H065245K',
-                '21H065246K',
-                '21H114516N',
-                '21H114561N',
-                '21H114571N',
-                '21H114573N',
-                '21H065247K',
-                '21H114734N',
-                '21H114839N',
-                '21H115203N',
-                '21H115214N',
-                '21J115436N',
-                '21J115634N',
-                '21J115637N',
-                '21J501972O',
-                '21J115642N',
-                '21J065259K',
-                '21J115661N',
-                '21J115663N',
-                '21J115709N',
-                '21J115710N',
-                '21J115712N',
-                '21J000670A',
-                '21J115777N',
-                '21K000673A',
-                '21K116078N',
-                '21K116213N',
-                '21K116383N',
-                '21L502088O',
-                '21M065277K',
-                '21M065278K',
-                '21M117232N',
-                '21M000683A',
-                '21M117248N',
-                '21M117251N',
-                '21M117265N',
-                '21M065280K',
-                '21M065282K',
-                '21M117315N',
-                '21M117317N',
-                '21M117321N',
-                '21M117382N',
-                '21M117391N',
-                '21M117408N',
-                '22A117600N',
-                '22A117603N',
-                '22A000687A',
-                '22A117611N',
-                '22A117612N',
-                '22A117613N',
-                '22A117643N',
-                '22A117671N',
-                '22A117693N',
-                '22A117700N',
-                '22A117707N',
-                '22A117710N',
-                '22A117735N',
-                '22A000689A',
-                '22A065285K',
-                '22A117808N',
-                '22A117813N',
-                '22A117890N',
-                '22A117891N',
-                '22A117892N',
-                '22C118417N',
-                '22C118418N',
-                '22D118651N',
-                '22D118654N',
-                '22D118656N',
-                '22D118657N',
-                '22D118658N',
-                '22D065301K',
-                '22D118660N',
-                '22D118661N',
-                '22D118663N',
-                '22E118874N',
-                '22E118875N',
-                '22E000713A',
-                '22E118877N',
-                '22E000714A',
-                '22E118880N',
-                '22E118881N',
-                '22E118886N',
-                '22E118888N',
-                '22E118890N',
-                '22E118891N',
-                '22E118949N',
-                '22E118989N',
-                '22E119001N',
-                '22E119002N',
-                '22E119004N',
-                '22E119049N',
-                '22E119051N',
-                '22E119054N',
-                '22E119056N',
-                '22E119057N',
-                '22E119059N',
-                '22E119060N',
-                '22E119109N',
-                '22E119110N',
-                '22E119111N',
-                '22E119112N',
-                '22E119113N',
-                '22E119114N',
-                '22E119115N',
-                '22E119117N',
-                '22E119119N',
-                '22E119122N',
-                '22E119124N',
-                '22E119126N',
-                '22E065308K',
-                '22E119136N',
-                '22E119171N',
-                '22E119172N',
-                '22E119175N',
-                '22E119176N',
-                '22E119179N',
-                '22E119180N',
-                '22E119185N',
-                '22E119187N',
-                '22E119188N',
-                '22E119189N',
-                '22E119190N',
-                '22E119191N',
-                '22E119192N',
-                '22E119195N',
-                '22E119227N',
-                '22E119229N',
-                '22E119230N',
-                '22E119232N',
-                '22E119233N',
-                '22E119235N',
-                '22E000718A',
-                '22F119459N',
-                '22F119460N',
-                '22F065317K',
-                '22F119465N',
-                '22F065318K',
-                '22F119469N',
-                '22F119470N',
-                '22F119473N',
-                '22F119476N',
-                '22F119477N',
-                '22F119478N',
-                '22F119551N',
-                '22F119552N',
-                '22F119554N',
-                '22F119555N',
-                '22F119556N',
-                '22F119561N',
-                '22F502477O',
-                '16E700131P',
-                '16D700148P',
-                '16F700154P',
-                '17M700163P',
-                '17A065036K',
-                '16K065037K',
-                '17A065038K',
-                '16E065039K',
-                '17B065042K',
-                '17D065044K',
-                '16C000094A',
-                '18D101390N',
-                '16G101393N',
-                '16D101394N',
-                '16D101399N',
-                '16D101407N',
-                '16A101409N',
-                '16A500238O',
-                '18B101412N',
-                '18G101413N',
-                '19A101417N',
-                '17D101418N',
-                '17C101419N',
-                '15L101420N',
-                '17K101422N',
-                '18J101424N',
-                '17D101427N',
-                '16G101433N',
-                '15K101439N',
-                '16C101443N',
-                '16C101445N',
-                '16C101447N',
-                '16A101451N',
-                '15K101453N',
-                '15K101454N',
-                '17A101456N',
-                '15L101462N',
-                '15K101465N',
-                '16H101466N',
-                '16D075015L',
-                '17H075018L',
-                '15J075019L',
-                '16H075020L',
-                '17C000102A',
-                '16E075022L',
-                '17C000104A',
-                '15L999900Q',
-                '15G999901Q',
-                '15K999902Q',
-                '16E999903Q',
-                '17L000121A',
-                '17A000125A',
-                '13L500579O',
-                '20K075136L',
-                '20K075137L',
-                '20M109487N',
-                '20M109488N',
-                '20M109493N',
-                '19G000525A',
-                '20A109513N',
-                '21A109532N',
-                '21A700607P',
-                '20H700609P',
-                '20K700612P',
-                '21B110437N',
-                '21C700686P',
-                '21C111132N',
-                '21D111550N',
-                '21F040007G',
-                '21F113669N',
-                '21F075171L',
-                '21F075173L',
-                '21F113712N',
-                '21H700764P',
-                '21H000654A',
-                '21J115643N',
-                '21J115651N',
-                '21J115653N',
-                '21J065262K',
-                '21K116327N',
-                '21K116444N',
-                '21L000677A',
-                '21M117375N',
-                '21M117389N',
-                '22A117741N',
-                '22C075217L',
-                '22C118492N',
-                '22D075224L',
-                '22E090067M',
-                '22E075228L',
-                '22E090069M',
-                '22F075232L',
-                '22F119669N'];
+        $data = [];
         foreach ($data as $value) {
             DB::table('holiday_roaster')
             ->updateOrInsert([
@@ -5003,7 +4678,7 @@ class TestXYZController extends Controller
         $tb = get_att_table($aunit);
         $tableName =  $tb.' AS m';
         $yearMonth = $request->month;
-        $totalDay = date('t', strtotime($request->month.'-01'));
+        $totalDay = date('t', strtotime($request->month.'01'));
         
         $getat = [];
         for($i=1; $i<=$totalDay; $i++) {
@@ -5058,7 +4733,7 @@ class TestXYZController extends Controller
         $tb = get_att_table($aunit);
         $tableName =  $tb.' AS m';
         $yearMonth = $request->month;
-        $totalDay = date('t', strtotime($request->month.'-01'));
+        $totalDay = date('t', strtotime($request->month.'01'));
         $getat = [];
         for($i=01; $i<=$totalDay; $i++) {
             $getData = DB::table($tableName)
@@ -5146,7 +4821,7 @@ class TestXYZController extends Controller
         ->whereIn('as_unit_id', $uniti)
         ->where('as_status', 1)
         ->pluck('as_id');
-        $totalDay = date('t', strtotime($request->month.'-01'));
+        $totalDay = date('t', strtotime($request->month.'01'));
         $getat = [];
         for($i=01; $i<=$totalDay; $i++) {
             $getData = DB::table($tbm)

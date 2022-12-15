@@ -215,14 +215,27 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
         Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
         Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
+        Route::get('weight-list-report/{id}', 'ExportEntry\ExportEntryController@weight_list_report');
         Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
+        Route::post('loding-advice-file-upload', 'ExportEntry\ExportEntryController@loding_advice_upload_file');
         Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
         Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
         Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
         Route::get('download-invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
         Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
         Route::get('export-child-po-unlock/{exp_po_child_id}', 'ExportEntry\ExportEntryController@exp_po_child_unlock');
-
+       
+        //Report
+        Route::get('azo-free-certificate/{id}', 'ExportEntry\ExportEntryController@azo_free_certificate');
+        Route::get('beneficiarys-statement-data/{id}', 'ExportEntry\ExportEntryController@beneficiarys_statement');
+        Route::get('beneficiarys-certificate-one/{id}', 'ExportEntry\ExportEntryController@beneficiarys_certificate_one');
+        Route::get('beneficiarys-certificate-two/{id}', 'ExportEntry\ExportEntryController@beneficiarys_certificate_two');
+        Route::get('beneficiarys-certificate-three/{id}', 'ExportEntry\ExportEntryController@beneficiarys_certificate_three');
+        Route::get('producer-certificate/{id}', 'ExportEntry\ExportEntryController@producer_certificate');
+        Route::get('loding-advice/{id}', 'ExportEntry\ExportEntryController@loding_advice');
+        Route::get('anti-mold-bags-statement/{id}', 'ExportEntry\ExportEntryController@anti_mold_bags_statement');
+        Route::get('statement-of-acceptance/{id}', 'ExportEntry\ExportEntryController@statement_of_acceptance');
+   
     });
 
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');

@@ -278,6 +278,7 @@ Route::group(['prefix' => 'merch/search','namespace' => 'Merch\Search'], functio
 	Route::get('ajax-season-wise-style-search', 'AjaxSearchController@seasonWiseStyle');
 	Route::get('ajax-style-wise-info', 'AjaxSearchController@styleInfo');
 	Route::get('mbm-order-no', 'AjaxSearchController@orderNo');
+	Route::get('po-no', 'AjaxSearchController@poNo');
 	Route::get('bulk-style-no', 'AjaxSearchController@bulkStyleNo');
 	Route::get('ajax-country-port-search', 'AjaxSearchController@port');
 	Route::get('ajax-style-search', 'AjaxSearchController@styleSearch');
@@ -524,6 +525,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Buyer Wise Item
 	Route::resource('buyer_wise_item','BuyerWiseItemController');
+	Route::resource('zipper_standard_size','ZipperStandardSizeController');
+
 });
 
 
@@ -730,6 +733,11 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	// Route::post('manual-pi-booking', 'PIController@manual_pi_store');
 	Route::post('common-pi-booking', 'PIController@commonStore');
 
+	// direct pi
+	Route::resource('direct-pi', 'DirectPiController');
+	Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
+	Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
+
 });
 
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
@@ -763,10 +771,36 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
 	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
-
+	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
 	// greige to assort booking
 	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
 	Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
+});
+
+/*
+*--------------------------------------------------------------
+* Order Tracking
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::resource('order-tracking', 'OrderTrackingController');
+	Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
+	Route::post('selected-order-item-tracking', 'OrderTrackingController@seletedItem');
+	Route::post('selected-order-group-item-tracking', 'OrderTrackingController@seletedGroupItem');
+	Route::post('order-greige-tracking', 'OrderTrackingController@greigeStore');
+	Route::post('order-greige-tracking-update', 'OrderTrackingController@greigeUpdate');
+	Route::post('order-common-tracking', 'OrderTrackingController@commonStore');
+	Route::post('order-common-tracking-update', 'OrderTrackingController@commonUpdate');
+	Route::post('order-tracking-global-update', 'OrderTrackingController@globalUpdate');
+	Route::post('thread-tracking-consumption-data', 'OrderTrackingController@thread_consumption_data');
+
+	// greige to assort booking
+	Route::get('order-assort-tracking/{id}', 'OrderTrackingController@greigeToassort');
+	Route::post('order-assort-tracking-report', 'OrderTrackingController@greigeToassortReport');
+
+	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
+	Route::get('getSampleWiseSizeData', 'OrderTrackingController@getSampleWiseSizeData');
+
 });
 
 
@@ -782,6 +816,8 @@ Route::get("merch/order_booking/{id}/edit", "Merch\OrderBooking\OrderBookingCont
 
 #-------------------------------------------------------------#
 Route::get("merch/order_po_booking", "Merch\OrderBooking\OrderPoBookingController@showList");
+Route::get("merch/order_sample_tracking", "Merch\OrderBooking\OrderPoBookingController@showTrackingList");
+
 Route::get("merch/order_po_booking/getSupOrderList", "Merch\OrderBooking\OrderPoBookingController@getSupOrderList");
 Route::get("merch/order_po_booking/showForm", "Merch\OrderBooking\OrderPoBookingController@showForm");
 #---------------------------#
@@ -798,6 +834,8 @@ Route::post("merch/order_po_booking/store", "Merch\OrderBooking\OrderPoBookingCo
 Route::post("merch/order_po_booking/update", "Merch\OrderBooking\OrderPoBookingController@update");
 Route::get("merch/order_po_booking/getPoOrderInfo", "Merch\OrderBooking\OrderPoBookingController@getPoOrderInfo");
 Route::get("merch/order_po_booking/getPoOrderListData", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListData");
+Route::get("merch/order_sample_tracking/getSampleOrderListData", "Merch\OrderBooking\OrderPoBookingController@getSampleOrderListData");
+
 Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@poBookingEdit");
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");

@@ -181,7 +181,7 @@
                                 </div>
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.supplier_id" :options="transportNameList" label="transport_name" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
+                                        <v-select v-model="fields.supplier_id" :options="transportNameList" label="supplier" :reduce="(transport) => transport.id" placeholder="Choose Supplier..." disabled></v-select>
                                         <label :for="'supplier'">Supplier</label>
                                     </div>
                                 </div>
@@ -483,7 +483,7 @@
                 this.tags = edit_truck_no;
                 this.fields.remarks = data.remarks;
                 this.fields.commercial_invoice = data.commercial_invoice;
-                this.fields.supplier_id = parseInt(data.supplier_id);
+                this.fields.supplier_id = data.supplier_id;
                 this.fields.bill_receive_file = data.bill_receive_file;
                 this.fields.index = k;
                 this.billReceiveDialog = true;

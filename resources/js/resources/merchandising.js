@@ -29,7 +29,14 @@ Vue.component('size-measurement', require('./../components/Merch/setup/SizeMeasu
 Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue').default);
 Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.vue').default);
 Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
+Vue.component('zipper_standard_size', require('./../components/Merch/setup/ZipperStandardSize.vue').default);
 
+// tracking
+Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);
+Vue.component('ord-assort-tracking', require('./../components/Merch/tracking/AssortCreate.vue').default);
+Vue.component('ord-tracking-edit', require('./../components/Merch/tracking/Edit.vue').default);
 
+// direct pi 
+Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate.vue').default);
 
 

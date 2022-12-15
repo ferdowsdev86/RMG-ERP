@@ -865,7 +865,8 @@ class SalesContractController extends Controller
             ->addColumn('contract_qty', function ($data) {
 
                 return SalesContractAmend::where('cm_sales_contract_id', $data->id)
-                    ->value(DB::raw("SUM(contract_qty)"));
+                    ->orderBy('id', 'desc')
+                    ->pluck('contract_qty')->first()??0;
 
             })
             ->addColumn('buyer_status', function ($data) {
@@ -1976,6 +1977,10 @@ class SalesContractController extends Controller
             $po_info = [];
             foreach($po_list as $key => $po){
                 $p = (array)json_decode($po);
+                if(!isset(array_values($p)[0])){
+                    toastr()->error('PO Not Found for Some Order!');
+                    return back();
+                }
                 if(count($po_info) > 0){
                     $po_info = array_merge($po_info, array_values($p)[0]);
                 }else{
@@ -2003,7 +2008,7 @@ class SalesContractController extends Controller
                     }
                 }
             })->filter()->all();
-// dd($sales_order);
+            // dd($sales_order);
 
             $description_with_po = collect($sales_order)->groupBy('stl_garment_description')->map(function ($q) {
                 return implode(', ', collect($q)->map(function ($p) {

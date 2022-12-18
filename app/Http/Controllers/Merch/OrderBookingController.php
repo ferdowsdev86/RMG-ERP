@@ -672,7 +672,7 @@ class OrderBookingController extends Controller
                                 $cs->booking_qty = $cs->req_qty;
                                 $cs->booking_max_qty = $cs->req_qty;
 
-                                
+
                                 $cs->booking_unit_price = $bdetails ? number_format($bdetails->price, 4, '.', '') : 0;
 
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 4, '.', '');
@@ -1022,7 +1022,7 @@ class OrderBookingController extends Controller
                 //     $ps->req_qty = round($ps->qty * $bd->unit_consumption);
                 // }
                 $ps->req_qty = round($ps->qty * $bd->unit_consumption);
-                
+
                 $ps->booking_consumption = $bdetails ? $bdetails->unit_consumption : 0;
                 $ps->booking_max_qty = (int) round($ps->booking_consumption * $ps->qty);
                 if($b->uom == 'Gross'){
@@ -1520,17 +1520,12 @@ class OrderBookingController extends Controller
 
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
         $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
-<<<<<<< HEAD
 
         $color_shades =  DB::table('thread_tex_consumption_master as bd')
         ->select('bd.clr_id','bd.shade_id','bd.type','bd.remarks')
         ->leftJoin('mr_supplier_shades as ss','bd.shade_id','ss.id')
         ->where('ss.supplier_id',$booking_supplier_id)
         ->orderBy('bd.id','asc')->get();
-=======
-        
-        $itemDetails = json_decode(json_encode($request->items), FALSE);
->>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
 
         $color_shades_texes =  DB::table('thread_tex_consumption_child as bd')
         ->select('m.clr_id','m.shade_id','bd.tex_id','bd.consumption as unit_consumption','bd.brand_id as brand','m.type','m.remarks')
@@ -1584,14 +1579,10 @@ class OrderBookingController extends Controller
                     $b->precost_unit_price = number_format((float)$b->precost_unit_price * 144, 4, '.', '');
                     $b->precost_req_qty = number_format((float)$b->precost_req_qty / 144, 4, '.', '');
                 }
-<<<<<<< HEAD
-
-=======
                 else if($b->uom == 'Yard' && $booking_buyer_id == '68'){
                     $b->precost_req_qty = floor($b->precost_req_qty);
                 }
-                
->>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
+
                 $b->garments_qty = $s->sum('garments_qty');
                 $b->booking_qty = $b->precost_req_qty;
                 $b->total_booking_value = 0;
@@ -1701,12 +1692,8 @@ class OrderBookingController extends Controller
                         //$poSizeGroup = $bd_data->poSize;
                         // dd($orderPo);
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-<<<<<<< HEAD
                             ->map(function ($cn, $ck)use($bd, $getTexCount,$booking_supplier_id,$bd_data, $poSizeData, $size_measurements, $b,
                              $byrItems,$getColor,$booking_buyer_id,$common_shades_library,$additional_shades_library,$color_shades_texes,$color_shades){
-=======
-                            ->map(function ($cn, $ck)use($bd, $getTexCount,$booking_supplier_id,$bd_data, $poSizeData, $size_measurements, $b, $byrItems, $booking_buyer_id){
->>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
                                 $cs->color_name = $ck;
@@ -3272,7 +3259,6 @@ class OrderBookingController extends Controller
         return response()->json($data);
     }
 
-<<<<<<< HEAD
     public function edit_partial_booking($id)
     {
         $booking_master = DB::table('mr_booking_masters as bm')
@@ -4365,34 +4351,4 @@ class OrderBookingController extends Controller
             return response()->json($result);
         }
     }
-=======
-    public function thread_additional_consumption_data(Request $request)
-    {
-        $data['type'] ='error';
-        try {
-
-            $shades_data = [];
-            foreach ($request->tex as $key => $tex) {
-                $thread  = DB::table('mr_booking_details as bd')
-                ->leftJoin('mr_booking as b','bd.booking_id','b.id')
-                ->leftJoin('mr_order_entry as o','b.order_id','o.order_id')
-                ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
-                ->where(['s.stl_product_name'=>$request->stl_product_name,'bd.shade_id'=>$request->shade_id,'bd.tex_id'=>$tex['id']])
-                ->orderBy('bd.id','asc')
-                ->first();
-                if($thread)
-                {
-                    $shades_data[] = ['brand'=>$thread->brand,'tex_id'=>$thread->tex_id,'unit_consumption'=>$thread->unit_consumption];
-                }
-            }
-
-            $data['shades'] = $shades_data;
-            $data['type'] ='success';
-        } catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();
-        }
-        return response()->json($data);
-    }
-
->>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
 }

@@ -146,7 +146,7 @@ class BTBController extends Controller
                         //     $btb_master->btb_child()->sync($btb_child);
                         // }
                     }
-                    
+
                     $btb_master_value = DB::table('mbmcomm.btb_master as btb')
                     ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
                     'l.lc_type_name','fd.name as from_date_name',
@@ -248,7 +248,7 @@ class BTBController extends Controller
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company","insurance_company_address"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
                 $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
-                
+
                 if($btb_master->update($collection))
                 {
                     if($request->has('btb_child'))
@@ -274,7 +274,7 @@ class BTBController extends Controller
                                         ]);
                                     }
                                 }
-                                
+
                             }else{
                                 $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());
                                 $btb_child_pi = [];
@@ -341,7 +341,7 @@ class BTBController extends Controller
     {
         $data['status']=false;
 
-        
+
         $import_master = DB::table('mbmcomm.import_master')->where('btb_master_id',$id)->count();
         if($import_master > 0)
         {
@@ -375,8 +375,8 @@ class BTBController extends Controller
                 $data['message'] = $th->getMessage();
             }
         }
-            
-            
+
+
         return response()->json($data);
     }
 
@@ -391,7 +391,7 @@ class BTBController extends Controller
         ->distinct()
         ->get();
 
-      
+
         return response()->json($files);
     }
 
@@ -405,21 +405,21 @@ class BTBController extends Controller
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where('sc.file_no_id',$file_id)
+        ->where([['sc.file_no_id',$file_id],['pim.status',1]])
         ->orderBy('o.mr_order_entry_order_id','asc')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
             'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name')
         ->get();
-     
+
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
         ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
         ->where('m.file_id',$file_id)->whereNull('m.deleted_at')
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
 
-       
+
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
         {
@@ -446,7 +446,7 @@ class BTBController extends Controller
         }else{
             $file_data->bank_id = "";
         }
-        
+
         return response()->json($file_data);
     }
 
@@ -459,7 +459,7 @@ class BTBController extends Controller
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id]])
+        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1]])
         ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
         ->orderBy('o.mr_order_entry_order_id')
         ->select(
@@ -507,7 +507,7 @@ class BTBController extends Controller
         } catch (\Throwable $th) {
             return $th->getMessage();
         }
-        
+
     }
     public function original_doc_collection_from_bank($id)
     {
@@ -529,7 +529,7 @@ class BTBController extends Controller
             $data['data'] = $btb_master;
         }
         return response()->json($data);
-        
+
     }
 
     public function bank_term_conditions($id)
@@ -553,5 +553,5 @@ class BTBController extends Controller
     }
 
 
-    
+
 }

@@ -210,7 +210,7 @@ class PoRepository implements PoInterface
     public function bomNcostStore($bomNcost)
     {
         $chunk = collect($bomNcost)->chunk(20);
-        foreach ($chunk as $key => $n) {        
+        foreach ($chunk as $key => $n) {
             DB::table('mr_po_bom_costing_booking')->insertOrIgnore(collect($n)->toArray());
         }
     }
@@ -277,7 +277,6 @@ class PoRepository implements PoInterface
                 ->table('order_po_info')
                 ->insert($poColor);
             }
-            
             $getPo = DB::table('mr_purchase_order')
                 ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id', DB::raw("CONCAT(clr_id,'-',po_id) as COLOR_ID"), 'po_qty as QTY')
                 ->where('mr_order_entry_order_id', $po->order_id)
@@ -316,7 +315,7 @@ class PoRepository implements PoInterface
                     ->table('order_color')
                     ->insert($value);
                 }
-                
+
             }
             return 'success';
         } catch (\Exception $e) {

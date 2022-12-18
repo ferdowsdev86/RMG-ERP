@@ -165,7 +165,7 @@ class PoService
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
                 // po price
                 $headExlopdePrice = explode('EA', $getRegularInfo);
-                
+
                 if(count($headExlopdePrice) > 0){
                     $priceHeadIndex = array_filter(explode(' ', end($headExlopdePrice)));
                     $priceSection = array_values($priceHeadIndex);
@@ -178,7 +178,7 @@ class PoService
                     array_pop($headExpl);
                     $summery['po_unit_price'] = (float)end($headExpl);
                 }
-                
+
             } else if (strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false) {
 
                 $getPoExplode = explode('approval in advance.', $page->getText());
@@ -198,7 +198,7 @@ class PoService
                 if ($countryId == '') {
                     $countryId = $this->po->insertCountry($countryName, null);
                 }
-                // po price 
+                // po price
                 if(isset($getRegularEx[1])){
                     $priceSection = explode('DAYS AT DC', $getRegularEx[1]);
                     if(isset($priceSection[1])){
@@ -211,7 +211,7 @@ class PoService
                         }
                     }
                 }
-                
+
                 $summery['po_delivery_country'] = $countryId;
                 $dataFormat['value'] = $summery;
                 $dataFormat['type'] = 'success';
@@ -295,7 +295,7 @@ class PoService
             $getCodeExplode = $plantAddLsp[1] ?? '';
             $getCodePregExp = preg_replace('/([\r\n\t])/', ' ', $getCodeExplode);
             // new format replace vas
-            
+
             if (strpos($getCodePregExp, 'As per BOM') !== false) {
                 $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "As per BOM"));
             }
@@ -365,7 +365,7 @@ class PoService
                                 $newArray = [];
                                 $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
                                 $dataChunk = array_chunk($dataFilter, $firstReInd);
-                                
+
                                 $otherReInd = $firstReInd * 2;
                                 for ($i = 0; $i < count($dataFilter); $i++) {
                                     $daaExplod = explode(' ', $dataFilter[$i]);
@@ -403,14 +403,14 @@ class PoService
                                         $newArray[] = $dataFilter[$i];
                                     }
                                 }
-                                
+
                                 $dataFilter = array_filter($newArray);
                             }
                             $fidata = $dataFilter;
                         } else {
                             $fidata = $dataFilter;
                         }
-                        
+
                         $datasi = preg_replace('/-+/', '', $fidata);
                         // $datarspace = array_map('rtrim', $datasi);
                         $datarspace = array_map('trim', $datasi);
@@ -481,7 +481,7 @@ class PoService
                         }
                         $sizeQtyInfo = array();
                         // check exists item description
-                        
+
                         // dd($reFirstS, $itemDes);
                         if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
                             foreach ($reFirstS as $k => $value) {
@@ -517,7 +517,7 @@ class PoService
                     }
                 }
             }
-            
+
             $result = array_filter($sizeQty); // remove empty array
 
             if (count($result) == 0) {
@@ -780,7 +780,7 @@ class PoService
                     $pageSummery[] = $summery;
                 }
             }
-            
+
             $d = $page->getText();
             if (strpos($d, 'Total') !== false) {
                 $l = substr($d, 0, strpos($d, "Total"));
@@ -835,7 +835,7 @@ class PoService
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
         $resultData['type'] = 'success';
-        
+
         for ($i = 0; $i < count($totalSummer); $i++) {
             $pageSummery = count($totalSummer[$i]);
             for ($j = 0; $j < $pageSummery; $j++) {
@@ -1138,7 +1138,7 @@ class PoService
                         $sheetGroupData = collect($sheetData)->groupBy(function($item, $key)use($materialKey, $poKey){
                             return $item[$materialKey]."-".$item[$poKey];
                         });
-                        
+
                         $summeryValue = [];
                         foreach ($sheetGroupData as $mkey => $materialData) {
 
@@ -1174,7 +1174,7 @@ class PoService
                                 }else{
                                     $exFactory = date("Y-m-d", strtotime($variantDate));
                                 }
-                                
+
                                 $color = $value[$colorKey];
                                 $colorId = $getColor[$color] ?? '';
                                 if ($colorId == '') {
@@ -1210,14 +1210,14 @@ class PoService
             }
 
         }
-        
+
         if ($sheetFlag == 1) {
             $resultData['type'] = 'error';
             $resultData['message'] = $sheetErMes;
             return $resultData;
         }
         // check size qty
-        
+
         if (count($summeryValue) == 0) {
             $resultData['type'] = 'error';
             $resultData['message'] = 'Size not found!';
@@ -1391,7 +1391,7 @@ class PoService
                 $costingIds = array_column($input['remove_bom'], 'id');
                 $this->po->removeSingleCosting($costingIds, $input['po_id']);
             }
-            
+
             // other costing create or update
             $otherCosting = [];
             $otherCosting = array_merge($request->summary, $request->commission);
@@ -1402,7 +1402,7 @@ class PoService
             unset($otherCosting['fabric_bom'], $otherCosting['trims_bom']);
 
             $this->po->poOtherCostStore($otherCosting, $input['po_id']);
-            
+
             DB::commit();
             $data['message'] = "PO Costing Successfully Created";
             return $data;
@@ -1478,7 +1478,7 @@ class PoService
                     $insertCosting[] =$value;
                 }
             }
-            
+
             if(count($insertCosting) > 0){
                 $this->po->bomNcostStore($insertCosting);
             }
@@ -1593,7 +1593,7 @@ class PoService
                     ->table('order_color')
                     ->insert($po);
                 }
-                
+
             }
             return "success";
         } catch (\Exception $e) {
@@ -1620,7 +1620,7 @@ class PoService
                 ->get();
             // dd($getPurchase);
             /*foreach ($getPurchase as $att) {
-                
+
                 $d[] = array(
                     'MBM_ORDER' => $att->order_code,
                     'PO_NBR' => $att->po_no,
@@ -1717,7 +1717,7 @@ class PoService
             // dd("hi");
             dd($in, $up);
 
-            dd($da);
+            // dd($da);
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());
@@ -1737,8 +1737,7 @@ class PoService
        ->where('o.order_delivery_date', '>=', '2022-07-01')
         ->groupBy('o.order_code', 'po_code')
         ->get();
-        dd($getPurchase);
-        
+
         $getOraPo = DB::connection('oracle')
         ->table('order_color as p')
         ->select('p.*',DB::raw("CONCAT(CONCAT(p.po_code, '-'), o.mbm_order) as po_order_code"))
@@ -1795,10 +1794,12 @@ class PoService
                         $data++;
                     }
                 }
+
                 
             }
         }
         dd($d);
+
         // dd($data, $up);
         if($data > 0)
         {
@@ -1890,7 +1891,9 @@ class PoService
             ->insert(
                 $poColor
             );
+
         }*/
+
 
         $getPo = DB::table('mr_purchase_order')
             ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id as COLOR_ID', 'po_qty as QTY')

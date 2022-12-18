@@ -720,8 +720,9 @@ class StyleController extends Controller
         }
 
         try {
-
-            $data = $this->styleService->styleStore($request);
+            if(config('app.env') != 'local'){
+                $data = $this->styleService->styleStore($request);
+            }
             if ($data['type'] == 'success') {
                 toastr()->success($data['message']);
                 return redirect('merch/style/style_list');
@@ -1651,7 +1652,7 @@ class StyleController extends Controller
             if(config('app.env') != 'local'){
                 $this->styleService->styleOrcStore($request->style_id);
             }
-            
+
             $this->logFileWrite("Style and Style related data Updated", $request->style_id);
             toastr()->success('Style Update Successfully');
             DB::commit();

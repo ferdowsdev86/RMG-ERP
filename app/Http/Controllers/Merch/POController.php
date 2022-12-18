@@ -21,6 +21,7 @@ use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
+use Illuminate\Support\Facades\Config;
 
 class POController extends Controller
 {
@@ -38,8 +39,9 @@ class POController extends Controller
      */
     public function index()
     {
-        // $d = $this->poService->poOrcMultiStore();
+        // $d = $this->poService->poColorOrcMultiStore();
         // return $d;
+
         return view("merch.po.list");
     }
 
@@ -84,7 +86,7 @@ class POController extends Controller
             }
         })->sortByDesc('order_sl');
         $data = array_filter($getPurchase->toArray());
-        
+
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         return DataTables::of($data)
             ->addIndexColumn()
@@ -141,25 +143,25 @@ class POController extends Controller
                             <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
                             </center>
                             </a>
-                            
+
                             <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
                             <center>
                             <i class=\"las la-dollar-sign icon-action\"></i>
                             </center>
                             </a>";
                     }
-                    
+
                     $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
                         <center>
                         <i class=\"las la-eye icon-action\"></i>
                         </center>
                         </a>";
-                    
+
                     $action_buttons .= "</div>
                     </div>
                     </center>";
                 }
-            
+
                 return $action_buttons;
             })
             ->addColumn('hidden_action', function ($data){
@@ -170,7 +172,7 @@ class POController extends Controller
                     $editClass = '';
                     $editDisble = '';
                 }
-                
+
                 $return .= '<a href="'.url("merch/po/$data->po_id/edit").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  PO Edit</a>';
 
                 $costClass = 'disabled-color';
@@ -179,10 +181,10 @@ class POController extends Controller
                     $costClass = '';
                     $costDisble = '';
                 }
-                
+
                 $return .= '<a href="'.url("merch/purchase-order-costing/$data->po_id").'" class="dropdown-item btn btn-md iq-header popover-text '.$costClass.'"'.$costDisble.'><i class="las la-dollar-sign icon-action"></i> PO Costing</a>';
                 $return .= '<a href="'.url("merch/po-profile/$data->po_id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> PO View</a>';
-                    
+
                 return $return;
             })
             ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action', 'po_status', 'hidden_action'])
@@ -333,6 +335,7 @@ class POController extends Controller
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($input['po_no']);
             }
+
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Save.";
             DB::commit();
@@ -381,10 +384,10 @@ class POController extends Controller
                 toastr()->error("Order Not Found!");
                 return back();
             }
-            
+
             $getSize = size_by_id();
             $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($id);
-            
+
             $poSizeQty = collect($poSizeQty)->map(function($q)use($getSize){
                 $q->size_name = $getSize[$q->mr_product_size_id]->mr_product_pallete_name??'';
                 return $q;
@@ -392,7 +395,7 @@ class POController extends Controller
             // dd($getSize, $poSizeQty);
             $getSize = collect($getSize)->values();
             $poSizeKey = collect($poSizeQty)->keyBy('mr_product_size_id');
-            
+
             $totalPoValue = collect($poSizeQty)->sum('qty');
 
             $sizeValue = collect($poSizeQty)->pluck('qty', 'size_name');
@@ -514,7 +517,7 @@ class POController extends Controller
             MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
             // delete mr_po_bom_other_costing in po_id
             MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-            // oracle delete 
+            // oracle delete
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
             }
@@ -554,14 +557,14 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-                    // oracle delete 
+                    // oracle delete
                     if(config('app.env') != 'local'){
                         $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
                     }
                     // delete po
                     $purchaseOrder->delete();
                 }
-                
+
                 DB::commit();
                 $poIds = implode(',', array_column($getPurchase->toArray(), 'po_id'));
                 $this->logFileWrite("Purchase Order Deleted order id - ".$poIds. auth()->user()->id, $request->order_id);
@@ -586,7 +589,7 @@ class POController extends Controller
     public function sizeBreakdown(Request $request)
     {
         $input = $request->all();
-        
+
         try {
             $getPoList = PurchaseOrder::getPOListOrderIdWise($input['order_id']);
             $order = OrderEntry::orderInfoWithStyle($input['order_id']);
@@ -664,9 +667,9 @@ class POController extends Controller
                 $orderData->unit_name = $unit[$orderData->unit_id] ?? '';
                 $orderData->buyer_name = $buyer[$orderData->mr_buyer_b_id] ?? '';
             }
-            
+
             $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $orderData->mr_style_stl_id)->get();
-            
+
             //Size Breakdown
             $poSizeQty = collect(DB::table('mr_po_size_qty')->where('po_id', $id)->get());
             $product_size_ids = $poSizeQty->pluck('mr_product_size_id');
@@ -801,10 +804,10 @@ class POController extends Controller
                     }
                 }
             }
-            
+
             // insert new size
             if(isset($input['new_size_group'])){
-                for ($i=0; $i < count($input['new_size_group']); $i++) { 
+                for ($i=0; $i < count($input['new_size_group']); $i++) {
                     if((int)$input['new_size_qty'][$i] > 0){
                         DB::table('mr_po_size_qty')
                             ->insert([
@@ -844,10 +847,10 @@ class POController extends Controller
         return view("merch.po.activity-list", compact('unitList'));
     }
 
-    function activityList() 
+    function activityList()
     {
         $getBuyer = buyer_by_id();
-        
+
         $data = DB::table('activity_log as a')
             ->select('a.log_name', 'a.description as status', 'a.subject_id as po_id', 'a.causer_id', 'a.properties', 'a.created_at', 'p.mr_order_entry_order_id as order_id', 'p.po_no')
             ->where('a.log_name', 'po')
@@ -856,7 +859,7 @@ class POController extends Controller
             ->leftJoin('mr_purchase_order as p', 'p.po_id', 'a.subject_id')
             ->orderBy('a.id', 'desc')
             ->get();
-        
+
         $user = DB::table('users')->select('id', 'name')->get()->keyBy('id');
         $getOrder = DB::table('mr_order_entry')
                 ->select('order_id', 'order_code', 'mr_buyer_b_id', 'mr_style_stl_id')
@@ -902,7 +905,7 @@ class POController extends Controller
                 }else if($data->status == 'deleted'){
                     $a = 'Deleted PO Qty: '.$data->po_qty;
                 }
-                
+
                 return $a;
             })
             ->addColumn('user', function ($data) use ($user) {
@@ -923,7 +926,7 @@ class POController extends Controller
     //         $purchase_order = PurchaseOrder::with('order')->findOrFail($id);
     //         if($purchase_order)
     //         {
-                
+
     //             $purchase_order->update([
     //                 'sent_commercial' => 1,
     //                 'sent_date'       => date('Y-m-d'),

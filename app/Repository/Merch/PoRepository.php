@@ -165,6 +165,10 @@ class PoRepository implements PoInterface
                     }
                 }
             }
+<<<<<<< HEAD
+
+=======
+>>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
             DB::commit();
 
             $result['type'] = 'success';
@@ -210,7 +214,7 @@ class PoRepository implements PoInterface
     public function bomNcostStore($bomNcost)
     {
         $chunk = collect($bomNcost)->chunk(20);
-        foreach ($chunk as $key => $n) {        
+        foreach ($chunk as $key => $n) {
             DB::table('mr_po_bom_costing_booking')->insertOrIgnore(collect($n)->toArray());
         }
     }
@@ -277,6 +281,7 @@ class PoRepository implements PoInterface
                 ->table('order_po_info')
                 ->insert($poColor);
             }
+<<<<<<< HEAD
             // DB::connection('oracle')
             // ->table('order_po_info')
             // ->updateOrInsert(
@@ -286,6 +291,9 @@ class PoRepository implements PoInterface
             //     ],
             //     $poColor
             // );
+=======
+            
+>>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
             $getPo = DB::table('mr_purchase_order')
                 ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id as COLOR_ID', 'po_qty as QTY')
                 ->where('mr_order_entry_order_id', $po->order_id)
@@ -294,12 +302,15 @@ class PoRepository implements PoInterface
                 ->get();
 
             foreach ($getPo as $key => $value) {
-                $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
+                $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->COLOR_ID]->clr_name??''));
+                $value->COLOR_CODE = $colorCode;
+                // $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
                 $value->INPUTDT = date('Y-m-d');
                 $value->MBM_ORDER = $po->order_code;
                 $value = (array)$value;
-                DB::connection('oracle')
+                if(DB::connection('oracle')
                 ->table('order_color')
+<<<<<<< HEAD
                 ->insert($value);
                 // ->updateOrInsert(
                 //     [
@@ -310,6 +321,27 @@ class PoRepository implements PoInterface
                 //     ],
                 //     $value
                 // );
+=======
+                ->where(
+                    [
+                        'MBM_ORDER' => $value['MBM_ORDER'],
+                        'PO_CODE' => $value['PO_CODE']
+                    ])->exists()){
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->where(
+                        [
+                            'MBM_ORDER' => $value['MBM_ORDER'],
+                            'PO_CODE' => $value['PO_CODE']
+                        ])
+                    ->update($value);
+                }else{
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->insert($value);
+                }
+                
+>>>>>>> a53db7f77491cc8c1136a7ce19fa22355d95b4b4
             }
             return 'success';
         } catch (\Exception $e) {

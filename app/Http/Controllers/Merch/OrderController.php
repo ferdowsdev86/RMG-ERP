@@ -538,6 +538,7 @@ class OrderController extends Controller
                 $data['message'] = "Order Updated Successfully!";
             }
             // $data['message'] = "Order Updated Successfully!";
+      
             if(config('app.env') != 'local'){
                 $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
             }

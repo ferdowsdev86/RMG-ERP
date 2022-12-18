@@ -525,6 +525,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Buyer Wise Item
 	Route::resource('buyer_wise_item','BuyerWiseItemController');
+	Route::resource('zipper_standard_size','ZipperStandardSizeController');
+
 });
 
 

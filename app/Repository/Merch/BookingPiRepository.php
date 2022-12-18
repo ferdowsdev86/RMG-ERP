@@ -185,24 +185,28 @@ class BookingPiRepository
 
     public function getOrderCostingList($input)
     {
-        return DB::table('mr_order_bom_costing_booking AS c')
+
+        $query = DB::table('mr_order_bom_costing_booking AS c')
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->where('o.unit_id', $input['unit_id'])
+            //->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.mr_supplier_sup_id', $input['supplier_id'])
             ->where('c.booking_status','<>', 1)
             ->where('c.greige_booking_status','<>', 1)
-            ->whereNotIn('c.depends_on', [2,3])
-            ->orderBy('c.mr_material_category_mcat_id', 'asc')
-            ->get();
+            ->whereNotIn('c.depends_on', [2,3]);
+        if($input['buyer_id'] != '68'){
+            $query->where('o.unit_id', $input['unit_id']);
+        }
+
+        return $query->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
     }
 
     public function getOrderList($input)
     {
         $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
-        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no')
+        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no','s.stl_product_name')
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
         ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->where('o.unit_id', $input['unit_id'])
@@ -217,7 +221,7 @@ class BookingPiRepository
         $order_ids = collect($po_wise_orders)->pluck('order_id')->all();
 
         $orders = DB::table('mr_order_bom_costing_booking AS c')
-        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'order_costing' as booking_type"),'s.stl_no')
+        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name')
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
         ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->where('o.unit_id', $input['unit_id'])
@@ -242,9 +246,12 @@ class BookingPiRepository
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date','o.order_type',DB::raw("'order_costing' as booking_type"),'s.stl_no','s.stl_product_name')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->where('o.unit_id', $input['unit_id'])
+            // ->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.booking_status','<>', 1);
+        if($input['buyer_id'] != '68'){
+            $queryOrders->where('o.unit_id', $input['unit_id']);
+        }
         if(is_array($input['supplier_id'])){
             $queryOrders->whereIn('c.mr_supplier_sup_id', $input['supplier_id']);
         }else{
@@ -257,10 +264,13 @@ class BookingPiRepository
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no','s.stl_product_name')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->where('o.unit_id', $input['unit_id'])
+            //->where('o.unit_id', $input['unit_id'])
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.booking_status','<>', 1)
             ->whereNull('c.ord_bom_id');
+        if($input['buyer_id'] != '68'){
+            $queryPo->where('o.unit_id', $input['unit_id']);
+        }
         if(is_array($input['supplier_id'])){
             $queryPo->whereIn('c.mr_supplier_sup_id', $input['supplier_id']);
         }else{

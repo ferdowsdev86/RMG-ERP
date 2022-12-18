@@ -846,7 +846,7 @@ export default {
                             if (texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0]) {
                                 s.remarks = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].remarks;
                                 tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
-                                tex.brand = parseInt(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand);
+                                tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
                                 let len = parseInt(tex.length);
                                 let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
                                 tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;

@@ -148,14 +148,14 @@
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title=""
-                                                            data-original-title="Requied Quantity" class="number fwb">
+                                                            data-original-title="Required Quantity" class="number fwb">
                                                             {{ orderDeta.orderBom.precost_req_qty }}
                                                         </a>
                                                     </td>
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title=""
-                                                            data-original-title="Requied Value" class="number fwb">
+                                                            data-original-title="Required Value" class="number fwb">
                                                             {{ orderDeta.orderBom.precost_value }}
                                                         </a>
                                                     </td>
@@ -930,13 +930,15 @@ export default {
                         Object.values(details.orderDetails).forEach(function callback(val, index) {
                             if (val.orderBom.depends_on == '3') {
                                 Object.values(val.orderPo).forEach((oval) => {
-                                    oval.poSize = JSON.parse(JSON.stringify(response.data));
-
+                                    oval.po_id = JSON.parse(JSON.stringify(response.data.sample_id));
+                                    oval.poSize = JSON.parse(JSON.stringify(response.data.poSize));
                                 });
                                 self.changeGarmentQty(index, val.orderPo, val.orderBom.garments_qty, val);
+                                self.changeMultiConsumption(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.unit_consumption, val);
+                                self.changeMultiPrice(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_price, val);
+                                self.changeMultiQty(index, val.orderPo, val.orderPo[0].poSize, val.orderBom.total_booking_price, val);
                             } else {
-
-                                val.poSize = JSON.parse(JSON.stringify(response.data));
+                                val.poSize = JSON.parse(JSON.stringify(response.data.poSize));
                                 self.changeGarmentQty(index, val.poSize, val.orderBom.garments_qty, val);
 
                             }

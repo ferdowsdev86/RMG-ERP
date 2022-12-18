@@ -556,11 +556,11 @@ class POController extends Controller
                     // delete mr_po_operation_n_cost in po_id
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
-                    if(config('app.env') != 'local'){
-                        MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-                    }
+                    MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
                     // oracle delete
-                    $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+                    if(config('app.env') != 'local'){
+                        $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
+                    }
                     // delete po
                     $purchaseOrder->delete();
                 }
@@ -827,7 +827,6 @@ class POController extends Controller
                     $this->poService->poOrcStore($poNo, $getPo->order->order_code);
                 }
             }
-
 
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Update.";

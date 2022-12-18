@@ -66,10 +66,12 @@ class StyleService
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
             // style techpack
-           $this->styleMultiTechpack($request->techpack, $stlId);
+            $this->styleMultiTechpack($request->techpack, $stlId);
 
-           // oracle data inset
-           $this->styleOrcStore($stlId);
+            // oracle data inset
+            if(config('app.env') != 'local'){
+                $this->styleOrcStore($stlId);
+            }
 
             DB::commit();
 

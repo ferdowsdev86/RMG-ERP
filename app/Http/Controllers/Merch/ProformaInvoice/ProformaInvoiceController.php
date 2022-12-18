@@ -23,7 +23,7 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\MrPiItemUnitPrice;
-use DB, ACL, DataTables, Form, stdClass;
+use DB, ACL, DataTables, Form, stdClass, Str;
 use App\Models\Merch\OrderOperationNCost;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Merch\OrderBomOtherCosting;
@@ -191,7 +191,8 @@ class ProformaInvoiceController extends Controller
                     return "<a href=" . url('merch/order_po_booking/booking_report/' . $data->booking_no) . ">".$data->booking_no."</a>";
                 })
 				->addColumn('supplier', function($data)use($supplier){
-					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
+					$sup = $supplier[$data->mr_supplier_sup_id]->sup_name??'';
+					return Str::limit($sup, 20);
 				})
 				->editColumn('total_pi_value', function($data){
 					return number_format((float)$data->total_pi_value, 2, '.', '');

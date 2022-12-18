@@ -51,6 +51,7 @@
                                 <th scope="col">Mode Of Shipment</th>
                                 <th scope="col">Invoice&nbsp;#</th>
                                 <th scope="col">Style&nbsp;#</th>
+                                <th scope="col">Description</th>
                                 <th scope="col">Order&nbsp;#</th>
                                 <th scope="col">Country</th>
                                 <th scope="col">Color&nbsp;#</th>
@@ -64,14 +65,12 @@
                                 <th scope="col">Unit price</th>
                                 <th scope="col">Total Amount</th>
                                 <th scope="col">Remarks</th>
-
-
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-if="Object.values(challan_data).length == 0">
 
-                                <td colspan="22">No Data Found!</td>
+                                <td colspan="23">No Data Found!</td>
 
                             </tr>
 
@@ -80,9 +79,8 @@
                                     <tr>
                                         <th scope="row">{{ ck + 1 }}</th>
                                         <td style="white-space: nowrap;">
-                                            {{
-                                                    cd.challan_date
-                                            }}</td>
+                                            {{ cd.challan_date }}
+                                        </td>
                                         <td>{{ cd.challan_no }}</td>
                                         <td>{{ cd.vehicle_no }}</td>
                                         <td>{{ cd.lock_no }}</td>
@@ -103,11 +101,8 @@
                                         <td></td>
                                         <td></td>
                                         <td></td>
+                                        <td></td>
                                     </tr>
-
-
-
-
                                 </template>
                                 <template v-else>
                                     <template v-for="(ch_d, ch_k) in cd.child_data">
@@ -116,9 +111,8 @@
                                             <th :rowspan="cd.no_of_data" scope="row">{{ ck + 1 }}
                                             </th>
                                             <td :rowspan="cd.no_of_data" style="white-space: nowrap;">
-                                                {{
-                                                        cd.challan_date
-                                                }} </td>
+                                                {{ cd.challan_date }}
+                                            </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.challan_no }} </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.vehicle_no }} </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.lock_no }} </td>
@@ -127,6 +121,7 @@
 
                                             <td> {{ ch_d.invoice }} </td>
                                             <td> {{ ch_d.stl_no }} </td>
+                                            <td> {{ ch_d.stl_description }} </td>
                                             <td> {{ ch_d.order_code }} </td>
                                             <td> {{ ch_d.cnt_name }} </td>
                                             <td> {{ ch_d.clr_name }} </td>
@@ -148,6 +143,7 @@
                                         <tr v-else>
                                             <td> {{ ch_d.invoice }} </td>
                                             <td> {{ ch_d.stl_no }} </td>
+                                            <td> {{ ch_d.stl_description }} </td>
                                             <td> {{ ch_d.order_code }} </td>
                                             <td> {{ ch_d.cnt_name }} </td>
                                             <td> {{ ch_d.clr_name }} </td>

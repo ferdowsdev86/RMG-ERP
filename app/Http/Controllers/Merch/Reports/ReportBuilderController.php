@@ -77,7 +77,6 @@ class ReportBuilderController extends Controller
                 $data['orders'] = $this->order_list((int) $request->buyer, null);
                 $data['templates'] = $this->template_list((int) $request->buyer, 2);
             }
-
             return response()->json($data);
         }
     }
@@ -642,8 +641,8 @@ class ReportBuilderController extends Controller
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
-        
-        
+
+
         if (isset($input['brand']) && count($input['brand']) > 0) {
             $brand = $input['brand'];
         }
@@ -753,12 +752,12 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
-        
+
         // dd($erpOrders);
 
         $order_ids = collect($erpOrders)->pluck('order_id');
 
-    
+
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
         ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
         ->orderBy('a.amend_no', 'desc')
@@ -1196,11 +1195,11 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.mon', 'desc')
                 ->get())->all();
         $orderId = collect($monthlyOrder)->pluck('order_id');
-        
+
 
         $oracleOrders = collect($MonthlyOracleOrders)->whereNull('erp_id')->all(); // collect oracle orders onle
 
-        
+
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
 
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
@@ -1268,10 +1267,10 @@ class ReportBuilderController extends Controller
             ->whereIn('mbm_order', $mbmorderId)
             ->get()->groupBy('mbm_order');
 
-            
+
 
         $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
-        
+
         if (isset($input['po_no']) && $input['po_no'] != '') {
             $poList = collect($poList)->map(function ($q) use ($input) {
                 if (collect($q)->contains('po_no', $input['po_no'])) {
@@ -1547,9 +1546,9 @@ class ReportBuilderController extends Controller
                     }
                 }
             }
-            
+
             $button = '<a class="order-new dropdown-item btn btn-md iq-header popover-text" data-type="Order View" id="order-view-' . $q->order_id . '" data-orderid="' . $q->order_id . '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
-            
+
 
             $button .= '<a href="'.url("merch/order-costing/$q->order_id").'" target="_blank" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Order Costing</a>';
 
@@ -1881,7 +1880,7 @@ class ReportBuilderController extends Controller
                     // $bId = $q[$x]->b_id??$bryShortCode[$bkey];
                     $obId = $bryShortCode[$bkey]??'';
                     $bId = $q[$x]->b_id??$obId;
-                    
+
                     if(count($orders) > 0){
                         $ordQty = (collect($orders)->where('monthyear', $x)->sum('order_qty') ?? 0);
                         $ordSah = round(collect($orders)->where('monthyear', $x)->sum('order_sah') ?? 0);

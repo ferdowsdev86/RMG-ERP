@@ -47,7 +47,7 @@ class StyleService
 
             // style multi image create
             $this->styleMultiImage($request->style_img_multi, $stlId);
-            // style color 
+            // style color
             $this->styleColor($request->color_id, $stlId);
             // t&a create
             $this->styleRepository->tnaBomStore($stlId);
@@ -296,10 +296,10 @@ class StyleService
                     ]);
                 }
             }
-        }    
+        }
     }
 
-    
+
 
     public function syncCostingTemplate($templateId, $stlId)
     {
@@ -404,7 +404,7 @@ class StyleService
             }else{
                 $filename = uniqid() . '.' . $file->getClientOriginalExtension();
             }
-            
+
         }
 
         $directory = $dir . date("Y") . '/' . date("m") . '/';
@@ -726,21 +726,21 @@ class StyleService
                             "file" => $techpackStore,
                         ];
                     }
-                    
+
                 }
 
                 if (count($ins) > 0) {
                     $this->styleRepository->stlTechPackStore($ins);
-                }               
+                }
             // return $ins;
-            
-        } 
+
+        }
     }
 
     public function styleWiseOrderCostingUpdate($stlId)
     {
         $orderIds = $this->orderRepository->styleIdWisePendingOrderId($stlId);
-        
+
         if(count($orderIds) == 0){
             return 'no order';
         }
@@ -751,7 +751,7 @@ class StyleService
         if(count($orderIds) == 0){
             return 'no order';
         }
-        
+
         /*this order costing update*/
         // delete mr_order_bom_costing_booking
         DB::table('mr_order_bom_costing_booking')
@@ -875,45 +875,57 @@ class StyleService
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
                 // ->where('a.stl_id', $stlId)
+                ->orderBy('a.stl_id','asc')
                 ->get();
+            // dd(collect($getStyle)->pluck('ERP_ID')->all());
+
             $getStyle = collect($getStyle)->map(function($q){
                 $q->PRODUCT_ID = str_pad(($q->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
                 return $q;
             });
+
+            $getStyles = collect($getStyle)->chunk(20);
 
             $oracleStyle = DB::connection('oracle')
                 ->table('style_information')
                 ->whereNotNull('erp_id')
                 ->get()
                 ->keyBy('erp_id');
+            // dd(collect($getStyle)->whereNotIn('ERP_ID',collect($oracleStyle)->pluck('erp_id')->all())->all());
             // dd($oracleStyle);
             $newStyle = [];
-            foreach ($getStyle as $key => $style) {
-                if(!isset($oracleStyle[$style->ERP_ID])){
-                    $newStyle[] = $style;
+            $updated = [];
+            $created = [];
+            foreach ($getStyles as $getStyle) {
 
-                    $styleInfo = DB::connection('oracle')
-                    ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+                foreach ($getStyle as $key => $style) {
 
-                    $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
-                    $style->AUTO_CODE = date('y').$autoCode;
-                    $style = (array)$style;
-                    // dd($style);
-                    DB::connection('oracle')
-                        ->table('style_information')
-                        ->updateOrInsert(
-                            [
-                                'ERP_ID' => $style['ERP_ID']
-                            ],
-                            $style
-                        );
+                        $newStyle[] = $style;
+
+                        $styleInfo = DB::connection('oracle')
+                        ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+
+                        $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
+                        $style->AUTO_CODE = date('y').$autoCode;
+                        $style = (array)$style;
+                        // dd($style);
+
+                        if(!isset($oracleStyle[$style['ERP_ID']])){
+                            DB::connection('oracle')
+                                ->table('style_information')
+                                ->insert($style);
+                            $created[] = $style['ERP_ID'];
+                        }
+                        // else{
+                        //     $updated[] = $style['ERP_ID'];
+                        // }
                 }
             }
-            // dd($newStyle);
+            // dd($updated,$created);
             return "success";
         } catch (\Exception $e) {
             // DB::table('error')->
-            DB::table('error')->insert(['msg'=> 'Oracle Style Create/Update issue '.$stlId.' '.$e->getMessage()]);
+            DB::table('error')->insert(['msg'=> 'Oracle Style Create/Update issue '.$e->getMessage()]);
             return $e->getMessage();
         }
     }

@@ -255,6 +255,7 @@ class BookingPiService
             $input = json_decode($request->inputs);
             $item_names = ['Zipper','Hidden Zipper','Thread'];
             $itemDetail = $input->pi_details;
+            $total_bk_qty = 0;
             $total_pi_qty = 0;
             $total_pi_value = 0;
             $item_name = $itemDetail->item_name;
@@ -262,11 +263,14 @@ class BookingPiService
             foreach ($itemDetail->orderDetails as $pi_data) {
                 if(in_array($item_name,$item_names)){
                     $total_pi_qty += $pi_data->orderBom->total_pi_qty??0;
+                    $total_bk_qty += $pi_data->orderBom->total_booking_qty??0;
                 }else{
                     $total_pi_qty += $pi_data->orderBom->pi_qty??0;
                 }
                 $total_pi_value += $pi_data->orderBom->total_pi_value??0;
             }
+
+            // dd($total_bk_qty,$total_pi_qty);
 
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","hs_code","remarks",
@@ -288,7 +292,8 @@ class BookingPiService
 
             if($pi_master_id)
             {
-                DB::table('mr_booking_masters as bm')->where('id',$input->booking_master->id)->update(['status'=>1]);
+                $pi_status = $total_bk_qty <= $total_pi_qty ? 1 : 2;
+                DB::table('mr_booking_masters as bm')->where('id',$input->booking_master->id)->update(['status'=>1,'pi_status'=>$pi_status]);
             }
 
 
@@ -718,12 +723,14 @@ class BookingPiService
 
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
+            $total_bk_qty = 0.00;
             // foreach ($input->data as $bookData) {
             //     foreach ($bookData->orderDetails as $details) {
-            //         $total_pi_qty += $details->total_pi_req_qty??0;
-            //         $total_pi_value += $details->total_req_value??0;
+            //         $total_bk_qty += $details->total_booking_require_qty??0;
             //     }
             // }
+
+
 
             $pi_master = collect($input)->only([
                 "pi_no","ship_mode","pi_date","pi_category","remarks",
@@ -765,6 +772,7 @@ class BookingPiService
 
                     $bookingdetail = $bookItemdetails->orderBom;
                     $total_pi_qty += $bookingdetail->booking_qty;
+                    $total_bk_qty += $bookingdetail->total_booking_require_qty;
                     $total_pi_value += $bookingdetail->booking_value;
                     $pi_details_id = DB::table('cm_pi_details')->insertGetId([
                         'pi_id'=>$pi_master_id,
@@ -871,6 +879,10 @@ class BookingPiService
             }
 
             DB::table('cm_pi_master')->where('id', $pi_master_id)->update(["total_pi_qty" => $total_pi_qty, "total_pi_value" => $total_pi_value]);
+            $pi_status = $total_bk_qty <= $total_pi_qty ? 1 : 2;
+
+            $master = DB::table('mr_booking_masters')->where('mr_booking_id',$input->booking_master->mr_booking_id)->update(['status'=>1,'pi_status'=>$pi_status]);
+
 
             DB::commit();
             $data['type'] = 'success';
@@ -1622,7 +1634,7 @@ class BookingPiService
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
-                        
+
                         $bd_data->total_book_max_req_qty =  collect($bd_data->orderPo)->sum('booking_max_qty');
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
@@ -1652,7 +1664,7 @@ class BookingPiService
 
                 return $b;
             });
-            
+
             $summary = [
                 'item' => collect($bookItems)->first(),
                 'item_key'=> array_key_first(collect($bookItems)->all()),
@@ -1674,7 +1686,6 @@ class BookingPiService
 
         return $data;
     }
-
 
     public function poSizeGroupWiseEdit($poSizeData,$booking_details,$bd,$size_measurements,$b,$booking_supplier_id, $byrItems, $clrId = null)
     {
@@ -1757,9 +1768,9 @@ class BookingPiService
                 $ps->req_qty = number_format((float)($ps->unit_consumption * $ps->qty) / 144, 2, '.', '');
             }
             if(isset($byrItems[$bd->mr_cat_item_id])){
-                
+
                 $qtySeq = json_decode($byrItems[$bd->mr_cat_item_id]->qty_seg);
-                
+
                 foreach ($qtySeq as $key => $value) {
                     $toQty = $value->to_qty != null?$value->to_qty:100000;
                     if ( in_array((float)$ps->req_qty, range((float)$value->form_qty,(float)$toQty)) ) {
@@ -1785,4 +1796,6 @@ class BookingPiService
             return $ps;
         })->sortBy('size_name')->values();
     }
+
+
 }

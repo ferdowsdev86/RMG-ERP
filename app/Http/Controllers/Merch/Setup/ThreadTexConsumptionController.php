@@ -1,0 +1,376 @@
+<?php
+
+namespace App\Http\Controllers\Merch\Setup;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Merch\ThreadTexConsumptionMaster;
+use App\Models\Merch\ThreadTexConsumptionChild;
+use App\Models\Merch\MrThreadBrand;
+use DB, Validator;
+
+
+class ThreadTexConsumptionController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $data['colors'] = material_color_by_id();
+        $data['shades'] = thread_shade_by_id();
+        $data['tex_list'] = thread_tex_by_id();
+        $data['thread_brands'] = MrThreadBrand::get();
+        $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
+        $data['items'] = $data['items']->groupBy('clr_id');
+
+        $items = [];
+        foreach ($data['items'] as $key => $value) {
+
+            $numItems = count($value);
+            $i = 0;
+            $shade_name = '';
+
+            foreach ($value as $shade) {
+                $shade_name .= $data['shades'][$shade->shade_id]->shade_name ?? '---';
+                if (++$i != $numItems) {
+                    $shade_name .= ',';
+                }
+            }
+            $items[] = [
+                'clr_id' => $key ?? null,
+                'clr_name' => $data['colors'][$key]->clr_name ?? null,
+                'shade_name' => $shade_name
+            ];
+        }
+        $data['items'] =  $items;
+
+        return view("merch.setup.thread_tex_consumption", compact("data"));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $data["status"] = false;
+
+        $validator = Validator::make(
+            $request->all(),
+            [
+                "clr_id" => "required",
+                // "shade_id" => "required|unique:thread_tex_consumption_master,shade_id," . null . ",id,clr_id," . $request->clr_id,
+
+            ]
+            // , [
+            //     'shade_id.unique' => 'Color & Shade must be Unique',
+            // ]
+        );
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+        DB::beginTransaction();
+        try {
+            $shade_ids = [];
+            // commons
+            foreach ($request->commons as $common) {
+
+                $thread_tex_consumption_master = new ThreadTexConsumptionMaster();
+                $thread_tex_consumption_master->clr_id = $request->clr_id;
+                $thread_tex_consumption_master->shade_id = $common['shade_id'] ?? null;
+                $thread_tex_consumption_master->remarks = $common['remarks'] ?? null;
+                $thread_tex_consumption_master->type = 1;
+                $thread_tex_consumption_master->created_by = auth()->user()->id;
+                $thread_tex_consumption_master->save();
+
+                foreach ($common['tex_and_consumptions'] as $t_a_c) {
+                    $thread_tex_consumption_child = new ThreadTexConsumptionChild();
+                    $thread_tex_consumption_child->t_t_c_master_id = $thread_tex_consumption_master->id;
+                    $thread_tex_consumption_child->tex_id = $t_a_c['tex_id'] ?? null;
+                    $thread_tex_consumption_child->brand_id = $t_a_c['thread_brand_id'] ?? null;
+                    $thread_tex_consumption_child->consumption = $t_a_c['consumption'] ?? null;
+                    $thread_tex_consumption_child->save();
+                }
+                $shade_ids[] = $common['shade_id'] ?? null;
+            }
+
+            // additional
+            foreach ($request->additional as $additional) {
+
+                $thread_tex_consumption_master = new ThreadTexConsumptionMaster();
+                $thread_tex_consumption_master->clr_id = $request->clr_id;
+                $thread_tex_consumption_master->shade_id = $additional['shade_id'] ?? null;
+                $thread_tex_consumption_master->remarks = $additional['remarks'] ?? null;
+                $thread_tex_consumption_master->type = 2;
+                $thread_tex_consumption_master->created_by = auth()->user()->id;
+                $thread_tex_consumption_master->save();
+
+                foreach ($additional['tex_and_consumptions'] as $t_a_c) {
+                    $thread_tex_consumption_child = new ThreadTexConsumptionChild();
+                    $thread_tex_consumption_child->t_t_c_master_id = $thread_tex_consumption_master->id;
+                    $thread_tex_consumption_child->tex_id = $t_a_c['tex_id'] ?? null;
+                    $thread_tex_consumption_child->brand_id = $t_a_c['thread_brand_id'] ?? null;
+                    $thread_tex_consumption_child->consumption = $t_a_c['consumption'] ?? null;
+                    $thread_tex_consumption_child->save();
+                }
+                $shade_ids[] = $additional['shade_id'] ?? null;
+            }
+
+            $return_data = (object)[];
+            $return_data->clr_name = material_color_by_id()[$request->clr_id]->clr_name ?? null;
+            $return_data->clr_id = $request->clr_id ?? null;
+
+            $numItems = count($shade_ids);
+            $i = 0;
+            $shade_name = '';
+            $shades = thread_shade_by_id();
+
+            foreach ($shade_ids as $shade) {
+                $shade_name .= $shades[$shade]->shade_name  ?? '---';
+                if (++$i != $numItems) {
+                    $shade_name .= ',';
+                }
+            }
+            $return_data->shade_name = $shade_name  ?? null;
+
+
+            $data["status"] = true;
+            $data["message"] = "Data Saved Successfully";
+            $data["value"] = $return_data;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+
+        $data["status"] = false;
+        try {
+            $thread_tex_consumption_master = ThreadTexConsumptionMaster::with('tex_and_consumptions')->where('clr_id', $id)->get();
+            collect($thread_tex_consumption_master)->map(function ($q) {
+                collect($q->tex_and_consumptions)->map(function ($r) {
+                    $r->thread_brand_id =  (int)$r->brand_id;
+                    return $r;
+                });
+                return $q;
+            });
+            $data['commons'] = $thread_tex_consumption_master->where('type', 1);
+            $data['additional'] = $thread_tex_consumption_master->where('type', 2);
+
+            $data["status"] = true;
+        } catch (\Throwable $th) {
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        $data["status"] = false;
+
+        $validator = Validator::make($request->all(), [
+            "clr_id" => "required|unique:thread_tex_consumption_master,clr_id," . $request->prev_clr_id . ",clr_id",
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+        DB::beginTransaction();
+        try {
+
+            $thread_tex_consumption_master_ids = ThreadTexConsumptionMaster::where('clr_id', $request->prev_clr_id)->pluck('id');
+            $new_thread_tex_consumption_master_ids = [];
+
+            $thread_tex_consumption_child_ids = ThreadTexConsumptionChild::whereIn('t_t_c_master_id', $thread_tex_consumption_master_ids)->pluck('id');
+            $new_thread_tex_consumption_child_ids = [];
+
+            $shade_ids = [];
+            foreach ($request->commons as $common) {
+
+                $new_thread_tex_consumption_master_ids[] = $common['id'] ?? null;
+
+                $thread_tex_consumption_master = ThreadTexConsumptionMaster::updateOrCreate(
+                    ['id' => $common['id'] ?? null],
+                    [
+                        'clr_id' => $request->clr_id,
+                        'shade_id' => $common['shade_id'] ?? null,
+                        'remarks' => $common['remarks'] ?? null,
+                        'type' => 1,
+                        'updated_by' => auth()->user()->id,
+                    ]
+                );
+
+
+                foreach ($common['tex_and_consumptions'] as $t_a_c) {
+                    $new_thread_tex_consumption_child_ids[] = $t_a_c['id'] ?? null;
+
+                    $thread_tex_consumption_child =  ThreadTexConsumptionChild::updateOrCreate(
+                        ['id' => $t_a_c['id'] ?? null],
+                        [
+                            't_t_c_master_id' => $thread_tex_consumption_master->id,
+                            'tex_id' => $t_a_c['tex_id'] ?? null,
+                            'brand_id' => $t_a_c['thread_brand_id'] ?? null,
+                            'consumption' => $t_a_c['consumption'] ?? null,
+                        ]
+                    );
+                }
+                $shade_ids[] = $common['shade_id'] ?? null;
+            }
+
+            // additional
+            foreach ($request->additional as $additional) {
+                $new_thread_tex_consumption_master_ids[] = $additional['id'] ?? null;
+
+                $thread_tex_consumption_master = ThreadTexConsumptionMaster::updateOrCreate(
+                    ['id' => $additional['id'] ?? null],
+                    [
+                        'clr_id' => $request->clr_id,
+                        'shade_id' => $additional['shade_id'] ?? null,
+                        'remarks' => $additional['remarks'] ?? null,
+                        'type' => 2,
+                        'updated_by' => auth()->user()->id,
+                    ]
+                );
+
+
+
+                foreach ($additional['tex_and_consumptions'] as $t_a_c) {
+                    $new_thread_tex_consumption_child_ids[] = $t_a_c['id'] ?? null;
+
+                    $thread_tex_consumption_child =  ThreadTexConsumptionChild::updateOrCreate(
+                        ['id' => $t_a_c['id'] ?? null],
+                        [
+                            't_t_c_master_id' => $thread_tex_consumption_master->id,
+                            'tex_id' => $t_a_c['tex_id'] ?? null,
+                            'brand_id' => $t_a_c['thread_brand_id'] ?? null,
+                            'consumption' => $t_a_c['consumption'] ?? null,
+                        ]
+                    );
+                }
+                $shade_ids[] = $additional['shade_id'] ?? null;
+            }
+
+            $removed_thread_tex_consumption_master_ids = array_diff($thread_tex_consumption_master_ids->toArray(), $new_thread_tex_consumption_master_ids);
+            ThreadTexConsumptionMaster::whereIn('id', $removed_thread_tex_consumption_master_ids)->delete();
+
+            $removed_thread_tex_consumption_child_ids = array_diff($thread_tex_consumption_child_ids->toArray(), $new_thread_tex_consumption_child_ids);
+            ThreadTexConsumptionChild::whereIn('id', $removed_thread_tex_consumption_child_ids)->delete();
+
+            $return_data = (object)[];
+            $return_data->clr_name = material_color_by_id()[$request->clr_id]->clr_name ?? null;
+            $return_data->clr_id = $request->clr_id ?? null;
+
+            $numItems = count($shade_ids);
+            $i = 0;
+            $shade_name = '';
+            $shades = thread_shade_by_id();
+
+            foreach ($shade_ids as $shade) {
+                $shade_name .= $shades[$shade]->shade_name  ?? '---';
+                if (++$i != $numItems) {
+                    $shade_name .= ',';
+                }
+            }
+            $return_data->shade_name = $shade_name  ?? null;
+
+            $data["status"] = true;
+            $data["message"] = "Data Update Successfully";
+            $data["value"] = $return_data;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $data["type"] = "error";
+        try {
+            $thread_tex_consumption_master_ids = ThreadTexConsumptionMaster::where('clr_id', $id)->pluck('id');
+
+
+            ThreadTexConsumptionChild::whereIn('t_t_c_master_id', $thread_tex_consumption_master_ids)->delete();
+            ThreadTexConsumptionMaster::whereIn('id', $thread_tex_consumption_master_ids)->delete();
+
+
+            $data["type"] = "success";
+            $data["message"] = "Successfully Deleted";
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function checkColorExistence($clr_id)
+    {
+        $data["status"] = false;
+        try {
+            $thread_tex_consumption_master =  ThreadTexConsumptionMaster::where('clr_id', $clr_id)->exists();
+
+            $data["status"] = $thread_tex_consumption_master;
+            if ($thread_tex_consumption_master) {
+                $data["message"] = 'Color already exist. please edit';
+            }
+        } catch (\Throwable $th) {
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+}

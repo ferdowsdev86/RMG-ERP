@@ -22,6 +22,7 @@ Vue.component('buyer-notify-contact', require('./../components/Merch/setup/Buyer
 Vue.component('ord-booking-create', require('./../components/Merch/booking/Create.vue').default);
 Vue.component('ord-assort-booking', require('./../components/Merch/booking/AssortCreate.vue').default);
 Vue.component('ord-booking-edit', require('./../components/Merch/booking/Edit.vue').default);
+Vue.component('partial-booking', require('./../components/Merch/booking/PartialBooking.vue').default);
 
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);
 Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierShade.vue').default);
@@ -30,6 +31,7 @@ Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue')
 Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.vue').default);
 Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
 Vue.component('zipper_standard_size', require('./../components/Merch/setup/ZipperStandardSize.vue').default);
+Vue.component('thread_tex_consumption', require('./../components/Merch/setup/ThreadTexConsumption.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);

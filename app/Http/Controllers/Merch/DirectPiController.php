@@ -85,6 +85,7 @@ class DirectPiController extends Controller
                 "mr_supplier_sup_id" => $request->supplier_id,
                 "booking_master_id" => 0,
                 "pi_type" => 1,
+                "status" => 1,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id
             ]);

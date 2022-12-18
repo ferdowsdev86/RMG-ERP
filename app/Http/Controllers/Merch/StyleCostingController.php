@@ -181,7 +181,7 @@ class StyleCostingController extends Controller
             $summary['common_ho_cost'] = number_format((float)($otherCosting->common_ho_cost??0), 4, '.', '');
             $summary['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
             $to_summary['net_fob'] = number_format((float)($otherCosting->net_fob??0), 4, '.', '');
-            $to_summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 4, '.', '');
+            $to_summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 2, '.', '');
             $to_summary['buyer_fob'] = number_format((float)($otherCosting->buyer_fob??0), 4, '.', '');
             $to_summary['total_fob'] = $to_summary['agent_fob'];
             
@@ -310,7 +310,7 @@ class StyleCostingController extends Controller
             $summary['common_ho_cost'] = number_format((float)($otherCosting->common_ho_cost??0), 4, '.', '');
             $summary['tc_cost'] = number_format((float)($otherCosting->tc_cost??0), 4, '.', '');
             $to_summary['net_fob'] = number_format((float)($otherCosting->net_fob??0), 4, '.', '');
-            $to_summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 4, '.', '');
+            $to_summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 2, '.', '');
             $to_summary['buyer_fob'] = number_format((float)($otherCosting->buyer_fob??0), 4, '.', '');
             $to_summary['total_fob'] = $to_summary['agent_fob'];
             

@@ -277,15 +277,7 @@ class PoRepository implements PoInterface
                 ->table('order_po_info')
                 ->insert($poColor);
             }
-            // DB::connection('oracle')
-            // ->table('order_po_info')
-            // ->updateOrInsert(
-            //     [
-            //         'MBM_ORDER' => $po->order_code,
-            //         'PO_CODE' => $po->po_code
-            //     ],
-            //     $poColor
-            // );
+            
             $getPo = DB::table('mr_purchase_order')
                 ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id as COLOR_ID', 'po_qty as QTY')
                 ->where('mr_order_entry_order_id', $po->order_id)
@@ -294,22 +286,33 @@ class PoRepository implements PoInterface
                 ->get();
 
             foreach ($getPo as $key => $value) {
-                $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
+                $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->COLOR_ID]->clr_name??''));
+                $value->COLOR_CODE = $colorCode;
+                // $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
                 $value->INPUTDT = date('Y-m-d');
                 $value->MBM_ORDER = $po->order_code;
                 $value = (array)$value;
-                DB::connection('oracle')
+                if(DB::connection('oracle')
                 ->table('order_color')
-                ->insert($value);
-                // ->updateOrInsert(
-                //     [
-                //         'MBM_ORDER' => $value['MBM_ORDER'],
-                //         'PO_CODE' => $value['PO_CODE'],
-                //         'COLOR_CODE' => $value['COLOR_CODE'],
-                //         'QTY' => $value['QTY'],
-                //     ],
-                //     $value
-                // );
+                ->where(
+                    [
+                        'MBM_ORDER' => $value['MBM_ORDER'],
+                        'PO_CODE' => $value['PO_CODE']
+                    ])->exists()){
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->where(
+                        [
+                            'MBM_ORDER' => $value['MBM_ORDER'],
+                            'PO_CODE' => $value['PO_CODE']
+                        ])
+                    ->update($value);
+                }else{
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->insert($value);
+                }
+                
             }
             return 'success';
         } catch (\Exception $e) {

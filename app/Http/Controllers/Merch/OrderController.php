@@ -1454,22 +1454,26 @@ class OrderController extends Controller
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
                 ->where('order_qty', '>', 0)
                 ->get();
-
+            // dd($getOrder);
             $getOrcOrder = DB::connection('oracle')
                     ->table('mbm_order')
                     ->whereNotNull('erp_id')
                     ->get()
                     ->keyBy('erp_id');
             $d = [];
+            $ins = 0;
+            $up = 0;
             foreach ($getOrder as $key => $order) {
                 if(!isset($getOrcOrder[$order->ERP_ID])){
                     $stlId = $order->stl_id;
+                    
                     $getOrcSty = DB::connection('oracle')
                         ->table('style_information')
                         ->where('ERP_ID', $stlId)
                         ->first();
                     
                     if($getOrcSty != null){
+                        // $d[] = $order;
                         $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
                         $order->YR = date('y', strtotime($order->YR.'-01-01'));
                         $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
@@ -1480,20 +1484,25 @@ class OrderController extends Controller
                         $order->AUTO_CODE = $getOrcSty->auto_code;
                         unset($order->stl_id);
                         $order = (array)$order;
-                        DB::connection('oracle')
+                        if(DB::connection('oracle')
                         ->table('mbm_order')
-                        ->updateOrInsert(
-                            [
-                                'ERP_ID' => $order['ERP_ID']
-                            ],
-                            $order
-                        );
+                        ->where('ERP_ID',$order['ERP_ID'])->exists())
+                        {
+                            $up++;
+                            $erp_data = DB::connection('oracle')
+                            ->table('mbm_order')
+                            ->where('ERP_ID',$order['ERP_ID'])->update($order);
+                        }else{
+                            $ins++;
+                            $erp_data = DB::connection('oracle')
+                            ->table('mbm_order')->insert($order);
+                        }
+                        
                     }else{
                         // $d[] = $order->ERP_ID;
                     }
                 }
             }
-            // dd($d);
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());

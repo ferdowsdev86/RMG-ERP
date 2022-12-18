@@ -1507,7 +1507,7 @@ class PoService
                 ->groupBy(['MBM_ORDER', 'PO_CODE'])
                 ->get();
             $getPo = DB::table('mr_purchase_order')
-                ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id as COLOR_ID', 'po_qty as QTY')
+                ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), DB::raw("CONCAT(clr_id,'-',po_id) as COLOR_ID"), 'po_qty as QTY', 'clr_id')
                 ->where('po_no', $poNo)
                 ->get();
             // dd($getPoMaster);
@@ -1521,6 +1521,7 @@ class PoService
                 DB::connection('oracle')
                     ->table('order_color')
                     ->where('mbm_order', $orderNo)
+                    ->where('po_code','LIKE', $poNo.'%')
                     ->delete();
             }
             $mbm_order = $orderNo;
@@ -1563,7 +1564,7 @@ class PoService
             }
             // dd($getPo);
             foreach ($getPo as $po) {
-                $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$po->COLOR_ID]->clr_name??''));
+                $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$po->clr_id]->clr_name??''));
                 $po->COLOR_CODE = $colorCode;
                 $po->INPUTDT = date('Y-m-d');
                 $po->MBM_ORDER = $mbm_order;
@@ -1573,14 +1574,18 @@ class PoService
                 ->where(
                     [
                         'MBM_ORDER' => $po['MBM_ORDER'],
-                        'PO_CODE' => $po['PO_CODE']
+                        'PO_CODE' => $po['PO_CODE'],
+                        'QTY' => $po['QTY'],
+                        'COLOR_ID' => $po['COLOR_ID']
                     ])->exists()){
                     DB::connection('oracle')
                     ->table('order_color')
                     ->where(
                         [
                             'MBM_ORDER' => $po['MBM_ORDER'],
-                            'PO_CODE' => $po['PO_CODE']
+                            'PO_CODE' => $po['PO_CODE'],
+                            'QTY' => $po['QTY'],
+                            'COLOR_ID' => $po['COLOR_ID']
                         ])
                     ->update($po);
                 }else{
@@ -1605,13 +1610,15 @@ class PoService
         try {
             $color = material_color_by_id();
             $getPurchase = DB::table('mr_purchase_order as p')
-                ->select('o.order_id','o.order_code', 'p.po_no', DB::raw('sum(p.po_qty) as qty'), DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd')
-                // ->select('o.order_id','o.order_code', 'p.po_no', 'p.po_qty as qty', DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd', 'clr_id as COLOR_ID')
+                // ->select('o.order_id','o.order_code', 'p.po_no', DB::raw('sum(p.po_qty) as qty'), DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd')
+                ->select('p.po_id', DB::raw("CONCAT(clr_id,'-',po_id) as COLOR_ID"), 'o.order_id','o.order_code', 'p.po_no', 'p.po_qty as qty', DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"), 'p.po_ex_fty as po_gdd', 'clr_id')
                 ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-                ->where('p.po_ex_fty', '>=', date('Y-m-d', strtotime('2022-01-01')))
-                ->groupBy('o.order_code', 'po_code')
+                // ->where('p.po_ex_fty', '>=', date('Y-m-d', strtotime('2022-01-01')))
+                ->where('o.order_delivery_date', '>=', '2022-07-01')
+                // ->whereIn('o.order_code', ['22AWOVS017'])
+                // ->groupBy('o.order_code', 'po_code', 'po_qty')
                 ->get();
-            // dd($getPurchase[0]);
+            // dd($getPurchase);
             /*foreach ($getPurchase as $att) {
                 
                 $d[] = array(
@@ -1627,38 +1634,88 @@ class PoService
             return (new FastExcel($d))->download('order_po_list.xlsx');*/
             // dd($getPurchase);
             $getOraPo = DB::connection('oracle')
-                ->table('order_po_info as p')
-                ->select('p.*')
-                ->join('mbm_order as o', 'o.mbm_order', 'p.mbm_order')
-                // ->whereNotNull('PO_NBR')
-                ->whereNotNull('erp_id')
+                ->table('order_color as p')
+                ->select('p.*',DB::raw("CONCAT(CONCAT(p.po_code, '-'), o.mbm_order) as po_order_code"))
+                ->join('order_po_info as op', 'p.po_code', 'op.po_code')
+                ->join('mbm_order as o', 'o.mbm_order', 'op.mbm_order')
+                // ->join('order_po_info as op', 'o.mbm_order', 'op.mbm_order')
+                ->whereNotNull('o.erp_id')
                 ->get();
             //$d = $this->poOrcStore('323055-6555');
-            //dd($d);
+            // $dd = DB::connection('oracle')
+            //     ->table('order_color')
+            //     ->where('mbm_order', '22S.H&M102')
+            //     ->get();
+            // dd($dd);
+            // dd($getOraPo);
             $getOraPo = collect($getOraPo)->map(function($q){
-                $q->group = $q->mbm_order.'-'.$q->po_code;
+                $q->group = $q->po_order_code.'-'.$q->color_id.'-'.$q->qty;
                 return $q;
             })->groupBy('group', true)->map(function($p){
                 return $p->first();
             });
+            // dd($getOraPo);
             $d = [];
+            $ex = [];
             foreach ($getPurchase as $po) {
-                if(!isset($getOraPo[$po->order_code.'-'.$po->po_code])){
+                // $d[] = $po;
+                if(!isset($getOraPo[$po->po_code.'-'.$po->order_code.'-'.$po->COLOR_ID.'-'.$po->qty])){
                     $d[] = $po;
-                    // $this->poOrcStore($po->po_no, $po->order_code);
-                    // $this->poOrcSingleStore($po);
-                }else if(isset($getOraPo[$po->order_code.'-'.$po->po_code]) && $getOraPo[$po->order_code.'-'.$po->po_code]->qty != $po->qty){
+                }
+                /*else if(isset($getOraPo[$po->order_code.'-'.$po->po_code]) && $getOraPo[$po->order_code.'-'.$po->po_code]->qty != $po->qty){
+                    // $ex[] = $po;
                     // $d[] = $getOraPo[$po->order_code.'-'.$po->po_code];
                     // $this->poOrcStore($po->po_no, $po->order_code);
-                }
+                }*/
             }
-            dd($d);
-            $da = collect($d)->take(30);
-            foreach ($da as $key => $po1) {
+            // dd($d);
+            $da = collect($d)->take(70);
+            // dd($da);
+            $up = 0;
+            $in = 0;
+            foreach ($da as $key => $value) {
                 // dd($po1);
-                $this->poOrcSingleStore($po1);
+                // $this->poOrcSingleStore($po1);
+                $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->clr_id]->clr_name??''));
+                
+                $poColor = [
+                        "mbm_order"=> $value->order_code,
+                        "color_code"=> $colorCode,
+                        "qty"=> $value->qty,
+                        "inputdt"=> date('Y-m-d'),
+                        "po_code"=> $value->po_code,
+                        "color_id"=> $value->COLOR_ID
+                    ];
+                // dd($poColor);
+                if(DB::connection('oracle')
+                    ->table('order_color')
+                    ->where(
+                        [
+                            'MBM_ORDER' => $value->order_code,
+                            'PO_CODE' => $value->po_code,
+                            'QTY' => $value->qty,
+                            'COLOR_ID' => $value->COLOR_ID
+                        ])->exists()){
+                        ++$up;
+                        DB::connection('oracle')
+                        ->table('order_color')
+                        ->where(
+                            [
+                                'MBM_ORDER' => $value->order_code,
+                                'PO_CODE' => $value->po_code,
+                                'QTY' => $value->qty,
+                                'COLOR_ID' => $value->COLOR_ID
+                            ])
+                        ->update($poColor);
+                    }else{
+                        ++$in;
+                        DB::connection('oracle')
+                        ->table('order_color')
+                        ->insert($poColor);
+                    }
             }
-            dd($da);
+            // dd("hi");
+            dd($in, $up);
 
             dd($da);
             return "success";
@@ -1675,12 +1732,12 @@ class PoService
         $getPurchase = DB::table('mr_purchase_order as p')
         ->select('o.order_id','o.order_code', 'p.po_no', DB::raw('sum(p.po_qty) as qty'),
         DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d')) as po_code"),
-        DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d'),'-',o.order_code) as po_order_code"), 'p.po_ex_fty as po_gdd','p.clr_id as color_id',)
+        DB::raw("CONCAT(p.po_no,'-',DATE_FORMAT(p.po_ex_fty, '%Y%m%d'),'-',o.order_code) as po_order_code"), 'p.po_ex_fty as po_gdd','p.clr_id', DB::raw("CONCAT(p.clr_id,'-',p.po_id) as COLOR_ID"))
        ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
-       ->whereIn('o.order_code',['2323G-S020'])
+       ->where('o.order_delivery_date', '>=', '2022-07-01')
         ->groupBy('o.order_code', 'po_code')
         ->get();
-
+        dd($getPurchase);
         
         $getOraPo = DB::connection('oracle')
         ->table('order_color as p')
@@ -1689,7 +1746,6 @@ class PoService
         ->join('mbm_order as o', 'o.mbm_order', 'op.mbm_order')
         // ->join('order_po_info as op', 'o.mbm_order', 'op.mbm_order')
         ->whereNotNull('o.erp_id')
-        ->whereIn('o.mbm_order',['2323G-S020'])
         ->get()
         ->keyBy('po_order_code');
 
@@ -1698,7 +1754,7 @@ class PoService
         // ->where('mbm_order', '2323G-S020')
         // ->get();
         // dd($dd);
-        dd($getPurchase, $getOraPo);
+        // dd($getPurchase, $getOraPo);
         // dd(collect($getPurchase)->where('order_code','22H2LEV048'),$getOraPo);
 
         // dd(DB::connection('oracle')
@@ -1740,21 +1796,10 @@ class PoService
                     }
                 }
                 
-                
-
-                // $d[] = [
-
-                //         "mbm_order"=> $value->order_code,
-                //         "color_code"=> $color[$value->color_id]->clr_name??'',
-                //         "qty"=> $value->qty,
-                //         "inputdt"=> date('Y-m-d'),
-                //         "po_code"=> $value->po_code,
-                //         "color_id"=> $value->color_id
-                // ];
             }
         }
-        // dd($d);
-        dd($data, $up);
+        dd($d);
+        // dd($data, $up);
         if($data > 0)
         {
             return 'success';
@@ -1813,33 +1858,18 @@ class PoService
     // }
     public function poOrcSingleStore($po)
     {
+
         $color = material_color_by_id();
-        $poColor = [
+        /*$poColor = [
             'MBM_ORDER' => $po->order_code,
             'PO_CODE' => $po->po_code,
             'PO_NBR' => $po->po_no,
             'po_gdd' => $po->po_gdd,
             'QTY' => $po->qty,
             'INPUTDT' => date('Y-m-d')
-        ];
+        ];*/
 
-        // dd(DB::connection('oracle')
-
-        // ->table('order_po_info')
-
-        // ->where([
-
-        //     'MBM_ORDER' => $po->order_code,
-
-        //     'PO_CODE' => $po->po_code
-
-        // ])->exists());
-
-        // dd($poColor);
-
-        // order po insert
-
-        if(DB::connection('oracle')
+        /*if(DB::connection('oracle')
         ->table('order_po_info')
         ->where([
             'MBM_ORDER' => $po->order_code,
@@ -1860,10 +1890,7 @@ class PoService
             ->insert(
                 $poColor
             );
-            // dd($inserted);
-        }
-
- 
+        }*/
 
         $getPo = DB::table('mr_purchase_order')
             ->select(DB::raw("CONCAT(po_no,'-',DATE_FORMAT(po_ex_fty, '%Y%m%d')) as PO_CODE"), 'clr_id as COLOR_ID', 'po_qty as QTY')
@@ -1873,21 +1900,33 @@ class PoService
             ->get();
 
         foreach ($getPo as $key => $value) {
-            $value->COLOR_CODE = $color[$value->COLOR_ID]->clr_name??'';
+            $colorCode = trim(preg_replace('/([\t\n\r])/', '', $color[$value->COLOR_ID]->clr_name??''));
+            $value->COLOR_CODE = $colorCode;
             $value->INPUTDT = date('Y-m-d');
             $value->MBM_ORDER = $po->order_code;
             $value = (array)$value;
-            DB::connection('oracle')
-            ->table('order_color')
-            ->updateOrInsert(
-                [
-                    'MBM_ORDER' => $value['MBM_ORDER'],
-                    'PO_CODE' => $value['PO_CODE'],
-                    'COLOR_CODE' => $value['COLOR_CODE'],
-                    'QTY' => $value['QTY'],
-                ],
-                $value
-            );
+            if(DB::connection('oracle')
+                ->table('order_color')
+                ->where(
+                    [
+                        'MBM_ORDER' => $value['MBM_ORDER'],
+                        'PO_CODE' => $value['PO_CODE'],
+                        'QTY' => $value['QTY']
+                    ])->exists()){
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->where(
+                        [
+                            'MBM_ORDER' => $value['MBM_ORDER'],
+                            'PO_CODE' => $value['PO_CODE'],
+                            'QTY' => $value['QTY']
+                        ])
+                    ->update($value);
+                }else{
+                    DB::connection('oracle')
+                    ->table('order_color')
+                    ->insert($value);
+                }
         }
         return 'success';
 

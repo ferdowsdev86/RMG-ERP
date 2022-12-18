@@ -526,6 +526,9 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	//Buyer Wise Item
 	Route::resource('buyer_wise_item','BuyerWiseItemController');
 	Route::resource('zipper_standard_size','ZipperStandardSizeController');
+	// thread_tex_consumption
+	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
+	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
 
 });
 

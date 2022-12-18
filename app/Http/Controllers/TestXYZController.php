@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ceilBill();
+        // return $this->aqlBillCheck();
         return "";
     }
 
@@ -892,18 +892,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2022-10-';
+        $date = '2022-11-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-10-01', '2022-10-31'])
+            ->whereBetween('bill_date', ['2022-11-01', '2022-11-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -917,13 +917,13 @@ class TestXYZController extends Controller
             ->where('m.in_date', $day)
             //->where('m.out_time', '<=', $addEndDate.' 01:00:00')
             //->where('m.out_time', '>', $day.' 23:59:59')
-            ->where('m.out_time', '>', $day.' 21:59:59')
-            ->where('m.out_time', '<=', $day.' 23:59:59')
+            ->where('m.out_time', '>', $day.' 20:59:59')
+            ->where('m.out_time', '<=', $day.' 22:59:59')
             ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
             ->where('b.as_subsection_id', '!=', 108)
-            ->whereIn('m.hr_shift_code', ['THREEDS']) // THREEDETHREEDE // THREEDA THREEDS
+            ->whereIn('m.hr_shift_code', ['THREEDA']) // THREEDETHREEDE // THREEDA THREEDS
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -970,7 +970,7 @@ class TestXYZController extends Controller
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
             ->whereBetween('bill_date', ['2022-11-01', '2022-11-30'])
-            ->where('bill_type', 2)
+            ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -986,11 +986,11 @@ class TestXYZController extends Controller
                 $q->on('s.hr_shift_code', 'm.hr_shift_code');
             })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 04:44:59')
-            //->where('m.out_time', '>', $day.' 22:59:59')
-            //->where('m.out_time', '<=', $day.' 22:59:59')
+            ->where('m.out_time', '<=', $addEndDate.' 00:59:59')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            //->where('m.out_time', '<=', $day.' 21:59:59')
             //->where('in_time', '>', $day.' 12:00:00')
-            ->where('s.hr_shift_night_flag', 1)
+            ->where('s.hr_shift_night_flag', 0)
             ->where('b.as_location', 7)
             //->whereIn('b.associate_id', ['13H065115K', '15E065106K'])
             //->whereNotIn('b.as_location', [12,13])
@@ -998,20 +998,20 @@ class TestXYZController extends Controller
             ->where('b.as_subsection_id', '!=', 108)
             ->whereNotIn('b.as_department_id', [53,64])
             // ->whereIn('b.as_designation_id', [436, 432, 225, 354])
-            //->whereIn('m.hr_shift_code', ['TWODE', 'C1'])  // TWODETWODE C1 TWODE
+            ->whereIn('m.hr_shift_code', ['C1'])  // TWODETWODE C1 TWODE
             ->get()
             ->keyBy('asdate')
             ->toArray();
             //return $getatt;
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 2)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
 
                     //$data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 2,
-                        'amount' => 50,
+                        'bill_type' => 1,
+                        'amount' => 30,
                         'pay_status' => 0
                     ];
                 
@@ -1254,13 +1254,13 @@ class TestXYZController extends Controller
             $q->on('b.as_id', 't.as_id');
         })
         ->where('t.bill_type', 1)
-        ->whereBetween('t.bill_date', ['2022-10-01', '2022-10-31'])
+        ->whereBetween('t.bill_date', ['2022-11-01', '2022-11-30'])
         ->whereIn('b.as_unit_id', [2])
         //->where('b.as_ot', 1)
-        ->whereIn('b.as_section_id', [127,171])
-        ->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
-        //->whereIn('b.as_section_id', [124,170])
-        //->whereIn('b.as_designation_id', [225,354, 432, 436])
+        //->whereIn('b.as_section_id', [127,171])
+        //->whereIn('b.as_designation_id', [255,256, 271, 272, 302, 315, 355, 371])
+        ->whereIn('b.as_section_id', [124,170])
+        ->whereIn('b.as_designation_id', [225,354, 432, 436])
         //->where('t.pay_status', 1)
         //->groupBy('as_id', true);
         ->whereIn('b.as_location', [7])

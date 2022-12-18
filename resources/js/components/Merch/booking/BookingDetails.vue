@@ -464,6 +464,7 @@
 
                 if(parseFloat(bookingValue) > 0){
                     itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
+                    itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 }
                 
             },
@@ -505,6 +506,7 @@
 
                 if(parseFloat(bookingValue) > 0){
                     itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
+                    itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 }
             },
             changeQty(key, items, req, itemSum){
@@ -531,6 +533,7 @@
                 
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+                itemSum.orderBom.total_booking_value = itemSum.total_book_value;
             },
             changeMultiConsumption(key, multiItems, items, req, itemSum){
                 // console.log(key, items)
@@ -592,6 +595,7 @@
 
                 if(parseFloat(bookingValue) > 0){
                     itemSum.total_book_value = parseFloat(parseFloat(bookingValue)).toFixed(2);
+                    itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 }
                 
             },
@@ -638,6 +642,7 @@
 
                 if(parseFloat(bookingValue) > 0){
                     itemSum.total_book_value = parseFloat(bookingValue).toFixed(2);
+                    itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 }
             },
             changeMultiQty(key, multiItems, items, req, itemSum){
@@ -672,6 +677,7 @@
                 
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+                itemSum.orderBom.total_booking_value = itemSum.total_book_value;
             },
             changeSummary(item){
                 item.total_booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2)

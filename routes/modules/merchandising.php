@@ -732,6 +732,10 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('common-pi-booking', 'PIController@commonStore');
 
 	Route::get('pi-partial-create/{booking_no}', 'PIController@partialPIBooking');
+	// direct pi
+	Route::resource('direct-pi', 'DirectPiController');
+	Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
+	Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
 
 });
 

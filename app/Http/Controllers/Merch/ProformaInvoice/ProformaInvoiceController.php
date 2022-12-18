@@ -1435,7 +1435,7 @@ class ProformaInvoiceController extends Controller
 
         $mr_booking_info = DB::table('mr_booking')->where('id',$booking_id)->select('mr_booking_id','mr_order_bom_costing_booking_id','booking_type')->first();
 
-		$booking_no = $mr_booking_info->mr_booking_id;
+		$booking_no = $mr_booking_info != null?$mr_booking_info->mr_booking_id:'';
 
         $booking_master_info = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->get();
 

@@ -7,69 +7,95 @@
           <table style="width:100%; border-collapse: collapse; margin-bottom:0; font-size:14px; text-align:left" >
 
                         <tr>
-                            <td colspan="10" style="margin:4px 10px; font-weight: bold; text-align: center; border-collapse: collapse;"><h3 style="text-transform: capitalize;">Journal Report</h3> </td>
+                            <td colspan="10" style=" font-weight: bold; text-align: center; font-size:19px;">Cutting Edge Industries Ltd.</td>
+                        </tr>
+                        <tr>
+                            <td colspan="10" style="font-weight: bold; text-align: center; font-size:16px;">M-14 & M-19 , Mirpur , Dhaka.</td>
+                        </tr>
+                         <tr>
+                            <td colspan="10" style="font-weight: bold; text-align: center; font-size:17px;">JOURNAL VOUCHER</td>
                         </tr>
                     </table>
-                    <table style="padding: 5px; margin-bottom:5px; background-color: #eeeeee; border-radius: 10px;width:100%;border:1px solid #000;  font-size:14px; " >
+                    <table style="padding: 5px; margin-bottom:5px; width:100%;  font-size:12px; " >
                     
                     <tr >
-                    <td ><b>Supplier :</b> </td>
+                    <td ></td>
                   
-                    <td style="text-align: center;"><b>GRN No :</b></td>
+                    <td style="text-align: right;"><b>CP-</b></td>
                     </tr>
                     <tr >
-                    <td ><b>Bill Type :</b></td>
+                    <td ></td>
                   
-                    <td style="text-align: center;"><b>Invoice :</b></td>
+                    <td style="text-align: right;"><b>DATE :&nbsp;&nbsp;{{date('d-M-Y')}}</b></td>
                     </tr>
                     
                     </table>
                 </div>
             </div>
             <div class="content_list_section">
-                <table class="table table-bordered table-hover table-head" style="width:100%; border:1px solid #000; border-collapse: collapse; margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                    <thead style="font-weight: bold; font-size:14px; text-align: center;">
+                <table class="table table-bordered table-hover table-head mb-5" style="width:100%; border:1px solid #000; border-collapse: collapse; margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                    <thead style="font-weight: bold; font-size:16px; text-align: center;">
                         <tr>
-                            <th style="border:1px solid #000 !important; text-align:center;">Date</th>
-                            <th style="border:1px solid #000 !important;   text-align:center;">Head Code</th>
-                            <th style="border:1px solid #000 !important; text-align:center;">Cost Center</th>
-                            <th style="border:1px solid #000 !important;  text-align:center;">Debit</th>
-                            <th style="border:1px solid #000 !important; text-align:center;">Credit</th>
-                            <th style="border:1px solid #000 !important; text-align:center;">Amount(Dr)</th>
-                            <th style="border:1px solid #000 !important; text-align:center;">Amount(Cr)</th>
-                         <th style="border:1px solid #000 !important; text-align:center;">Remarks</th>
+                            <th style="width:30% !important; border:1px solid #000 !important; text-align:center;">Head of Account</th>
+                            <th style="width:20% !important; border:1px solid #000 !important; text-align:center;">Cost Center</th>
+                            <th style="width:30% !important; border:1px solid #000 !important;  text-align:center;">Narration</th>
+                            <th style="width:20% !important; border:1px solid #000 !important; text-align:center;">Debit(TK)</th>
                         </tr>
                     </thead>
                     <tbody>
+                      <tr>
+                            <td style="border:1px solid #000 !important; text-align:left; font-size:12px;">To Head :</td>
+                            <td rowspan="4" style="border:1px solid #000 !important; text-align:center; font-size:12px;"></td>
+                            <td rowspan="4" style="border:1px solid #000 !important; text-align:left; font-size:12px;"></td>
+                            <td rowspan="4" style="border:1px solid #000 !important; text-align:center; font-size:12px;"></td>
+                     </tr>
+                        <tr>
+                            <td style="border:1px solid #000 !important; text-align:left; font-size:12px;"></td>
+                           
+                     </tr>
+                     <tr>
+                            <td style="border:1px solid #000 !important; text-align:left; font-size:12px;">Form Head :</td>
+                           
+                     </tr>
+                     <tr>
+                            <td style="border:1px solid #000 !important; text-align:left; font-size:12px;"></td>
+                           
+                     </tr>
+                       <tr>
+                            <td colspan="3" style="border:1px solid #000 !important; text-align:left; font-size:12px;"><b>Total :</b> </td>
+                            <td style="border:1px solid #000 !important; text-align:center;"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" style="border:1px solid #000 !important; text-align:left; font-size:12px;"><b>In Word :</b></td>
+                        </tr>
 
-            
-
-                    @if(!$journal->isEmpty())
-                            @foreach($journal as $key => $item)
-                                <tr>
-                                    <td  style="border:1px solid #000 !important; border-collapse: collapse; text-align:center;"> {{ $item->date}} </td>
-                                    <td  style="border:1px solid #000 !important; border-collapse: collapse; text-align:center;"> {{ $item->head_code}} </td>
-                                    <td  style="border:1px solid #000 !important; border-collapse: collapse; text-align:center;"> {{ $item->cost_center }} </td>
-                                    
-                                    @if($item->gr_ir==1 && $item->expense==0)
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> GRIR </td>
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> Expense </td>
-                                    @else{
-                                       
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> Expense </td>
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> GRIR </td>
-                                         }
-                                   @endif
-                                
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> {{ $item->grir_amount}} </td>
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> {{ $item->expense_amount}} </td>
-                                    <td  style="border:1px solid #000 !important;text-align:center; border-collapse: collapse;"> {{ $item->remarks}} </td>
-                                
-                                </tr>
-                            @endforeach
-                       @endif
                     </tbody>
                 </table>
+                
+                <br>
+                <br>
+                <br>
+
+                   <table class="table table-bordered table-hover table-head" style="width:100%; margin-bottom:0;font-size:14px;text-align:center"  cellpadding="5">
+                    
+                    <tr >
+                    <th >
+                    Prepared By
+                    </th>
+                  
+                     <th >
+                    Checked By
+                    </th>
+                  
+                   <th >
+                    Approved By
+                    </th>
+                     <th >
+                    Received By
+                    </th>
+                    </tr>
+                    
+                    </table>
             </div>
         </div>
     </div>

@@ -1794,5 +1794,5 @@ class BookingPiService
         })->sortBy('size_name')->values();
     }
 
-    
+
 }

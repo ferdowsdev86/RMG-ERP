@@ -1,0 +1,40 @@
+@extends('merch.layout')
+@section('title', 'Direct Pi')
+
+@section('main-content')
+@push('css')
+    {{-- <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet"> --}}
+@endpush
+<div class="main-content">
+    <div class="main-content-inner">
+        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+            <ul class="breadcrumb">
+              <li>
+                  <i class="ace-icon fa fa-home home-icon"></i>
+                  <a href="#">Merchandising</a>
+              </li>
+              <li>
+                  <a href="#">PI</a>
+              </li>
+              <li class="active">Direct PI</li> 
+              
+              <li class="top-nav-btn">
+                
+                <a href="{{ url('/merch/orders')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order List </a> &nbsp;
+              </li>
+            </ul><!-- /.breadcrumb -->
+            
+        </div>
+             
+        <div class="page-content">
+            <div class="row">
+                <div class="col-md-12">
+               
+                    <direct-pi-create :attributes="{{ json_encode($data)}}"></direct-pi-create>
+                </div>
+            </div>
+        </div><!-- /.page-content -->
+    </div>
+</div>
+
+@endsection

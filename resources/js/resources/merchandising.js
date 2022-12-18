@@ -36,4 +36,7 @@ Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Cre
 Vue.component('ord-assort-tracking', require('./../components/Merch/tracking/AssortCreate.vue').default);
 Vue.component('ord-tracking-edit', require('./../components/Merch/tracking/Edit.vue').default);
 
+// direct pi 
+Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate.vue').default);
+
 

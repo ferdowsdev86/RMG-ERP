@@ -31,6 +31,7 @@ Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue')
 Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.vue').default);
 Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
 Vue.component('zipper_standard_size', require('./../components/Merch/setup/ZipperStandardSize.vue').default);
+Vue.component('thread_tex_consumption', require('./../components/Merch/setup/ThreadTexConsumption.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);

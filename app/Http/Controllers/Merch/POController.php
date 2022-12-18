@@ -38,7 +38,7 @@ class POController extends Controller
      */
     public function index()
     {
-        // $d = $this->poService->poOrcMultiStore();
+        // $d = $this->poService->poColorOrcMultiStore();
         // return $d;
         return view("merch.po.list");
     }

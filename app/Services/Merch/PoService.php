@@ -1575,7 +1575,6 @@ class PoService
                     [
                         'MBM_ORDER' => $po['MBM_ORDER'],
                         'PO_CODE' => $po['PO_CODE'],
-                        'QTY' => $po['QTY'],
                         'COLOR_ID' => $po['COLOR_ID']
                     ])->exists()){
                     DB::connection('oracle')
@@ -1584,7 +1583,6 @@ class PoService
                         [
                             'MBM_ORDER' => $po['MBM_ORDER'],
                             'PO_CODE' => $po['PO_CODE'],
-                            'QTY' => $po['QTY'],
                             'COLOR_ID' => $po['COLOR_ID']
                         ])
                     ->update($po);

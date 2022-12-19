@@ -297,7 +297,6 @@ class PoRepository implements PoInterface
                     [
                         'MBM_ORDER' => $value['MBM_ORDER'],
                         'PO_CODE' => $value['PO_CODE'],
-                        'QTY' => $value['QTY'],
                         'COLOR_ID' => $value['COLOR_ID']
                     ])->exists()){
                     DB::connection('oracle')
@@ -306,7 +305,6 @@ class PoRepository implements PoInterface
                         [
                             'MBM_ORDER' => $value['MBM_ORDER'],
                             'PO_CODE' => $value['PO_CODE'],
-                            'QTY' => $value['QTY'],
                             'COLOR_ID' => $value['COLOR_ID']
                         ])
                     ->update($value);

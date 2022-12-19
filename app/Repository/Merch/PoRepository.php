@@ -291,6 +291,7 @@ class PoRepository implements PoInterface
                 $value->INPUTDT = date('Y-m-d');
                 $value->MBM_ORDER = $po->order_code;
                 $value = (array)$value;
+                unset($value['clr_id']);
                 if(DB::connection('oracle')
                 ->table('order_color')
                 ->where(

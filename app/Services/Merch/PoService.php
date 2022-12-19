@@ -1569,6 +1569,7 @@ class PoService
                 $po->INPUTDT = date('Y-m-d');
                 $po->MBM_ORDER = $mbm_order;
                 $po = (array)$po;
+                unset($po['clr_id']);
                 if(DB::connection('oracle')
                 ->table('order_color')
                 ->where(

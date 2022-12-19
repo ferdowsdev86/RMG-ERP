@@ -517,12 +517,12 @@ class POController extends Controller
             MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
             // delete mr_po_bom_other_costing in po_id
             MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+            // delete po
+            $purchaseOrder->delete();
             // oracle delete
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
             }
-            // delete po
-            $purchaseOrder->delete();
             DB::commit();
             $this->logFileWrite("Purchase Order Deleted - " . auth()->user()->id, $id);
             toastr()->success("Purchase Order  Deleted Successfully!!");
@@ -557,12 +557,13 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+                    
+                    // delete po
+                    $purchaseOrder->delete();
                     // oracle delete
                     if(config('app.env') != 'local'){
                         $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
                     }
-                    // delete po
-                    $purchaseOrder->delete();
                 }
 
                 DB::commit();

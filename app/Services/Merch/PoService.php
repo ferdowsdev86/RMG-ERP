@@ -1497,6 +1497,18 @@ class PoService
     {
         try {
             $color = material_color_by_id();
+            if($orderNo != null){
+                DB::connection('oracle')
+                    ->table('order_po_info')
+                    ->where('mbm_order', $orderNo)
+                    ->where('po_nbr', $poNo)
+                    ->delete();
+                DB::connection('oracle')
+                    ->table('order_color')
+                    ->where('mbm_order', $orderNo)
+                    ->where('po_code','LIKE', $poNo.'%')
+                    ->delete();
+            }
             $getPoMaster = DB::table('mr_order_entry as a')
                 ->select('a.order_code as MBM_ORDER',
                     DB::raw("CONCAT(b.po_no,'-',DATE_FORMAT(b.po_ex_fty, '%Y%m%d')) as PO_CODE"), 'b.po_no as PO_NBR',
@@ -1511,19 +1523,6 @@ class PoService
                 ->where('po_no', $poNo)
                 ->get();
             // dd($getPoMaster);
-
-            if($orderNo != null){
-                DB::connection('oracle')
-                    ->table('order_po_info')
-                    ->where('mbm_order', $orderNo)
-                    ->where('po_nbr', $poNo)
-                    ->delete();
-                DB::connection('oracle')
-                    ->table('order_color')
-                    ->where('mbm_order', $orderNo)
-                    ->where('po_code','LIKE', $poNo.'%')
-                    ->delete();
-            }
             $mbm_order = $orderNo;
             foreach ($getPoMaster as $po_m) {
                 $po_m->INPUTDT = date('Y-m-d');

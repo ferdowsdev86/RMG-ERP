@@ -179,7 +179,10 @@
                                                         <td class="text-right"> {{ details.color_name }}</td>
                                                         <td class="text-right"> {{ details.size }}</td>
 
-                                                        <td class="text-right"> {{ details.garments_qty }}</td>
+                                                        <td class="text-right">
+                                                            <!-- {{ details.garments_qty }} -->
+                                                            <input type="number" step="any" v-model="details.garments_qty" class="form-control cursor-pointer" @input="changeSinGarmentQty(details)">
+                                                        </td>
 
                                                         <td class="table-warning" :class="details.consumption_status">
                                                             <input type="number" step="any" v-model="details.consumption" class="form-control cursor-pointer" @input="changeSinConsumption(details)">
@@ -216,7 +219,10 @@
                                                                 </a>
                                                             </p>
                                                         </td>
-                                                        <td class="text-right"> {{ item.garment_qty }}</td>
+                                                        <td class="text-right">
+                                                             <!-- {{ item.garment_qty }} -->
+                                                            <input type="number" step="any" v-model="item.garment_qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,details.po_size_details, details)">
+                                                        </td>
                                                         
                                                         <td class="table-warning" :class="item.consumption_status">
                                                             <input type="number" step="any" v-model="item.pi_unit_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,details.po_size_details, details)">
@@ -449,6 +455,16 @@
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
                 this.cal_summary.garment_qty = parseInt(garmentQty);
+            },
+            changeGarmentQty(key, items, details){
+                let garmentQty = 0;
+                $.each(items, function(index, val){
+                    if(val.garment_qty !== ''){
+                        garmentQty += parseFloat(val.garment_qty);
+                    }
+                });
+                details.garments_qty = garmentQty;
+                this.changeConsumption(key, items, details)
             },
             changeConsumption(key, items, details){
                 let item = items[key];
@@ -687,6 +703,9 @@
             },
             changeSummary(item){
                 item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(2);
+            },
+            changeSinGarmentQty(item){
+                this.changeSinConsumption(item);
             },
             changeSinConsumption(item){
                 if(parseFloat(item.consumption) > parseFloat(item.bk_consumption)){

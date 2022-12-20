@@ -910,6 +910,19 @@ class BookingPiService
             $pi = CmPiMaster::findOrFail($input['id']);
 
             $pi_master_id = $pi->id;
+            // pi history
+            $getDetails = DB::table('cm_pi_details')
+                ->where('pi_id', $pi_master_id)
+                ->get();
+            $getSize = DB::table('cm_pi_size_details')
+                ->where('cm_pi_master_id', $pi_master_id)
+                ->get();
+            $piHistory['master'] = json_encode($pi);
+            $piHistory['details'] = json_encode($getDetails);
+            $piHistory['color_size_details'] = json_encode($getSize);
+            $piHistory['pi_id'] = $pi_master_id;
+            $piHistory['created_at'] = date('Y-m-d H:i:s');
+            $piHistory['created_by'] = auth()->user()->id;
 
             $flag = 0;
             foreach ($input['piDetails'] as $bookingdetail) {
@@ -982,7 +995,9 @@ class BookingPiService
                 "ship_mode" => $input['ship_mode'],
                 'updated_by' => auth()->user()->id
             ]);
-
+            // pi history
+            DB::table('cm_pi_history')->insertOrIgnore($piHistory);
+            
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Update';

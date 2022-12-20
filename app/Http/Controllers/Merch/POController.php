@@ -39,7 +39,7 @@ class POController extends Controller
      */
     public function index()
     {
-        // $d = $this->poService->poColorOrcMultiStore();
+        // $d = $this->poService->poOrcMultiStore();
         // return $d;
 
         return view("merch.po.list");
@@ -517,12 +517,12 @@ class POController extends Controller
             MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
             // delete mr_po_bom_other_costing in po_id
             MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+            // delete po
+            $purchaseOrder->delete();
             // oracle delete
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
             }
-            // delete po
-            $purchaseOrder->delete();
             DB::commit();
             $this->logFileWrite("Purchase Order Deleted - " . auth()->user()->id, $id);
             toastr()->success("Purchase Order  Deleted Successfully!!");
@@ -557,12 +557,13 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+                    
+                    // delete po
+                    $purchaseOrder->delete();
                     // oracle delete
                     if(config('app.env') != 'local'){
                         $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
                     }
-                    // delete po
-                    $purchaseOrder->delete();
                 }
 
                 DB::commit();
@@ -781,6 +782,7 @@ class POController extends Controller
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $poNo = $getPo->po_no;
+            $poExFac = $getPo->po_ex_fty;
             $getPo->update($input);
 
             // mr_po_size_qty update, delete & check
@@ -821,9 +823,12 @@ class POController extends Controller
             if(!isset($input['po_no'])){
                 $input['po_no'] = $getPo->po_no;
             }
+            if(!isset($input['po_ex_fty'])){
+                $input['po_ex_fty'] = $getPo->po_ex_fty;
+            }
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($input['po_no']);
-                if($poNo != $input['po_no']){
+                if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
                     $this->poService->poOrcStore($poNo, $getPo->order->order_code);
                 }
             }

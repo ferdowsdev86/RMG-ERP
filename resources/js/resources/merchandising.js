@@ -16,6 +16,8 @@ Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').defaul
 Vue.component('pi-edit', require('./../components/Merch/pi/Edit.vue').default);
 Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
 
+Vue.component('pi-partial-booking', require('./../components/Merch/pi/partial/PartialPIBooking.vue').default);
+
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);
 // booking
@@ -38,7 +40,7 @@ Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Cre
 Vue.component('ord-assort-tracking', require('./../components/Merch/tracking/AssortCreate.vue').default);
 Vue.component('ord-tracking-edit', require('./../components/Merch/tracking/Edit.vue').default);
 
-// direct pi 
+// direct pi
 Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate.vue').default);
 
 

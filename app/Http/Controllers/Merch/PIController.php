@@ -1332,15 +1332,17 @@ class PIController extends Controller
         $season = season_by_id();
         $getSize = size_by_id();
 
-        $pi_master = DB::table('cm_pi_details as p')->select('p.pi_id')->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')->where('b.mr_booking_id',$booking_no)->orderByDesc('p.id')->first();
+        $pi_master = DB::table('cm_pi_details as p')->select('p.pi_id')->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')
+        ->where('b.mr_booking_id',$booking_no)->orderByDesc('p.id')->first();
         $id = $pi_master->pi_id;
+
         $piDetails = DB::table('cm_pi_details as p')
             ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name','o.order_code','uom.measurement_short_name as uom_name')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
             ->leftJoin('mr_supplier as s','p.mr_supplier_sup_id','=','s.sup_id')
             ->leftJoin('mr_booking as b', 'p.booking_id', 'b.id')
             ->leftJoin('uom', 'p.uom', 'uom.id')
-            ->where('b.mr_booking_id',$id)
+            ->where('p.pi_id',$id)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
 
@@ -1388,6 +1390,8 @@ class PIController extends Controller
             $pi_zipper_details = collect($pi_zipper_details)->groupBy('cm_pi_details_id',true);
         }
         $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $pi_master->mr_buyer_b_id)->get()->keyBy('item_id');
+
+
         $piDetails = collect($piDetails)->map(function($q)use($supplier_texes, $item, $color, $article, $season,$pi_master,$pi_size_details,$pi_zipper_details,$byrItems){
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
             $q->article_name = isset($article[$q->art_id]) ? $article[$q->art_id]->art_name : '';
@@ -1409,12 +1413,22 @@ class PIController extends Controller
             }
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
 
+            $q->req_qty = $q->booking_qty - $q->pi_qty;
+            $q->booking_qty = $q->req_qty;
+            $q->bk_qty = $q->req_qty;
+            $q->pi_qty = $q->req_qty;
+            $q->pi_unit_price = number_format($q->pi_unit_price,2,'.','');
+            $q->bk_unit_price = number_format($q->pi_unit_price,2,'.','');
+            $q->pi_value = number_format($q->req_qty * $q->pi_unit_price,2,'.','');
+            $q->bk_value = $q->pi_value;
+
             if(in_array($q->depends_on,[1,2,3]))
             {
                 if(in_array($q->item_name,['Zipper','Hidden Zipper']))
                 {
                     $size_details = isset($pi_zipper_details[$q->id]) ? $pi_zipper_details[$q->id] : [];
                     $q->po_size_details = collect($size_details)->groupBy('clr_id')->map(function($z){
+
                         $color = (object)[];
                         $color->clr_id = collect($z)->first()->clr_id;
                         $color->clr_name = collect($z)->first()->clr_name;
@@ -1424,6 +1438,7 @@ class PIController extends Controller
                             $tape->tape_id = collect($t)->first()->tape_id;
                             $tape->tape_color = collect($t)->first()->tape_color;
                             $tape->sizes = collect($t)->map(function($s){
+
                                 $product_size = explode(',',$s->mr_product_size_name);
                                 $sizes =  [];
                                 if(count($product_size) > 0){
@@ -1435,7 +1450,12 @@ class PIController extends Controller
                                         $sizes[] = !(int) $check_size_integer ? $value : $check_size_integer;
                                     }
                                 }
-
+                                $s->bk_qty = $s->bk_qty - $s->pi_qty;
+                                $s->pi_qty = $s->bk_qty;
+                                $s->pi_price = number_format($s->pi_price,2,'.','');
+                                $s->bk_price = number_format($s->pi_price,2,'.','');
+                                $s->bk_value = number_format($s->bk_qty * $s->pi_price,2,'.','');
+                                $s->pi_value = number_format($s->pi_qty * $s->pi_price,2,'.','');
                                 $s->mr_product_size_name = count($sizes) > 0 ? rtrim(implode(', ',$sizes),',') : '';
 
                                 return $s;
@@ -1545,23 +1565,326 @@ class PIController extends Controller
                         $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                         $q->po_size_details = collect($size_details)->groupBy('clr_name', true)
                             ->map(function($z){
+                                $z->bk_qty = $z->bk_qty - $z->pi_qty;
+                                $z->pi_qty = $z->bk_qty;
+                                $z->bk_value = $z->bk_qty * $z->bk_unit_price;
+                                $z->pi_value = $z->bk_qty * $z->pi_price;
                                 return $z;
                             });
                     }else{
-                        $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                        $size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
+                        $q->po_size_details = collect($size_details)->map(function($z){
+                                $z->bk_qty = $z->bk_qty - $z->pi_qty;
+                                $z->pi_qty = $z->bk_qty;
+                                $z->bk_value = $z->bk_qty * $z->bk_unit_price;
+                                $z->pi_value = $z->bk_qty * $z->pi_price;
+                                return $z;
+                            });
                     }
                 }
             }
             return $q;
         })->filter();
+        if($pi_master)
+        {
+            $pi_master->pi_no = "";
+            $pi_master->pi_date = "";
+        }
 
         $pi_master->piDetails = $piDetails;
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         // dd($data);
-        return view('merch.pi.edit',compact('data'));
+        return view('merch.pi.partial-booking',compact('data'));
 
+    }
+
+    public function partialPIStore(Request $request)
+    {
+        $input = json_decode($request->inputs);
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($input)->all(), [
+            'pi_no' => 'required|unique:cm_pi_master,pi_no',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required',
+            'hs_code' => 'nullable'
+        ]);
+
+
+        if($validator->fails()){
+            foreach ($validator->errors()->all() as $message){
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $input = json_decode($request->inputs);
+            // dd($input);
+            $item_names = ['Zipper','Hidden Zipper','Thread'];
+            $itemDetail = $input->piDetails;
+            // dd($itemDetail);
+            $total_bk_qty = 0;
+            $total_pi_qty = 0;
+            $total_pi_value = 0;
+            $item_name = $input->item_name;
+
+            foreach ($itemDetail as $pi_data) {
+                $total_pi_qty += in_array($item_name,['Zipper','Hidden Zipper']) ? ($pi_data->total_pi_qty??0) : ($pi_data->pi_qty??0);
+                $total_pi_value += $pi_data->pi_value??0;
+                $total_bk_qty += $pi_data->booking_qty??0;
+
+            }
+
+            // dd($total_bk_qty,$total_pi_qty,$total_pi_value);
+
+
+            $pi_master = collect($input)->only([
+                "pi_no","ship_mode","pi_date","pi_category","hs_code","remarks",
+            ])->merge(["total_pi_qty" => $total_pi_qty,
+                "total_pi_value" => $total_pi_value,
+                "unit_id" => $input->unit_id,
+                "mr_buyer_b_id" => $input->mr_buyer_b_id,
+                "mr_supplier_sup_id" => $input->mr_supplier_sup_id,
+                "booking_master_id" => $input->booking_master_id,
+                "pi_status" => "Active",
+                'created_by'=>auth()->user()->id])->all();
+            // process pi master
+            $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            // file upload
+            if ($request->hasFile("files")) {
+                $filePath = $this->fileProcess($request->file('files'));
+                $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
+            }
+
+            if($pi_master_id)
+            {
+                $pi_status = $total_bk_qty <= $total_pi_qty ? 1 : 2;
+                DB::table('mr_booking_masters as bm')->where('id',$input->booking_master_id)->update(['status'=>1,'pi_status'=>$pi_status]);
+            }
+
+
+            foreach ($itemDetail as $pi_data) {
+                $pi_qty = in_array($item_name,['Zipper','Hidden Zipper']) ? ($pi_data->total_pi_qty??0) : ($pi_data->pi_qty??0);
+                if($pi_data->item_name == 'Thread')
+                {
+                    $pi_unit_price = number_format($pi_data->pi_value/$pi_data->pi_qty,4,'.','');
+                }else{
+                    $pi_unit_price = $pi_data->pi_unit_price;
+                }
+
+                $uom = $pi_data->uom;
+                if($item_name == 'Zipper' || $item_name == 'Hidden Zipper')
+                {
+                    $uom = 7;
+                    $hs_code = $input->hs_code;
+                }else if($item_name == 'Thread')
+                {
+                    $uom = 8;
+                    $hs_code = $input->hs_code;
+                }else{
+                    $hs_code = $pi_data->hs_code;
+                }
+
+                $pi_details_id = DB::table('cm_pi_details')->insertGetId([
+                    'pi_id'=>$pi_master_id,
+                    'hs_code'=>$hs_code??'',
+                    'booking_id'=>$pi_data->booking_id,
+                    'order_id'=>$pi_data->order_id,
+                    'mr_supplier_sup_id'=>$pi_data->mr_supplier_sup_id,
+                    'mr_order_bom_costing_booking_id'=>$pi_data->mr_order_bom_costing_booking_id,
+                    'mr_cat_item_mcat_id'=>$pi_data->mr_cat_item_mcat_id,
+                    'mr_cat_item_id'=>$pi_data->mr_cat_item_id,
+                    'depends_on'=>$pi_data->depends_on,
+                    'clr_id'=>$pi_data->clr_id,
+                    'art_id'=>$pi_data->art_id,
+                    'size'=>$pi_data->size,
+                    'consumption'=>$pi_data->consumption,
+                    'bk_consumption'=>$pi_data->bk_consumption,
+                    'uom'=>$uom,
+                    'req_qty'=>$pi_data->booking_qty,
+                    'booking_qty'=>$pi_data->booking_qty,
+                    'currency'=>$pi_data->currency,
+                    'delivery_date'=>$pi_data->delivery_date,
+                    'pi_qty'=> $pi_qty,
+                    'pi_unit_price'=> $pi_unit_price,
+                    'bk_unit_price'=> $pi_data->bk_unit_price,
+                    'bk_value'=> $pi_data->bk_value,
+                    'pi_value'=> $pi_data->pi_value,
+                    'garments_qty'=>$pi_data->garments_qty??'',
+                ]);
+
+                if($pi_data->item_name == 'Thread'){
+
+                    foreach ($pi_data->po_size_details as $po) {
+                        foreach ($po->shades as $shade) {
+                            foreach ($shade->texes as $value) {
+
+                                if(!empty($value->pi_unit_consumption) && !empty($value->pi_price))
+                                {
+                                    DB::table('cm_pi_size_details')
+                                    ->insert([
+                                        'cm_pi_master_id'=>$pi_master_id,
+                                        'cm_pi_details_id'=>$pi_details_id,
+                                        'garment_qty' => $po->qty,
+                                        'po_id' => $po->po_id,
+                                        'clr_id' => $po->clr_id,
+                                        'shade_id' => $shade->shade_id,
+                                        'brand' => $value->brand,
+                                        'tex_id' => $value->id,
+                                        'bk_unit_consumption' => $value->unit_consumption,
+                                        'pi_unit_consumption' => $value->pi_unit_consumption,
+                                        'bk_unit_price' => $value->price,
+                                        'pi_price' => $value->pi_price,
+                                        'bk_qty' => $value->req_qty,
+                                        'pi_qty' => $value->pi_qty,
+                                        'bk_value' => $value->total_value,
+                                        'pi_value' => $value->pi_value,
+                                        'remarks' => $shade->remarks,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                    ]);
+                                }
+
+
+
+
+                            }
+                        }
+                    }
+
+                }else if($pi_data->depends_on == '1'){
+
+                    foreach ($pi_data->po_size_details as $po) {
+                        DB::table('cm_pi_size_details')
+                            ->insert([
+                                'cm_pi_master_id' => $pi_master_id,
+                                'cm_pi_details_id'=>$pi_details_id,
+                                'po_id' => $po->po_id,
+                                'clr_id' => $po->clr_id,
+                                'bk_unit_consumption' => $po->bk_unit_consumption,
+                                'pi_unit_consumption' => $po->pi_unit_consumption,
+                                'garment_qty' => $po->garment_qty,
+                                'bk_unit_price' => $po->bk_unit_price,
+                                'pi_price' => $po->pi_price,
+                                'bk_qty' => $po->bk_qty,
+                                'pi_qty' => $po->pi_qty,
+                                'bk_value' => $po->bk_value,
+                                'pi_value' => $po->pi_value,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                    }
+
+                }else if($pi_data->depends_on == '2'){
+                    foreach ($pi_data->po_size_details as $po) {
+                        DB::table('cm_pi_size_details')
+                                ->insert([
+                                    'cm_pi_master_id' => $pi_master_id,
+                                    'cm_pi_details_id'=>$pi_details_id,
+                                    'po_id' => $po->po_id,
+                                    'clr_id' => $po->clr_id,
+                                    'bk_unit_consumption' => $po->bk_unit_consumption,
+                                    'pi_unit_consumption' => $po->pi_unit_consumption,
+                                    'garment_qty' => $po->garment_qty,
+                                    'bk_unit_price' => $po->bk_unit_price,
+                                    'pi_price' => $po->pi_price,
+                                    'bk_qty' => $po->bk_qty,
+                                    'pi_qty' => $po->pi_qty,
+                                    'bk_value' => $po->bk_value,
+                                    'pi_value' => $po->pi_value,
+                                    'created_at' => date('Y-m-d H:i:s')
+                                ]);
+                    }
+                }else if($pi_data->depends_on == '3'){
+                    $updated_details_id = [];
+                    // dd($pi_data->orderPo);
+                    foreach ($pi_data->po_size_details as $po) {
+
+                        if($pi_data->item_name == 'Zipper' || $pi_data->item_name == 'Hidden Zipper'){
+
+                            foreach ($po->tape as $tape) {
+                                foreach ($tape->sizes as $value) {
+
+                                    if(!empty($value->size_length) && !empty($value->pi_unit_consumption) && !empty($value->pi_price))
+                                    {
+                                        DB::table('cm_pi_zipper_details')
+                                        ->insert([
+                                            'cm_pi_master_id'=>$pi_master_id,
+                                            'cm_pi_details_id'=>$pi_details_id,
+                                            'po_id' => $value->po_id,
+                                            'clr_id' => $value->clr_id,
+                                            'tape_id' => $value->tape_id,
+                                            'size_name' => $value->size_name,
+                                            'size_length' => $value->size_length,
+                                            'qty' => $value->qty,
+                                            'mr_product_size_name' => $value->mr_product_size_name,
+                                            'mr_product_size_id' => $value->mr_product_size_id,
+                                            'bk_unit_consumption' => $value->bk_unit_consumption,
+                                            'bk_price' => $value->bk_price,
+                                            'bk_qty' => $value->bk_qty,
+                                            'total_bk_price' => $value->total_bk_price,
+                                            'bk_value' => $value->bk_value,
+                                            'teeth_color' => $value->teeth_color,
+                                            'teeth_color_reference' => $value->teeth_color_reference,
+                                            'puller_color' => $value->puller_color,
+                                            'puller_color_reference' => $value->puller_color_reference,
+                                            'pi_unit_consumption' => $value->pi_unit_consumption,
+                                            'pi_qty' => $value->pi_qty,
+                                            'pi_price' => $value->pi_price,
+                                            'total_pi_price' => $value->total_pi_price,
+                                            'pi_value' => $value->pi_value,
+                                            'price_variation' => $value->pi_price_variation,
+                                        ]);
+                                    }
+                                }
+                            }
+                        }else{
+                            foreach ($pi_data->po_size_details as $po) {
+
+                                DB::table('cm_pi_size_details')
+                                        ->insert([
+                                            'cm_pi_master_id' => $pi_master_id,
+                                            'cm_pi_details_id'=>$pi_details_id,
+                                            'po_id' => $po->po_id,
+                                            'clr_id' => $po->clr_id,
+                                            'bk_unit_consumption' => $po->bk_unit_consumption,
+                                            'pi_unit_consumption' => $po->pi_unit_consumption,
+                                            'garment_qty' => $po->garment_qty,
+                                            'bk_unit_price' => $po->bk_unit_price,
+                                            'pi_price' => $po->pi_price,
+                                            'bk_qty' => $po->bk_qty,
+                                            'pi_qty' => $po->pi_qty,
+                                            'bk_value' => $po->bk_value,
+                                            'pi_value' => $po->pi_value,
+                                            'created_at' => date('Y-m-d H:i:s')
+                                ]);
+
+
+                            }
+
+                        }
+
+
+                    }
+
+
+                }
+
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'][] = 'Successfully Created';
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'][] = $e->getMessage();
+            return response($data);
+        }
     }
 
 }

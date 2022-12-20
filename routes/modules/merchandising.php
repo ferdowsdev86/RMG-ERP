@@ -808,6 +808,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
 	Route::get('getSampleWiseSizeData', 'OrderTrackingController@getSampleWiseSizeData');
+	Route::get('getSampleWiseSizeDataForZipper', 'OrderTrackingController@getSampleWiseSizeDataForZipper');
 
 });
 

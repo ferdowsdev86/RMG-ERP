@@ -46663,6 +46663,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.cal_summary.value = parseFloat(totalVa).toFixed(2);
       this.cal_summary.garment_qty = parseInt(garmentQty);
     },
+    changeGarmentQty: function changeGarmentQty(key, items, details) {
+      var garmentQty = 0;
+      $.each(items, function (index, val) {
+        if (val.garment_qty !== '') {
+          garmentQty += parseFloat(val.garment_qty);
+        }
+      });
+      details.garments_qty = garmentQty;
+      this.changeConsumption(key, items, details);
+    },
     changeConsumption: function changeConsumption(key, items, details) {
       var item = items[key];
       var total = 0;
@@ -46907,6 +46917,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     changeSummary: function changeSummary(item) {
       item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(2);
+    },
+    changeSinGarmentQty: function changeSinGarmentQty(item) {
+      this.changeSinConsumption(item);
     },
     changeSinConsumption: function changeSinConsumption(item) {
       if (parseFloat(item.consumption) > parseFloat(item.bk_consumption)) {
@@ -188490,7 +188503,31 @@ var render = function render() {
       staticClass: "text-right"
     }, [_vm._v(" " + _vm._s(details.size))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
-    }, [_vm._v(" " + _vm._s(details.garments_qty))]), _vm._v(" "), _c("td", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: details.garments_qty,
+        expression: "details.garments_qty"
+      }],
+      staticClass: "form-control cursor-pointer",
+      attrs: {
+        type: "number",
+        step: "any"
+      },
+      domProps: {
+        value: details.garments_qty
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(details, "garments_qty", $event.target.value);
+        }, function ($event) {
+          return _vm.changeSinGarmentQty(details);
+        }]
+      }
+    })]), _vm._v(" "), _c("td", {
       staticClass: "table-warning",
       "class": details.consumption_status
     }, [_c("input", {
@@ -188602,7 +188639,31 @@ var render = function render() {
         }
       }, [_vm._v("\n                                                            " + _vm._s(item.additional_color) + "\n                                                            ")])])]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v(" " + _vm._s(item.garment_qty))]), _vm._v(" "), _c("td", {
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: item.garment_qty,
+          expression: "item.garment_qty"
+        }],
+        staticClass: "form-control cursor-pointer",
+        attrs: {
+          type: "number",
+          step: "any"
+        },
+        domProps: {
+          value: item.garment_qty
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(item, "garment_qty", $event.target.value);
+          }, function ($event) {
+            return _vm.changeGarmentQty(k, details.po_size_details, details);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
         staticClass: "table-warning",
         "class": item.consumption_status
       }, [_c("input", {

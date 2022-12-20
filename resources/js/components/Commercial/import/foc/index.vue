@@ -765,10 +765,13 @@
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
+                                        <th scope="col">Tape Color</th>
                                         <th scope="col">Size</th>
                                         <th scope="col">Shade</th>
                                         <th scope="col">tex</th>
                                         <th scope="col">Size Length</th>
+                                        <th scope="col">Teeth Color</th>
+                                        <th scope="col">Puller Color</th>
                                         <th scope="col">Composition</th>
                                         <th scope="col">Construction</th>
                                         <th scope="col">Booking Qty</th>
@@ -776,12 +779,11 @@
                                         <th scope="col">Booking Value</th>
                                         <th scope="col">Currency</th>
                                         <th scope="col">Import Qty</th>
-
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.booking_data.length == 0">
-                                        <td colspan="14" style="text-align: center">
+                                        <td colspan="17" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -798,6 +800,9 @@
                                                 <td>
                                                     {{ bk_d.clr_name }}
                                                 </td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>
@@ -836,6 +841,7 @@
                                                         <td>
                                                             {{ fab_d.clr_name }}
                                                         </td>
+                                                        <td></td>
                                                         <td>{{ fab_d.mr_product_pallete_name }}</td>
                                                         <td>
                                                             {{ fab_d.shade_name }}
@@ -846,6 +852,8 @@
                                                         <td>
                                                             {{ fab_d.size_length }}
                                                         </td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>
                                                             {{ bk_d.composition }}
                                                         </td>
@@ -866,6 +874,61 @@
                                                         </td>
                                                         <td>
                                                             {{ fab_d.import_qty }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-if="bk_d.depends_on == 4">
+                                                <template v-for="(zip_d, zip_i) in bk_d.zip_detail">
+                                                    <tr v-if="zip_d.checked">
+                                                        <td>
+                                                            {{ bk_d.mr_booking_id }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.item_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.clr_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.tape_color }}
+                                                        </td>
+                                                        <td>{{ zip_d.size_name }}</td>
+                                                        <td>
+                                                            {{ zip_d.shade_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.tex_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.size_length }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.teeth_color }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.puller_color }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.composition }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.construction }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.booking_qty }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.booking_price }}
+                                                        </td>
+                                                        <td>
+                                                            {{ parseFloat(zip_d.booking_value).toFixed(2) }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.currency }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.import_qty }}
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -897,11 +960,8 @@
             style="z-index: 1111;">
             <v-card>
                 <v-card-title class="modal-card-title">
-                    <div class="d-flex justify-content-between" style="
-                            align-items: center;
-                            padding-bottom: 5px;
-                            width: 100%;
-                        ">
+                    <div class="d-flex justify-content-between"
+                        style=" align-items: center; padding-bottom: 5px; width: 100%; ">
                         <div>
                             <h6>Booking List</h6>
                         </div>
@@ -925,10 +985,13 @@
                                         <th scope="col">Booking NO</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Color</th>
+                                        <th scope="col">Tape Color</th>
                                         <th scope="col">Size</th>
                                         <th scope="col">Shade</th>
                                         <th scope="col">tex</th>
                                         <th scope="col">Size Length</th>
+                                        <th scope="col">Teeth Color</th>
+                                        <th scope="col">Puller Color</th>
                                         <th scope="col">Composition</th>
                                         <th scope="col">Construction</th>
                                         <th scope="col">Booking Qty</th>
@@ -941,7 +1004,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.booking_data.length == 0">
-                                        <td colspan="15" style="text-align: center">
+                                        <td colspan="18" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -960,6 +1023,9 @@
                                             <td>
                                                 {{ bk_d.clr_name }}
                                             </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
                                             <td></td>
                                             <td></td>
                                             <td></td>
@@ -1008,6 +1074,7 @@
                                                 <td>
                                                     {{ fab_d.clr_name }}
                                                 </td>
+                                                <td></td>
                                                 <td>{{ fab_d.mr_product_pallete_name }}</td>
                                                 <td>
                                                     {{ fab_d.shade_name }}
@@ -1018,6 +1085,8 @@
                                                 <td>
                                                     {{ fab_d.size_length }}
                                                 </td>
+                                                <td></td>
+                                                <td></td>
                                                 <td>
                                                     {{ bk_d.composition }}
                                                 </td>
@@ -1042,6 +1111,70 @@
                                                     " style="text-align: center;" @input="calculateFabInfo(bk_d)"
                                                         class="form-control p-0" autocomplete="off" :readonly="
                                                             fab_d.checked
+                                                                ? false
+                                                                : true
+                                                        " />
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-if="bk_d.depends_on == 4">
+                                            <tr v-for="(zip_d, zip_i) in bk_d.zip_detail" :key="zip_i">
+                                                <td>
+                                                    <input type="checkbox" v-model="zip_d.checked"
+                                                        @change="calculateZipInfo(bk_d)" />
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.mr_booking_id }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.item_name }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.clr_name }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.tape_color }}
+                                                </td>
+                                                <td>{{ zip_d.size_name }}</td>
+                                                <td>
+                                                    {{ zip_d.shade_name }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.tex_name }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.size_length }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.teeth_color }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.puller_color }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.composition }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.construction }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.booking_qty }}
+                                                </td>
+                                                <td>
+                                                    {{ zip_d.booking_price }}
+                                                </td>
+                                                <td>
+                                                    {{ parseFloat(zip_d.booking_value).toFixed(2) }}
+                                                </td>
+                                                <td>
+                                                    {{ bk_d.currency }}
+                                                </td>
+                                                <td class=" p-0">
+                                                    <input type="number" v-model="
+                                                        zip_d.import_qty
+                                                    " style="text-align: center;" @input="calculateZipInfo(bk_d)"
+                                                        class="form-control p-0" autocomplete="off" :readonly="
+                                                            zip_d.checked
                                                                 ? false
                                                                 : true
                                                         " />
@@ -1471,7 +1604,7 @@ export default {
                 shipment_date: item.shipment_date,
                 feeder_vessel: item.feeder_vessel,
                 mother_vessel: item.mother_vessel,
-                loading_port: item.loading_port,
+                loading_port: parseInt(item.loading_port),
                 shipped_by: item.shipped_by,
                 doc_recv_date: item.doc_recv_date,
                 outer_vsl: item.outer_vsl,
@@ -1748,6 +1881,12 @@ export default {
                         });
                         this.calculateFabInfo(val);
                     }
+                    if (typeof val.zip_detail != 'undefined') {
+                        Object.values(val.zip_detail).forEach(function (zip_val) {
+                            zip_val.checked = true
+                        });
+                        this.calculateZipInfo(val);
+                    }
 
                     this.calculateOtherNullInfo(val);
                 }.bind(this));
@@ -1758,6 +1897,11 @@ export default {
                     if (typeof val.fab_detail != 'undefined') {
                         Object.values(val.fab_detail).forEach(function (fab_val) {
                             fab_val.checked = false
+                        });
+                    }
+                    if (typeof val.zip_detail != 'undefined') {
+                        Object.values(val.zip_detail).forEach(function (zip_val) {
+                            zip_val.checked = false
                         });
                     }
                 });
@@ -1796,6 +1940,41 @@ export default {
                 if (bk_d.item_name != 'Thread') {
                     bk_d.qty = total_qty;
                 }
+                bk_d.booking_qty = total_booking_qty;
+                bk_d.import_qty = total_import_qty;
+                bk_d.booking_value = parseFloat(total_booking_qty * bk_d.booking_unit_price).toFixed(2);
+            }
+        },
+        calculateZipInfo(bk_d) {
+
+            let total_booking_qty = 0;
+            let total_qty = 0
+            let total_import_qty = 0
+            let bk_checked = false;
+
+
+            Object.values(bk_d.zip_detail).forEach(function (val) {
+                if (val.checked) {
+                    if (val.import_qty == null) {
+                        val.import_qty = val.booking_qty ? parseFloat(val.booking_qty) : 0;
+                    }
+
+                    total_booking_qty += val.booking_qty
+                        ? parseFloat(val.booking_qty)
+                        : 0;
+                    total_qty += val.qty
+                        ? parseFloat(val.qty)
+                        : 0;
+                    total_import_qty += val.import_qty
+                        ? parseFloat(val.import_qty)
+                        : 0;
+
+                    bk_checked = true;
+                }
+            });
+            bk_d.checked = bk_checked;
+            if (bk_d.checked) {
+                bk_d.qty = total_qty;
                 bk_d.booking_qty = total_booking_qty;
                 bk_d.import_qty = total_import_qty;
                 bk_d.booking_value = parseFloat(total_booking_qty * bk_d.booking_unit_price).toFixed(2);

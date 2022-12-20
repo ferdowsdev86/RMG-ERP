@@ -1167,10 +1167,10 @@
 	        },
 
 	        saveCosting() {
-	        	let flag = 1;
-	        	if(this.remaining_fob >= 0 && this.remaining_fob < 0.5){
-	        		flag = 0;
-	        	}
+	        	let flag = 0;
+	        	// if(this.remaining_fob >= 0 && this.remaining_fob < 0.5){
+	        	// 	flag = 0;
+	        	// }
 	        	if(parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === ''){
         			flag = 1;
         			$.notify('CM price must be greater than 0!', 'error');

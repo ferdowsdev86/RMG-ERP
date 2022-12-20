@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->mbmBillProcess();
         return "";
     }
 
@@ -752,18 +752,18 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $date = '2022-11-';
+        $date = '2022-12-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2022-11-16', '2022-11-30'])
+            ->whereBetween('bill_date', ['2022-12-01', '2022-12-15'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        $start = 16;
-        $end = 30;
+        $start = 01;
+        $end = 15;
         for ($i=$start; $i <= $end; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));

@@ -370,7 +370,7 @@ class OrderPoBookingController extends Controller
         $bookingDetails = $data['bookingDetails'];
         $buyer_id = $bookingMaster[0]->mr_buyer_b_id;
         $greige_order_qty = $bookingDetails->first()->greige_order_qty??'';
-
+        $depends_on = $bookingDetails->first()->depends_on ?? "";
         $booking_category = $data['booking_category'];
         $reportType = $data['reportType'];
         $getTex = thread_tex_by_id();
@@ -630,7 +630,7 @@ class OrderPoBookingController extends Controller
                     break;
                 default:
                      //Others
-                     $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                     $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty', 'depends_on'))->render();
             }
 
 
@@ -850,12 +850,18 @@ class OrderPoBookingController extends Controller
             'h.bom_term',
             'i.id as art_id',
             'i.construction',
+            "h.depends_on",
 
         ]);
 
         if($reportType == 'Others' || $reportType == 'Fabric'){
             $query->leftJoin('mr_booking_details as mbd', 'a.id', 'mbd.booking_id')
-            ->addSelect('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty as details_gmt_qty','mbd.unit_consumption as details_consumption','mbd.price','mbd.description as details_description','mbd.brand','mbd.po_id');
+            ->leftJoin(
+                    "mr_purchase_order as mpo",
+                    "mbd.po_id",
+                    "mpo.po_id"
+                )
+            ->addSelect('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty as details_gmt_qty','mbd.unit_consumption as details_consumption','mbd.price','mbd.description as details_description','mbd.brand','mbd.po_id',"mpo.po_no");
         }
 
         // if ($booking_category == 'Assort') {

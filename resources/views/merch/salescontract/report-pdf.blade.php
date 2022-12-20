@@ -181,7 +181,7 @@
                     @foreach ($sales_order as $item)
                     <tr>
                         <td>{{ $item->stl_no }}</td>
-                        <td>{{ $item->stl_description }}</td>
+                        <td>{{ $item->stl_garment_description??'' }}</td>
                         <td></td>
                         <td></td>
                         <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>

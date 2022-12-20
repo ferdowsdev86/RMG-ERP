@@ -20,8 +20,17 @@ class ThreadTexConsumptionController extends Controller
     public function index()
     {
         $data['colors'] = material_color_by_id();
-        $data['shades'] = thread_shade_by_id();
-        $data['tex_list'] = thread_tex_by_id();
+        // $data['shades'] = thread_shade_by_id();
+
+        $data['shades'] = DB::table('mr_supplier_shades as a')
+            ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
+            ->select('a.id', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
+            ->get();
+
+        $data['tex_list'] = DB::table('mr_tex_count as a')
+            ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
+            ->select('a.id', DB::raw("CONCAT(a.tex_name,'-',b.sup_name) AS tex_name"))
+            ->get();
         $data['thread_brands'] = MrThreadBrand::get();
         $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
         $data['items'] = $data['items']->groupBy('clr_id');

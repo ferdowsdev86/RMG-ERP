@@ -398,7 +398,6 @@
             this.singleBom.description = this.fields.description;
             this.singleBom.remarks = this.fields.remarks;
 
-            console.log(this.article_measurements[124]);
             // this.singleBom.zipper_uom = this.fields.zipper_uom;
             this.autoStandardSizeIncrement();
         },

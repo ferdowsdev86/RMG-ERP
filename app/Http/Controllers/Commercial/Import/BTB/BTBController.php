@@ -453,12 +453,12 @@ class BTBController extends Controller
     public function file_and_supplier_wise_pi_data(Request $request)
     {
         $pi_data = DB::table('cm_sales_contract_order as o')
-        ->join('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
-        ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
-        ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
-        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
-        ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
+        ->leftJoin('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
+        ->leftJoin('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
+        ->leftJoin('cm_pi_master as pim','pid.pi_id','=','pim.id')
+        ->leftJoin('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
+        ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
+        ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1]])
         ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
         ->orderBy('o.mr_order_entry_order_id')
@@ -466,6 +466,8 @@ class BTBController extends Controller
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id','i.mcat_name as item_name','pid.order_id')
         ->get();
+
+        // dd($pi_data);
 
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
         ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
@@ -477,7 +479,7 @@ class BTBController extends Controller
         {
             $pi->current_date  = date('Y-m-d');
             $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
-            $pi->total_pi_value = collect($pi_data)->sum('total_pi_value');
+            $pi->total_pi_value = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
             $pi->last_shipment_date = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
             $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+20 days'));
         }else{

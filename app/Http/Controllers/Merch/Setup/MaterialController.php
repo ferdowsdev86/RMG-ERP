@@ -14,6 +14,7 @@ use App\Models\Merch\SubCategory;
 use Illuminate\Support\Facades\Cache;
 use Yajra\DataTables\DataTables;
 use Illuminate\Http\Request;
+use App\Models\Merch\MrTapeColor;
 use Validator, DB;
 
 class MaterialController extends Controller
@@ -545,7 +546,8 @@ class MaterialController extends Controller
 
         $color= MaterialColor::with('attached_files')
                   ->orderBy('clr_id', 'desc')->get();
-        return view('merch.setup.color', compact('color'));
+        $tape_color = MrTapeColor::pluck('tape_color','id');
+        return view('merch.setup.color', compact('color', 'tape_color'));
     }
     /// Color Store
     public function colorStore(Request $request){
@@ -567,6 +569,7 @@ class MaterialController extends Controller
         $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
         $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
         $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
+        $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
         $data->created_by = auth()->user()->id;
         $data->save();
 
@@ -780,6 +783,7 @@ class MaterialController extends Controller
       $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
       $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
       $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
+      $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
       $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
       $input2['updated_by'] = auth()->user()->id;
       try {

@@ -7,22 +7,28 @@
     #footer .page:after { content: counter(page, upper-roman); }
     body{
             font-family: Poppins, sans-serif;
+          
         }
-        td,tr{
-         height: 20px !important;
-         font-size: 11px;
+        td ,tr{
+         height: 10px !important;
+         font-size: 9px;
+         }
+         td p{
+            padding: 0px;
+            margin: 0px;
+            font-size:8px;
          }
         .table-heading th,.table-heading td{
-            font-size: 11px;
+            font-size: 9px;
             padding: 0 !important;
         }
         .table-heading p{
-            font-size: 11px;
+            font-size: 9px;
             padding: 0 !important;
             margin: 0 !important;
         }
         .table-authorize{
-            font-size: 11px;
+            font-size: 9px;
             padding: 0 !important;
         }
         .text-center{text-align: center;}
@@ -30,13 +36,13 @@
         .text-right{text-align: right;}
         .text-justify{text-align: justify;}
         .terms_conditions{
-            font-size: 11px;
+            font-size: 8px;
         }
         .terms_conditions table {
-            font-size: 11px;
+            font-size: 8px;
         }
         .finish-goods th,.finish-goods td{
-            font-size: 11px;
+            font-size: 8px;
             vertical-align: middle;
         }
         .table-bordered {
@@ -58,121 +64,122 @@
   </style>
 <body>
   <div id="header">
-    <h2 style="margin-bottom:3px;">JC PENNEY PURCHASING CORPORATION&nbsp;&nbsp;<span style="font-size: 15px;" ><u>6501 LEGACY DRIVE,</u></span></h2>
-    <h4 style="text-align: center;margin-top:1px;"><u>PLANO, TX, U.S.A. 75024-3698</u></h4>
+   <h2 style="margin-bottom:3px;text-align: center;">JC PENNEY PURCHASING CORPORATION</h2>
+    <h4 style="text-align: center;margin-top:1px;"><u>6501 LEGACY DRIVE,PLANO, TX, U.S.A. 75024-3698</u></h4>
   </div>
   <div id="footer">
    
   </div>
   <div id="content">
-    <h4 style="text-align: center; margin-top:3px; margin-bottom:3px;"><u>Sales & Purchase Contract</u></h4>
-      <table class="table table-borderless " style="line-height: 1.0px;width:100%;  margin-top:1px;">
+    <h6 style="text-align: center; margin-top:3px; margin-bottom:3px;"><u>Sales & Purchase Contract</u></h6>
+      <table class="table table-borderless " style="line-height: 1.0px;width:100%;  margin-top:0px; margin-bottom:0px; padding-bottom:0px; padding-top:0px; ">
                <tbody>
                   <tr>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;"><b>Contract No #</b></p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size: 8px;"><b>Contract No #</b></p>
                      </td>
-                     <td class="text-left">
-                     <p style="font-size: 10px;"><b >{{ $sales->lc_contract_no }}</b></p>
+                     <td class="text-left" style="height: 9px !important;">
+                     <p style="font-size: 8px;"><b >{{ $sales->lc_contract_no }}</b></p>
                      </td>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;">Date:</p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size: 8px;">Date:</p>
                      </td>
-                     <td class="text-right">
-                        <p style="font-size: 10px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
-                     </td>
-                  </tr>
-
-                  <tr>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;"><b>Amendment #</b></p>
-                     </td>
-                     <td class="text-left">
-                     <p style="font-size: 10px;"><b>10</b></p>
-                     </td>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;">Date:</p>
-                     </td>
-                     <td class="text-right">
-                        <p style="font-size: 10px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
-                     </td>
-                  </tr>
-
-
-                  <tr>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;"><b>BUYER:</b></p>
-                     </td>
-                     <td class="text-left">
-                     <p style="font-size: 10px;"><b>JC PENNEY PURCHASING CORPORATION</b></p>
-                     </td>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;">Date:</p>
-                     </td>
-                     <td class="text-right">
-                        <p style="font-size: 10px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
+                     <td class="text-right" style="height: 9px !important;">
+                        <p style="font-size: 8px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
                      </td>
                   </tr>
 
                   <tr>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;"></p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size: 8px;"><b>Amendment #</b></p>
                      </td>
-                     <td class="text-left">
-                     <p style="font-size: 10px;"><b>6501 LEGACY DRIVE, PLANO, TX,  U.S.A. 75024-3698.</b></p>
+                     <td class="text-left" style="height: 9px !important;">
+                     <p style="font-size: 8px;"><b>10</b></p>
                      </td>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;">Date:</p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size: 8px;">Date:</p>
                      </td>
-                     <td class="text-right">
-                        <p style="font-size: 10px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
+                     <td class="text-right" style="height: 9px !important;">
+                        <p style="font-size:8px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
+                     </td>
+                  </tr>
+
+
+                  <tr>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size: 8px;"><b>BUYER:</b></p>
+                     </td>
+                     <td class="text-left" style="height: 9px !important;">
+                     <p style="font-size: 8px;"><b>JC PENNEY PURCHASING CORPORATION</b></p>
+                     </td>
+                     <td class="text-left" style="height: 9px !important;"> 
+                       
+                     </td>
+                     <td class="text-right" style="height: 9px !important;">
+                       
                      </td>
                   </tr>
 
                   <tr>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;"><b>SELLER:</b></p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size: 8px;"></p>
                      </td>
-                     <td class="text-left">
-                     <p style="font-size: 10px;"><b>Great Synergy Limited</b></p>
+                     <td class="text-left" style="height: 9px !important;">
+                     <p style="font-size:8px;"><b>6501 LEGACY DRIVE, PLANO, TX,  U.S.A. 75024-3698.</b></p>
                      </td>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;">Date:</p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                       
                      </td>
-                     <td class="text-right">
-                        <p style="font-size: 10px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
+                     <td class="text-right" style="height: 9px !important;">
+                       
                      </td>
                   </tr>
 
                   <tr>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;"><b></b></p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size:8px;"><b>SELLER:</b></p>
                      </td>
-                     <td class="text-left">
-                     <p style="font-size: 10px;"><b>Unit D, 8/F, Morrison Plaza, 9 Morrison Hill Road,Wanchai, Hong Kong</b></p>
+                     <td class="text-left" style="height: 9px !important;">
+                     <p style="font-size:8px;"><b>Great Synergy Limited</b></p>
                      </td>
-                     <td class="text-left"> 
-                        <p style="font-size: 10px;">Date:</p>
+                     <td class="text-left" style="height: 9px !important;"> 
+                       
                      </td>
-                     <td class="text-right">
-                        <p style="font-size: 10px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
+                     <td class="text-right" style="height: 9px !important;">
+                      
+                     </td>
+                  </tr>
+
+                  <tr>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        <p style="font-size:8px;"><b></b></p>
+                     </td>
+                     <td class="text-left" style="height: 9px !important;">
+                     <p style="font-size:8px;"><b>Unit D, 8/F, Morrison Plaza, 9 Morrison Hill Road,Wanchai, Hong Kong</b></p>
+                     </td>
+                     <td class="text-left" style="height: 9px !important;"> 
+                        
+                     </td>
+                     <td class="text-right" style="height: 9px !important;">
+                       
                      </td>
                   </tr>
 
                </tbody>
             </table>
 
-        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:5px;padding:5px;">
+         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:0px;padding:5px;">
             {!! $sales->buyer_terms_conditions_one !!}
         </div>
-        <h6 style="text-align: center; margin-bottom:3px;">DETAILS OF FINISHED GOODS</h6>
+
+        <u style="font-weight: bold; font-size:8px;margin-top:0px !important; margin-bottom:0px !important;">Details of Finished Goods</u>
         <table class="table table-bordered finish-goods" style="width:100%;">
             <thead>
                 <tr>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Sub#</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PPK#</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">STYLE & DESCRIPTION</th>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">QTY IN PCS</th>
+                    <th colspan="2" style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">QTY IN PCS</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PRICE USD /PCS</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">TOTAL AMOUNT IN US$</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">MODE OF SHIPMENT</th>
@@ -185,16 +192,18 @@
                     $last_date = '';
                 @endphp
                 @if (!$sales_order->isEmpty())
+                
                     @foreach ($sales_order as $item)
                     <tr>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_code']}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_no']}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_description'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_qty'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black; width:5%;">PCS</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">SEA</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('F j, Y',strtotime($item['order_delivery_date']))}}</td>
                       
                     </tr>
                     @endforeach
@@ -203,33 +212,78 @@
                 @endif
                 
                 <tr>
-                    <td colspan="3" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Quantity in PCS</b></td>
+                    <td colspan="3" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total :</b></td>
                     <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
-                    <td colspan="2" style="font-size:8px; text-align: center; border:1px solid black;"><b>Total Amount in US$</b></td>
-                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"> <b>PCS</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b>${{ number_format($sales->total_value,2,'.',',') }}</b></td>
+                    <td style="font-size:8px; text-align: center; border:1px solid black;"><b></b></td>
                     <td style="center; border:1px solid black;"></td>
                 </tr>
             </tbody>
         </table>
-
-        <div class="terms_conditions" style="text-align:justify;margin-top:5px;margin-bottom:20px; padding:5px; border:1px solid black;">
-            
-            <table class="table table-borderless table-authorize" style="width:100%;">
+          <table class="table table-borderless table-authorize" style="width:100%;">
                    <tbody>
                       <tr>
-                         <th style=" text-align:left;width:30%;font-size:10px;">
+                         <th style=" text-align:left;width:30%; font-size:8px;">
                        TOTAL 
                          </th>
-                         <th style=" text-align:left;width:70%;font-size:10px;">
+                         <th style=" text-align:left;width:70%;font-size:8px;">
                       {{convert_number_to_words((float)$total_amount,'USD') }} Only 
                          </th>
                       </tr>
                      
                    </tbody>
-                </table>
-            
-            {!! $sales->buyer_terms_conditions_two!!}
-            </div>
+         </table>
+
+
+            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:5px;">
+            {!! $sales->buyer_terms_conditions_two !!}
+        </div>
+
+     <u style="font-weight: bold; font-size:8px;margin-top:0px !important; margin-bottom:0px !important;">Terms & Conditions of this Contract are specified here under</u>
+        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
+            {!! $sales->buyer_terms_conditions_three !!}
+        </div>
+        
+        <table class="table table-borderless table-authorize" style="margin-top:30px;width:100%;">
+               <tbody>
+                  <tr>
+                     <td  style="width:80%">
+                     For and on behalf of :<br>
+                     <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     </td>
+                
+                     <td  style="width:20%";>
+                     For and on behalf of :<br>
+                     <b>{{ $sales->mr_buyer->b_name }}</b>
+                     </td>
+                  </tr>
+                 
+               </tbody>
+            </table>
+            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+               <tbody>
+                  <tr>
+                     <td style="width:80%">
+                        <div  style="width: 100px;  height: 50px; " >
+                            <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+                        </div>
+              
+                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                    </td>
+
+                    <td style="width:20%   text-align: center; ">
+                        <div  style="width: 100px;  height: 50px; " >
+                    
+                        </div>
+
+                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                    </td>
+                  </tr>
+                 
+               </tbody>
+            </table>
 
 
 

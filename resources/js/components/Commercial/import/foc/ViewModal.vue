@@ -107,9 +107,13 @@
                                             <th scope="col">Booking NO</th>
                                             <th scope="col">Item</th>
                                             <th scope="col">Color</th>
+                                            <th scope="col">Tape Color</th>
+                                            <th scope="col">Size</th>
                                             <th scope="col">Shade</th>
                                             <th scope="col">tex</th>
                                             <th scope="col">Size Length</th>
+                                            <th scope="col">Teeth Color</th>
+                                            <th scope="col">Puller Color</th>
                                             <th scope="col">Composition</th>
                                             <th scope="col">Construction</th>
                                             <th scope="col">Booking Qty</th>
@@ -122,7 +126,7 @@
                                     </thead>
                                     <tbody>
                                         <tr v-if="booking.length == 0">
-                                            <td colspan="13" style="text-align: center">
+                                            <td colspan="17" style="text-align: center">
                                                 No Booking Data Found
                                             </td>
                                         </tr>
@@ -138,6 +142,10 @@
                                                 <td>
                                                     {{ bk_d.clr_name }}
                                                 </td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
                                                 <td></td>
                                                 <td></td>
                                                 <td></td>
@@ -175,6 +183,8 @@
                                                         <td>
                                                             {{ fab_d.clr_name }}
                                                         </td>
+                                                        <td></td>
+                                                        <td>{{ fab_d.mr_product_pallete_name }}</td>
                                                         <td>
                                                             {{ fab_d.shade_name }}
                                                         </td>
@@ -184,6 +194,8 @@
                                                         <td>
                                                             {{ fab_d.size_length }}
                                                         </td>
+                                                        <td></td>
+                                                        <td></td>
                                                         <td>
                                                             {{ bk_d.composition }}
                                                         </td>
@@ -204,6 +216,61 @@
                                                         </td>
                                                         <td>
                                                             {{ fab_d.import_qty }}
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-if="bk_d.depends_on == 4">
+                                                <template v-for="(zip_d, zip_i) in bk_d.zip_detail">
+                                                    <tr v-if="zip_d.checked">
+                                                        <td>
+                                                            {{ bk_d.mr_booking_id }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.item_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.clr_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.tape_color }}
+                                                        </td>
+                                                        <td>{{ zip_d.size_name }}</td>
+                                                        <td>
+                                                            {{ zip_d.shade_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.tex_name }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.size_length }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.teeth_color }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.puller_color }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.composition }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.construction }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.booking_qty }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.booking_price }}
+                                                        </td>
+                                                        <td>
+                                                            {{ parseFloat(zip_d.booking_value).toFixed(2) }}
+                                                        </td>
+                                                        <td>
+                                                            {{ bk_d.currency }}
+                                                        </td>
+                                                        <td>
+                                                            {{ zip_d.import_qty }}
                                                         </td>
                                                     </tr>
                                                 </template>

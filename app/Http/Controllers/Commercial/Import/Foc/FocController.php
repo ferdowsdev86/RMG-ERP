@@ -81,8 +81,9 @@ class FocController extends Controller
 
         $import_foc_booking = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $foc_id)->get();
         $import_foc_booking_details = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $foc_id)->get();
+        $import_foc_booking_size_details = DB::table('mbmcomm.import_foc_booking_size_details')->where('import_foc_id', $foc_id)->get();
 
-        collect($booking_list)->map(function ($q) use ($import_foc_booking, $import_foc_booking_details) {
+        collect($booking_list)->map(function ($q) use ($import_foc_booking, $import_foc_booking_details, $import_foc_booking_size_details) {
             $imp_booking = $import_foc_booking->where('mr_booking_id', $q->id)->first();
             $q->import_foc_booking_id = null;
             if ($imp_booking) {
@@ -101,6 +102,20 @@ class FocController extends Controller
                         $r->import_qty = $imp_booking_details->import_qty;
                     }
                     return $r;
+                });
+            }
+
+
+            if (isset($q->zip_detail)) {
+                $q->zip_detail = collect($q->zip_detail)->map(function ($z) use ($import_foc_booking_size_details) {
+                    $imp_booking_size_details = $import_foc_booking_size_details->where('mr_booking_size_details_id', $z->id)->first();
+                    $z->import_foc_booking_size_details_id = null;
+                    if ($imp_booking_size_details) {
+                        $z->checked = true;
+                        $z->import_foc_booking_size_details_id = $imp_booking_size_details->id;
+                        $z->import_qty = $imp_booking_size_details->import_qty;
+                    }
+                    return $z;
                 });
             }
             return $q;
@@ -196,6 +211,45 @@ class FocController extends Controller
                             ]);
                         }
                     }
+                    if (isset($booking_data['zip_detail'])) {
+                        foreach ($booking_data['zip_detail'] as $zip_detail) {
+                            if ($zip_detail['checked'] == null || $zip_detail['checked'] == false) {
+                                continue;
+                            }
+                            DB::table('mbmcomm.import_foc_booking_size_details')->insert([
+                                'import_foc_id' => $import_foc->id,
+                                'import_foc_booking_id' => $import_foc_booking_id,
+                                'mr_booking_id' => $zip_detail['booking_id'] ?? null,
+                                'mr_booking_size_details_id' => $zip_detail['id'] ?? null,
+                                'size_name' => $zip_detail['size_name'] ?? null,
+                                'qty' => $zip_detail['qty'] ?? null,
+                                'po_id' => $zip_detail['po_id'] ?? null,
+                                'clr_id' => $zip_detail['clr_id'] ?? null,
+                                'tape_id' => $zip_detail['tape_id'] ?? null,
+                                'size_length' => $zip_detail['size_length'] ?? null,
+                                'mr_product_size_name' => $zip_detail['mr_product_size_name'] ?? null,
+                                'mr_product_size_id' => $zip_detail['mr_product_size_id'] ?? null,
+                                'mr_product_size_qty' => $zip_detail['mr_product_size_qty'] ?? null,
+                                'unit_consumption' => $zip_detail['unit_consumption'] ?? null,
+                                'extra_qty' => $zip_detail['extra_qty'] ?? null,
+                                'booking_price' => $zip_detail['booking_price'] ?? null,
+                                'price_variation' => $zip_detail['price_variation'] ?? null,
+                                'booking_qty' => $zip_detail['booking_qty'] ?? null,
+                                'booking_max_qty' => $zip_detail['booking_max_qty'] ?? null,
+                                'total_booking_price' => $zip_detail['total_booking_price'] ?? null,
+                                'req_value' => $zip_detail['req_value'] ?? null,
+                                'booking_value' => $zip_detail['booking_value'] ?? null,
+                                'teeth_color' => $zip_detail['teeth_color'] ?? null,
+                                'puller_color' => $zip_detail['puller_color'] ?? null,
+                                'description' => $zip_detail['description'] ?? null,
+                                'teeth_color_reference' => $zip_detail['teeth_color_reference'] ?? null,
+                                'puller_color_reference' => $zip_detail['puller_color_reference'] ?? null,
+                                'booking_status' => $zip_detail['booking_status'] ?? null,
+                                'remaining_qty' => $zip_detail['remaining_qty'] ?? null,
+                                'import_qty' => $zip_detail['import_qty'] ?? null,
+                            ]);
+                        }
+                    }
                 }
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
@@ -234,9 +288,11 @@ class FocController extends Controller
             if ($import_foc) {
                 $import_foc_booking_ids = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $request->id)->pluck('id');
                 $import_foc_booking_details_ids = DB::table('mbmcomm.import_foc_booking_details')->where('import_foc_id', $request->id)->pluck('id');
+                $import_foc_booking_size_details_ids = DB::table('mbmcomm.import_foc_booking_size_details')->where('import_foc_id', $request->id)->pluck('id');
 
                 $new_import_foc_booking_ids = [];
                 $new_import_foc_booking_details_ids = [];
+                $new_import_foc_booking_size_details_ids = [];
 
                 foreach ($request->booking_data as $booking_data) {
                     if ($booking_data['checked'] == null || $booking_data['checked'] == false) {
@@ -308,13 +364,62 @@ class FocController extends Controller
                             }
                         }
                     }
+
+                    if (isset($booking_data['zip_detail'])) {
+                        foreach ($booking_data['zip_detail'] as $zip_detail) {
+                            if ($zip_detail['checked'] == null || $zip_detail['checked'] == false) {
+                                continue;
+                            }
+                            DB::table('mbmcomm.import_foc_booking_size_details')->updateOrInsert(
+                                ['id' => $zip_detail['import_foc_booking_size_details_id']],
+                                [
+                                    'import_foc_id' => $request->id,
+                                    'import_foc_booking_id' => $import_foc_booking->id,
+                                    'mr_booking_id' => $zip_detail['booking_id'] ?? null,
+                                    'mr_booking_size_details_id' => $zip_detail['id'] ?? null,
+                                    'size_name' => $zip_detail['size_name'] ?? null,
+                                    'qty' => $zip_detail['qty'] ?? null,
+                                    'po_id' => $zip_detail['po_id'] ?? null,
+                                    'clr_id' => $zip_detail['clr_id'] ?? null,
+                                    'tape_id' => $zip_detail['tape_id'] ?? null,
+                                    'size_length' => $zip_detail['size_length'] ?? null,
+                                    'mr_product_size_name' => $zip_detail['mr_product_size_name'] ?? null,
+                                    'mr_product_size_id' => $zip_detail['mr_product_size_id'] ?? null,
+                                    'mr_product_size_qty' => $zip_detail['mr_product_size_qty'] ?? null,
+                                    'unit_consumption' => $zip_detail['unit_consumption'] ?? null,
+                                    'extra_qty' => $zip_detail['extra_qty'] ?? null,
+                                    'booking_price' => $zip_detail['booking_price'] ?? null,
+                                    'price_variation' => $zip_detail['price_variation'] ?? null,
+                                    'booking_qty' => $zip_detail['booking_qty'] ?? null,
+                                    'booking_max_qty' => $zip_detail['booking_max_qty'] ?? null,
+                                    'total_booking_price' => $zip_detail['total_booking_price'] ?? null,
+                                    'req_value' => $zip_detail['req_value'] ?? null,
+                                    'booking_value' => $zip_detail['booking_value'] ?? null,
+                                    'teeth_color' => $zip_detail['teeth_color'] ?? null,
+                                    'puller_color' => $zip_detail['puller_color'] ?? null,
+                                    'description' => $zip_detail['description'] ?? null,
+                                    'teeth_color_reference' => $zip_detail['teeth_color_reference'] ?? null,
+                                    'puller_color_reference' => $zip_detail['puller_color_reference'] ?? null,
+                                    'booking_status' => $zip_detail['booking_status'] ?? null,
+                                    'remaining_qty' => $zip_detail['remaining_qty'] ?? null,
+                                    'import_qty' => $zip_detail['import_qty'] ?? null,
+
+                                ]
+                            );
+                            if (isset($zip_detail['import_foc_booking_size_details_id'])) {
+                                $new_import_foc_booking_size_details_ids[] = $zip_detail['import_foc_booking_size_details_id'];
+                            }
+                        }
+                    }
                 }
 
                 $removed_import_foc_booking_ids = array_diff($import_foc_booking_ids->toArray(), $new_import_foc_booking_ids);
                 $removed_import_foc_booking_details_ids = array_diff($import_foc_booking_details_ids->toArray(), $new_import_foc_booking_details_ids);
+                $removed_import_foc_booking_size_details_ids = array_diff($import_foc_booking_size_details_ids->toArray(), $new_import_foc_booking_size_details_ids);
 
                 DB::table('mbmcomm.import_foc_booking')->whereIn('id', $removed_import_foc_booking_ids)->delete();
                 DB::table('mbmcomm.import_foc_booking_details')->whereIn('id', $removed_import_foc_booking_details_ids)->delete();
+                DB::table('mbmcomm.import_foc_booking_size_details')->whereIn('id', $removed_import_foc_booking_size_details_ids)->delete();
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
@@ -610,30 +715,41 @@ class FocController extends Controller
     // public function foc_ud_certificate_bank(int $id)
     // {
     //     $import_foc = DB::table('mbmcomm.import_foc as fc')
-    //     ->leftJoin('cm_sales_contract AS sc','fc.sales_contract_id','sc.id')
-    //     ->leftJoin('bank AS b','sc.lc_open_bank_id','b.id')
-    //     ->leftJoin('hr_unit AS u','fc.unit_id','u.hr_unit_id')
-    //     ->leftJoin('mr_supplier AS s','fc.supplier_sup_id','s.sup_id')
-    //     ->leftJoin('currencies AS c','fc.currency_id','c.id')
-    //     ->select('fc.file_id','fc.invoice_no',DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),'fc.value','u.hr_unit_name','u.hr_unit_logo',
-    //     'u.hr_unit_address','u.hr_unit_telephone','s.sup_name','c.currency_name','c.currency_symbol','b.bank_name')
-    //     ->where('fc.id',$id)
-    //     ->first();
-    //     $import_foc->value = number_format($import_foc->value,2,'.',',');
-    //     $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id',$import_foc->file_id)->get();
+    //         ->leftJoin('cm_sales_contract AS sc', 'fc.sales_contract_id', 'sc.id')
+    //         ->leftJoin('bank AS b', 'sc.lc_open_bank_id', 'b.id')
+    //         ->leftJoin('hr_unit AS u', 'fc.unit_id', 'u.hr_unit_id')
+    //         ->leftJoin('mr_supplier AS s', 'fc.supplier_sup_id', 's.sup_id')
+    //         ->leftJoin('currencies AS c', 'fc.currency_id', 'c.id')
+    //         ->select(
+    //             'fc.file_id',
+    //             'fc.invoice_no',
+    //             DB::raw('DATE_FORMAT(fc.doc_date,"%d-%m-%Y") as doc_date'),
+    //             'fc.value',
+    //             'u.hr_unit_name',
+    //             'u.hr_unit_logo',
+    //             'u.hr_unit_address',
+    //             'u.hr_unit_telephone',
+    //             's.sup_name',
+    //             'c.currency_name',
+    //             'c.currency_symbol',
+    //             'b.bank_name'
+    //         )
+    //         ->where('fc.id', $id)
+    //         ->first();
+    //     $import_foc->value = number_format($import_foc->value, 2, '.', ',');
+    //     $file_sales_contract = DB::table('cm_sales_contract')->where('file_no_id', $import_foc->file_id)->get();
     //     $import_foc->current_date = date('F d,Y');
     //     $sc_no_date = [];
     //     $sc_no_date_value = [];
-    //     if(!$file_sales_contract->isEmpty())
-    //     {
+    //     if (!$file_sales_contract->isEmpty()) {
     //         foreach ($file_sales_contract as $sc) {
-    //             $sc_no_date[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date));
-    //             $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->id)->sum('contract_value');
-    //             $sc_no_date_value[] = $sc->lc_contract_no.' dated '.date('d-m-Y',strtotime($sc->contract_issue_date)).', for '.$import_foc->currency_symbol.number_format($sc_value,2,'.',',');
+    //             $sc_no_date[] = $sc->lc_contract_no . ' dated ' . date('d-m-Y', strtotime($sc->contract_issue_date));
+    //             $sc_value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id', $sc->id)->sum('contract_value');
+    //             $sc_no_date_value[] = $sc->lc_contract_no . ' dated ' . date('d-m-Y', strtotime($sc->contract_issue_date)) . ', for ' . $import_foc->currency_symbol . number_format($sc_value, 2, '.', ',');
     //         }
     //     }
-    //     $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ',$sc_no_date),', ') : rtrim(implode(' & ',$sc_no_date),' & ')) : "";
-    //     $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ',$sc_no_date_value),', ') : rtrim(implode(' & ',$sc_no_date_value),' & ')) : "";
+    //     $import_foc->sc_no_date = count($sc_no_date) > 0 ? (count($sc_no_date) > 2 ? rtrim(implode(', ', $sc_no_date), ', ') : rtrim(implode(' & ', $sc_no_date), ' & ')) : "";
+    //     $import_foc->sc_no_date_value = count($sc_no_date_value) > 0 ? (count($sc_no_date_value) > 2 ? rtrim(implode(', ', $sc_no_date_value), ', ') : rtrim(implode(' & ', $sc_no_date_value), ' & ')) : "";
 
     //     return response()->json($import_foc);
     // }
@@ -663,15 +779,16 @@ class FocController extends Controller
                 ->whereIn('a.booking_id', $bookingIds)
                 ->get();
 
-            $mr_booking_size_details = DB::table('mr_booking_size_details')
-                ->whereIn('booking_id', $bookingIds)
+            $mr_booking_size_details = DB::table('mr_booking_size_details as a')
+                ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
+                ->leftJoin('mr_tape_color as c', 'a.tape_id', 'c.id')
+                ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.clr_name', 'c.tape_color', DB::raw('@import_qty := null AS import_qty'))
+                ->whereIn('a.booking_id', $bookingIds)
                 ->get();
 
             $mr_booking = $mr_booking->map(function ($q) use ($mr_booking_details, $mr_booking_size_details) {
                 $booking_detail = $mr_booking_details->where('booking_id', $q->id);
                 $booking_size_details = $mr_booking_size_details->where('booking_id', $q->id);
-                // dump($booking_detail);
-
                 $p = null;
                 if ($booking_detail->count() == 0 && $booking_size_details->count() == 0) {
                     $q->depends_on = 0;
@@ -683,6 +800,10 @@ class FocController extends Controller
                 } elseif ($booking_detail->count() > 0) {
                     $q->depends_on = 3;
                     $q->fab_detail = $booking_detail;
+                    $p = $q;
+                } elseif ($booking_size_details->count() > 0) {
+                    $q->depends_on = 4;
+                    $q->zip_detail = $booking_size_details;
                     $p = $q;
                 }
                 return $p;

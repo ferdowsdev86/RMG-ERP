@@ -248,10 +248,12 @@ class ReportBuilderController extends Controller
 
             // Filter Report Data According To Search Parameters
             if ($input['report_type'] == 'order_details') {
+                // dd(bn_money(round(collect($getData)->sum('total_order_fob'))));
                 $result['total_order'] = collect($getData)->sum('order_qty');
-                $result['total_cm'] = collect($getData)->sum('cm');
-                $result['total_wash'] = collect($getData)->sum('wash');
-                $result['total_fob'] = collect($getData)->sum('total_fob');
+                $result['total_cm'] = round(collect($getData)->sum('total_order_cm'));
+                $result['total_wash'] = round(collect($getData)->sum('total_order_wash'));
+                $result['total_fob'] = round(collect($getData)->sum('total_order_fob'));
+
             }
 
             if ($input['report_type'] == 'order_po_details') {
@@ -638,6 +640,11 @@ class ReportBuilderController extends Controller
 
     protected function orderDetailsReportData($input)
     {
+        $units = unit_by_id();
+        $brands = brand_by_id();
+        $buyers = buyer_by_id();
+        $seasons = season_by_id();
+        // dd($units,$brands,$buyers);
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
@@ -675,15 +682,16 @@ class ReportBuilderController extends Controller
 
         $erpOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
-                    'e.hr_unit_short_name as unit','a.unit_change_status','a.order_id',
+                    'a.unit_id as unit',
+                    'a.unit_change_status','a.order_id',
                     'a.bom_status','a.costing_status',
                     'a.order_code as order_no',
                     'a.order_qty',
                     'a.order_id',
                     'a.order_delivery_date as ex_factory_date',
-                    'b.se_name as season',
+                    'a.mr_season_se_id as season',
                     'c.stl_no as style',
-                    'f.br_name as brand',
+                    'a.mr_brand_br_id as brand',
                     'c.stl_smv as smv',
                     'bc.cm',
                     // DB::raw('0 as cm '),
@@ -704,33 +712,33 @@ class ReportBuilderController extends Controller
         WHEN a.order_month = "12" THEN "Dec"
         ELSE 0
         END) AS month'),
-                    'd.b_shortname as buyer',
+                    'a.mr_buyer_b_id as buyer',
                     'a.order_id',
-                    'c.stl_id', 'd.b_id',
+                    'c.stl_id', 'a.mr_buyer_b_id as b_id',
                     DB::raw('round((a.order_qty*c.stl_smv)/60) as sah'),
                     // DB::connection('oracle')->select("SELECT fno AS file_no from mbm_order WHERE erp_id=? ",['a.order_id'])
                     // DB::raw('null as file_no')
                 )
-                ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+                // ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
                 ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
-                ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
-                ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
-                ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+                // ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+                // ->leftJoin('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
+                // ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 // ->leftJoin('cm_sales_contract_order as sco', 'a.order_id', '=', 'sco.mr_order_entry_order_id')
             // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
                 ->where('a.order_type', 1)
-                ->when(count($unit) > 0, function ($q) use ($unit) {
-                    $q->whereIn('e.hr_unit_short_name', $unit);
-                })
-                ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
-                    $q->whereIn('d.b_id', $input['buyer']);
-                })
-                ->when(isset($input['brand']) && count($input['brand']) > 0, function ($q) use ($input) {
-                    $q->whereIn('f.br_name', $input['brand']);
-                })
+                // ->when(count($unit) > 0, function ($q) use ($unit) {
+                //     $q->whereIn('e.hr_unit_short_name', $unit);
+                // })
+                // ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                //     $q->whereIn('d.b_id', $input['buyer']);
+                // })
+                // ->when(isset($input['brand']) && count($input['brand']) > 0, function ($q) use ($input) {
+                //     $q->whereIn('f.br_name', $input['brand']);
+                // })
                 ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
                     $q->whereIn('c.stl_no', $input['style']);
                 })
@@ -747,8 +755,8 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
-                ->orderBy('e.hr_unit_short_name', 'asc')
-                ->orderBy('d.b_id', 'asc')
+                // ->orderBy('e.hr_unit_short_name', 'asc')
+                ->orderBy('a.mr_buyer_b_id', 'asc')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
@@ -915,13 +923,22 @@ class ReportBuilderController extends Controller
 
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
-        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile, $sales_contact_info) {
+        $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types,
+            $input,$orderPoQty,$oracleOrdersFile, $sales_contact_info,$units,$brands,$buyers,$seasons) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+            $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
+            $q->buyer = isset($buyers[$q->buyer]) ? $buyers[$q->buyer]->b_shortname : $q->buyer;
+            $q->brand = isset($brands[$q->brand]) ? $brands[$q->brand]->br_name : $q->brand;
+            $q->season = isset($seasons[$q->season]) ? $seasons[$q->season]->se_name : $q->season;
             $q->orderCM = $orderFob[$q->order_id]->orderCM ?? 0;
             $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
+            $q->total_order_fob = $q->order_qty * $q->total_fob;
+            $q->total_order_cm = $q->order_qty * $q->cm;
+
             $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
             $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
+            $q->total_order_wash = $q->order_qty * $q->wash;
             $q->wash_type = '';
             $q->wash_type_data = '';
             $q->ex_factory_date = ($q->ex_factory_date != null && $q->ex_factory_date != '')?date('Y-m-d', strtotime($q->ex_factory_date)):'';
@@ -996,6 +1013,19 @@ class ReportBuilderController extends Controller
             $q->button = $button;
             return $q;
         });
+        if(count($unit) > 0)
+        {
+            $report_data = $report_data->whereIn('unit',$unit)->sortBy('unit');
+        }
+        if(isset($input['buyer']) && count($input['buyer']) > 0)
+        {
+            $report_data = $report_data->whereIn('buyer',$input['buyer']);
+        }
+        if(isset($input['brand']) && count($input['brand']) > 0)
+        {
+            $report_data = $report_data->whereIn('brand',$input['brand']);
+        }
+
         if (isset($input['global_search'])) {
             $report_data = collect($report_data)->filter(function ($item) use ($input) {
                 return strtolower($item->unit) == strtolower($input['global_search']) ||
@@ -1022,7 +1052,7 @@ class ReportBuilderController extends Controller
             $report_data = collect($report_data)->where('file_no',$file_no);
 
         }
-        // dd($report_data[0]);
+        // dd($report_data->all());
         return $report_data;
     }
 

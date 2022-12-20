@@ -77,7 +77,7 @@
                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
                     <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#   {{ $sales->lc_contract_no }}</</b></td>
                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
-                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
+                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
                     </td>
                 </tr>
                 <tr>
@@ -186,7 +186,7 @@
                         <td></td>
                         <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>
                         <td></td>
-                        <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
+                        <td class="text-center">{{ isset($item->order_exfactory_date)?date('d-m-Y',strtotime($item->order_exfactory_date)):'' }}</td>
                         <td class="text-right">${{ $item->contract_fob }}</td>
                         <td class="text-right"></td>
                         <td class="text-right"></td>

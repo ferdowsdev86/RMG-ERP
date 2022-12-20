@@ -522,7 +522,7 @@ export default {
                             let len = parseInt(t.length);
                             let bk_qty = Math.round((d.qty * t.unit_consumption) / len);
                             t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                            t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+                            t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(2) : 0;
                             t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
                             // if(parseFloat(t.price) > 0)
                             // {
@@ -542,7 +542,7 @@ export default {
                         }
                     });
                     s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(2) : 0;
-                    s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
+                    s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
                 });
                 this.onLoadTotalCalculation();
 

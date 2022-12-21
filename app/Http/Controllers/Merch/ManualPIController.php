@@ -1107,7 +1107,6 @@ class ManualPIController extends Controller
                                             'garment_qty' => $po->qty,
                                             'po_id' => $po->po_id,
                                             'clr_id' => $po->clr_id,
-                                            'size_id' => $po->mr_product_size_id,
                                             'bk_unit_consumption' => $po->booking_consumption,
                                             'pi_unit_consumption' => $po->booking_consumption,
                                             'bk_unit_price' =>  $po->booking_unit_price,

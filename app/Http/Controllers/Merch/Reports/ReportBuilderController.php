@@ -644,7 +644,7 @@ class ReportBuilderController extends Controller
         $brands = brand_by_id();
         $buyers = buyer_by_id();
         $seasons = season_by_id();
-        // dd($units,$brands,$buyers);
+
         $wash_types = $this->style_wash_types();
         $unit = [];
         $brand = [];
@@ -1019,7 +1019,7 @@ class ReportBuilderController extends Controller
         }
         if(isset($input['buyer']) && count($input['buyer']) > 0)
         {
-            $report_data = $report_data->whereIn('buyer',$input['buyer']);
+            $report_data = $report_data->whereIn('b_id',$input['buyer']);
         }
         if(isset($input['brand']) && count($input['brand']) > 0)
         {

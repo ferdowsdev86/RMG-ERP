@@ -56957,7 +56957,8 @@ __webpack_require__.r(__webpack_exports__);
           _this3.fields.additional = Object.values(response.data.additional);
         }
       });
-      this.button_status = false;
+      $.notify("Select a unique color", "error");
+      this.button_status = true;
       this.modalTitle = 'Copy an item';
       this.modalType = "Add";
       this.dialog = true;

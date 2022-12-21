@@ -475,7 +475,8 @@ export default {
                 }
 
             });
-            this.button_status = false;
+            $.notify("Select a unique color", "error");
+            this.button_status = true;
             this.modalTitle = 'Copy an item';
             this.modalType = "Add";
             this.dialog = true;

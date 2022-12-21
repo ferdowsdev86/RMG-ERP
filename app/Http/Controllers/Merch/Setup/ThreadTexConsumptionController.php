@@ -26,7 +26,6 @@ class ThreadTexConsumptionController extends Controller
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
             ->select('a.id', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
             ->get();
-
         $data['tex_list'] = DB::table('mr_tex_count as a')
             ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
             ->select('a.id', DB::raw("CONCAT(a.tex_name,'-',b.sup_name) AS tex_name"))
@@ -43,7 +42,7 @@ class ThreadTexConsumptionController extends Controller
             $shade_name = '';
 
             foreach ($value as $shade) {
-                $shade_name .= $data['shades'][$shade->shade_id]->shade_name ?? '---';
+                $shade_name .= $data['shades']->where('id', $shade->shade_id)->first()->shade_name ?? '---';
                 if (++$i != $numItems) {
                     $shade_name .= ',';
                 }

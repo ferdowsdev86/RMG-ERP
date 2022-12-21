@@ -50,9 +50,13 @@ $totalBooking = 0;
                 <th width="5%">Item</th>
                 <th width="5%">Article</th>
                 <th width="9%">Description</th>
+            
                 @if ($buyer_id != 47)
+                @if (($buyer_id == 68)&&($depends_on == 2 || $depends_on == 3 ))
+                <th width="5%">PO No</th>
+                @else
                 <th width="5%">Construction</th>
-                
+                @endif
                 <th width="5%">UOM</th>
                 <th width="5%">Consumption</th>
                 @endif
@@ -65,7 +69,6 @@ $totalBooking = 0;
                 @endif
                 <th width="5%">Trade Term</th>
             </tr>
-            
             @foreach ($bookingDetails as $booking )
 
             <tr class="text-center">
@@ -81,12 +84,15 @@ $totalBooking = 0;
                     {{$booking->description??'' }}
                         
                     @else
-                    
                     {{ $booking->details_description??'' }}
                     @endif
                 </td>
                 @if ($buyer_id != 47)
-                <td>{{ $booking->construction??'' }}</td>
+                 @if (($buyer_id == 68)&&($depends_on == 2 || $depends_on == 3 ))
+                <td>{{ $booking->po_no??'' }}</td>
+                @else
+               <td>{{ $booking->construction??'' }}</td>
+                @endif
                 <td>{{ $booking->uom??'' }}</td>
                 <td>
                     @if ($booking->details_consumption != '')

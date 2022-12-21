@@ -99,7 +99,7 @@
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Item</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Article</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">Description</th>
-
+                <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="20">PO No</th>
                 @if ($buyer_id != 47)
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Construction</th>
                 <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">UOM</th>
@@ -130,6 +130,7 @@
                 <td style="font-size: 11px; border: 1px solid black;">{{ $booking->item_name??''}}</td>
                 <td style="font-size: 11px; border: 1px solid black;">{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
                 <td style="font-size: 11px; border: 1px solid black;">@if ($booking->description != '') {{$booking->description??'' }} @else {{ $booking->details_description??'' }} @endif</td>
+                <td style="font-size: 11px; border: 1px solid black;">{{ $booking->po_no??'' }}</td>
                 @if ($buyer_id != 47)
                 <td style="font-size: 11px; border: 1px solid black;">{{ $booking->construction??'' }}</td>
                 <td style="font-size: 11px; border: 1px solid black;">{{ $booking->uom??'' }}</td>
@@ -163,7 +164,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-            <td @if ($buyer_id == 47) colspan="5" @else colspan="12" @endif class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
+            <td @if ($buyer_id == 47) colspan="6" @else colspan="13" @endif class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b></td>
                 @if(count($getDetails) > 0)
                 <td style="font-size: 11px; border: 1px solid black;">{{$totalBookingDetails}}</td>
                 @else

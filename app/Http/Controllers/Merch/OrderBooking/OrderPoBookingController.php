@@ -625,7 +625,7 @@ class OrderPoBookingController extends Controller
     public function bookingReport(Request $request, $booking_id)
     {
         $data = $this->bookingReportData($booking_id);
-
+          
         $booking_info = $data["booking_info"];
         // $booking_items_id = $booking_info->mr_cat_item_id;
         $booking_order_id = $booking_info->order_id;
@@ -633,6 +633,7 @@ class OrderPoBookingController extends Controller
         $bookingDetails = $data["bookingDetails"];
         $buyer_id = $bookingMaster[0]->mr_buyer_b_id;
         $greige_order_qty = $bookingDetails->first()->greige_order_qty ?? "";
+        $depends_on = $bookingDetails->first()->depends_on ?? "";
 
         $booking_category = $data["booking_category"];
         $reportType = $data["reportType"];
@@ -1106,6 +1107,7 @@ class OrderPoBookingController extends Controller
                 break;
             default:
                 //Others
+                //dd($bookingDetails);
                 $reportDetails = view(
                     "merch.order_booking.order_po_booking.get_others_report",
                     compact(
@@ -1120,6 +1122,7 @@ class OrderPoBookingController extends Controller
                         "getSeason",
                         "color",
                         "buyer_id",
+                        "depends_on",
                         "article",
                         "greige_order_qty"
                     )
@@ -1396,6 +1399,7 @@ class OrderPoBookingController extends Controller
             "h.size as assort_size",
             "h.clr_id as assort_clr_id",
             "h.bom_term",
+            "h.depends_on",
             "i.id as art_id",
             "i.construction",
         ]);
@@ -1406,6 +1410,11 @@ class OrderPoBookingController extends Controller
                     "mr_booking_details as mbd",
                     "a.id",
                     "mbd.booking_id"
+                )
+                ->leftJoin(
+                    "mr_purchase_order as mpo",
+                    "mbd.po_id",
+                    "mpo.po_id"
                 )
                 ->addSelect(
                     "mbd.crl_id",
@@ -1420,7 +1429,8 @@ class OrderPoBookingController extends Controller
                     "mbd.price",
                     "mbd.description as details_description",
                     "mbd.brand",
-                    "mbd.po_id"
+                    "mbd.po_id",
+                    "mpo.po_no"
                 );
         }
 
@@ -1430,7 +1440,7 @@ class OrderPoBookingController extends Controller
         // }
 
         $bookingDetails = $query->get();
-        // dd($bookingDetails);
+        //dd($bookingDetails);
 
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 

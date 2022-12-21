@@ -48,6 +48,11 @@
                                 <input type="text" id="march_additional_name" name="march_additional_name" placeholder="Enter Additional Reference" class="form-control" autocomplete="off" />
                                 <label for="march_additional_name" >Additional Reference</label>
                               </div>
+                              <div class="form-group has-float-label select-search-group">
+                                  {{ Form::select('tape_color',$tape_color, null, ['placeholder'=>'Tape Color','id'=>'tape_color_id','class'=> 'form-control']) }}
+                                    <label for="tape_color_id">Tape Color</label>
+                              </div>
+                            
                               {{-- <div id="addmoreAttach"> 
                                 <div class="form-group">
                                   <label class="col-sm-3 control-label no-padding-right" for="march_file" > Attach File</label>
@@ -80,6 +85,7 @@
                                       <th width="20%">Main Reference</th>
                                       <th width="15%">Second Reference</th>
                                       <th width="15%">Additional Reference</th>
+                                      <th width="15%">Tape Color</th>
                                       {{-- <th width="30%">Color Image</th>  --}}
                                       <th width="5%">Action</th>
                                   </tr>
@@ -92,6 +98,8 @@
                                       <td>{{ $col->clr_name }}</td>
                                       <td>{{ $col->clr_code }}</td>
                                       <td>{{ $col->clr_addt_name }}</td>
+                                      <td>{{ $col->tape_clr_id != null ? $tape_color[$col->tape_clr_id]:'' }}</td>
+                                     
                                       {{-- <td>
                                         @foreach($col->attached_files AS $file)
                                         <img src="{{url($file->col_attach_url )}}" width="30" height="30">
@@ -100,7 +108,7 @@
                                       </td> --}}
 
                                      <td >
-                                     <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-id="{{ $col->clr_id }}" data-main="{{ $col->clr_name }}" data-second="{{ $col->clr_code }}" data-additional="{{ $col->clr_addt_name }}" id="{{ $col->clr_id }}"><i class="fa fa-pencil"></i></a>
+                                     <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-id="{{ $col->clr_id }}" data-main="{{ $col->clr_name }}" data-second="{{ $col->clr_code }}" data-additional="{{ $col->clr_addt_name }}" id="{{ $col->clr_id }}" data-tape="{{ $col->tape_clr_id}}"><i class="fa fa-pencil"></i></a>
                                       </td>
                                     </tr>
                                   @endforeach
@@ -158,6 +166,10 @@
         <label for="additional_reference" >Additional Reference </label>
         <div class="msg" style="color: red"></div>
         </div>
+         <div class="form-group has-float-label select-search-group">
+          {{ Form::select('tape_color',$tape_color, null, ['placeholder'=>'Tape Color','id'=>'tape_color','class'=> 'form-control']) }}
+            <label for="tape_color">Tape Color</label>
+          </div>
       
       </div>
       <div class="modal-footer">
@@ -193,6 +205,7 @@
       $("#main_reference").val($(this).data('main'));
       $("#second_reference").val($(this).data('second'));
       $("#additional_reference").val($(this).data('additional'));
+      $("#tape_color").val($(this).data('tape')).trigger('change');
       $('#exampleModalLong').modal('show');
   
     });
@@ -214,7 +227,7 @@
             main_reference: $("#main_reference").val(),
             second_reference: $("#second_reference").val(),
             additional_reference: $("#additional_reference").val(),
-          
+            tape_color: $("#tape_color").val()
           },
           success: function(data)
           {

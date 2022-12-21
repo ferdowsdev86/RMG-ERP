@@ -30,7 +30,7 @@
                             <div class="row">
                                 <div class="col-6" style="padding-bottom: 0px !important;">
                                     <div class="form-group has-float-label">
-                                        <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.ud_foc_qty" autocomplete="off" />
+                                        <input type="text" id="ud_gmt_qty" class="form-control" v-model="fields.garment_qty" autocomplete="off" readonly/>
                                         <label for="ud_gmt_qty"> Garment Qty </label>
                                     </div>
                                 </div>
@@ -63,39 +63,37 @@
                             <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
                                 <thead>
                                     <tr>
-                                        <th style="vertical-align: middle;" width="1%"><button class="btn btn-xs btn-outline-success" @click="addItemRow"><i class="ace-icon fa fa-plus"></i></button></th>
-
                                         <th style="vertical-align: middle;" width="1%">SL</th>
                                         <th style="vertical-align: middle;" width="10%">Contract No</th>
-                                        
+                                        <th style="vertical-align: middle;" width="10%">Contract Value</th>
+                                        <th style="vertical-align: middle;" width="10%">Order No</th>
+                                        <th style="vertical-align: middle;" width="10%">Invoice No</th>
+                                        <th style="vertical-align: middle;" width="10%">Item</th>
                                         <th style="vertical-align: middle;" width="10%">Supplier</th>
                                         <th style="vertical-align: middle;" width="10%">Delivery Date</th>
                                         <th style="vertical-align: middle;" width="10%">UOM</th>
-                                        <th style="vertical-align: middle;" width="10%">Item</th>
-                                        <th style="vertical-align: middle;" width="10%">Qty</th>
+                                        <th style="vertical-align: middle;" width="10%">Garments Qty</th>
+                                        <th style="vertical-align: middle;" width="10%">Import Qty</th>
                                         <th style="vertical-align: middle;" width="10%">Consumption</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     
                                     <tr v-for="(item, k) in focInfo"  v-bind:key="k">
-                                        <td>
-                                            <button v-if="k !== 0" class="btn btn-xs btn-outline-danger" @click="removeItemRow(k)"><i class="ace-icon fa fa-trash"></i></button>
-                                        </td>
+                                        
                                         <td>{{k+1}}</td>
                                         <td>{{item.lc_contract_no}}</td>
-
+                                        <td>{{item.contact_value}}</td>
+                                        <td>{{item.order_code}}</td>
+                                        <td>{{item.invoice_no}}</td>
+                                        <td>{{ item.item_name }}</td>
                                         <td>{{ item.sup_name }}</td>
                                         <td>{{item.delivery_date}}</td>
-                                        <td> <v-select v-model="item.uom_id" :options="uomInfo" label="measurement_name" :reduce="(measurement_name) => measurement_name.id" placeholder="Select Uom"> </v-select></td>
-
+                                        <td>{{ item.uom }}</td>
                                         <td>
-                                            <v-select v-model="item.item_id" :options="catItemInfo" label="item_name" :reduce="(item_name) => item_name.id" placeholder="Select Item"> </v-select>
+                                            <input type="text" v-model="item.garments_qty" class="form-control" autocomplete="off" required  />
                                         </td>
-                                        <td>
-                                            <input type="text" v-model="item.quantity" class="form-control" autocomplete="off" required  />
-                                        </td>
-                                        
+                                        <td>{{ item.import_qty }}</td>
                                         <td>
                                             <input type="text" v-model="item.consumption" class="form-control" autocomplete="off" required />
                                         </td>
@@ -122,70 +120,62 @@
                     ud_no: "",
                     remarks: "",
                     ud_date: "",
-                    ud_foc_qty: "",
+                    garment_qty: "",
                     foc_id: "",
                     file_id: "",
                     ud_amend_qty: "",
+                    items:[] 
                     
                 },
-                item:{
-                        sup_name: '',
-                        delivery_date: '',
-                        lc_contract_no: '',
-                        sales_contract_id: '',
-                        item_id: '',
-                        quantity: '',
-                        supplier_sup_id: '',
-                        measurement_name: '',
-                        uom_id: '',
-                        consumption: '',
-                    },
                 
-                focInfo:[]
+                
+                
+                focItems:[]
             };
         },
 
-        props: ["invoiceNo","catItemInfo",'uomInfo'],
+        props: ["invoiceNo",'focInfo','focQty'],
 
         mounted() {},
-        watch: {
-              
+        watch: { 
+            focQty: function(Value) { 
+          this.fields.garment_qty = Value;
+          this.fields.ud_amend_qty = Value;
         },
+        focInfo: function(focData) { 
+          this.fields.items = focData;
+          this.fields.file_id = focData[0].file_id;
+        },
+      },
         created() {
-            // console.log(this.catItemInfo);
+
         },
         computed: {},
         methods: {
-            sendFocId() {
-                // this.$emit("sendFocId", this.fields.foc_id);
-                this.sendFocIdToFocInfo(this.fields.foc_id);
+
+            sendFocId(){
+                this.$emit("sendFocId", this.fields.foc_id);
             },
-            sendFocIdToFocInfo(focId){
-                axios.get(`/commercial/import/ud/get_child_foc_info/${focId}`)
-                .then((response) => {
-                    this.item.sup_name = response.data.foc_child_info[0].sup_name;
-                    this.item.delivery_date = response.data.foc_child_info[0].delivery_date;
-                    this.item.lc_contract_no = response.data.foc_child_info[0].lc_contract_no;
-                    this.item.sales_contract_id = response.data.foc_child_info[0].sales_contract_id;
-                    this.item.item_id = response.data.foc_child_info[0].item_id;
-                    this.item.quantity = response.data.foc_child_info[0].quantity;
-                    this.item.value = response.data.foc_child_info[0].value;
-                    this.item.supplier_sup_id = response.data.foc_child_info[0].supplier_sup_id;
-                    this.item.measurement_name = response.data.foc_child_info[0].measurement_name;
-                    this.item.uom_id = response.data.foc_child_info[0].uom_id;
-                    this.focInfo = [JSON.parse(JSON.stringify(this.item))];
-                    this.fields.file_id = response.data.foc_child_info[0].file_id;
+
+            // sendFocIdToFocInfo(){
+
+            //     let focId = this.fields.foc_id;
+            //     axios.get(`/commercial/import/ud/get_child_foc_info/${focId}`)
+            //     .then((response) => {
+                    
+            //         this.focItems = response.data.foc_child_info;
+            //         this.fields.file_id = response.data.foc_child_info[0].file_id;
                     
                     
-                })
-                .catch((error) => {
-                console.log(error);
-                this.errors = true;
-                });
-            },
+            //     })
+            //     .catch((error) => {
+            //     console.log(error);
+            //     this.errors = true;
+            //     });
+            // },
             saveFoc() {
                 try {
-                    this.fields.items = this.focInfo;
+                    
                     axios
                         .post("/commercial/import/ud/foc_store", this.fields)
 
@@ -195,10 +185,11 @@
                                     ud_no: "",
                                     remarks: "",
                                     ud_date: "",
-                                    ud_foc_qty: "",
+                                    garment_qty: "",
                                     foc_id: "",
                                     file_id: "",
                                     ud_amend_qty: "",
+                                    items:[] 
                                 };
                                 this.$emit('hideCreateUdModal')
                                 window.location.href = "/commercial/import/ud";
@@ -211,15 +202,29 @@
                     console.log(e);
                 }
             },
-            addItemRow() {
-                let item = JSON.parse(JSON.stringify(this.item));
-                this.focInfo.push(item);
-            },
-            removeItemRow(index) {
-                if (this.focInfo.length !== 1) {
-                    this.focInfo.splice(index, 1);
-                }
-            },
+            
+
+            uniqueItemsOnChange () {
+            var checkque_items = [...new Set(this.focInfo.map(x => x.order_id))];
+            var checkque_items = checkque_items.map(order_id => this.focInfo.find(x => x.order_id === order_id));
+            var unique_items = checkque_items.map(function (item) {
+                return {
+                order_id: item.order_id,
+                order_qty: item.order_qty
+                }; 
+            })
+
+            this.calculateGarmentQty(unique_items );
+
+
+        },
+        calculateGarmentQty(unique_items){
+            var totalGermentQty = unique_items.reduce((acc, ele) => {
+            return acc + parseInt(ele.order_qty);
+            }, 0);
+
+            this.fields.garment_qty = totalGermentQty;
+        },
 
             
 

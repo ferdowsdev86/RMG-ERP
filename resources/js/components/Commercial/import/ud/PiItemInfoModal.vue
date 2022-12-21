@@ -53,9 +53,12 @@
               >
                 <thead>
                   <tr>
+                    <th style="vertical-align: middle" width="2%">
+                      &nbsp; &nbsp;
+                    </th>
+                    <th style="vertical-align: middle" width="10%">Contract No</th>
                     <th style="vertical-align: middle" width="10%">Order No</th>
                     <th style="vertical-align: middle" width="10%">PI No</th>
-                    <th style="vertical-align: middle" width="10%">Category</th>
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
@@ -63,29 +66,12 @@
                     <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
                     <th style="vertical-align: middle" width="10%">Consumption</th>
-                    <th style="vertical-align: middle" width="10%">Unit Price</th>
-                    <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="2%">
-                      &nbsp; &nbsp;
-                    </th>
+
+                    
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="(item, k) in piInfo" v-bind:key="k">
-                    <td>{{item.order_code}}</td>
-                    <td>{{item.pi_no}}</td>
-                  <td>
-                    {{ item.mcat_name }}
-                  </td>
-                  <td>{{ item.item_name }}</td>
-                  <td>{{ item.sup_name }}</td>
-                  <td>{{item.order_delivery_date}}</td>
-                  <td>{{item.measurement_name}}</td>
-                  <td>{{ item.req_garment_qty }}</td>
-                  <td>{{ item.total_pi_qty }}</td>
-                  <td>{{item.consumption }}</td>
-                  <td>{{ item.pi_unit_price }}</td>
-                  <td>{{ item.total_pi_value }}</td>
                     <td class="">
                       <div
                         class="
@@ -106,6 +92,18 @@
                         ></label>
                       </div>
                     </td>
+                    <td>{{item.contract_no}}</td>
+                    <td>{{item.order_code}}</td>
+                    <td>{{item.pi_no}}</td>
+                  <td>{{ item.item_name }}</td>
+                  <td>{{ item.sup_name }}</td>
+                  <td>{{item.order_delivery_date}}</td>
+                  <td>{{item.measurement_name}}</td>
+                  <td>{{ item.req_garment_qty }}</td>
+                  <td>{{ item.total_pi_qty }}</td>
+                  <td>{{item.consumption }}</td>
+
+                    
                   </tr>
                   
                 </tbody>
@@ -163,6 +161,7 @@
         if (this.checkedItems.length > 0) {
           this.$emit('sendPiItems',this.checkedItems)
           this.$emit('hidePiInfoModal');
+          $("#piItemInfoModal").modal("hide");
           this.uniqueItemsOnChange();
           
         }
@@ -178,7 +177,7 @@
                 }; 
             })
 
-            this.calculateGarmentQty(unique_items );
+            this.calculateGarmentQty(unique_items);
 
 
         },

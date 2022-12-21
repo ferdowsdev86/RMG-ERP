@@ -51,7 +51,8 @@
             </button>
           </div>
           <UdContent v-if="UdContent" :filesUd="UdData" @sendBtbId="sendBtbIdToUdlist"  :piInfo="detailsInfo" :gmtQty="gmt_qty"/>
-          <FocContent v-if="FocContent" :catItemInfo="itemData" :uomInfo="uomData" :invoiceNo="focData"  :focInfo="checkedFocInfo" :focQty="focQty"/>
+          <FocContent v-if="FocContent" :catItemInfo="itemData" :uomInfo="uomData" :invoiceNo="invoiceNo"  :focInfo="checkedFocInfo" :focQty="focQty" @sendFocId="searchFoc"/>
+          
           
           <div class="modal-footer">
             
@@ -69,18 +70,22 @@
     </div>
     
       <!--Add Ud Modal End -->
+      <FocInfoModal v-if="FocInfoModal"   @hideFocInfoModal="FocInfoModal = false"   :focInfo="focData" @totalFocQty="setFocQty" @sendFocItems="setFocItems"/>
     </div>
+    
   </template>
   
   <script>
     import FocContent from './CreateFocContent';
     import UdContent from './CreateUdContent';
+    import FocInfoModal from './FocItemInfoModal';
 
   export default {
     name: "CreateUdModal",
     components: {
       UdContent,
-      FocContent
+      FocContent,
+      FocInfoModal
     },
     data() {
       return {
@@ -88,6 +93,7 @@
         change_ud_to_foc:true,
         UdContent:true,
         FocContent:false,
+        FocInfoModal:false,
         fields: {
           ud_no:'' ,
           ud_date:'' ,
@@ -100,9 +106,10 @@
         focQty: "",
         file_id: "",
         UdData:[],
-        focData:[],
+        invoiceNo:[],
         itemData:[],
         uomData:[],
+        focData:[],
         focInfo:[],
         checkedFocInfo:[]
     
@@ -135,7 +142,7 @@
                 })
               .then((response) => {
                 
-                this.focData = response.data.foc_info;
+                this.invoiceNo = response.data.foc_info;
                 this.itemData = response.data.item_info;
                 this.uomData = response.data.uom;
                 
@@ -155,8 +162,22 @@
         sendBtbIdToUdlist(btbMasterId){
           this.$emit('getBtbId',btbMasterId)
         },
+
+        searchFoc(focId) {        
+        this.FocInfoModal = true;
+        axios.get(`/commercial/import/ud/get_child_foc_info/${focId}`)
+          .then((response) => {
+            this.focData = response.data.foc_child_info;
+          })
+          .catch((error) => {
+            console.log(error);
+            this.errors = true;
+          });
+
+
+        },
         
-        setFocItem(foc_info){
+        setFocItems(foc_info){
           this.checkedFocInfo = foc_info;
         },
         setFocQty(foc_qty){
@@ -164,6 +185,10 @@
         },
         hideUdInfoModal(){
           this.$emit('hideCreateUdModal');
+          this.FocContent = false;
+          this.UdContent= false;
+          this.FocInfoModal= false;
+          this.change_ud_to_foc = false;
           $("#addUdInfoModal").modal("hide");
         }
       

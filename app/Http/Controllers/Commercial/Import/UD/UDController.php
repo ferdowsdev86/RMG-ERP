@@ -664,26 +664,66 @@ class UDController extends Controller
 
         $data['type'] = 'error';
         try {
-            $data['foc_child_info'] = DB::table('mbmcomm.import_foc as b')
+            $foc_child_info = DB::table('mbmcomm.import_foc_booking as a')
+            ->leftJoin('mbmcomm.import_foc as b','a.import_foc_id','b.id')
             ->leftJoin('cm_sales_contract as d','b.sales_contract_id','d.id')
-            ->leftJoin('mr_supplier as g','b.supplier_sup_id','g.sup_id')
-            ->leftJoin('uom as h','b.uom_id','h.id')
+            ->leftJoin('mr_supplier as g','a.mr_supplier_sup_id','g.sup_id')
+            ->leftJoin('mr_cat_item as e','a.mr_cat_item_id','e.id')
+            ->leftJoin('mr_order_bom_costing_booking as h','a.mr_order_bom_costing_booking_id','h.id')
+            ->leftJoin('mr_order_entry as i','a.order_id','i.order_id')
             ->select(
-                'b.id',
-                'b.delivery_date',
-                'b.quantity',
-                'b.value',
-                'b.uom_id',
-                'b.supplier_sup_id',
-                'b.sales_contract_id',
+                'a.id',
+                'a.order_id',
+                'a.qty as garments_qty',
                 'b.file_id',
+                'b.invoice_no',
+                'a.delivery_date',
+                'a.import_qty',
+                'a.mr_supplier_sup_id',
+                'a.mr_cat_item_id',
+                'b.sales_contract_id',
                 'd.lc_contract_no',
                 'g.sup_name',
-                'h.measurement_name',
+                'e.item_name',
+                'h.uom',
+                'h.consumption',
+                'i.order_qty',
+                'i.order_code',
 
             )
-            ->where('b.id',$foc_id)
+            ->where('a.import_foc_id',$foc_id)
             ->get();
+
+            $data['foc_child_info'] =  collect($foc_child_info)->map(function($q){
+                $amend_info =  SalesContractAmend::where('cm_sales_contract_id',$q->sales_contract_id)->orderBy('id', 'DESC')->first();
+                $q->contact_value = $amend_info['contract_value'];
+                return $q;
+            });
+
+            
+
+
+
+            // $data['foc_child_info'] = DB::table('mbmcomm.import_foc as b')
+            // ->leftJoin('cm_sales_contract as d','b.sales_contract_id','d.id')
+            // ->leftJoin('mr_supplier as g','b.supplier_sup_id','g.sup_id')
+            // ->leftJoin('uom as h','b.uom_id','h.id')
+            // ->select(
+            //     'b.id',
+            //     'b.delivery_date',
+            //     'b.quantity',
+            //     'b.value',
+            //     'b.uom_id',
+            //     'b.supplier_sup_id',
+            //     'b.sales_contract_id',
+            //     'b.file_id',
+            //     'd.lc_contract_no',
+            //     'g.sup_name',
+            //     'h.measurement_name',
+
+            // )
+            // ->where('b.id',$foc_id)
+            // ->get();
             
             
             $data['type'] = 'success';
@@ -720,7 +760,7 @@ class UDController extends Controller
             $ud->remarks = $request->remarks;
             $ud->import_foc_id = $request->foc_id;
             $ud->cm_file_id = $request->file_id;
-            $ud->garment_qty = $request->ud_foc_qty;
+            $ud->garment_qty = $request->garment_qty;
             $ud->ud_type = 'FOC';
             $ud->created_by = auth()->user()->id;
             $ud->save();
@@ -729,7 +769,7 @@ class UDController extends Controller
             $amendId = UdAmend::insertGetId([
                 'amend_no' => 0,
                 'amend_date' => date('Y-m-d'),
-                'amend_qty' => $request->ud_foc_qty,
+                'amend_qty' => $request->ud_amend_qty,
                 'ud_master_id' => $last_id,
                 'created_by' => auth()->user()->id,
             ]);
@@ -739,16 +779,26 @@ class UDController extends Controller
                     for ($i = 0; $i < sizeof($request->items); $i++) {
                         DB::table('mbmcomm.ud_child')->insert([
                             'ud_id' => $last_id,
+                            'foc_id' => $request->foc_id,
+                            'import_foc_booking_id' => $request->items[$i]['id'],
                             'ud_consumption' => $request->items[$i]['consumption'],
-                            'ud_garment_qty' => $request->ud_foc_qty,
-                            'item_qty' => $request->items[$i]['quantity'],
-                            'item_id' => $request->items[$i]['item_id'],
-                            'sup_id' => $request->items[$i]['supplier_sup_id'],
+                            'ud_garment_qty' => $request->garment_qty,
+                            'item_qty' => $request->items[$i]['import_qty'],
+                            'item_id' => $request->items[$i]['mr_cat_item_id'],
+                            'order_id' => $request->items[$i]['order_id'],
+                            'sup_id' => $request->items[$i]['mr_supplier_sup_id'],
+                            'sales_contact_id' => $request->items[$i]['sales_contract_id'],
+                            'sales_contact_no' => $request->items[$i]['lc_contract_no'],
+                            'contact_value' => $request->items[$i]['contact_value'],
                             'ud_amend_id' => $amendId,
                             'ud_type' => 2,
                             'created_by' => auth()->user()->id,
 
                         ]);
+
+                        DB::table('mbmcomm.import_foc_booking')
+                            ->where('id', $request->items[$i]['id'])
+                            ->update(['cm_ud_status' => 1]);
 
                         
                     }

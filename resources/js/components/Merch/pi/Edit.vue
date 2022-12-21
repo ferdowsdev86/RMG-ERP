@@ -82,7 +82,6 @@
                 attachments:"",
                 pidata:[],
                 ship_modes:[],
-
             }
         },
 

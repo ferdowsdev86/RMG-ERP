@@ -32,7 +32,7 @@
                                                 </div>
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
-                                                        <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+                                                        <v-select v-model="fields.lc_status" :options="lcStatus" @input="setInsuranceCompanyInfo" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                         </v-select>
                                                         <label for="file_no" >L/C Status</label>
@@ -512,7 +512,7 @@ export default {
                 insurance_company_address:"",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
@@ -573,15 +573,26 @@ export default {
         this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
         this.fields.minimum_charge = this.item.minimum_charge;
         this.fields.insurance_company=this.item.insurance_company;
-         this.fields.insurance_company_address=this.item.insurance_company_address;
+        this.fields.insurance_company_address=this.item.insurance_company_address;
+        this.setInsuranceCompanyInfo();
     },
     methods:{
-
+        setInsuranceCompanyInfo()
+        {
+            if(this.fields.lc_status === "Foreign")
+            {
+                this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
+                this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+            }else{
+                this.fields.insurance_company = "";
+                this.fields.insurance_company_address = "";
+            }
+        },
         addMoreChild()
         {
 
             this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
             const amend_index = this.fields.btb_child.length - 1;
             const params = {

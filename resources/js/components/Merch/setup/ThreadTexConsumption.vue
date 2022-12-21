@@ -89,7 +89,7 @@
                                         </div>
                                     </div>
                                     <hr class="mt-0" />
-                                    <div style=" max-height:  350px; overflow-y: auto; overflow-x: hidden;">
+                                    <div>
                                         <div v-for="(c_item, c_index) in fields.commons" :key="c_index">
                                             <div class="row mt-1">
                                                 <div class="col-3">
@@ -120,7 +120,7 @@
 
                                                 </div>
                                             </div>
-                                            <div class=" table-responsive ">
+                                            <div class="  ">
                                                 <table class="table table-hover table-sm table-bordered"
                                                     style="text-align: center">
                                                     <thead>
@@ -185,7 +185,7 @@
                                         </div>
                                     </div>
                                     <hr class="mt-0" />
-                                    <div style=" max-height:  350px;  overflow-y: auto; overflow-x: hidden;">
+                                    <div>
                                         <div v-for="(a_item, a_index) in fields.additional" :key="a_index">
                                             <div class="row mt-1">
                                                 <div class="col-3">
@@ -217,7 +217,7 @@
 
                                                 </div>
                                             </div>
-                                            <div class=" table-responsive ">
+                                            <div class="  ">
                                                 <table class="table table-hover table-sm table-bordered"
                                                     style="text-align: center">
                                                     <thead>

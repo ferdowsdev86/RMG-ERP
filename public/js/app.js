@@ -210158,13 +210158,7 @@ var render = function render() {
     staticClass: "ace-icon fa fa-plus"
   }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
-  }), _vm._v(" "), _c("div", {
-    staticStyle: {
-      "max-height": "350px",
-      "overflow-y": "auto",
-      "overflow-x": "hidden"
-    }
-  }, _vm._l(_vm.fields.commons, function (c_item, c_index) {
+  }), _vm._v(" "), _c("div", _vm._l(_vm.fields.commons, function (c_item, c_index) {
     return _c("div", {
       key: c_index
     }, [_c("div", {
@@ -210252,7 +210246,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
     }), _vm._v(" Remove\n                                                    ")])])])]), _vm._v(" "), _c("div", {
-      staticClass: "table-responsive"
+      staticClass: ""
     }, [_c("table", {
       staticClass: "table table-hover table-sm table-bordered",
       staticStyle: {
@@ -210376,13 +210370,7 @@ var render = function render() {
     staticClass: "ace-icon fa fa-plus"
   }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
-  }), _vm._v(" "), _c("div", {
-    staticStyle: {
-      "max-height": "350px",
-      "overflow-y": "auto",
-      "overflow-x": "hidden"
-    }
-  }, _vm._l(_vm.fields.additional, function (a_item, a_index) {
+  }), _vm._v(" "), _c("div", _vm._l(_vm.fields.additional, function (a_item, a_index) {
     return _c("div", {
       key: a_index
     }, [_c("div", {
@@ -210470,7 +210458,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
     }), _vm._v(" Remove\n                                                    ")])])])]), _vm._v(" "), _c("div", {
-      staticClass: "table-responsive"
+      staticClass: ""
     }, [_c("table", {
       staticClass: "table table-hover table-sm table-bordered",
       staticStyle: {

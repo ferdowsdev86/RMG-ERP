@@ -827,6 +827,7 @@ class StyleService
                             WHEN b.b_shortname = 'H&M' THEN 'HNM'
                             WHEN b.b_shortname = 'G-STAR' THEN 'GST'
                             WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                            WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
                              ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')

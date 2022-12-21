@@ -21800,7 +21800,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           amount: "",
           exchange_rate: "",
           credit_report: "",
-          currency_id: "",
+          currency_id: "1",
           marine_cover_no: "",
           marine_cover_date: "",
           lca_no: "",
@@ -21878,8 +21878,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.minimum_charge = this.item.minimum_charge;
     this.fields.insurance_company = this.item.insurance_company;
     this.fields.insurance_company_address = this.item.insurance_company_address;
+    this.setInsuranceCompanyInfo();
   },
   methods: (_methods = {
+    setInsuranceCompanyInfo: function setInsuranceCompanyInfo() {
+      if (this.fields.lc_status === "Foreign") {
+        this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
+        this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+      } else {
+        this.fields.insurance_company = "";
+        this.fields.insurance_company_address = "";
+      }
+    },
     addMoreChild: function addMoreChild() {
       var _this = this;
       this.fields.btb_child.push({
@@ -21893,7 +21903,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         amount: "",
         exchange_rate: "",
         credit_report: "",
-        currency_id: "",
+        currency_id: "1",
         marine_cover_no: "",
         marine_cover_date: "",
         lca_no: "",
@@ -22066,6 +22076,8 @@ __webpack_require__.r(__webpack_exports__);
         lc_status: "Foreign",
         bank: "",
         bank_id: "",
+        branch_name: "",
+        bank_branch_id: "",
         lc_number: "",
         lc_date: "",
         item_id: [],
@@ -22085,6 +22097,8 @@ __webpack_require__.r(__webpack_exports__);
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
+        insurance_company: "SONAR BANGLA INSURANCE LIMITED",
+        insurance_company_address: "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -22096,7 +22110,7 @@ __webpack_require__.r(__webpack_exports__);
           amount: "",
           exchange_rate: "",
           credit_report: "",
-          currency_id: "",
+          currency_id: "1",
           marine_cover_no: "",
           marine_cover_date: "",
           lca_no: "",
@@ -22355,6 +22369,15 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    setInsuranceCompanyInfo: function setInsuranceCompanyInfo() {
+      if (this.fields.lc_status === "Foreign") {
+        this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
+        this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+      } else {
+        this.fields.insurance_company = "";
+        this.fields.insurance_company_address = "";
+      }
+    },
     filterLCNumber: function filterLCNumber(item) {
       var _item$lc_number;
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterLCNumberInput.toLowerCase());
@@ -22389,8 +22412,8 @@ __webpack_require__.r(__webpack_exports__);
         cancel_amount: "",
         cancel_date: "",
         close_date: "",
-        insurance_company: "",
-        insurance_company_address: "",
+        insurance_company: "SONAR BANGLA INSURANCE LIMITED",
+        insurance_company_address: "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
         btb_child: [{
           id: '',
           btb_master_id: '',
@@ -22402,7 +22425,7 @@ __webpack_require__.r(__webpack_exports__);
           amount: "",
           exchange_rate: "",
           credit_report: "",
-          currency_id: "",
+          currency_id: "1",
           marine_cover_no: "",
           marine_cover_date: "",
           lca_no: "",
@@ -22450,7 +22473,7 @@ __webpack_require__.r(__webpack_exports__);
         amount: "",
         exchange_rate: "",
         credit_report: "",
-        currency_id: "",
+        currency_id: "1",
         marine_cover_no: "",
         marine_cover_date: "",
         lca_no: "",
@@ -22575,7 +22598,7 @@ __webpack_require__.r(__webpack_exports__);
         amount: "",
         exchange_rate: "",
         credit_report: "",
-        currency_id: "",
+        currency_id: "1",
         marine_cover_no: "",
         marine_cover_date: "",
         lca_no: "",
@@ -119424,6 +119447,9 @@ var render = function render() {
       },
       placeholder: "Select L/C Status"
     },
+    on: {
+      input: _vm.setInsuranceCompanyInfo
+    },
     model: {
       value: _vm.fields.lc_status,
       callback: function callback($$v) {
@@ -121259,6 +121285,9 @@ var render = function render() {
         return status.key;
       },
       placeholder: "Select L/C Status"
+    },
+    on: {
+      input: _vm.setInsuranceCompanyInfo
     },
     model: {
       value: _vm.fields.lc_status,
@@ -129076,7 +129105,7 @@ var render = function render() {
         rowspan: _vm.item.import_master.ud_list.length,
         colspan: "2"
       }
-    }) : _vm._e(), _vm._v(" "), parseInt(i) == 0 ? _c("td", {
+    }, [_vm._v(_vm._s(ud.amend_no))]) : _vm._e(), _vm._v(" "), parseInt(i) == 0 ? _c("td", {
       attrs: {
         rowspan: _vm.item.import_master.ud_list.length
       }

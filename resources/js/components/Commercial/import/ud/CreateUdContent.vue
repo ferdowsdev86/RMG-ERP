@@ -134,7 +134,6 @@
                                 <th style="vertical-align: middle" width="10%">Contact Value</th>
                                 <th style="vertical-align: middle" width="10%">Order No</th>
                                 <th style="vertical-align: middle" width="10%">PI No</th>
-                                <th style="vertical-align: middle" width="10%">Category</th>
                                 <th style="vertical-align: middle" width="10%">Item</th>
                                 <th style="vertical-align: middle" width="10%">Supplier</th>
                                 <th style="vertical-align: middle" width="10%">Delivery Date</th>
@@ -142,8 +141,6 @@
                                 <th style="vertical-align: middle" width="10%">Garment Qty</th>
                                 <th style="vertical-align: middle" width="10%">Pi Qty</th>
                                 <th style="vertical-align: middle" width="10%">Consumption</th>
-                                <th style="vertical-align: middle" width="10%">Unit Price</th>
-                                <th style="vertical-align: middle" width="10%">PI Value</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -152,9 +149,6 @@
                                 <td>{{item.contact_value}}</td>
                                 <td>{{item.order_code}}</td>
                                 <td>{{item.pi_no}}</td>
-                                <td>
-                                {{ item.mcat_name }}
-                                </td>
                                 <td>{{ item.item_name }}</td>
                                 <td>{{ item.sup_name }}</td>
                                 <td>{{item.order_delivery_date}}</td>
@@ -167,7 +161,7 @@
                                     class="form-control"
                                     autocomplete="off"
                                     required
-                                    @input="uniqueItemsOnChange()"
+                                   
                                 
                                 />
                                 </td> 
@@ -182,8 +176,7 @@
                                     required
                                 />
                                 </td>                  
-                                <td>{{ item.pi_unit_price }}</td>
-                                <td>{{ item.total_pi_value }}</td>
+                                
                             </tr>
                             </tbody>
                             
@@ -269,7 +262,7 @@
             var unique_items = checkque_items.map(function (item) {
                 return {
                 order_id: item.order_id,
-                order_qty: item.req_garment_qty
+                order_qty: item.order_qty
                 }; 
             })
 

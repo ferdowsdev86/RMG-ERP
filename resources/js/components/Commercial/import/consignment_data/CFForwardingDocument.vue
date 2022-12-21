@@ -168,7 +168,7 @@
                                                                 <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0">9.</td>
                                                                 <td colspan="2">U/D No. {{ ud.ud_no }}</td>
                                                                 <td style="text-align:left;">Dt. {{ ud.ud_date }}</td>
-                                                                <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0" colspan="2"></td>
+                                                                <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0" colspan="2">{{ ud.amend_no }}</td>
                                                                 <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0">1 set</td>
                                                             </tr>
                                                         </template>

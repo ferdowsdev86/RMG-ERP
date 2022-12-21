@@ -27,6 +27,9 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template v-slot:item.actions="{ item }">
+                                            <a class="btn btn-xs btn-warning text-white"
+                                                @click="copy(item, tableData.indexOf(item))">
+                                                <i class="ace-icon fa fa-files-o bigger-120"></i></a>
                                             <a class="btn btn-xs btn-info text-white"
                                                 @click="edit(item, tableData.indexOf(item))"><i
                                                     class="ace-icon fa fa-pencil bigger-120"></i></a>
@@ -454,6 +457,28 @@ export default {
 
                 $.notify(response.data.message, response.data.status === true ? "success" : "error");
             });
+        },
+
+        copy(data, k) {
+            this.fields = {
+                clr_id: data.clr_id.toString(),
+                commons: [],
+                additional: [],
+                prev_clr_id: data.clr_id,
+                index: k
+            };
+
+            axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+                if (response.data.status === true) {
+                    this.fields.commons = Object.values(response.data.commons);
+                    this.fields.additional = Object.values(response.data.additional);
+                }
+
+            });
+            this.button_status = false;
+            this.modalTitle = 'Copy an item';
+            this.modalType = "Add";
+            this.dialog = true;
         },
 
 

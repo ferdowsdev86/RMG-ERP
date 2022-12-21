@@ -56942,7 +56942,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     },
-    edit: function edit(data, k) {
+    copy: function copy(data, k) {
       var _this3 = this;
       this.fields = {
         clr_id: data.clr_id.toString(),
@@ -56958,20 +56958,40 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
       this.button_status = false;
+      this.modalTitle = 'Copy an item';
+      this.modalType = "Add";
+      this.dialog = true;
+    },
+    edit: function edit(data, k) {
+      var _this4 = this;
+      this.fields = {
+        clr_id: data.clr_id.toString(),
+        commons: [],
+        additional: [],
+        prev_clr_id: data.clr_id,
+        index: k
+      };
+      axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
+        if (response.data.status === true) {
+          _this4.fields.commons = Object.values(response.data.commons);
+          _this4.fields.additional = Object.values(response.data.additional);
+        }
+      });
+      this.button_status = false;
       this.modalTitle = 'Edit Item';
       this.modalType = "Update";
       this.dialog = true;
     },
     update: function update() {
-      var _this4 = this;
+      var _this5 = this;
       try {
         axios.patch("/merch/setup/thread_tex_consumption/" + this.fields.id, this.fields).then(function (response) {
-          var k = _this4.fields.index;
+          var k = _this5.fields.index;
           if (response.data.status === true) {
-            _this4.tableData[k].clr_name = response.data.value.clr_name;
-            _this4.tableData[k].shade_name = response.data.value.shade_name;
-            _this4.tableData[k].clr_id = response.data.value.clr_id;
-            _this4.dialog = false;
+            _this5.tableData[k].clr_name = response.data.value.clr_name;
+            _this5.tableData[k].shade_name = response.data.value.shade_name;
+            _this5.tableData[k].clr_id = response.data.value.clr_id;
+            _this5.dialog = false;
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -56980,13 +57000,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     destroy: function destroy(data, k) {
-      var _this5 = this;
+      var _this6 = this;
       if (confirm("Want to delete?")) {
         try {
           axios["delete"]("/merch/setup/thread_tex_consumption/" + data.clr_id).then(function (response) {
             if (response.data.type === "success") {
-              _this5.tableData.splice(k, 1);
-              _this5.dialogDelete = false;
+              _this6.tableData.splice(k, 1);
+              _this6.dialogDelete = false;
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -210024,6 +210044,15 @@ var render = function render() {
       fn: function fn(_ref2) {
         var item = _ref2.item;
         return [_c("a", {
+          staticClass: "btn btn-xs btn-warning text-white",
+          on: {
+            click: function click($event) {
+              _vm.copy(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "ace-icon fa fa-files-o bigger-120"
+        })]), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
             click: function click($event) {

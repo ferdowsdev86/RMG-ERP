@@ -216,8 +216,8 @@
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                 { data: 'pi_no', name: 'pi_no' },
-                { data: 'booking_no', name: 'booking_no',orderable: false, searchable: false },
-                { data: 'sales_contract_no', name: 'sales_contract_no',orderable: false, searchable: false },
+                { data: 'booking_no', name: 'booking_no',orderable: false },
+                { data: 'sales_contract_no', name: 'sales_contract_no',orderable: false },
                 { data: 'supplier', name: 'supplier' },
                 { data: 'total_pi_qty', name: 'total_pi_qty'},
                 { data: 'total_pi_value', name: 'total_pi_value'},

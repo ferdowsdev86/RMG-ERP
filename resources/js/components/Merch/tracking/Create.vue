@@ -273,9 +273,10 @@
                     <div v-else-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Tracking For</div>
-                            <div class="panel-body">
+                            <div class="panel-body">hghghhghhghhgh
                                 <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields"
-                                    :uom="attributes.uom" @submitForm="submitFormData" />
+                                    :uom="attributes.uom" :article_measurements="article_measurements"
+                                    @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -822,7 +823,8 @@ export default {
 
             bookingGreigeFlag: false,
             bookingPoFlag: true,
-            bookingCatFlag: false
+            bookingCatFlag: false,
+            article_measurements: [],
 
         }
     },
@@ -967,6 +969,7 @@ export default {
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
+                                    this.article_measurements = response.data.article_measurements;
                                     this.singleBom = response.data.summary.item;
                                     this.zipperOnLoadComponentCalcultation();
                                 } else {

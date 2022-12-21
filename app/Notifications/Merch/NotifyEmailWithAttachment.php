@@ -45,11 +45,11 @@ class NotifyEmailWithAttachment extends Notification implements ShouldQueue
         ->subject($this->data['subject'])
         ->greeting('Dear Sir')
         ->line($this->data['body'])
-        ->line('NB: This is an automated email from MBM ERP.')
-        ->attach(public_path('/assets/files/sales-contract-report/'.$this->data['folder_name'].'/'.$this->data['filename']), [
-            'as' => $this->data['filename'],
-            'mime' => 'text/pdf',
-        ]);
+        ->line('NB: This is an automated email from MBM ERP.');
+        // ->attach(public_path('/assets/files/sales-contract-report/'.$this->data['folder_name'].'/'.$this->data['filename']), [
+        //     'as' => $this->data['filename'],
+        //     'mime' => 'text/pdf',
+        // ]);
     }
 
     /**

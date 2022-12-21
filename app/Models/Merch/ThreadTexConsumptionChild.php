@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models\Merch;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+
+class ThreadTexConsumptionChild extends Model
+{
+    use SoftDeletes;
+
+    protected $table = 'thread_tex_consumption_child';
+    protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
+}

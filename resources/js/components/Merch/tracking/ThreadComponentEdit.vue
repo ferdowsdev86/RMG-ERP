@@ -7,13 +7,13 @@
                         placeholder="Order No" autocomplete="off" readonly>
                     <label for="order-no">Order No</label>
                 </div>
-                <div class="form-group has-float-label select-search-group">
+                <!-- <div class="form-group has-float-label select-search-group">
                     <v-select v-model="singleBom.sample_id" :options="samples" label="code" id="sample"
                         :reduce="(sample) => sample.id" placeholder="Type To Search Sample ...">
                         <template slot="no-options">Type To Search Sample ...</template>
                     </v-select>
                     <label for="sample">Sample</label>
-                </div>
+                </div> -->
             </div>
             <div class='col-sm-2'>
                 <div class="form-group has-float-label">
@@ -69,7 +69,7 @@
                         <td class="text-center">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Garments Quantity"> {{
-                                        parseFloat(singleBom.garments_qty).toFixed(4)
+                                        parseInt(singleBom.garments_qty)
                                 }}</a>
                         </td>
                         <td></td>
@@ -131,8 +131,8 @@
                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                         </a>
                                         <v-select v-model="s.shade_id" :disabled="!d.qty" :options="shades"
-                                            @input="getShadeTexPreviousConsumption(d, s)" label="shade_name"
-                                            :reduce="shade => shade.id" placeholder="Choose Shade..."
+                                            @input="d.clr_id ? getShadeTexPreviousConsumption(d, s) : getAdditionalShadeTexPreviousConsumption(d, s)"
+                                            label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..."
                                             :id="`item-thread-shade-${k}`" style="width:180px;background:white;">
 
                                         </v-select>
@@ -219,7 +219,9 @@
                                                                                 @input="coneConsumption(t, d.qty)"
                                                                                 class="form-control text-right bg-white">
                                                                         </td>
-                                                                        <td class="text-right">{{ t.total_value }}</td>
+                                                                        <td class="text-right">{{
+                                                                                parseFloat(t.total_value).toFixed(2)
+                                                                        }}</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -242,7 +244,7 @@
                                         {{ parseFloat(s.total_price).toFixed(4) }}
                                     </td> -->
                                     <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
-                                        {{ parseFloat(s.total_value).toFixed(4) }}
+                                        {{ parseFloat(s.total_value).toFixed(2) }}
                                     </td>
                                 </tr>
 
@@ -262,7 +264,7 @@
                             <a class="font-weight-bold"
                                 :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'"
                                 data-toggle="tooltip" data-placement="top" title=""
-                                data-original-title="Booking Garments Quantity"> {{ parseFloat(garments_qty).toFixed(4)
+                                data-original-title="Booking Garments Quantity"> {{ parseInt(garments_qty)
                                 }}</a>
                         </td>
                         <td></td>
@@ -280,7 +282,7 @@
                         <td class="text-right">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Total Booking Value"> {{
-                                        parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)
+                                        parseFloat(orderDeta.orderBom.total_booking_value).toFixed(2)
                                 }}</a>
                         </td>
                     </tr>
@@ -826,20 +828,24 @@ export default {
                 axios.post('/merch/thread-consumption-data', {
                     clr_id: d.clr_id,
                     shade_id: s.shade_id,
-                    tex: s.tex
+                    tex: s.tex,
+                    buyer_id: this.fields.buyer_id
                 })
                     .then(response => {
                         // console.log(response.data)
                         if (response.data.type === 'success') {
                             texes = response.data.shades;
+
+                            console.log(s, texes[0].remarks);
                             Object.values(s.tex).forEach((tex) => {
                                 if (texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0]) {
+                                    s.remarks = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].remarks;
                                     tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
                                     tex.brand = parseInt(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand);
                                     let len = parseInt(tex.length);
                                     let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
                                     tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
-                                    tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(4);
+                                    tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                                 } else {
                                     tex.unit_consumption = 0;
                                     tex.brand = this.brand;
@@ -871,6 +877,61 @@ export default {
                     })
             }
 
+        },
+        getAdditionalShadeTexPreviousConsumption(d, s) {
+            if (this.fields.buyer_id === '68') {
+                let texes = [];
+                // axios.post('/merch/thread-additional-consumption-data', {
+                axios.post('/merch/thread-consumption-data', {
+                    clr_id: this.singleBom.orderDetails[0].orderPo[0].clr_id,
+                    shade_id: s.shade_id,
+                    tex: s.tex,
+                    buyer_id: this.fields.buyer_id
+                })
+                    .then(response => {
+                        // console.log(response.data)
+                        if (response.data.type === 'success') {
+                            texes = response.data.shades;
+                            console.log(s, texes);
+                            Object.values(s.tex).forEach((tex) => {
+                                if (texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0]) {
+                                    s.remarks = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].remarks;
+                                    tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
+                                    tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
+                                    let len = parseInt(tex.length);
+                                    let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
+                                    tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                    tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
+                                } else {
+                                    tex.unit_consumption = 0;
+                                    tex.brand = this.brand;
+                                    let len = parseInt(tex.length);
+                                    let bk_qty = 0;
+                                    tex.req_qty = 0;
+                                    tex.total_value = 0;
+                                }
+                            });
+
+                        } else {
+                            Object.values(s.tex).forEach((tex) => {
+                                tex.unit_consumption = 0;
+                                tex.brand = this.brand;
+                                let len = parseInt(tex.length);
+                                let bk_qty = 0;
+                                tex.req_qty = 0;
+                                tex.total_value = 0;
+                            });
+                            $.notify(response.data.message, response.data.type);
+
+                        }
+                        this.onLoadTotalCalculation();
+
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true;
+                    });
+            }
         },
         onSearchSample(search) {
             // loading(true);

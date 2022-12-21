@@ -67,10 +67,11 @@
                                                     {{ item.import_master.file_no }}
                                                 </p>
                                                 <br />
-                                                <p>{{item.cnf_agent.agent_name}}</p>
-                                                <p>{{item.cnf_agent.person_name}}</p>
-                                                <p>{{item.cnf_agent.address}}</p>
-                                                <p>{{item.cnf_agent.contact_no}}</p>
+
+                                                <p v-if="item.cnf_agent">{{item.cnf_agent.agent_name}}</p>
+                                                <p v-if="item.cnf_agent">{{item.cnf_agent.person_name}}</p>
+                                                <p v-if="item.cnf_agent">{{item.cnf_agent.address}}</p>
+                                                <p v-if="item.cnf_agent">{{item.cnf_agent.contact_no}}</p>
 
                                                 <!-- <p>{{ item.unit.hr_unit_name }}</p>
                                                 <p>{{item.import_master.bank_name}}</p>
@@ -92,7 +93,7 @@
                                                     <tbody>
                                                         <tr>
                                                             <td>1.</td>
-                                                            <td colspan="5">1. L.C.A. Form No. {{ item.import_master.lca_no }}</td>
+                                                            <td colspan="5">L.C.A. Form No. {{ item.import_master.lca_no }}</td>
                                                             <td>1 copy</td>
                                                         </tr>
                                                         <tr>
@@ -101,14 +102,14 @@
                                                             <td colspan="3">Dt.</td>
                                                             <td>1 copy</td>
                                                         </tr>
-                                                        <tr v-for="(invoice,i) in item.import_master.invoice_list" :key="i">
-                                                            <td :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">3.</td>
-                                                            <td>Invoice No. {{ invoice.invoice_no }}</td>
-                                                            <td style="text-align:left;">Dt. {{ invoice.invoice_date }}</td>
-                                                            <td style="text-align:right;">{{ item.currency_symbol ? item.currency_symbol : '$' }} {{ invoice.value }}</td>
-                                                            <td style="text-align:right;" :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">(B.E.)</td>
-                                                            <td style="text-align:center;" :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">(1+3)</td>
-                                                            <td :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">4 copies</td>
+                                                        <tr>
+                                                            <td>3.</td>
+                                                            <td>Invoice No. {{ item.import_master.inv_no }}</td>
+                                                            <td style="text-align:left;">Dt. {{ item.import_master.inv_date }}</td>
+                                                            <td style="text-align:right;">{{ item.currency_symbol ? item.currency_symbol : '$' }} {{ item.import_master.pkg_value }}</td>
+                                                            <td style="text-align:right;">(B.E.)</td>
+                                                            <td style="text-align:center;">(1+3)</td>
+                                                            <td>4 copies</td>
                                                         </tr>
                                                         <tr>
                                                             <td>4.</td>
@@ -180,7 +181,7 @@
                                                                 <td >1 set</td>
                                                             </tr>
                                                         </template>
-                                                       
+
                                                         <tr>
                                                             <td>10.</td>
                                                             <td colspan="5">Bill of Entry</td>
@@ -188,7 +189,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td>11.</td>
-                                                            <td colspan="3">Marine cover Note No. {{ item.import_master.marine_cover_no }}</td>
+                                                            <td colspan="3">Marine cover Note No. MC-{{ item.import_master.marine_cover_no }}</td>
                                                             <td style="text-align:right;">(P. COPY)</td>
                                                             <td></td>
                                                             <td>1 copy</td>

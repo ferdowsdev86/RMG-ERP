@@ -525,6 +525,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Buyer Wise Item
 	Route::resource('buyer_wise_item','BuyerWiseItemController');
+	Route::resource('zipper_standard_size','ZipperStandardSizeController');
+	// thread_tex_consumption
+	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
+	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
+
 });
 
 
@@ -731,6 +736,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	// Route::post('manual-pi-booking', 'PIController@manual_pi_store');
 	Route::post('common-pi-booking', 'PIController@commonStore');
 
+	Route::get('pi-partial-create/{booking_no}', 'PIController@partialPIBooking');
+	Route::post('pi-partial-data-store', 'PIController@partialPIStore');
 	// direct pi
 	Route::resource('direct-pi', 'DirectPiController');
 	Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
@@ -766,10 +773,14 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
 	Route::post('order-greige-booking-update', 'OrderBookingController@greigeUpdate');
 	Route::post('order-common-booking', 'OrderBookingController@commonStore');
+	Route::post('order-partial-common-booking', 'OrderBookingController@commonPartialBookingStore');
+	Route::post('order-partial-global-booking', 'OrderBookingController@commonPartialGlobalBookingStore');
 	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
 	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
 	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
+	Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
+
 	// greige to assort booking
 	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
 	Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
@@ -798,6 +809,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 
 	Route::get('get_sample_list', 'OrderTrackingController@get_sample_list');
 	Route::get('getSampleWiseSizeData', 'OrderTrackingController@getSampleWiseSizeData');
+	Route::get('getSampleWiseSizeDataForZipper', 'OrderTrackingController@getSampleWiseSizeDataForZipper');
 
 });
 

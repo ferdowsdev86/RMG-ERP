@@ -176,7 +176,7 @@
             <tr></tr>
 
             <tr class="font-bold text-center">
-                <td colspan="2" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
+                <td colspan="3" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Remarks:</b></td>
                 <td colspan="13" style="font-size: 11px; border: 1px solid black;">{{$bookingMaster[0]->remarks}}</td>
             </tr>
         </table>

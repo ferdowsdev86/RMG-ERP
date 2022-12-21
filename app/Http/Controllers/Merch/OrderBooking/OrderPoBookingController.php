@@ -115,27 +115,12 @@ class OrderPoBookingController extends Controller
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
             ->where("o.order_type", 1)
             ->get()
-            ->groupBy("mr_booking_id", true);
-        // dd($bookingDetails);
-        $data = DB::table("mr_booking_masters")
-            ->select(
-                "mr_booking_id",
-                "delivery_date as order_delivery_date",
-                "total_booking_qty as booking_qty",
-                "ref_date",
-                "category",
-                "booking_ref_id",
-                "mr_buyer_b_id",
-                "booking_supplier_id",
-                "created_at",
-                "status"
-            )
-            ->whereIn(
-                "mr_buyer_b_id",
-                auth()
-                    ->user()
-                    ->buyer_permissions()
-            );
+            ->groupBy('mr_booking_id', true);
+            // dd($bookingDetails);
+        $data = DB::table('mr_booking_masters')
+            ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id',
+             'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status','booking_status','pi_status')
+            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!login_user_team()->isEmpty()) {
             $data->where(function ($q) {
                 $q->whereIn("mr_team_id", login_user_team())->orWhere(
@@ -301,6 +286,10 @@ class OrderPoBookingController extends Controller
                         url("merch/order-booking/create") .
                         '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Booking</a>';
                 }
+                if($data->booking_status == 2)
+                {
+                    $return = '<a href="'.url("merch/order-booking-remaining-qty/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
+                }
                 $editClass = "disabled-color";
                 $editDisble = "disabled";
                 if ($data->status == 0) {
@@ -316,7 +305,10 @@ class OrderPoBookingController extends Controller
                         '"' .
                         $editDisble .
                         '><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Booking Edit</a>';
+                       $return .= '<a href="'.url("merch/order-booking/$data->mr_booking_id/edit").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Booking Edit</a>';
                 }
+
+                  
 
                 if (
                     $data->category == "Greige" &&
@@ -327,6 +319,14 @@ class OrderPoBookingController extends Controller
                         url("merch/order-assort-booking/$data->mr_booking_id") .
                         '" class="dropdown-item btn btn-md iq-header popover-text "><i class="las la-shopping-cart icon-action"></i> Create Assort Booking</a>';
                 }
+
+            
+
+                if ($data->pi_status == 2)
+                {
+                    $return .= '<a href="'.url("merch/pi-partial-create/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Book PI Remaining Qty</a>';
+                }
+                $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->mr_booking_id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
 
                 $piClass = "disabled-color";
                 $piDisble = "disabled";
@@ -389,27 +389,12 @@ class OrderPoBookingController extends Controller
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
             ->where("o.order_type", 2)
             ->get()
-            ->groupBy("mr_booking_id", true);
-        // dd($bookingDetails);
-        $data = DB::table("mr_booking_masters")
-            ->select(
-                "mr_booking_id",
-                "delivery_date as order_delivery_date",
-                "total_booking_qty as booking_qty",
-                "ref_date",
-                "category",
-                "booking_ref_id",
-                "mr_buyer_b_id",
-                "booking_supplier_id",
-                "created_at",
-                "status"
-            )
-            ->whereIn(
-                "mr_buyer_b_id",
-                auth()
-                    ->user()
-                    ->buyer_permissions()
-            );
+            ->groupBy('mr_booking_id', true);
+            // dd($bookingDetails);
+        $data = DB::table('mr_booking_masters')
+            ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id',
+            'mr_buyer_b_id', 'booking_supplier_id', 'created_at', 'status')
+            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!login_user_team()->isEmpty()) {
             $data->where(function ($q) {
                 $q->whereIn("mr_team_id", login_user_team())->orWhere(
@@ -552,13 +537,11 @@ class OrderPoBookingController extends Controller
                 }
                 return $action_buttons;
             })
-            ->addColumn("hidden_action", function ($data) {
-                $return =
-                    '<a href="' .
-                    url("merch/order-booking/create") .
-                    '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Booking</a>';
-                $editClass = "disabled-color";
-                $editDisble = "disabled";
+            ->addColumn('hidden_action', function ($data){
+
+                $return = '<a href="'.url("merch/order-booking/create").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Booking</a>';
+                $editClass = 'disabled-color';
+                $editDisble = 'disabled';
                 if ($data->status == 0) {
                     $editClass = "";
                     $editDisble = "";
@@ -572,14 +555,9 @@ class OrderPoBookingController extends Controller
                     $editDisble .
                     '><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Tracking Edit</a>';
 
-                if (
-                    $data->category == "Greige" &&
-                    $data->booking_ref_id == null
-                ) {
-                    $return .=
-                        '<a href="' .
-                        url("merch/order-assort-booking/$data->mr_booking_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text "><i class="las la-shopping-cart icon-action"></i> Create Assort Booking</a>';
+
+                if($data->category == 'Greige' && $data->booking_ref_id == null){
+                    $return .= '<a href="'.url("merch/order-assort-booking/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text "><i class="las la-shopping-cart icon-action"></i> Create Assort Booking</a>';
                 }
 
                 $piClass = "disabled-color";
@@ -1017,134 +995,35 @@ class OrderPoBookingController extends Controller
             )
         )->render();
 
-        switch ($reportType) {
-            case "Fabric":
-                $bookingMasterInformation = view(
-                    "merch.order_booking.order_po_booking.get_fabric_booking_master_information",
-                    compact(
-                        "stl_no",
-                        "season",
-                        "order_ref_no",
-                        "po_no",
-                        "garment_exfactory_date",
-                        "bookingMaster",
-                        "booking_category",
-                        "styleWash",
-                        "userName",
-                        "item_name",
-                        "greige_date",
-                        "buyer_id",
-                        "booking_date",
-                        "product_no"
-                    )
-                )->render();
-                $reportDetails = view(
-                    "merch.order_booking.order_po_booking.get_fabric_report",
-                    compact(
-                        "bookingDetails",
-                        "uniqueBooking",
-                        "orderQty",
-                        "getDetails",
-                        "size",
-                        "booking_category",
-                        "brandList",
-                        "getSeason",
-                        "color",
-                        "buyer_id",
-                        "article",
-                        "greige_order_qty"
-                    )
-                )->render();
-                break;
-            case "Zipper":
-                // if($request->export == 'pdf'){
-                //     $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
-                // }else{
-                $reportDetails = view(
-                    "merch.order_booking.order_po_booking.get_zipper_report",
-                    compact(
-                        "zipper_uom",
-                        "bookingDetails",
-                        "uniqueBooking",
-                        "orderQty",
-                        "getDetails",
-                        "size",
-                        "tape_color",
-                        "booking_category",
-                        "brandList",
-                        "getSeason",
-                        "color",
-                        "buyer_id",
-                        "article",
-                        "export",
-                        "greige_order_qty"
-                    )
-                )->render();
-                // }
-                break;
-            case "Thread":
-                $reportDetails = view(
-                    "merch.order_booking.order_po_booking.get_thread_report",
-                    compact(
-                        "bookingDetails",
-                        "uniqueBooking",
-                        "orderQty",
-                        "getDetails",
-                        "size",
-                        "getTex",
-                        "getShade",
-                        "booking_category",
-                        "brandList",
-                        "getSeason",
-                        "color",
-                        "buyer_id",
-                        "article",
-                        "greige_order_qty",
-                        "total_booking_qty_master",
-                        "thread_brand"
-                    )
-                )->render();
-                break;
-            default:
-                //Others
-                //dd($bookingDetails);
-                $reportDetails = view(
-                    "merch.order_booking.order_po_booking.get_others_report",
-                    compact(
-                        "bookingDetails",
-                        "uniqueBooking",
-                        "orderQty",
-                        "getDetails",
-                        "size",
-                        "getTex",
-                        "booking_category",
-                        "brandList",
-                        "getSeason",
-                        "color",
-                        "buyer_id",
-                        "depends_on",
-                        "article",
-                        "greige_order_qty"
-                    )
-                )->render();
-        }
+            switch ($reportType) {
+                case 'Fabric':
+                    $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id','booking_date','product_no'))->render();
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'size','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty'))->render();
+                    break;
+                case 'Zipper':
+                    // if($request->export == 'pdf'){
+                    //     $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report_details', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
+                    // }else{
+                        $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('zipper_uom','bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article','export','greige_order_qty'))->render();
+                    // }
+                    break;
+                case 'Thread':
 
-        if ($request->export == "pdf") {
-            $pdf = PDF::loadView(
-                "merch.order_booking.order_po_booking.order_po_booking_report_pdf",
-                compact(
-                    "bookingMaster",
-                    "bookingMasterInformation",
-                    "reportDetails",
-                    "bookingTerms",
-                    "styleWash",
-                    "userName",
-                    "export"
-                )
-            );
-            return $pdf->download("order-po-booking-" . $booking_id . ".pdf");
-        }
+                    $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty','total_booking_qty_master','thread_brand'))->render();
+                    break;
+                default:
+                     //Others
+                     $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article','greige_order_qty', 'depends_on'))->render();
+            }
 
+
+
+
+        if ($request->export == 'pdf') {
+            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName','export'));
+            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
+        }
+        
         if ($request->export == "mesaurementPdf") {
             $pdf = PDF::loadView(
                 "merch.order_booking.order_po_booking.order_po_booking_report_pdf",
@@ -1640,4 +1519,8 @@ class OrderPoBookingController extends Controller
             return response()->json($data);
         }
     }
+
+
+
+
 }

@@ -280,7 +280,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" :uom="attributes.uom" @submitForm="submitFormData" />
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" :uom="attributes.uom" :article_measurements="article_measurements" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -742,6 +742,7 @@
                 tapes:[],
                 editIndex:'',
                 checkAll:'',
+                article_measurements:[],
                 bookingGreigeFlag: false,
                 bookingPoFlag: true,
                 bookingCatFlag: false
@@ -788,7 +789,33 @@
                             ?.toLowerCase()
                             .includes(
                                 this.searchValue.toLowerCase().trim()
+                            ) ||
+                            item.order_delivery_date
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                            item.supplier_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                            JSON.stringify(item.unit_consumption)
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                            JSON.stringify(item.precost_unit_price)
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                            JSON.stringify(item.precost_req_qty)
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
                             )
+
                         );
                     }); 
 
@@ -957,6 +984,7 @@
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
+                                    this.article_measurements = response.data.article_measurements;
                                     this.singleBom = response.data.summary.item;
                                     this.zipperOnLoadComponentCalcultation();
                                 }else{
@@ -1155,7 +1183,7 @@
 
                                 total_booking_consumption += parseFloat(size.unit_consumption);
                                 total_consumption_item++;
-                                if(parseFloat(size.booking_price) > 0)
+                                if(parseFloat(size.booking_price) > 0 && parseInt(size.booking_qty) > 0)
                                 {
                                     total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
                                     total_unit_price += parseFloat(size.booking_price);
@@ -1198,9 +1226,9 @@
                 const total_u_price = total_item > 0 ? total_unit_price/total_item : 0;
                 const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption/total_consumption_item : 0;
 
-                this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
-                this.singleBom.orderDetails[0].orderBom.booking_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0)/parseInt(Math.round(total_booking_qty))).toFixed(4) : 0;
-                this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(2);
+                this.singleBom.orderDetails[0].orderBom.booking_unit_price = parseFloat(total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0)/parseInt(Math.round(total_booking_qty))).toFixed(4) : 0).toFixed(2);
+                this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(2);
                 this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 // this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty = parseInt(Math.round(actual_qty));

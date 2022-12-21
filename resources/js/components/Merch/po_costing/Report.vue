@@ -1133,7 +1133,7 @@
 	        	fields.to_summary.buyer_fob = parseFloat(parseFloat(netFob) + parseFloat(fields.to_summary.buyer_per_price)).toFixed(4);
 	        	let agentPercent = fields.commission.agent_comission_percent !== ''?fields.commission.agent_comission_percent:0;
 	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(4);
-	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(4);
+	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(2);
 	        	fields.to_summary.total_fob = fields.to_summary.agent_fob;
 	        	this.costingExistsCheck();
 	        },
@@ -1167,10 +1167,10 @@
 	        },
 
 	        saveCosting() {
-	        	let flag = 1;
-	        	if(this.remaining_fob >= 0 && this.remaining_fob < 0.5){
-	        		flag = 0;
-	        	}
+	        	let flag = 0;
+	        	// if(this.remaining_fob >= 0 && this.remaining_fob < 0.5){
+	        	// 	flag = 0;
+	        	// }
 	        	if(parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === ''){
         			flag = 1;
         			$.notify('CM price must be greater than 0!', 'error');

@@ -41,6 +41,9 @@ class OrderController extends Controller
      */
     public function index()
     {
+        // $d = $this->orderOrcStore('1746','3044');
+        // $d = $this->orderOrcMultiStore();
+        // dd($d);
         $unitList = unit_by_id();
         $unitList = collect($unitList)->pluck(
             "hr_unit_short_name",
@@ -525,18 +528,13 @@ class OrderController extends Controller
             }
 
             $reservation = Reservation::where([
-                "hr_unit_id" => $input["hr_unit_id"],
-                "b_id" => $ordId->style->mr_buyer_b_id,
-                "res_month" => date(
-                    "m",
-                    strtotime(
-                        $input["order_year"] . "-" . $input["order_month"]
-                    )
-                ),
-                "res_year" => $input["order_year"],
-                "prd_type_id" => $ordId->style->prd_type_id,
+                'hr_unit_id' => $input['hr_unit_id'],
+                'b_id' => $ordId->style->mr_buyer_b_id,
+                'res_month' => date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),
+                'res_year' => $input['order_year'],
+                // 'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-
+                // dd($reservation);
             $ordId->update([
                 "order_month" => $input["order_month"],
                 "res_id" => $reservation->id,
@@ -551,17 +549,17 @@ class OrderController extends Controller
                 "product_no" => $input["product_no"],
                 "updated_by" => auth()->user()->id,
             ]);
+            // dd($ordId);
             // dd($id);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
-            if ($order_qty_changed = true) {
-                $order_bom_costings = DB::table("mr_order_bom_costing_booking")
-                    ->where([
-                        "order_id" => $request->order_id,
-                        "booking_status" => 0,
-                    ])
-                    ->get();
-                if (!$order_bom_costings->isEmpty()) {
+
+
+            if($order_qty_changed = true)
+            {
+                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id,'booking_status' => 0])->get();
+                if(!$order_bom_costings->isEmpty())
+                {
                     foreach ($order_bom_costings as $key => $costing) {
                         DB::table("mr_order_bom_costing_booking")
                             ->where("id", $costing->id)
@@ -1764,23 +1762,13 @@ class OrderController extends Controller
     {
         $getBuyer = buyer_by_id();
 
-        $data = DB::table("activity_log as a")
-            ->select(
-                "a.log_name",
-                "a.description as status",
-                "a.subject_id as order_id",
-                "a.causer_id",
-                "a.properties",
-                "a.created_at",
-                "o.order_code",
-                "o.mr_buyer_b_id",
-                "o.mr_style_stl_id"
-            )
-            ->where("a.log_name", "order")
-            ->where("a.description", "!=", "created")
-            ->where("a.properties", "!=", '{"attributes":[],"old":[]}')
-            ->join("mr_order_entry as o", "o.order_id", "a.subject_id")
-            ->orderBy("a.id", "desc")
+        $data = DB::table('activity_log as a')
+            ->select('a.log_name', 'a.description as status', 'a.subject_id as order_id', 'a.causer_id', 'a.properties', 'a.created_at', 'o.order_code', 'o.mr_buyer_b_id', 'o.mr_style_stl_id')
+            ->where('a.log_name', 'order')
+            ->where('a.description', '!=', 'created')
+            ->where('a.properties', '!=', '{"attributes":[],"old":[]}')
+            ->join('mr_order_entry as o', 'o.order_id', 'a.subject_id')
+            ->orderBy('a.id', 'desc')
             ->get();
         $user = DB::table("users")
             ->select("id", "name")
@@ -2086,67 +2074,67 @@ class OrderController extends Controller
     {
         $unit = unit_by_id();
         try {
-            $getOrder = DB::table("mr_order_entry")
-                ->select(
-                    "order_id as ERP_ID",
-                    "mr_style_stl_id as stl_id",
-                    "order_delivery_date as GDD",
-                    "order_qty as QTY",
-                    "order_code as MBM_ORDER",
-                    "order_month as MON",
-                    "order_year as YR",
-                    "unit_id as COMPANY",
-                    "pcd as PCD"
-                )
-                ->where("order_qty", ">", 0)
+
+            $getOrder = DB::table('mr_order_entry')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
+                // ->where('order_qty', '>', 0)
+                ->whereBetween('order_id',[1,500])
                 ->get();
 
-            $getOrcOrder = DB::connection("oracle")
-                ->table("mbm_order")
-                ->whereNotNull("erp_id")
-                ->get()
-                ->keyBy("erp_id");
+            // dd($getOrder);
+
+            $getOrcOrder = DB::connection('oracle')
+                    ->table('mbm_order')
+                    ->whereNotNull('erp_id')
+                    // ->whereNotIn('erp_id',collect($getOrder)->pluck('stl_id')->all())
+                    ->get()
+                    ->keyBy('erp_id');
+            // dd(collect($getOrcOrder)->pluck('erp_id')->all());
             $d = [];
+
+            $ins = 0;
+            $up = 0;
             foreach ($getOrder as $key => $order) {
                 if (!isset($getOrcOrder[$order->ERP_ID])) {
                     $stlId = $order->stl_id;
-                    $getOrcSty = DB::connection("oracle")
-                        ->table("style_information")
-                        ->where("ERP_ID", $stlId)
+                    
+                    $getOrcSty = DB::connection('oracle')
+                        ->table('style_information')
+                        ->where('ERP_ID', $stlId)
                         ->first();
-
-                    if ($getOrcSty != null) {
-                        $order->MON = date(
-                            "M",
-                            strtotime("2022-" . $order->MON . "-01")
-                        );
-                        $order->YR = date(
-                            "y",
-                            strtotime($order->YR . "-01-01")
-                        );
-                        $order->COMPANY =
-                            $unit[$order->COMPANY]["hr_unit_short_name"];
+                    
+                    if($getOrcSty != null){
+                        // $d[] = $order;
+                        $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
+                        $order->YR = date('y', strtotime($order->YR.'-01-01'));
+                        $order->COMPANY = $unit[$order->COMPANY]['hr_unit_short_name'];
                         $order->BYR = $getOrcSty->byr;
                         $order->BR1 = $getOrcSty->byr_style;
                         $order->GDES = $getOrcSty->stl_dsc;
                         $order->INPUTDT = date("Y-m-d");
                         $order->AUTO_CODE = $getOrcSty->auto_code;
                         unset($order->stl_id);
-                        $order = (array) $order;
-                        DB::connection("oracle")
-                            ->table("mbm_order")
-                            ->updateOrInsert(
-                                [
-                                    "ERP_ID" => $order["ERP_ID"],
-                                ],
-                                $order
-                            );
-                    } else {
+                        $order = (array)$order;
+                        if(DB::connection('oracle')
+                        ->table('mbm_order')
+                        ->where('ERP_ID',$order['ERP_ID'])->exists())
+                        {
+                            $up++;
+                            $erp_data = DB::connection('oracle')
+                            ->table('mbm_order')
+                            ->where('ERP_ID',$order['ERP_ID'])->update($order);
+                        }else{
+                            $ins++;
+                            $erp_data = DB::connection('oracle')
+                            ->table('mbm_order')->insert($order);
+                        }
+                        
+                    }else{
                         // $d[] = $order->ERP_ID;
                     }
                 }
             }
-            // dd($d);
+
             return "success";
         } catch (\Exception $e) {
             dd($e->getMessage());

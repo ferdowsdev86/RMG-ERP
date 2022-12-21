@@ -541,6 +541,16 @@
                         </li>
                     @endif
 
+                    @if($user->can('Zipper Standard Size') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='zipper_standard_size') active @endif">
+                            <a href="{{ url('merch/setup/zipper_standard_size') }}"><i class="las la-folder-plus"></i>Zipper Standard Size</a>
+                        </li>
+                    @endif
+                    @if($user->can('Thread Tex Consumption') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='thread_tex_consumption') active @endif">
+                            <a href="{{ url('merch/setup/thread_tex_consumption') }}"><i class="las la-folder-plus"></i>Thread Tex Consumption</a>
+                        </li>
+                    @endif
 
                 </ul>
             </li>

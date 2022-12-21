@@ -374,6 +374,31 @@ export default {
                         ?.toLowerCase()
                         .includes(
                             this.searchValue.toLowerCase().trim()
+                        ) ||
+                        item.order_delivery_date
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                        item.supplier_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                        JSON.stringify(item.unit_consumption)
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                        JSON.stringify(item.precost_unit_price)
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) ||
+                        JSON.stringify(item.precost_req_qty)
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
                         )
                     );
                 });

@@ -103,6 +103,12 @@ class OrderTrackingController extends Controller
                 $item_description = $bookingdetails['item_description'];
 
                 foreach ($bookingdetails['orderDetails'] as $bookItemdetails) {
+                    $zipper_std_data  = (object)[];
+                    if ($request->buyer_id == 68 && ($bookItemdetails['orderBom']['item_name'] == 'Zipper'  || $bookItemdetails['orderBom']['item_name'] == 'Hidden Zipper')) {
+                        $zipper_std_data->standard_size = $bookingdetails['standard_size'];
+                        $zipper_std_data->standard_price = $bookingdetails['standard_price'];
+                        $zipper_std_data->increase_price = $bookingdetails['increase_price'];
+                    }
                     // dd($bookItemdetails['size_details']);
                     $bookingdetail = $bookItemdetails['orderBom'];
                     if ($bookingdetail['booking_qty'] > 0) {
@@ -144,8 +150,8 @@ class OrderTrackingController extends Controller
                                 'description' => $request->description,
                                 'created_at' => date('Y-m-d H:i:s'),
                                 'sample_id' => $bookingdetails['sample_id'] ?? null,
+                                'zipper_std_data' => json_encode($zipper_std_data)
                             ]);
-
                         if ($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper') {
                             $booking_status = 2;
                             if ($bookingdetail['total_booking_require_qty'] == $order_booking_qty) {
@@ -385,6 +391,7 @@ class OrderTrackingController extends Controller
                     'b.booking_type',
                     'b.description',
                     'b.booking_consumption',
+                    'b.zipper_std_data',
                     'c.*',
                     'o.order_code',
                     'o.mr_season_se_id',
@@ -418,6 +425,7 @@ class OrderTrackingController extends Controller
                     'b.booking_type',
                     'b.description',
                     'b.booking_consumption',
+                    'b.zipper_std_data',
                     'c.*',
                     'o.order_code',
                     'o.mr_season_se_id',
@@ -454,7 +462,9 @@ class OrderTrackingController extends Controller
             $q->season_name = isset($season[$q->mr_season_se_id]) ? $season[$q->mr_season_se_id]->se_name : '';
             $q->currency = "USD";
             $q->pi_qty = $q->precost_req_qty;
-            $q->total_price = number_format((float)$q->precost_unit_price * $q->unit_consumption, 4, '.', '');;
+            $q->total_price = number_format((float)$q->precost_unit_price * $q->unit_consumption, 4, '.', '');
+
+            $q->zipper_std_data = json_decode($q->zipper_std_data);
             unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
             return $q;
         })->filter();
@@ -1227,7 +1237,8 @@ class OrderTrackingController extends Controller
                 'item_key' => array_key_first(collect($bookItems)->all()),
                 'item_description' => collect($bookItems)->first()->item_description
             ];
-            // dd($data['summary']['item']);
+
+            $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -1505,6 +1516,31 @@ class OrderTrackingController extends Controller
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
         $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
 
+        $color_shades =  DB::table('thread_tex_consumption_master as bd')
+            ->select('bd.clr_id', 'bd.shade_id', 'bd.type', 'bd.remarks')
+            ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
+            ->where('ss.supplier_id', $booking_supplier_id)
+            ->orderBy('bd.id', 'asc')->get();
+
+        $color_shades_texes =  DB::table('thread_tex_consumption_child as bd')
+            ->select('m.clr_id', 'm.shade_id', 'bd.tex_id', 'bd.consumption as unit_consumption', 'bd.brand_id as brand', 'm.type', 'm.remarks')
+            ->leftJoin('thread_tex_consumption_master as m', 'bd.t_t_c_master_id', 'm.id')
+            ->leftJoin('mr_supplier_shades as ss', 'm.shade_id', 'ss.id')
+            ->where('ss.supplier_id', $booking_supplier_id)
+            ->get();
+
+        $common_shades_library = collect([]);
+        $additional_shades_library = collect([]);
+        if (!$color_shades->isEmpty()) {
+            $common_shades_library = collect($color_shades)->where('type', 1)->groupBy('clr_id')->map(function ($q) {
+                return collect($q)->pluck('shade_id')->unique();
+            });
+
+            $additional_shades_library = collect($color_shades)->where('type', 2)->groupBy('clr_id')->map(function ($q) {
+                return collect($q)->pluck('shade_id')->unique();
+            });
+        }
+
         $itemDetails = json_decode(json_encode($request->items), FALSE);
 
         $itemDetails = collect($itemDetails)->sortBy('category_name');
@@ -1526,7 +1562,23 @@ class OrderTrackingController extends Controller
         $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $request->buyer_id)->get()->keyBy('item_id');
         // dd($byrItems);
         $data = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function ($s) use ($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount, $size_measurements, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems) {
+            ->map(function ($s) use (
+                $purchaseOrder,
+                $poSizes,
+                $getSize,
+                $getColor,
+                $getTexCount,
+                $size_measurements,
+                $booking_supplier_id,
+                $booking_buyer_id,
+                $bookCategory,
+                $styleColor,
+                $byrItems,
+                $common_shades_library,
+                $additional_shades_library,
+                $color_shades_texes,
+                $color_shades
+            ) {
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
@@ -1545,7 +1597,7 @@ class OrderTrackingController extends Controller
                 unset($b->item_group);
                 // $b->details = $s;
 
-                $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems) {
+                $b->orderDetails = collect($s)->map(function ($bd) use ($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount, $size_measurements, $b, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades) {
                     $greigeData = null;
                     if ($bd->booking_ref_id != null && $bd->greige_booking_status == '1') {
                         $greigeData = DB::table('mr_booking')
@@ -1643,7 +1695,21 @@ class OrderTrackingController extends Controller
                         //$poSizeGroup = $bd_data->poSize;
                         // dd($orderPo);
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck) use ($bd, $getTexCount, $booking_supplier_id, $bd_data, $poSizeData, $size_measurements, $b, $byrItems) {
+                            ->map(function ($cn, $ck) use (
+                                $bd,
+                                $getTexCount,
+                                $booking_supplier_id,
+                                $bd_data,
+                                $poSizeData,
+                                $size_measurements,
+                                $b,
+                                $byrItems,
+                                $booking_buyer_id,
+                                $common_shades_library,
+                                $additional_shades_library,
+                                $color_shades_texes,
+                                $color_shades
+                            ) {
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
                                 $cs->color_name = $ck;
@@ -1670,48 +1736,73 @@ class OrderTrackingController extends Controller
                                 $cs->booking_qty = $cs->req_qty;
                                 $cs->booking_max_qty = $cs->req_qty;
                                 if ($bd->item_name == 'Thread') {
-                                    $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
-                                    $color_booking_id = DB::table('mr_booking_details')->where('crl_id', $cs->clr_id)->whereNotNull('shade_id')->orderBy('id', 'asc')->value('booking_id');
                                     $shades = [];
-                                    if ($color_booking_id) {
-                                        $shades = DB::table('mr_booking_details as bd')->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
-                                            ->where([['bd.crl_id', $cs->clr_id], ['bd.booking_id', $color_booking_id], ['ss.supplier_id', $supplier_id]])
-                                            ->orderBy('bd.id', 'asc')->pluck('bd.shade_id')->unique();
+                                    $additional_shades = [];
+                                    $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
+                                    if ($booking_buyer_id == 68) {
+                                        $shades = isset($common_shades_library[$cs->clr_id]) ? $common_shades_library[$cs->clr_id] : [];
+                                        $additional_shades = isset($additional_shades_library[$cs->clr_id]) ? $additional_shades_library[$cs->clr_id] : [];
+                                    } else {
+                                        $color_booking_id = DB::table('mr_booking_details')->where('crl_id', $cs->clr_id)->whereNotNull('shade_id')->orderBy('id', 'asc')->value('booking_id');
+
+                                        if ($color_booking_id) {
+                                            $shades = DB::table('mr_booking_details as bd')->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
+                                                ->where([['bd.crl_id', $cs->clr_id], ['bd.booking_id', $color_booking_id], ['ss.supplier_id', $supplier_id]])
+                                                ->orderBy('bd.id', 'asc')->pluck('bd.shade_id')->unique();
+                                        }
                                     }
+                                    // dd($shades,$additional_shades);
                                     if (count($shades) > 0) {
+
                                         $cs->shades = [];
                                         $clr_id = $cs->clr_id;
                                         $qty = $cs->qty;
                                         $shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
                                         if (count($shade_tex) > 0) {
-                                            foreach ($shades as $shade) {
-                                                $texs = collect($shade_tex)->map(function ($q) use ($clr_id, $shade, $qty) {
-                                                    $tex  = DB::table('mr_booking_details')
-                                                        ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $q->id])
-                                                        ->orderBy('id', 'asc')->first();
-                                                    $q->brand = $tex ? $tex->brand : '';
-                                                    $q->unit_consumption = $tex ? $tex->unit_consumption : 0;
-                                                    $bk_qty = round(($qty * $q->unit_consumption) / $q->length);
-                                                    if ($bk_qty == 0) {
-                                                        $q->req_qty = 0;
+                                            foreach ($shades as $key => $shade) {
+                                                $s_Tex = [];
+                                                foreach ($shade_tex as $tkey => $tx) {
+                                                    $t_e_x = (object)[];
+                                                    $t_e_x = clone $tx;
+                                                    if ($booking_buyer_id == 68) {
+                                                        $tex  = collect($color_shades_texes)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('tex_id', $tx->id)->where('type', 1);
+                                                        $tex = $tex ? $tex->first() : [];
                                                     } else {
-                                                        $q->req_qty = $bk_qty < 1 && $bk_qty > 0 ? 1 : (int) $bk_qty;
+                                                        $tex  = DB::table('mr_booking_details')
+                                                            ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $tx->id])
+                                                            ->orderBy('id', 'asc')->first();
                                                     }
 
-                                                    $q->total_value = number_format(($q->req_qty > 0 ? $q->req_qty : 0) * ($q->price > 0 ? $q->price : 0), 4, '.', '');
-                                                    return $q;
-                                                });
-                                                $cs->shades[] = [
-                                                    'shade_id' => (int) $shade,
-                                                    'remarks' => '',
-                                                    'tex' => $texs,
-                                                    'total_price' => 0,
-                                                    'total_booking_qty' => collect($texs)->sum('req_qty'),
-                                                    'total_value' => collect($texs)->sum('total_value'),
-                                                ];
+                                                    $t_e_x->brand = $tex ? $tex->brand : '';
+                                                    $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                    $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
+
+                                                    if ($bk_qty == 0) {
+                                                        $t_e_x->req_qty = 0;
+                                                    } else {
+                                                        if ($bk_qty < 1) {
+                                                            $t_e_x->req_qty = 1;
+                                                        } else {
+                                                            $t_e_x->req_qty =  round($bk_qty);
+                                                        }
+                                                    }
+                                                    // dd($qty,$q->unit_consumption,$q->length,$bk_qty,$q->req_qty);
+                                                    $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
+                                                    $s_Tex[] = $t_e_x;
+                                                }
+
+                                                $shade_remarks = collect($color_shades)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('type', 1);
+                                                $remarks_text = count($shade_remarks) > 0 ? $shade_remarks->first()->remarks : "";
+                                                $cs->shades[$key]['shade_id'] = (int) $shade;
+                                                $cs->shades[$key]['remarks'] = $remarks_text;
+
+                                                $cs->shades[$key]['tex'] = $s_Tex;
+                                                $cs->shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
+                                                $cs->shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
                                             }
                                         }
                                     } else {
+
                                         $cs->shades[] = [
                                             'shade_id' => '',
                                             'remarks' => '',
@@ -1721,6 +1812,62 @@ class OrderTrackingController extends Controller
                                             'total_value' => 0,
                                         ];
                                     }
+
+                                    if (count($additional_shades) > 0 && $booking_buyer_id == 68) {
+
+                                        $cs->additional_shades = [];
+                                        $clr_id = $cs->clr_id;
+                                        $qty = $cs->qty;
+                                        $additional_shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
+                                        if (count($additional_shade_tex) > 0) {
+                                            foreach ($additional_shades as $key => $shade) {
+                                                $s_Tex = [];
+                                                foreach ($additional_shade_tex as $tkey => $tx) {
+                                                    $t_e_x = (object)[];
+                                                    $t_e_x = clone $tx;
+
+                                                    $tex  = collect($color_shades_texes)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('tex_id', $tx->id)->where('type', 2);
+                                                    $tex = $tex ? $tex->first() : [];
+
+
+                                                    $t_e_x->brand = $tex ? $tex->brand : '';
+                                                    $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
+                                                    $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
+
+                                                    if ($bk_qty == 0) {
+                                                        $t_e_x->req_qty = 0;
+                                                    } else {
+                                                        if ($bk_qty < 1) {
+                                                            $t_e_x->req_qty = 1;
+                                                        } else {
+                                                            $t_e_x->req_qty =  round($bk_qty);
+                                                        }
+                                                    }
+                                                    $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0), 2, '.', '');
+                                                    $s_Tex[] = $t_e_x;
+                                                }
+                                                $shade_reamrks = collect($color_shades)->where('clr_id', $clr_id)->where('shade_id', $shade)->where('type', 2);
+                                                $reamrks_text = count($shade_reamrks) > 0 ? $shade_reamrks->first()->remarks : "";
+                                                $cs->additional_shades[$key]['shade_id'] = (int) $shade;
+                                                $cs->additional_shades[$key]['remarks'] = $reamrks_text;
+                                                $cs->additional_shades[$key]['tex'] = $s_Tex;
+                                                $cs->additional_shades[$key]['total_booking_qty'] = collect($s_Tex)->sum('req_qty');
+                                                $cs->additional_shades[$key]['total_value'] = collect($s_Tex)->sum('total_value');
+                                            }
+                                        }
+                                    } else {
+
+                                        $cs->additional_shades[] = [
+                                            'shade_id' => '',
+                                            'remarks' => '',
+                                            'tex' => $getTexCount[$supplier_id] ?? '',
+                                            'total_price' => 0,
+                                            'total_booking_qty' => 0,
+                                            'total_value' => 0,
+                                        ];
+                                    }
+
+                                    // dd($cs->shades);
 
                                     $cs->texCount = $getTexCount[$supplier_id] ?? '';
                                     $cs->totalTexCount = isset($getTexCount[$supplier_id]) ? count($getTexCount[$supplier_id]) : 0;
@@ -3158,5 +3305,140 @@ class OrderTrackingController extends Controller
         $data['poSize'] = $poSize;
         $data['sample_id'] = $details->sample_id;
         return response()->json($data);
+    }
+
+
+    public function getSampleWiseSizeDataForZipper(Request $request)
+    {
+        $getColor = material_color_by_id();
+        $size_measurements = DB::table('mr_size_measurements')->orderByDesc('id')->get();
+        $details = json_decode($request->dtls);
+        $buyer_id = json_decode($request->buyer_id);
+        $booking_supplier_id = json_decode($request->booking_supplier_id);
+
+        $sample = DB::table('mr_sample_requisition')
+            ->where('req_id', $details->sample_id)->first();
+
+        $sample_size_qty = DB::table('sample_req_size as a')
+            ->leftJoin('mr_product_size as b', 'a.size_id', 'b.id')
+            ->where('a.sql_req_id', $details->sample_id)
+            ->select('a.*', 'b.mr_product_pallete_name')
+            ->get();
+        collect($details->orderDetails)->map(function ($q) use ($sample, $sample_size_qty, $buyer_id, $booking_supplier_id, $getColor, $size_measurements) {
+            collect($q->orderPo)->map(function ($r) use ($sample, $sample_size_qty, $buyer_id, $booking_supplier_id, $getColor, $q, $size_measurements) {
+                $r->tape_id = $buyer_id == 68 ? $getColor[$r->clr_id]->tape_clr_id : "";
+                $size_list = collect($sample_size_qty)->map(function ($s) use ($sample, $sample_size_qty, $buyer_id, $booking_supplier_id, $getColor, $q, $size_measurements) {
+                    $ps = (object)[];
+                    $ps->size_name = $s->mr_product_pallete_name;
+                    $mr_style_stl_id = $q->orderBom->mr_style_stl_id;
+                    $item_name = $q->orderBom->item_name;
+                    if (!$size_measurements->isEmpty()) {
+                        $style_reference = DB::table('mr_style')->where('stl_id', $mr_style_stl_id)->value('stl_product_name');
+                        $size = preg_split("/(\/| \?|=|X|x|-)/", $ps->size_name)[0];
+                        $check_size = preg_split("/(\/| \?|=|X|x|-)/", $ps->size_name);
+                        $check_size_integer = end($check_size);
+
+                        if (!is_numeric($check_size_integer)) {
+                            $size = $ps->size_name;
+                        }
+
+                        if ($style_reference) {
+                            $measurement = $ps->size_name ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
+                            // if($size == '3XL')
+                            // {
+                            // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
+                            // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
+                            // }
+                            if (!$measurement) {
+                                $measurement = $ps->size_name ? collect($size_measurements)->where('style_id', $mr_style_stl_id)->where('size', $size)->first() : '';
+                            }
+                            if (!$measurement) {
+                                $measurement = $ps->size_name ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
+                            }
+
+                            if ($item_name == 'Hidden Zipper') {
+                                $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                            } else {
+                                $ps->size_length = $measurement ? $measurement->measurement : '';
+                            }
+                        } else {
+                            $measurement = $ps->size_name ? collect($size_measurements)->where('style_id', $mr_style_stl_id)->where('size', $size)->first() : '';
+
+                            if (!$measurement) {
+                                $measurement = $ps->size_name ? collect($size_measurements)->where('supplier_id', $booking_supplier_id)->where('size', $size)->first() : '';
+                            }
+                            if ($item_name == 'Hidden Zipper') {
+                                $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                            } else {
+                                $ps->size_length = $measurement ? $measurement->measurement : '';
+                            }
+                        }
+                    } else {
+                        $ps->size_length = '';
+                    }
+                    $ps->po_id = $sample->req_id;
+                    $ps->mr_product_size_id = $s->size_id;
+                    $ps->qty = $s->size_qty;
+                    $ps->unit_consumption =  number_format((float)$q->orderBom->consumption, 4, '.', '');
+                    $ps->extra_qty = $q->orderBom->extra_qty;
+                    $ps->booking_price = $q->orderBom->precost_unit_price;
+                    $ps->booking_unit_price = $q->orderBom->precost_unit_price;
+                    $ps->variation_unit_price = $q->orderBom->precost_unit_price - $q->orderBom->booking_unit_price;
+
+                    return $ps;
+                });
+
+                $r->poSize = collect($size_list)->groupBy('size_length')->map(function ($s) {
+                    $sg = (object)[];
+                    $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
+                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name);
+                    $check_size_integer = end($check_size);
+                    if (!is_numeric($check_size_integer)) {
+                        $size_name = $s[0]->size_name;
+                    }
+                    $sg->size_name = $size_name;
+                    $sg->size_length = $s[0]->size_length;
+                    $sg->po_id = $s[0]->po_id;
+                    $sg->mr_product_size_name = rtrim(implode(',', collect($s)->pluck('size_name')->all()), ',');
+                    $sg->mr_product_size_id = rtrim(implode(',', collect($s)->pluck('mr_product_size_id')->all()), ',');
+                    $sg->mr_product_size_qty = rtrim(implode(',', collect($s)->pluck('qty')->all()), ',');
+                    $sg->qty = collect($s)->sum('qty');
+                    $sg->unit_consumption = $sg->qty > 100 ? ($s[0]->unit_consumption + $s[0]->extra_qty) : $s[0]->unit_consumption;
+                    $sg->extra_qty = $s[0]->extra_qty;
+                    $sg->booking_price = $s[0]->booking_price;
+                    $sg->booking_unit_price = $s[0]->booking_unit_price;
+                    $sg->variation_unit_price = $sg->booking_price - $sg->booking_unit_price;
+                    if ($sg->qty > 100) {
+                        $sg->req_qty =  (int) ceil($sg->qty * $sg->unit_consumption);
+                    } elseif ($sg->qty >= 1 && $sg->qty <= 30) {
+                        $sg->req_qty =  (int) ceil($sg->qty + 3);
+                    } elseif ($sg->qty > 30 && $sg->qty <= 100) {
+                        $sg->req_qty =  (int) ceil($sg->qty + 5);
+                    }
+
+                    $sg->booking_qty = $sg->req_qty;
+                    $sg->booking_max_qty = $sg->req_qty;
+                    $sg->price_variation = 0;
+                    $sg->total_value = number_format((float)$sg->booking_qty * $sg->booking_price, 2, '.', '');
+                    $sg->total_require_value = $sg->total_value;
+                    $sg->booking_qty_status = false;
+                    $sg->unit_consumption_status = false;
+                    $sg->booking_price_status = false;
+                    $sg->booking_consumption = $sg->unit_consumption;
+                    $sg->req_value = $sg->total_value;
+                    $sg->booking_value = $sg->total_value;
+                    $sg->total_booking_price = number_format((float)$sg->booking_consumption * $sg->booking_unit_price, 4, '.', '');
+                    $sg->teeth_color = '';
+                    $sg->teeth_color_reference = '';
+                    $sg->puller_color = '';
+                    $sg->puller_color_reference = '';
+                    return $sg;
+                })->filter()->sortBy('size_length')->values();
+
+                return $r;
+            });
+            return $q;
+        });
+        return response()->json($details);
     }
 }

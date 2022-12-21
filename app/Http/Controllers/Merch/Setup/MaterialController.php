@@ -785,6 +785,7 @@ class MaterialController extends Controller
       $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
       $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
       $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
+      $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
       $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
       $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
       $input2['updated_by'] = auth()->user()->id;

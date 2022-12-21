@@ -176,7 +176,7 @@
 			            	@endphp
 			            	<tr>
 			            		<td>{{ ++$i }}</td>
-				            	<td><img src="{{ emp_profile_picture($employee) }}" class='small-image' style="height: 40px; width: auto;"></td>
+				            	<td><img src="{{ emp_profile_picture($employee) }}" class='small-image' style="height: 90px; width: auto;"></td>
 				            	<td>
 				            		<a href='{{ url("hr/operation/job_card?associate=$employee->associate_id&month_year=$month") }}' target="_blank">{{ $employee->associate_id }}</a>
 				            		@if($employee->as_oracle_code != null)

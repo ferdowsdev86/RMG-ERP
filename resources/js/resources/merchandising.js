@@ -16,12 +16,15 @@ Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').defaul
 Vue.component('pi-edit', require('./../components/Merch/pi/Edit.vue').default);
 Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
 
+Vue.component('pi-partial-booking', require('./../components/Merch/pi/partial/PartialPIBooking.vue').default);
+
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);
 // booking
 Vue.component('ord-booking-create', require('./../components/Merch/booking/Create.vue').default);
 Vue.component('ord-assort-booking', require('./../components/Merch/booking/AssortCreate.vue').default);
 Vue.component('ord-booking-edit', require('./../components/Merch/booking/Edit.vue').default);
+Vue.component('partial-booking', require('./../components/Merch/booking/PartialBooking.vue').default);
 
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);
 Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierShade.vue').default);
@@ -29,13 +32,15 @@ Vue.component('size-measurement', require('./../components/Merch/setup/SizeMeasu
 Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue').default);
 Vue.component('thread-brand', require('./../components/Merch/setup/ThreadBrand.vue').default);
 Vue.component('buyer_wise_item', require('./../components/Merch/setup/BuyerWiseItem.vue').default);
+Vue.component('zipper_standard_size', require('./../components/Merch/setup/ZipperStandardSize.vue').default);
+Vue.component('thread_tex_consumption', require('./../components/Merch/setup/ThreadTexConsumption.vue').default);
 
 // tracking
 Vue.component('ord-tracking-create', require('./../components/Merch/tracking/Create.vue').default);
 Vue.component('ord-assort-tracking', require('./../components/Merch/tracking/AssortCreate.vue').default);
 Vue.component('ord-tracking-edit', require('./../components/Merch/tracking/Edit.vue').default);
 
-// direct pi 
+// direct pi
 Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate.vue').default);
 
 

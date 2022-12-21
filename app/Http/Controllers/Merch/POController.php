@@ -21,6 +21,7 @@ use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
+use Illuminate\Support\Facades\Config;
 
 
 class POController extends Controller
@@ -41,6 +42,7 @@ class POController extends Controller
     {
         // $d = $this->poService->poOrcMultiStore();
         // return $d;
+
         return view("merch.po.list");
     }
 
@@ -515,6 +517,7 @@ class POController extends Controller
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($input['po_no']);
             }
+
             $data['type'] = 'success';
             $data['message'] = "PO Successfully Save.";
             DB::commit();
@@ -733,12 +736,12 @@ class POController extends Controller
             MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
             // delete mr_po_bom_other_costing in po_id
             MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-            // oracle delete 
+            // delete po
+            $purchaseOrder->delete();
+            // oracle delete
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
             }
-            // delete po
-            $purchaseOrder->delete();
             DB::commit();
             $this->logFileWrite(
                 "Purchase Order Deleted - " . auth()->user()->id,
@@ -777,12 +780,13 @@ class POController extends Controller
                     MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
                     // delete mr_po_bom_other_costing in po_id
                     MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
-                    // oracle delete 
+                    
+                    // delete po
+                    $purchaseOrder->delete();
+                    // oracle delete
                     if(config('app.env') != 'local'){
                         $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
                     }
-                    // delete po
-                    $purchaseOrder->delete();
                 }
 
                 DB::commit();
@@ -1095,6 +1099,7 @@ class POController extends Controller
             // PO create
             $getPo = PurchaseOrder::findOrFail($id);
             $poNo = $getPo->po_no;
+            $poExFac = $getPo->po_ex_fty;
             $getPo->update($input);
 
             // mr_po_size_qty update, delete & check
@@ -1120,24 +1125,27 @@ class POController extends Controller
             }
 
             // insert new size
-            if (isset($input["new_size_group"])) {
-                for ($i = 0; $i < count($input["new_size_group"]); $i++) {
-                    if ((int) $input["new_size_qty"][$i] > 0) {
-                        DB::table("mr_po_size_qty")->insert([
-                            "po_id" => $id,
-                            "mr_product_size_id" =>
-                                $input["new_size_group"][$i],
-                            "qty" => (int) $input["new_size_qty"][$i],
-                        ]);
+            if(isset($input['new_size_group'])){
+                for ($i=0; $i < count($input['new_size_group']); $i++) {
+                    if((int)$input['new_size_qty'][$i] > 0){
+                        DB::table('mr_po_size_qty')
+                            ->insert([
+                                'po_id' => $id,
+                                'mr_product_size_id' => $input['new_size_group'][$i],
+                                'qty' => (int)$input['new_size_qty'][$i],
+                            ]);
                     }
                 }
             }
             if(!isset($input['po_no'])){
                 $input['po_no'] = $getPo->po_no;
             }
+            if(!isset($input['po_ex_fty'])){
+                $input['po_ex_fty'] = $getPo->po_ex_fty;
+            }
             if(config('app.env') != 'local'){
                 $this->poService->poOrcStore($input['po_no']);
-                if($poNo != $input['po_no']){
+                if($poNo != $input['po_no'] || $poExFac != $input['po_ex_fty']){
                     $this->poService->poOrcStore($poNo, $getPo->order->order_code);
                 }
             }
@@ -1168,39 +1176,22 @@ class POController extends Controller
     {
         $getBuyer = buyer_by_id();
 
-        $data = DB::table("activity_log as a")
-            ->select(
-                "a.log_name",
-                "a.description as status",
-                "a.subject_id as po_id",
-                "a.causer_id",
-                "a.properties",
-                "a.created_at",
-                "p.mr_order_entry_order_id as order_id",
-                "p.po_no"
-            )
-            ->where("a.log_name", "po")
-            ->where("a.description", "!=", "created")
-            ->where("a.properties", "!=", '{"attributes":[],"old":[]}')
-            ->leftJoin("mr_purchase_order as p", "p.po_id", "a.subject_id")
-            ->orderBy("a.id", "desc")
+        $data = DB::table('activity_log as a')
+            ->select('a.log_name', 'a.description as status', 'a.subject_id as po_id', 'a.causer_id', 'a.properties', 'a.created_at', 'p.mr_order_entry_order_id as order_id', 'p.po_no')
+            ->where('a.log_name', 'po')
+            ->where('a.description', '!=', 'created')
+            ->where('a.properties', '!=', '{"attributes":[],"old":[]}')
+            ->leftJoin('mr_purchase_order as p', 'p.po_id', 'a.subject_id')
+            ->orderBy('a.id', 'desc')
             ->get();
 
-        $user = DB::table("users")
-            ->select("id", "name")
-            ->get()
-            ->keyBy("id");
-        $getOrder = DB::table("mr_order_entry")
-            ->select(
-                "order_id",
-                "order_code",
-                "mr_buyer_b_id",
-                "mr_style_stl_id"
-            )
-            ->get()
-            ->keyBy("order_id");
-        $data = collect($data)->map(function ($q) use ($getOrder) {
-            if ($q->status == "deleted") {
+        $user = DB::table('users')->select('id', 'name')->get()->keyBy('id');
+        $getOrder = DB::table('mr_order_entry')
+                ->select('order_id', 'order_code', 'mr_buyer_b_id', 'mr_style_stl_id')
+                ->get()
+                ->keyBy('order_id');
+        $data = collect($data)->map(function($q)use($getOrder){
+            if($q->status=='deleted'){
                 $attr = json_decode($q->properties);
                 $q->order_id = $attr->attributes->mr_order_entry_order_id;
                 $q->po_no = $attr->attributes->po_no;

@@ -115,7 +115,7 @@
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.lc_status" id="lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+                                                                <v-select v-model="fields.lc_status" id="lc_status" :options="lcStatus" @input="setInsuranceCompanyInfo" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                                 </v-select>
                                                                 <label for="lc_status" >L/C Status</label>
@@ -751,6 +751,8 @@ export default {
                 lc_status:"Foreign",
                 bank:"",
                 bank_id:"",
+                branch_name:"",
+                bank_branch_id:"",
                 lc_number:"",
                 lc_date:"",
                 item_id:[],
@@ -770,9 +772,11 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
+                insurance_company:"SONAR BANGLA INSURANCE LIMITED",
+                insurance_company_address:"Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
@@ -1035,6 +1039,17 @@ export default {
     },
 
     methods: {
+        setInsuranceCompanyInfo()
+        {
+            if(this.fields.lc_status === "Foreign")
+            {
+                this.fields.insurance_company = "SONAR BANGLA INSURANCE LIMITED";
+                this.fields.insurance_company_address = "Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000";
+            }else{
+                this.fields.insurance_company = "";
+                this.fields.insurance_company_address = "";
+            }
+        },
 
         filterLCNumber(item) {
             return item.lc_number
@@ -1072,11 +1087,11 @@ export default {
                 cancel_amount:"",
                 cancel_date:"",
                 close_date:"",
-                insurance_company:"",
-                insurance_company_address:"",
+                insurance_company:"SONAR BANGLA INSURANCE LIMITED",
+                insurance_company_address:"Paramount Heights (14th Floor), 65/2/1, Box Culvert Road, Purana Paltan, Dhaka-1000",
                 btb_child:[{
                     id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
@@ -1114,7 +1129,7 @@ export default {
         addMoreChild()
         {
             this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                    amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                    amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
         },
         removeChild(index)
@@ -1244,7 +1259,7 @@ export default {
             this.fields.insurance_company_address="";
             this.fields.btb_child=[{
                 id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
-                amount:"",exchange_rate:"",credit_report:"",currency_id:"",marine_cover_no:"",
+                amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                 marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                 }];
             this.fields.total_amend_amount="";

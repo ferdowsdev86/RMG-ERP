@@ -1602,6 +1602,29 @@ class PoService
 
     }
 
+    public function poOrcOrdWiseDelete($orderNo)
+    {
+        try {
+            if($orderNo != null){
+                DB::connection('oracle')
+                    ->table('order_po_info')
+                    ->where('mbm_order', $orderNo)
+                    ->delete();
+                DB::connection('oracle')
+                    ->table('order_color')
+                    ->where('mbm_order', $orderNo)
+                    ->delete();
+            }
+            
+            return "success";
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            DB::table('error')->insert(['msg'=> 'Oracle po delete issue '.$orderNo.' '.$e->getMessage()]);
+            return 'error';
+        }
+
+    }
+
     public function poOrcMultiStore()
     {
         $unit = unit_by_id();

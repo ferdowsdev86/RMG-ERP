@@ -476,16 +476,16 @@
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
                     itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
                 }
-                if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-                    this.comsumptionFlag = false;
-                    item.consumption_status = 'table-danger';
-                }else{
-                    this.comsumptionFlag = true;
-                    $.each(items, function(index, val){
-                        val.consumption_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+                //     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                //     this.comsumptionFlag = false;
+                //     item.consumption_status = 'table-danger';
+                // }else{
+                //     this.comsumptionFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.consumption_status = 'table-warning';
+                //     });
+                // }
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_book_price = parseFloat(totalPrice/itemCount).toFixed(4);
                     itemSum.booking_unit_price = itemSum.total_book_price;
@@ -621,18 +621,18 @@
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
                     itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
                 }
-                if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-                    this.comsumptionFlag = false;
-                    item.consumption_status = 'table-danger';
-                }else{
-                    this.comsumptionFlag = true;
-                    $.each(multiItems, function(i, mitem){
-                        $.each(mitem.poSize, function(index, val){
-                            val.consumption_status = 'table-warning';
-                        });
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+                //     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                //     this.comsumptionFlag = false;
+                //     item.consumption_status = 'table-danger';
+                // }else{
+                //     this.comsumptionFlag = true;
+                //     $.each(multiItems, function(i, mitem){
+                //         $.each(mitem.poSize, function(index, val){
+                //             val.consumption_status = 'table-warning';
+                //         });
+                //     });
+                // }
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_book_price = parseFloat(totalPrice/itemCount).toFixed(4);
                     itemSum.booking_unit_price = itemSum.total_book_price;
@@ -749,10 +749,10 @@
                 this.summaryCalChange();
             },
             changeSinConsumption(item){
-                if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-                    item.total_booking_consumption = item.unit_consumption;
-                }
+                // if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
+                //     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                //     item.total_booking_consumption = item.unit_consumption;
+                // }
                 
                 if(item.uom === 'Gross'){
                     item.total_booking_require_qty = parseFloat((item.total_booking_consumption*item.garments_qty)/144).toFixed(2);

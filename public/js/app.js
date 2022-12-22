@@ -56801,6 +56801,7 @@ __webpack_require__.r(__webpack_exports__);
       modalType: null,
       modalTitle: null,
       button_status: true,
+      all_brand: null,
       fields: {},
       search: "",
       headers: [{
@@ -56863,8 +56864,23 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    checkColorExistence: function checkColorExistence() {
+    select_all_brand: function select_all_brand() {
       var _this = this;
+      if (this.all_brand) {
+        Object.values(this.fields.additional).forEach(function (additional) {
+          Object.values(additional.tex_and_consumptions).forEach(function (t_a_c) {
+            t_a_c.thread_brand_id = _this.all_brand;
+          });
+        });
+        Object.values(this.fields.commons).forEach(function (common) {
+          Object.values(common.tex_and_consumptions).forEach(function (t_a_c) {
+            t_a_c.thread_brand_id = _this.all_brand;
+          });
+        });
+      }
+    },
+    checkColorExistence: function checkColorExistence() {
+      var _this2 = this;
       if (this.modalType == "Add") {
         this.button_status = true;
         if (this.fields.clr_id) {
@@ -56872,7 +56888,7 @@ __webpack_require__.r(__webpack_exports__);
             if (response.data.status === true) {
               $.notify(response.data.message, "error");
             } else {
-              _this.button_status = false;
+              _this2.button_status = false;
             }
           });
         }
@@ -56914,13 +56930,13 @@ __webpack_require__.r(__webpack_exports__);
       if (type == 1) {
         this.fields.commons[index].tex_and_consumptions.push({
           tex_id: null,
-          thread_brand_id: null,
+          thread_brand_id: this.all_brand,
           consumption: null
         });
       } else {
         this.fields.additional[index].tex_and_consumptions.push({
           tex_id: null,
-          thread_brand_id: null,
+          thread_brand_id: this.all_brand,
           consumption: null
         });
       }
@@ -56933,17 +56949,17 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     store: function store() {
-      var _this2 = this;
+      var _this3 = this;
       axios.post("/merch/setup/thread_tex_consumption", this.fields).then(function (response) {
         if (response.data.status === true) {
-          _this2.tableData.unshift(response.data.value);
-          _this2.dialog = false;
+          _this3.tableData.unshift(response.data.value);
+          _this3.dialog = false;
         }
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
     },
-    edit: function edit(data, k) {
-      var _this3 = this;
+    copy: function copy(data, k) {
+      var _this4 = this;
       this.fields = {
         clr_id: data.clr_id.toString(),
         commons: [],
@@ -56953,8 +56969,29 @@ __webpack_require__.r(__webpack_exports__);
       };
       axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
         if (response.data.status === true) {
-          _this3.fields.commons = Object.values(response.data.commons);
-          _this3.fields.additional = Object.values(response.data.additional);
+          _this4.fields.commons = Object.values(response.data.commons);
+          _this4.fields.additional = Object.values(response.data.additional);
+        }
+      });
+      $.notify("Select a unique color", "error");
+      this.button_status = true;
+      this.modalTitle = 'Copy an item';
+      this.modalType = "Add";
+      this.dialog = true;
+    },
+    edit: function edit(data, k) {
+      var _this5 = this;
+      this.fields = {
+        clr_id: data.clr_id.toString(),
+        commons: [],
+        additional: [],
+        prev_clr_id: data.clr_id,
+        index: k
+      };
+      axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then(function (response) {
+        if (response.data.status === true) {
+          _this5.fields.commons = Object.values(response.data.commons);
+          _this5.fields.additional = Object.values(response.data.additional);
         }
       });
       this.button_status = false;
@@ -56963,15 +57000,15 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
     },
     update: function update() {
-      var _this4 = this;
+      var _this6 = this;
       try {
         axios.patch("/merch/setup/thread_tex_consumption/" + this.fields.id, this.fields).then(function (response) {
-          var k = _this4.fields.index;
+          var k = _this6.fields.index;
           if (response.data.status === true) {
-            _this4.tableData[k].clr_name = response.data.value.clr_name;
-            _this4.tableData[k].shade_name = response.data.value.shade_name;
-            _this4.tableData[k].clr_id = response.data.value.clr_id;
-            _this4.dialog = false;
+            _this6.tableData[k].clr_name = response.data.value.clr_name;
+            _this6.tableData[k].shade_name = response.data.value.shade_name;
+            _this6.tableData[k].clr_id = response.data.value.clr_id;
+            _this6.dialog = false;
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -56980,13 +57017,13 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     destroy: function destroy(data, k) {
-      var _this5 = this;
+      var _this7 = this;
       if (confirm("Want to delete?")) {
         try {
           axios["delete"]("/merch/setup/thread_tex_consumption/" + data.clr_id).then(function (response) {
             if (response.data.type === "success") {
-              _this5.tableData.splice(k, 1);
-              _this5.dialogDelete = false;
+              _this7.tableData.splice(k, 1);
+              _this7.dialogDelete = false;
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -210024,6 +210061,15 @@ var render = function render() {
       fn: function fn(_ref2) {
         var item = _ref2.item;
         return [_c("a", {
+          staticClass: "btn btn-xs btn-warning text-white",
+          on: {
+            click: function click($event) {
+              _vm.copy(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "ace-icon fa fa-files-o bigger-120"
+        })]), _vm._v(" "), _c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
             click: function click($event) {
@@ -210145,7 +210191,37 @@ var render = function render() {
     attrs: {
       "for": "color"
     }
-  }, [_vm._v("Color")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Color")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.thread_brands,
+      placeholder: "Brand...",
+      label: "name",
+      reduce: function reduce(brand) {
+        return brand.id;
+      }
+    },
+    on: {
+      input: _vm.select_all_brand
+    },
+    model: {
+      value: _vm.all_brand,
+      callback: function callback($$v) {
+        _vm.all_brand = $$v;
+      },
+      expression: "all_brand"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "all_brand"
+    }
+  }, [_vm._v("Brand")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between"
   }, [_vm._m(0), _vm._v(" "), _c("div", [_c("a", {
     staticClass: "btn btn-xs btn-outline-success",

@@ -27,6 +27,9 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template v-slot:item.actions="{ item }">
+                                            <a class="btn btn-xs btn-warning text-white"
+                                                @click="copy(item, tableData.indexOf(item))">
+                                                <i class="ace-icon fa fa-files-o bigger-120"></i></a>
                                             <a class="btn btn-xs btn-info text-white"
                                                 @click="edit(item, tableData.indexOf(item))"><i
                                                     class="ace-icon fa fa-pencil bigger-120"></i></a>
@@ -77,6 +80,16 @@
                                                     :reduce="color => color.clr_id" id="color">
                                                 </v-select>
                                                 <label for="color">Color</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px;">
+                                                <v-select v-model="all_brand" :options="thread_brands"
+                                                    @input="select_all_brand" placeholder="Brand..." label="name"
+                                                    :reduce="brand => brand.id">
+                                                </v-select>
+                                                <label for="all_brand">Brand</label>
                                             </div>
                                         </div>
                                     </div>
@@ -301,6 +314,7 @@ export default {
             modalType: null,
             modalTitle: null,
             button_status: true,
+            all_brand: null,
             fields: {},
 
             search: "",
@@ -372,6 +386,20 @@ export default {
         },
     },
     methods: {
+        select_all_brand() {
+            if (this.all_brand) {
+                Object.values(this.fields.additional).forEach((additional) => {
+                    Object.values(additional.tex_and_consumptions).forEach((t_a_c) => {
+                        t_a_c.thread_brand_id = this.all_brand;
+                    });
+                });
+                Object.values(this.fields.commons).forEach((common) => {
+                    Object.values(common.tex_and_consumptions).forEach((t_a_c) => {
+                        t_a_c.thread_brand_id = this.all_brand;
+                    });
+                });
+            }
+        },
         checkColorExistence() {
             if (this.modalType == "Add") {
                 this.button_status = true;
@@ -426,13 +454,13 @@ export default {
             if (type == 1) {
                 this.fields.commons[index].tex_and_consumptions.push({
                     tex_id: null,
-                    thread_brand_id: null,
+                    thread_brand_id: this.all_brand,
                     consumption: null,
                 });
             } else {
                 this.fields.additional[index].tex_and_consumptions.push({
                     tex_id: null,
-                    thread_brand_id: null,
+                    thread_brand_id: this.all_brand,
                     consumption: null,
                 });
 
@@ -454,6 +482,29 @@ export default {
 
                 $.notify(response.data.message, response.data.status === true ? "success" : "error");
             });
+        },
+
+        copy(data, k) {
+            this.fields = {
+                clr_id: data.clr_id.toString(),
+                commons: [],
+                additional: [],
+                prev_clr_id: data.clr_id,
+                index: k
+            };
+
+            axios.get("/merch/setup/thread_tex_consumption/" + data.clr_id + "/edit").then((response) => {
+                if (response.data.status === true) {
+                    this.fields.commons = Object.values(response.data.commons);
+                    this.fields.additional = Object.values(response.data.additional);
+                }
+
+            });
+            $.notify("Select a unique color", "error");
+            this.button_status = true;
+            this.modalTitle = 'Copy an item';
+            this.modalType = "Add";
+            this.dialog = true;
         },
 
 

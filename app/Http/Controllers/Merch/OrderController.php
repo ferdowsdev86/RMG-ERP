@@ -1456,7 +1456,7 @@ class OrderController extends Controller
             $getOrder = DB::table('mr_order_entry')
                 ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
                 // ->where('order_qty', '>', 0)
-                ->whereBetween('order_id',[1,500])
+                //->whereBetween('order_id',[1,500])
                 ->get();
 
             // dd($getOrder);
@@ -1475,13 +1475,14 @@ class OrderController extends Controller
             foreach ($getOrder as $key => $order) {
                 if(!isset($getOrcOrder[$order->ERP_ID])){
                     $stlId = $order->stl_id;
-                    
+                    // $d[] = $order->ERP_ID;
                     $getOrcSty = DB::connection('oracle')
                         ->table('style_information')
                         ->where('ERP_ID', $stlId)
                         ->first();
                     
                     if($getOrcSty != null){
+                        // $d[] = $order->ERP_ID;
                         // $d[] = $order;
                         $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
                         $order->YR = date('y', strtotime($order->YR.'-01-01'));
@@ -1512,10 +1513,10 @@ class OrderController extends Controller
                     }
                 }
             }
-
+            // dd($up, $ins);
             return "success";
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            // dd($e->getMessage());
             DB::table('error')->insert(['msg'=> 'Oracle order Create/Update issue '.$orderId.' '.$e->getMessage()]);
             return 'error';
         }

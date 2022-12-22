@@ -82,6 +82,16 @@
                                                 <label for="color">Color</label>
                                             </div>
                                         </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px;">
+                                                <v-select v-model="all_brand" :options="thread_brands"
+                                                    @input="select_all_brand" placeholder="Brand..." label="name"
+                                                    :reduce="brand => brand.id">
+                                                </v-select>
+                                                <label for="all_brand">Brand</label>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="d-flex justify-content-between">
                                         <div><b> Common:</b> </div>
@@ -304,6 +314,7 @@ export default {
             modalType: null,
             modalTitle: null,
             button_status: true,
+            all_brand: null,
             fields: {},
 
             search: "",
@@ -375,6 +386,20 @@ export default {
         },
     },
     methods: {
+        select_all_brand() {
+            if (this.all_brand) {
+                Object.values(this.fields.additional).forEach((additional) => {
+                    Object.values(additional.tex_and_consumptions).forEach((t_a_c) => {
+                        t_a_c.thread_brand_id = this.all_brand;
+                    });
+                });
+                Object.values(this.fields.commons).forEach((common) => {
+                    Object.values(common.tex_and_consumptions).forEach((t_a_c) => {
+                        t_a_c.thread_brand_id = this.all_brand;
+                    });
+                });
+            }
+        },
         checkColorExistence() {
             if (this.modalType == "Add") {
                 this.button_status = true;
@@ -429,13 +454,13 @@ export default {
             if (type == 1) {
                 this.fields.commons[index].tex_and_consumptions.push({
                     tex_id: null,
-                    thread_brand_id: null,
+                    thread_brand_id: this.all_brand,
                     consumption: null,
                 });
             } else {
                 this.fields.additional[index].tex_and_consumptions.push({
                     tex_id: null,
-                    thread_brand_id: null,
+                    thread_brand_id: this.all_brand,
                     consumption: null,
                 });
 

@@ -28147,10 +28147,12 @@ __webpack_require__.r(__webpack_exports__);
         loading_port: "",
         orig_s_g: "",
         container: [],
-        priority: ""
+        priority: "",
+        epz_id: null
       },
       Fabric_field: false,
-      Accessories_field: false
+      Accessories_field: false,
+      epz_ship_mode: false
     };
   },
   props: ["data"],
@@ -28198,6 +28200,10 @@ __webpack_require__.r(__webpack_exports__);
     this.Accessories_field = this.resultData.acc_item;
     this.inputField.doc_recv_date = this.resultData.import_master.doc_recv_date;
     this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id ? this.resultData.import_master.cnf_agent_child_id : "";
+    if (this.resultData.import_master.shipping_mode_name.toLowerCase().trim() == "epz") {
+      this.epz_ship_mode = true;
+      this.inputField.epz_id = parseInt(this.resultData.import_master.epz_id);
+    }
   },
   computed: {},
   methods: {
@@ -28251,9 +28257,11 @@ __webpack_require__.r(__webpack_exports__);
         acc_currency: "",
         orig_s_g: "",
         loading_port: "",
-        priority: ""
+        priority: "",
+        epz_id: null
       },
-      Accessories_field: false
+      Accessories_field: false,
+      epz_ship_mode: false
     };
   },
   props: ["data"],
@@ -28286,6 +28294,10 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.feeder_vessel = this.resultData.import_master.vessel_id_1;
     this.inputField.doc_type = this.resultData.import_master.doc_type;
     this.inputField.doc_date = this.resultData.import_master.transp_doc_date;
+    if (this.resultData.import_master.shipping_mode_name.toLowerCase().trim() == "epz") {
+      this.epz_ship_mode = true;
+      this.inputField.epz_id = parseInt(this.resultData.import_master.epz_id);
+    }
   },
   computed: {},
   methods: {
@@ -141717,7 +141729,7 @@ var render = function render() {
         _vm.dialog = true;
       }
     }
-  }, [_vm._v("Container "), _c("i", {
+  }, [_vm._v("Container\n                    "), _c("i", {
     staticClass: "ace-icon fa fa-plus bigger-120"
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-3"
@@ -141749,7 +141761,30 @@ var render = function render() {
     attrs: {
       "for": "lc"
     }
-  }, [_vm._v("LC #")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("LC #")])]), _vm._v(" "), _vm.epz_ship_mode ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.resultData.epz_list,
+      label: "name",
+      reduce: function reduce(name) {
+        return name.id;
+      },
+      placeholder: "Choose EPZ..."
+    },
+    model: {
+      value: _vm.inputField.epz_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "epz_id", $$v);
+      },
+      expression: "inputField.epz_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "epz_id"
+    }
+  }, [_vm._v(" EPZ ")])], 1) : _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -142524,7 +142559,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: container_data.container_name,
-        expression: "\n                                                    container_data.container_name\n                                                "
+        expression: "\n                                                container_data.container_name\n                                            "
       }],
       staticClass: "form-control",
       attrs: {
@@ -142545,7 +142580,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: container_data.container_size,
-        expression: "\n                                                    container_data.container_size\n                                                "
+        expression: "\n                                                container_data.container_size\n                                            "
       }],
       staticClass: "form-control",
       attrs: {
@@ -143183,7 +143218,30 @@ var render = function render() {
     }
   }, [_vm._v("Priority")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-3"
-  }, [_c("div", {
+  }, [_vm.epz_ship_mode ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.resultData.epz_list,
+      label: "name",
+      reduce: function reduce(name) {
+        return name.id;
+      },
+      placeholder: "Choose EPZ..."
+    },
+    model: {
+      value: _vm.inputField.epz_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "epz_id", $$v);
+      },
+      expression: "inputField.epz_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "epz_id"
+    }
+  }, [_vm._v(" EPZ ")])], 1) : _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -279634,7 +279692,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
+exports.push([module.i, "\n.select-data .vs__selected-options {\r\n    white-space: nowrap;\r\n    flex-wrap: nowrap;\r\n    overflow: hidden;\n}\r\n\r\n/* Chrome, Safari, Edge, Opera */\ninput::-webkit-outer-spin-button,\r\ninput::-webkit-inner-spin-button {\r\n    -webkit-appearance: none;\r\n    margin: 0;\n}\r\n\r\n/* Firefox */\ninput[type=\"number\"] {\r\n    -moz-appearance: textfield;\n}\r\n", ""]);
 
 // exports
 

@@ -140,7 +140,13 @@
                     </div>
                 </div>
                 <div class="col-sm-3">
-                    <div class="form-group has-float-label">
+                    <div v-if="epz_ship_mode" class="form-group has-float-label">
+                        <v-select class="select-data" v-model="inputField.epz_id" :options="resultData.epz_list"
+                            label="name" :reduce="(name) => name.id" placeholder="Choose EPZ..."></v-select>
+
+                        <label for="epz_id"> EPZ </label>
+                    </div>
+                    <div v-else class="form-group has-float-label">
                         <v-select class="select-data" v-model="inputField.loading_port" :options="resultData.portList"
                             label="port_name" :reduce="(port_name) => port_name.id"
                             placeholder="Choose Port of Loading..."></v-select>
@@ -178,8 +184,10 @@ export default {
                 orig_s_g: "",
                 loading_port: "",
                 priority: "",
+                epz_id: null,
             },
             Accessories_field: false,
+            epz_ship_mode: false,
         };
     },
 
@@ -237,6 +245,10 @@ export default {
         this.inputField.doc_type = this.resultData.import_master.doc_type;
         this.inputField.doc_date =
             this.resultData.import_master.transp_doc_date;
+        if (this.resultData.import_master.shipping_mode_name.toLowerCase().trim() == "epz") {
+            this.epz_ship_mode = true;
+            this.inputField.epz_id = parseInt(this.resultData.import_master.epz_id);
+        }
     },
     computed: {},
     methods: {

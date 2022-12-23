@@ -1406,7 +1406,7 @@ class OrderController extends Controller
             if($getOrcSty != null){
 
                 $order = DB::table('mr_order_entry')
-                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
+                    ->select('order_id as ERP_ID', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
                     ->where('order_id', $orderId)
                     ->first();
                 if($order != null){
@@ -1452,9 +1452,9 @@ class OrderController extends Controller
     {
         $unit = unit_by_id();
         try {
-
+            
             $getOrder = DB::table('mr_order_entry')
-                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD')
+                ->select('order_id as ERP_ID', 'mr_style_stl_id as stl_id', 'order_delivery_date as GDD', 'order_qty as QTY', 'order_code as MBM_ORDER', 'order_month as MON', 'order_year as YR', 'unit_id as COMPANY', 'pcd as PCD', 'res_id as RES_ID')
                 // ->where('order_qty', '>', 0)
                 //->whereBetween('order_id',[1,500])
                 ->get();

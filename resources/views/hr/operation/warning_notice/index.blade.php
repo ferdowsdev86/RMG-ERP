@@ -352,7 +352,7 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
-                                    <b id="firsrtManagerSignature"> {{$firstManagerBan->signature??''}}</b>
+                                    <b id="firsrtManagerSignature">{{$firstManagerBan->signature??''}}</b>
                                     <br>
                                     <b id="firsrtManagerName"> {{$firstManagerBan->name??''}}</b>
                                     <p id="firsrtManagerDeg">{{$firstManagerBan->designation??''}}, {{ $firstManagerBan->department??''}}</p>
@@ -420,7 +420,7 @@
                                     <br>
                                     <p>ধন্যবাদান্তে,</p>
                                     <br>
-                                    <b id="secondManagerSignature"> {{ $secondManagerBan->signature??''}}</b>
+                                    <b id="secondManagerSignature">{{ $secondManagerBan->signature??''}}</b>
                                     <br>
                                     <b id="secondManagerName"> {{ $secondManagerBan->name??''}}</b>
                                     <p id="secondManagerDeg">{{ $secondManagerBan->designation??''}},{{ $secondManagerBan->department??''}}</p>

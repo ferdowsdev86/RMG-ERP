@@ -1216,11 +1216,17 @@ class PoService
             $resultData['message'] = $sheetErMes;
             return $resultData;
         }
+
         // check size qty
 
         if (count($summeryValue) == 0) {
             $resultData['type'] = 'error';
             $resultData['message'] = 'Size not found!';
+            return $resultData;
+        }
+        if($summeryValue[0]['po_no'] == ''){
+            $resultData['type'] = 'error';
+            $resultData['message'] = "PO number not null, please check and try again";
             return $resultData;
         }
         // if((int)$totalPoQty != (int)$request->order_qty){

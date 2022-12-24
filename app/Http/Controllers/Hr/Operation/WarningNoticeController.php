@@ -257,7 +257,7 @@ class WarningNoticeController extends Controller
             $data->unit = isset($unit[$data->as_unit_id])?$unit[$data->as_unit_id]['hr_unit_name_bn']:'';
             $data->signature = isset($unit[$data->as_unit_id])?$unit[$data->as_unit_id]['hr_unit_authorized_signature2']:'';
             if($data->signature != ''){
-                $data->signature = '<img style="height: 40px;padding-top: -35px;" src='.url($data->signature).'>';
+                $data->signature = '<img style="height: 50px;" src='.url($data->signature).'>';
             }
         }
 

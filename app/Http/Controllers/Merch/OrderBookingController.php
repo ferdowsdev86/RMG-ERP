@@ -894,13 +894,26 @@ class OrderBookingController extends Controller
                         if($totalItemD == 0){
                             $totalItemD = 1;
                         }
+                        $tComCount = collect($bd_data->orderPo)->where('booking_consumption', '>', 0)->count()??0;
+                        if($tComCount == 0){
+                            $totalItemD = 1;
+                        }
+
+                        $tUnitCount = collect($bd_data->orderPo)->where('booking_unit_price', '>', 0)->count()??0;
+                        if($tUnitCount == 0){
+                            $tUnitCount = 1;
+                        }
+                        $tPriceCount = collect($bd_data->orderPo)->where('total_booking_price', '>', 0)->count()??0;
+                        if($tPriceCount == 0){
+                            $tPriceCount = 1;
+                        }
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
-                        $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/$totalItemD), 4, '.', ''):0.0000;
+                        $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/$tComCount), 4, '.', ''):0.0000;
                         $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
-                        $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/$totalItemD), 4, '.', ''):0.0000;
+                        $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/$tUnitCount), 4, '.', ''):0.0000;
                         $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0;
-                        $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/$totalItemD), 4, '.', ''):0.0000;
+                        $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/$tPriceCount), 4, '.', ''):0.0000;
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/$totalItemD), 4, '.', ''):0.0000;
 

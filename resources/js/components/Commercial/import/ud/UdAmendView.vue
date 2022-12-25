@@ -604,7 +604,7 @@
                                       <td>{{ item.delivery_date }}</td>
                                       <td class="">
                                           <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                              <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.item_id + item.pi_id + k" v-model="checkedItems" :value="item" />
+                                              <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.item_id + item.pi_id + k" v-model="item.checkedItems"  />
                                               <label class="custom-control-label" :for="'item-check-' + item.item_id + item.pi_id + k"></label>
                                           </div>
                                       </td>

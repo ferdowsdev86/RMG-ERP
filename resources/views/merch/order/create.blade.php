@@ -161,7 +161,7 @@
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
 
-						    			<input type="month" class="form-control" id="res_month" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $yearMonth }}"autocomplete="off" min="{{ date('Y-m') }}" data-style-id="{{$style->stl_id}}" />
+						    			<input type="month" class="form-control" id="res_month" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $yearMonth }}"autocomplete="off" data-style-id="{{$style->stl_id}}" />
 						    			<label for="res-year-month" > Reservation Year-Month </label>
 						    		</div>
 
@@ -442,7 +442,7 @@
 		var mnthyr = $("#res_month").val();
 		var stl_id = $("#res_month").data('style-id');
 		var unit = $("#unit").val();
-		console.log(unit);
+		// console.log(unit);
 		$.ajax({
      	url:'{{url("merch/monthReservatiionCheck")}}',
      	type: 'GET',
@@ -472,7 +472,7 @@
 
      .done(function(response) {
      	//   dd(response);
-     	  console.log(response);
+     	  // console.log(response);
      	      if(response.resbalance==0 || response.resbalance>0 ){
 			$("#res-quantity").val(response.resbalance).attr('readonly',false);
             $("#res-smv").val(response.res_sewing_smv).attr('readonly',true);

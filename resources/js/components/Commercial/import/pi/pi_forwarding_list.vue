@@ -254,22 +254,8 @@
                                                         >
                                                     </a>
 
-                                                    <!-- <a
-                                                        :href="
-                                                            '/commercial/export/sales_contract/sales_contract_edit/' +
-                                                            item.id
-                                                        "
-                                                        type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        ><i
-                                                            class="text-warning fa fa-pencil bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Edit</span
-                                                        >
-                                                    </a> -->
-                                                    <a
-                                                        :href="
+                                                    <!-- <a v-if="!item.btb_status" :href="'/commercial/export/sales_contract/sales_contract_edit/' +item.id" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"><i class="text-warning fa fa-pencil bigger-120"></i><span class="text-black"> Revision</span></a> -->
+                                                    <a :href="
                                                             item.file_exists
                                                                 ? '/commercial/import/pi/pi_download/' +
                                                                   item.id

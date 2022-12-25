@@ -104,7 +104,7 @@
                     </div>
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.eta_ctg" class="form-control" autocomplete="off" />
-                        <label for="eta_ctg">ETA. Ctg</label>
+                        <label for="eta_ctg">ETA. Bangladesh</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input type="date" v-model="inputField.document_dsp" class="form-control" autocomplete="off" />

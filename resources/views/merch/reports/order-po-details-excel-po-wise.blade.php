@@ -2,16 +2,16 @@
 
     <tr>
         <th style="font-weight: bold; font-size:13px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="23"> Order Po Details</th>
-        
+
     </tr>
     <tr>
-        
+
         <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total Order: {{ $total_order ?? '' }}</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total PO:{{ $total_po ?? '' }}</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total CM:{{ $total_cm ?? '' }}</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total Wash:{{ $total_wash ?? '' }}</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total FOB:{{ $total_fob ?? '' }}</th>
-        
+
     </tr>
     <tr>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
@@ -31,6 +31,7 @@
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Country</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
@@ -49,7 +50,7 @@
 
         @if (count($item->poList) > 0)
         @foreach ($item->poList as $po)
-        
+
         <tr>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->unit ?? ''}}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->order_no ?? ''}}</td>
@@ -68,6 +69,7 @@
             <td style="font-size:11px;border:1px solid black;"> {{ $item->wash_cm ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;"> {{ $item->total_fob ?? '' }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_no ?? '-' }}</td>
+            <td style="font-size:11px;border:1px solid black;">{{ $po->country ?? '-' }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? '-' }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_ex_fty ?? '-' }}</td>
             <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? '-' }}</td>

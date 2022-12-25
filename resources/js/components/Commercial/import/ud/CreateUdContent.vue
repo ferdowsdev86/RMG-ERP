@@ -161,6 +161,7 @@
                                     class="form-control"
                                     autocomplete="off"
                                     required
+                                    @input="calculatePiInformation(piInfo)"
                                    
                                 
                                 />
@@ -308,7 +309,13 @@
                 console.log(e);
             }
         },
-        
+        calculatePiInformation(piInfo){
+            let garment_qty = 0;
+            Object.values(piInfo).forEach((val) => {
+                garment_qty += val.req_garment_qty ? parseFloat(val.req_garment_qty) : 0;
+            });
+            this.fields.garment_qty = garment_qty;
+        }
         
   
     },

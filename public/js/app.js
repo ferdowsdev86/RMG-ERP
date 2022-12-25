@@ -24501,6 +24501,8 @@ __webpack_require__.r(__webpack_exports__);
     }
     this.inputField.mushok_fileName = this.resultData.import_master.mushok_filename;
     this.inputField.btma_filename = this.resultData.import_master.btma_filename;
+    this.inputField.btma_no = this.resultData.import_master.btma_no;
+    this.inputField.mushok_no = this.resultData.import_master.mushok_no;
     this.inputField.inv_no = this.resultData.import_master.inv_no;
     this.inputField.inv_date = this.resultData.import_master.inv_date;
   },
@@ -29419,6 +29421,13 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         $.notify(response.data.message, response.data.type);
         console.log(e);
       }
+    },
+    calculatePiInformation: function calculatePiInformation(piInfo) {
+      var garment_qty = 0;
+      Object.values(piInfo).forEach(function (val) {
+        garment_qty += val.req_garment_qty ? parseFloat(val.req_garment_qty) : 0;
+      });
+      this.fields.garment_qty = garment_qty;
     }
   }
 });
@@ -29589,7 +29598,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       var unique_items = checkque_items.map(function (item) {
         return {
           order_id: item.order_id,
-          order_qty: item.order_qty
+          order_qty: item.garments_qty
         };
       });
       this.calculateGarmentQty(unique_items);
@@ -29691,6 +29700,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
   name: "UdAmend",
   data: function data() {
     return {
+      pi_dialog: false,
+      foc_dialog: false,
       fields: {
         file_id: "",
         file_no: "",
@@ -29735,14 +29746,39 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     this.fields.lc = this.data.btb_master_id;
     this.files = this.data.file_no;
     this.btbMaster = this.data.BTBMaster;
-    this.fields.lc_no = this.data.btb_lc_no[0].lc_number;
+    this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;
-    console.log(this.data);
+    this.invoiceNo = this.data.invoiceNo;
   },
   computed: {},
   methods: {
-    searchItem: function searchItem() {
+    sendFocId: function sendFocId() {
       var _this2 = this;
+      // if(this.change_ud_to_foc){
+      this.fields.change_ud_to_foc_label = 'Foc';
+      this.FocContent = true;
+      this.UdContent = false;
+      axios({
+        url: '/commercial/import/ud/get_foc_info',
+        method: 'post'
+      }).then(function (response) {
+        _this2.focData = response.data.foc_info;
+        _this2.itemData = response.data.item_info;
+        _this2.uomData = response.data.uom;
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.errors = true;
+      });
+      $("#piItemInfoModal").modal("show");
+      // }else{
+      //   this.fields.change_ud_to_foc_label = 'Ud';
+      //   this.UdContent= true;
+      //   this.FocContent = false;
+      //   this.UdData = this.item;
+      // }
+    },
+    searchItem: function searchItem() {
+      var _this3 = this;
       this.saveButton = false;
       axios({
         url: '/commercial/import/ud/get_pi_info_amend',
@@ -29752,11 +29788,11 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
           last_amand_id: this.fields.ud_amend_id
         }
       }).then(function (response) {
-        _this2.piData = response.data.pi_data;
-        console.log(_this2.piData);
+        _this3.piData = response.data.pi_data;
+        console.log(_this3.piData);
       })["catch"](function (error) {
         console.log(error);
-        _this2.errors = true;
+        _this3.errors = true;
       });
       $("#piItemInfoModal").modal("show");
     },
@@ -29765,18 +29801,20 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         this.fields.items = this.checkedItems;
         this.uniqueItemsOnChange();
         $("#piItemInfoModal").modal("hide");
+        this.pi_dialog = false;
+        this.foc_dialog = false;
       }
     },
     save: function save() {
-      var _this3 = this;
+      var _this4 = this;
       if (this.fields.items.length > 0) {
         try {
           axios.post("/commercial/import/ud/amendment", this.fields).then(function (response) {
             console.log(response.data);
             if (response.data.type === "success") {
-              _this3.fields.items = [];
-              _this3.fields.checkedItems = [];
-              _this3.amendMentData = response.data.updated_data;
+              _this4.fields.items = [];
+              _this4.fields.checkedItems = [];
+              _this4.amendMentData = response.data.updated_data;
             }
             $.notify(response.data.message, response.data.type);
           });
@@ -29789,12 +29827,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     uniqueItemsOnChange: function uniqueItemsOnChange() {
-      var _this4 = this;
+      var _this5 = this;
       var checkque_items = _toConsumableArray(new Set(this.fields.items.map(function (x) {
         return x.order_id;
       })));
       var checkque_items = checkque_items.map(function (order_id) {
-        return _this4.fields.items.find(function (x) {
+        return _this5.fields.items.find(function (x) {
           return x.order_id === order_id;
         });
       });
@@ -29819,10 +29857,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       return amend_qty;
     },
     setAmendId: function setAmendId(item) {
-      var _this5 = this;
+      var _this6 = this;
       setInterval(function () {
-        _this5.fields.ud_amend_id = item.id;
-        _this5.fields.ud_amend_no = item.amend_no;
+        _this6.fields.ud_amend_id = item.id;
+        _this6.fields.ud_amend_no = item.amend_no;
       }, 1500);
     }
   }
@@ -129534,7 +129572,34 @@ var render = function render() {
     attrs: {
       "for": "ship_mode"
     }
-  }, [_vm._v(" Ship Mode ")])], 1), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", {
+  }, [_vm._v(" Ship Mode ")])], 1), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.btma_no,
+      expression: "inputField.btma_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.btma_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "btma_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "btma_no"
+    }
+  }, [_vm._v("BTMA No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     ref: "btmafile",
@@ -129551,7 +129616,7 @@ var render = function render() {
     attrs: {
       "for": "btma"
     }
-  }, [_vm._v("BTMA")])]) : _vm._e(), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", {
+  }, [_vm._v("BTMA")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129586,7 +129651,34 @@ var render = function render() {
     attrs: {
       "for": "btma_fileName"
     }
-  }, [_vm._v("BTMA")])]) : _vm._e(), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", {
+  }, [_vm._v("BTMA")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mushok_no,
+      expression: "inputField.mushok_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.mushok_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mushok_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mushok_no"
+    }
+  }, [_vm._v("Mushok No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     ref: "mushokfile",
@@ -129603,7 +129695,7 @@ var render = function render() {
     attrs: {
       "for": "mushok"
     }
-  }, [_vm._v("Mushok 6.3")])]) : _vm._e(), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", {
+  }, [_vm._v("Mushok 6.3")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -129638,7 +129730,7 @@ var render = function render() {
     attrs: {
       "for": "mushok_fileName"
     }
-  }, [_vm._v("Mushok 6.3")])]) : _vm._e(), _vm._v(" "), _vm.epz_ship_mode ? _c("div", {
+  }, [_vm._v("Mushok 6.3")])])]) : _vm._e(), _vm._v(" "), _vm.epz_ship_mode ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -131553,7 +131645,34 @@ var render = function render() {
     attrs: {
       "for": "ship_mode"
     }
-  }, [_vm._v(" Ship Mode ")])], 1), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", {
+  }, [_vm._v(" Ship Mode ")])], 1), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.btma_no,
+      expression: "inputField.btma_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.btma_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "btma_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "btma_no"
+    }
+  }, [_vm._v("BTMA No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     ref: "btmafile",
@@ -131570,7 +131689,34 @@ var render = function render() {
     attrs: {
       "for": "btma"
     }
-  }, [_vm._v("BTMA")])]) : _vm._e(), _vm._v(" "), _vm.inputField.lc_status === "Local" ? _c("div", {
+  }, [_vm._v("BTMA")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.mushok_no,
+      expression: "inputField.mushok_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.mushok_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "mushok_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mushok_no"
+    }
+  }, [_vm._v("Mushok No.")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     ref: "mushokfile",
@@ -131587,7 +131733,7 @@ var render = function render() {
     attrs: {
       "for": "mushok"
     }
-  }, [_vm._v("Mushok 6.3")])]) : _vm._e(), _vm._v(" "), _vm.epz_ship_mode ? _c("div", {
+  }, [_vm._v("Mushok 6.3")])])]) : _vm._e(), _vm._v(" "), _vm.epz_ship_mode ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -142018,7 +142164,7 @@ var render = function render() {
     attrs: {
       "for": "eta_ctg"
     }
-  }, [_vm._v("ETA. Ctg")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("ETA. Bangladesh")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -142725,7 +142871,7 @@ var render = function render() {
     attrs: {
       "for": "eta_ctg"
     }
-  }, [_vm._v("ETA. Ctg")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("ETA. Bangladesh")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -143625,7 +143771,7 @@ var render = function render() {
     staticStyle: {
       border: "1px solid #000 !important"
     }
-  }, [_vm._v("ETA. Ctg")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("ETA. Bangladesh")]), _vm._v(" "), _c("td", {
     staticStyle: {
       border: "1px solid #000 !important"
     }
@@ -143808,7 +143954,7 @@ var render = function render() {
     staticStyle: {
       border: "1px solid #000 !important"
     }
-  }, [_vm._v("ETA. Ctg")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("ETA. Bangladesh")]), _vm._v(" "), _c("td", {
     staticStyle: {
       border: "1px solid #000 !important"
     }
@@ -146178,10 +146324,12 @@ var render = function render() {
         value: item.req_garment_qty
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(item, "req_garment_qty", $event.target.value);
-        }
+        }, function ($event) {
+          return _vm.calculatePiInformation(_vm.piInfo);
+        }]
       }
     })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_pi_qty))]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
@@ -146619,7 +146767,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "2%"
     }
-  }, [_vm._v("\n                     \n                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                      \n                ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -146633,6 +146781,13 @@ var staticRenderFns = [function () {
     attrs: {
       width: "10%"
     }
+  }, [_vm._v("Contract Value")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
   }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
@@ -146640,7 +146795,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -146682,7 +146837,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("Pi Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Import Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -147131,44 +147286,13 @@ var render = function render() {
       "for": "ud_file_no"
     }
   }, [_vm._v(" File No ")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.btbMaster,
-      label: "lc_number",
-      reduce: function reduce(lc_number) {
-        return lc_number.id;
-      },
-      placeholder: "Select Lc No",
-      multiple: ""
-    },
-    model: {
-      value: _vm.fields.lc,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "lc", $$v);
-      },
-      expression: "fields.lc"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "lc"
-    }
-  }, [_vm._v(" Lc No ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3"
-  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-8",
-    staticStyle: {
-      "padding-bottom": "0px !important"
-    }
+    staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group",
-    staticStyle: {
-      "margin-bottom": "0px !important"
-    }
+    staticClass: "form-group"
   }, [_c("button", {
-    staticClass: "btn btn-outline-success btn-md",
+    staticClass: "btn btn-primary btn-sm",
     staticStyle: {
       width: "100%",
       "border-radius": "5px"
@@ -147178,61 +147302,40 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.searchItem();
+        _vm.pi_dialog = true;
       }
     }
   }, [_c("i", {
-    staticClass: "fa fa-refresh"
-  }), _vm._v(" Search\n                ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-4",
-    staticStyle: {
-      "padding-bottom": "0px !important",
-      "margin-top": "7px !important"
-    }
-  }, [_c("div", {
-    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.isAmend,
-      expression: "fields.isAmend"
-    }],
-    staticClass: "custom-control-input",
+    staticClass: "fa fa-plus",
     attrs: {
-      type: "checkbox",
-      id: "amend_checkBox"
+      "aria-hidden": "true"
+    }
+  }), _vm._v("PI\n                ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group"
+  }, [_c("button", {
+    staticClass: "btn btn-primary btn-sm",
+    staticStyle: {
+      width: "100%",
+      "border-radius": "5px"
     },
-    domProps: {
-      checked: Array.isArray(_vm.fields.isAmend) ? _vm._i(_vm.fields.isAmend, null) > -1 : _vm.fields.isAmend
+    attrs: {
+      type: "button"
     },
     on: {
-      change: function change($event) {
-        var $$a = _vm.fields.isAmend,
-          $$el = $event.target,
-          $$c = $$el.checked ? true : false;
-        if (Array.isArray($$a)) {
-          var $$v = null,
-            $$i = _vm._i($$a, $$v);
-          if ($$el.checked) {
-            $$i < 0 && _vm.$set(_vm.fields, "isAmend", $$a.concat([$$v]));
-          } else {
-            $$i > -1 && _vm.$set(_vm.fields, "isAmend", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-          }
-        } else {
-          _vm.$set(_vm.fields, "isAmend", $$c);
-        }
+      click: function click($event) {
+        _vm.foc_dialog = true;
       }
     }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label",
-    staticStyle: {
-      "padding-left": "15px"
-    },
+  }, [_c("i", {
+    staticClass: "fa fa-plus",
     attrs: {
-      "for": "amend_checkBox"
+      "aria-hidden": "true"
     }
-  }, [_vm._v("Amendment")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v("FOC\n                ")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3"
+  }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -147506,7 +147609,189 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n            ")]), _vm._v(" "), _vm._m(6)])])])])])]);
+  }), _vm._v(" Done\n            ")]), _vm._v(" "), _vm._m(6)])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.pi_dialog,
+      callback: function callback($$v) {
+        _vm.pi_dialog = $$v;
+      },
+      expression: "pi_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("\n                PI Search\n              ")])]), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.btbMaster,
+      label: "lc_number",
+      reduce: function reduce(lc_number) {
+        return lc_number.id;
+      },
+      placeholder: "Select Lc No",
+      multiple: ""
+    },
+    model: {
+      value: _vm.fields.lc,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "lc", $$v);
+      },
+      expression: "fields.lc"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc"
+    }
+  }, [_vm._v(" Lc No ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-4",
+    staticStyle: {
+      "padding-bottom": "0px !important",
+      "margin-top": "7px !important"
+    }
+  }, [_c("div", {
+    staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.isAmend,
+      expression: "fields.isAmend"
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "amend_checkBox"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.fields.isAmend) ? _vm._i(_vm.fields.isAmend, null) > -1 : _vm.fields.isAmend
+    },
+    on: {
+      change: function change($event) {
+        var $$a = _vm.fields.isAmend,
+          $$el = $event.target,
+          $$c = $$el.checked ? true : false;
+        if (Array.isArray($$a)) {
+          var $$v = null,
+            $$i = _vm._i($$a, $$v);
+          if ($$el.checked) {
+            $$i < 0 && _vm.$set(_vm.fields, "isAmend", $$a.concat([$$v]));
+          } else {
+            $$i > -1 && _vm.$set(_vm.fields, "isAmend", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.$set(_vm.fields, "isAmend", $$c);
+        }
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    staticStyle: {
+      "padding-left": "15px"
+    },
+    attrs: {
+      "for": "amend_checkBox"
+    }
+  }, [_vm._v("Amendment")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    attrs: {
+      color: "blue darken-1",
+      text: ""
+    },
+    on: {
+      click: function click($event) {
+        _vm.pi_dialog = false;
+      }
+    }
+  }, [_vm._v("\n                  Close\n              ")]), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "blue darken-1"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.searchItem();
+      }
+    }
+  }, [_vm._v("\n                Search\n              ")])], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.foc_dialog,
+      callback: function callback($$v) {
+        _vm.foc_dialog = $$v;
+      },
+      expression: "foc_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", {
+    staticClass: "font-weight-bold modal-h4 text-center"
+  }, [_vm._v("\n                  FOC Search\n                ")])]), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.invoiceNo,
+      label: "invoice_no",
+      reduce: function reduce(invoice_no) {
+        return invoice_no.id;
+      },
+      placeholder: "Select Foc Invoice No"
+    },
+    model: {
+      value: _vm.fields.foc_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "foc_id", $$v);
+      },
+      expression: "fields.foc_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file_no"
+    }
+  }, [_vm._v("Foc Invoice")])], 1)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    attrs: {
+      color: "blue darken-1",
+      text: ""
+    },
+    on: {
+      click: function click($event) {
+        _vm.foc_dialog = false;
+      }
+    }
+  }, [_vm._v("\n                  Close\n                ")]), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "blue darken-1"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.sendFocId();
+      }
+    }
+  }, [_vm._v("\n                  Search\n                ")])], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,

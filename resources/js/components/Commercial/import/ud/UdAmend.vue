@@ -83,63 +83,33 @@
               />
               <label for="ud_file_no"> File No </label>
             </div>
-            <div class="form-group has-float-label">
-              <v-select
-                  v-model="fields.lc"
-                  :options="btbMaster"
-                  label="lc_number"
-                  :reduce="(lc_number) => lc_number.id"
-                  placeholder="Select Lc No"
-                  multiple
-              >
-                  
-              </v-select>
-              <label for="lc"> Lc No </label>
-              </div>
-            
-          </div>
-          <div class="col-md-3">
             <div class="row">
-              <div class="col-8" style="padding-bottom: 0px !important">
-                <div class="form-group" style="margin-bottom: 0px !important">
+              <div class="col">
+                <div class="form-group">
                   <button
                     type="button"
-                    class="btn btn-outline-success btn-md"
-                    @click="searchItem()"
-                    style="width: 100%; border-radius: 5px"
+                    class="btn btn-primary btn-sm"
+                    style="width: 100%; border-radius: 5px" @click="pi_dialog = true"
                   >
-                    <i class="fa fa-refresh"></i> Search
+                    <i class="fa fa-plus" aria-hidden="true"></i>PI
                   </button>
                 </div>
               </div>
-              <div
-                class="col-4"
-                style="
-                  padding-bottom: 0px !important;
-                  margin-top: 7px !important;
-                "
-              >
-                <div
-                  class="
-                    custom-control custom-checkbox custom-control-inline
-                    move-checkbox
-                  "
-                >
-                  <input
-                    type="checkbox"
-                    class="custom-control-input"
-                    :id="'amend_checkBox'"
-                    v-model="fields.isAmend"
-                  />
-                  <label
-                    class="custom-control-label"
-                    style="padding-left: 15px"
-                    :for="'amend_checkBox'"
-                    >Amendment</label
+              <div class="col">
+                <div class="form-group">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    style="width: 100%; border-radius: 5px" @click="foc_dialog = true"
                   >
+                    <i class="fa fa-plus" aria-hidden="true"></i>FOC
+                  </button>
                 </div>
               </div>
             </div>
+            
+          </div>
+          <div class="col-md-3">
             <div class="row">
               <div class="col">
                 <div class="form-group">
@@ -153,7 +123,7 @@
                   </button>
                 </div>
               </div>
-            </div>
+            </div>            
           </div>
         </div>
       </div>
@@ -164,7 +134,6 @@
       <div class="panel-heading">
         <h6>Pi Info</h6>
       </div>
-
       <div class="panel-body">
         <div class="row">
           <div class="col">
@@ -466,8 +435,113 @@
       </div>
     </div>
     <!--New Modal End -->
+    <v-app>
+      <!-- PI  modal -->
+      <v-dialog v-model="pi_dialog" persistent max-width="500px">
+        <v-card>
+            <v-card-title class="modal-card-title">
+                <h6 class="font-weight-bold modal-h4 text-center">
+                  PI Search
+                </h6>
+            </v-card-title>
+
+            <v-card-text class="card-padding">
+                <v-container>
+                    <div class="row">
+                      <div class="col">
+                        <div class="form-group has-float-label">
+                          <v-select
+                              v-model="fields.lc"
+                              :options="btbMaster"
+                              label="lc_number"
+                              :reduce="(lc_number) => lc_number.id"
+                              placeholder="Select Lc No"
+                              multiple
+                          >
+                              
+                          </v-select>
+                          <label for="lc"> Lc No </label>
+                        </div>
+                      </div>
+                      <div
+                        class="col-4"
+                        style="
+                          padding-bottom: 0px !important;
+                          margin-top: 7px !important;
+                        "
+                      >
+                        <div
+                          class="
+                            custom-control custom-checkbox custom-control-inline
+                            move-checkbox
+                          "
+                        >
+                          <input
+                            type="checkbox"
+                            class="custom-control-input"
+                            :id="'amend_checkBox'"
+                            v-model="fields.isAmend"
+                          />
+                          <label
+                            class="custom-control-label"
+                            style="padding-left: 15px"
+                            :for="'amend_checkBox'"
+                            >Amendment</label
+                          >
+                        </div>
+                      </div>
+                    </div>                  
+                </v-container>
+            </v-card-text>
+            <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn color="blue darken-1" text @click="pi_dialog = false">
+                    Close
+                </v-btn>
+                <v-btn color="blue darken-1" @click="searchItem()" style="color: white;">
+                  Search
+                </v-btn>
+            </v-card-actions>
+        </v-card>
+      </v-dialog>
+      <!-- PI modal -->
+      <!-- Foc  modal -->
+      <v-dialog v-model="foc_dialog" persistent max-width="500px">
+          <v-card>
+              <v-card-title class="modal-card-title">
+                  <h6 class="font-weight-bold modal-h4 text-center">
+                    FOC Search
+                  </h6>
+              </v-card-title>
+
+              <v-card-text class="card-padding">
+                  <v-container>
+                      <div class="row">
+                        <div class="col">
+                          <div class="form-group has-float-label">
+                                <v-select v-model="fields.foc_id" :options="invoiceNo" label="invoice_no" :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No"> </v-select>
+                                <label for="file_no">Foc Invoice</label>
+                            </div>
+                        </div>
+                      </div>                  
+                  </v-container>
+              </v-card-text>
+              <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-btn color="blue darken-1" text @click="foc_dialog = false">
+                    Close
+                  </v-btn>
+                  <v-btn color="blue darken-1"  @click="sendFocId()" style="color: white;">
+                    Search
+                  </v-btn>
+              </v-card-actions>
+          </v-card>
+      </v-dialog>
+      <!-- PI modal -->
+    </v-app>
   </div>
   <!-- /.page-content -->
+  
 </template>
 
 <script>
@@ -475,6 +549,8 @@ export default {
   name: "UdAmend",
   data() {
     return {
+      pi_dialog: false,
+      foc_dialog: false,
       fields: {
         file_id: "",
         file_no: "",
@@ -519,13 +595,43 @@ export default {
     this.fields.lc = this.data.btb_master_id;
     this.files = this.data.file_no;
     this.btbMaster = this.data.BTBMaster;
-    this.fields.lc_no = this.data.btb_lc_no[0].lc_number;
+    this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
     this.amendMentData = this.data;
-    console.log(this.data);
+    this.invoiceNo = this.data.invoiceNo;
   },
   computed: {},
 
   methods: {
+    sendFocId(){
+      // if(this.change_ud_to_foc){
+          this.fields.change_ud_to_foc_label = 'Foc';
+          this.FocContent = true;
+          this.UdContent= false;
+
+            axios({
+              url: '/commercial/import/ud/get_foc_info',
+              method: 'post',
+          
+            })
+          .then((response) => {
+            
+            this.focData = response.data.foc_info;
+            this.itemData = response.data.item_info;
+            this.uomData = response.data.uom;
+            
+          })
+          .catch((error) => {
+            console.log(error);
+            this.errors = true;
+          });
+          $("#piItemInfoModal").modal("show");
+      // }else{
+      //   this.fields.change_ud_to_foc_label = 'Ud';
+      //   this.UdContent= true;
+      //   this.FocContent = false;
+      //   this.UdData = this.item;
+      // }
+    },
     searchItem() {
       this.saveButton = false;
       
@@ -555,6 +661,8 @@ export default {
         this.fields.items = this.checkedItems;
         this.uniqueItemsOnChange();
         $("#piItemInfoModal").modal("hide");
+        this.pi_dialog = false;
+        this.foc_dialog = false;
       }
     },
     save() {

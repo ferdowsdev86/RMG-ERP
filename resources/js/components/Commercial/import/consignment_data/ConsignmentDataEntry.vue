@@ -51,13 +51,26 @@
 
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
-                            <div v-if="inputField.lc_status === 'Local'" class="form-group has-float-label">
-                                <input @change="onBtmaFileChange($event)" type="file" id="btma" ref="btmafile" />
-                                <label :for="'btma'">BTMA</label>
-                            </div>
-                            <div v-if="inputField.lc_status === 'Local'" class="form-group has-float-label">
-                                <input @change="onMushokFileChange($event)" type="file" id="mushok" ref="mushokfile" />
-                                <label :for="'mushok'">Mushok 6.3</label>
+                            <div v-if="inputField.lc_status === 'Local'">
+                                <div class="form-group has-float-label">
+                                    <input type="text" v-model="inputField.btma_no" class="form-control"
+                                        autocomplete="off" />
+                                    <label for="btma_no">BTMA No.</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input @change="onBtmaFileChange($event)" type="file" id="btma" ref="btmafile" />
+                                    <label :for="'btma'">BTMA</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="text" v-model="inputField.mushok_no" class="form-control"
+                                        autocomplete="off" />
+                                    <label for="mushok_no">Mushok No.</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input @change="onMushokFileChange($event)" type="file" id="mushok"
+                                        ref="mushokfile" />
+                                    <label :for="'mushok'">Mushok 6.3</label>
+                                </div>
                             </div>
                             <div v-if="epz_ship_mode" class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.epz_id" :options="resultData.epz_list"

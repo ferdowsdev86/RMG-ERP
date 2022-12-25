@@ -54,17 +54,18 @@
               <thead>
                 <tr>
                   <th style="vertical-align: middle" width="2%">
-                    &nbsp; &nbsp;
+                    &nbsp; &nbsp; 
                   </th>
                   <th style="vertical-align: middle" width="10%">Contract No</th>
+                  <th style="vertical-align: middle" width="10%">Contract Value</th>
                   <th style="vertical-align: middle" width="10%">Order No</th>
-                  <th style="vertical-align: middle" width="10%">PI No</th>
+                  <th style="vertical-align: middle" width="10%">Invoice No</th>
                   <th style="vertical-align: middle" width="10%">Item</th>
                   <th style="vertical-align: middle" width="10%">Supplier</th>
                   <th style="vertical-align: middle" width="10%">Delivery Date</th>
                   <th style="vertical-align: middle" width="10%">UOM</th>
                   <th style="vertical-align: middle" width="10%">Garment Qty</th>
-                  <th style="vertical-align: middle" width="10%">Pi Qty</th>
+                  <th style="vertical-align: middle" width="10%">Import Qty</th>
                   <th style="vertical-align: middle" width="10%">Consumption</th>
 
                   
@@ -175,7 +176,7 @@ export default {
             var unique_items = checkque_items.map(function (item) {
                 return {
                 order_id: item.order_id,
-                order_qty: item.order_qty
+                order_qty: item.garments_qty
                 }; 
             })
 

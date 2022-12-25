@@ -291,6 +291,8 @@ class ChalanController extends Controller
                 'inv_date' => $inputField->inv_date ?? null,
                 'btma_path' => $btma_dir ?? null,
                 'mushok_path' => $mushok_dir ?? null,
+                'btma_no' => $inputField->btma_no ??  null,
+                'mushok_no' => $inputField->mushok_no ??  null,
                 'created_by' => auth()->user()->id,
 
             ]);
@@ -1007,6 +1009,8 @@ class ChalanController extends Controller
                 'bank_guarantee_date' => $inputField->bank_guarantee_date ?? null,
                 'inv_no' => $inputField->inv_no ?? null,
                 'inv_date' => $inputField->inv_date ?? null,
+                'btma_no' => $inputField->btma_no ??  null,
+                'mushok_no' => $inputField->mushok_no ??  null,
             ]);
 
             $import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');
@@ -2145,7 +2149,7 @@ class ChalanController extends Controller
         if ($type == "btma") {
             $fileName = $import_master->btma_path;
         }
-        if (File::exists(public_path($fileName))) {
+        if (isset($fileName) && File::exists(public_path($fileName))) {
             return response()->download(public_path($fileName));
         }
         toastr()->error('File not Found');

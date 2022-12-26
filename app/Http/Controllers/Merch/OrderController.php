@@ -447,19 +447,20 @@ class OrderController extends Controller
 
             if($order_qty_changed = true)
             {
-                if($request->order_qty > $old_qty)
-                {
-                    $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id])->get();
-                    if(!$order_bom_costings->isEmpty())
-                    {
-                        foreach ($order_bom_costings as $key => $costing) {
-                            DB::table('mr_order_bom_costing_booking')->where('id',$costing->id)->update([
-                                'garments_qty' => $request->order_qty,
-                                'precost_req_qty' =>  number_format((float)$costing->consumption * $request->order_qty, 4, '.', ''),
-                                'precost_value' =>  number_format((float)$costing->precost_unit_price * ($costing->consumption * $request->order_qty), 4, '.', ''),
-                            ]);
-                        }
 
+                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id])->get();
+                if(!$order_bom_costings->isEmpty())
+                {
+                    foreach ($order_bom_costings as $key => $costing) {
+                        DB::table('mr_order_bom_costing_booking')->where('id',$costing->id)->update([
+                            'garments_qty' => $request->order_qty,
+                            'precost_req_qty' =>  number_format((float)$costing->consumption * $request->order_qty, 4, '.', ''),
+                            'precost_value' =>  number_format((float)$costing->precost_unit_price * ($costing->consumption * $request->order_qty), 4, '.', ''),
+                        ]);
+                    }
+
+                    if($request->order_qty > $old_qty)
+                    {
                         $mr_bookings = DB::table('mr_booking as mb')
                         ->leftJoin('mr_booking_masters as mbm','mb.mr_booking_id','mbm.mr_booking_id')
                         ->select('mb.id','mb.mr_booking_id')

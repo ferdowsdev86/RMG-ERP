@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Merch\BomCosting;
 use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OperationCost;
 use App\Models\Merch\OrderBomCostingBooking;
@@ -415,6 +416,7 @@ class OrderController extends Controller
             {
                 $order_qty_changed = true;
             }
+            $old_qty = $ordId->order_qty;
 
             $reservation = Reservation::where([
                 'hr_unit_id' => $input['hr_unit_id'],
@@ -443,20 +445,41 @@ class OrderController extends Controller
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
 
-
             if($order_qty_changed = true)
             {
-                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id,'booking_status' => 0])->get();
-                if(!$order_bom_costings->isEmpty())
+                if($request->order_qty > $old_qty)
                 {
-                    foreach ($order_bom_costings as $key => $costing) {
-                        DB::table('mr_order_bom_costing_booking')->where('id',$costing->id)->update([
-                            'garments_qty' => $request->order_qty,
-                            'precost_req_qty' =>  number_format((float)$costing->consumption * $request->order_qty, 4, '.', ''),
-                            'precost_value' =>  number_format((float)$costing->precost_unit_price * ($costing->consumption * $request->order_qty), 4, '.', ''),
-                        ]);
+                    $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id])->get();
+                    if(!$order_bom_costings->isEmpty())
+                    {
+                        foreach ($order_bom_costings as $key => $costing) {
+                            DB::table('mr_order_bom_costing_booking')->where('id',$costing->id)->update([
+                                'garments_qty' => $request->order_qty,
+                                'precost_req_qty' =>  number_format((float)$costing->consumption * $request->order_qty, 4, '.', ''),
+                                'precost_value' =>  number_format((float)$costing->precost_unit_price * ($costing->consumption * $request->order_qty), 4, '.', ''),
+                            ]);
+                        }
+
+                        $mr_bookings = DB::table('mr_booking as mb')
+                        ->leftJoin('mr_booking_masters as mbm','mb.mr_booking_id','mbm.mr_booking_id')
+                        ->select('mb.id','mb.mr_booking_id')
+                        ->where([['mb.order_id',$ordId->order_id],['mb.booking_type','order_costing'],['mbm.category','Assort']])
+                        ->whereIn('mb.mr_order_bom_costing_booking_id',collect($order_bom_costings)->pluck('id')->all())
+                        ->get();
+
+                        if(!$mr_bookings->isEmpty())
+                        {
+                            $mr_booking_ids = collect($mr_bookings)->pluck('mr_booking_id')->unique()->all();
+                            DB::table('mr_booking')->whereIn('mr_booking_id',$mr_booking_ids)->update(['booking_status'=>3]);
+                            DB::table('mr_booking_masters')->whereIn('mr_booking_id',$mr_booking_ids)->update(['booking_status'=>3]);
+                        }
+
                     }
+
+
                 }
+                // $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id,'booking_status' => 0])->get();
+
 
             }
 
@@ -538,7 +561,7 @@ class OrderController extends Controller
                 $data['message'] = "Order Updated Successfully!";
             }
             // $data['message'] = "Order Updated Successfully!";
-      
+
             if(config('app.env') != 'local'){
                 $this->orderOrcStore($ordId->mr_style_stl_id, $ordId->order_id);
             }
@@ -1475,12 +1498,12 @@ class OrderController extends Controller
             foreach ($getOrder as $key => $order) {
                 if(!isset($getOrcOrder[$order->ERP_ID])){
                     $stlId = $order->stl_id;
-                    
+
                     $getOrcSty = DB::connection('oracle')
                         ->table('style_information')
                         ->where('ERP_ID', $stlId)
                         ->first();
-                    
+
                     if($getOrcSty != null){
                         // $d[] = $order;
                         $order->MON = date('M', strtotime('2022-'.$order->MON.'-01'));
@@ -1506,7 +1529,7 @@ class OrderController extends Controller
                             $erp_data = DB::connection('oracle')
                             ->table('mbm_order')->insert($order);
                         }
-                        
+
                     }else{
                         // $d[] = $order->ERP_ID;
                     }

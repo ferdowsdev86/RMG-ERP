@@ -29690,12 +29690,6 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter); }
-function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "UdAmend",
   data: function data() {
@@ -29716,7 +29710,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         ud_amend_no: "",
         ud_amend_qty: 0,
         items: [],
-        isAmend: ""
+        isAmend: "",
+        selected_amend_no: null
       },
       checkedItems: [],
       piData: [],
@@ -29752,6 +29747,13 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
   },
   computed: {},
   methods: {
+    removePiRow: function removePiRow(details, index) {
+      details.splice(index, 1);
+    },
+    removeAmendItem: function removeAmendItem(item, k) {
+      Vue["delete"](item.amendData, k);
+      Vue["delete"](item.amend, k);
+    },
     sendFocId: function sendFocId() {
       var _this2 = this;
       // if(this.change_ud_to_foc){
@@ -29827,24 +29829,21 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       }
     },
     uniqueItemsOnChange: function uniqueItemsOnChange() {
-      var _this5 = this;
-      var checkque_items = _toConsumableArray(new Set(this.fields.items.map(function (x) {
-        return x.order_id;
-      })));
-      console.log(checkque_items, this.fields.items);
-      var checkque_items = checkque_items.map(function (order_id) {
-        return _this5.fields.items.find(function (x) {
-          return x.order_id === order_id;
-        });
+      var Order_wise_item = Object.values(this.fields.items).reduce(function (group, item) {
+        var _group$order_id;
+        var order_id = item.order_id;
+        group[order_id] = (_group$order_id = group[order_id]) !== null && _group$order_id !== void 0 ? _group$order_id : [];
+        group[order_id].push(item);
+        return group;
+      }, {});
+      var totalGarmentQty = 0;
+      Object.values(Order_wise_item).forEach(function (val) {
+        var _ref;
+        totalGarmentQty += (_ref = val.reduce(function (total, next) {
+          return total + parseFloat(next.req_garment_qty);
+        }, 0) / val.length) !== null && _ref !== void 0 ? _ref : 0;
       });
-      console.log(checkque_items);
-      var unique_items = checkque_items.map(function (item) {
-        return {
-          order_id: item.order_id,
-          order_qty: item.req_garment_qty
-        };
-      });
-      this.calculateGarmentQty(unique_items);
+      this.fields.garment_qty = totalGarmentQty;
     },
     calculateGarmentQty: function calculateGarmentQty(unique_items) {
       var totalGermentQty = unique_items.reduce(function (acc, ele) {
@@ -29859,10 +29858,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       return amend_qty;
     },
     setAmendId: function setAmendId(item) {
-      var _this6 = this;
+      var _this5 = this;
       setInterval(function () {
-        _this6.fields.ud_amend_id = item.id;
-        _this6.fields.ud_amend_no = item.amend_no;
+        _this5.fields.ud_amend_id = item.id;
+        _this5.fields.ud_amend_no = item.amend_no;
       }, 1500);
     }
   }
@@ -63716,8 +63715,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             clr_name: value.clr_name,
             po_qty: value.po_qty,
             shift_qty: value.shift_qty,
+            shift_uom_name: value.shift_uom_name,
             carton_qty: value.carton_qty,
-            uom: value.uom_id,
+            carton_uom_name: value.carton_uom_name,
             invoice: value.invoice,
             remarks: value.remarks
           });
@@ -147459,7 +147459,19 @@ var render = function render() {
       staticStyle: {
         "font-weight": "600"
       }
-    }, [_vm._v(_vm._s(item.amend_no))])])]);
+    }, [_vm._v(_vm._s(item.amend_no))]), _vm._v(" "), _c("button", {
+      staticClass: "btn btn-xs btn-outline-danger",
+      on: {
+        click: function click($event) {
+          return _vm.removeAmendItem(_vm.amendMentData, k);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-times-circle",
+      attrs: {
+        "aria-hidden": "true"
+      }
+    })])])]);
   }), 0), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "tabbable"
   }, [_c("div", {
@@ -147506,11 +147518,57 @@ var render = function render() {
         attrs: {
           width: "10%"
         }
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: detailsData.ud_garment_qty,
+          expression: "detailsData.ud_garment_qty"
+        }],
+        staticClass: "form-control",
+        attrs: {
+          type: "number",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: detailsData.ud_garment_qty
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(detailsData, "ud_garment_qty", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
+        attrs: {
+          width: "10%"
+        }
       }, [_vm._v(_vm._s(detailsData.total_pi_qty))]), _vm._v(" "), _c("td", {
         attrs: {
           width: "10%"
         }
-      }, [_vm._v(_vm._s(detailsData.ud_consumption))]), _vm._v(" "), _c("td", {
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: detailsData.ud_consumption,
+          expression: "detailsData.ud_consumption"
+        }],
+        staticClass: "form-control",
+        attrs: {
+          type: "number",
+          autocomplete: "off"
+        },
+        domProps: {
+          value: detailsData.ud_consumption
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(detailsData, "ud_consumption", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
         attrs: {
           width: "10%"
         }
@@ -147518,8 +147576,17 @@ var render = function render() {
         attrs: {
           width: "10%"
         }
-      }, [_vm._v("\n                            " + _vm._s(detailsData.total_pi_value) + "\n                          ")])]);
-    }), 0), _vm._v(" "), _c("tfoot", [_vm._m(3, true), _vm._v(" "), _c("th", [_vm._v("\n                          " + _vm._s(_vm.calculateAmendQty(pi.details)) + "\n                        ")])])])])]);
+      }, [_vm._v("\n                            " + _vm._s(detailsData.total_pi_value) + "\n                          ")]), _vm._v(" "), _c("td", [_c("button", {
+        staticClass: "btn btn-xs btn-outline-danger",
+        on: {
+          click: function click($event) {
+            return _vm.removePiRow(pi.details, detailsKey);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-trash"
+      })])])]);
+    }), 0), _vm._v(" "), _c("tfoot", [_vm._m(3, true), _vm._v(" "), _c("th", [_vm._v("\n                          " + _vm._s(_vm.calculateAmendQty(pi.details)) + "\n                        ")]), _vm._v(" "), _c("th")])])])]);
   }), 0)])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal right fade",
     attrs: {
@@ -147657,10 +147724,36 @@ var render = function render() {
       "for": "lc"
     }
   }, [_vm._v(" Lc No ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: Object.values(_vm.amendMentData.amend),
+      label: "amend_no",
+      reduce: function reduce(amend) {
+        return amend.id;
+      },
+      placeholder: "Select Lc No",
+      multiple: ""
+    },
+    model: {
+      value: _vm.fields.selected_amend_no,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "selected_amend_no", $$v);
+      },
+      expression: "fields.selected_amend_no"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc"
+    }
+  }, [_vm._v(" Lc No ")])], 1)])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
     staticClass: "col-4",
     staticStyle: {
-      "padding-bottom": "0px !important",
-      "margin-top": "7px !important"
+      "padding-left": "20px"
     }
   }, [_c("div", {
     staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
@@ -147934,6 +148027,10 @@ var staticRenderFns = [function () {
     attrs: {
       width: "10%"
     }
+  }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      width: "10%"
+    }
   }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
     attrs: {
       width: "10%"
@@ -147946,7 +148043,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "10%"
     }
-  }, [_vm._v("Value")])])]);
+  }, [_vm._v("Value")]), _vm._v(" "), _c("th")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -147954,7 +148051,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "20%",
       align: "right",
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total :")])]);
 }, function () {

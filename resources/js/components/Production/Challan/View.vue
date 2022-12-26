@@ -373,8 +373,9 @@ export default {
                                 clr_name: value.clr_name,
                                 po_qty: value.po_qty,
                                 shift_qty: value.shift_qty,
+                                shift_uom_name: value.shift_uom_name,
                                 carton_qty: value.carton_qty,
-                                uom: value.uom_id,
+                                carton_uom_name: value.carton_uom_name,
                                 invoice: value.invoice,
                                 remarks: value.remarks,
                             });

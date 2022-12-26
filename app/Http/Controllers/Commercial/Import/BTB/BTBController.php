@@ -452,6 +452,12 @@ class BTBController extends Controller
 
     public function file_and_supplier_wise_pi_data(Request $request)
     {
+        // dd($request->item_id);
+        // if($request->item_id == 1){
+        //     $item = ['1'];
+        // }else{
+        //     $item = ['2','3'];
+        // }
         $pi_data = DB::table('cm_sales_contract_order as o')
         ->leftJoin('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
         ->leftJoin('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
@@ -460,7 +466,7 @@ class BTBController extends Controller
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1]])
-        ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
+        // ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
         ->orderBy('o.mr_order_entry_order_id')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
@@ -474,6 +480,7 @@ class BTBController extends Controller
         ->where('m.file_id',$request->file_id)->whereNull('m.deleted_at')
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
+        // dd($pi_data);
         $pi = new stdClass;
         if(!$pi_data->isEmpty())
         {

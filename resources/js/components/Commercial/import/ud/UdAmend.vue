@@ -153,6 +153,9 @@
                     <i class="green ace-icon fa fa-list bigger-120"></i>
                     Amend No:
                     <span style="font-weight: 600">{{ item.amend_no }}</span>
+                    <button class="btn btn-xs btn-outline-danger" @click="removeAmendItem(amendMentData, k)">
+                      <i class="fa fa-times-circle" aria-hidden="true"></i>
+                    </button>
                   </a>
                 </li>
               </ul>
@@ -171,12 +174,12 @@
                             <th width="10%">Supplier</th>
                             <th width="10%">Delivery Date</th>
                             <th width="10%">UOM</th>
+                            <th width="10%">Garment Qty</th>
                             <th width="10%">PI Qty</th>
                             <th width="10%">Consumption</th>
                             <th width="10%">Unit Price</th>
                             <th width="10%">Value</th>
-
-
+                            <th></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -187,21 +190,37 @@
                             <td width="10%">{{ detailsData.sup_name }}</td>
                             <td width="10%">{{ detailsData.order_delivery_date }}</td>
                             <td width="10%">{{ detailsData.measurement_name }}</td>
+                            <td width="10%">
+                              <input type="number" v-model="detailsData.ud_garment_qty" class="form-control"
+                                autocomplete="off" />
+                            </td>
                             <td width="10%">{{ detailsData.total_pi_qty }}</td>
-                            <td width="10%">{{ detailsData.ud_consumption }}</td>
+                            <td width="10%">
+                              <input type="number" v-model="detailsData.ud_consumption" class="form-control"
+                                autocomplete="off" />
+                            </td>
                             <td width="10%">{{ detailsData.pi_unit_price }}</td>
                             <td width="10%">
                               {{ detailsData.total_pi_value }}
+                            </td>
+                            <td>
+                              <button class="btn btn-xs btn-outline-danger"
+                                @click="removePiRow(pi.details, detailsKey)">
+                                <i class="ace-icon fa fa-trash">
+                                </i>
+                              </button>
                             </td>
                           </tr>
                         </tbody>
 
                         <tfoot>
-                          <th width="20%" align="right" colspan="9">
+                          <th width="20%" align="right" colspan="10">
                             <b>Total :</b>
                           </th>
                           <th>
                             {{ calculateAmendQty(pi.details) }}
+                          </th>
+                          <th>
                           </th>
                         </tfoot>
                       </table>
@@ -330,14 +349,19 @@
                     <label for="lc"> Lc No </label>
                   </div>
                 </div>
-                <div class="col-4" style="
-                          padding-bottom: 0px !important;
-                          margin-top: 7px !important;
-                        ">
-                  <div class="
-                            custom-control custom-checkbox custom-control-inline
-                            move-checkbox
-                          ">
+                <div class="col">
+                  <div class="form-group has-float-label">
+                    <v-select v-model="fields.selected_amend_no" :options="Object.values(amendMentData.amend)"
+                      label="amend_no" :reduce="(amend) => amend.id" placeholder="Select Lc No" multiple>
+
+                    </v-select>
+                    <label for="lc"> Lc No </label>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-4" style="padding-left: 20px;">
+                  <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                     <input type="checkbox" class="custom-control-input" :id="'amend_checkBox'"
                       v-model="fields.isAmend" />
                     <label class="custom-control-label" style="padding-left: 15px"
@@ -421,6 +445,7 @@ export default {
         ud_amend_qty: 0,
         items: [],
         isAmend: "",
+        selected_amend_no: null,
       },
       checkedItems: [],
       piData: [],
@@ -457,6 +482,13 @@ export default {
   computed: {},
 
   methods: {
+    removePiRow(details, index) {
+      details.splice(index, 1);
+    },
+    removeAmendItem(item, k) {
+      Vue.delete(item.amendData, k)
+      Vue.delete(item.amend, k)
+    },
     sendFocId() {
       // if(this.change_ud_to_foc){
       this.fields.change_ud_to_foc_label = 'Foc';
@@ -547,20 +579,18 @@ export default {
     },
 
     uniqueItemsOnChange() {
-      var checkque_items = [...new Set(this.fields.items.map(x => x.order_id))];
-      console.log(checkque_items, this.fields.items);
+      let Order_wise_item = Object.values(this.fields.items).reduce((group, item) => {
+        const { order_id } = item;
+        group[order_id] = group[order_id] ?? [];
+        group[order_id].push(item);
+        return group;
+      }, {});
+      let totalGarmentQty = 0;
+      Object.values(Order_wise_item).forEach((val) => {
+        totalGarmentQty += val.reduce((total, next) => total + parseFloat(next.req_garment_qty), 0) / val.length ?? 0;
+      });
 
-      var checkque_items = checkque_items.map(order_id => this.fields.items.find(x => x.order_id === order_id));
-      console.log(checkque_items);
-      var unique_items = checkque_items.map(function (item) {
-        return {
-          order_id: item.order_id,
-          order_qty: item.req_garment_qty
-        };
-      })
-
-      this.calculateGarmentQty(unique_items);
-
+      this.fields.garment_qty = totalGarmentQty;
 
     },
 

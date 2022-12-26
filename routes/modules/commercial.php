@@ -160,6 +160,8 @@ Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiFo
 // Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 Route::get('commercial/import/pi/view/{pi_id}','Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
+// pi revision
+Route::get('commercial/import/pi-revision/{id}', 'Commercial\Import\PI\RevisionController@index');
 
 Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
 Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');

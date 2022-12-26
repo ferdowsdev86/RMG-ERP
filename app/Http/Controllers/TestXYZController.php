@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->mbmBillProcess();
+        return $this->mbmBillProcess();
         return "";
     }
 
@@ -1225,14 +1225,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        //->whereIn('b.associate_id', ['10L000398A','10M000397A','15H000395A','17L090029M','18K000392A','21A090031M','19J000390A','18L000391A','18K000393A','21A090030M'])
         ->whereIn('t.bill_type', [1,2])
         ->whereIn('b.as_unit_id', [1,4,5])
         //->where('b.as_subsection_id', 108)
         //->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2022-11-16')
-        ->where('t.bill_date', '<=', '2022-11-31')
+        ->where('t.bill_date', '>=', '2022-12-01')
+        ->where('t.bill_date', '<=', '2022-12-15')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])

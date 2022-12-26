@@ -1216,11 +1216,17 @@ class PoService
             $resultData['message'] = $sheetErMes;
             return $resultData;
         }
+
         // check size qty
 
         if (count($summeryValue) == 0) {
             $resultData['type'] = 'error';
             $resultData['message'] = 'Size not found!';
+            return $resultData;
+        }
+        if($summeryValue[0]['po_no'] == ''){
+            $resultData['type'] = 'error';
+            $resultData['message'] = "PO number not null, please check and try again";
             return $resultData;
         }
         // if((int)$totalPoQty != (int)$request->order_qty){
@@ -1597,6 +1603,29 @@ class PoService
         } catch (\Exception $e) {
             // dd($e->getMessage());
             DB::table('error')->insert(['msg'=> 'Oracle po Create/Update issue '.$poNo.' '.$e->getMessage()]);
+            return 'error';
+        }
+
+    }
+
+    public function poOrcOrdWiseDelete($orderNo)
+    {
+        try {
+            if($orderNo != null){
+                DB::connection('oracle')
+                    ->table('order_po_info')
+                    ->where('mbm_order', $orderNo)
+                    ->delete();
+                DB::connection('oracle')
+                    ->table('order_color')
+                    ->where('mbm_order', $orderNo)
+                    ->delete();
+            }
+            
+            return "success";
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            DB::table('error')->insert(['msg'=> 'Oracle po delete issue '.$orderNo.' '.$e->getMessage()]);
             return 'error';
         }
 

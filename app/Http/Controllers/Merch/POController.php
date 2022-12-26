@@ -41,7 +41,6 @@ class POController extends Controller
     {
         // $d = $this->poService->poOrcMultiStore();
         // return $d;
-
         return view("merch.po.list");
     }
 
@@ -560,12 +559,13 @@ class POController extends Controller
                     
                     // delete po
                     $purchaseOrder->delete();
-                    // oracle delete
-                    if(config('app.env') != 'local'){
-                        $this->poService->poOrcStore($purchaseOrder->po_no, $purchaseOrder->order->order_code);
-                    }
+                    
                 }
-
+                // oracle delete
+                if(config('app.env') != 'local'){
+                    $order_code = OrderEntry::where('order_id', $request->order_id)->pluck('order_code')->first();
+                    $this->poService->poOrcOrdWiseDelete($order_code);
+                }
                 DB::commit();
                 $poIds = implode(',', array_column($getPurchase->toArray(), 'po_id'));
                 $this->logFileWrite("Purchase Order Deleted order id - ".$poIds. auth()->user()->id, $request->order_id);
@@ -579,6 +579,45 @@ class POController extends Controller
             $bug = $e->getMessage();
             toastr()->error($bug);
             return back();
+        }
+    }
+    public function allPoDeleteManual($orderId)
+    {
+
+        DB::beginTransaction();
+        try {
+            $getPurchase = DB::table('mr_purchase_order')
+                ->select('po_id')
+                ->where('mr_order_entry_order_id', $orderId)
+                // ->where('sent_commercial', '!=' , 1)
+                // ->where('lock_status', '!=' , 1)
+                ->get();
+            $order_code = OrderEntry::where('order_id', $orderId)->pluck('order_code')->first();
+            
+            if(count($getPurchase) > 0){
+                foreach ($getPurchase as $key => $po) {
+                    $purchaseOrder = PurchaseOrder::findOrFail($po->po_id);
+                    // delete mr_po_size_qty in po_id
+                    PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
+                    // delete mr_po_bom_costing_booking in po_id
+                    PoBOM::deletePoBomCostingBookingByPoId($purchaseOrder->po_id);
+                    // delete mr_po_operation_n_cost in po_id
+                    MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
+                    // delete mr_po_bom_other_costing in po_id
+                    MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+                    
+                    // delete po
+                    $purchaseOrder->delete();
+                } 
+            }
+
+            $this->poService->poOrcOrdWiseDelete($order_code);
+            DB::commit();
+            return 'success';
+        } catch (\Exception $e) {
+            DB::rollback();
+            dd($e->getMessage());
+            return 'error '.$e->getMessage();
         }
     }
 

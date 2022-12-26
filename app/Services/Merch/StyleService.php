@@ -827,6 +827,7 @@ class StyleService
                             WHEN b.b_shortname = 'H&M' THEN 'HNM'
                             WHEN b.b_shortname = 'G-STAR' THEN 'GST'
                             WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                            WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
                              ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
@@ -836,11 +837,11 @@ class StyleService
             // $style->INPUTDT = date('Y-m-d', strtotime($style->INPUTDT));
             $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
             // dd($style);
-            $styleInfo = DB::connection('oracle')
-                    ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
-            // dd($styleInfo);
-            $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
-            $style->AUTO_CODE = date('y').$autoCode;
+            // $styleInfo = DB::connection('oracle')
+            //         ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+            // // dd($styleInfo);
+            // $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
+            // $style->AUTO_CODE = date('y').$autoCode;
             $style = (array)$style;
             // dd($style);
             $check = DB::connection('oracle')
@@ -853,6 +854,7 @@ class StyleService
                 ->where(['ERP_ID' => $style['ERP_ID']])
                 ->update($style);
             }else{
+                $style['AUTO_CODE'] = $this->getAutoCodeFromOracle();
                 DB::connection('oracle')
                 ->table('style_information')
                 ->insert($style);
@@ -874,6 +876,8 @@ class StyleService
                 ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
                             WHEN b.b_shortname = 'H&M' THEN 'HNM'
                             WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                            WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                            WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
                              ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
@@ -895,6 +899,13 @@ class StyleService
                 ->whereNotNull('erp_id')
                 ->get()
                 ->keyBy('erp_id');
+
+            // $order = DB::connection('oracle')
+            //     ->table('style_information')
+            //     ->select('byr_style')
+            //     ->whereNotNull('erp_id')
+            //     ->get();
+            // return ($order);
             // dd(collect($getStyle)->whereNotIn('ERP_ID',collect($oracleStyle)->pluck('erp_id')->all())->all());
             // dd($oracleStyle);
             $newStyle = [];
@@ -904,33 +915,54 @@ class StyleService
 
                 foreach ($getStyle as $key => $style) {
 
-                        $newStyle[] = $style;
+                    $newStyle[] = $style;
 
-                        $styleInfo = DB::connection('oracle')
-                        ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+                    // dd($style);
 
-                        $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
-                        $style->AUTO_CODE = date('y').$autoCode;
+                    if(!isset($oracleStyle[$style->ERP_ID])){
+                        $style->AUTO_CODE = $this->getAutoCodeFromOracle();
                         $style = (array)$style;
                         // dd($style);
+                        DB::connection('oracle')
+                            ->table('style_information')
+                            ->insert($style);
 
-                        if(!isset($oracleStyle[$style['ERP_ID']])){
-                            DB::connection('oracle')
-                                ->table('style_information')
-                                ->insert($style);
-                            $created[] = $style['ERP_ID'];
-                        }
-                        // else{
-                        //     $updated[] = $style['ERP_ID'];
-                        // }
+                        $created[] = $style['ERP_ID'];
+                    }
+                    // else{
+                    //     $updated[] = $style['ERP_ID'];
+                    // }
                 }
             }
-            // dd($updated,$created);
+            // dd($created);
             return "success";
         } catch (\Exception $e) {
+            dd($e->getMessage());
             // DB::table('error')->
             DB::table('error')->insert(['msg'=> 'Oracle Style Create/Update issue '.$e->getMessage()]);
             return $e->getMessage();
+        }
+    }
+
+    public function getAutoCodeFromOracle(){
+        $styleInfo = DB::connection('oracle')
+        ->select(DB::raw("select nvl(max(substr(auto_code,3,8)),0) as auto_code from style_information where TO_CHAR(INPUTDT,'RR')=to_char(sysdate,'RR') AND ERP_ID IS NOT NULL"));
+
+        $autoCode = str_pad(($styleInfo[0]->auto_code+1), 8, "0", STR_PAD_LEFT);
+        $autoCode = date('y').$autoCode;
+        return $this->checkAutoCode($autoCode);
+    }
+
+    public function checkAutoCode($code){
+        if(DB::connection('oracle')
+            ->table('style_information')
+            ->where('AUTO_CODE', $code)
+            ->exists()){
+            $code = (int)$code+1;
+            $code = "$code";
+            return $this->checkAutoCode($code);
+        }else{
+            return $code;
         }
     }
 }

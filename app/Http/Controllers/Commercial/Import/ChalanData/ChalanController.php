@@ -1903,6 +1903,7 @@ class ChalanController extends Controller
                     'b.lc_number',
                     'b.lc_date',
                     'b.mr_cat_id',
+                    'b.lc_status',
                     'c.shipping_mode_name',
                     'd.branch_name',
                     'd.address as bank_address',

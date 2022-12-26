@@ -578,17 +578,23 @@ class UDController extends Controller
                         'garment_qty' => $request->garment_qty,
                         'updated_by' => auth()->user()->id
                     ]);
-                dd($request->ud_id);
-                $previous_amend_no = UdAmend::where('ud_master_id', $request->ud['id'])
+                $previous_amend_no = UdAmend::where('ud_master_id', $request->ud_id)
                     ->value(DB::raw('max(amend_no)'));
+
+                $items = $request->items;
+                $order_wise_items = collect($items)->groupBy('order_id');
+                $garment_qty = 0;
+                foreach ($order_wise_items as $order_wise_item) {
+                    $garment_qty += $order_wise_item->avg('req_garment_qty') ?? 0;
+                }
+
                 $amend = new UdAmend();
                 $amend->amend_no = $previous_amend_no + 1;
                 $amend->amend_date = date('Y-m-d');
-                $amend->amend_qty = $request->ud['garment_qty'];
+                $amend->amend_qty = $garment_qty;
                 $amend->ud_master_id = $request->ud_id;
                 $amend->created_by = auth()->user()->id;
                 $amend->save();
-                // dd($amend->save());
                 $last_id = $amend->id;
                 if ($amend->save()) {
                     if (isset($request->items)) {

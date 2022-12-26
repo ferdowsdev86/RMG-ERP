@@ -1201,6 +1201,7 @@
                                                 <tr>
                                                     <td style="text-align:center;"><b>Month</b></td>
                                                     <td style="text-align:center;"><b>Planed EXF Qty</b></td>
+                                                    <td style="text-align:center;"><b>FOB Value</b></td>
                                                     <td style="text-align:center;"><b>Expected Payment Received Amount</b></td>
                                                     <td style="text-align:center;"><b>B2B Liability</b></td>
                                                     <td style="text-align:center;"><b>Opening DAD Balance</b></td>
@@ -1211,6 +1212,7 @@
                                                     <tr :key="k">
                                                         <td style="text-align:center;">{{k}}</td>
                                                         <td style="text-align:right;">{{data.planed_exp_qty}} Pcs</td>
+                                                        <td style="text-align:right;">$ {{data.fob_value}}</td>
                                                         <td style="text-align:right;">$ {{data.expected_receive_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.payable_amount}}</td>
                                                         <td style="text-align:right;">$ {{data.opening_dad_balance}}</td>
@@ -1221,6 +1223,7 @@
                                                 <tr>
                                                     <td style="text-align:center;"><b>Total</b></td>
                                                     <td style="text-align:right;"><b>{{resultData.total_planed_exp_qty}} Pcs</b></td>
+                                                    <td style="text-align:right;"><b>$ {{resultData.total_fob_value}}</b></td>
                                                     <td style="text-align:right;"><b>$ {{resultData.total_expected_receive_amount}}</b></td>
                                                     <td style="text-align:right;"><b>$ {{resultData.total_btb_payable_amount}}</b></td>
                                                     <td></td>

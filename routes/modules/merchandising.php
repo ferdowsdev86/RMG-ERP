@@ -780,6 +780,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
 	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
 	Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
+	Route::get('order-booking-increased-qty/{id}', 'OrderBookingController@bookingIncreasedQty');
 
 	// greige to assort booking
 	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');

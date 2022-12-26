@@ -14,6 +14,7 @@ Vue.component('merch-supplier', require('./../components/Merch/setup/supplier/In
 
 Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').default);
 Vue.component('pi-edit', require('./../components/Merch/pi/Edit.vue').default);
+Vue.component('pi-revision', require('./../components/Merch/pi/Revision.vue').default);
 Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate.vue').default);
 
 Vue.component('pi-partial-booking', require('./../components/Merch/pi/partial/PartialPIBooking.vue').default);

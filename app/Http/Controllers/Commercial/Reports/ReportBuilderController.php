@@ -30,6 +30,8 @@ class ReportBuilderController extends Controller
         $data['lc_no']                      = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
         $data['oracle_files']               = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
         $data['erp_files']                  = DB::table('cm_file')->select('id','file_no')->get();
+        $data['from_month_year'] = date('Y-m-d');
+        $data['to_month_year']   = date("Y-m-d", strtotime("+4 month", strtotime($data['from_month_year'])));
         // dd(DB::connection('oracle')->table('EXPORT AS e')->join('EXPORT01B AS eb','e.invno','eb.invno')->select('e.*','eb.mbm_order')->take(3)->get());
         // dd(DB::connection('oracle')->table('EXPORT01B')->whereBetween('gdd',['2022-12-01','2022-12-31'])->sum('exqty'));
         // $mbm_orders = DB::connection('oracle')->table('MBM_ORDER')->whereNull('fno')->whereBetween('gdd',['2022-12-01','2023-04-30'])->get();
@@ -1239,7 +1241,7 @@ class ReportBuilderController extends Controller
         $vsl_sail_done = DB::connection('oracle')->table('EXPORT as e')
             ->leftjoin('EXPORT01B as eb','e.invno','=','eb.invno')
             ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-            ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+            ->select('e.value','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
             DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
             DB::raw("SUBSTR(e.fno, 1, 1) AS unit"),'eb.mbm_order'
             )
@@ -1251,11 +1253,12 @@ class ReportBuilderController extends Controller
         $expected = DB::connection('oracle')->table('EXPORT as e')
             ->leftjoin('EXPORT01B as eb','e.invno','=','eb.invno')
             ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-            ->select('e.*','b.ageing',DB::raw("to_char(e.ex_fty + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+            ->select('e.value','b.ageing',DB::raw("to_char(e.ex_fty + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
             DB::raw("to_char(e.ex_fty + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
             DB::raw("SUBSTR(e.fno, 1, 1) AS unit"),'eb.mbm_order'
             )
             ->whereIn('eb.mbm_order',collect($erp_orders)->pluck('order_no'))
+            ->whereNotIn('e.invno',collect($vsl_sail_done)->pluck('invno'))
             ->where('e.value','>',0)
             ->whereNull('e.vsl_sail')
             ->whereRaw("to_char(e.ex_fty +7+ NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])

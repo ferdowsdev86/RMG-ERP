@@ -759,7 +759,7 @@
                                           <a href="{{ url('commercial/reports/builder?report_type=budgeting_and_forcasting') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-info d-block mauto">
-                                                <i class="las la-balance-scale"></i>
+                                                <i class="las la-hand-holding-usd"></i>
                                               </div>
                                               <div class="feature-icon-small">
                                                   <h5>Budget & Forcasting Report</h5>

@@ -32401,6 +32401,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.reportChange();
 
       if (this.fields.report_type === 'budgeting_and_forcasting') {
+        this.fields.from_month_year = this.attributes.from_month_year;
+        this.fields.to_month_year = this.attributes.to_month_year;
         this.filter();
       } // this.filter();
       // console.log(this.fields);

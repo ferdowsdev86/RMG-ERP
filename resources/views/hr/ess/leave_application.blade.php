@@ -29,20 +29,23 @@
 				</li>
 				<li class="active"> Leave Application</li>
                 <li class="top-nav-btn">
+                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Online Leave Manual Guideline"  class="leave-manual btn btn-sm btn-success text-white"><i class="las la-laptop-code"></i> Guideline</a>
+                    &nbsp;
                     <a class="btn btn-sm btn-primary pull-right" id="leave-list" rel='tooltip' data-tooltip-location='left' data-tooltip='Leave List'>
                             <i class="fa fa-list"> List </i>
                         </a>
                 </li>
-			</ul><!-- /.breadcrumb --> 
+			</ul><!-- /.breadcrumb -->
 		</div>
 
-		<div class="page-content"> 
+		<div class="page-content">
             @include('inc/message')
             <div class="panel panel-success">
               {{-- <div class="panel-heading"><h6>Leave Application</h6></div>  --}}
                 <div class="panel-body">
                     <div class="row">
                         <div class="col-sm-5" style="border-right: 1px solid #d1d1d1;">
+                            Leave Balance - {{ date("Y") }}
                             @include('hr.timeattendance.leave.leave-balance-table')
                             <hr>
                             <div style="">
@@ -53,12 +56,12 @@
                                 <div class="row">
                                     <div class="col-sm-6">
                                         <div class="form-group has-required has-float-label select-search-group">
-                                    
+
                                             <select name="leave_type" id="leave_type" class="col-xs-12 no-select"  data-validation="required" data-validation-error-msg="Leave type is required" >
                                                 <option value="">Select Leave Type</option>
                                                 <option value="Casual">Casual</option>
                                                 <option value="Earned">Earned</option>
-                                                <option value="Sick">Sick</option> 
+                                                <option value="Sick">Sick</option>
                                                 <option value="Maternity">Maternity</option>
                                             </select>
                                             <label  for="leave_type">Leave Type</label>
@@ -70,11 +73,11 @@
                                             <textarea name="leave_comment" id="leave_comment" class="form-control" placeholder="Description" rows="1"></textarea>
                                         </div>
                                     </div>
-                                </div>  
-                                
+                                </div>
+
                                 <div class="row mb-3">
                                     <div class="col-sm-12 mb-3">
-                                        <i class="fa fa-list text-primary "></i> 
+                                        <i class="fa fa-list text-primary "></i>
                                         Find leave eligible date
                                     </div>
                                     <div class="col-6">
@@ -98,7 +101,7 @@
                                     </div>
                                 </div>
                                 <div id="leave-date" class="p3">
-                                    
+
                                 </div>
                                 <div class="form-group  file-zone mb-0">
                                     <label  for="file"> Supporting File </label>
@@ -121,7 +124,7 @@
                                     <button class="btn btn-primary pull-right" type="submit" id="leave_entry" disabled="disabled">
                                         <i class="fa fa-check bigger-110"></i> Submit
                                     </button>
-                                    
+
                                 </div>
                                 {{ Form::close() }}
                                 </div>
@@ -137,7 +140,7 @@
                                         <label for="jobcard-month">Month</label>
                                     </div>
                                 </div>
-                                
+
                                 <div class="col-sm-3">
                                     <button class="btn btn-primary" id="jobcard-generate"> <i class="fa fa-search"></i> Generate</button>
                                 </div>
@@ -147,7 +150,7 @@
                                 <div id="attcal" class="widget-main no-padding">
                                 <br>
                                 <br>
-                                
+
                                 </div>
                             </div>
                         </div>
@@ -157,11 +160,33 @@
 		</div><!-- /.page-content -->
 	</div>
 </div>
+<div class="modal right fade" id="right_modal_item_leave" tabindex="-1" role="dialog" aria-labelledby="right_modal_item_leave">
+    <div class="modal-dialog modal-lg right-modal-width" role="document" >
+      <div class="modal-content">
+        <div class="modal-header">
+          <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
+            <i class="las la-chevron-left"></i>
+          </a>
+          <h5 class="modal-title right-modal-title text-center" id="modal-title-right-leave"> &nbsp;Online Leave Manual Guideline </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-content-result" id="content-result">
+              <iframe src="{{ asset('assets/files/manual/online-leave.pdf')}}" width="100%" height="100%" style="height: calc(98vh);"></iframe>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
 @include('hr.common.right-modal')
 @push('js')
 <script type="text/javascript">
 $(document).ready(function()
-{        
+{
     var urlD = '{{ url("/") }}';
     var dojCount = '{{ $dojCount }}';
     const sel_type = $("#leave_type"),
@@ -177,7 +202,7 @@ $(document).ready(function()
             dataType: 'json',
             data: {
                 "_token": "{{ csrf_token() }}",
-                associate_id: sel_associate, 
+                associate_id: sel_associate,
                 leave_type: $(this).val()
             },
             success: function(data)
@@ -201,11 +226,11 @@ $(document).ready(function()
         $('#leave_from').val('');
         $('#select_day').html('');
         $('#leave_entry').attr("disabled",true);
-    });  
+    });
 
     //Dates entry alerts......................................
    /* $('#leave_from').on('dp.change',function(){
-        $('#leave_to').val( $('#leave_from').val());    
+        $('#leave_to').val( $('#leave_from').val());
     });*/
 
     $(document).on('change','#leave_from,#leave_to', function(){
@@ -215,14 +240,14 @@ $(document).ready(function()
         if(sel_associate && l_type){
             //validate date format
             if((/[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])/).test(formval) && (/[12]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])/).test(lv_to_date) && formval && lv_to_date){
-                
+
                 const from_date = new Date(formval);
-                const to_date   = new Date(lv_to_date); 
+                const to_date   = new Date(lv_to_date);
                 if(from_date > to_date){
                     $(this).val(formval);
                     toastr.options.progressBar = true ;
                     toastr.options.positionClass = 'toast-top-center';
-                    toastr.error('From date is later than To date'); 
+                    toastr.error('From date is later than To date');
 
                     /*$('#select_day').html('You have selected  <span style="color: #ff0909;font-weight:600;">1</span> day.');*/
                 }
@@ -243,7 +268,7 @@ $(document).ready(function()
                             dataType: 'json',
                             data: {
                                 "_token": "{{ csrf_token() }}",
-                                associate_id: sel_associate, 
+                                associate_id: sel_associate,
                                 leave_type: l_type,
                                 sel_days: diffDays+1,
                                 from_date: $('#leave_from').val(),
@@ -269,7 +294,7 @@ $(document).ready(function()
                             }
                         });
                     }
-            
+
             }else{
                 $('#select_day').html('');
             }
@@ -278,7 +303,7 @@ $(document).ready(function()
             $('#select_day').html('');
             $('#leave_to').val('');
             $('#leave_from').val('');
-            
+
             toastr.options.progressBar = true ;
             toastr.options.positionClass = 'toast-top-center';
             toastr.error('Please select leave type!');
@@ -303,7 +328,7 @@ $(document).ready(function()
 
     $.notify.defaults({globalPosition: 'bottom right'})
     var balance = @json($balance);
-    
+
 
     function resetForm()
     {
@@ -315,7 +340,7 @@ $(document).ready(function()
 
     sel_type.on("change", function(e){
         var type = sel_type.val().toLowerCase();
-        if(type){   
+        if(type){
             if(type != 'special'){
                 bl = balance[type].total - balance[type].enjoyed;
                 if(bl < 1){
@@ -325,10 +350,10 @@ $(document).ready(function()
                 }
             }
         }
-        
+
     });
 
-    
+
 
     $(document).on('change','#leave_from',function(){
         var leave_from = sel_from.val();
@@ -346,7 +371,7 @@ $(document).ready(function()
 
     function checkLength(associate_id, leave_from, leave_to, type, days)
     {
-        
+
         $.ajax({
             url: '{{ url("hr/timeattendance/split-leave-days") }}',
             type: 'post',
@@ -380,7 +405,7 @@ $(document).ready(function()
             }
         }
         return 'success';
-        
+
     }
 
     $(document).on('click', '#day-group', function(){
@@ -389,7 +414,7 @@ $(document).ready(function()
         $('#selLeaveDays').html($('.leave-date-item:checked').length)
 
     })
-        
+
     $(document).on('change','#leave_from,#leave_to', function(){
         var leave_from = sel_from.val(),
             leave_to = sel_to.val(),
@@ -446,7 +471,7 @@ $(document).ready(function()
                 {}
             });
         }
-    });  
+    });
 
 });
 
@@ -499,8 +524,11 @@ $(document).on("click", "#leave-list", function(e) {
     $("#content-result-common").html(loaderContent);
     leaveList();
 });
+$(document).on('click', '.leave-manual', function() {
+    $('#right_modal_item_leave').modal('show');
+    $('#modal-title-right-leave').html();
+});
 </script>
 
 @endpush
 @endsection
-                    

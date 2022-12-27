@@ -282,17 +282,6 @@
 
                                           </div>
 
-                                        <div class="form-group has-float-label select-search-group">
-                                        
-                                            {{ Form::select('clr_id[]', $colors, $color,[
-                                                'placeholder' => 'Please Select Color',
-                                                'id' => 'clr_id',
-                                                'class' => 'form-control col-xs-12 ','multiple'
-                                            ]) }}
-                                            <label for="clr_id">Style Color</label>
-
-                                        </div>
-
                                         {{-- <div class="form-group">
                                             <button class="btn btn-success" type="submit">
                                                 Save &nbsp;

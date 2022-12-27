@@ -43,7 +43,6 @@ class SupplierController extends Controller
 
         $itemList = DB::table("mr_material_category")
                 ->get();
-
     	return view('merch.setup.supplier', compact('countryList','itemList','unit_id'));
     }
 
@@ -727,11 +726,13 @@ class SupplierController extends Controller
         $data['add'] = false;
         $data['edit'] = false;
         $data['view'] = false;
+        $data['status_edit'] = false;
         if(auth()->user()->hasRole('Super Admin'))
         {
             $data['add'] = true;
             $data['edit'] = true;
             $data['view'] = true;
+            $data['status_edit'] = true;
         }
         if(auth()->user()->canany(['Supplier Add']))
         {
@@ -745,6 +746,7 @@ class SupplierController extends Controller
         {
             $data['view'] = true;
         }
+      
         return view('merch.setup.supplier', compact('data'));
     }
 
@@ -1010,7 +1012,7 @@ class SupplierController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+       
         return response()->json($data);
         
     }

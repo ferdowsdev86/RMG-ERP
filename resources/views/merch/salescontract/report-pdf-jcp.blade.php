@@ -94,13 +94,13 @@
                         <p style="font-size: 8px;"><b>Amendment #</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size: 8px;"><b></b></p>
+                     <p style="font-size: 8px;"><b>{{$sales->amndment_no}}</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                         <p style="font-size: 8px;">Date:</p>
                      </td>
                      <td class="text-right" style="height: 9px !important;">
-                        <p style="font-size:8px;"><b></b>
+                        <p style="font-size:8px;"><b>{{$sales->amndment_date !=null ? date('d-M-Y',strtotime($sales->amndment_date)):'' }}</b>
                      </td>
                   </tr>
 
@@ -196,15 +196,15 @@
                 
                     @foreach ($sales_order as $item)
                     <tr>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_code']}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_no']}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_no']}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_description'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_garment_description'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_qty'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black; width:5%;">PCS</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">SEA</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['order_delivery_date']))}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['order_exfactory_date']))}}</td>
                       
                     </tr>
                     @endforeach

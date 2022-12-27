@@ -31791,19 +31791,18 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         } else {
           flag = true;
         }
-      }
+      } // if (this.fields.report_type === "budgeting_and_forcasting") {
+      //     if (!this.fields.from_month_year) {
+      //         flag = false;
+      //         $.notify("From Date Field Is Required!", "error");
+      //     } else if (!this.fields.to_month_year) {
+      //         flag = false;
+      //         $.notify("To Date Field Is Required!", "error");
+      //     } else {
+      //         flag = true;
+      //     }
+      // }
 
-      if (this.fields.report_type === "budgeting_and_forcasting") {
-        if (!this.fields.from_month_year) {
-          flag = false;
-          $.notify("From Month Field Is Required!", "error");
-        } else if (!this.fields.to_month_year) {
-          flag = false;
-          $.notify("To Month Field Is Required!", "error");
-        } else {
-          flag = true;
-        }
-      }
 
       if (this.fields.report_type === "certificate_of_origin" || this.fields.report_type === "chiles_certificate_of_origin" || this.fields.report_type === "GSP" || this.fields.report_type === "manufacturers_decleration" || this.fields.report_type === "B255E" || this.fields.report_type === "ldc") {
         if (!this.fields.export_master_id) {
@@ -32296,6 +32295,19 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       }
     },
+    setFromMonthDate: function setFromMonthDate() {
+      if (this.fields.from_month_year) {
+        this.fields.to_month_year = this.fields.from_month_year;
+      }
+    },
+    setToMonthDate: function setToMonthDate() {
+      if (this.fields.from_month_year && this.fields.to_month_year) {
+        if (Date.parse(this.fields.to_month_year) < Date.parse(this.fields.from_month_year)) {
+          $.notify("To month must be greater than or equal from month", "error");
+          this.setFromMonthDate();
+        }
+      }
+    },
     formatDate: function formatDate(input) {
       var datePart = input.match(/\d+/g),
           year = datePart[0],
@@ -32386,8 +32398,13 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
       this.fields.report_type = this.attributes.input.report_type;
-      this.reportChange(); // this.filter();
+      this.reportChange();
+
+      if (this.fields.report_type === 'budgeting_and_forcasting') {
+        this.filter();
+      } // this.filter();
       // console.log(this.fields);
+
     } else {
       this.fields.report_type = this.getType[0]["value"];
       this.reportChange();
@@ -156989,7 +157006,7 @@ var render = function render() {
     }],
     staticClass: "report_date datepicker form-control",
     attrs: {
-      type: "month",
+      type: "date",
       id: "from_month_year",
       autocomplete: "off"
     },
@@ -156997,17 +157014,18 @@ var render = function render() {
       value: _vm.fields.from_month_year
     },
     on: {
-      input: [function ($event) {
+      change: _vm.setFromMonthDate,
+      input: function input($event) {
         if ($event.target.composing) return;
 
         _vm.$set(_vm.fields, "from_month_year", $event.target.value);
-      }, _vm.setFromMonthYear]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "from_month_year"
     }
-  }, [_vm._v("From Month")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("From Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -157020,7 +157038,7 @@ var render = function render() {
     }],
     staticClass: "report_date datepicker form-control",
     attrs: {
-      type: "month",
+      type: "date",
       id: "to_month_year",
       autocomplete: "off"
     },
@@ -157028,17 +157046,18 @@ var render = function render() {
       value: _vm.fields.to_month_year
     },
     on: {
-      input: [function ($event) {
+      change: _vm.setToMonthDate,
+      input: function input($event) {
         if ($event.target.composing) return;
 
         _vm.$set(_vm.fields, "to_month_year", $event.target.value);
-      }, _vm.setToMonthYear]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "to_month_year"
     }
-  }, [_vm._v("To Month")])])])]) : _vm._e(), _vm._v(" "), _vm.columnSection ? _c("div", {
+  }, [_vm._v("To Date")])])])]) : _vm._e(), _vm._v(" "), _vm.columnSection ? _c("div", {
     staticClass: "column_section"
   }, [_c("hr", {
     staticClass: "mt-2"

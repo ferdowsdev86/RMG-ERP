@@ -550,28 +550,28 @@
                                 <div class="col">
                                     <div class="form-group has-float-label has-required">
                                         <input
-                                            type="month"
-                                            v-model="fields.from_month_year" @input="setFromMonthYear"
+                                            type="date"
+                                            v-model="fields.from_month_year" @change="setFromMonthDate"
                                             class="report_date datepicker form-control"
                                             id="from_month_year"
                                             autocomplete="off"
                                         />
                                         <label for="from_month_year"
-                                            >From Month</label
+                                            >From Date</label
                                         >
                                     </div>
                                 </div>
                                 <div class="col">
                                     <div class="form-group has-float-label has-required">
                                         <input
-                                            type="month"
-                                            v-model="fields.to_month_year" @input="setToMonthYear"
+                                            type="date"
+                                            v-model="fields.to_month_year" @change="setToMonthDate"
                                             class="report_date datepicker form-control"
                                             id="to_month_year"
                                             autocomplete="off"
                                         />
                                         <label for="to_month_year"
-                                            >To Month</label
+                                            >To Date</label
                                         >
                                     </div>
                                 </div>
@@ -988,17 +988,17 @@ export default {
                     flag = true;
                 }
             }
-            if (this.fields.report_type === "budgeting_and_forcasting") {
-                if (!this.fields.from_month_year) {
-                    flag = false;
-                    $.notify("From Month Field Is Required!", "error");
-                } else if (!this.fields.to_month_year) {
-                    flag = false;
-                    $.notify("To Month Field Is Required!", "error");
-                } else {
-                    flag = true;
-                }
-            }
+            // if (this.fields.report_type === "budgeting_and_forcasting") {
+            //     if (!this.fields.from_month_year) {
+            //         flag = false;
+            //         $.notify("From Date Field Is Required!", "error");
+            //     } else if (!this.fields.to_month_year) {
+            //         flag = false;
+            //         $.notify("To Date Field Is Required!", "error");
+            //     } else {
+            //         flag = true;
+            //     }
+            // }
             if (
                 this.fields.report_type === "certificate_of_origin" ||
                 this.fields.report_type === "chiles_certificate_of_origin" ||
@@ -1327,6 +1327,25 @@ export default {
                 }
             }
         },
+        setFromMonthDate() {
+            if (this.fields.from_month_year) {
+                this.fields.to_month_year = this.fields.from_month_year;
+            }
+        },
+        setToMonthDate() {
+            if (this.fields.from_month_year && this.fields.to_month_year) {
+                if (
+                    Date.parse(this.fields.to_month_year) <
+                    Date.parse(this.fields.from_month_year)
+                ) {
+                    $.notify(
+                        "To month must be greater than or equal from month",
+                        "error"
+                    );
+                    this.setFromMonthDate();
+                }
+            }
+        },
         formatDate(input) {
             var datePart = input.match(/\d+/g),
                 year = datePart[0], // get only two digits
@@ -1440,6 +1459,9 @@ export default {
         ) {
             this.fields.report_type = this.attributes.input.report_type;
             this.reportChange();
+            if(this.fields.report_type === 'budgeting_and_forcasting'){
+                this.filter();
+            }
             // this.filter();
             // console.log(this.fields);
         } else {

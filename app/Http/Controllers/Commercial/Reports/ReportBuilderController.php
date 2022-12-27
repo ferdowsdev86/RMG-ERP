@@ -1168,12 +1168,12 @@ class ReportBuilderController extends Controller
     public function budgeting_and_forcasting($input)
     {
 
-        $start = $input['from_month_year'].'-01';
-        $end   = $input['to_month_year'].'-01';
-        $date = new DateTime($end);
-        $date->modify('last day of this month');
-        $end = $date->format('Y-m-d');
-
+        $start = isset($input['from_month_year']) ? $input['from_month_year'] : date('Y-m-d');
+        $end   = isset($input['to_month_year']) ? $input['to_month_year'] : date("Y-m-d", strtotime("+4 month", strtotime($start)));
+        // $date = new DateTime($end);
+        // $date->modify('last day of this month');
+        // $end = $date->format('Y-m-d');
+  
         $payable_amount = DB::connection('oracle')->select(
             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
@@ -1200,9 +1200,10 @@ class ReportBuilderController extends Controller
 
         $erp_orders = DB::table('mr_order_entry')
         ->select('order_qty','order_id','order_delivery_date as ex_factory_date','mr_style_stl_id as stl_id','order_code as order_no')
+        ->where('order_qty','>',0)
         ->whereBetween('order_delivery_date',[$start,$end])
         ->get();
-
+        // dd(collect($erp_orders)->sum('order_qty'),collect($erp_orders)->count(),$start,$end);
         // $erppoList = DB::table('mr_purchase_order as a')
         //     ->select('a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty',
         //     'a.po_ex_fty', 'c.clr_name','cnt.cnt_name as country',)
@@ -1216,10 +1217,12 @@ class ReportBuilderController extends Controller
         $oracle_orders = DB::connection('oracle')->table('MBM_ORDER')
         ->select('qty as order_qty','mbm_order as order_no',
         DB::raw("to_char(gdd,'yyyy-mm-dd') as ex_factory_date"),DB::raw('null as order_id'),DB::raw('null as stl_id'))
+        ->where('qty','>',0)
         ->whereNull('erp_id')->whereBetween('gdd',[$start,$end])
         ->get();
 
         $mbmOrders = collect($erp_orders)->merge($oracle_orders);
+        // dd($mbmOrders);
         $orderStlId = collect($erp_orders)->pluck('stl_id', 'order_id')->filter()->toArray();
         $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
             ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
@@ -1264,15 +1267,24 @@ class ReportBuilderController extends Controller
 
             $from_date  = $start;
             // $from_date  = date('Y').'-'.date('m',strtotime($start)).'-01';
-            $toDate = new DateTime($from_date);
-            $toDate->modify('last day of this month');
-            $to_date = $toDate->format('Y-m-d');
 
-            // if($start == '2023-04-01')
+
+            if(date('Y-m',strtotime($from_date)) == date('Y-m',strtotime($end)))
+            {
+                $to_date = $end;
+            }else{
+                $toDate = new DateTime($from_date);
+                $toDate->modify('last day of this month');
+                $to_date = $toDate->format('Y-m-d');
+            }
+            // if($from_date == '2023-01-01')
             // {
-            //     dd($from_date,$to_date,collect($receivable_amount)->whereBetween('expected_estimate_date',[$from_date,$to_date]));
+            //     dd($from_date,$to_date,collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('order_qty'));
             // }
-
+            // if($from_date == '2023-04-01')
+            // {
+            //     dd($from_date,$to_date,collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('order_qty'));
+            // }
 
             $planed_exp_qty = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('order_qty') : 0;
             $fob_value = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('total_fob') : 0;
@@ -1298,7 +1310,10 @@ class ReportBuilderController extends Controller
             $current_balance = 0;
             $data[date('M-y',strtotime($start))]['current_balance']  = number_format($current_balance,2,'.',',');
             $opening_dad_balance = $current_balance;
-            $start = date("Y-m-d", strtotime("+1 month", strtotime($start)));;
+            $startDate = date("Y-m-d", strtotime("+1 month", strtotime($start)));
+            $start_Date = new DateTime($startDate);
+            $start_Date->modify('first day of this month');
+            $start = $start_Date->format('Y-m-d');
             // dd($start);
         }
 

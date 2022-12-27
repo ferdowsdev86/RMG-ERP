@@ -828,12 +828,18 @@ class StyleService
                             WHEN b.b_shortname = 'G-STAR' THEN 'GST'
                             WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
                             WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
-                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM','u.wash_cm as WSH')
+                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.cm as CM')
                 ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
                 ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
-                ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
+                ->leftjoin('mr_stl_bom_other_costing as u','u.mr_style_stl_id', '=','a.stl_id')
                 ->where('a.stl_id', $stlId)
                 ->first();
+
+            $style->WSH = DB::table('mr_style_operation_n_cost')
+                ->where('mr_style_stl_id', $stlId)
+                ->where('mr_operation_opr_id', 9)
+                ->pluck('unit_price')
+                ->first()??0;
             // $style->INPUTDT = date('Y-m-d', strtotime($style->INPUTDT));
             $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
             // dd($style);

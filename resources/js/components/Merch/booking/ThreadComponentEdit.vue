@@ -464,8 +464,8 @@ export default {
                         if(parseFloat(t.unit_consumption) > 0 && s.shade_id){
                             let qty = d.qty > 0 ? d.qty : 0;
                             let len = parseInt(t.length);
-                            let bk_qty = Math.round((d.qty * t.unit_consumption) / len);
-                            t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                            let bk_qty = ((d.qty * t.unit_consumption) / len);
+                            t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                             t.booking_price = t.length > 0 ? ((t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
                             t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
                             // if(parseFloat(t.price) > 0)
@@ -504,8 +504,8 @@ export default {
             }else{
                 let len = parseInt(t.length);
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-                let bk_qty = Math.round((qty * cons) / len);
-                t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                let bk_qty = ((qty * cons) / len);
+                t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
                 t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2);
                 // console.log(t);
@@ -524,8 +524,8 @@ export default {
                 let cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
                 if(!t.req_qty)
                 {
-                    let bk_qty = Math.round((qty * cons) / len);
-                    t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                    let bk_qty = ((qty * cons) / len);
+                    t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 }
 
                 // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
@@ -767,8 +767,8 @@ export default {
                                     tex.brand = first_po_shade_tex.brand;
                                     tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
                                     let len = parseInt(tex.length);
-                                    let bk_qty = len > 0 ? Math.round((po.qty * tex.unit_consumption) / len) : 0;
-                                    tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                    let bk_qty = len > 0 ? ((po.qty * tex.unit_consumption) / len) : 0;
+                                    tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                     tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                                 }
                             });
@@ -803,8 +803,8 @@ export default {
                                 tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
                                 tex.brand = parseInt(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand);
                                 let len = parseInt(tex.length);
-                                let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
-                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                let bk_qty = len > 0 ? ((d.qty * tex.unit_consumption) / len) : 0;
+                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                 tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                             }else{
                                 tex.unit_consumption = 0;
@@ -861,8 +861,8 @@ export default {
                                 tex.unit_consumption = parseFloat(texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].unit_consumption);
                                 tex.brand = texes.filter((t) => parseInt(t.tex_id) == parseInt(tex.id))[0].brand;
                                 let len = parseInt(tex.length);
-                                let bk_qty = len > 0 ? Math.round((d.qty * tex.unit_consumption) / len) : 0;
-                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                                let bk_qty = len > 0 ? ((d.qty * tex.unit_consumption) / len) : 0;
+                                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                                 tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                             }else{
                                 tex.unit_consumption = 0;

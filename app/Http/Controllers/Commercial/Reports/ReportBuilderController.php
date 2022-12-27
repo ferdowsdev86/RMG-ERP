@@ -1173,7 +1173,10 @@ class ReportBuilderController extends Controller
         // $date = new DateTime($end);
         // $date->modify('last day of this month');
         // $end = $date->format('Y-m-d');
-  
+
+        $fromSearchDate = $start;
+        $toSearchDate = $end;
+
         $payable_amount = DB::connection('oracle')->select(
             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
@@ -1324,8 +1327,8 @@ class ReportBuilderController extends Controller
         $report->total_expected_receive_amount = number_format($total_expected_receive_amount,2,'.',',');
         $report->total_btb_payable_amount = number_format($total_btb_payable_amount,2,'.',',');
         $report->total_expense_amount = number_format($total_expense_amount,2,'.',',');
-        $report->start_month = date('M-Y',strtotime($input['from_month_year'].'-01'));
-        $report->end_month = date('M-Y',strtotime($end));
+        $report->start_month = date('d-M-Y',strtotime($fromSearchDate));
+        $report->end_month = date('d-M-Y',strtotime($toSearchDate));
         return $report;
 
     }

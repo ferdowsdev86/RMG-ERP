@@ -25,7 +25,7 @@
         margin-right: 5px;
     }
 
-				
+
 </style>
 @endpush
 @section('main-content')
@@ -37,7 +37,7 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Merchandising</a>
                 </li>
-                
+
                 <li class="active">Sales Contract Amend</li>
                 <li class="top-nav-btn">
                   {{-- <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Active Amendment PDF Report" onClick="download_report()"><i class="las la-file-pdf"></i></a> --}}
@@ -56,7 +56,7 @@
                 <h1>Commercial <small><i class="ace-icon fa fa-angle-double-right"></i> Sales Contract Update  </small></h1>
             </div> --}}
 
-            
+
 
             <div class="panel-body">
 
@@ -64,10 +64,10 @@
                 <form class="form-horizontal" role="form" method="post" action=" {{ url('merch/sales_contract/amendment') }}" enctype="multipart/form-data">
                   @csrf
                     <div class="row">
-                                
-    
+
+
                                   <div class="col-md-4 ">
-    
+
                                       <div class="form-group has-float-label select-search-group has-required">
                                               {{ Form::select('buyer', $buyer, $sales->mr_buyer_b_id, ['placeholder'=>'Select Buyer','id'=> 'buyer','class'=> 'form-control col-xs-10', 'disabled' => true]) }}
                                             <label for="product" >Buyer </label>
@@ -80,11 +80,11 @@
                                       </div>
                                       <div class="form-group has-float-label select-search-group has-required">
                                           <label class="col-sm-6 control-label no-padding-right" for="contract_no" >Contract Source:<span style="color: red">&#42;</span></label>
-                                          
+
                                           {{ Form::select('contract_no', array('In House'=>'In House', 'Buyer'=>'Buyer'), $sales->contract_no_by, ['placeholder'=>'Select','id'=>'c_number_by','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
-    
+
                                           <label for="contract_no" >Contract Source: </label>
-    
+
                                       </div>
 
                                         <div class="row" id="lev_info"></div>
@@ -95,10 +95,10 @@
                                         <button type="submit" class="btn btn-sm btn-success"  style="width:49%;border-radius: 5px;">Submit</button>
 
                                       </div>
-    
+
                                   </div>
                                   <div class="col-md-4">
-    
+
                                       <div class="form-group has-float-label has-required">
                                           <input type="text" name="exlc_contract_no"  value="{{$sales->lc_contract_no}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
                                           <label for="exlc_contract_no" > Export LC / Contract No. </label>
@@ -112,7 +112,7 @@
                                             <input type="text" name="total_contract_value" id="total_contract_value"  placeholder="Enter" class="contract_value form-control" value="{{$total_value}}"  data-validation ="required" readonly/>
                                             <label for="total_contract_value" > Contract Value: </label>
                                       </div>
-    
+
                                       {{-- <div class="form-group has-float-label has-required">
                                           <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y',strtotime($sales->contract_issue_date))}}" readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
@@ -121,7 +121,7 @@
                                           <input type="date" name="elc_amend_date" id="elc_amend_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y')}}" />
                                           <label for="elc_amend_date" > Contract Amend Date: </label>
                                       </div>
-                                      
+
                                   </div>
                                   <div class="col-md-4 ">
 
@@ -130,7 +130,7 @@
                                         <div class="form-group ">
                                           <?php  $lc=$sales->lc_contract_type;?>
                                             <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="cmpc" >Export Type: </label>
-      
+
                                             <div class="col-sm-6">
                                               <input type="radio" class="form-check-input" id="lctype" name="lctype" value="ELC" <?php if($lc=='ELC'){ echo "checked=checked";}?> > ELC <br/>
                                               <input type="radio" class="form-check-input" id="lctype" name="lctype" value="Contract" <?php if($lc=='Contract'){ echo "checked=checked";}?> > Contract
@@ -139,15 +139,15 @@
                                       </div>
                                       <div class="col">
                                         <div class="form-group ">
-                                       
+
                                           <label class="form-check-label col-sm-6 control-label no-padding-right pl-0" for="is_amend" >Amendment: </label>
-    
+
                                           <div class="col-sm-6">
                                             <input type="checkbox" name="is_amend" class="form-check-input is_amend" value="1" id="is_amend">
                                             <input type="hidden" name="amendment_id" value="0" id="amendment_id" >
                                             <input type="hidden" name="sales_contract_id" value="{{$contract_id}}" id="sales_contract_id" >
                                             <input type="hidden" name="last_amend_lock_status" value="{{$last_amend_lock_status}}" id="last_amend_lock_status" >
-                                            
+
                                         </div>
                                       </div>
                                       </div>
@@ -166,14 +166,14 @@
                                               style="display: none; font-size: 14px;">You
                                               can only upload <strong>docx, doc, pdf, jpeg, jpg or png</strong> type file(
                                               <1 MB).</span>
-      
+
                                       </div>
                                       </div>
                                     </div>
-                                    
+
                                     <div class="row">
                                       <div class="col">
-                                       
+
                                         <table class="table table-borderless">
                                           <tbody>
                                             <tr>
@@ -190,12 +190,12 @@
                                                     case 'csv':
                                                   $fileClass =  'fa fa-file-excel-o text-success fa-2x';
                                                     break;
-                                                    
+
                                                   default:
                                                   $fileClass =  'fa fa-file-image-o fa-2x';
                                                   }
                                               @endphp
-                                              
+
                                               <td class="">
                                                 <a href="{{ asset($fName['url']) }}" target="blank" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="{{$fName['name']}}">
                                                   <i class="{{$fileClass}}"></i>
@@ -203,21 +203,21 @@
                                                 <a style="vertical-align:17px !important; border:1px solid red; border-radius:25px !important; background: red !important; color:#fff !important" type="button" onclick="deleteFile({{$fName['id']}})"  class="fa fa-times">
                                                 </a>
                                               </td>
-                                                
+
                                               @endforeach
                                             </tr>
-                                            
+
                                           </tbody>
                                         </table>
-                                        
+
                                       </div>
                                     </div>
 
-                                    
-    
-                                      
-                                      
-                                      
+
+
+
+
+
                                   </div>
                           </div>
                           <br>
@@ -226,7 +226,7 @@
                               <table class="table table-bordered">
                                 <thead id="table_head" ></thead>
                                 <tbody id="order_list_des"></tbody>
-                                <tfoot id="table_foot"></tfoot>
+                                <div id="table_foot"></div>
 
                               </table>
                             </div>
@@ -238,9 +238,9 @@
                           @endphp
                           <div class="row">
                             <div class="col-md-12 form-horizontal">
-                              
+
                               <div class="p-3">
-  						
+
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
                                     @foreach ($amendValue as $key => $info)
                                     <li class="nav-item" >
@@ -256,11 +256,11 @@
                                 $amendDataValue = array_values($amendData->toArray());
                               @endphp
                                 <div class="tabbable">
-                                  
+
                                   <div class="tab-content no-border" >
-                                    
+
                                     @foreach ($amendDataValue as $key1 => $order)
-                                   
+
                                       <div id="tab_{{$order['amend_no']}}" class="tab-pane{{ $key1 == array_key_last($amendDataValue) ? ' in active' : '' }}">
                                         <div class="col-sm-12 table-responsive p-0">
                                           <table class="table table-bordered table-striped">
@@ -297,13 +297,13 @@
                                                           <td class="text-center" width="15%">{{$data->order_qty??0}}</td>
                                                           <td class="text-center" width="15%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                                         </tr>
-                    
+
                                                         <?php $amend_qty+=$data->order_qty;
                                                               $amend_order_val+=$order_value; ?>
                                                       @endforeach
                                                   </tbody>
-                                              
-              
+
+
                                                   <tfoot>
                                                     @if ($sales['mr_buyer_b_id'] == 68)
                                                       <th width="20%" class="text-right" colspan="6" ><b>Total :</b></th>
@@ -314,10 +314,10 @@
                                                       <th class="text-center" >{{$amend_qty}}</th>
                                                       <th class="text-center" width="20%">{{$amend_order_val}}</th>
                                                     @endif
-                                                      
-                                                  
+
+
                                                   </tfoot>
-                                              
+
                                           </table>
                                         </div>
                                     </div>
@@ -334,16 +334,16 @@
                                 <button class="btn btn-sm btn-success" type="submit">
                                     <i class="ace-icon fa fa-check bigger-110"></i> Submit
                                 </button>
-  
-                                
+
+
                             </div>
                         </div> --}}
             </form>
             </div>
 
-            
 
-            
+
+
 
           </div>
                 <!-- PAGE CONTENT ENDS -->
@@ -361,20 +361,20 @@
                 </a>
                 <div>
                   <input id="orderSearch" type="text" class="text form-control" placeholder="Search..">
- 
+
               </div>
               <div>
                 <button type="button" id="modal_data" class="btn btn-primary btn-sm">Done</button>
                   <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Cancel</button>
               </div>
-                
-                
+
+
             </div>
             <div class="modal-body">
-              
+
                 <div class="modal-content-result" id="content-result"></div>
 
-                
+
 
             </div>
 
@@ -385,7 +385,7 @@
 
 
 <div class="modal right fade" id="right_modal_lg-group" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg-group">
-  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+  <div class="modal-dialog modal-lg right-modal-width" role="document" >
     <div class="modal-content">
       <div class="modal-header">
         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
@@ -416,7 +416,7 @@
         <div class="form-group has-float-label select-search-group">
             <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
         </div>
-        
+
         --}}
 
         <div class="form-group has-float-label select-search-group fif-width">
@@ -434,26 +434,26 @@
       <div class="form-group has-float-label select-search-group">
           <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
       </div>
-      
+
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
         <div class="modal-content-result content-result" id="body_result_section">
-            
+
         </div>
       </div>
       <div class="modal-footer">
         <div class="inner_buttons">
-          
-          
+
+
 
           <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0">
            <i class="las la-check"></i> Done
           </button>
           <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
-         
+
         </div>
       </div>
     </div>
@@ -475,7 +475,7 @@ function deleteFile(id) {
 					type: 'get',
 					success: function(response)
 					{
-						
+
 						if(response.type === 'success'){
 							$.notify(response.message, response.type);
 							window.location.reload();
@@ -496,7 +496,7 @@ function deleteFile(id) {
 
 // function check_all() {
 //         if($('#select_all:checked').length == 1){
-//             $('.select_data').prop('checked',true); 
+//             $('.select_data').prop('checked',true);
 //         }else{
 //             $('.select_data').prop('checked',false);
 //         }
@@ -550,7 +550,7 @@ function check_all() {
             var brand = $.trim($('#brandSearch').val().toLowerCase());
             var season = $.trim($('#seasonSearch').val().toLowerCase());
             var delivery = $.trim($('#deliverySearch').val().toLowerCase());
-            
+
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
                 $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1);
@@ -566,7 +566,7 @@ function check_all() {
                 //     }
                 // }
                 if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1) {
-                
+
                     $(this).attr('class','add');
                     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
                     var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
@@ -576,10 +576,10 @@ function check_all() {
                         $('#checkAll').prop('checked', false);
                     }
                 }
-                
+
             });
         });
-    
+
     // console.log($('#pills-tab li.active').data('amend_id'));
 
     var amendment_id = $('#pills-tab li a.active').data('amend_id');
@@ -588,7 +588,7 @@ function check_all() {
     $("#amendment_id").val(amendment_id);
     $("#elc_amend_date").val(amendment_date);
 
-    
+
     $(".amend-active-tav").on("click", function(e){
       amendment_id = $(this).data('amend_id');
       amendment_date = $(this).data('amend_date');
@@ -598,7 +598,7 @@ function check_all() {
     });
 
     $(':radio:not(:checked)').attr('disabled', true);
-    
+
     var is_amend = 0;
     $("#is_amend").on("click", function(e){
         if($('#is_amend').prop('checked')) {
@@ -617,10 +617,10 @@ function check_all() {
                                             <label for="common_additional_cost" > Additional Cost: </label>\
                                         </div>\
                                     </div>';
-            
+
             $("#lev_info").html(lev_info);
           }
-          
+
       } else {
         $("#lev_info").html('');
         is_amend = 0;
@@ -668,7 +668,7 @@ function check_all() {
                     alert("Destination / Additional Cost Empty!");
                     e.stopPropagation();
                 }
-                
+
             }else{
                 var common_destination = '';
                 var common_cost = 0;
@@ -751,11 +751,11 @@ function check_all() {
           }
         }
 
-            
+
     });
 
     $("#generateFilter").on("click", function(e){
-      
+
         var b_id = $('#buyer').val();
         var to_date = $('#toDeliverySearch').val();
         var from_date = $('#fromDeliverySearch').val();
@@ -807,13 +807,13 @@ function check_all() {
             $.notify('To date or From date empty', 'error');
         }
 
-          
+
       });
 
 
 
 
-    
+
  /*
   * SHOW DATA AFTER MODAL HIDE
   * -----------------------
@@ -829,7 +829,7 @@ function check_all() {
         var contractText   = $("#c_number_by option:selected").html();
 
         if(b_id == 68){
-          
+
                 table_head='<tr>\
                       <th class="text-center" width="10%">Order Number</th>\
                       <th class="text-center" width="20%">Style No</th>\
@@ -849,7 +849,7 @@ function check_all() {
                             <th width="20%">\
                               <input type="text" name="total_amend_value" readonly="readonly" id="total_value" style="padding:0 !important; width: 100% !important;">\
                             </th>';
-                
+
             }else{
               var common_destination= '';
                 var common_additional_cost= 0;
@@ -907,8 +907,8 @@ function check_all() {
                 order_num++;
                 var id= $(this).val();
                 if(b_id == 68){
-                    if($('#is_amend').prop('checked')){                  
-                    
+                    if($('#is_amend').prop('checked')){
+
                     var item_name= $(this).next().text();
                     var qty= $(this).next().next('.qty').val();
                     var destination = $("#common_destination").val();
@@ -919,16 +919,16 @@ function check_all() {
                     var order_code= $(this).next().next().next().next().next().next('.ord_code').val();
                     var style_id= $(this).next().next().next().next().next().next().next('.ord_style_id').val();
                     var style_gmt_desc= $(this).next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
-                   
+
                     var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
                   }else{
-                    var common_destination = $(this).next().next().next('.destination').val(); 
-                    var common_additional_cost = $(this).next().next().next().next('.additional_cost').val(); 
+                    var common_destination = $(this).next().next().next('.destination').val();
+                    var common_additional_cost = $(this).next().next().next().next('.additional_cost').val();
 
-                    
+
                     var item_name= $(this).next().text();
                     var destination = common_destination;
                     var fob= $(this).next().next().next().next().next('.fob').val();
@@ -936,13 +936,13 @@ function check_all() {
                     var qty= $(this).next().next('.qty').val();
                     var order_del_date= $(this).next().next().next().next().next().next('.ord_del_date').val();
                     var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
-                    
+
                     var style= $(this).next().next().next().next().next().next().next().next('.ord_style').val();
 
                     var order_code= $(this).next().next().next().next().next().next().next().next().next('.ord_code').val();
                     var style_id= $(this).next().next().next().next().next().next().next().next().next().next('.ord_style_id').val();
                     var style_gmt_desc= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
-                   
+
                     var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
@@ -963,15 +963,15 @@ function check_all() {
                     var order_code= $(this).next().next().next().next().next().next('.ord_code').val();
                     var style_id= $(this).next().next().next().next().next().next().next('.ord_style_id').val();
                     var style_gmt_desc= $(this).next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
-                   
+
                     var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
-                    
+
                   }else{
 
-                    var common_additional_cost = 0; 
+                    var common_additional_cost = 0;
                     var item_name= $(this).next().text();
                     var fob= $(this).next().next().next().next().next('.fob').val();
                     var rfid= common_additional_cost;
@@ -984,18 +984,18 @@ function check_all() {
                     var order_code= $(this).next().next().next().next().next().next().next().next().next('.ord_code').val();
                     var style_id= $(this).next().next().next().next().next().next().next().next().next().next('.ord_style_id').val();
                     var style_gmt_desc= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_style_gmt_desc').val();
-                   
+
                     var ord_fabric_sup_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_id').val();
                     var ord_fabric_sup_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_sup_name').val();
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
 
                   }
-                  
+
 
                 }
-                
-                
+
+
                 var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
 
                 console.log('sales_order_id:'+sales_order_id);
@@ -1023,7 +1023,7 @@ function check_all() {
                   if(b_id == 68){
 
                       if($('#is_amend').prop('checked')){
-                        
+
                         data+='<tr>\
                             <td class="text-center" width="10%">\
                                 <input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
@@ -1112,7 +1112,7 @@ function check_all() {
             }
           });
 
-          
+
         // Set Values
         $("#order_list_des").html(data);
         $("#total_qty").val(sum_qty);
@@ -1331,7 +1331,7 @@ function download_report()
   //       url : "{{ url('merch/sales_contract/amendment_report_pdf_download') }}/"+sales_id+'/'+amendment_id,
   //       type: 'get',
   //       success: function(data)
-  //       {   
+  //       {
   //           $.notify(data.message,data.type);
   //       }
   //   });

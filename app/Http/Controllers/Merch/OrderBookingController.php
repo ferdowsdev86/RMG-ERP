@@ -1784,11 +1784,11 @@ class OrderBookingController extends Controller
                                                     $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
                                                     $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
-                                                    if($bk_qty == 0)
+                                                    if($bk_qty <= 0)
                                                     {
                                                         $t_e_x->req_qty = 0;
                                                     }else{
-                                                        if($bk_qty < 1)
+                                                        if($bk_qty > 0 && $bk_qty < 1)
                                                         {
                                                             $t_e_x->req_qty = 1;
                                                         }else{
@@ -1890,17 +1890,16 @@ class OrderBookingController extends Controller
                                                     $t_e_x->unit_consumption = $tex ? $tex->unit_consumption : 0;
                                                     $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
-                                                    if($bk_qty == 0)
+                                                    if($bk_qty <= 0)
                                                     {
                                                         $t_e_x->req_qty = 0;
                                                     }else{
-                                                        if($bk_qty < 1)
+                                                        if($bk_qty > 0 && $bk_qty < 1)
                                                         {
                                                             $t_e_x->req_qty = 1;
                                                         }else{
                                                             $t_e_x->req_qty =  round($bk_qty);
                                                         }
-
                                                     }
                                                     $t_e_x->total_value = number_format(($t_e_x->req_qty > 0 ? $t_e_x->req_qty : 0) * ($t_e_x->price > 0 ? $t_e_x->price : 0),2,'.','');
                                                     $s_Tex[] = $t_e_x;

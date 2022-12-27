@@ -1241,7 +1241,7 @@ class ReportBuilderController extends Controller
         $vsl_sail_done = DB::connection('oracle')->table('EXPORT as e')
             ->leftjoin('EXPORT01B as eb','e.invno','=','eb.invno')
             ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-            ->select('e.value','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+            ->select('e.invno','e.value','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
             DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
             DB::raw("SUBSTR(e.fno, 1, 1) AS unit"),'eb.mbm_order'
             )
@@ -1253,16 +1253,19 @@ class ReportBuilderController extends Controller
         $expected = DB::connection('oracle')->table('EXPORT as e')
             ->leftjoin('EXPORT01B as eb','e.invno','=','eb.invno')
             ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-            ->select('e.value','b.ageing',DB::raw("to_char(e.ex_fty + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+            ->select('e.invno','e.value','b.ageing',DB::raw("to_char(e.ex_fty + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
             DB::raw("to_char(e.ex_fty + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
             DB::raw("SUBSTR(e.fno, 1, 1) AS unit"),'eb.mbm_order'
             )
-            ->whereIn('eb.mbm_order',collect($erp_orders)->pluck('order_no'))
-            ->whereNotIn('e.invno',collect($vsl_sail_done)->pluck('invno'))
+            // ->whereIn('eb.mbm_order',collect($erp_orders)->pluck('order_no'))
+            // ->whereNotIn('e.invno',collect($vsl_sail_done)->pluck('invno'))
             ->where('e.value','>',0)
             ->whereNull('e.vsl_sail')
             ->whereRaw("to_char(e.ex_fty +7+ NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
             ->get();
+
+        $expected = collect($expected)->whereIn('mbm_order',collect($erp_orders)->pluck('order_no'));
+        $expected = collect($expected)->whereNotIn('invno',collect($vsl_sail_done)->pluck('invno'));
         // dd($expected);
         // $opening_dad_balance = DB::connection('oracle')->table('DAD')->where('tr_date','<',$start)->sum('amount');
         $opening_dad_balance = 0;

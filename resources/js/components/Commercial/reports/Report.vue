@@ -1137,7 +1137,7 @@
                         <div class="panel">
                             <div class="panel-body" id="report-section">
                                 <div class="headline">
-                                    <div class="row">
+                                    <div class="row" style="padding-top: 30px;">
                                         <div
                                             class="col-sm-3"
                                             style="width: 25%; float: left"
@@ -1178,7 +1178,7 @@
                                             >
                                                 {{ reportName }} Report
                                             </h4>
-                                            <p><b>Month:</b> {{resultData.start_month}} - {{resultData.end_month}}</p>
+                                            <p><b>Date:</b> {{resultData.start_month}} To {{resultData.end_month}}</p>
                                         </div>
                                         <div
                                             class="col-sm-3"

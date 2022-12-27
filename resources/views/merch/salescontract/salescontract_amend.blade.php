@@ -222,15 +222,16 @@
                           </div>
                           <br>
                           <div class="row">
+                            <div class="col-12">
+                               <div id="table_foot"></div>
+                            </div>
                             <div class="col-md-12 form-horizontal table-responsive">
-                              <table class="table table-bordered">
+                              <div class="table table-bordered">
                                 <div id="table_head" ></div>
                                 <div id="order_list_des"></div>
-                                <div id="table_foot"></div>
-
-                              </table>
+                              </div>
                             </div>
-                          </div>
+                          </div>
                           <br>
                           @php
                             $amendValue = array_values($amend->toArray());

@@ -224,8 +224,8 @@
                           <div class="row">
                             <div class="col-md-12 form-horizontal table-responsive">
                               <table class="table table-bordered">
-                                <thead id="table_head" ></thead>
-                                <tbody id="order_list_des"></tbody>
+                                <div id="table_head" ></div>
+                                <div id="order_list_des"></div>
                                 <div id="table_foot"></div>
 
                               </table>

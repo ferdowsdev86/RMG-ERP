@@ -486,16 +486,16 @@
                     itemSum.orderBom.total_pi_consumption = itemSum.total_pi_consum;
                     itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
                 }
-                if(parseFloat(itemSum.total_pi_consum) > parseFloat(req)){
-                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-                    this.comsumptionFlag = false;
-                    item.consumption_status = 'table-danger';
-                }else{
-                    this.comsumptionFlag = true;
-                    $.each(items, function(index, val){
-                        val.consumption_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_pi_consum) > parseFloat(req)){
+                //     $.notify("The PI consumption can't exceed the booking consumption!", 'error');
+                //     this.comsumptionFlag = false;
+                //     item.consumption_status = 'table-danger';
+                // }else{
+                //     this.comsumptionFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.consumption_status = 'table-warning';
+                //     });
+                // }
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_pi_price = parseFloat(totalPrice/items.length).toFixed(4);
                     itemSum.orderBom.pi_unit_price = itemSum.total_pi_price;
@@ -539,16 +539,16 @@
                     // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
 
                 }
-                if(parseFloat(itemSum.total_pi_price) > parseFloat(req)){
-                    $.notify("The PI price can't exceed the booking price!", 'error');
-                    this.priceFlag = false;
-                    item.price_status = 'table-danger';
-                }else{
-                    this.priceFlag = true;
-                    $.each(items, function(index, val){
-                        val.price_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_pi_price) > parseFloat(req)){
+                //     $.notify("The PI price can't exceed the booking price!", 'error');
+                //     this.priceFlag = false;
+                //     item.price_status = 'table-danger';
+                // }else{
+                //     this.priceFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.price_status = 'table-warning';
+                //     });
+                // }
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/items.length).toFixed(4);
@@ -618,18 +618,18 @@
                     itemSum.orderBom.total_pi_consumption = itemSum.total_pi_consum;
                     itemSum.orderBom.total_booking_consumption = itemSum.total_book_consum;
                 }
-                if(parseFloat(itemSum.total_pi_consum) > parseFloat(req)){
-                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-                    this.comsumptionFlag = false;
-                    item.consumption_status = 'table-danger';
-                }else{
-                    this.comsumptionFlag = true;
-                    $.each(multiItems, function(i, mitem){
-                        $.each(mitem.poSize, function(index, val){
-                            val.consumption_status = 'table-warning';
-                        });
-                    });
-                }
+                // if(parseFloat(itemSum.total_pi_consum) > parseFloat(req)){
+                //     $.notify("The PI consumption can't exceed the booking consumption!", 'error');
+                //     this.comsumptionFlag = false;
+                //     item.consumption_status = 'table-danger';
+                // }else{
+                //     this.comsumptionFlag = true;
+                //     $.each(multiItems, function(i, mitem){
+                //         $.each(mitem.poSize, function(index, val){
+                //             val.consumption_status = 'table-warning';
+                //         });
+                //     });
+                // }
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_pi_price = parseFloat(totalPrice/itemCount).toFixed(4);
                     itemSum.orderBom.pi_unit_price = itemSum.total_pi_price;
@@ -677,16 +677,16 @@
                     // itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
 
                 }
-                if(parseFloat(itemSum.total_pi_price) > parseFloat(req)){
-                    $.notify("The PI price can't exceed the booking price!", 'error');
-                    this.priceFlag = false;
-                    item.price_status = 'table-danger';
-                }else{
-                    this.priceFlag = true;
-                    $.each(items, function(index, val){
-                        val.price_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_pi_price) > parseFloat(req)){
+                //     $.notify("The PI price can't exceed the booking price!", 'error');
+                //     this.priceFlag = false;
+                //     item.price_status = 'table-danger';
+                // }else{
+                //     this.priceFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.price_status = 'table-warning';
+                //     });
+                // }
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
@@ -701,10 +701,10 @@
             },
             changeMultiQty(key,multiItems, items, req, itemSum){
                 let item = items[key];
-                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
-                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.booking_max_qty;
-                }
+                // if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                //     $.notify("The PI qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.booking_max_qty;
+                // }
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 let bookingMaxQty = 0;
@@ -735,10 +735,10 @@
             },
             changeSinConsumption(item){
                 // console.log(item)
-                if(parseFloat(item.total_pi_consumption) > parseFloat(item.total_booking_consumption)){
-                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-                    item.total_pi_consumption = item.total_booking_consumption;
-                }
+                // if(parseFloat(item.total_pi_consumption) > parseFloat(item.total_booking_consumption)){
+                //     $.notify("The PI consumption can't exceed the booking consumption!", 'error');
+                //     item.total_pi_consumption = item.total_booking_consumption;
+                // }
                 item.booking_qty = parseFloat(item.total_pi_consumption*item.garments_qty).toFixed(4);
                 if(item.uom === 'Gross'){
                     item.booking_qty = parseFloat((item.total_pi_consumption*item.garments_qty)/144).toFixed(2);
@@ -747,10 +747,10 @@
                 this.changeSummary(item);
             },
             changeSinPrice(item){
-                if(parseFloat(item.pi_unit_price) > parseFloat(item.booking_unit_price)){
-                    $.notify("The PI price can't exceed the booking price!", 'error');
-                    item.pi_unit_price = item.booking_unit_price;
-                }
+                // if(parseFloat(item.pi_unit_price) > parseFloat(item.booking_unit_price)){
+                //     $.notify("The PI price can't exceed the booking price!", 'error');
+                //     item.pi_unit_price = item.booking_unit_price;
+                // }
 
                 item.total_pi_price = parseFloat(item.total_pi_consumption*item.pi_unit_price).toFixed(4);
 

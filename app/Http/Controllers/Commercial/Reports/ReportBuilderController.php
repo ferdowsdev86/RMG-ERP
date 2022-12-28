@@ -31,13 +31,14 @@ class ReportBuilderController extends Controller
         $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
         $data['from_month_year'] = date('Y-m-d');
         $data['to_month_year']   = date("Y-m-d", strtotime("+4 month", strtotime($data['from_month_year'])));
-        try {
-            $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
-            $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        } catch (\Exception $e) {
-            $data['oracle_files']  = [];
-            $data['banks'] = [];
-        }
+        // try {
+            
+        // } catch (\Exception $e) {
+        //     $data['oracle_files']  = [];
+        //     $data['banks'] = [];
+        // }
+        $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
+        $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         return view('commercial.reports.index', compact('data'));
     }
 

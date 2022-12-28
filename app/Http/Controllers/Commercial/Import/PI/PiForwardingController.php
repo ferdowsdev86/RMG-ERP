@@ -278,55 +278,64 @@ class PiForwardingController extends Controller
     }
 
 
-  public function pifowdinglist()
+    public function pifowdinglist()
     {
+      try {
         $data = DB::table('cm_pi_master as a')
-                ->leftJoin('mr_supplier as b','a.mr_supplier_sup_id','b.sup_id')
-                ->leftJoin('mbmcomm.setup_shipping_mode as sm','a.ship_mode','=','sm.id')
-                ->select([
-					'a.id',
-					'a.pi_no',
-					'a.mr_supplier_sup_id',
-					'a.total_pi_qty',
-					'a.total_pi_value',
-					'a.pi_category',
-					'sm.shipping_mode_name as ship_mode',
-					'a.pi_date',
-					'a.pi_status',
-                    'a.status',
-                    'b.sup_name as supplier'
-				])
-                ->where('a.status',1)
-				->orderBy('a.id','DESC')
-				->get();
+          ->leftJoin('mr_supplier as b','a.mr_supplier_sup_id','b.sup_id')
+          ->leftJoin('mbmcomm.setup_shipping_mode as sm','a.ship_mode','=','sm.id')
+          ->select([
+           'a.id',
+           'a.pi_no',
+           'a.mr_supplier_sup_id',
+           'a.total_pi_qty',
+           'a.total_pi_value',
+           'a.pi_category',
+           'sm.shipping_mode_name as ship_mode',
+           'a.pi_date',
+           'a.pi_status',
+           'a.status',
+           'b.sup_name as supplier'
+         ])
+          ->where('a.status',1)
+          ->orderBy('a.id','DESC')
+          ->get();
 
-        $piFile=DB::table('mr_file')->where('subject_type','PI')->groupBy('subject_id')->get();
+          $piFile=DB::table('mr_file')->where('subject_type','PI')->groupBy('subject_id')->get();
 
-        $data=collect($data)->map(function ($q) use ($piFile) {
+          $data=collect($data)->map(function ($q) use ($piFile) {
+
             $q->file_exists = false;
             if($piFile->where('subject_id',$q->id)->first()){
-                $q->file_exists = true;
+              $q->file_exists = true;
             }
+
             $order_ids = DB::table('cm_pi_details')->where('pi_id',$q->id)->pluck('order_id');
             $q->sales_contract_no = '';
             if(count($order_ids) > 0)
             {
-                $sales_contract = DB::table('cm_sales_contract_order as sco')
-                                ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
-                                ->whereIn('sco.mr_order_entry_order_id',$order_ids)
-                                ->select('sc.lc_contract_no')
-                                ->get();
-                if(!$sales_contract->isEmpty())
-                {
-                    $q->sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
-                }
+              $sales_contract = DB::table('cm_sales_contract_order as sco')
+              ->leftJoin('cm_sales_contract as sc','sco.cm_sales_contract_id','sc.id')
+              ->whereIn('sco.mr_order_entry_order_id',$order_ids)
+              ->select('sc.lc_contract_no')
+              ->get();
+              if(!$sales_contract->isEmpty())
+              {
+                $q->sales_contract_no = collect($sales_contract)->first()->lc_contract_no;
+              }
             }
-            $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id',$q->id)->exists() ? true : false;
 
+            $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id',$q->id)->exists() ? true : false;
+            
             return $q;
-        });
+          });
         // dd($data);
-         return view ('commercial/import/pi/pi_forwarding_list', compact('data'));
+        return view ('commercial/import/pi/pi_forwarding_list', compact('data'));
+
+      } catch (\Exception $e) {
+        toastr()->error($e->getMessage());
+        return back();
+      }
     }
 
 

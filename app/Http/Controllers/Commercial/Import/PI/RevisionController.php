@@ -24,6 +24,9 @@ class RevisionController extends Controller
         ->leftJoin('hr_unit as u','bm.unit_id','=','u.hr_unit_id')
         ->where('bm.id',$id)
         ->first();
+        if($pi_master->revision_status == 0){
+            $pi_master->pi_no = $pi_master->pi_no.'R';
+        }
         $piDetails = DB::table('cm_pi_details as p')
             ->select('p.*','b.mr_booking_id','b.art_id','o.mr_season_se_id','s.sup_name','o.order_code','uom.measurement_short_name as uom_name')
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')

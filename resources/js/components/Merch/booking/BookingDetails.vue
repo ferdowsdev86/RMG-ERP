@@ -532,16 +532,16 @@
                     itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
-                if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
-                    this.priceFlag = false;
-                    item.price_status = 'table-danger';
-                }else{
-                    this.priceFlag = true;
-                    $.each(items, function(index, val){
-                        val.price_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+                //     $.notify("The booking price can't exceed the unit price!", 'error');
+                //     this.priceFlag = false;
+                //     item.price_status = 'table-danger';
+                // }else{
+                //     this.priceFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.price_status = 'table-warning';
+                //     });
+                // }
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
@@ -681,18 +681,18 @@
                     itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
-                if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
-                    this.priceFlag = false;
-                    item.price_status = 'table-danger';
-                }else{
-                    this.priceFlag = true;
-                    $.each(multiItems, function(i, mitem){
-                        $.each(mitem.poSize, function(index, val){
-                            val.price_status = 'table-warning';
-                        });
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+                //     $.notify("The booking price can't exceed the unit price!", 'error');
+                //     this.priceFlag = false;
+                //     item.price_status = 'table-danger';
+                // }else{
+                //     this.priceFlag = true;
+                //     $.each(multiItems, function(i, mitem){
+                //         $.each(mitem.poSize, function(index, val){
+                //             val.price_status = 'table-warning';
+                //         });
+                //     });
+                // }
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
@@ -708,10 +708,10 @@
             },
             changeMultiQty(key, multiItems, items, req, itemSum){
                 let item = items[key];
-                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
-                    $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.booking_max_qty;
-                }
+                // if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                //     $.notify("The booking qty can't exceed the booking required qty!", 'error');
+                //     item.booking_qty = item.booking_max_qty;
+                // }
                 item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(2);
                 let bookingQty = 0;
                 let bookingMaxQty = 0;
@@ -763,10 +763,10 @@
                 this.changeSummary(item);
             },
             changeSinPrice(item){
-                if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
-                    item.booking_unit_price = item.precost_unit_price;
-                }
+                // if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
+                //     $.notify("The booking price can't exceed the unit price!", 'error');
+                //     item.booking_unit_price = item.precost_unit_price;
+                // }
 
                 item.total_booking_price = parseFloat(item.total_booking_consumption*item.booking_unit_price).toFixed(4);
                 

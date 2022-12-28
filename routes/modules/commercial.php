@@ -279,6 +279,7 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
     Route::get('amendment/amendment_view/{id}', 'UDController@amendmentView');
     Route::get('amendment/foc_view/{id}', 'UDController@focView');
     Route::post('amendment', 'UDController@amendmentStore');
+    Route::get('amendment/delete/{id}', 'UDController@destroy');
     // Route::post('amendment','UDController@amendmentStore');
 
 });

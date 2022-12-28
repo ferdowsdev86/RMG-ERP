@@ -7,5 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class UdAmend extends Model
 {
     protected $table="mbmcomm.ud_amend";
-    public $timestamps= true;
+    protected $primaryKey = 'id';
+    protected $guarded = [];
+
+    protected $dates = [
+        'created_at', 'updated_at'
+    ];
 }

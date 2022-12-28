@@ -254,7 +254,7 @@
                                                         >
                                                     </a>
 
-                                                    <!-- <a v-if="!item.btb_status" :href="url+'/commercial/import/pi-revision/' +item.id" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"><i class="text-warning fa fa-pencil bigger-120"></i><span class="text-black"> Revision</span></a> -->
+                                                    <a v-if="!item.btb_status" :href="url+'/commercial/import/pi-revision/' +item.id" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"><i class="text-warning fa fa-pencil bigger-120"></i><span class="text-black"> Revision</span></a>
                                                     <a :href="
                                                             item.file_exists
                                                                 ? '/commercial/import/pi/pi_download/' +

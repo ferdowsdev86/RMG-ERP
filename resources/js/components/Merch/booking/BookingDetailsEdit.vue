@@ -476,16 +476,16 @@
                 if(parseFloat(total) > 0){
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/items.length).toFixed(4);
                 }
-                if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-                    this.comsumptionFlag = false;
-                    item.consumption_status = 'table-danger';
-                }else{
-                    this.comsumptionFlag = true;
-                    $.each(items, function(index, val){
-                        val.consumption_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+                //     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                //     this.comsumptionFlag = false;
+                //     item.consumption_status = 'table-danger';
+                // }else{
+                //     this.comsumptionFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.consumption_status = 'table-warning';
+                //     });
+                // }
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_book_price = parseFloat(totalPrice/items.length).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
@@ -526,16 +526,16 @@
                     itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/items.length).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
-                if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
-                    this.priceFlag = false;
-                    item.price_status = 'table-danger';
-                }else{
-                    this.priceFlag = true;
-                    $.each(items, function(index, val){
-                        val.price_status = 'table-warning';
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+                //     $.notify("The booking price can't exceed the unit price!", 'error');
+                //     this.priceFlag = false;
+                //     item.price_status = 'table-danger';
+                // }else{
+                //     this.priceFlag = true;
+                //     $.each(items, function(index, val){
+                //         val.price_status = 'table-warning';
+                //     });
+                // }
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/items.length).toFixed(4);
@@ -609,18 +609,18 @@
                 if(parseFloat(total) > 0){
                     itemSum.total_book_consum = parseFloat(parseFloat(total)/itemCount).toFixed(4);
                 }
-                if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-                    this.comsumptionFlag = false;
-                    item.consumption_status = 'table-danger';
-                }else{
-                    this.comsumptionFlag = true;
-                    $.each(multiItems, function(i, mitem){
-                        $.each(mitem.poSize, function(index, val){
-                            val.consumption_status = 'table-warning';
-                        });
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_consum) > parseFloat(req)){
+                //     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                //     this.comsumptionFlag = false;
+                //     item.consumption_status = 'table-danger';
+                // }else{
+                //     this.comsumptionFlag = true;
+                //     $.each(multiItems, function(i, mitem){
+                //         $.each(mitem.poSize, function(index, val){
+                //             val.consumption_status = 'table-warning';
+                //         });
+                //     });
+                // }
                 if(parseFloat(totalPrice) > 0){
                     itemSum.total_book_price = parseFloat(totalPrice/itemCount).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
@@ -665,18 +665,18 @@
                     itemSum.total_book_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
-                if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
-                    this.priceFlag = false;
-                    item.price_status = 'table-danger';
-                }else{
-                    this.priceFlag = true;
-                    $.each(multiItems, function(i, mitem){
-                        $.each(mitem.poSize, function(index, val){
-                            val.price_status = 'table-warning';
-                        });
-                    });
-                }
+                // if(parseFloat(itemSum.total_book_price) > parseFloat(req)){
+                //     $.notify("The booking price can't exceed the unit price!", 'error');
+                //     this.priceFlag = false;
+                //     item.price_status = 'table-danger';
+                // }else{
+                //     this.priceFlag = true;
+                //     $.each(multiItems, function(i, mitem){
+                //         $.each(mitem.poSize, function(index, val){
+                //             val.price_status = 'table-warning';
+                //         });
+                //     });
+                // }
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/itemCount).toFixed(4);
@@ -732,10 +732,10 @@
                 this.summaryCalChange();
             },
             changeSinConsumption(item, itemSum){
-                if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
-                    $.notify("The booking consumption can't exceed the unit consumption!", 'error');
-                    item.total_booking_consumption = item.unit_consumption;
-                }
+                // if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
+                //     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                //     item.total_booking_consumption = item.unit_consumption;
+                // }
                 if(item.uom === 'Gross'){
                     item.total_booking_require_qty = parseFloat((item.total_booking_consumption*item.garments_qty)/144).toFixed(2);
                 }else{
@@ -747,10 +747,10 @@
                 this.changeSummary(item, itemSum);
             },
             changeSinPrice(item, itemSum){
-                if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
-                    $.notify("The booking price can't exceed the unit price!", 'error');
-                    item.booking_unit_price = item.precost_unit_price;
-                }
+                // if(parseFloat(item.booking_unit_price) > parseFloat(item.precost_unit_price)){
+                //     $.notify("The booking price can't exceed the unit price!", 'error');
+                //     item.booking_unit_price = item.precost_unit_price;
+                // }
 
                 item.total_booking_price = parseFloat(item.total_booking_consumption*item.booking_unit_price).toFixed(4);
                 

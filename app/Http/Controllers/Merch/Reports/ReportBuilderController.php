@@ -59,7 +59,11 @@ class ReportBuilderController extends Controller
             ->get();
         $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
         $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
-        $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+        try {
+            $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
+        } catch (\Exception $e) {
+            $data['oracle_files'] = [];
+        }
         return view('merch.reports.index', compact('data'));
     }
 

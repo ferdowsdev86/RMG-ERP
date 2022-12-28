@@ -43956,8 +43956,8 @@ __webpack_require__.r(__webpack_exports__);
             if (parseFloat(t.unit_consumption) > 0 && s.shade_id) {
               var qty = d.qty > 0 ? d.qty : 0;
               var len = parseInt(t.length);
-              var bk_qty = Math.round(d.qty * t.unit_consumption / len);
-              t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+              var bk_qty = d.qty * t.unit_consumption / len;
+              t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
               t.booking_price = t.length > 0 ? (t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0) / parseInt(t.length)).toFixed(2) : 0;
               t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2); // if(parseFloat(t.price) > 0)
               // {
@@ -43989,8 +43989,8 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         var len = parseInt(t.length);
         var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-        var bk_qty = Math.round(qty * cons / len);
-        t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty; // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+        var bk_qty = qty * cons / len;
+        t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty); // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
         t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2); // console.log(t);
       }
@@ -44004,8 +44004,8 @@ __webpack_require__.r(__webpack_exports__);
         var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
 
         if (!t.req_qty) {
-          var bk_qty = Math.round(qty * cons / len);
-          t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+          var bk_qty = qty * cons / len;
+          t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
         } // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
 
@@ -44203,8 +44203,8 @@ __webpack_require__.r(__webpack_exports__);
                   tex.brand = first_po_shade_tex.brand;
                   tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
                   var len = parseInt(tex.length);
-                  var bk_qty = len > 0 ? Math.round(po.qty * tex.unit_consumption / len) : 0;
-                  tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                  var bk_qty = len > 0 ? po.qty * tex.unit_consumption / len : 0;
+                  tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                   tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
                 }
               });
@@ -44243,8 +44243,8 @@ __webpack_require__.r(__webpack_exports__);
                   return parseInt(t.tex_id) == parseInt(tex.id);
                 })[0].brand;
                 var len = parseInt(tex.length);
-                var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
-                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                var bk_qty = len > 0 ? d.qty * tex.unit_consumption / len : 0;
+                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
               } else {
                 tex.unit_consumption = 0;
@@ -44305,8 +44305,8 @@ __webpack_require__.r(__webpack_exports__);
                   return parseInt(t.tex_id) == parseInt(tex.id);
                 })[0].brand;
                 var len = parseInt(tex.length);
-                var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
-                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                var bk_qty = len > 0 ? d.qty * tex.unit_consumption / len : 0;
+                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
               } else {
                 tex.unit_consumption = 0;
@@ -44566,8 +44566,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           if (parseFloat(t.unit_consumption) > 0 && s.shade_id) {
             var qty = d.qty > 0 ? d.qty : 0;
             var len = parseInt(t.length);
-            var bk_qty = Math.round(d.qty * t.unit_consumption / len);
-            t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+            var bk_qty = d.qty * t.unit_consumption / len;
+            t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
             t.booking_price = t.length > 0 ? (t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0) / parseInt(t.length)).toFixed(4) : 0;
             t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2); // if(parseFloat(t.price) > 0)
             // {
@@ -44598,8 +44598,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     } else {
       var len = parseInt(t.length);
       var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
-      var bk_qty = Math.round(qty * cons / len);
-      t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty; // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
+      var bk_qty = qty * cons / len;
+      t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty); // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
       t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.price > 0 ? parseFloat(t.price) : 0)).toFixed(2); // console.log(t);
     }
@@ -44612,8 +44612,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
 
       if (!t.req_qty) {
-        var bk_qty = Math.round(qty * cons / len);
-        t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+        var bk_qty = qty * cons / len;
+        t.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
       } // t.booking_price = t.length > 0 ? ((cons * (t.price > 0 ? parseFloat(t.price) : 0))/parseInt(t.length)).toFixed(4) : 0;
 
 
@@ -44826,8 +44826,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 tex.brand = first_po_shade_tex.brand;
                 tex.unit_consumption = first_po_shade_tex.unit_consumption ? parseFloat(first_po_shade_tex.unit_consumption) : 0;
                 var len = parseInt(tex.length);
-                var bk_qty = len > 0 ? Math.round(po.qty * tex.unit_consumption / len) : 0;
-                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+                var bk_qty = len > 0 ? po.qty * tex.unit_consumption / len : 0;
+                tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
                 tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
               }
             });
@@ -44866,8 +44866,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 return parseInt(t.tex_id) == parseInt(tex.id);
               })[0].brand);
               var len = parseInt(tex.length);
-              var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
-              tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+              var bk_qty = len > 0 ? d.qty * tex.unit_consumption / len : 0;
+              tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
               tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
             } else {
               tex.unit_consumption = 0;
@@ -44928,8 +44928,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 return parseInt(t.tex_id) == parseInt(tex.id);
               })[0].brand;
               var len = parseInt(tex.length);
-              var bk_qty = len > 0 ? Math.round(d.qty * tex.unit_consumption / len) : 0;
-              tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : bk_qty;
+              var bk_qty = len > 0 ? d.qty * tex.unit_consumption / len : 0;
+              tex.req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
               tex.total_value = ((tex.req_qty > 0 ? parseFloat(tex.req_qty) : 0) * (tex.price > 0 ? parseFloat(tex.price) : 0)).toFixed(2);
             } else {
               tex.unit_consumption = 0;

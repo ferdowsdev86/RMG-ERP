@@ -529,6 +529,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// thread_tex_consumption
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
 	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
+          //Country
+         Route::resource('country','CountryController');
 
 });
 
@@ -780,6 +782,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('thread-consumption-data', 'OrderBookingController@thread_consumption_data');
 	Route::post('thread-additional-consumption-data', 'OrderBookingController@thread_additional_consumption_data');
 	Route::get('order-booking-remaining-qty/{id}', 'OrderBookingController@edit_partial_booking');
+	Route::get('order-booking-increased-qty/{id}', 'OrderBookingController@bookingIncreasedQty');
 
 	// greige to assort booking
 	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');

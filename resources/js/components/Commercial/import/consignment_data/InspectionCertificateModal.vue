@@ -1,62 +1,32 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Back to BTB List"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Back to BTB List">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    ></h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
+                        aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                                <div
-                                                    style="
+                                                <div style="
                                                         text-align: right !important;
-                                                    "
-                                                >
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 70px"
-                                                    />
+                                                    ">
+                                                    <img class="" :src="image_src" alt="Image Not Found"
+                                                        style="max-height: 70px" />
                                                 </div>
                                             </div>
                                         </div>
@@ -65,29 +35,22 @@
                                                 <p>
                                                     Date:
                                                     {{
-                                                        month[
+                                                            month[
                                                             date.getMonth()
-                                                        ]
+                                                            ]
                                                     }}
                                                     {{ date.getDate() }} ,
                                                     {{ date.getFullYear() }}
                                                 </p>
                                                 <p style="text-align: center">
-                                                    <b
-                                                        ><u
-                                                            style="
+                                                    <b><u style="
                                                                 font-size: xx-large;
-                                                            "
-                                                        >
+                                                            ">
                                                             Inspection
-                                                            Certificate</u
-                                                        ></b
-                                                    >
+                                                            Certificate</u></b>
                                                 </p>
                                                 <br />
-                                                <table
-                                                    class="table table-bordered"
-                                                >
+                                                <table class="table table-bordered">
                                                     <tr>
                                                         <td style="width: 50%">
                                                             BUYER NAME
@@ -95,8 +58,8 @@
                                                         <td style="width: 50%">
                                                             :
                                                             {{
-                                                                item.unit
-                                                                    .hr_unit_name
+                                                                    item.unit
+                                                                        .hr_unit_name
                                                             }}
                                                         </td>
                                                     </tr>
@@ -107,15 +70,15 @@
                                                         <td style="width: 50%">
                                                             :
                                                             {{
-                                                                item
-                                                                    .import_master
-                                                                    .sup_name
+                                                                    item
+                                                                        .import_master
+                                                                        .sup_name
                                                             }}
                                                             <br />
                                                             {{
-                                                                item
-                                                                    .import_master
-                                                                    .epz_address
+                                                                    item
+                                                                        .import_master
+                                                                        .epz_address
                                                             }}
                                                         </td>
                                                     </tr>
@@ -125,32 +88,23 @@
                                                         </td>
                                                         <td style="width: 50%">
                                                             :
-                                                            <span
-                                                                v-if="
-                                                                    item
-                                                                        .import_master
-                                                                        .fabrics_item
-                                                                "
-                                                                >Fabric</span
-                                                            >
-                                                            <span
-                                                                v-if="
-                                                                    item
-                                                                        .import_master
-                                                                        .fabrics_item &&
-                                                                    item
-                                                                        .import_master
-                                                                        .accessories_item
-                                                                "
-                                                                >, </span
-                                                            ><span
-                                                                v-if="
-                                                                    item
-                                                                        .import_master
-                                                                        .accessories_item
-                                                                "
-                                                                >Accessories</span
-                                                            >
+                                                            <span v-if="
+                                                                item
+                                                                    .import_master
+                                                                    .fabrics_item
+                                                            ">Fabric</span>
+                                                            <span v-if="
+                                                                item
+                                                                    .import_master
+                                                                    .fabrics_item &&
+                                                                item
+                                                                    .import_master
+                                                                    .accessories_item
+                                                            ">, </span><span v-if="
+    item
+        .import_master
+        .accessories_item
+">Accessories</span>
                                                         </td>
                                                     </tr>
                                                     <tr>
@@ -159,39 +113,35 @@
                                                         </td>
                                                         <td style="width: 50%">
                                                             :
-                                                            <span
-                                                                v-if="
-                                                                    typeof item
-                                                                        .currency[
-                                                                        item
-                                                                            .import_master
-                                                                            .pkg_currency_id
-                                                                    ] !=
-                                                                    'undefined'
-                                                                "
-                                                            >
-                                                                {{
-                                                                    item
-                                                                        .currency[
-                                                                        item
-                                                                            .import_master
-                                                                            .pkg_currency_id
-                                                                    ]
-                                                                        .currency_name
-                                                                }}
-                                                                {{
-                                                                    item
-                                                                        .currency[
-                                                                        item
-                                                                            .import_master
-                                                                            .pkg_currency_id
-                                                                    ]
-                                                                        .currency_symbol
-                                                                }} </span
-                                                            >{{
+                                                            <span v-if="
+                                                                typeof item
+                                                                    .currency[
                                                                 item
                                                                     .import_master
-                                                                    .pkg_value
+                                                                    .pkg_currency_id
+                                                                ] !=
+                                                                'undefined'
+                                                            ">
+                                                                {{
+                                                                        item
+                                                                            .currency[
+                                                                            item
+                                                                                .import_master
+                                                                                .pkg_currency_id
+                                                                        ]
+                                                                            .currency_name
+                                                                }}
+                                                                {{
+                                                                        item
+                                                                            .currency[
+                                                                            item
+                                                                                .import_master
+                                                                                .pkg_currency_id
+                                                                        ]
+                                                                            .currency_symbol
+                                                                }} </span>
+                                                            {{
+                                                                    item.import_master.pkg_value
                                                             }}
                                                         </td>
                                                     </tr>
@@ -201,26 +151,42 @@
                                                         </td>
                                                         <td style="width: 50%">
                                                             :
-                                                            {{
-                                                                item
-                                                                    .import_master
-                                                                    .package
-                                                            }}
-                                                            <span
-                                                                v-if="
-                                                                    item
-                                                                        .import_master
-                                                                        .pkg_uom_id
-                                                                "
-                                                                >{{
-                                                                    item.uom[
-                                                                        item
-                                                                            .import_master
-                                                                            .pkg_uom_id
-                                                                    ]
-                                                                        .measurement_short_name
-                                                                }}</span
-                                                            >
+                                                            <span v-if="item.import_master.lc_status == 'Local'">
+                                                                <span v-if="item.import_master.fabrics_item">
+                                                                    {{ item.import_master.fab_qty }}
+                                                                    <span
+                                                                        v-if="item.import_master.fab_uom_id != 0 && item.import_master.fab_uom_id">
+                                                                        {{
+                                                                                item.uom[item.import_master.fab_uom_id
+                                                                                ].measurement_short_name
+                                                                        }}
+                                                                    </span>
+                                                                    <span v-if="item.import_master.accessories_item">
+                                                                        ,
+                                                                    </span>
+                                                                </span>
+                                                                <span v-if="item.import_master.accessories_item">
+                                                                    {{ item.import_master.acc_qty }}
+                                                                    <span
+                                                                        v-if="item.import_master.acc_uom_id != 0 && item.import_master.acc_uom_id">
+                                                                        {{
+                                                                                item.uom[item.import_master.acc_uom_id
+                                                                                ].measurement_short_name
+                                                                        }}
+                                                                    </span>
+                                                                </span>
+                                                            </span>
+                                                            <span v-else>
+
+                                                                {{ item.import_master.package }}
+                                                                <span
+                                                                    v-if="item.import_master.pkg_uom_id != 0 && item.import_master.pkg_uom_id">
+                                                                    {{
+                                                                            item.uom[item.import_master.pkg_uom_id
+                                                                            ].measurement_short_name
+                                                                    }}
+                                                                </span>
+                                                            </span>
                                                         </td>
                                                     </tr>
                                                     <tr>
@@ -230,15 +196,15 @@
                                                         <td style="width: 50%">
                                                             :
                                                             {{
-                                                                item
-                                                                    .import_master
-                                                                    .lc_number
+                                                                    item
+                                                                        .import_master
+                                                                        .lc_number
                                                             }}
                                                             DT.
                                                             {{
-                                                                item
-                                                                    .import_master
-                                                                    .lc_date
+                                                                    item
+                                                                        .import_master
+                                                                        .lc_date
                                                             }}
                                                         </td>
                                                     </tr>
@@ -248,65 +214,55 @@
                                                             & DT
                                                         </td>
                                                         <td style="width: 50%">
-                                                            <span
-                                                                v-for="(
+                                                            <span v-for="(
                                                                     gd, gd_key
                                                                 ) in Object.values(
                                                                     item.sales_contract
-                                                                )"
-                                                                :key="gd_key"
-                                                                style="
+                                                                )" :key="gd_key" style="
                                                                     font-size: 10px;
-                                                                "
-                                                            >
+                                                                ">
                                                                 {{
-                                                                    gd.lc_contract_no
+                                                                        gd.lc_contract_no
                                                                 }}
                                                                 DT.
                                                                 {{
-                                                                    gd.contract_issue_date
+                                                                        gd.contract_issue_date
                                                                 }}
 
-                                                                <span
-                                                                    style="
+                                                                <span style="
                                                                         font-size: 10px;
-                                                                    "
-                                                                    v-if="
+                                                                    " v-if="
                                                                         gd_key !=
+                                                                        Object.keys(
+                                                                            item.sales_contract
+                                                                        )
+                                                                            .length -
+                                                                        2 &&
+                                                                        gd_key +
+                                                                        1 !=
+                                                                        Object.keys(
+                                                                            item.sales_contract
+                                                                        )
+                                                                            .length
+                                                                    ">,
+                                                                    <br />
+                                                                </span>
+                                                                <span v-else>
+                                                                    <span style="
+                                                                            font-size: 10px;
+                                                                        " v-if="
                                                                             Object.keys(
                                                                                 item.sales_contract
                                                                             )
-                                                                                .length -
-                                                                                2 &&
-                                                                        gd_key +
+                                                                                .length !=
+                                                                            1 &&
+                                                                            gd_key +
                                                                             1 !=
                                                                             Object.keys(
                                                                                 item.sales_contract
                                                                             )
                                                                                 .length
-                                                                    "
-                                                                    >,
-                                                                    <br />
-                                                                </span>
-                                                                <span v-else>
-                                                                    <span
-                                                                        style="
-                                                                            font-size: 10px;
-                                                                        "
-                                                                        v-if="
-                                                                            Object.keys(
-                                                                                item.sales_contract
-                                                                            )
-                                                                                .length !=
-                                                                                1 &&
-                                                                            gd_key +
-                                                                                1 !=
-                                                                                Object.keys(
-                                                                                    item.sales_contract
-                                                                                )
-                                                                                    .length
-                                                                        "
-                                                                    >
+                                                                        ">
                                                                         &
                                                                         <br />
                                                                     </span>
@@ -320,15 +276,15 @@
                                                         </td>
                                                         <td style="width: 50%">
                                                             {{
-                                                                item
-                                                                    .import_master
-                                                                    .imp_code
+                                                                    item
+                                                                        .import_master.inv_no
+                                                            
                                                             }}
                                                             DT.
                                                             {{
-                                                                item
-                                                                    .import_master
-                                                                    .rcv_date
+                                                                    item
+                                                                        .import_master
+                                                                        .inv_date
                                                             }}
                                                         </td>
                                                     </tr>
@@ -354,28 +310,23 @@
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
+                                            <div class="row bb-2" style="font-style: italic">
                                                 <p>
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
+                                            <div class="row footer-address-section">
                                                 <div class="col br-2">
                                                     <p>
                                                         Factory:{{
-                                                            item.unit
-                                                                .hr_unit_address
+                                                                item.unit
+                                                                    .hr_unit_address
                                                         }}
                                                     </p>
                                                     <p>
                                                         {{
-                                                            item.unit
-                                                                .hr_unit_telephone
+                                                                item.unit
+                                                                    .hr_unit_telephone
                                                         }}
                                                     </p>
                                                     <p>
@@ -406,19 +357,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
                     </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
+                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0">
                         <i class="fa fa-print"></i> Print
                     </button>
                 </div>
@@ -463,7 +405,7 @@ export default {
     mounted() {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
     },
-    created() {},
+    created() { },
     computed: {},
     methods: {
         printFunction() {
@@ -487,7 +429,7 @@ export default {
     width: 137px !important;
 }
 
-.fixed-a4-height table.table-bordered > tbody > tr > td {
+.fixed-a4-height table.table-bordered>tbody>tr>td {
     border: 1px solid #000;
 }
 
@@ -499,6 +441,7 @@ export default {
     border-bottom: 1px solid #000;
     font-size: 9pt !important;
 }
+
 .bb-2 p {
     margin-left: 10px !important;
     font-family: "Z003";
@@ -518,9 +461,12 @@ export default {
 .modal-footer {
     position: sticky;
     bottom: 0;
-    background-color: inherit; /* [1] */
-    z-index: 1055; /* [2] */
+    background-color: inherit;
+    /* [1] */
+    z-index: 1055;
+    /* [2] */
 }
+
 span {
     font-size: 12px;
 }

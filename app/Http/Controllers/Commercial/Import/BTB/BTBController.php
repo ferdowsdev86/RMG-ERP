@@ -410,7 +410,8 @@ class BTBController extends Controller
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
-            'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name')
+            'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.revision_pi_no',
+            'pim.revision_status','pim.pi_revision_value')
         ->get();
 
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
@@ -419,10 +420,14 @@ class BTBController extends Controller
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
 
-
+        // dd($pi_data);
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
         {
+            $pi_data = collect($pi_data)->map(function($q){
+                $q->total_pi_value =  $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;
+                return $q;
+            });
             $file_data->bank_id = collect($pi_data)->first()->lc_open_bank_id;
             $file_data->bank_name = collect($pi_data)->first()->bank_name;
             $file_data->bank_branch_id = collect($pi_data)->first()->bank_branch_id;
@@ -437,7 +442,7 @@ class BTBController extends Controller
                 $supplier->item = collect($s)->pluck('item_name','item_id')->all();
                 $supplier->item_name = rtrim(implode(',',$supplier->item),',');
                 $supplier->pi_id = collect($s)->pluck('pi_id')->all();
-                $supplier->total_pi_value = collect($s)->sum('total_pi_value');
+                $supplier->total_pi_value = number_format(collect($s)->sum('total_pi_value'),2,'.','');
                 $supplier->last_shipment_date = collect($s)->sortByDesc('pi_date')->first()->pi_date;
                 $supplier->expiry_date = date('Y-m-d',strtotime($supplier->last_shipment_date.'+20 days'));
 
@@ -452,6 +457,12 @@ class BTBController extends Controller
 
     public function file_and_supplier_wise_pi_data(Request $request)
     {
+        // dd($request->item_id);
+        // if($request->item_id == 1){
+        //     $item = ['1'];
+        // }else{
+        //     $item = ['2','3'];
+        // }
         $pi_data = DB::table('cm_sales_contract_order as o')
         ->leftJoin('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
         ->leftJoin('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
@@ -460,11 +471,12 @@ class BTBController extends Controller
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1]])
-        ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
+        // ->whereIn('pid.mr_cat_item_mcat_id',$request->item_id)
         ->orderBy('o.mr_order_entry_order_id')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id','i.mcat_name as item_name','pid.order_id')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
+            'i.mcat_name as item_name','pid.order_id','pim.revision_pi_no','pim.revision_status','pim.pi_revision_value')
         ->get();
 
         // dd($pi_data);
@@ -474,9 +486,14 @@ class BTBController extends Controller
         ->where('m.file_id',$request->file_id)->whereNull('m.deleted_at')
         ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
+        // dd($pi_data);
         $pi = new stdClass;
         if(!$pi_data->isEmpty())
         {
+            $pi_data = collect($pi_data)->map(function($q){
+                $q->total_pi_value =  $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;
+                return $q;
+            });
             $pi->current_date  = date('Y-m-d');
             $pi->pi_id = collect($pi_data)->pluck('pi_id')->all();
             $pi->total_pi_value = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');

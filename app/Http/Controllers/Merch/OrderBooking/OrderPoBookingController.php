@@ -286,12 +286,21 @@ class OrderPoBookingController extends Controller
                         url("merch/order-booking/create") .
                         '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> New Booking</a>';
                 }
-                if($data->booking_status == 2)
+                if($data->booking_status == 2 || $data->booking_status == 3)
                 {
-                    $return = '<a href="'.url("merch/order-booking-remaining-qty/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
+                    if($data->booking_status == 2)
+                    {
+                        $url = 'order-booking-remaining-qty';
+                    }elseif ($data->booking_status == 3) {
+                        $url = 'order-booking-increased-qty';
+                    }
+
+                    $return = '<a href="'.url("merch/$url/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-plus icon-action"></i> Book Remaining Quantity</a>';
                 }
-                $editClass = "disabled-color";
-                $editDisble = "disabled";
+
+
+                $editClass = 'disabled-color';
+                $editDisble = 'disabled';
                 if ($data->status == 0) {
                     $editClass = "";
                     $editDisble = "";

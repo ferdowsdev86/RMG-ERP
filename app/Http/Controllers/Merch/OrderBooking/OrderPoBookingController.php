@@ -88,15 +88,14 @@ class OrderPoBookingController extends Controller
 
     public function getPoOrderListData()
     {
-        $edit_order_po = auth()->user()->can("Edit Order PO");
+        $edit_booking = auth()->user()->can("Edit Booking");
         $create_assort_booking = auth()->user()->can("Create Assort Booking");
-        $view_order_po = auth()->user()->can("View Order PO");
+        $view_booking = auth()->user()->can("View Booking");
         $delete_sales_contract = auth()->user()->can("Delete Sales Contract");
-        $delete_order_po = auth()->user()->can("Delete Order PO");
-        $new_booking_po = auth()->user()->can("New Booking PO");
-        $edit_po_booking = auth()->user()->can("Edit PO Booking");
-        $po_create_pi = auth()->user()->can("PO Create PI");
-        $view_po_booking = auth()->user()->can("View PO Booking");
+        $delete_booking = auth()->user()->can("Delete Booking");
+        $new_booking_po = auth()->user()->can("New Booking");
+        $create_pi = auth()->user()->can("Create PI Booking");
+       
         
         $team = login_user_team();
         $supplier = supplier_by_id();
@@ -210,22 +209,22 @@ class OrderPoBookingController extends Controller
                     return date("Y-m-d", strtotime($data->created_at));
                 }
             })
-            ->addColumn("action", function ($data) use($edit_order_po,
+            ->addColumn("action", function ($data) use(
             $create_assort_booking,
-            $view_order_po,
+            $view_booking,
             $delete_sales_contract,
-            $delete_order_po,
+            $delete_booking,
             $new_booking_po,
-            $edit_po_booking,
-            $po_create_pi,
-            $view_po_booking) {
+            $edit_booking,
+            $create_pi
+           ) {
                 $action_buttons = "<center><div class=\"btn-group \">
                     <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
                     <i class=\"las la-cog icon-action action-icon-group\"></i>
                     </a>
                 <div class=\"dropdown-menu \">";
 
-                if ($edit_order_po) {
+                if ($edit_booking) {
                     $action_buttons .=
                         "<a href=" .
                         url(
@@ -250,7 +249,7 @@ class OrderPoBookingController extends Controller
                     <center><i class=\"las la-shopping-cart icon-color-orderTOpo\"></i></center>
                     </a>";
                 }
-                if ($view_order_po) {
+                if ($view_booking) {
                     $action_buttons .=
                         "<a href=" .
                         url(
@@ -270,15 +269,13 @@ class OrderPoBookingController extends Controller
                 }
                 return $action_buttons;
             })
-            ->addColumn("hidden_action", function ($data) use($edit_order_po,
+            ->addColumn("hidden_action", function ($data) use($edit_booking,
             $create_assort_booking,
-            $view_order_po,
             $delete_sales_contract,
-            $delete_order_po,
+            $delete_booking,
             $new_booking_po,
-            $edit_po_booking,
-            $po_create_pi,
-            $view_po_booking) {
+            $create_pi,
+            $view_booking) {
                 $return ='';
                 if ($new_booking_po) {
                     $return .=
@@ -305,7 +302,7 @@ class OrderPoBookingController extends Controller
                     $editClass = "";
                     $editDisble = "";
                 }
-                if ($edit_po_booking) {
+                if ($edit_booking) {
                     $return .=
                         '<a href="' .
                         url("merch/order-booking/$data->mr_booking_id/edit") .
@@ -314,7 +311,7 @@ class OrderPoBookingController extends Controller
                         '"' .
                         $editDisble .
                         '><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Booking Edit</a>';
-                       $return .= '<a href="'.url("merch/order-booking/$data->mr_booking_id/edit").'" class="dropdown-item btn btn-md iq-header popover-text '.$editClass.'"'.$editDisble.'><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Booking Edit</a>';
+                      
                 }
 
                   
@@ -335,7 +332,7 @@ class OrderPoBookingController extends Controller
                 {
                     $return .= '<a href="'.url("merch/pi-partial-create/$data->mr_booking_id").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Book PI Remaining Qty</a>';
                 }
-                $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->mr_booking_id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
+              //  $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->mr_booking_id").'" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
 
                 $piClass = "disabled-color";
                 $piDisble = "disabled";
@@ -343,7 +340,7 @@ class OrderPoBookingController extends Controller
                     $piClass = "";
                     $piDisble = "";
                 }
-                if ($po_create_pi) {
+                if ($create_pi) {
                     $return .=
                         '<a href="' .
                         url("merch/pi/create?booking_no=$data->mr_booking_id") .
@@ -353,7 +350,7 @@ class OrderPoBookingController extends Controller
                         $piDisble .
                         '><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Create PI</a>';
                 }
-                if ($view_po_booking) {
+                if ($view_booking) {
                     $return .=
                         '<a href="' .
                         url(

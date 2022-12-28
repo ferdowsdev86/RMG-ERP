@@ -19,17 +19,26 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment']                = request()->segment(count(request()->segments()));
-        $data['input']                      = $request->all();
-        $data['export_report_from_date']    = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
-        $data['export_report_to_date']      = date('Y-m-d');
-        $data['units']                      = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
-        $data['erp_banks']                  = DB::table('bank')->select('id','bank_name')->get();
-        $data['banks']                      = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        $data['export_master']              = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
-        $data['lc_no']                      = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-        $data['oracle_files']               = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
-        $data['erp_files']                  = DB::table('cm_file')->select('id','file_no')->get();
+        $data['lastSegment'] = request()->segment(count(request()->segments()));
+        $data['input'] = $request->all();
+        $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
+        $data['export_report_to_date'] = date('Y-m-d');
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
+        $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
+        $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
+        
+        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
+        $data['from_month_year'] = date('Y-m-d');
+        $data['to_month_year']   = date("Y-m-d", strtotime("+4 month", strtotime($data['from_month_year'])));
+        // try {
+            
+        // } catch (\Exception $e) {
+        //     $data['oracle_files']  = [];
+        //     $data['banks'] = [];
+        // }
+        $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
+        $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -1151,79 +1160,149 @@ class ReportBuilderController extends Controller
     public function budgeting_and_forcasting($input)
     {
 
-        $start = $input['from_month_year'].'-01';
-        $end   = $input['to_month_year'].'-01';
-        $date = new DateTime($end);
-        $date->modify('last day of this month');
-        $end = $date->format('Y-m-d');
+        $start = isset($input['from_month_year']) ? $input['from_month_year'] : date('Y-m-d');
+        $end   = isset($input['to_month_year']) ? $input['to_month_year'] : date("Y-m-d", strtotime("+4 month", strtotime($start)));
+        // $date = new DateTime($end);
+        // $date->modify('last day of this month');
+        // $end = $date->format('Y-m-d');
+        // dd($start,$end);
+        $fromSearchDate = $start;
+        $toSearchDate = $end;
 
         $payable_amount = DB::connection('oracle')->select(
             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
-            a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'yyyy-mm-dd') AS DUE_DATE,
+            a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'yyyy-mm-dd') AS DUE_DATE,--bp.mixed_period,
             a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
             b.name, SUBSTR(a.fno, 1, 1) AS unit
-            FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-            WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL
+            FROM IMPORT a, comp_lb b, ELC_F_MAIN c--, BTB_MASTER bp
+            WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+) --AND a.ILC_NBR=bp.ILC_NBR(+)
+            AND PMTDT IS NULL
             AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
             AND c.f_closedt IS NULL
             AND a.DUEDT BETWEEN '$start' AND '$end'
             GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
-            a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
+            a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name--,bp.mixed_period
             ORDER BY ILC_NBR, CCS6"));
 
-        $receivable_amount = DB::connection('oracle')->table('EXPORT as e')
+
+        $erp_orders = DB::table('mr_order_entry')
+        ->select('order_qty','order_id','order_delivery_date as ex_factory_date','mr_style_stl_id as stl_id','order_code as order_no')
+        ->where('order_qty','>',0)
+        ->whereBetween('order_delivery_date',[$start,$end])
+        ->get();
+
+        $oracle_orders = DB::connection('oracle')->table('MBM_ORDER')
+        ->select('qty as order_qty','mbm_order as order_no',
+        DB::raw("to_char(gdd,'yyyy-mm-dd') as ex_factory_date"),DB::raw('null as order_id'),DB::raw('null as stl_id'))
+        ->where('qty','>',0)
+        ->whereNull('erp_id')->whereBetween('gdd',[$start,$end])
+        ->get();
+
+        $mbmOrders = collect($erp_orders)->merge($oracle_orders);
+        // dd($mbmOrders);
+        $orderStlId = collect($erp_orders)->pluck('stl_id', 'order_id')->filter()->toArray();
+        $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_order_entry_order_id', 'cm as orderCM', 'agent_fob as orderFob')
+            ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_order_entry_order_id');
+        $mbm_orders = collect($mbmOrders)->map(function ($q) use ($orderFob) {
+            $q->fob = $orderFob[$q->order_id]->orderFob ?? 0;
+            $q->total_fob = $q->order_qty * $q->fob;
+            return $q;
+        });
+
+        $expected = DB::connection('oracle')->table('EXPORT as e')
+        ->leftJoin('ORDER2', function($q) {
+            $q->on('ORDER2.fno', 'e.fno')->on('ORDER2.byr', 'e.byr');
+        })
+        ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
+        ->select('e.invno','e.value','b.ageing','e.vsl_sail',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+        DB::raw("SUBSTR(e.fno, 1, 1) AS unit"),'ORDER2.mbm_order','e.ex_fty',DB::raw("to_char(e.ex_fty + 7 + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date")
+        )
+        // ->whereIn('eb.mbm_order',collect($erp_orders)->pluck('order_no'))
+        ->where('e.value','>',0)
+        // ->whereNotNull('e.vsl_sail')
+        ->whereRaw("to_char(e.vsl_sail,'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+        ->get();
+        $expected = collect($expected)->whereNotIn('mbm_order',collect($erp_orders)->pluck('order_no'));
+
+        $vsl_sail_done = DB::connection('oracle')->table('EXPORT as e')
+            ->leftJoin('ORDER2', function($q) {
+                $q->on('ORDER2.fno', 'e.fno')->on('ORDER2.byr', 'e.byr');
+            })
             ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
-            ->select('e.*','b.ageing',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
-            DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'Mon') as rcv_month"),
-            DB::raw("SUBSTR(e.fno, 1, 1) AS unit")
+            ->select('e.invno','e.value','b.ageing','e.vsl_sail',DB::raw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') as expected_estimate_date"),
+            DB::raw("SUBSTR(e.fno, 1, 1) AS unit"),'ORDER2.mbm_order'
             )
+            // ->whereIn('eb.mbm_order',collect($erp_orders)->pluck('order_no'))
             ->where('e.value','>',0)
-            ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])->get();
+            ->whereNotNull('e.vsl_sail')
+            ->whereRaw("to_char(e.vsl_sail + NUMTODSINTERVAL(b.ageing,'DAY'),'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+            ->get();
+        $vsl_sail_done = collect($vsl_sail_done)->whereIn('mbm_order',collect($erp_orders)->pluck('order_no'));
 
-        $opening_dad_balance = DB::connection('oracle')->table('DAD')->where('tr_date','<',$start)->sum('amount');
-
+        $opening_dad_balance = 0;
         $data = [];
 
-        $total_planed_exp_qty = $total_expected_receive_amount = $total_btb_payable_amount = $total_expense_amount = 0;
+        $total_planed_exp_qty = $total_fob_value = $total_expected_receive_amount = $total_btb_payable_amount = $total_expense_amount = 0;
         while ($start < $end) {
 
-            $from_date  = date('Y').'-'.date('m',strtotime($start)).'-01';
-            $toDate = new DateTime($from_date);
-            $toDate->modify('last day of this month');
-            $to_date = $toDate->format('Y-m-d');
+            $from_date  = $start;
+            // $from_date  = date('Y').'-'.date('m',strtotime($start)).'-01';
 
-            $planed_exp_qty = count($receivable_amount) > 0 ? collect($receivable_amount)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('qty') : 0;
-            $expected_receive_amount = count($receivable_amount) > 0 ? collect($receivable_amount)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('value') : 0;
+
+            if(date('Y-m',strtotime($from_date)) == date('Y-m',strtotime($end)))
+            {
+                $to_date = $end;
+            }else{
+                $toDate = new DateTime($from_date);
+                $toDate->modify('last day of this month');
+                $to_date = $toDate->format('Y-m-d');
+            }
+
+            $planed_exp_qty = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('order_qty') : 0;
+            $fob_value = count($mbm_orders) > 0 ? collect($mbm_orders)->whereBetween('ex_factory_date',[$from_date,$to_date])->sum('total_fob') : 0;
+            $expected_receive_amount = count($vsl_sail_done) > 0 ? collect($vsl_sail_done)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('value') : 0;
+            $expected_receive_amount = $expected_receive_amount + ( count($expected) > 0 ? collect($expected)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('value') : 0);
             $btb_payable_amount = count($payable_amount) > 0 ? collect($payable_amount)->whereBetween('due_date',[$from_date,$to_date])->sum('value') : 0;
             $expense_amount = 0;
+            // if($from_date == '2023-01-01')
+            // {
+            //     dd($from_date,$to_date,$expected_receive_amount,collect($vsl_sail_done)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('value'), collect($expected)->whereBetween('expected_estimate_date',[$from_date,$to_date])->sum('value'));
+            // }
             // dd($planed_exp_qty,$expected_receive_amount,$btb_payable_amount);
             $data[date('M-y',strtotime($start))]['planed_exp_qty'] = number_format($planed_exp_qty,2,'.',',');
+            $data[date('M-y',strtotime($start))]['fob_value'] = number_format($fob_value,2,'.',',');
             $data[date('M-y',strtotime($start))]['expected_receive_amount'] = number_format($expected_receive_amount,2,'.',',');
             $data[date('M-y',strtotime($start))]['payable_amount'] = number_format($btb_payable_amount,2,'.',',');
             $data[date('M-y',strtotime($start))]['opening_dad_balance'] = number_format($opening_dad_balance,2,'.',',');
             $data[date('M-y',strtotime($start))]['expense_amount']  = number_format($expense_amount,2,'.',',');
 
             $total_planed_exp_qty += $planed_exp_qty;
+            $total_fob_value += $fob_value;
             $total_expected_receive_amount += $expected_receive_amount;
             $total_btb_payable_amount += $btb_payable_amount;
             $total_expense_amount += $expense_amount;
 
-            $current_balance = ($expected_receive_amount + $opening_dad_balance) - ($btb_payable_amount + $expense_amount);
-
+            // $current_balance = ($expected_receive_amount + $opening_dad_balance) - ($btb_payable_amount + $expense_amount);
+            $current_balance = 0;
             $data[date('M-y',strtotime($start))]['current_balance']  = number_format($current_balance,2,'.',',');
             $opening_dad_balance = $current_balance;
-            $start = date("Y-m-d", strtotime("+1 month", strtotime($start)));;
+            $startDate = date("Y-m-d", strtotime("+1 month", strtotime($start)));
+            $start_Date = new DateTime($startDate);
+            $start_Date->modify('first day of this month');
+            $start = $start_Date->format('Y-m-d');
+            // dd($start);
         }
 
         $report = (object)[];
         $report->data = $data;
         $report->total_planed_exp_qty = number_format($total_planed_exp_qty,2,'.',',');
+        $report->total_fob_value = number_format($total_fob_value,2,'.',',');
         $report->total_expected_receive_amount = number_format($total_expected_receive_amount,2,'.',',');
         $report->total_btb_payable_amount = number_format($total_btb_payable_amount,2,'.',',');
         $report->total_expense_amount = number_format($total_expense_amount,2,'.',',');
-        $report->start_month = date('M-Y',strtotime($input['from_month_year'].'-01'));
-        $report->end_month = date('M-Y',strtotime($end));
+        $report->start_month = date('d-M-Y',strtotime($fromSearchDate));
+        $report->end_month = date('d-M-Y',strtotime($toSearchDate));
         return $report;
 
     }

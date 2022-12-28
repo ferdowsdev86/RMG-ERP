@@ -19,22 +19,25 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-        $data['lastSegment']                = request()->segment(count(request()->segments()));
-        $data['input']                      = $request->all();
-        $data['export_report_from_date']    = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
-        $data['export_report_to_date']      = date('Y-m-d');
-        $data['units']                      = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
-        $data['erp_banks']                  = DB::table('bank')->select('id','bank_name')->get();
-        $data['banks']                      = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
-        $data['export_master']              = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
-        $data['lc_no']                      = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-        $data['oracle_files']               = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
-        $data['erp_files']                  = DB::table('cm_file')->select('id','file_no')->get();
+        $data['lastSegment'] = request()->segment(count(request()->segments()));
+        $data['input'] = $request->all();
+        $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
+        $data['export_report_to_date'] = date('Y-m-d');
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
+        $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
+        $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
+        
+        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
         $data['from_month_year'] = date('Y-m-d');
         $data['to_month_year']   = date("Y-m-d", strtotime("+4 month", strtotime($data['from_month_year'])));
-
-        // dd(DB::connection('oracle')->table('EXPORT')->take(5)->get());
-
+        try {
+            $data['oracle_files']  = DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get();
+            $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        } catch (\Exception $e) {
+            $data['oracle_files']  = [];
+            $data['banks'] = [];
+        }
         return view('commercial.reports.index', compact('data'));
     }
 

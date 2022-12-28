@@ -61,11 +61,10 @@ class ReportBuilderController extends Controller
         $data['role'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['File Search']) ? true : false;
         try {
             $data['oracle_files'] = $data['role'] ? DB::connection('oracle')->table('ELC')->select('fno')->whereNull('closedt')->distinct()->get() : [];
-            return view('merch.reports.index', compact('data'));
         } catch (\Exception $e) {
             $data['oracle_files'] = [];
-            return view('merch.reports.index', compact('data'));
         }
+        return view('merch.reports.index', compact('data'));
     }
 
     public function tna_style_order_templates_data(Request $request)

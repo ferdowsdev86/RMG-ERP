@@ -36,7 +36,7 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template #item.status="{ item }">
+                                    <template #item.status="{ item }" v-if="attributes.status_edit">
                                         <a v-if="item.status == 0" data-toggle="tooltip" data-placement="top" data-original-title="Inactive" @click="statusChange(item, tableData.indexOf(item))">
                                                 <i class="lar la-times-circle text-red f-25"></i>
                                         </a>

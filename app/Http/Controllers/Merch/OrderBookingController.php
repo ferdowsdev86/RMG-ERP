@@ -475,7 +475,6 @@ class OrderBookingController extends Controller
                     $b->booking_value = number_format($b->booking_unit_price * $b->booking_qty, 4, '.', '');
                     return $b;
                 });
-
         }else{
 
             $purchaseOrder = DB::table('mr_purchase_order')
@@ -1194,7 +1193,9 @@ class OrderBookingController extends Controller
             $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             // $getItems = $this->bookingPiService->filteredOrderList($request);
             $getItems = collect($getItems)->where('order_type',1)->where('precost_req_qty', '>', 0);
-            $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            //$data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            $data['getItems'] = collect($getItems)->SortByDesc('order_delivery_date');
+          
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';

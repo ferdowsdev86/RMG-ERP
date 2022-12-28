@@ -29,8 +29,6 @@ use App\User;
 use App\Notifications\Merch\SampleNotification;
 use DataTables;
 use BD, auth, Validator;
-
-
 use DB;
 
 class sampleRequisitionController extends Controller
@@ -38,27 +36,59 @@ class sampleRequisitionController extends Controller
     // all list of value
     public function insertForm()
     {
+        $data["unit"] = collect(unit_by_id())
+            ->pluck("hr_unit_name", "hr_unit_id")
+            ->toArray();
+        $data["buyer"] = collect(buyer_by_id())
+            ->pluck("b_name", "b_id")
+            ->toArray();
+        $data["productType"] = collect(product_type_by_id())->pluck(
+            "prd_type_name",
+            "prd_type_id"
+        );
+        $data["machine"] = collect(special_machine_by_id())->pluck(
+            "spmachine_name",
+            "spmachine_id"
+        );
+        $data["garmentsType"] = collect(garment_type_by_id())->pluck(
+            "gmt_name",
+            "gmt_id"
+        );
+        $data["country"] = collect(country_by_id())->pluck(
+            "cnt_name",
+            "cnt_name"
+        );
+        $data["brand"] = collect(brand_by_id())->pluck("br_name", "br_id");
+        $data["sampleType"] = collect(sample_type_by_id())->pluck(
+            "sample_name",
+            "sample_id"
+        );
 
-        $data['unit']     = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
-        $data['buyer']     = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        $data['productType']  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-        $data['machine']      = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
-        $data['garmentsType'] = collect(garment_type_by_id())->pluck('gmt_name', 'gmt_id');
-        $data['country']      = collect(country_by_id())->pluck('cnt_name', 'cnt_name');
-        $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
-        $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
+        $data["style"] = DB::table("mr_style")
+            ->whereIn(
+                "mr_buyer_b_id",
+                auth()
+                    ->user()
+                    ->buyer_permissions()
+            )
+            ->pluck("stl_no", "stl_id")
+            ->toArray();
+        $data["season"] = DB::table("mr_season")
+            ->pluck("se_name", "se_id")
+            ->toArray();
+        $data["supplier"] = collect(supplier_by_id())
+            ->pluck("sup_name", "sup_id")
+            ->toArray();
 
-        $data['style'] = DB::table('mr_style')->whereIn('mr_buyer_b_id',auth()->user()->buyer_permissions())->pluck('stl_no', 'stl_id')->toArray();
-        $data['season'] = DB::table('mr_season')->pluck('se_name', 'se_id')->toArray();
-        $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
+        $data["artical"] = DB::table("mr_article")
+            ->pluck("art_name", "id")
+            ->toArray();
+        $data["sample_man"] = DB::table("hr_as_basic_info as spl")
+            ->select("spl.as_name", "spl.associate_id")
+            ->whereIn("spl.as_section_id", ["181", "131", "173"])
+            ->pluck("as_name", "associate_id");
 
-        $data['artical'] = DB::table('mr_article')->pluck('art_name', 'id')->toArray();
-        $data['sample_man'] = DB::table('hr_as_basic_info as spl')
-            ->select('spl.as_name', 'spl.associate_id')
-            ->whereIn('spl.as_section_id', array('181', '131', '173'))
-            ->pluck('as_name', 'associate_id');
-
-        return view('merch/sample/sample_requisition', $data);
+        return view("merch/sample/sample_requisition", $data);
     }
 
     // Sample Requisition save
@@ -73,51 +103,50 @@ class sampleRequisitionController extends Controller
                         $count += $value[0];
                     }
                 }
-                if ($count > (int)$request->qty_id) {
-
-                    toastr()->error('Total size must be equal quantity!');
+                if ($count > (int) $request->qty_id) {
+                    toastr()->error("Total size must be equal quantity!");
                     return back();
                 }
             }
-            $sampleStyle = '';
-            $splWash = '';
-            $splType = '';
+            $sampleStyle = "";
+            $splWash = "";
+            $splType = "";
             if (isset($request->mr_sample_style)) {
-                $splType = implode(',', $request->mr_sample_style);
+                $splType = implode(",", $request->mr_sample_style);
             }
 
             if (isset($request->wash)) {
-                $splWash = implode(',', $request->wash);
+                $splWash = implode(",", $request->wash);
             }
 
-            $req_id = DB::table('mr_sample_requisition')->max('req_id') + 1;
+            $req_id = DB::table("mr_sample_requisition")->max("req_id") + 1;
 
-            $insert = DB::table('mr_sample_requisition')->insert([
-                'buyer' => $request->buyer,
-                'style' => $request->mr_style,
-                'style_code' => $request->stl_code,
-                'brand' => $request->mr_brand_br_id,
-                'description' => $request->stl_des,
-                'sample_type' => $splType,
-                'wash' => $splWash,
-                'product_type' => $request->prd_type_id,
-                'garment_type' => $request->gmt_id,
-                'season' => $request->se_id,
-                'product_category' => $request->product_category,
-                'color' => $request->color,
-                'size' => $request->size,
-                'supplier' => $request->Supplier_id,
-                'artical' => $request->artical_id,
-                'quantity' => $request->qty_id,
-                'send_date' => $request->send_date,
-                'sample_man_name' => $request->sample_man,
-                'requisition_date' => date('Y-m-d'),
-                'stl_smv' => $request->smv,
-                'hr_unit_id' => $request->unit,
-                'entry_user' => auth()->user()->associate_id,
-                'req_id' => $req_id,
-                'sample_types' => $request->s_type,
-                'tracking_status' => 0,
+            $insert = DB::table("mr_sample_requisition")->insert([
+                "buyer" => $request->buyer,
+                "style" => $request->mr_style,
+                "style_code" => $request->stl_code,
+                "brand" => $request->mr_brand_br_id,
+                "description" => $request->stl_des,
+                "sample_type" => $splType,
+                "wash" => $splWash,
+                "product_type" => $request->prd_type_id,
+                "garment_type" => $request->gmt_id,
+                "season" => $request->se_id,
+                "product_category" => $request->product_category,
+                "color" => $request->color,
+                "size" => $request->size,
+                "supplier" => $request->Supplier_id,
+                "artical" => $request->artical_id,
+                "quantity" => $request->qty_id,
+                "send_date" => $request->send_date,
+                "sample_man_name" => $request->sample_man,
+                "requisition_date" => date("Y-m-d"),
+                "stl_smv" => $request->smv,
+                "hr_unit_id" => $request->unit,
+                "entry_user" => auth()->user()->associate_id,
+                "req_id" => $req_id,
+                "sample_types" => $request->s_type,
+                "tracking_status" => 0,
             ]);
 
             $lastid = $req_id;
@@ -125,78 +154,103 @@ class sampleRequisitionController extends Controller
             if (isset($request->size_val)) {
                 foreach ($request->size_val as $key => $value) {
                     if (!empty($value[0])) {
-                        DB::table('sample_req_size')->insert([
-                            'size_qty' => implode('', $value),
-                            'size_id' => $key,
-                            'sql_req_id' => $lastid
+                        DB::table("sample_req_size")->insert([
+                            "size_qty" => implode("", $value),
+                            "size_id" => $key,
+                            "sql_req_id" => $lastid,
                         ]);
                     }
                 }
             }
 
             // notification
-            if(isset($request->s_type)&&($request->s_type=='2'||$request->s_type=='3')){
-                $type='Development';
-                if($request->s_type=='3'){
-                    $type='Bulk & Development';
+            if (
+                isset($request->s_type) &&
+                ($request->s_type == "2" || $request->s_type == "3")
+            ) {
+                $type = "Development";
+                if ($request->s_type == "3") {
+                    $type = "Bulk & Development";
                 }
 
                 $buyerId = $request->buyer;
 
-                $stage='Raw Material Availability Check';
-                $message='sample has been created and available in';
+                $stage = "Raw Material Availability Check";
+                $message = "sample has been created and available in";
 
-                $this->buyerWiseNotification($buyerId,$type,$req_id,$stage,$message);
-
-            }elseif(isset($request->s_type)&&($request->s_type=='1')){
+                $this->buyerWiseNotification(
+                    $buyerId,
+                    $type,
+                    $req_id,
+                    $stage,
+                    $message
+                );
+            } elseif (isset($request->s_type) && $request->s_type == "1") {
                 //bulk notification
             }
 
-            toastr()->success('Successfully Saved');
+            toastr()->success("Successfully Saved");
 
-            return redirect('merch/sample/sample_requisition_list');
+            return redirect("merch/sample/sample_requisition_list");
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
             return back();
         }
     }
 
-
     // Modal show wash type
     public function washGroup(Request $request)
     {
         $washCategoryList = WashCategory::get();
-        $data = '<div class="col-sm-12 mb-3"><div class="checkbox"><div class="row">';
+        $data =
+            '<div class="col-sm-12 mb-3"><div class="checkbox"><div class="row">';
         if ($washCategoryList) {
             if (count($washCategoryList) > 0) {
                 foreach ($washCategoryList as $key => $value) {
-                    $data .= "<label class='col-sm-3' style='padding:0px;'>
-        <span class='lbl'> " . $value->category_name . "</span>";
+                    $data .=
+                        "<label class='col-sm-3' style='padding:0px;'>
+        <span class='lbl'> " .
+                        $value->category_name .
+                        "</span>";
                     if (count($value->mr_wash_type) > 0) {
                         $data .= '<ul class="pl-2">';
                         foreach ($value->mr_wash_type as $k => $wash) {
-                            $checked = '';
+                            $checked = "";
                             if (!empty($request->checkedWash)) {
-                                $checked = in_array($wash->id, $request->checkedWash) !== FALSE ? 'checked="checked"' : '';
+                                $checked =
+                                    in_array(
+                                        $wash->id,
+                                        $request->checkedWash
+                                    ) !== false
+                                        ? 'checked="checked"'
+                                        : "";
                             }
                             $washName = $wash->wash_name;
                             $data .= "<li style='list-style-type: none;'>";
                             $data .= "<label style='padding:0px;'>";
-                            $data .= "<input name='washType[]' type='checkbox' class='ace' value='" . $wash->id . "' " . $checked . ">";
-                            $data .= "<span class='lbl'> " . $washName . "</span>";
+                            $data .=
+                                "<input name='washType[]' type='checkbox' class='ace' value='" .
+                                $wash->id .
+                                "' " .
+                                $checked .
+                                ">";
+                            $data .=
+                                "<span class='lbl'> " . $washName . "</span>";
                             $data .= "</label>";
                             $data .= "</li>";
                         }
-                        $data .= '</ul>';
+                        $data .= "</ul>";
                     }
                     $data .= "</label>";
                 }
             } else {
-                $data .= '<div class="row"><h4 class="center" style="padding: 15px;">No Wash Group Found</h4></div>';
+                $data .=
+                    '<div class="row"><h4 class="center" style="padding: 15px;">No Wash Group Found</h4></div>';
             }
             $data .= "</div></div></div>";
         } else {
-            $data .= '<div class="row"><h4 class="center" style="padding: 15px;">No Wash Group Found</h4></div>';
+            $data .=
+                '<div class="row"><h4 class="center" style="padding: 15px;">No Wash Group Found</h4></div>';
         }
         return json_encode($data);
     }
@@ -205,96 +259,161 @@ class sampleRequisitionController extends Controller
 
     public function list()
     {
-        return view('merch/sample/sample_requisition_list');
+        return view("merch/sample/sample_requisition_list");
     }
-
 
     //  sample requisition data table query
 
     public function listSelect(Request $request)
     {
+        $sample_edit = auth()->user()->can("Sample Edit");
+        $view_sample = auth()->user()->can("View Sample");
+        $sample_delete = auth()->user()->can("Sample Delete");
+
         if ($request->ajax()) {
             $team = login_user_team();
-            $data = DB::table('mr_sample_requisition as a')
-            ->join('mr_buyer as b','a.buyer','b.b_id')
-            ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
-            ->join('mr_style as d','a.style','d.stl_id')
-            ->join('mr_product_type as e','a.product_type','e.prd_type_id')
-            ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-            ->where('a.deleted_at',null)
-            ->whereIn('a.buyer', auth()->user()->buyer_permissions());
+            $data = DB::table("mr_sample_requisition as a")
+                ->join("mr_buyer as b", "a.buyer", "b.b_id")
+                ->leftJoin(
+                    "mr_sample_type as c",
+                    "a.sample_type",
+                    "c.sample_id"
+                )
+                ->join("mr_style as d", "a.style", "d.stl_id")
+                ->join(
+                    "mr_product_type as e",
+                    "a.product_type",
+                    "e.prd_type_id"
+                )
+                ->join("mr_garment_type as f", "a.garment_type", "f.gmt_id")
+                ->where("a.deleted_at", null)
+                ->whereIn(
+                    "a.buyer",
+                    auth()
+                        ->user()
+                        ->buyer_permissions()
+                );
             if (!login_user_team()->isEmpty()) {
                 $data->where(function ($q) {
-                    $q->whereIn('d.mr_team_id', login_user_team())
-                        ->orWhere('d.mr_team_id', null);
+                    $q->whereIn("d.mr_team_id", login_user_team())->orWhere(
+                        "d.mr_team_id",
+                        null
+                    );
                 });
             }
 
-            $data = $data->orderBy('a.req_id','desc')
-            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status')
-            ->get();
-            $data=collect($data)->map(function($q){
-                $q->smp_id='SMP-'.$q->req_id;
+            $data = $data
+                ->orderBy("a.req_id", "desc")
+                ->select(
+                    "b.b_name as buyer",
+                    "d.stl_no as style",
+                    "e.prd_type_name as product",
+                    "f.gmt_name as garment_description",
+                    "a.color as color",
+                    "a.quantity as quantity",
+                    "a.requisition_date as requisition_date",
+                    "a.send_date as sample_delevary_date",
+                    "a.req_id as req_id",
+                    "a.tracking_status as tracking_status"
+                )
+                ->get();
+            $data = collect($data)->map(function ($q) {
+                $q->smp_id = "SMP-" . $q->req_id;
                 return $q;
             });
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->editColumn('smp_id', function ($data) {
-                    $class='spl_req_history';
-                    return '<a   class="text-dark '.$class.'"
-                    data-splid="' . $data->req_id . '"
+                ->editColumn("smp_id", function ($data) {
+                    $class = "spl_req_history";
+                    return '<a   class="text-dark ' .
+                        $class .
+                        '"
+                    data-splid="' .
+                        $data->req_id .
+                        '"
 
-                    >' . $data->smp_id . '</a>';
+                    >' .
+                        $data->smp_id .
+                        "</a>";
                 })
-                ->editColumn('style', function ($data) {
-                    $class='splTrack';
-                    if($data->tracking_status==1){
-                        $class='tracking_status';
+                ->editColumn("style", function ($data) {
+                    $class = "splTrack";
+                    if ($data->tracking_status == 1) {
+                        $class = "tracking_status";
                     }
-                    return '<a   class="text-dark '.$class.'"
-                    data-spltrackingid="' . $data->req_id . '"
+                    return '<a   class="text-dark ' .
+                        $class .
+                        '"
+                    data-spltrackingid="' .
+                        $data->req_id .
+                        '"
 
-                    >' . $data->style . '</a>';
+                    >' .
+                        $data->style .
+                        "</a>";
                 })
-                ->editColumn('status_color', function ($data){
-
-                    $backgroundColor = 'bg-info';
-                    if($data->tracking_status == 1){
-                        $backgroundColor = 'bg-success';
+                ->editColumn("status_color", function ($data) {
+                    $backgroundColor = "bg-info";
+                    if ($data->tracking_status == 1) {
+                        $backgroundColor = "bg-success";
                     }
                     return $backgroundColor;
                 })
-                ->addColumn('action', function ($data) {
+       
+                ->addColumn("action", function ($data) use (
+                    $sample_edit,
+                    $view_sample,
+                    $sample_delete
+                ) {
                     $return = " <center><div class=\"btn-group \">
 
                                 <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
                                 <i class=\"las la-cog icon-action action-icon-group\"></i>
                                 </a>
+                            <div class=\"dropdown-menu \">";
 
-
-                            <div class=\"dropdown-menu \">
-
-
-                                <a href=" . url('merch/sample/sample_requisition_edit/' . $data->req_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+                    if ($sample_edit) {
+                        $return .=
+                            "<a href=" .
+                            url(
+                                "merch/sample/sample_requisition_edit/" .
+                                    $data->req_id
+                            ) .
+                            " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                                 <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+                                </a>";
+                    }
 
-                                </a>
-
-                                <a href=" . url('merch/sample/sample_requisition_view/' . $data->req_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                    if ($view_sample) {
+                        $return .=
+                            "<a href=" .
+                            url(
+                                "merch/sample/sample_requisition_view/" .
+                                    $data->req_id
+                            ) .
+                            " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
-                                </a>
-
-                                <a href=" . url('merch/sample/sample_requisition_delete/' . $data->req_id) . " onclick=\"return confirm('Are you sure you want to delete this Sample?');\" class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
+                                </a>";
+                    }
+                    if ($sample_delete) {
+                        $return .=
+                            "<a href=" .
+                            url(
+                                "merch/sample/sample_requisition_delete/" .
+                                    $data->req_id
+                            ) .
+                            " onclick=\"return confirm('Are you sure you want to delete this Sample?');\" class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Delete\">
                                 <center><i class=\"ace-icon fa fa-trash icon-color-costing\"></i></center>
 
-                                </a>
-                            </div>
+                                </a>";
+                    }
 
+                    $return .= "</div>
                         </div></center>";
                     return $return;
                 })
-                ->rawcolumns(['action', 'style','smp_id'])
+                ->rawcolumns(["action", "style", "smp_id"])
                 ->make(true);
         }
     }
@@ -305,74 +424,129 @@ class sampleRequisitionController extends Controller
     {
         $id = $request->id;
 
-        $data['req_data'] = DB::table('mr_sample_requisition')->where('req_id', $id)->first();
-        $req = DB::table('mr_sample_requisition')->where('req_id', $id)->first();
-        $data['unit']     = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
-        $data['buyer']     = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        $data['productType']  = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-        $data['machine']      = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
-        $data['garmentsType'] = collect(garment_type_by_id())->pluck('gmt_name', 'gmt_id');
-        $data['country']      = collect(country_by_id())->pluck('cnt_name', 'cnt_name');
-        $data['brand']        = collect(brand_by_id())->pluck('br_name', 'br_id');
-        $data['sampleType']   = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
-        $data['style'] = collect(DB::Select('call mrf_style("' . $req->buyer . '")'))->pluck('stl_no', 'stl_id')->toArray();
-        $data['season'] = collect(DB::Select('call mrf_season("' . $req->buyer . '")'))->pluck('se_name', 'se_id')->toArray();
-        $data['supplier'] = collect(supplier_by_id())->pluck('sup_name', 'sup_id')->toArray();
+        $data["req_data"] = DB::table("mr_sample_requisition")
+            ->where("req_id", $id)
+            ->first();
+        $req = DB::table("mr_sample_requisition")
+            ->where("req_id", $id)
+            ->first();
+        $data["unit"] = collect(unit_by_id())
+            ->pluck("hr_unit_name", "hr_unit_id")
+            ->toArray();
+        $data["buyer"] = collect(buyer_by_id())
+            ->pluck("b_name", "b_id")
+            ->toArray();
+        $data["productType"] = collect(product_type_by_id())->pluck(
+            "prd_type_name",
+            "prd_type_id"
+        );
+        $data["machine"] = collect(special_machine_by_id())->pluck(
+            "spmachine_name",
+            "spmachine_id"
+        );
+        $data["garmentsType"] = collect(garment_type_by_id())->pluck(
+            "gmt_name",
+            "gmt_id"
+        );
+        $data["country"] = collect(country_by_id())->pluck(
+            "cnt_name",
+            "cnt_name"
+        );
+        $data["brand"] = collect(brand_by_id())->pluck("br_name", "br_id");
+        $data["sampleType"] = collect(sample_type_by_id())->pluck(
+            "sample_name",
+            "sample_id"
+        );
+        $data["style"] = collect(
+            DB::Select('call mrf_style("' . $req->buyer . '")')
+        )
+            ->pluck("stl_no", "stl_id")
+            ->toArray();
+        $data["season"] = collect(
+            DB::Select('call mrf_season("' . $req->buyer . '")')
+        )
+            ->pluck("se_name", "se_id")
+            ->toArray();
+        $data["supplier"] = collect(supplier_by_id())
+            ->pluck("sup_name", "sup_id")
+            ->toArray();
 
-        $data['artical'] = DB::table('mr_article')->pluck('art_name', 'id')->toArray();
-        $data['sample_man'] = DB::table('hr_as_basic_info as spl')
-            ->select('spl.as_name', 'spl.associate_id')
-            ->whereIn('spl.as_designation_id', array(
-                '278',
-                '346',
-                '347',
-                '348',
-                '349',
-                '359',
-                '443',
-                '465'
-            ))
-            ->pluck('as_name', 'associate_id');
-
+        $data["artical"] = DB::table("mr_article")
+            ->pluck("art_name", "id")
+            ->toArray();
+        $data["sample_man"] = DB::table("hr_as_basic_info as spl")
+            ->select("spl.as_name", "spl.associate_id")
+            ->whereIn("spl.as_designation_id", [
+                "278",
+                "346",
+                "347",
+                "348",
+                "349",
+                "359",
+                "443",
+                "465",
+            ])
+            ->pluck("as_name", "associate_id");
 
         //Selected Wash Type Show
-        $data['selectedWahsData'] = '';
-        $selectedWashes = explode(',', $req->wash);
-        $tr_end1           = 0;
-        $data['selectedWahsData'] .= '<table class="table table-bordered" style="margin-bottom:0px;  display: table;">';
-        $data['selectedWahsData'] .= '<tbody>';
+        $data["selectedWahsData"] = "";
+        $selectedWashes = explode(",", $req->wash);
+        $tr_end1 = 0;
+        $data["selectedWahsData"] .=
+            '<table class="table table-bordered" style="margin-bottom:0px;  display: table;">';
+        $data["selectedWahsData"] .= "<tbody>";
 
         foreach ($selectedWashes as $k => $selW) {
-            $wname = DB::table('mr_wash_type')->where('id', $selW)->first()->wash_name ?? '';
+            $wname =
+                DB::table("mr_wash_type")
+                    ->where("id", $selW)
+                    ->first()->wash_name ?? "";
 
-            $data['selectedWahsData'] .= '<td style="border-bottom: 1px solid lightgray;">' . ($wname) . '</td>';
-            $data['selectedWahsData'] .= '<input class="washType" type="hidden" name="wash[]" value="' . $selW . '"></input>';
+            $data["selectedWahsData"] .=
+                '<td style="border-bottom: 1px solid lightgray;">' .
+                $wname .
+                "</td>";
+            $data["selectedWahsData"] .=
+                '<input class="washType" type="hidden" name="wash[]" value="' .
+                $selW .
+                '"></input>';
 
             if ($tr_end1 == 1 || $tr_end1 == 2 || $tr_end1 == 4) {
-                $data['selectedWahsData'] .= '</tr>';
+                $data["selectedWahsData"] .= "</tr>";
             }
         }
-        $data['selectedWahsData'] .= '</tbody>';
-        $data['selectedWahsData'] .= '</table>';
+        $data["selectedWahsData"] .= "</tbody>";
+        $data["selectedWahsData"] .= "</table>";
 
+        $allsz = DB::table("mr_stl_size_group as a")
+            ->leftJoin(
+                "mr_product_size as b",
+                "a.mr_product_size_group_id",
+                "b.mr_product_size_group_id"
+            )
+            ->leftJoin("sample_req_size as c", "b.id", "c.size_id")
+            ->leftJoin("mr_sample_requisition as d", "d.req_id", "c.sql_req_id")
+            ->where("a.mr_style_stl_id", $req->style)
+            ->pluck("b.mr_product_pallete_name", "b.id");
 
-        $allsz = DB::table('mr_stl_size_group as a')
-            ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
-            ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
-            ->leftJoin('mr_sample_requisition as d', 'd.req_id', 'c.sql_req_id')
-            ->where('a.mr_style_stl_id', $req->style)
-            ->pluck('b.mr_product_pallete_name', 'b.id');
+        $sz = DB::table("mr_stl_size_group as a")
+            ->leftJoin(
+                "mr_product_size as b",
+                "a.mr_product_size_group_id",
+                "b.mr_product_size_group_id"
+            )
+            ->leftJoin("sample_req_size as c", "b.id", "c.size_id")
+            ->where("c.sql_req_id", $id)
+            ->where("a.mr_style_stl_id", $req->style)
+            ->pluck("c.size_qty", "b.id")
+            ->toArray();
 
-        $sz = DB::table('mr_stl_size_group as a')
-            ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
-            ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
-            ->where('c.sql_req_id', $id)
-            ->where('a.mr_style_stl_id', $req->style)
-            ->pluck('c.size_qty', 'b.id')->toArray();
+        $data["sizeGroupDatatoShow"] = view(
+            "merch/sample/sample_requisition_size_edit",
+            compact("sz", "allsz")
+        )->render();
 
-        $data['sizeGroupDatatoShow'] = view('merch/sample/sample_requisition_size_edit', compact('sz', 'allsz'))->render();
-
-        return view('merch/sample/sample_requisition_edit', $data);
+        return view("merch/sample/sample_requisition_edit", $data);
     }
 
     // Sample requisition update
@@ -380,8 +554,6 @@ class sampleRequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
-
-
             if (isset($request->size_val) && isset($request->qty_id)) {
                 $count = 0;
                 foreach ($request->size_val as $key => $value) {
@@ -389,9 +561,8 @@ class sampleRequisitionController extends Controller
                         $count += $value[0];
                     }
                 }
-                if ($count > (int)$request->qty_id) {
-
-                    toastr()->error('Total size must be equal quantity!');
+                if ($count > (int) $request->qty_id) {
+                    toastr()->error("Total size must be equal quantity!");
                     return back();
                 }
             }
@@ -399,90 +570,85 @@ class sampleRequisitionController extends Controller
             $currentValue = $request->size_val;
             $currentValue = array_filter($currentValue);
 
-            $getSampleSize = DB::table('sample_req_size')
-                ->where('sql_req_id', $id)->pluck('sql_req_id', 'size_id')->toArray();
-
-
+            $getSampleSize = DB::table("sample_req_size")
+                ->where("sql_req_id", $id)
+                ->pluck("sql_req_id", "size_id")
+                ->toArray();
 
             // delete
             $deleteSize = array_diff_key($getSampleSize, $currentValue);
             foreach ($deleteSize as $key => $d) {
-                DB::table('sample_req_size')
-                    ->where('size_id', $key)
-                    ->where('sql_req_id', $d)
+                DB::table("sample_req_size")
+                    ->where("size_id", $key)
+                    ->where("sql_req_id", $d)
                     ->delete();
             }
 
             // create
             $insertSize = array_diff_key($currentValue, $getSampleSize);
             foreach ($insertSize as $key => $i) {
-                DB::table('sample_req_size')
-                    ->insert([
-                        'sql_req_id' => $id,
-                        'size_id' => $key,
-                        'size_qty' => $i
-                    ]);
+                DB::table("sample_req_size")->insert([
+                    "sql_req_id" => $id,
+                    "size_id" => $key,
+                    "size_qty" => $i,
+                ]);
             }
 
-            $sampleStyle = '';
-            $splWash = '';
-            $splType = '';
+            $sampleStyle = "";
+            $splWash = "";
+            $splType = "";
             if (isset($request->mr_sample_style)) {
-                $splType = implode(',', $request->mr_sample_style);
+                $splType = implode(",", $request->mr_sample_style);
             }
 
             if (isset($request->wash)) {
-                $splWash = implode(',', $request->wash);
+                $splWash = implode(",", $request->wash);
             }
-            DB::table('mr_sample_requisition')
-                ->where('req_id', $id)
+            DB::table("mr_sample_requisition")
+                ->where("req_id", $id)
                 ->update([
-                    'buyer' => $request->buyer,
-                    'brand' => $request->mr_brand_br_id,
-                    'style' => $request->mr_style,
-                    'style_code' => $request->stl_code,
-                    'description' => $request->stl_des,
-                    'sample_type' => $splType,
-                    'wash' => $splWash,
-                    'product_type' => $request->prd_type_id,
-                    'garment_type' => $request->gmt_id,
-                    'season' => $request->se_id,
-                    'product_category' => $request->product_category,
-                    'color' => $request->color,
-                    'size' => $request->size,
-                    'supplier' => $request->Supplier_id,
-                    'artical' => $request->artical_id,
-                    'quantity' => $request->qty_id,
-                    'send_date' => $request->send_date,
-                    'sample_man_name' => $request->sample_man,
-                    'stl_smv' => $request->smv,
-                    'hr_unit_id' => $request->unit,
-                    'entry_user' => auth()->user()->associate_id
+                    "buyer" => $request->buyer,
+                    "brand" => $request->mr_brand_br_id,
+                    "style" => $request->mr_style,
+                    "style_code" => $request->stl_code,
+                    "description" => $request->stl_des,
+                    "sample_type" => $splType,
+                    "wash" => $splWash,
+                    "product_type" => $request->prd_type_id,
+                    "garment_type" => $request->gmt_id,
+                    "season" => $request->se_id,
+                    "product_category" => $request->product_category,
+                    "color" => $request->color,
+                    "size" => $request->size,
+                    "supplier" => $request->Supplier_id,
+                    "artical" => $request->artical_id,
+                    "quantity" => $request->qty_id,
+                    "send_date" => $request->send_date,
+                    "sample_man_name" => $request->sample_man,
+                    "stl_smv" => $request->smv,
+                    "hr_unit_id" => $request->unit,
+                    "entry_user" => auth()->user()->associate_id,
                 ]);
-
-
 
             if (isset($request->size_val)) {
                 foreach ($request->size_val as $key => $value) {
-
                     if ($value != null || $value != 0) {
-                        DB::table('sample_req_size')
-                            ->where('sql_req_id', $id)
-                            ->where('size_id', $key)
+                        DB::table("sample_req_size")
+                            ->where("sql_req_id", $id)
+                            ->where("size_id", $key)
                             ->update([
-                                'size_qty' => $value,
-                                'size_id' => $key,
-                                'sql_req_id' => $id
+                                "size_qty" => $value,
+                                "size_id" => $key,
+                                "sql_req_id" => $id,
                             ]);
                     }
                 }
             }
 
-
             DB::commit();
 
-            toastr()->success('Successfully Saved');
-            return redirect('merch/sample/sample_requisition_list');
+            toastr()->success("Successfully Saved");
+            return redirect("merch/sample/sample_requisition_list");
         } catch (\Exception $e) {
             DB::rollback();
             toastr()->error($e->getMessage());
@@ -491,10 +657,12 @@ class sampleRequisitionController extends Controller
     }
     public function splreqdelete(Request $request, $id)
     {
-
         try {
-            $delete = SampleRequisition::where('req_id', $request->id)->delete();
-            toastr()->success('Successfully dalete');
+            $delete = SampleRequisition::where(
+                "req_id",
+                $request->id
+            )->delete();
+            toastr()->success("Successfully dalete");
             return back();
         } catch (\Exception $e) {
             toastr()->error($e->getMessage());
@@ -504,43 +672,86 @@ class sampleRequisitionController extends Controller
 
     public function splreqview(Request $request, $id)
     {
-
         $data = [];
-        $data['id'] = $id;
-        $data['unit'] = DB::table('mr_sample_requisition as a')->select('b.hr_unit_name')
-            ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
-            ->where('a.req_id', $id)
+        $data["id"] = $id;
+        $data["unit"] = DB::table("mr_sample_requisition as a")
+            ->select("b.hr_unit_name")
+            ->leftJoin("hr_unit as b", "a.hr_unit_id", "b.hr_unit_id")
+            ->where("a.req_id", $id)
             ->first();
-        $data['splview'] =DB::table('mr_sample_requisition as a')
-        ->join('mr_buyer as b','a.buyer','b.b_id')
-        ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
-        ->join('mr_style as d','a.style','d.stl_id')
-        ->join('mr_product_type as e','a.product_type','e.prd_type_id')
-        ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-        ->join('mr_season as g','a.season','g.se_id')
-        ->join('mr_supplier as h','a.supplier','h.sup_id')
-        ->join('mr_article as i','a.artical','i.id')
-        ->join('hr_unit as j','a.hr_unit_id','j.hr_unit_id')
-        ->where('a.deleted_at',null)
-        ->where('a.req_id', $id)
-        ->select('b.b_name AS buyer', 'd.stl_no AS style', 'a.style_code AS style_code', 'a.description AS style_description', 'c.sample_name AS sample_name', 'e.prd_type_name AS prd_type_name', 'f.gmt_name AS gmt_name', 'g.se_name AS session', 'a.product_category AS product_category', 'a.color AS color', 'a.size AS size', 'h.sup_name AS suppplier', 'i.art_name AS artical', 'i.construction AS construction', 'i.composition AS composition', 'a.wash AS wash', 'a.quantity AS quantity', 'a.send_date AS send_date', 'a.requisition_date AS requisition_date', 'a.test_send_date AS test_send_date', 'a.test_status AS test_status', 'a.req_id AS req_id', 'a.sample_man_name AS sample_man', 'a.entry_user AS entry_user', 'j.hr_unit_name AS hr_unit_name', 'a.deleted_at AS deleted_at')->first();
+        $data["splview"] = DB::table("mr_sample_requisition as a")
+            ->join("mr_buyer as b", "a.buyer", "b.b_id")
+            ->leftJoin("mr_sample_type as c", "a.sample_type", "c.sample_id")
+            ->join("mr_style as d", "a.style", "d.stl_id")
+            ->join("mr_product_type as e", "a.product_type", "e.prd_type_id")
+            ->join("mr_garment_type as f", "a.garment_type", "f.gmt_id")
+            ->join("mr_season as g", "a.season", "g.se_id")
+            ->join("mr_supplier as h", "a.supplier", "h.sup_id")
+            ->join("mr_article as i", "a.artical", "i.id")
+            ->join("hr_unit as j", "a.hr_unit_id", "j.hr_unit_id")
+            ->where("a.deleted_at", null)
+            ->where("a.req_id", $id)
+            ->select(
+                "b.b_name AS buyer",
+                "d.stl_no AS style",
+                "a.style_code AS style_code",
+                "a.description AS style_description",
+                "c.sample_name AS sample_name",
+                "e.prd_type_name AS prd_type_name",
+                "f.gmt_name AS gmt_name",
+                "g.se_name AS session",
+                "a.product_category AS product_category",
+                "a.color AS color",
+                "a.size AS size",
+                "h.sup_name AS suppplier",
+                "i.art_name AS artical",
+                "i.construction AS construction",
+                "i.composition AS composition",
+                "a.wash AS wash",
+                "a.quantity AS quantity",
+                "a.send_date AS send_date",
+                "a.requisition_date AS requisition_date",
+                "a.test_send_date AS test_send_date",
+                "a.test_status AS test_status",
+                "a.req_id AS req_id",
+                "a.sample_man_name AS sample_man",
+                "a.entry_user AS entry_user",
+                "j.hr_unit_name AS hr_unit_name",
+                "a.deleted_at AS deleted_at"
+            )
+            ->first();
 
-        $data['requsitsize'] = DB::table('mr_stl_size_group as a')
-            ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
-            ->leftJoin('sample_req_size as c', 'b.id', 'c.size_id')
-            ->where('c.sql_req_id', $id)
-            ->pluck('c.size_qty', 'b.mr_product_pallete_name');
-        $data['spl_man'] = DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id', $data['splview']->sample_man)->first();
-        $data['req_merchandiser'] = DB::table('hr_as_basic_info as sample_man')->select('as_name')->where('associate_id', $data['splview']->entry_user)->first();
-        $data['stl'] = DB::table('mr_style as style')->select('stl_img_link', 'stl_id')->where('stl_no', $data['splview']->style)->first();
+        $data["requsitsize"] = DB::table("mr_stl_size_group as a")
+            ->leftJoin(
+                "mr_product_size as b",
+                "a.mr_product_size_group_id",
+                "b.mr_product_size_group_id"
+            )
+            ->leftJoin("sample_req_size as c", "b.id", "c.size_id")
+            ->where("c.sql_req_id", $id)
+            ->pluck("c.size_qty", "b.mr_product_pallete_name");
+        $data["spl_man"] = DB::table("hr_as_basic_info as sample_man")
+            ->select("as_name")
+            ->where("associate_id", $data["splview"]->sample_man)
+            ->first();
+        $data["req_merchandiser"] = DB::table("hr_as_basic_info as sample_man")
+            ->select("as_name")
+            ->where("associate_id", $data["splview"]->entry_user)
+            ->first();
+        $data["stl"] = DB::table("mr_style as style")
+            ->select("stl_img_link", "stl_id")
+            ->where("stl_no", $data["splview"]->style)
+            ->first();
 
-        $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id', $id)->get();
+        $data["styleImages"] = DB::table("mr_style_image")
+            ->where("mr_stl_id", $id)
+            ->get();
 
         /// BOM single view add /////////////
-        $stylebom_id = $data['stl']->stl_id;
+        $stylebom_id = $data["stl"]->stl_id;
 
-        $data['stylebom_id'] = $stylebom_id;
-        $data['style'] = DB::table("mr_style AS s")
+        $data["stylebom_id"] = $stylebom_id;
+        $data["style"] = DB::table("mr_style AS s")
             ->select(
                 "s.stl_id",
                 "s.stl_type",
@@ -561,94 +772,180 @@ class sampleRequisitionController extends Controller
                 "s.techpack"
             )
             ->leftJoin("mr_buyer AS b", "b.b_id", "=", "s.mr_buyer_b_id")
-            ->whereIn('b.b_id', auth()->user()->buyer_permissions())
-            ->leftJoin("mr_product_type AS t", "t.prd_type_id", "=", "s.prd_type_id")
+            ->whereIn(
+                "b.b_id",
+                auth()
+                    ->user()
+                    ->buyer_permissions()
+            )
+            ->leftJoin(
+                "mr_product_type AS t",
+                "t.prd_type_id",
+                "=",
+                "s.prd_type_id"
+            )
             ->leftJoin("mr_garment_type AS g", "g.gmt_id", "=", "s.gmt_id")
             ->leftJoin("mr_season AS se", "se.se_id", "=", "s.mr_season_se_id")
             ->where("s.stl_id", $stylebom_id)
             ->first();
 
-        $data['styleImages'] = DB::table('mr_style_image')->where('mr_stl_id', $stylebom_id)->get();
+        $data["styleImages"] = DB::table("mr_style_image")
+            ->where("mr_stl_id", $stylebom_id)
+            ->get();
 
-
-        $data['samples'] = DB::table("mr_stl_sample AS ss")
-            ->select(DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name"))
+        $data["samples"] = DB::table("mr_stl_sample AS ss")
+            ->select(
+                DB::raw("GROUP_CONCAT(st.sample_name SEPARATOR ', ') AS name")
+            )
             ->leftJoin("mr_sample_type AS st", "st.sample_id", "ss.sample_id")
             ->where("ss.stl_id", $stylebom_id)
             ->first();
-        $selW = explode(',', $data['splview']->wash);
-        $data['wname'] = DB::table('mr_wash_type')->whereIn('id', $selW)->pluck('wash_name')?? null;
+        $selW = explode(",", $data["splview"]->wash);
+        $data["wname"] =
+            DB::table("mr_wash_type")
+                ->whereIn("id", $selW)
+                ->pluck("wash_name") ?? null;
         //operations
 
-        $data['operations'] = DB::table("mr_style_operation_n_cost AS oc")
+        $data["operations"] = DB::table("mr_style_operation_n_cost AS oc")
             ->select("o.opr_name")
             ->select(DB::raw("GROUP_CONCAT(o.opr_name SEPARATOR ', ') AS name"))
-            ->leftJoin("mr_operation AS o", "o.opr_id", "oc.mr_operation_opr_id")
+            ->leftJoin(
+                "mr_operation AS o",
+                "o.opr_id",
+                "oc.mr_operation_opr_id"
+            )
             ->where("oc.mr_style_stl_id", $stylebom_id)
             ->first();
 
         //machines
 
-        $data['machines'] = DB::table("mr_style_sp_machine AS sm")
-            ->select(DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name"))
-            ->leftJoin("mr_special_machine AS m", "m.spmachine_id", "sm.spmachine_id")
+        $data["machines"] = DB::table("mr_style_sp_machine AS sm")
+            ->select(
+                DB::raw("GROUP_CONCAT(m.spmachine_name SEPARATOR ', ') AS name")
+            )
+            ->leftJoin(
+                "mr_special_machine AS m",
+                "m.spmachine_id",
+                "sm.spmachine_id"
+            )
             ->where("sm.stl_id", $stylebom_id)
             ->first();
 
-
         //style bom information
 
-        $data['styleCatMcats'] = DB::table("mr_stl_bom_n_costing")
-            ->leftJoin('mr_material_category', 'mr_stl_bom_n_costing.mr_material_category_mcat_id', '=', 'mr_material_category.mcat_id')
-            ->leftJoin('mr_cat_item', 'mr_stl_bom_n_costing.mr_cat_item_id', '=', 'mr_cat_item.id')
-            ->leftJoin('mr_supplier', 'mr_stl_bom_n_costing.mr_supplier_sup_id', '=', 'mr_supplier.sup_id')
-            ->leftJoin('mr_article', 'mr_stl_bom_n_costing.mr_article_id', '=', 'mr_article.id')
-            ->leftJoin('mr_composition', 'mr_stl_bom_n_costing.mr_composition_id', '=', 'mr_composition.id')
-            ->leftJoin('mr_construction', 'mr_stl_bom_n_costing.mr_construction_id', '=', 'mr_construction.id')
-            ->leftJoin('mr_material_color', 'mr_stl_bom_n_costing.clr_id', '=', 'mr_material_color.clr_id')
-            ->where('mr_stl_bom_n_costing.mr_style_stl_id', $stylebom_id)
+        $data["styleCatMcats"] = DB::table("mr_stl_bom_n_costing")
+            ->leftJoin(
+                "mr_material_category",
+                "mr_stl_bom_n_costing.mr_material_category_mcat_id",
+                "=",
+                "mr_material_category.mcat_id"
+            )
+            ->leftJoin(
+                "mr_cat_item",
+                "mr_stl_bom_n_costing.mr_cat_item_id",
+                "=",
+                "mr_cat_item.id"
+            )
+            ->leftJoin(
+                "mr_supplier",
+                "mr_stl_bom_n_costing.mr_supplier_sup_id",
+                "=",
+                "mr_supplier.sup_id"
+            )
+            ->leftJoin(
+                "mr_article",
+                "mr_stl_bom_n_costing.mr_article_id",
+                "=",
+                "mr_article.id"
+            )
+            ->leftJoin(
+                "mr_composition",
+                "mr_stl_bom_n_costing.mr_composition_id",
+                "=",
+                "mr_composition.id"
+            )
+            ->leftJoin(
+                "mr_construction",
+                "mr_stl_bom_n_costing.mr_construction_id",
+                "=",
+                "mr_construction.id"
+            )
+            ->leftJoin(
+                "mr_material_color",
+                "mr_stl_bom_n_costing.clr_id",
+                "=",
+                "mr_material_color.clr_id"
+            )
+            ->where("mr_stl_bom_n_costing.mr_style_stl_id", $stylebom_id)
             ->get()
-            ->groupBy('mcat_name');
+            ->groupBy("mcat_name");
 
         $styleImages = [];
 
-
-        $data['BomRender'] = view('merch/sample/sampal_bom_add', $data)->render();
-
-
-
+        $data["BomRender"] = view(
+            "merch/sample/sampal_bom_add",
+            $data
+        )->render();
 
         if (isset($request->export)) {
-            $filename = 'Sample-Requisition';
-            $filename .= '.xlsx';
+            $filename = "Sample-Requisition";
+            $filename .= ".xlsx";
             return Excel::download(new SampleExport($data), $filename);
         }
 
-        return view('merch/sample/sample_requisition_view', $data);
+        return view("merch/sample/sample_requisition_view", $data);
     }
 
     public function consumption(Request $request)
     {
-        $data = DB::table('mr_style')
-            ->select('unit_id', 'mr_buyer_b_id', 'stl_id', 'stl_no', 'mr_brand_br_id', 'stl_product_name', 'prd_type_id', 'gmt_id', 'stl_smv', 'gender', 'mr_season_se_id', 'stl_year', 'stl_img_link', 'techpack')
-            ->where('stl_id', $request->mr_style)->first();
-        if ($data != '') {
-            $data->sample_id = DB::table('mr_stl_sample')->where('stl_id', $request->mr_style)->pluck('sample_id');
+        $data = DB::table("mr_style")
+            ->select(
+                "unit_id",
+                "mr_buyer_b_id",
+                "stl_id",
+                "stl_no",
+                "mr_brand_br_id",
+                "stl_product_name",
+                "prd_type_id",
+                "gmt_id",
+                "stl_smv",
+                "gender",
+                "mr_season_se_id",
+                "stl_year",
+                "stl_img_link",
+                "techpack"
+            )
+            ->where("stl_id", $request->mr_style)
+            ->first();
+        if ($data != "") {
+            $data->sample_id = DB::table("mr_stl_sample")
+                ->where("stl_id", $request->mr_style)
+                ->pluck("sample_id");
 
-            $data->wash_names = DB::table('mr_stl_wash_type as p')
-                ->leftjoin('mr_wash_type as z', 'z.id', 'p.mr_wash_type_id')
-                ->where('p.mr_style_stl_id', $request->mr_style)
-                ->pluck('wash_name', 'mr_wash_type_id');
+            $data->wash_names = DB::table("mr_stl_wash_type as p")
+                ->leftjoin("mr_wash_type as z", "z.id", "p.mr_wash_type_id")
+                ->where("p.mr_style_stl_id", $request->mr_style)
+                ->pluck("wash_name", "mr_wash_type_id");
 
-            $data->product_size = DB::table('mr_stl_size_group as a')
-                ->leftJoin('mr_product_size as b', 'a.mr_product_size_group_id', 'b.mr_product_size_group_id')
-                ->where('a.mr_style_stl_id', $request->mr_style)
-                ->pluck('mr_product_pallete_name', 'b.id');
+            $data->product_size = DB::table("mr_stl_size_group as a")
+                ->leftJoin(
+                    "mr_product_size as b",
+                    "a.mr_product_size_group_id",
+                    "b.mr_product_size_group_id"
+                )
+                ->where("a.mr_style_stl_id", $request->mr_style)
+                ->pluck("mr_product_pallete_name", "b.id");
         }
 
-
-        $data->viewRender = view('merch/sample/sample_requisition_wash', compact('data'))->render();
-        $data->viewRendersize = view('merch/sample/sample_requisition_size', compact('data'))->render();
+        $data->viewRender = view(
+            "merch/sample/sample_requisition_wash",
+            compact("data")
+        )->render();
+        $data->viewRendersize = view(
+            "merch/sample/sample_requisition_size",
+            compact("data")
+        )->render();
         return response()->json($data);
     }
 
@@ -656,190 +953,327 @@ class sampleRequisitionController extends Controller
     {
         DB::beginTransaction();
         try {
-            $status_message = '';
-            $trackin_status=false;
-            $trackin_status_for_dev=false;
-            $trackin_status_for_bulk=false;
-            $sample = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
-            if($request->sample_types=='2'||$request->sample_types=='3'){
-                $type='Development';
-                if($request->sample_types=='3'){
-                    $type='Bulk & Development';
+            $status_message = "";
+            $trackin_status = false;
+            $trackin_status_for_dev = false;
+            $trackin_status_for_bulk = false;
+            $sample = DB::table("mr_sample_requisition")
+                ->where("req_id", $request->splid)
+                ->first();
+            if (
+                $request->sample_types == "2" ||
+                $request->sample_types == "3"
+            ) {
+                $type = "Development";
+                if ($request->sample_types == "3") {
+                    $type = "Bulk & Development";
                 }
 
-                $dev_query = DB::table('mr_sample_tracking_development_status_history');
-                if(isset($request->rawStatus)){
-                    $dev_query->insert(['status'=>$request->rawStatus,'role'=>1,'req_id' => $request->splid]);
+                $dev_query = DB::table(
+                    "mr_sample_tracking_development_status_history"
+                );
+                if (isset($request->rawStatus)) {
+                    $dev_query->insert([
+                        "status" => $request->rawStatus,
+                        "role" => 1,
+                        "req_id" => $request->splid,
+                    ]);
 
-                    $status_message = 'Raw Material Availability Check status update';
+                    $status_message =
+                        "Raw Material Availability Check status update";
 
                     // notification
-                    if($request->rawStatus=='1'){
-                        $users = User::permission('Sample Production')->get();
-                        if(count($users)!=0){
+                    if ($request->rawStatus == "1") {
+                        $users = User::permission("Sample Production")->get();
+                        if (count($users) != 0) {
                             foreach ($users as $user) {
                                 $notification_data = [];
-                                $notification_data['sample']=$type.' SMP-'.$request->splid;
-                                $notification_data['stage']='Sample Production Complete';
-                                $notification_data['message']='sample  available in';
-                                $notification_data['notifiable_type']='Sample Created';
-                                $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
+                                $notification_data["sample"] =
+                                    $type . " SMP-" . $request->splid;
+                                $notification_data["stage"] =
+                                    "Sample Production Complete";
+                                $notification_data["message"] =
+                                    "sample  available in";
+                                $notification_data["notifiable_type"] =
+                                    "Sample Created";
+                                $user->notify(
+                                    (new SampleNotification(
+                                        $notification_data
+                                    ))->delay(now()->addSeconds(2))
+                                );
                             }
                         }
                     }
                 }
-                if(isset($request->productionStatus) && $request->sample_types!='3'){
-                    $dev_query->insert(['status'=>$request->productionStatus,'role'=>2,'req_id' => $request->splid]);
+                if (
+                    isset($request->productionStatus) &&
+                    $request->sample_types != "3"
+                ) {
+                    $dev_query->insert([
+                        "status" => $request->productionStatus,
+                        "role" => 2,
+                        "req_id" => $request->splid,
+                    ]);
 
-                    $status_message = 'Sample Production Complete status update';
-
-                    // notification
-                    if($request->productionStatus=='1'){
-
-                        $stage='Sample Dispatch to buyer and Sample send to test';
-                        $message='sample  available in';
-
-                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
-                    }
-                }
-                if(isset($request->buyerDispatchStatus)){
-                    $dev_query->insert(['status'=>$request->buyerDispatchStatus,'role'=>3,'req_id' => $request->splid]);
-
-                    $status_message = 'Sample Dispatch to buyer status update';
+                    $status_message =
+                        "Sample Production Complete status update";
 
                     // notification
-                    if($request->buyerDispatchStatus=='1'){
+                    if ($request->productionStatus == "1") {
+                        $stage =
+                            "Sample Dispatch to buyer and Sample send to test";
+                        $message = "sample  available in";
 
-                        $stage='Buyer Status';
-                        $message='sample  available in';
-
-                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                        $this->buyerWiseNotification(
+                            $sample->buyer,
+                            $type,
+                            $request->splid,
+                            $stage,
+                            $message
+                        );
                     }
                 }
-                if(isset($request->testSendStatus)){
-                    $dev_query->insert(['status'=>$request->testSendStatus,'role'=>4,'req_id' => $request->splid]);
+                if (isset($request->buyerDispatchStatus)) {
+                    $dev_query->insert([
+                        "status" => $request->buyerDispatchStatus,
+                        "role" => 3,
+                        "req_id" => $request->splid,
+                    ]);
 
-                    $status_message = 'Sample send to test status update';
+                    $status_message = "Sample Dispatch to buyer status update";
 
                     // notification
-                    if($request->testSendStatus=='1'){
+                    if ($request->buyerDispatchStatus == "1") {
+                        $stage = "Buyer Status";
+                        $message = "sample  available in";
 
-                        $stage='Test Status';
-                        $message='sample  available in';
-
-                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                        $this->buyerWiseNotification(
+                            $sample->buyer,
+                            $type,
+                            $request->splid,
+                            $stage,
+                            $message
+                        );
                     }
                 }
-                if(isset($request->testStatus)){
-                    $insert_data=[];
-                    $insert_data[]=['status'=>$request->testStatus,'role'=>5,'req_id' => $request->splid,'comment'=>$request->testComment];
-                    if($request->testStatus=='0'){
-                        $insert_data[] = ['status'=>null,'role'=>2,'req_id' => $request->splid,'comment'=>'failed from test'];
-                        $insert_data[] =['status'=>null,'role'=>4,'req_id' => $request->splid,'comment'=>'failed from test'];
+                if (isset($request->testSendStatus)) {
+                    $dev_query->insert([
+                        "status" => $request->testSendStatus,
+                        "role" => 4,
+                        "req_id" => $request->splid,
+                    ]);
+
+                    $status_message = "Sample send to test status update";
+
+                    // notification
+                    if ($request->testSendStatus == "1") {
+                        $stage = "Test Status";
+                        $message = "sample  available in";
+
+                        $this->buyerWiseNotification(
+                            $sample->buyer,
+                            $type,
+                            $request->splid,
+                            $stage,
+                            $message
+                        );
+                    }
+                }
+                if (isset($request->testStatus)) {
+                    $insert_data = [];
+                    $insert_data[] = [
+                        "status" => $request->testStatus,
+                        "role" => 5,
+                        "req_id" => $request->splid,
+                        "comment" => $request->testComment,
+                    ];
+                    if ($request->testStatus == "0") {
+                        $insert_data[] = [
+                            "status" => null,
+                            "role" => 2,
+                            "req_id" => $request->splid,
+                            "comment" => "failed from test",
+                        ];
+                        $insert_data[] = [
+                            "status" => null,
+                            "role" => 4,
+                            "req_id" => $request->splid,
+                            "comment" => "failed from test",
+                        ];
                     }
                     $dev_query->insert($insert_data);
 
-                    $status_message = 'Test status update';
+                    $status_message = "Test status update";
 
                     // notification
-                    if($request->testStatus=='1'){
+                    if ($request->testStatus == "1") {
+                        $stage = "Test Status";
+                        $message = "sample Pass in";
 
-                        $stage='Test Status';
-                        $message='sample Pass in';
-
-                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                        $this->buyerWiseNotification(
+                            $sample->buyer,
+                            $type,
+                            $request->splid,
+                            $stage,
+                            $message
+                        );
                     }
                 }
-                if(isset($request->buyerStatus)){
-                    $insert_data=[];
-                    $insert_data[]=['status'=>$request->buyerStatus,'role'=>6,'req_id' => $request->splid,'comment'=>$request->buyerComment];
-                    if($request->buyerStatus=='0'){
-                        $insert_data[] = ['status'=>null,'role'=>2,'req_id' => $request->splid,'comment'=>'failed from buyer'];
-                        $insert_data[] = ['status'=>null,'role'=>3,'req_id' => $request->splid,'comment'=>'failed from buyer'];
+                if (isset($request->buyerStatus)) {
+                    $insert_data = [];
+                    $insert_data[] = [
+                        "status" => $request->buyerStatus,
+                        "role" => 6,
+                        "req_id" => $request->splid,
+                        "comment" => $request->buyerComment,
+                    ];
+                    if ($request->buyerStatus == "0") {
+                        $insert_data[] = [
+                            "status" => null,
+                            "role" => 2,
+                            "req_id" => $request->splid,
+                            "comment" => "failed from buyer",
+                        ];
+                        $insert_data[] = [
+                            "status" => null,
+                            "role" => 3,
+                            "req_id" => $request->splid,
+                            "comment" => "failed from buyer",
+                        ];
                     }
                     $dev_query->insert($insert_data);
 
-                    $status_message = 'Buyer Status update';
+                    $status_message = "Buyer Status update";
 
                     // notification
-                    if($request->buyerStatus=='1'){
+                    if ($request->buyerStatus == "1") {
+                        $stage = "Buyer Status";
+                        $message = "sample Pass in";
 
-                        $stage='Buyer Status';
-                        $message='sample Pass in';
-
-                        $this->buyerWiseNotification($sample->buyer,$type,$request->splid,$stage,$message);
+                        $this->buyerWiseNotification(
+                            $sample->buyer,
+                            $type,
+                            $request->splid,
+                            $stage,
+                            $message
+                        );
                     }
                 }
 
-                $dev_data=$dev_query->where('req_id', $request->splid)->get();
-                $dev_data=collect($dev_data);
-                $test_status=$dev_data->where('role',5)->last()->status??null;
-                $buyer_status=$dev_data->where('role',6)->last()->status??null;
-                if($test_status=='1' && $buyer_status=='1'){
-                    $trackin_status=true;
-                    $trackin_status_for_dev=true;
+                $dev_data = $dev_query->where("req_id", $request->splid)->get();
+                $dev_data = collect($dev_data);
+                $test_status =
+                    $dev_data->where("role", 5)->last()->status ?? null;
+                $buyer_status =
+                    $dev_data->where("role", 6)->last()->status ?? null;
+                if ($test_status == "1" && $buyer_status == "1") {
+                    $trackin_status = true;
+                    $trackin_status_for_dev = true;
                 }
             }
-            if($request->sample_types=='1'||$request->sample_types=='3'){
-                $bulk_query = DB::table('mr_sample_tracking_bulk_status_history');
-                if(isset($request->productionStatus)){
-                    $bulk_query->insert(['status'=>$request->productionStatus,'role'=>1,'req_id' => $request->splid]);
-                    DB::table('mr_sample_tracking_bulk_fail_trace')->where('req_id',$request->splid)->delete();
+            if (
+                $request->sample_types == "1" ||
+                $request->sample_types == "3"
+            ) {
+                $bulk_query = DB::table(
+                    "mr_sample_tracking_bulk_status_history"
+                );
+                if (isset($request->productionStatus)) {
+                    $bulk_query->insert([
+                        "status" => $request->productionStatus,
+                        "role" => 1,
+                        "req_id" => $request->splid,
+                    ]);
+                    DB::table("mr_sample_tracking_bulk_fail_trace")
+                        ->where("req_id", $request->splid)
+                        ->delete();
 
-                    $status_message = 'Sample Production Complete Status update';
-
+                    $status_message =
+                        "Sample Production Complete Status update";
                 }
-                if(isset($request->bulk_status)){
-                    $sample_data=sample_type_by_id();
+                if (isset($request->bulk_status)) {
+                    $sample_data = sample_type_by_id();
 
-                    $insert_data=[];
-                    $trace_data=[];
+                    $insert_data = [];
+                    $trace_data = [];
 
-                    foreach($request->bulk_status as $key=>$status){
-                        $comment=$request->comment[$key]??null;
-                        $insert_data[] = ['sample_id'=>$key,'status'=>$status,'role'=>2,'comment'=>$comment,'req_id' => $request->splid];
+                    foreach ($request->bulk_status as $key => $status) {
+                        $comment = $request->comment[$key] ?? null;
+                        $insert_data[] = [
+                            "sample_id" => $key,
+                            "status" => $status,
+                            "role" => 2,
+                            "comment" => $comment,
+                            "req_id" => $request->splid,
+                        ];
 
-                        if($status=='0'){
-                            $insert_data[] = ['sample_id'=>$key,'status'=>null,'role'=>1,'req_id' => $request->splid,'comment'=>'failed from '.$sample_data[$key]->sample_name];
-                            $trace_data[] = ['sample_id'=>$key,'req_id' => $request->splid];
+                        if ($status == "0") {
+                            $insert_data[] = [
+                                "sample_id" => $key,
+                                "status" => null,
+                                "role" => 1,
+                                "req_id" => $request->splid,
+                                "comment" =>
+                                    "failed from " .
+                                    $sample_data[$key]->sample_name,
+                            ];
+                            $trace_data[] = [
+                                "sample_id" => $key,
+                                "req_id" => $request->splid,
+                            ];
                         }
-                        $status_message = $sample_data[$key]->sample_name.' Status update';
-
+                        $status_message =
+                            $sample_data[$key]->sample_name . " Status update";
                     }
                     $bulk_query->insert($insert_data);
-                    if(!empty($trace_data)){
-                        DB::table('mr_sample_tracking_bulk_fail_trace')->insert($trace_data);
+                    if (!empty($trace_data)) {
+                        DB::table("mr_sample_tracking_bulk_fail_trace")->insert(
+                            $trace_data
+                        );
                     }
                 }
-                $sample_ids = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first()->sample_type;
-                $sample_ids = explode(',', $sample_ids);
-                if(!empty($sample_ids)){
-                    $trackin_status=true;
-                    $trackin_status_for_bulk=true;
-                    $bulk_data=$bulk_query->where('req_id', $request->splid)->where('role',2)->get();
-                    $bulk_data=collect($bulk_data);
+                $sample_ids = DB::table("mr_sample_requisition")
+                    ->where("req_id", $request->splid)
+                    ->first()->sample_type;
+                $sample_ids = explode(",", $sample_ids);
+                if (!empty($sample_ids)) {
+                    $trackin_status = true;
+                    $trackin_status_for_bulk = true;
+                    $bulk_data = $bulk_query
+                        ->where("req_id", $request->splid)
+                        ->where("role", 2)
+                        ->get();
+                    $bulk_data = collect($bulk_data);
 
-                    foreach($sample_ids as $sample_id){
-                        $sample_status=$bulk_data->where('sample_id',$sample_id)->last()->status??0;
-                        if($sample_status==0){
-                            $trackin_status=false;
-                            $trackin_status_for_bulk=false;
+                    foreach ($sample_ids as $sample_id) {
+                        $sample_status =
+                            $bulk_data->where("sample_id", $sample_id)->last()
+                                ->status ?? 0;
+                        if ($sample_status == 0) {
+                            $trackin_status = false;
+                            $trackin_status_for_bulk = false;
                         }
                     }
                 }
             }
-            if($request->sample_types=='3'){
-                $trackin_status=false;
-                if($trackin_status_for_bulk&&$trackin_status_for_dev){
-                    $trackin_status=true;
+            if ($request->sample_types == "3") {
+                $trackin_status = false;
+                if ($trackin_status_for_bulk && $trackin_status_for_dev) {
+                    $trackin_status = true;
                 }
             }
-            if($trackin_status){
-                DB::table('mr_sample_requisition')->where('req_id',$request->splid)->update(['tracking_status'=>1]);
+            if ($trackin_status) {
+                DB::table("mr_sample_requisition")
+                    ->where("req_id", $request->splid)
+                    ->update(["tracking_status" => 1]);
             }
 
             DB::commit();
-            return ['status' => 'success', 'message' => $status_message,'tracking_complete' => $trackin_status];
+            return [
+                "status" => "success",
+                "message" => $status_message,
+                "tracking_complete" => $trackin_status,
+            ];
         } catch (Exception $e) {
             toastr()->error($e->getMessage());
             return back();
@@ -848,7 +1282,11 @@ class sampleRequisitionController extends Controller
 
     public function getArtical(Request $request)
     {
-        $artical = collect(DB::Select('call mrf_artical("' . $request->sup_id . '")'))->pluck('art_name', 'id')->toArray();
+        $artical = collect(
+            DB::Select('call mrf_artical("' . $request->sup_id . '")')
+        )
+            ->pluck("art_name", "id")
+            ->toArray();
 
         return json_encode($artical);
     }
@@ -857,213 +1295,311 @@ class sampleRequisitionController extends Controller
         $dev_data = [];
         $bulk_data = [];
 
-        $data = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
-        $data->sample_types=isset($data->sample_types)?$data->sample_types:1;
+        $data = DB::table("mr_sample_requisition")
+            ->where("req_id", $request->splid)
+            ->first();
+        $data->sample_types = isset($data->sample_types)
+            ? $data->sample_types
+            : 1;
 
-        if($data->sample_types ==2 || $data->sample_types ==3){
-            $development_data = DB::table('mr_sample_tracking_development_status_history')->where('req_id',$data->req_id)->get();
+        if ($data->sample_types == 2 || $data->sample_types == 3) {
+            $development_data = DB::table(
+                "mr_sample_tracking_development_status_history"
+            )
+                ->where("req_id", $data->req_id)
+                ->get();
             $development_data = collect($development_data);
 
-            $dev_data['material_status']=$development_data->where('role',1)->last();
-            $dev_data['production_status']=$development_data->where('role',2)->last();
-            $dev_data['buyer_dispatch_status']=$development_data->where('role',3)->last();
-            $dev_data['test_send_status']=$development_data->where('role',4)->last();
-            $dev_data['test_status']=$development_data->where('role',5)->last();
-            $dev_data['buyer_status']=$development_data->where('role',6)->last();
+            $dev_data["material_status"] = $development_data
+                ->where("role", 1)
+                ->last();
+            $dev_data["production_status"] = $development_data
+                ->where("role", 2)
+                ->last();
+            $dev_data["buyer_dispatch_status"] = $development_data
+                ->where("role", 3)
+                ->last();
+            $dev_data["test_send_status"] = $development_data
+                ->where("role", 4)
+                ->last();
+            $dev_data["test_status"] = $development_data
+                ->where("role", 5)
+                ->last();
+            $dev_data["buyer_status"] = $development_data
+                ->where("role", 6)
+                ->last();
 
-            $dev_data['development_data']=$development_data;
+            $dev_data["development_data"] = $development_data;
         }
 
-        if($data->sample_types ==1 || $data->sample_types ==3){
-            $bulk = DB::table('mr_sample_tracking_bulk_status_history as a')
-            ->leftJoin('mr_sample_type as b','a.sample_id','b.sample_id')
-            ->where('a.req_id',$data->req_id)
-            ->select('a.*','b.sample_name')
-            ->get();
+        if ($data->sample_types == 1 || $data->sample_types == 3) {
+            $bulk = DB::table("mr_sample_tracking_bulk_status_history as a")
+                ->leftJoin("mr_sample_type as b", "a.sample_id", "b.sample_id")
+                ->where("a.req_id", $data->req_id)
+                ->select("a.*", "b.sample_name")
+                ->get();
             $bulk = collect($bulk);
 
-            $sample_ids = explode(',', $data->sample_type);
-            $bulk_data['sample_types'] = DB::table('mr_sample_type')->whereIn('sample_id', $sample_ids)->get();
-            $bulk_data['production_status']=$bulk->where('role',1)->last();
-            $bulk_data['other_status']=$bulk->where('role',2);
+            $sample_ids = explode(",", $data->sample_type);
+            $bulk_data["sample_types"] = DB::table("mr_sample_type")
+                ->whereIn("sample_id", $sample_ids)
+                ->get();
+            $bulk_data["production_status"] = $bulk->where("role", 1)->last();
+            $bulk_data["other_status"] = $bulk->where("role", 2);
 
-            $bulk_data['fail_sample']=DB::table('mr_sample_tracking_bulk_fail_trace')->where('req_id',$data->req_id)->get();
+            $bulk_data["fail_sample"] = DB::table(
+                "mr_sample_tracking_bulk_fail_trace"
+            )
+                ->where("req_id", $data->req_id)
+                ->get();
 
-            $bulk_data['bulk']=$bulk;
+            $bulk_data["bulk"] = $bulk;
         }
-        $html = view('merch/sample/sample_requisition_tracking',
-                compact('data','dev_data','bulk_data'))->render();
+        $html = view(
+            "merch/sample/sample_requisition_tracking",
+            compact("data", "dev_data", "bulk_data")
+        )->render();
 
-        return  $html;
+        return $html;
     }
 
-
-    public function getSampleTypesId(Request $request){
-        if(isset($request->sample_type)&&$request->sample_type!='2'&&isset($request->buyer)){
-            return DB::table('mr_sample_type')->where('b_id', $request->buyer)->groupBy('sample_id')
-            ->pluck('sample_id');
+    public function getSampleTypesId(Request $request)
+    {
+        if (
+            isset($request->sample_type) &&
+            $request->sample_type != "2" &&
+            isset($request->buyer)
+        ) {
+            return DB::table("mr_sample_type")
+                ->where("b_id", $request->buyer)
+                ->groupBy("sample_id")
+                ->pluck("sample_id");
         }
         return [];
     }
 
-    public function getSampleTrackingHistory(Request $request){
+    public function getSampleTrackingHistory(Request $request)
+    {
         $dev_data = [];
         $bulk_data = [];
 
-        $data = DB::table('mr_sample_requisition')->where('req_id', $request->splid)->first();
-        $data->sample_types=isset($data->sample_types)?$data->sample_types:1;
+        $data = DB::table("mr_sample_requisition")
+            ->where("req_id", $request->splid)
+            ->first();
+        $data->sample_types = isset($data->sample_types)
+            ? $data->sample_types
+            : 1;
 
-        if($data->sample_types ==2 || $data->sample_types ==3){
-            $development_data = DB::table('mr_sample_tracking_development_status_history')->where('req_id',$data->req_id)->get();
+        if ($data->sample_types == 2 || $data->sample_types == 3) {
+            $development_data = DB::table(
+                "mr_sample_tracking_development_status_history"
+            )
+                ->where("req_id", $data->req_id)
+                ->get();
             $development_data = collect($development_data);
 
-            $dev_data['development_data']=$development_data;
+            $dev_data["development_data"] = $development_data;
         }
 
-        if($data->sample_types ==1 || $data->sample_types ==3){
-            $bulk = DB::table('mr_sample_tracking_bulk_status_history as a')
-            ->leftJoin('mr_sample_type as b','a.sample_id','b.sample_id')
-            ->where('a.req_id',$data->req_id)
-            ->select('a.*','b.sample_name')
-            ->get();
+        if ($data->sample_types == 1 || $data->sample_types == 3) {
+            $bulk = DB::table("mr_sample_tracking_bulk_status_history as a")
+                ->leftJoin("mr_sample_type as b", "a.sample_id", "b.sample_id")
+                ->where("a.req_id", $data->req_id)
+                ->select("a.*", "b.sample_name")
+                ->get();
             $bulk = collect($bulk);
 
-            $bulk_data['bulk']=$bulk;
+            $bulk_data["bulk"] = $bulk;
         }
-        $html = view('merch/sample/sample_requisition_tracking_history',
-                compact('data','dev_data','bulk_data'))->render();
+        $html = view(
+            "merch/sample/sample_requisition_tracking_history",
+            compact("data", "dev_data", "bulk_data")
+        )->render();
 
-        return  $html;
-
+        return $html;
     }
     public function sizeGroupAdd(Request $request)
     {
         DB::beginTransaction();
         try {
-            DB::table('mr_stl_size_group')->updateOrInsert(
-                ['mr_style_stl_id' => $request->mr_style_stl_id],
-                ['mr_product_size_group_id' => $request->mr_product_size_group_id]
+            DB::table("mr_stl_size_group")->updateOrInsert(
+                ["mr_style_stl_id" => $request->mr_style_stl_id],
+                [
+                    "mr_product_size_group_id" =>
+                        $request->mr_product_size_group_id,
+                ]
             );
 
-            $data['message'] = "Size Group add Successfully.";
-            $data['type'] = 'success';
+            $data["message"] = "Size Group add Successfully.";
+            $data["type"] = "success";
             DB::commit();
             return response()->json($data);
         } catch (\Exception $e) {
             DB::rollback();
             $bug = $e->getMessage();
-            $data['message'] = $bug;
-            $data['type'] = 'error';
+            $data["message"] = $bug;
+            $data["type"] = "error";
             return response()->json($data);
         }
     }
-    protected function buyerWiseNotification($buyerId,$type,$req_id,$stage,$message)
-    {
-        $teams = MrTeam::with('users')->where('mr_buyer_id',$buyerId)->get();
+    protected function buyerWiseNotification(
+        $buyerId,
+        $type,
+        $req_id,
+        $stage,
+        $message
+    ) {
+        $teams = MrTeam::with("users")
+            ->where("mr_buyer_id", $buyerId)
+            ->get();
 
-        if(count($teams)==0){
-            $users = User::where('buyer_permissions','!=',null)->get();
+        if (count($teams) == 0) {
+            $users = User::where("buyer_permissions", "!=", null)->get();
 
-            $users = collect($users)->map(function($q) use ($buyerId){
-                $buyerData = explode(',', $q->buyer_permissions);
-                if(in_array($buyerId,$buyerData)){
-                    return $q;
-                }
-                return null;
-            })->filter();
-
-
-
-        }else{
-            $user_ids=[];
-            foreach($teams as $team){
-                if(isset($team->users)){
-                    foreach($team->users as $teamuser){
-                        if($teamuser->user_id){
-                            $user_ids[]=$teamuser->user_id;
+            $users = collect($users)
+                ->map(function ($q) use ($buyerId) {
+                    $buyerData = explode(",", $q->buyer_permissions);
+                    if (in_array($buyerId, $buyerData)) {
+                        return $q;
+                    }
+                    return null;
+                })
+                ->filter();
+        } else {
+            $user_ids = [];
+            foreach ($teams as $team) {
+                if (isset($team->users)) {
+                    foreach ($team->users as $teamuser) {
+                        if ($teamuser->user_id) {
+                            $user_ids[] = $teamuser->user_id;
                         }
                     }
                 }
             }
-            $user_ids=array_unique($user_ids);
-            $users=[];
-            if(count($user_ids)!=0){
-                $users = User::whereIn('id', $user_ids)->get();
-
+            $user_ids = array_unique($user_ids);
+            $users = [];
+            if (count($user_ids) != 0) {
+                $users = User::whereIn("id", $user_ids)->get();
             }
         }
-        if(count($users)!=0){
+        if (count($users) != 0) {
             foreach ($users as $user) {
                 $notification_data = [];
-                $notification_data['sample']=$type.' SMP-'.$req_id;
-                $notification_data['stage']=$stage;
-                $notification_data['message']=$message;
-                $notification_data['notifiable_type']='Sample Created';
-                $user->notify((new SampleNotification($notification_data))->delay(now()->addSeconds(2)));
+                $notification_data["sample"] = $type . " SMP-" . $req_id;
+                $notification_data["stage"] = $stage;
+                $notification_data["message"] = $message;
+                $notification_data["notifiable_type"] = "Sample Created";
+                $user->notify(
+                    (new SampleNotification($notification_data))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
             }
         }
     }
-    public function getSplReqHistory(Request $request){
+    public function getSplReqHistory(Request $request)
+    {
         $data = [];
-        $getSample = DB::table('mr_sample_requisition as a')
-            ->join('mr_buyer as b','a.buyer','b.b_id')
-            ->leftJoin('mr_sample_type as c','a.sample_type','c.sample_id')
-            ->join('mr_style as d','a.style','d.stl_id')
-            ->join('mr_product_type as e','a.product_type','e.prd_type_id')
-            ->join('mr_garment_type as f','a.garment_type','f.gmt_id')
-            ->where('a.req_id',$request->splid)
-            ->where('a.tracking_status',1)
-            ->where('a.deleted_at',null)
-            ->orderBy('a.req_id','desc')
-            ->select('b.b_name as buyer','d.stl_no as style','e.prd_type_name as product','f.gmt_name as garment_description','a.color as color','c.sample_name as sample_type','a.quantity as quantity','a.requisition_date as requisition_date','a.send_date as sample_delevary_date','a.req_id as req_id','a.tracking_status as tracking_status','a.sample_types as types')
+        $getSample = DB::table("mr_sample_requisition as a")
+            ->join("mr_buyer as b", "a.buyer", "b.b_id")
+            ->leftJoin("mr_sample_type as c", "a.sample_type", "c.sample_id")
+            ->join("mr_style as d", "a.style", "d.stl_id")
+            ->join("mr_product_type as e", "a.product_type", "e.prd_type_id")
+            ->join("mr_garment_type as f", "a.garment_type", "f.gmt_id")
+            ->where("a.req_id", $request->splid)
+            ->where("a.tracking_status", 1)
+            ->where("a.deleted_at", null)
+            ->orderBy("a.req_id", "desc")
+            ->select(
+                "b.b_name as buyer",
+                "d.stl_no as style",
+                "e.prd_type_name as product",
+                "f.gmt_name as garment_description",
+                "a.color as color",
+                "c.sample_name as sample_type",
+                "a.quantity as quantity",
+                "a.requisition_date as requisition_date",
+                "a.send_date as sample_delevary_date",
+                "a.req_id as req_id",
+                "a.tracking_status as tracking_status",
+                "a.sample_types as types"
+            )
             ->get();
-        $development_data = DB::table('mr_sample_tracking_development_status_history')
-        ->where('req_id',$request->splid)
-        ->get();
+        $development_data = DB::table(
+            "mr_sample_tracking_development_status_history"
+        )
+            ->where("req_id", $request->splid)
+            ->get();
         $development_data = collect($development_data);
 
-        $bulk_data = DB::table('mr_sample_tracking_bulk_status_history as a')
-            ->leftJoin('mr_sample_type as b','a.sample_id','b.sample_id')
-            ->where('req_id',$request->splid)
-            ->select('a.*','b.sample_name')
+        $bulk_data = DB::table("mr_sample_tracking_bulk_status_history as a")
+            ->leftJoin("mr_sample_type as b", "a.sample_id", "b.sample_id")
+            ->where("req_id", $request->splid)
+            ->select("a.*", "b.sample_name")
             ->get();
         $bulk_data = collect($bulk_data);
 
-        $getSample->map(function ($q, $key) use($bulk_data,$development_data) {
-            $p=[];
-            $q->types=$q->types??'1';
-            if($q->types =='2' || $q->types =='3'){
-                $material_status= 'Material Status';
-                $production_status = 'Production Status';
-                $dispatch_buyer='Dispatch to Buyer';
-                $send_test='Send to Test';
-                $test_status='Test Status';
-                $buyer_status='Buyer Status';
-                $p[$material_status]= $development_data->where('req_id',$q->req_id)->where('role',1)??null;
-                $p[$production_status]= $development_data->where('req_id',$q->req_id)->where('role',2)??null;
-                $p[$dispatch_buyer]= $development_data->where('req_id',$q->req_id)->where('role',3)??null;
-                $p[$send_test]= $development_data->where('req_id',$q->req_id)->where('role',4)??null;
-                $p[$test_status]= $development_data->where('req_id',$q->req_id)->where('role',5)??null;
-                $p[$buyer_status]= $development_data->where('req_id',$q->req_id)->where('role',6)??null;
+        $getSample->map(function ($q, $key) use (
+            $bulk_data,
+            $development_data
+        ) {
+            $p = [];
+            $q->types = $q->types ?? "1";
+            if ($q->types == "2" || $q->types == "3") {
+                $material_status = "Material Status";
+                $production_status = "Production Status";
+                $dispatch_buyer = "Dispatch to Buyer";
+                $send_test = "Send to Test";
+                $test_status = "Test Status";
+                $buyer_status = "Buyer Status";
+                $p[$material_status] =
+                    $development_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 1) ?? null;
+                $p[$production_status] =
+                    $development_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 2) ?? null;
+                $p[$dispatch_buyer] =
+                    $development_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 3) ?? null;
+                $p[$send_test] =
+                    $development_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 4) ?? null;
+                $p[$test_status] =
+                    $development_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 5) ?? null;
+                $p[$buyer_status] =
+                    $development_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 6) ?? null;
             }
-            if($q->types =='1' || $q->types =='3'){
-                $bulk_o=$bulk_data->where('req_id',$q->req_id)->where('role',2)->groupBy('sample_name')??null;
-                $production_status = 'Production Status';
-                $p[$production_status]=$bulk_data->where('req_id',$q->req_id)->where('role',1)??null;
-                if(isset($bulk_o)){
-                    foreach($bulk_o as $key=>$item){
-                        $p[$key]=$item;
+            if ($q->types == "1" || $q->types == "3") {
+                $bulk_o =
+                    $bulk_data
+                        ->where("req_id", $q->req_id)
+                        ->where("role", 2)
+                        ->groupBy("sample_name") ?? null;
+                $production_status = "Production Status";
+                $p[$production_status] =
+                    $bulk_data->where("req_id", $q->req_id)->where("role", 1) ??
+                    null;
+                if (isset($bulk_o)) {
+                    foreach ($bulk_o as $key => $item) {
+                        $p[$key] = $item;
                     }
                 }
             }
-            $q->sample=collect($p);
+            $q->sample = collect($p);
             return $q;
         });
-        $data=$getSample;
+        $data = $getSample;
 
-        $html = view('merch.reports.sample_table', compact('data'))->render();
+        $html = view("merch.reports.sample_table", compact("data"))->render();
 
-        return  $html;
-
+        return $html;
     }
 }

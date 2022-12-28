@@ -656,22 +656,34 @@ class ChalanController extends Controller
     //View form
     public function viewForm($id)
     {
+      
         try {
             $data = [];
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id', $id)->get()->toArray();
             $data['import_child'] = DB::table('mbmcomm.import_child')
                 ->where('import_id', $id)->get();
+
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', '=', 'b.id')
                 ->leftJoin('cm_pi_master as c', 'b.pi_id', '=', 'c.id')
+                ->leftJoin('mr_buyer as by', 'c.mr_buyer_b_id', '=', 'by.b_id')
                 ->leftJoin('mr_material_color as d', 'b.clr_id', 'd.clr_id')
                 ->leftJoin('mr_order_entry as e', 'b.order_id', 'e.order_id')
                 ->leftJoin('mr_style as f', 'e.mr_style_stl_id', 'f.stl_id')
                 ->leftJoin('mr_article as g', 'b.art_id', 'g.id')
                 ->whereIn('import_child_id', $data['import_child']->pluck('id'))
-                ->select('a.*', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
+                ->select('a.*','by.b_name', 'b.pi_qty', 'b.pi_unit_price', 'b.pi_value', 'c.pi_no', 'd.clr_name', 'f.stl_description', 'g.construction')
                 ->get();
+               
+                $data['buyer_list'] = collect($import_child_pi)
+                ->pluck('b_name')
+                ->first();
+
+              
+                
+
+
             $previous_calan_qty = DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id', ($import_child_pi->pluck('cm_pi_details_id') ?? []))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'), 'cm_pi_details_id')->get();
 
             collect($import_child_pi)->map(function ($q, $k) use ($previous_calan_qty) {
@@ -735,14 +747,28 @@ class ChalanController extends Controller
                 ->first();
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*','bc.marine_cover_no','bc.marine_cover_date','bc.amend_date','s.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->join('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
+                ->leftJoin('mbmcomm.btb_child as bc', 'btb.id', '=', 'bc.btb_master_id')
                 ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
                 ->where('btb.id', $data['import_master']->btb_master_id)
                 ->orderByDesc('btb.id')
                 ->get();
+
+   $data['last_shipment_date'] = collect($data['btb_list'])->count() > 0 ?
+   collect($data['btb_list'])
+   ->sortByDesc("amend_date")
+   ->first()->amend_date:'';
+
+   $data['insurance_covernote_no'] = collect($data['btb_list'])->count() > 0 ?
+   collect($data['btb_list'])
+   ->sortByDesc("id")
+   ->take(4)->pluck('marine_cover_no'):'';
+
+
+                
             // master ids
             $master_ids = $data['btb_list']->pluck('id') ?? [];
             $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
@@ -754,6 +780,7 @@ class ChalanController extends Controller
                 )
                 ->groupBy('btb_pi.btb_master_id')
                 ->get();
+                
             $btb_child = collect(DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $master_ids)->get());
             collect($data['btb_list'])->map(function ($q, $k) use ($btb_child, $pi_quantities) {
                 $q->total_pi_qty = $pi_quantities->where('btb_master_id', $q->id)->first()->pi_qty ?? 0;
@@ -784,7 +811,7 @@ class ChalanController extends Controller
                 }
                 return $q;
             });
-
+           
             return view('commercial/import/consignment_data/consignment_data_view', compact('data'));
         } catch (\Exception $e) {
             $msg = $e->getMessage();

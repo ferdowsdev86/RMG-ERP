@@ -47494,143 +47494,65 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }, 400);
     // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     // this.fields.shipment_date = this.booking_master.delivery_date;
-    // this.summaryCalChange();
   },
   mounted: function mounted() {},
   methods: {
     summaryCalChange: function summaryCalChange() {
-      var totalVa = 0;
-      var totalQty = 0;
-      var garmentQty = 0;
-      $.each(this.getdata, function (index, details) {
-        $.each(details.piDetails, function (index1, orderDeta) {
-          if (parseInt(orderDeta.orderBom.depends_on) > 0) {
-            totalVa += parseFloat(orderDeta.total_book_value);
-            totalQty += parseFloat(orderDeta.pi_qty);
-            garmentQty += parseFloat(orderDeta.total_garments);
-          } else {
-            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
-            totalQty += parseFloat(orderDeta.orderBom.booking_qty);
-            garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
-          }
-        });
+      var totalReviVa = 0;
+      $.each(this.getdata.piDetails, function (index, details) {
+        totalReviVa += parseFloat(details.pi_revision_value);
       });
-      this.cal_summary.qty = parseFloat(totalQty);
-      this.cal_summary.value = parseFloat(totalVa).toFixed(2);
-      this.cal_summary.garment_qty = parseInt(garmentQty);
+      this.getdata.pi_revision_value = parseFloat(totalReviVa).toFixed(2);
     },
-    /*
-    changePrice(key, items, itemSum){
-        // console.log(key, items, req, itemSum)
-        let item = items[key];
-        let total = 0;
-        let piValue = 0;
-        let totalPrice = 0;
-        $.each(items, function(index, val){
-            if(val.pi_price !== ''){
-                val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
-                
-                val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
-                total += parseFloat(parseFloat(val.pi_price).toFixed(4));
-                totalPrice += parseFloat(val.total_pi_price);
-                piValue += parseFloat(val.pi_value);
-            }
-        });
-          if(parseFloat(totalPrice) > 0){
-            itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/items.length).toFixed(4);
-            
-          }
-        
-        if(parseFloat(total) > 0){
-            itemSum.pi_unit_price = parseFloat(total/items.length).toFixed(4);
-        }
-          if(parseFloat(piValue) > 0){
-            itemSum.pi_value = parseFloat(piValue).toFixed(2);
-        }
-    },
-    changeMultiPrice(key, items, itemSum){
-        // console.log(key, items, req, itemSum)
-        let item = items[key];
-        let total = 0;
-        let piValue = 0;
-        let totalPrice = 0;
-        let itemCount = 0;
-        $.each(items, function(index, sitem){
-            $.each(sitem, function(index, val){
-                if(val.pi_price !== ''){
-                    itemCount += 1;
-                    val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
-                    
-                    val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
-                    total += parseFloat(parseFloat(val.pi_price).toFixed(4));
-                    totalPrice += parseFloat(val.total_pi_price);
-                    piValue += parseFloat(val.pi_value);
-                }
-            });
-        });
-          if(parseFloat(totalPrice) > 0){
-            itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
-            
-          }
-        
-        if(parseFloat(total) > 0){
-            itemSum.pi_unit_price = parseFloat(total/itemCount).toFixed(4);
-        }
-          if(parseFloat(piValue) > 0){
-            itemSum.pi_value = parseFloat(piValue).toFixed(2);
-        }
-    },
-    changeSummary(item){
-        item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(2);
-    },
-    changeSinPrice(item){
-        if(parseFloat(item.pi_unit_price) > parseFloat(item.booking_unit_price)){
-            $.notify("The PI price can't exceed the booking price!", 'error');
-            item.pi_unit_price = item.booking_unit_price;
-        }
-          item.total_pi_price = parseFloat(item.consumption*item.pi_unit_price).toFixed(4);
-          // item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
-        this.changeSummary(item);
-    },
-    */
     changeSinValue: function changeSinValue(item) {
-      console.log(item);
+      if (parseFloat(item.pi_revision_value) > 0) {
+        item.pi_revision_price = parseFloat(item.pi_revision_value / item.pi_qty).toFixed(2);
+      } else {
+        item.pi_revision_price = 0;
+      }
+      this.summaryCalChange();
     },
     onChangeValue: function onChangeValue(key, items, itemSum) {
       var piValue = 0;
       $.each(items, function (index, val) {
-        if (parseFloat(val.pi_value) > 0) {
-          val.pi_revision_price = parseFloat(val.pi_value / val.pi_qty).toFixed(4);
-          piValue += parseFloat(val.pi_value);
+        if (parseFloat(val.pi_revision_value) > 0) {
+          val.pi_revision_price = parseFloat(val.pi_revision_value / val.pi_qty).toFixed(2);
+          piValue += parseFloat(val.pi_revision_value);
         }
       });
+      itemSum.pi_revision_value = parseFloat(piValue).toFixed(2);
+      if (parseFloat(piValue) > 0) {
+        itemSum.pi_revision_price = parseFloat(piValue / itemSum.pi_qty).toFixed(2);
+      } else {
+        itemSum.pi_revision_price = 0;
+      }
+      this.summaryCalChange();
     },
     changeMultiValue: function changeMultiValue(key, items, itemSum) {
-      console.log(key, items, itemSum);
+      var piValue = 0;
+      $.each(items, function (index, sitem) {
+        $.each(sitem, function (index, val) {
+          if (parseFloat(val.pi_revision_value) > 0) {
+            val.pi_revision_price = parseFloat(val.pi_revision_value / val.pi_qty).toFixed(2);
+            piValue += parseFloat(val.pi_revision_value);
+          }
+        });
+      });
+      itemSum.pi_revision_value = parseFloat(piValue).toFixed(2);
+      if (parseFloat(piValue) > 0) {
+        itemSum.pi_revision_price = parseFloat(piValue / itemSum.pi_qty).toFixed(2);
+      } else {
+        itemSum.pi_revision_price = 0;
+      }
+      this.summaryCalChange();
     },
     formSubmit: function formSubmit() {
       var flag = 0;
-      if (!this.comsumptionFlag) {
-        $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-        flag = 1;
-      }
-      if (!this.garmentFlag) {
-        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
-        flag = 1;
-      }
-      if (!this.priceFlag) {
-        $.notify("The PI price can't exceed the booking price!", 'error');
-        flag = 1;
-      }
-      if (!this.qtyFlag) {
-        $.notify("The PI qty can't exceed the booking required qty!", 'error');
-        flag = 1;
-      }
       if (flag === 0) {
         $('.app-loader').show();
-        axios.post(this.url + '/merch/pi-update-common-booking', this.getdata).then(function (response) {
+        axios.post(this.url + '/commercial/import/pi-revision', this.getdata).then(function (response) {
           $('.app-loader').hide();
-          console.log(response.data);
+          // console.log(response.data)
           $.notify(response.data.message, response.data.type);
           if (response.data.type === 'success') {
             window.location.href = response.data.url;
@@ -47643,13 +47565,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     }
   }
-}, "mounted", function mounted() {
-  // let self = this;
-  // // console.log(this.fields.supplier_id)
-  // setTimeout(function(){
-  //     self.booking_supplier_id = self.fields.supplier_id;
-  // }, 400);
-}));
+}, "mounted", function mounted() {}));
 
 /***/ }),
 
@@ -192278,8 +192194,8 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: details.pi_value,
-        expression: "details.pi_value"
+        value: details.pi_revision_value,
+        expression: "details.pi_revision_value"
       }],
       staticClass: "form-control cursor-pointer",
       attrs: {
@@ -192287,12 +192203,12 @@ var render = function render() {
         step: "any"
       },
       domProps: {
-        value: details.pi_value
+        value: details.pi_revision_value
       },
       on: {
         input: [function ($event) {
           if ($event.target.composing) return;
-          _vm.$set(details, "pi_value", $event.target.value);
+          _vm.$set(details, "pi_revision_value", $event.target.value);
         }, function ($event) {
           return _vm.changeSinValue(details);
         }]
@@ -192336,8 +192252,8 @@ var render = function render() {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: item.pi_value,
-          expression: "item.pi_value"
+          value: item.pi_revision_value,
+          expression: "item.pi_revision_value"
         }],
         staticClass: "form-control cursor-pointer",
         attrs: {
@@ -192345,12 +192261,12 @@ var render = function render() {
           step: "any"
         },
         domProps: {
-          value: item.pi_value
+          value: item.pi_revision_value
         },
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
-            _vm.$set(item, "pi_value", $event.target.value);
+            _vm.$set(item, "pi_revision_value", $event.target.value);
           }, function ($event) {
             return _vm.onChangeValue(k, details.po_size_details, details);
           }]
@@ -192379,8 +192295,8 @@ var render = function render() {
         directives: [{
           name: "model",
           rawName: "v-model",
-          value: item.pi_value,
-          expression: "item.pi_value"
+          value: item.pi_revision_value,
+          expression: "item.pi_revision_value"
         }],
         staticClass: "form-control cursor-pointer",
         attrs: {
@@ -192388,12 +192304,12 @@ var render = function render() {
           step: "any"
         },
         domProps: {
-          value: item.pi_value
+          value: item.pi_revision_value
         },
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
-            _vm.$set(item, "pi_value", $event.target.value);
+            _vm.$set(item, "pi_revision_value", $event.target.value);
           }, function ($event) {
             return _vm.onChangeValue(k, details.po_size_details, details);
           }]
@@ -192474,7 +192390,7 @@ var render = function render() {
       staticClass: "fwb text-right tsticky-bottom"
     }, [_c("p", [_vm._v(_vm._s(details.pi_value))])]), _vm._v(" "), _c("td", {
       staticClass: "fwb text-right tsticky-bottom"
-    }, [_c("p", [_vm._v(_vm._s(details.pi_value))])])]) : _vm._e()], 2)])])])])]);
+    }, [_c("p", [_vm._v(_vm._s(details.pi_revision_value))])])]) : _vm._e()], 2)])])])])]);
   }), 0), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info border-panel"
   }, [_c("div", {
@@ -192493,8 +192409,8 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.cal_summary.value,
-      expression: "cal_summary.value"
+      value: _vm.getdata.total_pi_value,
+      expression: "getdata.total_pi_value"
     }],
     staticClass: "form-control",
     attrs: {
@@ -192506,12 +192422,12 @@ var render = function render() {
       readonly: ""
     },
     domProps: {
-      value: _vm.cal_summary.value
+      value: _vm.getdata.total_pi_value
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.cal_summary, "value", $event.target.value);
+        _vm.$set(_vm.getdata, "total_pi_value", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
@@ -192526,30 +192442,33 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.cal_summary.value,
-      expression: "cal_summary.value"
+      value: _vm.getdata.pi_revision_value,
+      expression: "getdata.pi_revision_value"
     }],
     staticClass: "form-control",
+    staticStyle: {
+      background: "yellow"
+    },
     attrs: {
       type: "number",
       step: "any",
-      id: "total-value",
+      id: "total-revi-value",
       placeholder: "Total Value",
       required: "",
       readonly: ""
     },
     domProps: {
-      value: _vm.cal_summary.value
+      value: _vm.getdata.pi_revision_value
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.cal_summary, "value", $event.target.value);
+        _vm.$set(_vm.getdata, "pi_revision_value", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "total-value"
+      "for": "total-revi-value"
     }
   }, [_vm._v(" Total Revision Value")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2 pr0"

@@ -43168,6 +43168,7 @@ __webpack_require__.r(__webpack_exports__);
         for (var i = 0; i < Object.values(this.orderList).length; i++) {
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
+            this.selectedItems.push(this.orderList[i]);
           }
         }
       }
@@ -43176,8 +43177,11 @@ __webpack_require__.r(__webpack_exports__);
         for (var _i = 0; _i < Object.values(this.orderList).length; _i++) {
           if (document.getElementById('item-' + this.orderList[_i].id).disabled == false) {
             document.getElementById('item-' + this.orderList[_i].id).checked = false;
+            console.log(this.orderList[_i]);
           }
         }
+
+        this.selectedItems = [];
       }
     },
     selectedOk: function selectedOk() {
@@ -49198,12 +49202,16 @@ __webpack_require__.r(__webpack_exports__);
         for (var i = 0; i < Object.values(this.orderList).length; i++) {
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
+            console.log(this.orderList[i]);
+            this.selectedItems.push(this.orderList[i]);
           }
         }
       } else {
         for (var _i = 0; _i < Object.values(this.orderList).length; _i++) {
           if (document.getElementById('item-' + this.orderList[_i].id).disabled == false) {
             document.getElementById('item-' + this.orderList[_i].id).checked = false;
+            console.log(this.orderList[_i]);
+            this.selectedItems.push(this.orderList[_i]);
           }
         }
       }

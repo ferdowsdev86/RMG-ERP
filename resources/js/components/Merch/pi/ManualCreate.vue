@@ -596,6 +596,8 @@ export default {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = true;
+                         console.log(this.orderList[i]);
+                         this.selectedItems.push(this.orderList[i]);
                       } 
                     }
                 }else 
@@ -605,6 +607,8 @@ export default {
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = false;
+                         console.log(this.orderList[i]);
+                         this.selectedItems.push(this.orderList[i]);
                       } 
                     }
                 }

@@ -440,19 +440,7 @@ class ProformaInvoiceController extends Controller
                 }
                 // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
 
-                    $return .= '<a href="'.url("merch/order_po_booking/booking_report/$data->booking_no").'" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
-
-                    $return .= '<a onClick="showOrderList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
-                    $piDClass = 'disabled-color';
-	                $piDDisble = 'disabled';
-                    if (auth()->user()->can('PI Delete') && $data->status != 1)
-                    {
-                    	$piDClass = '';
-	                    $piDDisble = '';
-                    }
-                    $return .= '<a class="dropdown-item btn btn-md popover-text '.$piDClass.'"'.$piDDisble.' data-toggle="tooltip" id="delete_pi_'.$data->id.'" title="Delete PI" data-pi="'.$data->pi_no.'" onClick="rollBackPI('.$data->id.')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
-                    // $return .= '<a onClick="showPOList('.$data->id.')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  PO List</a>';
-
+                
                     return $return;
                 })
 				->rawColumns(['pi_no','booking_no','action','supplier','btb_status','consignment_status','status','hidden_action'])
@@ -474,10 +462,7 @@ class ProformaInvoiceController extends Controller
             if ($pi_master->status == 1) {
                 $data["btn_link"] = url("commercial/import/pi/view/" . $id);
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
-                $data["body"] =
-                    'This is to inform you that a new Proforma Invoice No. <b>"' .
-                    $pi_master->pi_no .
-                    '"</b> sent.';
+                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> has been sent by <b>'.auth()->user()->name.'</b>.';
                 $users = User::permission("PI Created Notification")->get();
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {

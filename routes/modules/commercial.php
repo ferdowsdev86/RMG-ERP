@@ -276,6 +276,7 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
     Route::get('get_child_foc_info/{id}', 'UDController@focChildInfo');
     Route::get('filter/{id}', 'UDController@filterLc');
     Route::get('amendment/{id}', 'UDController@amendmentForm');
+    Route::get('amendment/view/{id}', 'UDController@udView');
     Route::get('amendment/amendment_view/{id}', 'UDController@amendmentView');
     Route::get('amendment/foc_view/{id}', 'UDController@focView');
     Route::post('amendment', 'UDController@amendmentStore');

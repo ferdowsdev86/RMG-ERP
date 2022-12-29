@@ -114,38 +114,38 @@
                                     <tr>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" @input="allCheckedReset">
+                                            <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order" v-model="searchOrder" >
                                             <label for="orderSearch" >Search Order: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" @input="allCheckedReset">
+                                            <input id="styleSearch" type="text" class="text form-control " placeholder="Search Delivery Date" v-model="searchDeliveryDate" >
                                             <label for="styleSearch" >Search Delivery Date: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" @input="allCheckedReset">
+                                            <input id="brandSearch" type="text" class="text form-control " placeholder="Search Style" v-model="searchStyle" >
                                             <label for="brandSearch" >Search Style: </label>
                                         </div>
                                         </td>
                                     
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" @input="allCheckedReset">
+                                            <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season" v-model="searchSeason" >
                                             <label for="seasonSearch" >Search Season: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" @input="allCheckedReset">
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Item" v-model="searchItem" >
                                             <label for="deliverySearch" >Search Item: </label>
                                         </div>
                                         </td>
                                         <td>
                                         <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" @input="allCheckedReset">
+                                            <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Article" v-model="searchArticle" >
                                             <label for="deliverySearch" >Search Article: </label>
                                         </div>
                                         </td>
@@ -819,7 +819,7 @@
                         );
                     }); 
 
-                    this.allCheckedReset();
+                  
 
                 }
         if ((this.searchOrder && this.searchOrder.lenght != 0) ||
@@ -861,7 +861,7 @@
                                 this.searchDeliveryDate.toLowerCase().trim()))
                         );
 		    });
-         this.allCheckedReset();
+        
         }  
                 return resultArray;
             },

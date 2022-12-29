@@ -1,6 +1,6 @@
 <template>
     <div class="content">
-        <button type="button" :id="xys" @click="xyz()">Click</button>
+        <button type="button" id="xys" @click="xyz()">Click</button>
         <input type="text" v-if="flag" />
     </div>
 </template>

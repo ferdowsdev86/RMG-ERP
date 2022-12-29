@@ -230,7 +230,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" >
                                                             <label class="custom-control-label" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -504,7 +504,7 @@
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="orderDeta.orderBom.booking_qty">
                                                     </td>
                                                     <td v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
-                                                        <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
+                                                        <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()"  >
                                                     </td>
                                                 </tr>
                                             </template>

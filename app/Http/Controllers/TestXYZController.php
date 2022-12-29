@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->mbmBillProcess();
+        // return $this->incrementEntryManual();
         return "";
     }
 
@@ -4120,25 +4120,32 @@ class TestXYZController extends Controller
     {
         $data = [];
         $insert = [];
+        $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
+            $promotion = null;
+            if($value['promotion'] != ''){
+                $promotion = $designation[$value['promotion']]??null;
+            }
             $d = [
-                'associate_id' => $value['Associate'],
-                'current_salary' => $value['Salary'],
+                'associate_id' => $value['associate_id'],
+                'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
-                'increment_amount' => $value['Amount'],
-                'effective_date' => '2021-12-01',
-                'prepared_by' => 43,
+                'increment_amount' => $value['increment_amount'],
+                'effective_date' => '2022-12-01',
+                'initial_designation_id' => $promotion,
+                'designation_id' => $promotion,
+                'prepared_by' => 63,
             ];
             $insert[] = $d;
         }
         // dd($insert);
         if (count($insert) > 0) {
-            $chunk = collect($insert)->chunk(200);
+            $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {
                 DB::table('hr_increment_approval')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        return '';
+        return 'success';
     }
 
     public function earnLeaveBalance($value = '')

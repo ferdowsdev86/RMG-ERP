@@ -92,6 +92,12 @@
                                                 <label for="all_brand">Brand</label>
                                             </div>
                                         </div>
+                                        <div class="col-6 text-right">
+                                            <button class="btn bg-info btn-sm" @click="create">
+                                                <i class="las la-plus-circle"></i>
+                                                Add Supplier Shade
+                                            </button>
+                                        </div>
                                     </div>
                                     <div class="d-flex justify-content-between">
                                         <div><b> Common:</b> </div>
@@ -176,8 +182,8 @@
                                                             </td>
                                                             <td>
                                                                 <a class="btn btn-xs btn-outline-danger" @click="
-                                                                    removeCommonRow(c_index, index, 1)
-                                                                ">
+    removeCommonRow(c_index, index, 1)
+">
                                                                     <i class="ace-icon fa fa-trash">
                                                                     </i>
                                                                 </a>
@@ -273,8 +279,8 @@
                                                             </td>
                                                             <td>
                                                                 <a class="btn btn-xs btn-outline-danger" @click="
-                                                                    removeCommonRow(a_index, index, 2)
-                                                                ">
+    removeCommonRow(a_index, index, 2)
+">
                                                                     <i class="ace-icon fa fa-trash">
                                                                     </i>
                                                                 </a>

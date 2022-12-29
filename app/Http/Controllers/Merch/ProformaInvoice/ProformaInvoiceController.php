@@ -474,10 +474,7 @@ class ProformaInvoiceController extends Controller
             if ($pi_master->status == 1) {
                 $data["btn_link"] = url("commercial/import/pi/view/" . $id);
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
-                $data["body"] =
-                    'This is to inform you that a new Proforma Invoice No. <b>"' .
-                    $pi_master->pi_no .
-                    '"</b> sent.';
+                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"'.$pi_master->pi_no.'"</b> has been sent by <b>'.auth()->user()->name.'</b>.';
                 $users = User::permission("PI Created Notification")->get();
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {

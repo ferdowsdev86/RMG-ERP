@@ -215297,11 +215297,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add\n                    New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" Add\n                        New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Thread Tex Consumption List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Thread Tex Consumption List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -215330,7 +215330,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -215497,7 +215497,16 @@ var render = function render() {
     attrs: {
       "for": "all_brand"
     }
-  }, [_vm._v("Brand")])], 1)])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Brand")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 text-right"
+  }, [_c("button", {
+    staticClass: "btn bg-info btn-sm",
+    on: {
+      click: _vm.create
+    }
+  }, [_c("i", {
+    staticClass: "las la-plus-circle"
+  }), _vm._v("\n                                                Add Supplier Shade\n                                            ")])])]), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between"
   }, [_vm._m(0), _vm._v(" "), _c("div", [_c("a", {
     staticClass: "btn btn-xs btn-outline-success",
@@ -215508,7 +215517,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus"
-  }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
+  }), _vm._v("Add\n                                            ")])])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
   }), _vm._v(" "), _c("div", _vm._l(_vm.fields.commons, function (c_item, c_index) {
     return _c("div", {
@@ -215597,7 +215606,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    }), _vm._v(" Remove\n                                                    ")])])])]), _vm._v(" "), _c("div", {
+    }), _vm._v(" Remove\n                                                        ")])])])]), _vm._v(" "), _c("div", {
       staticClass: ""
     }, [_c("table", {
       staticClass: "table table-hover table-sm table-bordered",
@@ -215645,7 +215654,7 @@ var render = function render() {
     })])])])]), _vm._v(" "), _c("tbody", _vm._l(c_item.tex_and_consumptions, function (value, index) {
       return _c("tr", {
         key: index
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(index + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      }, [_c("td", [_vm._v("\n                                                                " + _vm._s(index + 1) + "\n                                                            ")]), _vm._v(" "), _c("td", [_c("v-select", {
         attrs: {
           options: _vm.tex_list,
           placeholder: "Tex...",
@@ -215720,7 +215729,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus"
-  }), _vm._v("Add\n                                        ")])])]), _vm._v(" "), _c("hr", {
+  }), _vm._v("Add\n                                            ")])])]), _vm._v(" "), _c("hr", {
     staticClass: "mt-0"
   }), _vm._v(" "), _c("div", _vm._l(_vm.fields.additional, function (a_item, a_index) {
     return _c("div", {
@@ -215809,7 +215818,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    }), _vm._v(" Remove\n                                                    ")])])])]), _vm._v(" "), _c("div", {
+    }), _vm._v(" Remove\n                                                        ")])])])]), _vm._v(" "), _c("div", {
       staticClass: ""
     }, [_c("table", {
       staticClass: "table table-hover table-sm table-bordered",
@@ -215857,7 +215866,7 @@ var render = function render() {
     })])])])]), _vm._v(" "), _c("tbody", _vm._l(a_item.tex_and_consumptions, function (value, index) {
       return _c("tr", {
         key: index
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(index + 1) + "\n                                                        ")]), _vm._v(" "), _c("td", [_c("v-select", {
+      }, [_c("td", [_vm._v("\n                                                                " + _vm._s(index + 1) + "\n                                                            ")]), _vm._v(" "), _c("td", [_c("v-select", {
         attrs: {
           options: _vm.tex_list,
           placeholder: "Tex...",
@@ -215936,7 +215945,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n                    ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Cancel\n                        ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm",
     staticStyle: {
       color: "white"
@@ -215953,7 +215962,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
-  }), _vm._v("\n                        " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                    ")])])])])]) : _vm._e()]);
+  }), _vm._v("\n                            " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])]) : _vm._e()]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

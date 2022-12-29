@@ -1334,7 +1334,7 @@ class ChalanController extends Controller
             $pi = $pi->toArray();
             $new_pi = [];
             foreach ($pi as $item) {
-                if ($item->item_name == 'Thread') {
+                if ($item->item_name == 'Thread' && $item->depends_on != '0') {
                     $new_item = new \StdClass();
                     $new_item = clone $item;
                     $details = collect([]);
@@ -1431,7 +1431,7 @@ class ChalanController extends Controller
                             }
                         }
                     }
-                } elseif ($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper') {
+                } elseif (($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper') && ($item->depends_on != '0')) {
                     $new_item = new \StdClass();
                     $new_item = clone $item;
                     $size_dtls = isset($zipper_details[$new_item->cm_pi_details_id]) ? $zipper_details[$new_item->cm_pi_details_id] : [];

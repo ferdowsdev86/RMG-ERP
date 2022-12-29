@@ -930,6 +930,7 @@
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = true;
+                         this.selectedItems.push(this.orderList[i]);
                       } 
                     }
                 }
@@ -940,8 +941,12 @@
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = false;
+                         console.log(this.orderList[i]);
+                        
                       } 
                     }
+
+                    this.selectedItems=[];
                 }
             },
             selectedOk(){
@@ -1030,6 +1035,8 @@
                     }
                   
                 });
+
+                this.selectedItems=[];
                 
                 // for (let i = 0; i <Object.values(this.orderList).length; i++) 
                 //     {

@@ -264,6 +264,13 @@ class UDController extends Controller
         }
     }
 
+    public function udView($id)
+    {  
+        $data = $this->amendmentData($id);
+        return view('commercial.import.ud.udView', compact('data'));
+
+    }
+
     public function amendmentView($id)
     {
         $users = DB::table('mbmcomm.btb_master')
@@ -550,7 +557,6 @@ class UDController extends Controller
 
     public function amendmentForm($id)
     {
-
 
         $data = $this->amendmentData($id);
 

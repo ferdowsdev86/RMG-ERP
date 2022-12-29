@@ -31,10 +31,8 @@
 
                                 <label for="country"> Country </label>
                             </div>
-                            <div v-if="
-                                !epz_ship_mode &&
-                                inputField.lc_status !== 'Local'
-                            " class="form-group has-float-label">
+                            <div v-if="!epz_ship_mode && inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.port" :options="port_list"
                                     label="port_name" :reduce="(port_name) => port_name.id" placeholder="Choose Port..."
                                     @input="portWiseShipMode"></v-select>
@@ -43,23 +41,25 @@
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <v-select class="select-data" v-model="inputField.ship_mode"
-                                    :options="resultData.ship_mode" label="shipping_mode_name" :reduce="
-                                        (shipping_mode_name) =>
-                                            shipping_mode_name.id
-                                    " @input="shipModeWiseBlDateNameAndField"
+                                    :options="resultData.ship_mode" label="shipping_mode_name"
+                                    :reduce="(shipping_mode_name) => shipping_mode_name.id"
+                                    @input="shipModeWiseBlDateNameAndField"
                                     placeholder="Choose Ship Mode..."></v-select>
 
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
                             <div v-if="inputField.lc_status === 'Local'">
-                                <div class="form-group has-float-label">
-                                    <input type="text" v-model="inputField.btma_no" class="form-control"
-                                        autocomplete="off" />
-                                    <label for="btma_no">BTMA No.</label>
-                                </div>
-                                <div class="form-group has-float-label">
-                                    <input @change="onBtmaFileChange($event)" type="file" id="btma" ref="btmafile" />
-                                    <label :for="'btma'">BTMA</label>
+                                <div v-if="Fabric_field">
+                                    <div class="form-group has-float-label">
+                                        <input type="text" v-model="inputField.btma_no" class="form-control"
+                                            autocomplete="off" />
+                                        <label for="btma_no">BTMA No.</label>
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <input @change="onBtmaFileChange($event)" type="file" id="btma"
+                                            ref="btmafile" />
+                                        <label :for="'btma'">BTMA</label>
+                                    </div>
                                 </div>
                                 <div class="form-group has-float-label">
                                     <input type="text" v-model="inputField.mushok_no" class="form-control"
@@ -78,10 +78,8 @@
 
                                 <label for="epz_id"> EPZ </label>
                             </div>
-                            <div v-if="
-                                !epz_ship_mode &&
-                                inputField.lc_status !== 'Local'
-                            " class="form-group has-float-label">
+                            <div v-if="!epz_ship_mode && inputField.lc_status !== 'Local'"
+                                class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.ship_co"
                                     :options="resultData.shipping_company" label="short_name"
                                     :reduce="(short_name) => short_name.id" placeholder="Choose Ship. Co..."></v-select>
@@ -109,10 +107,8 @@
 
                                 <label for="doc_type">Doc Type </label>
                             </div>
-                            <div v-if="
-                                inputField.lc_status !== 'Local' &&
-                                !truck_ship_mode
-                            " class="form-group has-float-label">
+                            <div v-if="inputField.lc_status !== 'Local' && !truck_ship_mode"
+                                class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.mother_vessel"
                                     :options="resultData.vesselList" label="vessel_name"
                                     :reduce="(vessel_name) => vessel_name.id"
@@ -120,20 +116,14 @@
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
-                            <div v-if="
-                                !epz_ship_mode &&
-                                !road_ship_mode &&
-                                inputField.lc_status !== 'Local' &&
-                                !truck_ship_mode
-                            " class="form-group has-float-label">
+                            <div v-if="!epz_ship_mode && !road_ship_mode && inputField.lc_status !== 'Local' && !truck_ship_mode"
+                                class="form-group has-float-label">
                                 <input type="text" v-model="inputField.mother_voyage_no" class="form-control"
                                     autocomplete="off" />
                                 <label for="res_no">Mother voyage No.</label>
                             </div>
-                            <div v-if="
-                                inputField.lc_status !== 'Local' &&
-                                !truck_ship_mode
-                            " class="form-group has-float-label">
+                            <div v-if="inputField.lc_status !== 'Local' && !truck_ship_mode"
+                                class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.mother_vessel1"
                                     :options="resultData.vesselList" label="vessel_name"
                                     :reduce="(vessel_name) => vessel_name.id"
@@ -141,12 +131,8 @@
 
                                 <label for="mother_vessel1">Feeder Vessel</label>
                             </div>
-                            <div v-if="
-                                !epz_ship_mode &&
-                                !road_ship_mode &&
-                                inputField.lc_status !== 'Local' &&
-                                !truck_ship_mode
-                            " class="form-group has-float-label">
+                            <div v-if="!epz_ship_mode && !road_ship_mode && inputField.lc_status !== 'Local' && !truck_ship_mode"
+                                class="form-group has-float-label">
                                 <input type="text" v-model="inputField.feeder_voyage_no" class="form-control"
                                     autocomplete="off" />
                                 <label for="res_no">Feeder voyage No.</label>
@@ -188,16 +174,11 @@
                             </div>
                             <div class="form-group has-required has-float-label">
                                 <input type="text" id="doc_no" v-model="inputField.transport_doc_no"
-                                    class="form-control" autocomplete="off" :placeholder="
-                                        inputField.lc_status === 'Local'
-                                            ? 'Enter Delivery Challan No.'
-                                            : 'Enter Transport Doc No.Master BL'
-                                    " />
-                                <label for="doc_no">{{
-                                        inputField.lc_status === "Local"
-                                            ? "Delivery Challan No."
-                                            : "Master BL"
-                                }}#</label>
+                                    class="form-control" autocomplete="off"
+                                    :placeholder="inputField.lc_status === 'Local' ? 'Enter Delivery Challan No.' : 'Enter Transport Doc No.Master BL'" />
+                                <label for="doc_no">
+                                    {{ inputField.lc_status === "Local" ? "Delivery Challan No." : "Master BL" }} #
+                                </label>
                             </div>
                             <div v-if="inputField.lc_status !== 'Local'" class="form-group has-float-label">
                                 <input type="text" id="doc_ref" v-model="inputField.transport_doc_ref"
@@ -238,10 +219,9 @@
                                 <div class="col-6 py-0 pl-1">
                                     <div class="form-group has-float-label">
                                         <v-select class="select-data" v-model="inputField.pkg_uom_id"
-                                            :options="resultData.uomList" label="measurement_short_name" :reduce="
-                                                (measurement_short_name) =>
-                                                    measurement_short_name.id
-                                            " placeholder="UOM"></v-select>
+                                            :options="resultData.uomList" label="measurement_short_name"
+                                            :reduce="(measurement_short_name) => measurement_short_name.id"
+                                            placeholder="UOM"></v-select>
 
                                         <label for="pkg_uom_id">UOM</label>
                                     </div>
@@ -258,10 +238,9 @@
                                 <div class="col-6 py-0 pl-1">
                                     <div class="form-group has-float-label">
                                         <v-select class="select-data" v-model="inputField.pkg_currency_id"
-                                            :options="resultData.currencyList" label="currency_name" :reduce="
-                                                (currency_name) =>
-                                                    currency_name.id
-                                            " placeholder="Currency"></v-select>
+                                            :options="resultData.currencyList" label="currency_name"
+                                            :reduce="(currency_name) => currency_name.id" placeholder="Currency">
+                                        </v-select>
 
                                         <label for="pkg_currency_id">Currency</label>
                                     </div>
@@ -280,10 +259,10 @@
                                     <div class="col-6 py-0 pl-1">
                                         <div class="form-group has-float-label">
                                             <v-select class="select-data" v-model="inputField.f_uom"
-                                                :options="resultData.uomList" label="measurement_short_name" :reduce="
-                                                    (measurement_short_name) =>
-                                                        measurement_short_name.id
-                                                " placeholder="UOM"></v-select>
+                                                :options="resultData.uomList" label="measurement_short_name"
+                                                :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                placeholder="UOM">
+                                            </v-select>
 
                                             <label for="f_uom">UOM</label>
                                         </div>
@@ -340,10 +319,10 @@
                                     <div class="col-6 py-0 pl-1">
                                         <div class="form-group has-float-label">
                                             <v-select class="select-data" v-model="inputField.acc_uom"
-                                                :options="resultData.uomList" label="measurement_short_name" :reduce="
-                                                    (measurement_short_name) =>
-                                                        measurement_short_name.id
-                                                " placeholder="UOM"></v-select>
+                                                :options="resultData.uomList" label="measurement_short_name"
+                                                :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                placeholder="UOM">
+                                            </v-select>
 
                                             <label for="acc_uom">UOM</label>
                                         </div>
@@ -408,25 +387,17 @@
                             <div class="row">
                                 <div class="col pr-1">
                                     <div class="form-group has-float-label">
-                                        <input type="text" v-model="
-                                            inputField.total_amend_amount
-                                        " class="form-control" autocomplete="off" readonly="readonly" :style="
-    totalQtyCheck
-        ? 'background: red;'
-        : ''
-" />
+                                        <input type="text" v-model="inputField.total_amend_amount" class="form-control"
+                                            autocomplete="off" readonly="readonly"
+                                            :style="totalQtyCheck ? 'background: red;' : ''" />
                                         <label for="total_amend_amount">Total Qty</label>
                                     </div>
                                 </div>
                                 <div class="col pl-1">
                                     <div class="form-group has-float-label">
-                                        <input type="text" v-model="
-                                            inputField.total_amend_value
-                                        " class="form-control" autocomplete="off" readonly="readonly" :style="
-    totalValueCheck
-        ? 'background: red;'
-        : ''
-" />
+                                        <input type="text" v-model="inputField.total_amend_value" class="form-control"
+                                            autocomplete="off" readonly="readonly"
+                                            :style="totalValueCheck ? 'background: red;' : ''" />
                                         <label for="total_amend_value">T L/C value</label>
                                     </div>
                                 </div>
@@ -553,18 +524,10 @@
                                 </tr>
                                 <tr v-if="inputField.pi.length > 0">
                                     <td colspan="2">Total</td>
-                                    <td :style="
-                                        totalPiInputedQtyCheck
-                                            ? 'background: red;'
-                                            : ''
-                                    ">
+                                    <td :style="totalPiInputedQtyCheck ? 'background: red;' : ''">
                                         {{ totalPiQuantity }}
                                     </td>
-                                    <td :style="
-                                        totalPiInputedValueCheck
-                                            ? 'background: red;'
-                                            : ''
-                                    ">
+                                    <td :style="totalPiInputedValueCheck ? 'background: red;' : ''">
                                         {{ totalPiValue }}
                                     </td>
                                 </tr>
@@ -598,11 +561,11 @@
                             <div class="row">
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
-                                        <v-select class="select-data" v-model="inputField.fcl" :options="[
-                                            { label: 'FCL', value: 1 },
-                                            { label: 'LCL', value: 0 },
-                                        ]" label="label" :reduce="(label) => label.value"
-                                            placeholder="Choose Container Type..."></v-select>
+                                        <v-select class="select-data" v-model="inputField.fcl"
+                                            :options="[{ label: 'FCL', value: 1 }, { label: 'LCL', value: 0 }]"
+                                            label="label" :reduce="(label) => label.value"
+                                            placeholder="Choose Container Type...">
+                                        </v-select>
 
                                         <label for="fcl">Container Type</label>
                                     </div>
@@ -629,25 +592,20 @@
                                                 container_data, index
                                             ) in inputField.container" :key="index">
                                             <td>
-                                                <button class="btn btn-xs btn-outline-danger" @click="
-                                                    removeContainerRow(
-                                                        index
-                                                    )
-                                                ">
+                                                <button class="btn btn-xs btn-outline-danger"
+                                                    @click="removeContainerRow(index)">
                                                     <i class="ace-icon fa fa-trash">
                                                     </i>
                                                 </button>
                                             </td>
 
                                             <td>
-                                                <input type="text" v-model="
-                                                    container_data.container_name
-                                                " class="form-control" autocomplete="off" />
+                                                <input type="text" v-model="container_data.container_name"
+                                                    class="form-control" autocomplete="off" />
                                             </td>
                                             <td>
-                                                <input type="text" v-model="
-                                                    container_data.container_size
-                                                " class="form-control" autocomplete="off" />
+                                                <input type="text" v-model="container_data.container_size"
+                                                    class="form-control" autocomplete="off" />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -698,21 +656,12 @@
                                         <div class="form-group has-required has-float-label">
                                             <vue-autosuggest v-model="pi_input.pi_no" :suggestions="filteredOptions"
                                                 @focus="focusMe" @click="clickHandler" @input="onInputChange"
-                                                @selected="onSelected" :get-suggestion-value="
-                                                    getSuggestionValue
-                                                " :input-props="{
-    id: 'autosuggest__input',
-    class: 'form-control',
-}">
-                                                <div slot-scope="{ suggestion }" style="
-                                                        display: flex;
-                                                        align-items: center;
-                                                    ">
-                                                    <div style="{ display: 'flex', color: 'navyblue'}">
-                                                        {{
-                                                                suggestion.item
-                                                                    .pi_no
-                                                        }}
+                                                @selected="onSelected" :get-suggestion-value="getSuggestionValue"
+                                                :input-props="{ id: 'autosuggest__input', class: 'form-control', }">
+                                                <div slot-scope="{ suggestion }"
+                                                    style="display: flex; align-items: center;">
+                                                    <div style="{ display: 'flex', color: 'navyblue' }">
+                                                        {{ suggestion.item.pi_no }}
                                                     </div>
                                                 </div>
                                             </vue-autosuggest>
@@ -753,9 +702,8 @@
                                     </div>
                                     <div class="col">
                                         <div class="form-group has-float-label">
-                                            <input type="number" v-model="
-                                                pi_input.total_inv_value
-                                            " class="form-control" autocomplete="off" readonly />
+                                            <input type="number" v-model="pi_input.total_inv_value" class="form-control"
+                                                autocomplete="off" readonly />
                                             <label for="total_inv_value">Total PI Value</label>
                                         </div>
                                     </div>
@@ -773,13 +721,8 @@
                                         <thead>
                                             <tr class="sticky-top" style="background: aliceblue;">
                                                 <th scope="col">
-                                                    <input type="checkbox" id="check" v-model="
-                                                        check_all_pi
-                                                    " :value="false" @change="
-    check_all_pi_data(
-        pi_information
-    )
-" />
+                                                    <input type="checkbox" id="check" v-model="check_all_pi"
+                                                        :value="false" @change="check_all_pi_data(pi_information)" />
                                                 </th>
                                                 <th scope="col">Item</th>
                                                 <th scope="col">Color</th>
@@ -813,13 +756,8 @@
                                                     pi_info_data, index
                                                 ) in pi_information" :key="index">
                                                 <td>
-                                                    <input type="checkbox" id="check" v-model="
-                                                        pi_info_data.check
-                                                    " :value="false" @change="
-    calculatePiInfo(
-        pi_information
-    )
-" />
+                                                    <input type="checkbox" id="check" v-model="pi_info_data.check"
+                                                        :value="false" @change="calculatePiInfo(pi_information)" />
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.item_name }}
@@ -849,19 +787,13 @@
                                                     {{ pi_info_data.tex_name }}
                                                 </td>
                                                 <td>
-                                                    {{
-                                                            pi_info_data.stl_description
-                                                    }}
+                                                    {{ pi_info_data.stl_description }}
                                                 </td>
                                                 <td>
-                                                    {{
-                                                            pi_info_data.construction
-                                                    }}
+                                                    {{ pi_info_data.construction }}
                                                 </td>
                                                 <td>
-                                                    {{
-                                                            pi_info_data.pi_unit_price
-                                                    }}
+                                                    {{ pi_info_data.pi_unit_price }}
                                                 </td>
                                                 <td>
                                                     {{ pi_info_data.pi_qty }}
@@ -884,17 +816,10 @@
                                                     }}
                                                 </td> -->
                                                 <td>
-                                                    <input type="number" @input="
-                                                        calculatePiInfo(
-                                                            pi_information
-                                                        )
-                                                    " v-model="
-    pi_info_data.qty
-" class="form-control" autocomplete="off" :readonly="
-    pi_info_data.check
-        ? false
-        : true
-" />
+                                                    <input type="number" @input="calculatePiInfo(pi_information)"
+                                                        v-model="pi_info_data.qty" class="form-control"
+                                                        autocomplete="off"
+                                                        :readonly="pi_info_data.check ? false : true" />
                                                 </td>
                                             </tr>
                                         </tbody>

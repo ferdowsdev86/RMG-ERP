@@ -90,22 +90,34 @@ class IndentController extends Controller
           
         $data["indent"] = $this->indenDataMapping($collection);
 
-        if ($department && $status) {
-            $data["indent"] = collect($data["indent"])
-                ->where("department", $department)
-                ->where("status", $status);
-        } elseif ($department) {
-            $data["indent"] = collect($data["indent"])->where(
-                "department",
-                $department
-            );
-        } elseif ($status) {
-            $data["indent"] = collect($data["indent"])->where(
-                "status",
-                $status
-            );
-        } else {
-        }
+        $indent = collect($data["indent"]);
+ 
+        $indent->when($department, function ($indent) use ($department) {
+        return $indent->where("department", $department);
+        });
+
+        $indent->when($status, function ($indent) use ($status) {
+            return $indent->where("status", $status);
+            });
+
+        $data["indent"] = $indent;
+
+        // if ($department && $status) {
+        //     $data["indent"] = collect($data["indent"])
+        //         ->where("department", $department)
+        //         ->where("status", $status);
+        // } elseif ($department) {
+        //     $data["indent"] = collect($data["indent"])->where(
+        //         "department",
+        //         $department
+        //     );
+        // } elseif ($status) {
+        //     $data["indent"] = collect($data["indent"])->where(
+        //         "status",
+        //         $status
+        //     );
+        // } else {
+        // }
 
         return response()->json($data);
     }
@@ -300,22 +312,18 @@ class IndentController extends Controller
 
             $data["indent"] =  $this->indenDataMapping($collection);
 
-            if ($department && $status) {
-                $data["indent"] = collect($data["indent"])
-                    ->where("department", $department)
-                    ->where("status", $status);
-            } elseif ($department) {
-                $data["indent"] = collect($data["indent"])->where(
-                    "department",
-                    $department
-                );
-            } elseif ($status) {
-                $data["indent"] = collect($data["indent"])->where(
-                    "status",
-                    $status
-                );
-            } else {
-            }
+            $indent = collect($data["indent"]);
+ 
+            $indent->when($department, function ($indent) use ($department) {
+            return $indent->where("department", $department);
+            });
+
+            $indent->when($status, function ($indent) use ($status) {
+                return $indent->where("status", $status);
+                });
+
+         $data["indent"] = $indent;
+
 
             $filename = "indentReport.xlsx";
             return Excel::download(new IndentReportExport($data), $filename);
@@ -339,16 +347,19 @@ class IndentController extends Controller
 
             $indent = $this->indenDataMapping($collection);
 
-            if ($department && $status) {
-                $indent = collect($indent)
-                    ->where("department", $department)
-                    ->where("status", $status);
-            } elseif ($department) {
-                $indent = collect($indent)->where("department", $department);
-            } elseif ($status) {
-                $indent = collect($indent)->where("status", $status);
-            } else {
-            }
+
+
+            $indent = collect($indent);
+ 
+            $indent->when($department, function ($indent) use ($department) {
+            return $indent->where("department",$department);
+            });
+
+            $indent->when($status, function ($indent) use ($status) {
+                return $indent->where("status", $status);
+                });
+
+
             $pdf = PDF::loadView(
                 "indent_tracking.reports.indent_report_pdf",
                 compact("indent")

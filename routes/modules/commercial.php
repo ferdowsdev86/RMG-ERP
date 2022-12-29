@@ -162,6 +162,7 @@ Route::get('commercial/import/pi/view/{pi_id}','Merch\ProformaInvoice\ProformaIn
 Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 // pi revision
 Route::get('commercial/import/pi-revision/{id}', 'Commercial\Import\PI\RevisionController@index');
+Route::post('commercial/import/pi-revision', 'Commercial\Import\PI\RevisionController@store');
 
 Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
 Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');
@@ -276,9 +277,11 @@ Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Imp
     Route::get('get_child_foc_info/{id}', 'UDController@focChildInfo');
     Route::get('filter/{id}', 'UDController@filterLc');
     Route::get('amendment/{id}', 'UDController@amendmentForm');
+    Route::get('amendment/view/{id}', 'UDController@udView');
     Route::get('amendment/amendment_view/{id}', 'UDController@amendmentView');
     Route::get('amendment/foc_view/{id}', 'UDController@focView');
     Route::post('amendment', 'UDController@amendmentStore');
+    Route::get('amendment/delete/{id}', 'UDController@destroy');
     // Route::post('amendment','UDController@amendmentStore');
 
 });

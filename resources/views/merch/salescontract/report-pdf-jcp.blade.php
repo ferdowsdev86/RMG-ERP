@@ -94,13 +94,13 @@
                         <p style="font-size: 8px;"><b>Amendment #</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;">
-                     <p style="font-size: 8px;"><b>10</b></p>
+                     <p style="font-size: 8px;"><b>{{$sales->amndment_no}}</b></p>
                      </td>
                      <td class="text-left" style="height: 9px !important;"> 
                         <p style="font-size: 8px;">Date:</p>
                      </td>
                      <td class="text-right" style="height: 9px !important;">
-                        <p style="font-size:8px;"><b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b>
+                        <p style="font-size:8px;"><b>{{$sales->amndment_date !=null ? date('d-M-Y',strtotime($sales->amndment_date)):'' }}</b>
                      </td>
                   </tr>
 
@@ -168,12 +168,12 @@
                </tbody>
             </table>
 
-         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:0px;padding:5px;">
+         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0px;margin-bottom:0px;padding-top:0px;padding-bottom:0px;">
             {!! $sales->buyer_terms_conditions_one !!}
         </div>
 
-        <u style="font-weight: bold; font-size:8px;margin-top:0px !important; margin-bottom:0px !important;">Details of Finished Goods</u>
-        <table class="table table-bordered finish-goods" style="width:100%;">
+        <u style="font-weight: bold; font-size:9px;margin-top:2px !important; margin-bottom:2px !important;">Details of Finished Goods</u>
+        <table class="table table-bordered finish-goods" style="width:100%; margin-top:2px !important;">
             <thead>
                 <tr>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Sub#</th>
@@ -190,25 +190,26 @@
                 @php
                     $total_qty = $total_amount =  0;
                     $last_date = '';
+                     $total_amount=number_format((float)$sales->total_value, 2, '.', '');
                 @endphp
                 @if (!$sales_order->isEmpty())
                 
                     @foreach ($sales_order as $item)
                     <tr>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_code']}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_no']}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item['stl_no']}}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_description'] }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['stl_garment_description'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item['order_qty'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black; width:5%;">PCS</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item['contract_fob'] }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{number_format($item['contract_value'],2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">SEA</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('F j, Y',strtotime($item['order_delivery_date']))}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{date('d-M-y',strtotime($item['order_exfactory_date']))}}</td>
                       
                     </tr>
                     @endforeach
                 @else
-                <tr><td colspan="8" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
+                <tr><td colspan="9" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
                 @endif
                 
                 <tr>
@@ -225,11 +226,11 @@
           <table class="table table-borderless table-authorize" style="width:100%;">
                    <tbody>
                       <tr>
-                         <th style=" text-align:left;width:30%; font-size:8px;">
-                       TOTAL 
+                         <th style=" text-align:left;width:6%; font-size:8px;">
+                       TOTAL : 
                          </th>
-                         <th style=" text-align:left;width:70%;font-size:8px;">
-                      {{convert_number_to_words((float)$total_amount,'USD') }} Only 
+                         <th style=" text-align:left;width:94%;font-size:9px;">(u.s
+                        {{convert_number_to_words((float)$total_amount,'USD') }} only) 
                          </th>
                       </tr>
                      
@@ -239,9 +240,10 @@
 
             <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:5px;">
             {!! $sales->buyer_terms_conditions_two !!}
+             <span style="font-size:8px; margin-top:0px !important; margin-bottom:0px !important;">(Quantity, Price & Delivery date may be changed at both Buyer & Seller's concurrence)</span>
         </div>
 
-     <u style="font-weight: bold; font-size:8px;margin-top:0px !important; margin-bottom:0px !important;">Terms & Conditions of this Contract are specified here under</u>
+     <u style="font-weight: bold; font-size:9px; margin-top:0px !important; margin-bottom:0px !important;">Terms & Conditions of this Contract are specified here under</u>
         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
@@ -251,12 +253,12 @@
                   <tr>
                      <td  style="width:80%">
                      For and on behalf of :<br>
-                     <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     <b>Great Synergy Limited</b>
                      </td>
                 
                      <td  style="width:20%";>
                      For and on behalf of :<br>
-                     <b>{{ $sales->mr_buyer->b_name }}</b>
+                     <b>{{$sales->mr_buyer->b_name}}</b>
                      </td>
                   </tr>
                  
@@ -284,9 +286,6 @@
                  
                </tbody>
             </table>
-
-
-
   </div>
 </body>
 </html>

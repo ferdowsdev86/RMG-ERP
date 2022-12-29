@@ -69,7 +69,7 @@
                                     required
                                     readonly
                                   />
-                                <label for="ud_no"> UD NO </label>
+                                <label for="ud_no"> UD NO</label>
                                 </div>
 
                                 <div class="form-group has-required has-float-label">

@@ -162,6 +162,7 @@ Route::get('commercial/import/pi/view/{pi_id}','Merch\ProformaInvoice\ProformaIn
 Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 // pi revision
 Route::get('commercial/import/pi-revision/{id}', 'Commercial\Import\PI\RevisionController@index');
+Route::post('commercial/import/pi-revision', 'Commercial\Import\PI\RevisionController@store');
 
 Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
 Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');

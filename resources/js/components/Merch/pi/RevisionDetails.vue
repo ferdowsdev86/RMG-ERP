@@ -129,7 +129,7 @@
                                                     <td class="text-right"> {{ details.pi_qty }}</td>
                                                     <td class="text-right"> {{ details.pi_value }}</td>
                                                     <td class="table-warning">
-                                                        <input type="number" step="any" v-model="details.pi_value" class="form-control cursor-pointer" @input="changeSinValue(details)">
+                                                        <input type="number" step="any" v-model="details.pi_revision_value" class="form-control cursor-pointer" @input="changeSinValue(details)">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -165,7 +165,7 @@
                                                     <td class="text-right"> {{ item.pi_qty }}</td>
                                                     <td class="text-right"> {{ item.pi_value }}</td>
                                                     <td class="table-warning text-right">
-                                                        <input type="number" step="any" v-model="item.pi_value" class="form-control cursor-pointer" @input="onChangeValue(k,details.po_size_details, details)">
+                                                        <input type="number" step="any" v-model="item.pi_revision_value" class="form-control cursor-pointer" @input="onChangeValue(k,details.po_size_details, details)">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -190,7 +190,7 @@
                                                     
                                                     <td class="text-right"> {{ item.pi_value }}</td>
                                                     <td class="table-warning text-right">
-                                                        <input type="number" step="any" v-model="item.pi_value" class="form-control cursor-pointer" @input="onChangeValue(k,details.po_size_details, details)">
+                                                        <input type="number" step="any" v-model="item.pi_revision_value" class="form-control cursor-pointer" @input="onChangeValue(k,details.po_size_details, details)">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -251,7 +251,7 @@
                                                     <p>{{ details.pi_value }}</p>
                                                 </td>
                                                 <td class="fwb text-right tsticky-bottom">
-                                                    <p>{{ details.pi_value }}</p>
+                                                    <p>{{ details.pi_revision_value }}</p>
                                                 </td>
                                                 
                                             </tr>
@@ -281,14 +281,14 @@
                             </div>
                             <div class='col-sm-2 pr-0'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
+                                    <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="getdata.total_pi_value" required readonly>
                                     <label for="total-value"> Total Pi Value</label>
                                 </div>
                             </div>
                             <div class='col-sm-2 pr-0'>
                                 <div class="form-group has-float-label has-required mb-0">
-                                    <input type="number" step="any" class="form-control" id="total-value" placeholder="Total Value" v-model="cal_summary.value" required readonly>
-                                    <label for="total-value"> Total Revision Value</label>
+                                    <input type="number" step="any" class="form-control" id="total-revi-value" placeholder="Total Value" v-model="getdata.pi_revision_value" required readonly style="background: yellow">
+                                    <label for="total-revi-value"> Total Revision Value</label>
                                 </div>
                             </div>
                             <div class='col-xs-12 col-sm-2 pr0'>
@@ -335,155 +335,70 @@
             }, 400);
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
-            // this.summaryCalChange();
         },
         mounted() {
 
         },
         methods:{
             summaryCalChange(){
-                let totalVa = 0;
-                let totalQty = 0;
-                let garmentQty = 0;
-                $.each(this.getdata, function(index, details){
-                    $.each(details.piDetails, function(index1, orderDeta) {
-                        if(parseInt(orderDeta.orderBom.depends_on) > 0){
-                            totalVa += parseFloat(orderDeta.total_book_value);
-                            totalQty += parseFloat(orderDeta.pi_qty);
-                            garmentQty += parseFloat(orderDeta.total_garments);
-                        }else{
-                            totalVa += parseFloat(orderDeta.orderBom.total_booking_value);
-                            totalQty += parseFloat(orderDeta.orderBom.booking_qty);
-                            garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
-                        }
-                    });
+                let totalReviVa = 0;
+                $.each(this.getdata.piDetails, function(index, details){
+                    totalReviVa += parseFloat(details.pi_revision_value);
                 });
-                this.cal_summary.qty = parseFloat(totalQty);
-                this.cal_summary.value = parseFloat(totalVa).toFixed(2);
-                this.cal_summary.garment_qty = parseInt(garmentQty);
+                this.getdata.pi_revision_value = parseFloat(totalReviVa).toFixed(2);
             },
-            /*
-            changePrice(key, items, itemSum){
-                // console.log(key, items, req, itemSum)
-                let item = items[key];
-                let total = 0;
-                let piValue = 0;
-                let totalPrice = 0;
-                $.each(items, function(index, val){
-                    if(val.pi_price !== ''){
-                        val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
-                        
-                        val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
-                        total += parseFloat(parseFloat(val.pi_price).toFixed(4));
-                        totalPrice += parseFloat(val.total_pi_price);
-                        piValue += parseFloat(val.pi_value);
-                    }
-                });
-
-                if(parseFloat(totalPrice) > 0){
-                    itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/items.length).toFixed(4);
-                    
-
-                }
-                
-                if(parseFloat(total) > 0){
-                    itemSum.pi_unit_price = parseFloat(total/items.length).toFixed(4);
-                }
-
-                if(parseFloat(piValue) > 0){
-                    itemSum.pi_value = parseFloat(piValue).toFixed(2);
-                }
-            },
-            changeMultiPrice(key, items, itemSum){
-                // console.log(key, items, req, itemSum)
-                let item = items[key];
-                let total = 0;
-                let piValue = 0;
-                let totalPrice = 0;
-                let itemCount = 0;
-                $.each(items, function(index, sitem){
-                    $.each(sitem, function(index, val){
-                        if(val.pi_price !== ''){
-                            itemCount += 1;
-                            val.total_pi_price = parseFloat(val.pi_unit_consumption*val.pi_price).toFixed(4);
-                            
-                            val.pi_value = parseFloat(val.pi_price*val.pi_qty).toFixed(2);
-                            total += parseFloat(parseFloat(val.pi_price).toFixed(4));
-                            totalPrice += parseFloat(val.total_pi_price);
-                            piValue += parseFloat(val.pi_value);
-                        }
-                    });
-                });
-
-                if(parseFloat(totalPrice) > 0){
-                    itemSum.total_pi_price = parseFloat(parseFloat(totalPrice)/itemCount).toFixed(4);
-                    
-
-                }
-                
-                if(parseFloat(total) > 0){
-                    itemSum.pi_unit_price = parseFloat(total/itemCount).toFixed(4);
-                }
-
-                if(parseFloat(piValue) > 0){
-                    itemSum.pi_value = parseFloat(piValue).toFixed(2);
-                }
-            },
-            changeSummary(item){
-                item.pi_value = parseFloat(item.pi_unit_price * item.pi_qty).toFixed(2);
-            },
-            changeSinPrice(item){
-                if(parseFloat(item.pi_unit_price) > parseFloat(item.booking_unit_price)){
-                    $.notify("The PI price can't exceed the booking price!", 'error');
-                    item.pi_unit_price = item.booking_unit_price;
-                }
-
-                item.total_pi_price = parseFloat(item.consumption*item.pi_unit_price).toFixed(4);
-
-                // item.total_price_variation = parseFloat(item.total_price - item.total_booking_price).toFixed(4);
-                this.changeSummary(item);
-            },
-            */
             changeSinValue(item){
-                console.log(item)
+                if(parseFloat(item.pi_revision_value) > 0){
+                    item.pi_revision_price = parseFloat(item.pi_revision_value/item.pi_qty).toFixed(2);
+                }else{
+                    item.pi_revision_price = 0;
+                }
+                this.summaryCalChange()
             },
             onChangeValue(key, items, itemSum){
                 let piValue = 0;
                 $.each(items, function(index, val){
-                    if(parseFloat(val.pi_value) > 0){
-                        val.pi_revision_price = parseFloat(val.pi_value/val.pi_qty).toFixed(4);
-                        piValue += parseFloat(val.pi_value);
+                    if(parseFloat(val.pi_revision_value) > 0){
+                        val.pi_revision_price = parseFloat(val.pi_revision_value/val.pi_qty).toFixed(2);
+                        piValue += parseFloat(val.pi_revision_value);
                     }
                 });
+                itemSum.pi_revision_value = parseFloat(piValue).toFixed(2);
+                if(parseFloat(piValue) > 0){
+                    itemSum.pi_revision_price = parseFloat(piValue/itemSum.pi_qty).toFixed(2);
+                }else{
+                    itemSum.pi_revision_price = 0;
+                }
+                this.summaryCalChange();
             },
             changeMultiValue(key, items, itemSum){
-                console.log(key, items, itemSum)
+                let piValue = 0;
+                $.each(items, function(index, sitem){
+                    $.each(sitem, function(index, val){
+                        if(parseFloat(val.pi_revision_value) > 0){
+                            val.pi_revision_price = parseFloat(val.pi_revision_value/val.pi_qty).toFixed(2);
+                            piValue += parseFloat(val.pi_revision_value);
+                        }
+                    });
+                });
+                itemSum.pi_revision_value = parseFloat(piValue).toFixed(2);
+                if(parseFloat(piValue) > 0){
+                    itemSum.pi_revision_price = parseFloat(piValue/itemSum.pi_qty).toFixed(2);
+                }else{
+                    itemSum.pi_revision_price = 0;
+                }
+                this.summaryCalChange();
             },
             formSubmit(){
                 let flag = 0;
-                if(!this.comsumptionFlag){
-                    $.notify("The PI consumption can't exceed the booking consumption!", 'error');
-                    flag = 1;
-                }
-                if(!this.garmentFlag){
-                    $.notify("The garment qty can't exceed the costing garment qty!", 'error');
-                    flag = 1;
-                }
-                if(!this.priceFlag){
-                    $.notify("The PI price can't exceed the booking price!", 'error');
-                    flag = 1;
-                }
-                if(!this.qtyFlag){
-                    $.notify("The PI qty can't exceed the booking required qty!", 'error');
-                    flag = 1;
-                }
+                
                 if(flag === 0){
                     $('.app-loader').show();
                     
-                    axios.post(this.url+'/merch/pi-update-common-booking', this.getdata)
+                    axios.post(this.url+'/commercial/import/pi-revision', this.getdata)
                     .then(response => {
                         $('.app-loader').hide();
-                        console.log(response.data)
+                        // console.log(response.data)
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type === 'success'){
                             window.location.href = response.data.url;
@@ -499,11 +414,7 @@
             },
         },
         mounted(){
-            // let self = this;
-            // // console.log(this.fields.supplier_id)
-            // setTimeout(function(){
-            //     self.booking_supplier_id = self.fields.supplier_id;
-            // }, 400);
+
         }
     }
 </script>

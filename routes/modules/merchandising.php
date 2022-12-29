@@ -93,7 +93,7 @@ Route::group(['prefix' => 'merch/style','namespace' => 'Merch\Style'], function(
 	Route::get('/costing-list', 'CostingController@index');
 	Route::get("/costing-list-data", "CostingController@getListData");
 	Route::get('costing/{id}', 'CostingController@show')->middleware(['permission:Manage Style|Create Style Costing']);
-    Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
+          Route::get('costing-by-single-style', 'CostingController@costingByStl')->middleware(['permission:Manage Style|Create Style Costing']);
 	Route::post('costing-ajax-store', 'CostingController@ajaxStore');
 
 	// bom & costing
@@ -529,6 +529,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	// thread_tex_consumption
 	Route::resource('thread_tex_consumption','ThreadTexConsumptionController');
 	Route::get('thread_tex_consumption_color_existence_check/{clr_id}','ThreadTexConsumptionController@checkColorExistence');
+          //Country
+         Route::resource('country','CountryController');
 
 });
 

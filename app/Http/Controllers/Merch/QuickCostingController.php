@@ -9,6 +9,7 @@ use App\Models\Merch\CostTemplateOpr;
 use App\Models\Merch\CostTemplateSummary;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Session;
 use Validator, DB;
 
 class QuickCostingController extends Controller
@@ -27,29 +28,37 @@ class QuickCostingController extends Controller
     {
         try {
             $data = CostTemplate::get();
+            $view_quick_costing = auth()->user()->can("View Quick Costing");
+            $delete_quick_costing = auth()->user()->can("Delete Quick Costing");
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function ($data) {
+                ->addColumn('action', function ($data)use (
+                    $view_quick_costing,
+                    $delete_quick_costing
+                ) {
 
-                    $action_buttons = "<center><div class=\"btn-group\">
+                $action_buttons = "<center><div class=\"btn-group\">
 
-                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\" >
                 <i class=\"las la-cog\"></i>
                 </a>
-                <div class=\"dropdown-menu\">
-
-
-                <a href='" . url("merch/quick-costing/$data->id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View Quick Costing\">
+                <div class=\"dropdown-menu\">";
+                if ($view_quick_costing) {
+                $action_buttons .= "<a href='" . url("merch/quick-costing/$data->id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View Quick Costing\">
                 <center>
                 <i class=\"las la-eye icon-action\"></i>
                 </center>
-                </a>
-                <a href='" . url("merch/quick-costing-delete/$data->id") . "' onclick=\"return confirm(`Are you Sure`)\" class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Delete Quick Costing\">
+                </a>";
+                }
+
+                if ($delete_quick_costing) {
+                $action_buttons .="<a href='" . url("merch/quick-costing-delete/$data->id") . "' onclick=\"return confirm(`Are you Sure`)\" class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Delete Quick Costing\">
                 <center>
                 <i class=\"las la-trash\"></i>
                 </center>
-                </a>
-                    </div>
+                </a>";
+                }
+                $action_buttons .="</div>
                 </div>
                 </center>";
 

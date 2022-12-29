@@ -78,9 +78,12 @@
                   <a href="#">Quick Costing</a>
               </li>
               <li class="active">Quick Costing List</li>
-              <li class="top-nav-btn">
+              @can('Create Quick Costing')
+               <li class="top-nav-btn">
                 <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/quick-costing/create') }}"><i class="las la-plus"></i> Create Quick Costing</a>
               </li>
+              @endcan
+             
           </ul><!-- /.breadcrumb -->
 
       </div>

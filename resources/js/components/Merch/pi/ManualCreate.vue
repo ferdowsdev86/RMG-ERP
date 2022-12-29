@@ -587,7 +587,7 @@ export default {
                     }
                   
                 });
-              
+                this.selectedItems=[];
             },
         allChecked(element) {
                 if (element.target.checked) {

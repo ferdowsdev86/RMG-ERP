@@ -1035,6 +1035,8 @@
                     }
                   
                 });
+
+                this.selectedItems=[];
                 
                 // for (let i = 0; i <Object.values(this.orderList).length; i++) 
                 //     {

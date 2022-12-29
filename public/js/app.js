@@ -43276,7 +43276,8 @@ __webpack_require__.r(__webpack_exports__);
         if (value.id != null) {
           document.getElementById(x).checked = false;
         }
-      }); // for (let i = 0; i <Object.values(this.orderList).length; i++) 
+      });
+      this.selectedItems = []; // for (let i = 0; i <Object.values(this.orderList).length; i++) 
       //     {
       //         // console.log(this.orderList[i].checked+'\n');
       //         console.log(this.orderList).indexOf(this.orderList[i]);
@@ -49196,6 +49197,7 @@ __webpack_require__.r(__webpack_exports__);
           document.getElementById(x).checked = false;
         }
       });
+      this.selectedItems = [];
     },
     allChecked: function allChecked(element) {
       if (element.target.checked) {

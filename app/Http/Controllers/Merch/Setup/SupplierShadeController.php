@@ -98,6 +98,10 @@ class SupplierShadeController extends Controller
             ->whereIn('id', $getId)
             ->where('supplier_id',$request->supplier_id)
             ->get();
+            $data['shades'] = DB::table('mr_supplier_shades as a')
+                ->leftJoin('mr_supplier as b', 'a.supplier_id', 'b.sup_id')
+                ->select('a.id', DB::raw("CONCAT(a.shade_name,'-',b.sup_name) AS shade_name"))
+                ->get();
 
             if (Cache::has('thread_shade_by_id')){
                 Cache::forget('thread_shade_by_id');

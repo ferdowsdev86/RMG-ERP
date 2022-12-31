@@ -53,6 +53,10 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
+        $d = DB::connection('hoface')
+            ->table('iclock_transaction')
+            ->get();
+        dd($d);
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);

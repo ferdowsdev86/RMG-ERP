@@ -93,7 +93,7 @@
                                             </div>
                                         </div>
                                         <div class="col-6 text-right">
-                                            <button class="btn bg-info btn-sm" @click="create">
+                                            <button class="btn btn-xs btn-outline-success" @click="createSupplierShade">
                                                 <i class="las la-plus-circle"></i>
                                                 Add Supplier Shade
                                             </button>
@@ -309,6 +309,79 @@
             </div>
         </div>
         <!-- End :: Add Edit Modal -->
+        <!-- Start :: Add Edit Modal -->
+        <div id="splTrack-modal" v-if="supplier_shade_dialog" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show"
+            style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Supplier Shade</h4>
+                        <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title=""
+                            data-original-title="Back" class="btn btn-danger btn-sm"
+                            @click="supplier_shade_dialog = false"><i class="fa fa-window-close text-white"></i></a>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-12 ">
+                                        <div class="row">
+                                            <div class="col-12 ">
+                                                <div class="form-group has-float-label has-required"
+                                                    style="margin-bottom: 0px">
+                                                    <v-select v-model="supplier_shade_fields.supplier_id"
+                                                        :options="supplierList" label="sup_name"
+                                                        placeholder="Choose Supplier..."
+                                                        :reduce="supplier => supplier.sup_id" id="supplier">
+                                                    </v-select>
+                                                    <label for="supplier">Supplier</label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <div class="row" v-for="(shade, index) in supplier_shade_fields.shade"
+                                                    :key="index">
+
+                                                    <div class="col-11">
+                                                        <div class="form-group has-float-label has-required"
+                                                            style="margin-bottom: 0px">
+                                                            <input type="text" class="form-control"
+                                                                :id="'shade_name-' + index" v-model="shade.shade_name"
+                                                                placeholder="Shade Name" autocomplete="off" />
+                                                            <label :for="'shade_name-' + index">Shade Name</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-1" v-if="index == 0">
+                                                        <button type="button"
+                                                            class="btn btn-xs btn-success text-white mt-2"
+                                                            @click="addSupplierShadeRow">
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-md-1 " v-if="index !== 0">
+                                                        <button class="btn btn-xs btn-danger text-white mt-2"
+                                                            @click.prevent="removeSupplierShadeRow(index)">
+                                                            <i class="ace-icon fa fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2"
+                                @click="storeSupplierShade()"> Add</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Add Edit Modal -->
     </div>
 </template>
 <script>
@@ -317,12 +390,14 @@ export default {
     data() {
         return {
             dialog: false,
+            supplier_shade_dialog: false,
             modalType: null,
             modalTitle: null,
             button_status: true,
             all_brand: null,
             fields: {},
-
+            supplierList: [],
+            supplier_shade_fields: {},
             search: "",
             headers: [
                 {
@@ -392,6 +467,49 @@ export default {
         },
     },
     methods: {
+        createSupplierShade() {
+            this.supplier_shade_fields = {
+                supplier_id: null,
+                shade: [{ shade_name: '' }]
+            };
+            axios
+                .get(
+                    "/merch/setup/get_supplier_by_id/"
+                )
+                .then((response) => {
+                    if (response.data.status === true) {
+                        this.supplierList = Object.values(response.data.value);
+                        this.supplier_shade_dialog = true;
+
+                    } else {
+                        this.supplierList = [];
+                    }
+                });
+        },
+        addSupplierShadeRow() {
+            this.supplier_shade_fields.shade.push({ shade_name: '' });
+        },
+        removeSupplierShadeRow(index) {
+            if (this.supplier_shade_fields.shade.length !== 1) {
+                this.supplier_shade_fields.shade.splice(index, 1);
+            }
+        },
+        storeSupplierShade() {
+            axios.post("/merch/setup/supplier_shade", this.supplier_shade_fields)
+                .then((response) => {
+                    if (response.data.status === true) {
+                        this.supplier_shade_dialog = false;
+                        this.supplier_shade_fields = {
+                            supplier_id: null,
+                            shade: [{ shade_name: '' }]
+                        };
+                        this.shades = Object.values(response.data.shades);
+                    }
+
+                    $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                })
+
+        },
         select_all_brand() {
             if (this.all_brand) {
                 Object.values(this.fields.additional).forEach((additional) => {

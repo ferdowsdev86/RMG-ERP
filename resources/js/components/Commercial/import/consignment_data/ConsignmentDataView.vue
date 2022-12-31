@@ -14,7 +14,7 @@
         </div>
 
         <div class="panel-body" id="printArea">
-            <u><h2 class="text-center">Consignment Report</h2></u>
+            <u><h2 class="text-center">Consignment Update Report</h2></u>
             <h5 class="text-center" style="width: auto;">FILE # {{inputField.file}}</h5>
             <h5 class="text-center" style="width: auto;">BUYER :{{inputField.buyer_list}}</h5>
             <!-- <h4 v-if="inputField.buyer_list" class="text-center" style="width: auto;"> <span style=" width:200px !important; border:1px solid #b7b5b5 !important; padding: 5px !important; font-size: 16px;  font-weight: bold;">{{inputField.file}}.& {{inputField.buyer_list}}</span></h4>
@@ -35,7 +35,7 @@
                                         <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">{{String(inputField.ship_mode).toUpperCase()}}</span>
                                     </th>
                                     <th style="text-align: right !important; width: 33.33%;">
-                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">FREIGHT/{{String(inputField.freight).toUpperCase()}}</span>
+                                        <span style="width: 200px !important; border: 1px solid #b7b5b5 !important; padding: 5px !important; font-size: 14px; font-weight: bold;">FREIGHT : {{String(inputField.freight).toUpperCase()}}</span>
                                     </th>
                                 </tr>
                                 <tr>
@@ -428,17 +428,17 @@
             this.inputField.acc_value = this.resultData.import_master.acc_value;
             this.inputField.acc_currency = this.resultData.acc_currency;
 
-            this.inputField.acc_fab_qty = 0;
-            this.inputField.acc_fab_value = 0;
+            // this.inputField.acc_fab_qty = 0;
+            // this.inputField.acc_fab_value = 0;
             this.checkTotalQuantity();
             this.inputField.fcl = this.resultData.import_master.fcl ? parseInt(this.resultData.import_master.fcl) : "";
 
             if (Object.values(this.resultData.import_child_container).length > 3) {
                 this.inputField.container = this.resultData.import_child_container.slice(-3);
-                console.log("1", this.inputField.container);
+               
             } else {
                 this.inputField.container = Object.values(this.resultData.import_child_container);
-                console.log("2", this.inputField.container[0].container_name);
+              
             }
 
             this.inputField.container_size_one = this.inputField.container[0] ? this.inputField.container[0].container_name.concat("/", this.inputField.container[0].container_size) : "";
@@ -452,15 +452,15 @@
             this.totalPiQty();
             this.shipModeWiseBlDateNameAndField();
             console.log(this.inputField.item);
-            if (this.inputField.item == "Fab, Acc") {
+            // if (this.inputField.item == "Fab, Acc") {
                 this.inputField.acc_fab_qty = parseInt(this.inputField.fab_qty) + parseInt(this.inputField.acc_qty);
-            }
-            if (this.inputField.item == "Fab") {
-                this.inputField.acc_fab_qty = this.inputField.fab_qty;
-            }
-            if (this.inputField.item == "Acc") {
-                this.inputField.acc_fab_qty = this.inputField.acc_qty;
-            }
+            //}
+            // if (this.inputField.item == "Fab") {
+            //     this.inputField.acc_fab_qty = this.inputField.fab_qty;
+            // }
+            // if (this.inputField.item == "Acc") {
+            //     this.inputField.acc_fab_qty = this.inputField.acc_qty;
+            // }
         },
         computed: {
             filteredOptions() {

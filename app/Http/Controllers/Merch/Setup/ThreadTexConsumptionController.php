@@ -381,4 +381,15 @@ class ThreadTexConsumptionController extends Controller
         }
         return response()->json($data);
     }
+    public function get_supplier_by_id()
+    {
+        $data["status"] = false;
+        try {
+            $data["status"] = true;
+            $data['value'] =  supplier_by_id();
+        } catch (\Throwable $th) {
+            $data["message"] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

@@ -16,10 +16,16 @@
                                     <td>:&nbsp;{{fields.remarks}}</td>
                                 </tr>
                                 <tr>
+                                    <!-- <th>Lc No</th>
+                                    <td>:&nbsp;{{fields.lc_no}}</td> -->
                                     <th>Garment Qty</th>
                                     <td>:&nbsp;{{fields.garment_qty}}</td>
                                     <th>File No</th>
                                     <td>:&nbsp;{{ fields.file_no }}</td>
+                                    <!-- <th>Amend No</th>
+                                    <td>:&nbsp;{{fields.selected_amend_no}}</td> -->
+                                    <!-- <th>Foc Invoice</th>
+                                    <td>:&nbsp;{{fields.foc_id!=null? invoiceNo[fields.foc_id]:''}}</td> -->
                                 </tr>
                             </tbody>
                         </table>
@@ -39,20 +45,20 @@
                         <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
                             <thead>
                                 <tr>
-                                    <th style="vertical-align: middle;" width="10%">Contact No</th>
-                                    <th style="vertical-align: middle;" width="10%">Contact Value</th>
-                                    <th style="vertical-align: middle;" width="10%">Order No</th>
-                                    <th style="vertical-align: middle;" width="10%">PI No</th>
+                                    <th style="vertical-align: middle;" width="10%">Contact&nbsp;No</th>
+                                    <th style="vertical-align: middle;" width="10%">Contact&nbsp;Value</th>
+                                    <th style="vertical-align: middle;" width="10%">Order&nbsp;No</th>
+                                    <th style="vertical-align: middle;" width="10%">PI&nbsp;No</th>
                                     <th style="vertical-align: middle;" width="10%">Category</th>
                                     <th style="vertical-align: middle;" width="10%">Item</th>
                                     <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                    <th style="vertical-align: middle;" width="10%">Delivery Date</th>
+                                    <th style="vertical-align: middle;" width="10%">Delivery&nbsp;Date</th>
                                     <th style="vertical-align: middle;" width="10%">UOM</th>
-                                    <th style="vertical-align: middle;" width="10%">Garment Qty</th>
-                                    <th style="vertical-align: middle;" width="10%">Pi Qty</th>
+                                    <th style="vertical-align: middle;" width="10%">Garment&nbsp;Qty</th>
+                                    <th style="vertical-align: middle;" width="10%">Pi&nbsp;Qty</th>
                                     <th style="vertical-align: middle;" width="10%">Consumption</th>
-                                    <th style="vertical-align: middle;" width="10%">Unit Price</th>
-                                    <th style="vertical-align: middle;" width="10%">Pi Value</th>
+                                    <th style="vertical-align: middle;" width="10%">Unit&nbsp;Price</th>
+                                    <th style="vertical-align: middle;" width="10%">Pi&nbsp;Value</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -66,13 +72,9 @@
                                     <td>{{ item.sup_name }}</td>
                                     <td>{{ item.order_delivery_date }}</td>
                                     <td>{{ item.measurement_name }}</td>
-                                    <td>
-                                        <input type="number" v-model="item.req_garment_qty" class="form-control" autocomplete="off" required @input="uniqueItemsOnChange()" />
-                                    </td>
+                                    <td>{{ item.req_garment_qty }}</td>
                                     <td>{{ item.total_pi_qty }}</td>
-                                    <td>
-                                        <input type="number" v-model="item.consumption" class="form-control" autocomplete="off" required />
-                                    </td>
+                                    <td>{{ item.consumption }}</td>
                                     <td>{{ item.pi_unit_price }}</td>
                                     <td>{{ item.total_pi_value }}</td>
                                 </tr>
@@ -89,13 +91,10 @@
                                 <li v-for="(item, k) in amendMentData.amend" class="nav-item">
                                     <a
                                         data-toggle="tab"
-                                        class="amend-active-tav nav-link"
+                                        class="amend-active-tav nav-link disabled"
                                         role="tab"
-                                        @click="setAmendId(item)"
                                         aria-controls="home"
                                         aria-selected="true"
-                                        :href="'#tab_' + item.amend_no"
-                                        :class="[item.amend_no == 0 ? 'active' : '']"
                                     >
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
                                         Amend No:
@@ -115,12 +114,12 @@
                                                         <th width="10%">Category</th>
                                                         <th width="10%">Item</th>
                                                         <th width="10%">Supplier</th>
-                                                        <th width="10%">Delivery Date</th>
+                                                        <th width="10%">Delivery&nbsp;Date</th>
                                                         <th width="10%">UOM</th>
-                                                        <th width="10%">Garment Qty</th>
-                                                        <th width="10%">PI Qty</th>
+                                                        <th width="10%">Garment&nbsp;Qty</th>
+                                                        <th width="10%">PI&nbsp;Qty</th>
                                                         <th width="10%">Consumption</th>
-                                                        <th width="10%">Unit Price</th>
+                                                        <th width="10%">Unit&nbsp;Price</th>
                                                         <th width="10%">Value</th>
                                                     </tr>
                                                 </thead>
@@ -136,9 +135,7 @@
                                                         <td width="10%">{{ detailsData.total_pi_qty }}</td>
                                                         <td width="10%">{{ detailsData.ud_consumption }}</td>
                                                         <td width="10%">{{ detailsData.pi_unit_price }}</td>
-                                                        <td width="10%">
-                                                            {{ detailsData.total_pi_value }}
-                                                        </td>
+                                                        <td width="10%"> {{ detailsData.total_pi_value }}</td>
                                                     </tr>
                                                 </tbody>
 
@@ -175,16 +172,16 @@
                         <table class="table custom-font-table detailTable table-bordered" width="50%" cellpadding="0" cellspacing="0" border="0">
                             <thead>
                                 <tr>
-                                    <th style="vertical-align: middle;" width="10%">Contract No</th>
-                                    <th style="vertical-align: middle;" width="10%">Contract Value</th>
-                                    <th style="vertical-align: middle;" width="10%">Order No</th>
-                                    <th style="vertical-align: middle;" width="10%">Invoice No</th>
+                                    <th style="vertical-align: middle;" width="10%">Contract&nbsp;No</th>
+                                    <th style="vertical-align: middle;" width="10%">Contract&nbsp;Value</th>
+                                    <th style="vertical-align: middle;" width="10%">Order&nbsp;No</th>
+                                    <th style="vertical-align: middle;" width="10%">Invoice&nbsp;No</th>
                                     <th style="vertical-align: middle;" width="10%">Item</th>
                                     <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                    <th style="vertical-align: middle;" width="10%">Delivery Date</th>
+                                    <th style="vertical-align: middle;" width="10%">Delivery&nbsp;Date</th>
                                     <th style="vertical-align: middle;" width="10%">UOM</th>
-                                    <th style="vertical-align: middle;" width="10%">Garments Qty</th>
-                                    <th style="vertical-align: middle;" width="10%">Import Qty</th>
+                                    <th style="vertical-align: middle;" width="10%">Garments&nbsp;Qty</th>
+                                    <th style="vertical-align: middle;" width="10%">Import&nbsp;Qty</th>
                                     <th style="vertical-align: middle;" width="10%">Consumption</th>
                                 </tr>
                             </thead>
@@ -234,17 +231,17 @@
                                         <th style="vertical-align: middle;" width="1%">
                                             &nbsp;
                                         </th>
-                                        <th style="vertical-align: middle;" width="10%">Order No</th>
-                                        <th style="vertical-align: middle;" width="10%">PI No</th>
+                                        <th style="vertical-align: middle;" width="10%">Order&nbsp;No</th>
+                                        <th style="vertical-align: middle;" width="10%">PI&nbsp;No</th>
                                         <th style="vertical-align: middle;" width="10%">Category</th>
                                         <th style="vertical-align: middle;" width="10%">Item</th>
                                         <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                        <th style="vertical-align: middle;" width="10%">Delivery Date</th>
+                                        <th style="vertical-align: middle;" width="10%">Delivery&nbsp;Date</th>
                                         <th style="vertical-align: middle;" width="10%">UOM</th>
-                                        <th style="vertical-align: middle;" width="10%">Garment Qty</th>
-                                        <th style="vertical-align: middle;" width="10%">Pi Qty</th>
+                                        <th style="vertical-align: middle;" width="10%">Garment&nbsp;Qty</th>
+                                        <th style="vertical-align: middle;" width="10%">Pi&nbsp;Qty</th>
                                         <th style="vertical-align: middle;" width="10%">Consumption</th>
-                                        <th style="vertical-align: middle;" width="10%">Unit Price</th>
+                                        <th style="vertical-align: middle;" width="10%">Unit&nbsp;Price</th>
                                         <th style="vertical-align: middle;" width="10%">Value</th>
                                     </tr>
                                 </thead>
@@ -258,9 +255,7 @@
                                         </td>
                                         <td>{{ item.order_code }}</td>
                                         <td>{{ item.pi_no }}</td>
-                                        <td>
-                                            {{ item.mcat_name }}
-                                        </td>
+                                        <td>{{ item.mcat_name }}</td>
                                         <td>{{ item.item_name }}</td>
                                         <td>{{ item.sup_name }}</td>
                                         <td>{{ item.order_delivery_date }}</td>
@@ -304,16 +299,16 @@
                                         <th style="vertical-align: middle;" width="2%">
                                             &nbsp; &nbsp;
                                         </th>
-                                        <th style="vertical-align: middle;" width="10%">Contract No</th>
-                                        <th style="vertical-align: middle;" width="10%">Contract Value</th>
-                                        <th style="vertical-align: middle;" width="10%">Order No</th>
-                                        <th style="vertical-align: middle;" width="10%">Invoice No</th>
+                                        <th style="vertical-align: middle;" width="10%">Contract&nbsp;No</th>
+                                        <th style="vertical-align: middle;" width="10%">Contract&nbsp;Value</th>
+                                        <th style="vertical-align: middle;" width="10%">Order&nbsp;No</th>
+                                        <th style="vertical-align: middle;" width="10%">Invoice&nbsp;No</th>
                                         <th style="vertical-align: middle;" width="10%">Item</th>
                                         <th style="vertical-align: middle;" width="10%">Supplier</th>
-                                        <th style="vertical-align: middle;" width="10%">Delivery Date</th>
+                                        <th style="vertical-align: middle;" width="10%">Delivery&nbsp;Date</th>
                                         <th style="vertical-align: middle;" width="10%">UOM</th>
-                                        <th style="vertical-align: middle;" width="10%">Garment Qty</th>
-                                        <th style="vertical-align: middle;" width="10%">Import Qty</th>
+                                        <th style="vertical-align: middle;" width="10%">Garment&nbsp;Qty</th>
+                                        <th style="vertical-align: middle;" width="10%">Import&nbsp;Qty</th>
                                         <th style="vertical-align: middle;" width="10%">Consumption</th>
                                     </tr>
                                 </thead>
@@ -369,10 +364,11 @@
                                         <label for="lc"> Lc No </label>
                                     </div>
                                 </div>
-                                <div class="col">
+                                <div class="col"> 
                                     <div class="form-group has-float-label">
                                         <v-select v-model="fields.selected_amend_no" :options="Object.values(amendMentData.amend)" label="amend_no" :reduce="(amend) => amend.id" placeholder="Select Lc No"> </v-select>
                                         <label for="lc">Amend No</label>
+
                                     </div>
                                 </div>
                             </div>
@@ -431,7 +427,7 @@
 
 <script>
     export default {
-        name: "UdAmend",
+        name: "udView",
         data() {
             return {
                 pi_select_dialog: false,
@@ -484,6 +480,7 @@
             this.fields.lc = this.data.btb_master_id;
             this.files = this.data.file_no;
             this.btbMaster = this.data.BTBMaster;
+
             this.fields.lc_no = Object.values(this.data.btb_lc_no).length > 0 ? this.data.btb_lc_no[0].lc_number : null;
             this.amendMentData = this.data;
             this.invoiceNo = this.data.invoiceNo;
